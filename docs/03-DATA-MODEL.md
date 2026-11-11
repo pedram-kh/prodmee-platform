@@ -236,3 +236,4 @@ Used by the import at the end of the build. Full procedure in `MIGRATION-PLAN.md
 | Q3 | Is a story visible to every company, or can a writer limit it to selected companies? | Visible to all companies; per-company limits later |
 | Q4 | Does a company pay for AI usage on its own key, or does Prodmee bill it? | Platform key, usage tracked per company, own key optional |
 | Q5 | Currency: one per company, or per project? | Per budget plan, defaulting to the company currency |
+| Q6 | Usage cost unit: whole minor units (cents) lose precision, because a typical AI call costs a fraction of a cent and the old platform stores `decimal(12,6)` USD (P0-01 inventory, premise 5). Which unit do `usage_events` and `ai_model_prices` use? | Proposed: micro-units of the currency (`cost_micros`, 1 USD = 1,000,000), converted exactly from the old `decimal(12,6)` |

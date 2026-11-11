@@ -114,3 +114,5 @@ The deploy runbook for the cutover is written in phase 8 as `docs/runbooks/deplo
 | M2 | Are any old users not continuing? | Import all; disable on request |
 | M3 | Rollback window length | 14 days |
 | M4 | Domain for the new platform (same as the old one?) | Same domain, switched at C6 |
+| M5 | Old showcase deep links `/s/<token>/<projectId>` carry the old **integer** project ID (`ShowcaseController.php:112`), while new IDs are UUIDv7. Keep them working by resolving legacy IDs through `legacy_id_map` in the public showcase route, which means that table is read at runtime, not only by the import (P0-01 inventory, premise 6) | Resolve through `legacy_id_map`; links without a project ID are unaffected |
+| M6 | Superseded login codes: the old platform hard-deletes earlier unused codes when a new one is requested (`AuthController.php:36`) | **Accepted** (ruling 2026-11-11, P0-01). Login codes are not user content (STANDARDS §2.5), and they are not imported |

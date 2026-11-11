@@ -8,7 +8,12 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 
 | ID | Title | Status | Trigger |
 |---|---|---|---|
-| — | (none yet) | | |
+| TD-001 | Hand-written health client in `web/src/api/health.ts` | open | P0-02 (generated client) |
+| TD-002 | Unmaintained MinIO images pinned for local use | open | Ruling on a maintained S3 stand-in; before P0-02 CI |
+| TD-003 | No shallow liveness route for the load balancer | open | P0-03 |
+| TD-004 | Health endpoint hardening before staging | open | P0-03, before staging is public |
+| TD-005 | CORS allows every origin (Laravel default) | open | Phase 1, before auth |
+| TD-006 | Moderate npm advisories in web dev tooling | open | A non-breaking fix; review at P0-02 |
 
 ## Entry template
 
@@ -26,3 +31,84 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 
 Special kinds: **Recorded decision (not debt)** — written only to stop a future "fix"; **Honest gap** —
 a ritual that was skipped, named.
+
+---
+
+### TD-001 — Hand-written health client
+- Where: `web/src/api/health.ts`
+- What we accepted: 2026-11-11, P0-01, ruling P7 = A. The health page needs one API call before the
+  OpenAPI generator exists, so the call is written by hand inside `src/api/`.
+- Risk: the shape can drift from the API. Low: one endpoint, covered by `src/api/health.spec.ts`
+  and the API's exact-JSON tests.
+- Mitigation today: runtime shape validation in `fetchHealth`. ESLint blocks `fetch` outside `src/api/`.
+- Triggered by: P0-02 adds Scramble and the generated client.
+- Resolution: replace `health.ts` with the generated client. `npm run api:generate` becomes real.
+- Owner: Claude Code
+- Status: open
+
+### TD-002 — Unmaintained MinIO images pinned for local use
+- Where: `docker-compose.yml` (`minio`, `minio-init`)
+- What we accepted: 2026-11-11, P0-01, condition C2. `minio/minio` and `minio/mc` are no longer
+  published (Docker Hub 404; GitHub repo archived). The last available images,
+  `bitnamilegacy/minio:2025.7.23-debian-12-r5` and `bitnamilegacy/minio-client:2025.7.21-debian-12-r3`,
+  are pinned for **local use only**.
+- Risk: no security fixes. They run locally on loopback-mapped ports with throwaway data. Low.
+- Mitigation today: never used outside local development. The API speaks plain S3, so the image can be
+  swapped without code changes.
+- Triggered by: Claude's ruling on the proposal in `P0-01-review.md` (SeaweedFS recommended, RustFS as
+  an alternative), at the latest when P0-02 CI needs an S3 service container.
+- Resolution: switch the stand-in, verify HeadBucket, presigned PUT/GET and CORS, close this row.
+- Owner: Claude Code
+- Status: open
+
+### TD-003 — Shallow liveness route for the load balancer
+- Where: `api/routes/api.php`, P0-03 Terraform (ALB target group)
+- What we accepted: 2026-11-11, P0-01, condition C3. `/api/v1/health` checks Redis and storage and
+  answers 503 when either fails. If the load balancer used it, a Redis or storage blip would drain
+  every API task.
+- Risk: none while there is no environment. High if P0-03 points the ALB at `/api/v1/health`.
+- Mitigation today: no load balancer exists.
+- Triggered by: P0-03.
+- Resolution: add a liveness route that only proves the PHP process answers (for example by re-enabling
+  Laravel's `/up`, which P0-01 removed from the skeleton, or a `/api/v1/live`). Point the ALB at it and
+  keep `/api/v1/health` for monitoring.
+- Owner: Claude Code (P0-03)
+- Status: open
+
+### TD-004 — Health endpoint hardening before staging
+- Where: `api/routes/api.php`, `api/app/Support/Health/DatabaseCheck.php`, PHP/web server config
+- What we accepted: 2026-11-11, P0-01, tracked item T4 and review limits 8–9. No rate limit on
+  `/api/v1/health`; no explicit database connect timeout (a black-holed host waits for the libpq
+  default); PHP sends `X-Powered-By`.
+- Risk: none locally. On a public host, an unthrottled endpoint that touches three services, slow
+  health answers, and a version banner.
+- Mitigation today: no public environment.
+- Triggered by: P0-03, before staging is reachable.
+- Resolution: throttle the route, set `connect_timeout` on the pgsql connection, and turn off
+  `expose_php` in the API image.
+- Owner: Claude Code (P0-03)
+- Status: open
+
+### TD-005 — CORS allows every origin
+- Where: Laravel's default CORS handling for `api/*` (`Access-Control-Allow-Origin: *`)
+- What we accepted: 2026-11-11, P0-01. The only route is a public status report, and the web app
+  reaches the API through the Vite proxy.
+- Risk: none today. Not acceptable once authenticated routes exist.
+- Mitigation today: no authenticated routes. Bearer tokens (phase 1) are not sent automatically by
+  browsers.
+- Triggered by: phase 1, before the first authenticated route.
+- Resolution: publish `config/cors.php` with an allow-list per environment, and add a test.
+- Owner: Claude Code
+- Status: open
+
+### TD-006 — Moderate npm advisories in web dev tooling
+- Where: `web/package-lock.json`. `glob`/`minimatch` via `@vue/test-utils` → `js-beautify` →
+  `editorconfig`, and `typescript-eslint` packages.
+- What we accepted: 2026-11-11, P0-01. 13 moderate advisories, all dev-only. `npm audit --omit=dev`
+  reports 0. The only offered fix is a breaking downgrade of `@vue/test-utils`.
+- Risk: dev machines and CI only. Nothing ships to browsers.
+- Mitigation today: none needed beyond the dev-only scope.
+- Triggered by: a non-breaking fix upstream. Review at P0-02 when CI runs `npm ci`.
+- Resolution: update the affected packages, re-run `npm audit`.
+- Owner: Claude Code
+- Status: open

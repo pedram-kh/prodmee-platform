@@ -1,6 +1,6 @@
 # P0-01 Repository skeleton, local stack, empty apps — plan
 
-Status: Proposed, awaiting clearance · 2026-11-11 · Author: Claude Code · Mode A (adds a route, new
+Status: Cleared 2026-11-11 (rulings below) · 2026-11-11 · Author: Claude Code · Mode A (adds a route, new
 translation keys, dependencies and services)
 Inventory: `docs/reviews/P0-01-inventory.md`
 
@@ -20,7 +20,7 @@ Inventory: `docs/reviews/P0-01-inventory.md`
     "failing" for each, with no error details.
   - Tests run on the same Postgres as development, in a separate test database.
   - Every check named in `CLAUDE.md` §7 gets a real script: tests, static analysis, formatting,
-    typecheck, lint, translation parity. The API-client generator is a placeholder until P1.
+    typecheck, lint, translation parity. The API-client generator is a placeholder until P0-02 (P7).
 - **Why this way:**
   - Postgres everywhere, tests included, because SQLite hid real failures before (A11). The old
     platform tests on SQLite (inventory I3).
@@ -35,8 +35,7 @@ Inventory: `docs/reviews/P0-01-inventory.md`
   - No CI (P0-02).
   - No AWS or Terraform (P0-03).
   - No users table, login, companies or any feature (phase 1). No Horizon, Sanctum or Pennant.
-  - No real OpenAPI client generation: `api:generate` is a placeholder until P1 or the first
-    endpoint the web consumes beyond health (see P7).
+  - No real OpenAPI client generation: `api:generate` is a placeholder until P0-02 (see P7).
   - No Playwright (`npm run e2e` is not created; see P6).
   - No design tokens ported (phase 1).
 - **Risk:** PROD-DATA RISK: NONE (line below). Other risks:
@@ -351,3 +350,44 @@ language switch.
 ## Deploy-log entry
 
 deploy-log entry: none (no environment yet).
+
+## Rulings
+
+Cleared to build on 2026-11-11 by Claude (CTO), relayed by Pedram.
+
+- **P1 = A**: the API runs on the host.
+- **P2 = A**: phpredis. Pedram runs `pecl install redis`.
+- **P3 = A**: project-specific ports.
+- **P4 = A**: 503 with the success envelope when any check fails.
+- **P5 = A**: remove every default migration, plus the `User` model and factory.
+- **P6 = A**: `i18n:check` runs from `web/`, `e2e` is not created, CLAUDE.md §7 is updated.
+- **P7 = A**: `api:generate` stays a placeholder until P0-02.
+- **P8 = A**: the build happens on `chunk/p0-01-repo-skeleton`.
+- **P9 = A**: Node 26. Pedram runs `nvm install 26`. Confirm the LTS line on nodejs.org and stop if it
+  is not 26.
+- T1–T8 accepted as written.
+
+Conditions:
+- **C1.** Fix the plan: the opening said `api:generate` is a placeholder "until P1". It is P0-02 (P7).
+  Fixed above.
+- **C2.** MinIO: before S1, check whether the `minio/minio` and `minio/mc` images are still published
+  and maintained. If not, pin the last available tag for LOCAL use only, add a tech-debt row, and
+  propose a maintained S3-compatible replacement in the review. Do not switch without asking.
+- **C3.** Add a tech-debt row: P0-03 must give the load balancer a shallow liveness route, separate from
+  `/api/v1/health`, so a Redis or storage blip does not drain the API.
+- **C4.** `.env.example`: `CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`, `SESSION_DRIVER=array`
+  (stateless API).
+- **C5.** In the S5 docs commit, also:
+  - `00-MASTER-ARCHITECTURE.md`: correct the statements overturned by inventory premises 1–3. Ported
+    code needs new Pest tests and Larastan. S3 and SES must be set up again in the new AWS account.
+    P0-03 infrastructure is a new design, not an extension.
+  - `04-API-DESIGN.md`: record the health endpoint exception (503 with the success envelope).
+  - `03-DATA-MODEL.md` §15: add the open question "usage cost unit: whole minor units lose
+    precision; proposed: micro-units" (premise 5).
+  - `MIGRATION-PLAN.md` §8: add an open question on legacy showcase deep links through
+    `legacy_id_map` (premise 6), and note that hard-deleting superseded login codes is accepted
+    (premise 7).
+- **C6.** Append these rulings and conditions to this file under "Rulings". Done here.
+- **Build instruction:** build S1–S5 on `chunk/p0-01-repo-skeleton`, each sub-step green. Write
+  `P0-01-review.md` and `P0-01-break-reverts.md` with verbatim output and screenshots. Make the
+  feature commit, then the docs commit. Do NOT push. Stop and report the two SHAs.

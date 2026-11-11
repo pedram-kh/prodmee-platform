@@ -1,6 +1,7 @@
 # CLAUDE.md — instructions for Claude Code
 
-Read this first, every session. Dated 2026-11-11; re-read and re-dated at every phase boundary.
+Read this first, every session. Dated 2026-11-11 (§7 updated in P0-01); re-read and re-dated at every
+phase boundary.
 
 You are the **builder** on the Prodmee platform. Pedram decides. Claude (in the Prodmee Project) is the
 CTO and independent reviewer; it is read-only and never writes to the repository, so every change it
@@ -81,18 +82,22 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
+Exact scripts as built in P0-01. The API runs on the host (PHP 8.4 + `redis` extension); Node 26 from
+`web/.nvmrc`.
+
 ```
-docker compose up -d                    # local stack
-cd api && composer test                 # Pest on Postgres
-cd api && composer analyse              # Larastan
-cd api && composer format               # Pint
-cd web && npm run typecheck && npm run lint && npm run test
-cd web && npm run api:generate          # regenerate the API client
-npm run i18n:check                      # translation key parity
-npm run e2e                             # Playwright
+docker compose up -d                    # local stack: Postgres 5440, Redis 6390, S3 stand-in 9020, Mailpit 1030/8030
+cd api && composer test                 # Pest on Postgres (database prodmee_test)
+cd api && composer analyse              # Larastan, level max, no path filters
+cd api && composer format               # Pint (writes); `composer format:check` only checks
+cd api && php artisan serve --port=8010 # API on the host (needs api/.env, created by Pedram)
+cd web && npm run typecheck && npm run lint && npm run format:check && npm run test
+cd web && npm run i18n:check            # translation key parity (runs from web/, P0-01 P6)
+cd web && npm run api:generate          # placeholder until P0-02
+cd web && npm run dev                   # web on 5180, proxies /api to 8010
 ```
 
-(Exact scripts are created in phase 0; update this section when they change.)
+`npm run e2e` (Playwright) does not exist yet; it is added in the chunk that introduces Playwright.
 
 ## 8. Never
 

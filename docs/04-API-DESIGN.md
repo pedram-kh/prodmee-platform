@@ -56,3 +56,12 @@ Script breakdowns, imports and bulk emails return `202` with a job resource
 
 No auth, read-only, sanitized: `/api/v1/public/share/{token}`, `/api/v1/public/showcase/{token}`,
 `/api/v1/public/showcase/{token}/projects/{id}`, public profiles and public stories when those phases land.
+
+## Health endpoint (exception to the error shape)
+
+`GET /api/v1/health` (P0-01) is public and reports `database`, `redis` and `storage` as `ok` or
+`failing`. It answers `200` when every check is ok and `503` when any check is failing, and in both
+cases the body keeps the **success envelope**: `{ "data": { "status": "ok|failing", "checks": { … } } }`.
+It is a status report, not an error, so the `error` shape above does not apply. The body never
+contains exception messages, hosts or credentials. A shallow liveness route for the load balancer is
+added separately in P0-03 (`docs/tech-debt.md` TD-003).

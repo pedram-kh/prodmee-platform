@@ -44,18 +44,18 @@ each side separately and passed data between iframes).
 
 | Layer | Choice | Why |
 |---|---|---|
-| Backend | **Laravel 13, PHP 8.4** | Same as the current production build, so proven code ports directly. Mature queues, policies, mail, notifications, broadcasting. |
+| Backend | **Laravel 13, PHP 8.4** | Same as the current production build, so proven code ports with little change. Ported code still needs new Pest tests on Postgres and must pass Larastan: the old code has PHPUnit tests on SQLite and no static analysis (P0-01 inventory, premise 1). Mature queues, policies, mail, notifications, broadcasting. |
 | Database | **PostgreSQL 16** (RDS) | Relational data with strong integrity needs (deals, votes, money). JSONB for AI outputs and flexible forms. Full-text search for stories and the crew directory without a separate search service. |
 | Cache, locks, queues, realtime fan-out | **Redis 7** (ElastiCache) + **Laravel Horizon** | One service for queues, cache, rate limits and broadcast pub/sub. Horizon gives a dashboard for failed and slow jobs. |
 | Realtime | **Laravel Reverb** (WebSockets) | Self-hosted, first-party Laravel. Needed for DMs, notifications and live negotiation threads. Added in the Social phase; earlier phases poll. |
-| Files | **S3** private buckets, presigned upload and download | Bytes never pass through the API servers. Already working in the current build. |
-| Email | **SES** | Already set up in the current build. Every outbound mail is behind a flag, default off. |
+| Files | **S3** private buckets, presigned upload and download | Bytes never pass through the API servers. The pattern is proven in the current build, but buckets, CORS and IAM are set up again in the new AWS account (P0-03). |
+| Email | **SES** | Proven in the current build, but the new AWS account needs its own domain identity and DKIM, and a new request to leave the SES sandbox (lead time before staging email works). Every outbound mail is behind a flag, default off. |
 | AI | **Anthropic API**, Claude models, native tool use, streaming | Sícala, document auto-fill and script breakdowns. Model chosen per company. |
 | Frontend | **Vue 3 + TypeScript + Vite**, Vue Router, Pinia, vue-i18n | Same framework as the current build. TypeScript because the app grows from 20 files to several hundred; types catch mistakes Claude Code would otherwise make across modules. |
 | API contract | **OpenAPI** generated from Laravel (Scramble), TypeScript client generated from it | Backend and frontend can never silently disagree about a field name or shape. |
 | Feature flags | **Laravel Pennant** | Server-side flags, stored in the database, readable by the frontend. |
 | Tests | **Pest** (on Postgres), **Vitest**, **Playwright** | Tests run on the production database engine from day one (Catalyst lesson). |
-| Infrastructure | **Terraform**, AWS ECS Fargate, RDS, ElastiCache, S3, CloudFront, SES, Route 53, ACM, Secrets Manager | Same family as the current build, extended. |
+| Infrastructure | **Terraform**, AWS ECS Fargate, RDS, ElastiCache, S3, CloudFront, SES, Route 53, ACM, Secrets Manager | Same AWS services as the current build, but a new design in P0-03, not an extension: the old Terraform uses the default VPC, has no remote state, no Redis, and keeps secret values in state (P0-01 inventory, premise 3). |
 | CI/CD | **GitHub Actions** | Tests and gates on every push; deploys are separate, manual, and logged. |
 
 Rejected alternatives:
@@ -248,7 +248,8 @@ notifications and live offer threads, with private channels authorized by the sa
 
 ## 14. Infrastructure
 
-New AWS environment, separate from the old platform.
+New AWS environment, separate from the old platform, designed from scratch in P0-03 (dedicated VPC,
+remote state with locking, no secret values in Terraform state). The old Terraform is reference only.
 
 | Component | Service | Notes |
 |---|---|---|
