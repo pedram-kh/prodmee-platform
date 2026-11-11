@@ -76,16 +76,20 @@ a ritual that was skipped, named.
 - Status: open
 
 ### TD-004 — Health endpoint hardening before staging
-- Where: `api/routes/api.php`, `api/app/Support/Health/DatabaseCheck.php`, PHP/web server config
+- Where: `api/routes/api.php`, `api/app/Support/Health/DatabaseCheck.php`,
+  `api/app/Support/Health/RedisCheck.php`, `api/config/database.php`, PHP/web server config
 - What we accepted: 2026-11-11, P0-01, tracked item T4 and review limits 8–9. No rate limit on
   `/api/v1/health`; no explicit database connect timeout (a black-holed host waits for the libpq
-  default); PHP sends `X-Powered-By`.
+  default); no explicit Redis connect timeout (phpredis waits for its default, and the `default`
+  connection retries up to 3 times with backoff); PHP sends `X-Powered-By`. Redis timeout added
+  2026-11-11 by the P0-01 review (F3).
 - Risk: none locally. On a public host, an unthrottled endpoint that touches three services, slow
   health answers, and a version banner.
 - Mitigation today: no public environment.
 - Triggered by: P0-03, before staging is reachable.
-- Resolution: throttle the route, set `connect_timeout` on the pgsql connection, and turn off
-  `expose_php` in the API image.
+- Resolution: throttle the route, set `connect_timeout` on the pgsql connection, set a Redis
+  connect timeout (`timeout` on the Redis connection, with retries bounded for the health check), and
+  turn off `expose_php` in the API image.
 - Owner: Claude Code (P0-03)
 - Status: open
 

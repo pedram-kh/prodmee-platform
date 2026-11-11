@@ -1,7 +1,8 @@
 # Prodmee platform — local development stack (P0-01).
 # Services only; the API and web app run on the host (P0-01 plan, P1 = A).
 # Every credential here is a fixed, local-only value. No .env file is read.
-# Host ports are project-specific to avoid clashes with other local stacks (P3 = A).
+# Host ports are project-specific (P3 = A) and bound to 127.0.0.1 only, so nothing is reachable
+# from the network (P0-01 review fix F1).
 
 name: prodmee
 
@@ -13,7 +14,7 @@ services:
       POSTGRES_USER: prodmee
       POSTGRES_PASSWORD: prodmee-local
     ports:
-      - "5440:5432"
+      - "127.0.0.1:5440:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -26,7 +27,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6390:6379"
+      - "127.0.0.1:6390:6379"
     volumes:
       - redis-data:/data
     healthcheck:
@@ -44,8 +45,8 @@ services:
       MINIO_ROOT_USER: prodmee
       MINIO_ROOT_PASSWORD: prodmee-local
     ports:
-      - "9020:9000"
-      - "9021:9001"
+      - "127.0.0.1:9020:9000"
+      - "127.0.0.1:9021:9001"
     volumes:
       - minio-data:/bitnami/minio/data
     healthcheck:
@@ -72,8 +73,8 @@ services:
   mailpit:
     image: axllent/mailpit:v1.33.1
     ports:
-      - "1030:1025"
-      - "8030:8025"
+      - "127.0.0.1:1030:1025"
+      - "127.0.0.1:8030:8025"
     healthcheck:
       test: ["CMD", "/mailpit", "readyz"]
       interval: 5s

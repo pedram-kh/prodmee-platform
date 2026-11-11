@@ -20,7 +20,7 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-11 (P0-01)
 - Active phase: 0 — Setup
-- HEAD: the P0-01 docs commit on `chunk/p0-01-repo-skeleton`, feature commit `20c7189`.
+- HEAD: `P0-01: review fixes` on `chunk/p0-01-repo-skeleton` (feature `20c7189`, docs `62b6de4`).
   **Not pushed**; `origin/main` is at `4eb2b00`.
 - Done:
   - P0-00 foundation docs (`b4c7705`).
@@ -28,9 +28,9 @@ to `resumption-history.md`._
     `/api/v1/health`, empty web app with an EN/ES health page, all local gates green. Break-reverts
     BR1–BR7 logged.
 - Open threads:
-  - Claude reviews `P0-01-review.md`. Decisions asked there: the empty test environment fixture,
-    the web dependency differences, and the maintained S3 stand-in (TD-002).
-  - Push of the branch after clearance.
+  - P0-01 accepted with fixes (rulings in `P0-01-review.md`). Pedram walks the result, then the
+    push of the branch.
+  - P0-02 first sub-step: switch the S3 stand-in to SeaweedFS after testing it (TD-002).
   - Earlier open questions: `03-DATA-MODEL.md` §15 (now Q1–Q6) and `MIGRATION-PLAN.md` §8 (now
     M1–M6), error tracking vendor, domain.
 - Next: P0-02 — CI on GitHub Actions (backend tests on Postgres, Larastan, Pint, web gates, i18n
@@ -39,8 +39,8 @@ to `resumption-history.md`._
 - Traps learned:
   - Laravel 13's skeleton ships `CLAUDE.md`/`AGENTS.md` with agent instructions (Boost). Removed;
     do not follow.
-  - `laravel/pao` turns tool output into JSON when an agent runs it. Use `PAO_DISABLE=1` for
-    readable logs (Pint ignores it).
+  - `laravel/pao` (a Laravel 13 skeleton default) turns tool output into JSON for agents. Removed in
+    the P0-01 review fixes. Pint's own PHAR still prints one JSON line; that is expected.
   - `docker compose up -d --wait` exits 1 because of the one-shot `minio-init`. Use `up -d`, or plan
     around it in CI.
   - The official MinIO images are gone (TD-002).

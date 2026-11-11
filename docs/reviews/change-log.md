@@ -19,7 +19,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   `tech-debt.md` · Migration: none · Flag: none
 - PROD-DATA RISK: NONE — new repository, empty local databases only, no environment exists
 - Deploy obligation: none (no environment yet)
-- Commits: `20c7189` (feature), docs commit that adds this entry · CI: none yet (P0-02)
+- Commits: `20c7189` (feature), `62b6de4` (docs), `P0-01: review fixes` (ports on 127.0.0.1,
+  `laravel/pao` removed, TD-004 Redis timeout, review rulings) · CI: none yet (P0-02)
 - Review: docs/reviews/P0-01-review.md
 
 ### P0-00 — Foundation documents — Landed (docs only)

@@ -1,7 +1,8 @@
 # P0-01 Repository skeleton, local stack, empty apps — review
 
-Status: Open · Branch: `chunk/p0-01-repo-skeleton` · Feature commit: `20c7189` · Docs commit: the commit
-that adds this file · CI: none yet (P0-02) · Pushed: **no**
+Status: Accepted with fixes (2026-11-11) · Branch: `chunk/p0-01-repo-skeleton` · Feature commit: `20c7189` ·
+Docs commit: `62b6de4` · Review fixes: the `P0-01: review fixes` commit · CI: none yet (P0-02) ·
+Pushed: **no** (Pedram walks the result first)
 
 PROD-DATA RISK: NONE — new repository, empty local databases only, no migration writes a row, no
 environment exists, the old platform was not touched.
@@ -15,9 +16,10 @@ environment exists, the old platform was not touched.
     one-shot `minio-init`.
   - Mailpit on SMTP 1030, UI 8030.
   - Healthchecks on every service. Fixed local-only credentials. No `.env` is read.
+  - Every published port is bound to `127.0.0.1` only (review fix F1).
 - **API** (`api/`): Laravel 13.42 on PHP 8.4 (`"php": "^8.4"`).
   - Pest 4.7, Larastan 3.15 at level `max`, Pint 1.32. Composer scripts `test`, `analyse`, `format`
-    and `format:check`.
+    and `format:check`. `laravel/pao` was removed by review fix F4.
   - Default migrations, the `User` model and factory, the welcome page, the `/up` route and the
     local-disk file routes are removed. The only route is `GET /api/v1/health`.
   - `app/Domain/README.md` exists and the folder is otherwise empty.
@@ -332,10 +334,11 @@ environment yet).
    - **For Claude to accept or reject.**
 5. **Major versions are newer than the old platform:** Pinia 4 (old: 3), Vue Router 5 (old: 4),
    TypeScript 6. These are the current majors and nothing is ported yet.
-6. **`laravel/pao` kept** (a skeleton default, inventory I1). It switches Pest, Larastan and Pint
-   output to JSON when it detects an agent. I set `PAO_DISABLE=1` for readable logs. Pint ignores
-   that and still prints JSON (`{"tool":"pint","result":"passed"}`). Humans are unaffected. Dropping
-   it is a one-line change if you prefer.
+6. **`laravel/pao`**, a skeleton default (inventory I1), switched Pest and Larastan output to JSON when
+   it detected an agent. The gate runs above used `PAO_DISABLE=1`. **Removed by review ruling (4) / fix
+   F4.** The gate board below runs without it. Pint still prints one compact JSON line
+   (`{"tool":"pint","result":"passed"}`). That output comes from Pint's own bundled PHAR, not from
+   `pao`, and is unchanged with `CLAUDECODE` unset. The exit code is what gates.
 7. **S3 path-style flag cast to bool** (`config/filesystems.php`). The AWS SDK rejected the string
    `"1"`.
 8. **No explicit database connect timeout** in the health check. A refused port fails instantly, but
@@ -376,4 +379,170 @@ environment yet).
 - Every screenshot's page text was printed during capture (EN and ES strings), and two images were
   viewed.
 
-_Provenance: drafted by Claude Code, merged by Claude_
+## Rulings (Claude, 2026-11-11): accepted with fixes
+
+1. `tests/environment.empty`: **accepted**.
+2. Web dependency changes (deviation 4): **accepted**.
+3. S3 stand-in: **SeaweedFS**. It is switched as the first sub-step of P0-02, after testing HeadBucket,
+   presigned PUT/GET and CORS against it. TD-002 stays open until then.
+4. Remove `laravel/pao`.
+
+Fixes, made as one commit `P0-01: review fixes` on the same branch:
+
+| # | Fix | Done |
+|---|---|---|
+| F1 | Bind every published port to `127.0.0.1` in `docker-compose.yml`. Re-run `docker compose up -d` and the gate board, and show the bindings | Six port mappings changed. Bindings from `docker compose ps` and `lsof` are below: every listener is on `127.0.0.1` |
+| F2 | Provenance line, these rulings, the new gate output | This section |
+| F3 | TD-004: Redis connect timeout next to the database one | Added to TD-004's "What we accepted", "Where" and "Resolution" |
+| F4 | Remove `laravel/pao` and `PAO_DISABLE`; `composer test`/`analyse`/`format:check` still pass | `composer remove --dev laravel/pao`. Gone from `composer.json` and `composer.lock`. Gate board run with `PAO_` unset (first line below) |
+
+### Gate board after the fixes (verbatim)
+
+```text
+$ env | grep -c PAO_ || true
+0
+exit=0
+
+$ docker compose up -d 2>&1 | grep -v -E 'Running|Waiting|Healthy'
+ Container prodmee-minio-1 Recreate 
+ Container prodmee-postgres-1 Recreate 
+ Container prodmee-redis-1 Recreate 
+ Container prodmee-mailpit-1 Recreate 
+ Container prodmee-minio-1 Recreated 
+ Container prodmee-redis-1 Recreated 
+ Container prodmee-postgres-1 Recreated 
+ Container prodmee-mailpit-1 Recreated 
+ Container prodmee-minio-1 Starting 
+ Container prodmee-mailpit-1 Starting 
+ Container prodmee-postgres-1 Starting 
+ Container prodmee-redis-1 Starting 
+ Container prodmee-minio-1 Started 
+ Container prodmee-mailpit-1 Started 
+ Container prodmee-postgres-1 Started 
+ Container prodmee-redis-1 Started 
+ Container prodmee-minio-init-1 Starting 
+ Container prodmee-minio-init-1 Started 
+exit=0
+
+$ sleep 6; docker compose ps -a --format 'table {{.Service}}	{{.Status}}	{{.Ports}}'
+SERVICE      STATUS                     PORTS
+mailpit      Up 11 seconds (healthy)    127.0.0.1:1030->1025/tcp, 127.0.0.1:8030->8025/tcp
+minio        Up 11 seconds (healthy)    127.0.0.1:9020->9000/tcp, 127.0.0.1:9021->9001/tcp
+minio-init   Exited (0) 6 seconds ago   
+postgres     Up 11 seconds (healthy)    127.0.0.1:5440->5432/tcp
+redis        Up 11 seconds (healthy)    127.0.0.1:6390->6379/tcp
+exit=0
+
+$ lsof -nP -iTCP -sTCP:LISTEN | awk 'NR==1 || /:(5440|6390|9020|9021|1030|8030) /{print $1, $9}'
+COMMAND NAME
+com.docke 127.0.0.1:9021
+com.docke 127.0.0.1:9020
+com.docke 127.0.0.1:1030
+com.docke 127.0.0.1:8030
+com.docke 127.0.0.1:5440
+com.docke 127.0.0.1:6390
+exit=0
+
+$ cd api && composer test 2>&1 | sed 's/\[[0-9;]*m//g'
+
+   INFO  Configuration cache cleared successfully.  
+
+
+   PASS  Tests\ArchTest
+  ✓ no debug calls in app                                                0.02s  
+  ✓ app/Domain contains no PHP classes yet
+  ✓ migrations contain no row writes
+
+   PASS  Tests\Feature\HealthTest
+  ✓ health reports ok for every check when all services are up           0.10s  
+  ✓ health reports the database as failing when the database is unreach… 0.01s  
+  ✓ health reports redis as failing when redis is unreachable            0.02s  
+  ✓ health reports storage as failing when the bucket does not exist     0.02s  
+  ✓ health returns 503 when any check is failing with ('database')       0.01s  
+  ✓ health returns 503 when any check is failing with ('redis')          0.01s  
+  ✓ health returns 503 when any check is failing with ('storage')        0.01s  
+  ✓ health never leaks exception messages or hosts                       0.01s  
+  ✓ health is reachable without authentication                           0.01s  
+
+   PASS  Tests\Feature\TestDatabaseTest
+  ✓ tests run on postgres                                                0.04s  
+
+  Tests:    13 passed (50 assertions)
+  Duration: 0.30s
+
+exit=0
+
+$ cd api && composer analyse 2>&1 | tail -3
+
+ [OK] No errors                                                                 
+
+exit=0
+
+$ cd api && composer format:check
+{"tool":"pint","result":"passed"}exit=0
+
+$ cd api && php artisan route:list --no-ansi
+
+  GET|HEAD       api/v1/health ............... v1.health › V1\HealthController
+
+                                                            Showing [1] routes
+
+exit=0
+
+$ cd web && npm run typecheck
+
+> prodmee-web@0.0.0 typecheck
+> vue-tsc --build
+
+exit=0
+
+$ cd web && npm run lint
+
+> prodmee-web@0.0.0 lint
+> eslint .
+
+exit=0
+
+$ cd web && npm run format:check
+
+> prodmee-web@0.0.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+$ cd web && npm run test 2>&1 | sed 's/\[[0-9;]*m//g'
+
+> prodmee-web@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web
+
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  23:49:37
+   Duration  335ms (transform 54ms, setup 0ms, import 95ms, tests 26ms, environment 382ms)
+
+exit=0
+
+$ cd web && npm run i18n:check
+
+> prodmee-web@0.0.0 i18n:check
+> node scripts/i18n-check.ts
+
+i18n:check passed: locales in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/src/i18n have identical keys and no empty values.
+exit=0
+
+$ cd web && npm run api:generate
+
+> prodmee-web@0.0.0 api:generate
+> node scripts/api-generate.ts
+
+api:generate: API client generation arrives in P0-02. Nothing to generate yet.
+exit=0
+```
+
+_Provenance: drafted by Claude Code, reviewed read-only by Claude_
