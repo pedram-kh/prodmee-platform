@@ -15,9 +15,11 @@ on:
 permissions:
   contents: read
 
+# Superseded runs on a branch are cancelled to save minutes; runs on main never are, so every
+# commit on main keeps its own complete result (P0-02 workflow review, W1).
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   api:
