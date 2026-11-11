@@ -1,0 +1,150 @@
+# Phases
+
+Status: Draft v1 · 2026-11-11 · Owner: Claude (CTO) · Decision-maker: Pedram
+
+The build is split into nine phases. Only the phase named in `ACTIVE-PHASE.md` is built; the others are
+reference. Each phase ends with something complete and usable on **staging**. Production is created in
+phase 8, when the old platform's data is imported and users move over.
+
+Order rule: each phase only depends on phases before it. Inside a phase, work is split into numbered
+chunks (`P<phase>-<nn>`, for example `P1-04`), each following the loop in `PROCESS.md`.
+
+---
+
+## Phase 0 — Setup
+
+**Goal:** an empty but real platform: repository, local stack, CI gates, staging environment, and the
+production records, before any feature code.
+
+- Repository `prodmee-platform` with `api/`, `web/`, `infra/`, `docs/`, `CLAUDE.md`
+- Local stack in Docker Compose: Postgres 16, Redis, MinIO (S3), Mailpit
+- CI on GitHub Actions: backend tests on Postgres, static analysis (Larastan), formatting (Pint),
+  frontend typecheck, lint, unit tests, i18n key parity, OpenAPI client up to date
+- Terraform for **staging**: VPC, RDS, ElastiCache, S3, CloudFront, ECS (api, worker), SES, Secrets Manager
+- First staging deploy of an empty app with a health check
+- `deploy-log.md` opened with its template; one database restore rehearsed on staging and recorded
+- Error tracking and log retention chosen (`services.md`)
+
+**Exit:** a commit on `main` passes every gate in CI; staging serves the empty app; a restore has been
+done once and logged.
+
+## Phase 1 — Foundation
+
+**Goal:** the shared core every door stands on.
+
+- **Identity:** accounts, passwordless login codes, tokens, public profile (roles, languages,
+  locations, skills, links, credits, photo)
+- **Tenancy:** companies, memberships and roles, invitations, company switcher, branding
+  ("Powered by Prodmee"), company settings, fail-closed scoping with its test suite
+- **Platform:** files (presigned upload and download, collections, visibility), notifications (in-app,
+  polling), activity log, feature flags, usage and cost per model and per company, usage caps
+- **Sícala core:** conversations stored, streaming replies, tool registry, confirmation flow, per-door
+  prompts, model per company, attachments; first tools are profile and navigation only
+- **App shell:** door switcher (only doors the user has), layout, design system ported from the
+  current build, EN and ES
+- **Admin:** platform admin (companies, users), company admin (members, invitations, roles, API key,
+  model, usage)
+
+**Exit:** two companies on staging cannot see each other's data (proven by tests and break-reverts);
+a user in two companies switches between them; Sícala streams a reply and runs a confirmed tool.
+
+## Phase 2 — Slate
+
+**Goal:** the producer door at full depth. Everything the current production build does, plus the
+project-depth features from the later prototypes.
+
+- **Core (parity with production):** projects, 8-stage board with drag and drop, filters (including
+  people), one-pager, edit, access (members, externals), co-productions between companies, checklist,
+  comments, links, documents by collection, cover, auto-fill from documents, sales pipeline and buyers,
+  single-project share links, showcases
+- **Depth:** budget plan (categories, line items, currency, spent vs budget), talent shortlist,
+  pre-production lists and document buckets, production documents with a current version, distribution
+  list and "notify cast and crew" email, post and delivery buckets, decks, media
+- **Sícala tools** for all of the above
+
+**Exit:** every feature in the production build works on staging; the depth features match vJul23.
+
+## Phase 3 — Greenlight
+
+**Goal:** the greenlight committee, as described in the prototype.
+
+- Committee per company; approvers per stage
+- Six stages: submission and intake, initial review, gut-check, four-quadrant analysis, ready for
+  greenlight (22-document checklist), committee vote
+- Voting rules (one yes at approver gates, majority at quadrant and committee), close vote early,
+  needs development, reopen, reconsider, decision log, feed announcements
+- **Sícala tools** for the greenlight flow
+
+**Exit:** a project goes from submission to greenlit on staging, every rule covered by tests.
+
+## Phase 4 — Content marketplace
+
+**Goal:** the writer door and the producer's marketplace, as one shared record.
+
+- Writer persona and onboarding; publishing stories; documents public or gated
+- Producer side: discover, search and filter stories, interest, access requests, grants
+- Offers with six deal types, exclusivity, term, negotiation thread (offer, counter, revised, accept,
+  decline, withdraw), frozen competing offers
+- Accepted deal creates a project in the producer's company, linked to the story
+- **Sícala:** writer-door assistant and producer marketplace tools
+
+**Exit:** a writer and a producer complete a deal end to end on staging, each from their own door.
+
+## Phase 5 — Social
+
+**Goal:** the shared community layer across doors.
+
+- Feed with posts, media, links, likes, comments, reposts, share menu; system posts
+- Connections (request, accept, ignore, withdraw), follows, mini profile cards
+- Direct messages with unread counts; offer threads linked to deals
+- Realtime with Reverb for messages, notifications and live offer threads
+- Email notifications per user preference (flags default off)
+
+**Exit:** two users connect, message and see each other's posts in real time on staging.
+
+## Phase 6 — Executive Producer
+
+**Goal:** the script-breakdown and booking module, inside the Slate door (no iframe).
+
+- Choose a project screenplay; server-side text extraction; chunked AI breakdowns as background jobs
+  with progress: summary, budget overview, casting, crew, locations, equipment, product placement
+- Characters, AI character images (behind a flag; OpenAI image key per company)
+- Booking pipelines per department (slots, candidates, contacted to booked)
+- Cast table and crew table with custom columns, requirements, offers, legal documents, signed contracts
+- Job postings, applicants (board, grid, list, detail; ratings, notes, files; paged for 15,000 rows)
+- Per-user tab permissions and Sícala chat scope; CSV and PDF export; PT and FR languages
+- **Sícala tools** for EP
+
+**Exit:** a script goes from upload to full breakdown and booked roles on staging.
+
+## Phase 7 — Crew
+
+**Goal:** the crew door, sharing postings and applications with EP.
+
+- Crew persona and onboarding; departments, rates, availability calendar, reels, verification badges
+- Crew directory for producers (search, filters, invite)
+- Open postings for crew; apply; application status; invitations
+- **Sícala:** crew-door assistant
+
+**Exit:** a producer posts a role, a crew member applies from the crew door, the producer books them.
+
+## Phase 8 — Hardening, import and cutover
+
+**Goal:** production-ready, old data in, users moved.
+
+- Security review (tenancy, policies, file access, AI tool permissions), dependency audit
+- Load test against the scale targets; query review
+- Personal-data map complete; account export and erasure working
+- Production environment provisioned (Terraform), SES out of sandbox, backups and restore rehearsed
+- **Import rehearsals** against copies of the old database, at least two, counts reconciled
+- **Cutover:** freeze the old platform, final import, DNS switch, verification, users notified
+- Old platform kept read-only for the rollback window, then retired
+
+**Exit:** users work on the new platform with their old data; the old platform is read-only.
+
+---
+
+## What is not planned yet
+
+Billing and subscriptions, mobile apps, public marketing site, payments between producers and writers.
+Each will get its own phase when needed.

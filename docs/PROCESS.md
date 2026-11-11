@@ -1,0 +1,177 @@
+# Process — how we work
+
+Status: v1 · 2026-11-11 · Owner: Claude (CTO) · Decision-maker: Pedram
+
+This is the one manual for how work moves on the Prodmee platform. The numbered rules live in
+`STANDARDS.md`. Adapted from the Catalyst operating system, with its "do better" lessons applied.
+
+---
+
+## 1. Roles
+
+| Party | Role | Owns | Never does |
+|---|---|---|---|
+| **Pedram** | Founder, sole decision-maker, relay | Product decisions, rulings on Q-lists and P-lists, browser walks, the "go" to push and to deploy | Lets a change ship without Claude's clearance |
+| **Claude** (this Project) | CTO, architect, independent reviewer | Foundation docs, inventory questions, kickoffs with locked decisions, plan audits, spot-checks against the code, push clearance, one consolidated prompt per hop | Writes anything in the repository (code or docs); writes to the Project unless Pedram asks; accepts a chat summary as evidence |
+| **Claude Code** | Builder, full repository access | Inventories with `path:line`, plans, code, tests, draft review files, log entries, runbook drafts | Writes code before the plan is cleared; approves its own work; deploys |
+| **Operator** | Runs deployments | Snapshots, deploys, migrations, read-backs, the deploy log | Deploys anything not cleared and logged |
+
+Until production exists (phase 8), the operator is Pedram, deploying to staging. Who operates
+production is decided before phase 8.
+
+**Independence.** Claude and Claude Code are the same model in separate sessions. They share no
+reasoning, only files. Claude is **read-only**: it reads the docs and code straight from the GitHub
+repository at review time, checks claims against them, and never from Claude Code's summary. Every
+change Claude asks for is made and committed by Claude Code.
+
+**Claude's standing obligations.** Raise disagreements as explicit decisions, never concede scope
+silently. Reframe requests that hide security, data or scope implications. Verify load-bearing claims
+against code and tests. Answer "your call" with a decision and its reasoning, which Pedram can overrule.
+
+## 2. Units of work
+
+- Build chunks: `P<phase>-<nn>` (for example `P1-04`), listed in the phase spec.
+- Changes after a phase closes: `CH-<nnn>`, one number per change, never suffixes. Related changes are
+  grouped under a named arc in the log, not by numbering.
+
+## 3. Two modes
+
+### Mode A — full loop
+
+Required when a change touches any of: schema or migration, an API field or resource shape, a
+validation rule, a policy or permission, tenancy scoping, a route, a Sícala tool, a new translation
+key, a state machine, a scheduled or queued job, outbound email, file access, or anything
+security-relevant.
+
+| # | Step | Who | File | Gate to the next step |
+|---|---|---|---|---|
+| 1 | Read-only inventory | Claude writes the questions; Claude Code answers with `path:line` | `docs/reviews/<chunk>-inventory.md` | Pedram rules on Q1…Qn; rulings appended to the file |
+| 2 | Kickoff with locked decisions D1…Dn | Claude | The prompt; decisions are copied into the plan | Each decision states its intent; opens with the PROD-DATA RISK line |
+| 3 | Plan, then pause | Claude Code | `docs/reviews/<chunk>-plan.md` | No code until Claude clears it and Pedram rules on P1…Pn |
+| 4 | Build, sub-step by sub-step | Claude Code | Commits, each sub-step green | Any undeclared data risk found mid-build stops the build |
+| 5 | Walk | Pedram | `docs/reviews/<chunk>-walk.md` (W1…Wn) | Pedram's walk passes, desktop and phone width |
+| 6 | Review package | Claude Code writes; Claude reads and spot-checks; Claude Code applies any fixes | `<chunk>-review.md`, `<chunk>-break-reverts.md` | Claude reads them in full, not the chat summary |
+| 7 | Two commits: feature, then docs | Claude Code | Log entry Landed, tech-debt rows, resumption Part 2, deploy-log PENDING | Push held until Claude clears and Pedram says go |
+| 8 | Push and CI | Pedram | CI run URL in the review | CI green at the pushed commit; red reopens the chunk |
+| 9 | Deploy | Operator | `deploy-log.md` DEPLOYED, runbook filled | Read-backs recorded, or written "not read" |
+
+### Mode B — direct iteration
+
+For UI and copy polish only. Pedram iterates with Claude Code directly and commits per theme. Before
+each item Claude Code checks the Mode A triggers; if one is hit, it stops and says so, and Pedram
+chooses the full loop or an explicit exception. Close-out: commit list, one log entry per theme,
+translation and API-shape diffs, the stop-gate log, gates green at HEAD.
+
+## 4. Every plan explains itself
+
+Every `<chunk>-plan.md` opens with a section written for Pedram in plain language, before any
+technical detail:
+
+```
+## What we are building and why
+- What it does: <what the user will be able to do after this chunk>
+- How it works: <the technical approach, in plain words>
+- Why this way: <the reasons, including the main alternative considered and why it was rejected>
+- What it does not do yet: <deliberate limits, and which later chunk covers them>
+- Risk: <PROD-DATA RISK line, and anything else that could go wrong>
+```
+
+Claude does not clear a plan whose explanation is missing, vague, or does not match the technical
+sections below it.
+
+## 5. Questions before code
+
+Ambiguity is answered as structured questions with options:
+`Q3: A) … B) … C) … D) use your judgment`. Claude answers each with a recommendation and reasoning;
+Pedram forwards or overrules. Plans also list "open items I am tracking but not asking about", so
+nothing is decided silently.
+
+## 6. Data safety
+
+Live data is the platform's most important asset; this overrides speed, scope and convenience.
+The mechanisms are in `STANDARDS.md` §2. In short: the PROD-DATA RISK line on every kickoff, plan and
+review; migrations change structure only; data changes are separate commands with a dry run; new
+columns are additive; no casual deletion; a verified same-day snapshot before any deploy with
+migrations; outbound features ship with flags off; tooling never edits secrets.
+
+Until phase 8 there is no live user data: staging holds seed data only. The rules still apply from
+phase 0, so they are habits by the time real data arrives.
+
+## 7. Deployment
+
+- A push never deploys. Staging and production deploys are deliberate, run by the operator, and
+  recorded in `docs/runbooks/deploy-log.md` (one entry per deploy, newest first, PENDING then DEPLOYED).
+- A change that creates a deploy obligation opens a PENDING entry in its docs commit.
+- Batches with migrations, new infrastructure or one-off commands get a runbook
+  `docs/runbooks/deploy-<from>-<to>.md` with steps, exact commands, expected results and blank
+  `Result:` lines.
+- Any field nobody checked is written `not read`, never "passed".
+
+## 8. One home per fact
+
+| Question | The one file that answers it | Never answer it from |
+|---|---|---|
+| What changed and why? | `docs/reviews/change-log.md` | Commit messages, chat |
+| What is pushed? | `origin/main` (`git rev-list --left-right --count origin/main...HEAD` → `0 0`) | The resumption template |
+| What is deployed where? | `docs/runbooks/deploy-log.md` | Push history |
+| What is unfinished on purpose? | `docs/tech-debt.md` | Memory, review prose |
+| What is switched on? | `docs/feature-flags.md` plus a read-back | The admin page alone |
+| Test counts, pass/fail | The review file | A chat summary |
+| Where are we right now? | `docs/reviews/RESUMPTION-TEMPLATE.md` Part 2 | Old threads |
+
+## 9. Session rituals
+
+1. **Open.** Paste `RESUMPTION-TEMPLATE.md` as the first message of a new thread (Claude) or session
+   (Claude Code). Claude Code reads `CLAUDE.md`, this file, `STANDARDS.md`, `ACTIVE-PHASE.md` and the
+   active phase section, then states the HEAD commit before starting.
+2. **Close.** In the closing docs commit, Claude Code refreshes Part 2 of the resumption template:
+   new log entries, HEAD, open threads, owed deploy steps, traps learned. Part 2 keeps the current close
+   and the previous one; older closes move to `resumption-history.md`, which is not uploaded.
+3. **Switch threads** at a phase end, after a heavy review, when replies slow, or when the work changes kind.
+4. **Project snapshot.** The repository is the only working copy of the docs. Claude reads it directly
+   from GitHub during reviews, so nothing is synced after each chunk. The Project keeps a snapshot for
+   chats without repository access. At each phase boundary Claude tells Pedram the snapshot is due and,
+when Pedram says go, refreshes it (`KB-INDEX.md`). This is Claude's only write, and only to the Project. If the
+   Project and the repository disagree, the repository wins.
+5. **Re-read the foundation** (`CLAUDE.md`, architecture, conventions) at every phase boundary and
+   update their dates.
+
+## 10. Templates
+
+**Risk line** (top of every kickoff, plan and review):
+```
+PROD-DATA RISK: NONE — read-only / UI / additive, no existing row written.
+⚠️ PROD-DATA RISK: LOW|MEDIUM|HIGH — <plain words: "rewrites column Z on rows where Y, about N rows">
+```
+
+**Change-log entry** (`docs/reviews/change-log.md`):
+```
+### <chunk or CH-nnn> — <title> — Proposed | Landed
+- Why: <the problem>
+- What: <behaviour after the change>
+- Touched: <modules> · Migration: none | <name> · Flag: none | <name, default>
+- PROD-DATA RISK: <line>
+- Deploy obligation: <steps owed, or none>
+- Commits: <feature SHA>, <docs SHA> · CI: <run URL>
+- Review: docs/reviews/<chunk>-review.md
+```
+
+**Review file:**
+```
+# <chunk> <title> — review
+Status: Open | Approved with conditions | Closed — approved · Tip: <SHA> · CI: <run URL>
+## What shipped
+## Decisions (D1…) and how each was met
+## Gate board
+## Break-reverts (or link)
+## Production posture
+## Deviations and honest limits
+## Deferred (with triggers)
+## Spot-checks performed
+_Provenance: drafted by Claude Code, merged by Claude_
+```
+
+**Tech-debt entry:** Where · What we accepted (date, chunk, decision) · Risk · Mitigation today ·
+Triggered by · Resolution · Owner · Status.
+
+**Deploy-log entry:** see the template at the top of `docs/runbooks/deploy-log.md`.

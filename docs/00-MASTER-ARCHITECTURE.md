@@ -1,0 +1,304 @@
+# 00 — Master Architecture
+
+Status: Draft v1 · 2026-11-11 · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+
+This document is the technical foundation for the new Prodmee platform. It describes the system
+we are building to its final shape (the vJul23 prototype), even though we build it one phase at a
+time. "Design for final, build for active."
+
+---
+
+## 1. What we are building
+
+One platform, three doors, shared data:
+
+| Door | Who uses it | What it does |
+|---|---|---|
+| **Slate** (producer door) | Production companies and their teams | Development slate, project depth (budget, packaging, pre-production, production, post, delivery), sales pipeline, client showcases, greenlight committee, Content marketplace (discover stories, make offers), Executive Producer (script breakdown and booking) |
+| **Content** (writer door) | Writers and creators | Publish stories, control which documents are public or gated, answer access requests, negotiate offers |
+| **Crew** (crew door) | Film and TV crew | Professional profile, availability, job postings, applications, invitations |
+
+Shared across all doors: one account and login, a public profile, the social feed, connections,
+direct messages, notifications, and the Sícala AI assistant.
+
+The two sides of every marketplace are **one record**. A writer's story and the producer's offer on
+it are the same rows seen from two doors. A producer's job posting and a crew member's application
+are the same rows seen from two doors. This is the main thing the prototype could not do (it seeded
+each side separately and passed data between iframes).
+
+## 2. Constraints and assumptions
+
+- **Multi-company SaaS.** Many production companies use the platform, each with its own data, team,
+  branding ("Powered by Prodmee") and settings. Writers and crew are platform users, not company users.
+- **Fresh deployment.** A new AWS environment and a new database. The old platform
+  (`content.prodmee`) keeps running unchanged during the whole build.
+- **Full build first, import last.** The old platform's data is imported once, at the end, just
+  before cutover. See `MIGRATION-PLAN.md`.
+- **Languages.** UI in English and Spanish from day one. Portuguese and French are added with the
+  Executive Producer module (the prototype supports four). AI replies in the user's language.
+- **Scale targets (assumptions, revisit at each phase):** 50 companies, 2,000 producer-side users,
+  20,000 writers and crew, 10,000 stories, up to 15,000 applicants on a single job posting, 100
+  concurrent Sícala conversations. Nothing here needs more than one Postgres primary.
+
+## 3. Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Backend | **Laravel 13, PHP 8.4** | Same as the current production build, so proven code ports directly. Mature queues, policies, mail, notifications, broadcasting. |
+| Database | **PostgreSQL 16** (RDS) | Relational data with strong integrity needs (deals, votes, money). JSONB for AI outputs and flexible forms. Full-text search for stories and the crew directory without a separate search service. |
+| Cache, locks, queues, realtime fan-out | **Redis 7** (ElastiCache) + **Laravel Horizon** | One service for queues, cache, rate limits and broadcast pub/sub. Horizon gives a dashboard for failed and slow jobs. |
+| Realtime | **Laravel Reverb** (WebSockets) | Self-hosted, first-party Laravel. Needed for DMs, notifications and live negotiation threads. Added in the Social phase; earlier phases poll. |
+| Files | **S3** private buckets, presigned upload and download | Bytes never pass through the API servers. Already working in the current build. |
+| Email | **SES** | Already set up in the current build. Every outbound mail is behind a flag, default off. |
+| AI | **Anthropic API**, Claude models, native tool use, streaming | Sícala, document auto-fill and script breakdowns. Model chosen per company. |
+| Frontend | **Vue 3 + TypeScript + Vite**, Vue Router, Pinia, vue-i18n | Same framework as the current build. TypeScript because the app grows from 20 files to several hundred; types catch mistakes Claude Code would otherwise make across modules. |
+| API contract | **OpenAPI** generated from Laravel (Scramble), TypeScript client generated from it | Backend and frontend can never silently disagree about a field name or shape. |
+| Feature flags | **Laravel Pennant** | Server-side flags, stored in the database, readable by the frontend. |
+| Tests | **Pest** (on Postgres), **Vitest**, **Playwright** | Tests run on the production database engine from day one (Catalyst lesson). |
+| Infrastructure | **Terraform**, AWS ECS Fargate, RDS, ElastiCache, S3, CloudFront, SES, Route 53, ACM, Secrets Manager | Same family as the current build, extended. |
+| CI/CD | **GitHub Actions** | Tests and gates on every push; deploys are separate, manual, and logged. |
+
+Rejected alternatives:
+- **Separate microservices per door.** More deploys, duplicated auth, and cross-door features (a deal
+  that creates a project) become distributed transactions. One modular application is simpler and
+  enough for the scale above.
+- **Separate database per company.** Strong isolation but makes cross-company features (the
+  marketplace, the crew directory, co-productions) very hard, and multiplies migrations. A shared
+  database with enforced company scoping is the standard choice for this kind of SaaS.
+- **Next.js / React.** Would mean rewriting the existing Vue code and its design for no product gain.
+- **A separate search engine (OpenSearch, Meilisearch).** Postgres full-text and trigram indexes handle
+  the scale targets. Revisit if the crew directory or story search needs typo-tolerant ranking.
+
+## 4. Repository layout
+
+One repository, `prodmee-platform`, with the backend and frontend side by side.
+
+```
+prodmee-platform/
+  CLAUDE.md                 Claude Code reads this first, every session
+  api/                      Laravel application
+    app/
+      Domain/               One folder per domain (see §5)
+        Identity/ Tenancy/ Slate/ ProjectDepth/ Greenlight/ Content/
+        Social/ Sicala/ ExecutiveProducer/ Crew/ Platform/
+      Http/                 Thin controllers, requests, resources, per domain
+    database/migrations/    Schema only, never data (STANDARDS)
+    app/Console/Commands/   Data changes, imports, backfills
+    tests/
+  web/                      Vue application
+    src/
+      doors/slate/ doors/content/ doors/crew/
+      shared/               layout, design system, feed, messages, profile, Sícala panel
+      api/                  generated client
+      i18n/                 en, es (pt, fr later)
+  infra/                    Terraform
+  docs/                     specs, process, reviews, runbooks (see KB-INDEX.md)
+  docker-compose.yml        local stack
+  .github/workflows/
+```
+
+Why one repository: almost every feature changes the API and the UI together. One repository means
+one branch, one review, one CI run, and one Claude Code session that can see both sides.
+
+Why domains inside one application: each domain owns its models, policies, services and Sícala tools,
+and talks to other domains through small service interfaces, not by reaching into their tables. This
+keeps the code organized like separate services without the cost of running them separately.
+
+## 5. Domains
+
+| Domain | Owns | Phase |
+|---|---|---|
+| **Identity** | Accounts, login codes, sessions and tokens, public profiles, credits, personas | 1 |
+| **Tenancy** | Companies, memberships and roles, invitations, branding, company settings | 1 |
+| **Platform** | Files, notifications, activity log, feature flags, usage and cost, audit | 1 |
+| **Sicala** | Conversations, tool registry, model routing, streaming, usage | 1 (core), each phase adds tools |
+| **Slate** | Projects, stages, access, checklist, comments, links, buyers, pitches, share links, showcases | 2 |
+| **ProjectDepth** | Budget plan, talent shortlist, pre-production, production docs, distribution, post and delivery, decks, media | 2 |
+| **Greenlight** | Pipeline, intake, approvers, committee, votes, quadrants, document checklist, log | 3 |
+| **Content** | Writer profiles, stories, story documents and gating, access requests, offers, negotiation, deal-to-project | 4 |
+| **Social** | Posts, likes, comments, reposts, connections, follows, conversations, messages | 5 |
+| **ExecutiveProducer** | Scripts, breakdowns, booking slots and candidates, cast table, job postings, applicants, per-user tab permissions | 6 |
+| **Crew** | Crew profiles, availability, applications from the crew side, invitations, crew directory | 7 |
+
+See `PHASES.md` for what each phase delivers.
+
+## 6. Tenancy model
+
+**Shared database, company-scoped rows.**
+
+- Every company-owned table has a non-null `company_id`.
+- The API request carries the active company (`X-Company` header, chosen in the company switcher).
+  Middleware checks that the user is a member of that company and sets it as the current tenant.
+- Company-owned models use a `BelongsToCompany` trait that adds a global query scope. Any query
+  without a current company fails closed (throws), rather than returning every company's rows.
+- **Platform-level** tables have no `company_id` and are shared on purpose: users, profiles, writer
+  stories, crew profiles, posts, conversations. Access to them is governed by policies, not by tenancy.
+- A few company-owned rows are deliberately readable outside the company through a named
+  cross-tenant route: open job postings (read by crew), offers (read by the writer they are made to),
+  access requests (read by the story's writer).
+- **Cross-tenant routes** (where one company's user reads another company's or a platform user's
+  data) are listed in `docs/security/tenancy.md` and each has a test. Examples: a producer reading a
+  writer's public story; a writer reading offers from several companies; a co-production partner
+  company seeing a shared project.
+- **Co-productions:** a project has one owning company and can be shared with partner companies
+  (`project_companies`). Partner access is explicit and read-only unless granted.
+
+Why fail closed: the worst bug in a multi-company product is one company seeing another's data. A
+missing scope must cause an error in development and tests, never a silent leak in production.
+
+## 7. Identity, personas and doors
+
+One **account** (`users`) per person, identified by email. On top of it, independent **personas**:
+
+| Persona | Stored in | Unlocks |
+|---|---|---|
+| Company member | `company_user` (role per company) | Slate door for that company |
+| Writer | `writer_profiles` | Content door |
+| Crew | `crew_profiles` | Crew door |
+| Platform admin | `users.platform_role` | Prodmee's own admin tools |
+
+A person can hold several personas: a producer who also writes, a DP who also produces. The door
+switcher shows only the doors a person has. Everyone has one shared **public profile** (name,
+photo, headline, roles, languages, locations, skills, links, credits) used by the feed, messages and
+mini profile cards.
+
+**Company roles:** `owner`, `admin`, `member`, `external` (co-producer or collaborator invited to
+specific projects). Greenlight committee membership and approver designation are separate flags,
+not roles, because they apply per company and per stage.
+
+**Login:** passwordless email code (6 digits, 10 minutes, single use, invite-gated for company
+members, open sign-up for writers and crew behind a flag). Ported from the current build. Sanctum
+bearer tokens for the SPA.
+
+Why personas instead of one role column: the current `users.role` (admin, member, external) cannot
+say "admin at company A, external at company B, and also a writer". Separating account, membership
+and persona makes each door's permissions independent and testable.
+
+## 8. Authorization
+
+Three layers, each enforced on the server:
+
+1. **Tenancy** (§6): which company's rows exist for this request at all.
+2. **Policies:** one Laravel policy per model. Every controller action and every Sícala tool calls a
+   policy. No inline `if ($user->role === ...)` checks in controllers.
+3. **Resource-level grants:** project access (`project_members`), Executive Producer tab permissions
+   per user, story document gating (public, gated, granted to a company), co-production sharing.
+
+Every gate has negative tests ("eligible in every way but one", STANDARDS) and break-revert evidence.
+
+## 9. Sícala (AI assistant)
+
+Rebuilt as a platform service, not a single prompt.
+
+- **Native tool use.** Each domain registers its Sícala tools (for example `slate.move_stage`,
+  `greenlight.cast_vote`, `content.make_offer`). A tool is a PHP class with a JSON schema, a policy
+  check and a handler. The model calls tools; the server runs them as the current user. The prototype's
+  56 actions become tools, grouped by domain.
+- **Context by retrieval, not dumping.** Instead of pasting every project into the prompt (current
+  build), Sícala gets a short context (who the user is, which door, which company, what is on screen)
+  and read tools (`slate.search_projects`, `slate.get_project`) to fetch what it needs. This keeps
+  prompts small, cheap and within limits as data grows.
+- **Per-door assistants.** Producer, writer and crew doors get different system prompts and tool sets.
+  A writer's Sícala cannot see company data.
+- **Streaming** replies to the browser (Server-Sent Events), so long answers appear progressively.
+- **Stored conversations** (`ai_conversations`, `ai_messages`), so history survives reloads and devices.
+- **Model per company** (company setting), with a price table per model for cost tracking, and a
+  monthly usage cap per company.
+- **Attachments:** PDFs and images go to S3 first; Sícala reads them by reference.
+- **Confirmations:** destructive or outward-facing tools (delete, send email, make or accept an offer,
+  cast a final vote) return a proposed action that the user confirms in the UI before it runs.
+
+Why: the current approach (all data in the prompt, JSON parsed from text, 1,000 max tokens, a 60
+second blocking call) works for 10 actions and 5 projects. It breaks at 56 actions, six domains and
+real data volumes, and it cannot safely act across doors.
+
+## 10. Background work
+
+Laravel queues on Redis, run by Horizon in a separate worker service.
+
+Queued: script text extraction and chunked AI breakdowns, PDF cover generation, document auto-fill,
+email sending, notification fan-out, usage aggregation, the legacy import. Anything over about two
+seconds or calling an external service in bulk goes to a queue. The UI shows job progress.
+
+## 11. Files
+
+- One `files` table, attachable to any owner (project, story, greenlight quadrant, post, message,
+  application) with a `collection` (cover, script, bible, budget, deck, dailies, ...) and a
+  `visibility`.
+- Upload: the API issues a presigned PUT; the browser uploads directly to S3; the API records the file.
+- Download: short-lived presigned GET URLs, generated per request after a policy check.
+- Processing (PDF text, page images, cover cropping) runs in the worker, which has Poppler installed.
+  This replaces the prototype's in-browser PDF.js work.
+- Uploaded files are scanned by type and size limits per collection; S3 keys never contain user input
+  beyond a slug.
+
+## 12. Notifications and activity
+
+- `notifications`: one row per recipient per event (offer received, vote needed, access requested,
+  application received, message). Shown in the app; email delivery per user preference and behind flags.
+- `activity_log`: an append-only audit of important actions (who changed a stage, who voted, who
+  granted access, who accepted a deal). Greenlight and deal histories read from it.
+- The social feed is separate (`posts`) and is user content, but system announcements such as
+  "Greenlit" are posts authored by the company.
+
+## 13. Realtime
+
+Phases 1 to 4 poll for new notifications every 30 seconds. Phase 5 (Social) adds Reverb for DMs,
+notifications and live offer threads, with private channels authorized by the same policies.
+
+## 14. Infrastructure
+
+New AWS environment, separate from the old platform.
+
+| Component | Service | Notes |
+|---|---|---|
+| Web app | S3 + CloudFront | Static Vue build |
+| API | ECS Fargate service `api` | Behind an ALB, HTTPS |
+| Workers | ECS Fargate service `worker` (Horizon) | Separate scaling from the API |
+| Realtime | ECS Fargate service `reverb` | From phase 5 |
+| Scheduler | ECS scheduled task | Laravel scheduler, once a minute |
+| Database | RDS PostgreSQL 16 | Automated backups, point-in-time recovery, deletion protection |
+| Cache and queues | ElastiCache Redis | |
+| Files | S3 (private, versioning on) | CORS for presigned uploads |
+| Email | SES | DKIM, production access before launch |
+| Secrets | Secrets Manager | APP_KEY, DB, Anthropic key. Never edited by tooling |
+| DNS and TLS | Route 53, ACM | |
+| Logs and errors | CloudWatch Logs; error tracking service decided in `services.md` | |
+
+**Environments:** local (Docker Compose with Postgres, Redis, MinIO for S3, Mailpit), CI, **staging**
+(same shape as production, smaller), **production**. Every deploy goes to staging first.
+
+**Deploys** are a separate, deliberate step: a push never deploys production. Staging deploys are
+triggered manually from CI; production deploys follow a runbook and are recorded in `deploy-log.md`.
+
+## 15. Security and privacy
+
+Details in `05-SECURITY.md`. Headlines: fail-closed tenancy; policies everywhere; rate limits on login
+and AI; encrypted secrets; audit log; a personal-data map (`docs/security/pii-map.md`) with a test that
+fails when a new personal-data column is not registered; account erasure; GDPR-style export; CSP on the
+web app; no secrets in the browser; AI tools run with the user's permissions, never more.
+
+## 16. Migration from the old platform
+
+The old platform stays live and untouched during the build. At the end, a one-shot import command reads
+a restored snapshot of the old database (never the live one), maps it into the new model under one
+company, copies S3 files, and reports counts that must match the old system. Share and showcase tokens
+are carried over so existing links keep working. Users sign in again after cutover. Full plan, rollback
+and cutover steps: `MIGRATION-PLAN.md`.
+
+## 17. Decision log
+
+| # | Decision | Reason | Alternatives rejected |
+|---|---|---|---|
+| A1 | New repository and new deployment; port proven code | The data model changes at its root (tenancy, personas); evolving in place would mean a risky live migration at every step | In-place evolution of the current repos |
+| A2 | Monorepo with `api/` and `web/` | Features span both; one review and CI per change | Two repos |
+| A3 | Modular monolith by domain | Simple to run, clear ownership, scale is modest | Microservices |
+| A4 | Shared DB, company-scoped rows, fail closed | Marketplace and co-productions need cross-company queries | DB per company, schema per company |
+| A5 | Account + personas + company memberships | One person, many roles across doors and companies | Single role column |
+| A6 | Sícala on native tool use with per-domain tools and retrieval | Scales to 56+ actions and real data; safer | Current prompt-dump approach |
+| A7 | Postgres for search | Enough for target scale; one less service | OpenSearch, Meilisearch |
+| A8 | Redis + Horizon for queues | One service for queue, cache and broadcast | SQS + separate cache |
+| A9 | TypeScript and a generated API client | Prevents shape drift across hundreds of files | Plain JS |
+| A10 | UUIDv7 primary keys | Safe to expose in URLs, ordered for indexes, no ID clashes during import | Auto-increment integers |
+| A11 | Tests on Postgres from day one | SQLite hid real failures on Catalyst | SQLite in CI |
+| A12 | Import at the end of the full build | The old platform is never disturbed; the import is tested against the final schema | Import after the foundation phase |

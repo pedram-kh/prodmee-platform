@@ -1,0 +1,116 @@
+# Migration plan — old platform to new
+
+Status: Draft v1 · 2026-11-11 · Owner: Claude (CTO) · Decision-maker: Pedram
+
+How the data on the current production platform (`content.prodmee`: `prodmee-slate-api` and
+`prodmee-slate-web`) moves to the new platform. The import happens **once, at the end of the full
+build** (phase 8). Until then the old platform is not touched in any way.
+
+---
+
+## 1. Principles
+
+1. **The old platform is read-only to us.** We never write to its database or its S3 bucket. We read
+   only from a snapshot restored into a separate, temporary database.
+2. **The import is a command, not a migration** (`STANDARDS.md` §2.3): `php artisan legacy:import`,
+   idempotent, with `--dry-run`, `--only=<table>`, `--limit`, and a count report.
+3. **Rehearse before it counts.** At least two full rehearsals on staging against fresh snapshots, with
+   counts reconciled, before the real run.
+4. **Links keep working.** Project share tokens and showcase tokens are imported unchanged, and the old
+   URL paths (`/share/<token>`, `/s/<token>/<projectId>`) are served by the new web app.
+5. **Rollback is always possible** until the old platform is retired.
+
+## 2. What is imported
+
+All old data goes into **one company** in the new platform (name confirmed by Pedram before the run;
+default "Ítaca Films"). Mapping per table: `03-DATA-MODEL.md` §14.
+
+| Imported | Not imported |
+|---|---|
+| Users, roles, invitations | Login codes, tokens, sessions (users sign in again) |
+| Projects with all fields, cover, share tokens | The Anthropic API key (re-entered by an admin) |
+| Project access (members, externals) | Laravel cache, jobs, failed jobs |
+| Files (S3 objects copied), links, checklist, comments | |
+| Buyers, pitches | |
+| Showcases and their projects | |
+| AI usage history | |
+
+## 3. How the import works
+
+```
+old production RDS ──(snapshot)──> restored copy (temporary, read-only user)
+                                          │
+                                          ▼  legacy connection
+new platform ── php artisan legacy:import ──> new database
+                                          │
+old S3 bucket ──(server-side copy)──────────> new S3 bucket
+```
+
+- The new API has a second database connection, `legacy`, used only by the import command and only
+  with a read-only database user.
+- Order: company → users and profiles → memberships → buyers → projects → project members → files
+  (metadata, then S3 copy) → links → checklist → comments → pitches → showcases → usage.
+- Every imported row is recorded in `legacy_id_map`. Re-running skips rows already mapped, so a
+  failed run can resume.
+- Old integer ids become new UUIDs; foreign keys are resolved through `legacy_id_map`.
+- Value mapping: stage ids (`idea`, `desarrollo` → `development`, `empaquetado` → `packaging`,
+  `financiacion` → `financing`, `preproduccion` → `preproduction`, `produccion` → `production`,
+  `postproduccion` → `postproduction`, `delivered`); pitch statuses (`preparando` → `preparing`,
+  `enviado` → `sent`, `revision` → `in_review`, `negociacion` → `negotiation`, `cerrado` → `closed`,
+  `pasado` → `passed`); origin (`interno` → `internal`, `externo` → `external`); file slot → collection;
+  cost decimals → minor units.
+- S3: objects are copied with server-side copy into the new bucket's key layout; the old bucket is
+  never modified. Checksums compared after copy.
+
+## 4. Reconciliation report
+
+The command prints, and the deploy log records, one row per entity:
+
+| Entity | Old count | Imported | Skipped (already mapped) | Failed | Notes |
+|---|---|---|---|---|---|
+
+Plus spot checks: 5 random projects compared field by field, every share and showcase token resolves,
+every file opens. A non-zero "Failed" stops the cutover.
+
+## 5. Rehearsals (phase 8, on staging)
+
+1. Take a snapshot of old production; restore it to a temporary instance.
+2. Reset staging to an empty database at the release commit.
+3. `legacy:import --dry-run` → report reviewed.
+4. `legacy:import` → reconciliation report reviewed.
+5. Pedram walks the imported data on staging: his projects, files, shares, showcases, pitches.
+6. Problems become changes; the rehearsal is repeated until a clean run.
+
+## 6. Cutover
+
+| Step | Action | Recorded |
+|---|---|---|
+| C0 | Announce the date and a short freeze window to users | Message sent |
+| C1 | Put the old web app in read-only mode (a banner and the API's write routes disabled) | Time |
+| C2 | Snapshot old production; restore the temporary copy | Snapshot ID |
+| C3 | Snapshot the new production database (empty, at the release commit) | Snapshot ID |
+| C4 | `legacy:import --dry-run`, then `legacy:import` | Both reports |
+| C5 | Reconciliation and spot checks | Pass / fail |
+| C6 | Point the domain to the new platform (DNS and CloudFront) | Time |
+| C7 | Smoke test: sign in, open projects, files, a share link, a showcase, Sícala | Results |
+| C8 | Email users: new sign-in, what is new | Sent |
+
+The deploy runbook for the cutover is written in phase 8 as `docs/runbooks/deploy-cutover.md`.
+
+## 7. Rollback
+
+- **Before C6:** abandon; remove the old platform's read-only mode. Nothing has changed for users.
+- **After C6, within the rollback window (proposed 14 days):** point DNS back to the old platform and
+  lift read-only mode. Anything created on the new platform during that time would need re-entry, so
+  the window decision is made at C7 at the latest.
+- After the window, the old platform stays read-only for a further 30 days, then its data is archived
+  (final snapshot kept) and the infrastructure retired.
+
+## 8. Open questions
+
+| # | Question | Default |
+|---|---|---|
+| M1 | Company name for the imported data | "Ítaca Films" |
+| M2 | Are any old users not continuing? | Import all; disable on request |
+| M3 | Rollback window length | 14 days |
+| M4 | Domain for the new platform (same as the old one?) | Same domain, switched at C6 |

@@ -1,0 +1,238 @@
+# 03 — Data Model
+
+Status: Draft v1 · 2026-11-11 · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+
+The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
+tables, but every table is designed here first so later phases never force a breaking change.
+Read with `00-MASTER-ARCHITECTURE.md`.
+
+---
+
+## 1. Conventions
+
+| Rule | Detail | Why |
+|---|---|---|
+| Primary keys | `id uuid` (UUIDv7) on every table | Safe in URLs, time-ordered for indexes, no clashes when importing old data |
+| Tenancy | `company_id uuid not null` on every company-owned table, indexed, first column of composite indexes | Enforced by a global scope that fails closed (architecture §6) |
+| Scope column in this doc | **C** = company-owned · **P** = platform-level (no company) · **U** = owned by a user | Shows which tables tenancy guards and which policies guard |
+| Timestamps | `created_at`, `updated_at` on every table | |
+| Soft delete | `deleted_at` on user-facing content (projects, stories, posts, files, offers, postings) | No casual deletion (STANDARDS) |
+| Money | `amount_minor bigint` + `currency char(3)` | No floating-point money |
+| Enums | `varchar` with a check constraint, values listed here | Easier to extend than Postgres enum types |
+| Flexible data | `jsonb` only for: AI outputs, form answers that vary by template, user-defined columns | Everything we query or join on is a real column |
+| Ordering | `position integer` where users reorder lists | |
+| Authors | `created_by uuid null references users on delete set null` where relevant | History survives user deletion |
+| Personal data | Every column holding personal data is registered in `docs/security/pii-map.md` | Erasure and export depend on it |
+| Legacy ids | `legacy_id_map(source_table, legacy_id, new_table, new_id)` | Import traceability and idempotent re-runs |
+
+Notation below: `→ table` is a foreign key. `?` means nullable. Indexes are listed only where not obvious.
+
+---
+
+## 2. Identity (phase 1)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `users` | P | email (unique, lowercased), name, platform_role (`none`, `admin`), status (`invited`, `active`, `disabled`), locale (`en`, `es`, `pt`, `fr`), last_login_at?, email_verified_at? | One account per person. No password |
+| `login_codes` | P | email, code_hash, attempts, expires_at, consumed_at? | Ported from current build |
+| `personal_access_tokens` | P | Sanctum standard | |
+| `profiles` | U | user_id (unique) → users, display_name, headline?, photo_file_id? → files, bio?, availability_note?, languages text[], skills text[], links jsonb (`imdb`, `linkedin`, `website`, `instagram`, `vimeo`), visibility (`public`, `connections`, `private`) | The shared public profile used by feed, DMs and mini cards |
+| `profile_roles` | U | profile_id, label, position | Up to 5 roles ("DP", "Producer") |
+| `profile_locations` | U | profile_id, country, city?, position | Up to 3 |
+| `profile_credits` | U | profile_id, title, role, year?, source (`manual`, `imdb`), verified boolean, position | |
+| `notification_preferences` | U | user_id, event_type, in_app boolean, email boolean | |
+
+## 3. Tenancy (phase 1)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `companies` | P | name, slug (unique), logo_file_id?, status (`active`, `suspended`), plan?, created_by | |
+| `company_user` | C | company_id, user_id, role (`owner`, `admin`, `member`, `external`), job_title?, status (`invited`, `active`, `disabled`), unique(company_id, user_id) | A user may belong to many companies |
+| `invitations` | C | company_id, email, role, invited_by → users, accepted_at?, expires_at, token_hash | Audit of who invited whom |
+| `company_settings` | C | company_id (unique), ai_model, ai_monthly_token_cap?, default_currency, default_locale, branding jsonb (colors) | |
+| `company_api_keys` | C | company_id, provider (`anthropic`, `openai`), key_encrypted, last4, created_by | Optional own key; otherwise the platform key is used |
+
+## 4. Platform (phase 1)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `files` | C or P | company_id?, owner_type, owner_id, collection, name, label?, mime_type, size_bytes, s3_key, checksum?, visibility (`private`, `company`, `public`, `gated`), is_current boolean, version integer, uploaded_by, processed_at?, meta jsonb (page_count, duration, dimensions) | One table for every file. `company_id` null for platform-owned files (story docs, profile photos, crew showreels) |
+| `notifications` | U | user_id, company_id?, type, data jsonb, read_at?, emailed_at? | Laravel database notifications |
+| `activity_log` | C or P | company_id?, actor_id?, subject_type, subject_id, event, properties jsonb, created_at | Append-only; no updates or deletes |
+| `usage_events` | C or P | company_id?, user_id?, feature (`sicala`, `autofill`, `breakdown`, `image`), model, input_tokens, output_tokens, cache_read_tokens, cost_minor, currency, subject_type?, subject_id?, created_at | Indexed (company_id, created_at) |
+| `ai_model_prices` | P | model, input_per_mtok_minor, output_per_mtok_minor, cache_read_per_mtok_minor, currency, valid_from | Cost per model, history kept |
+| `features` | P | Pennant standard | Feature flags |
+| `legacy_id_map` | P | source_table, legacy_id, new_table, new_id, imported_at, unique(source_table, legacy_id) | Import only |
+
+## 5. Sícala (phase 1 core)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `ai_conversations` | U | user_id, company_id?, door (`slate`, `content`, `crew`, `ep`), project_id?, title?, model, last_message_at | `company_id` null for writer and crew doors |
+| `ai_messages` | U | conversation_id, role (`user`, `assistant`, `tool`), content jsonb (text and tool blocks), attachments uuid[] (→ files), input_tokens?, output_tokens?, created_at | Full transcript, including tool calls and results |
+| `ai_tool_runs` | U | message_id, tool, arguments jsonb, status (`proposed`, `confirmed`, `executed`, `rejected`, `failed`), result jsonb?, error?, confirmed_by?, executed_at? | Every action Sícala takes, auditable; confirmations for risky tools |
+
+## 6. Slate (phase 2)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `projects` | C | company_id, title, format, genre?, stage (`idea`, `development`, `packaging`, `financing`, `preproduction`, `production`, `postproduction`, `delivered`), origin (`internal`, `external`, `content`), budget_tier?, language?, episodes?, territory?, logline?, tagline?, concept?, why_now?, references_text?, participants?, packaging?, notes?, cover_file_id?, story_id? → stories, created_by | Stage ids are English now; the importer maps the old Spanish ids |
+| `project_companies` | C | project_id, company_id, relation (`owner`, `coproducer`), access (`read`, `edit`) | Co-productions; owner row is always present |
+| `project_members` | C | company_id, project_id, user_id, relation (`member`, `external`), unique(project_id, user_id) | Who can see the project inside the company |
+| `checklist_templates` | C | company_id?, name, is_default | Default production checklist; companies may customise later |
+| `checklist_template_items` | C | template_id, phase, item_key, label, position | The 27 items of the current build seed the default |
+| `project_checklist_items` | C | company_id, project_id, item_key, done boolean, done_by?, done_at? | |
+| `project_comments` | C | company_id, project_id, author_id?, author_name, body | Internal only, never in shares |
+| `project_links` | C | company_id, project_id, label?, url, position | |
+| `buyers` | C | company_id, platform, contact?, contact_role?, territory?, notes? | |
+| `pitches` | C | company_id, project_id, buyer_id, status (`preparing`, `sent`, `in_review`, `negotiation`, `closed`, `passed`), last_contact_on?, next_step? | |
+| `project_share_links` | C | company_id, project_id (unique), token (unique), created_by, revoked_at? | Single-project read-only share |
+| `showcases` | C | company_id, token (unique), title, note?, share_docs boolean, created_by | |
+| `showcase_projects` | C | company_id, showcase_id, project_id, position, unique(showcase_id, project_id) | |
+
+Files on projects use `files` with collections: `cover`, `script`, `bible`, `budget_doc`, `deck`,
+`media`, `general`.
+
+## 7. Project depth (phase 2)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `budget_plans` | C | company_id, project_id (unique), currency | |
+| `budget_categories` | C | company_id, budget_plan_id, name, budget_minor, position | The 11 default categories seed a new plan |
+| `budget_items` | C | company_id, category_id, label, amount_minor, source_type?, source_id?, spent_on? | `source` links an item to a prepro cost, an engagement fee, etc. ("linked entries" in the prototype) |
+| `talent_shortlist` | C | company_id, project_id, category (`director`, `cast`, `producer`), name, profile_id? → profiles, note?, status (`potential`, `contacted`, `interested`, `attached`, `passed`), source (`manual`, `sicala`), position | |
+| `prepro_items` | C | company_id, project_id, list (`cast`, `crew`, `locations`, `equipment`), name, detail?, cost_minor?, position | Document buckets use `files` (`breakdown`, `schedule`, `dood`, `contracts`) |
+| `distribution_contacts` | C | company_id, project_id, name, email, group (`cast`, `crew`, `other`), role?, unique(project_id, email) | Recipients for "notify cast and crew" |
+| `project_notifications_sent` | C | company_id, project_id, group, subject, file_id?, sent_by, recipient_count, sent_at | Record of every bulk email |
+
+Production docs (`dailies`, `shooting_plan`) use `files` with `is_current` to pin the current version.
+Post and delivery use `files` and `project_links` with collections `post` and `delivery`.
+
+## 8. Greenlight (phase 3)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `greenlight_committee_members` | C | company_id, user_id, unique(company_id, user_id) | Committee per company |
+| `greenlights` | C | company_id, project_id (unique), stage (`submission`, `initial`, `gutcheck`, `quadrant`, `ready`, `committee`), status (`open`, `committee`, `greenlit`, `passed`), dev_loops, submitted_at?, decided_at?, dropped_at_stage? | One pipeline per project |
+| `greenlight_intake` | C | company_id, greenlight_id (unique), fields jsonb, documents_provided text[], completed_at? | Intake form answers (producers, director, budget, loan, …). Required keys validated in code |
+| `greenlight_approvers` | C | company_id, greenlight_id, stage (`initial`, `gutcheck`), user_id | |
+| `greenlight_votes` | C | company_id, greenlight_id, stage, user_id, value (`yes`, `no`, `abstain`), round, unique(greenlight_id, stage, round, user_id) | `round` increases when a stage is reopened, so old votes are kept |
+| `greenlight_quadrants` | C | company_id, greenlight_id, quadrant (`creative`, `finance`, `production`, `business`), score (`strong`, `ok`, `weak`)?, note?, scored_by? | Files attach via `files` |
+| `greenlight_checklist` | C | company_id, greenlight_id, item_no (1–22), received (`yes`, `no`, `na`)?, result (`pass`, `flag`, `na`)?, note?, manager_id? | The 22 items are config, not rows |
+| `greenlight_notes` | C | company_id, greenlight_id, author_id?, body, edited_at? | |
+| `greenlight_events` | C | company_id, greenlight_id, stage, event (`approved`, `rejected`, `needs_dev`, `reopened`, `reconsidered`, `greenlit`), tally jsonb?, note?, actor_id?, created_at | The decision log |
+
+## 9. Content marketplace (phase 4)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `writer_profiles` | U | user_id (unique), pen_name?, representation?, status (`active`, `paused`) | Persona that unlocks the Content door |
+| `stories` | P | writer_id → writer_profiles, title, format, genre?, language?, logline, tagline?, concept?, why_now?, references_text?, production_stage (`concept`, `script`, `packaged`, `proof`, `pilot`, `partial`, `completed`), status (`draft`, `available`, `negotiating`, `optioned`, `withdrawn`), published_at?, search tsvector | Indexed for full-text search |
+| `story_co_writers` | P | story_id, profile_id? or name, role | |
+| `story_documents` | P | story_id, file_id → files, kind (`one_pager`, `deck`, `bible`, `script`, `treatment`, `sample`, `video`, `other`), visibility (`public`, `gated`), position | |
+| `story_access_requests` | C | company_id, story_id, document_id?, requested_by, status (`pending`, `granted`, `declined`), decided_at? | A company asks to see gated material |
+| `story_access_grants` | C | company_id, story_id, document_id?, granted_by, expires_at? | |
+| `story_interest` | C | company_id, story_id, user_id, created_at | Powers the "producers interested" count |
+| `offers` | C | company_id, story_id, created_by, deal_type (`option`, `buyout`, `shopping`, `development`, `writing_fee`, `profit_share`), exclusive boolean, term_months?, status (`draft`, `awaiting_writer`, `awaiting_producer`, `accepted`, `declined`, `withdrawn`, `frozen`), accepted_at?, project_id? → projects | `frozen` when another exclusive deal on the same story is accepted |
+| `offer_messages` | C | company_id, offer_id, side (`producer`, `writer`), author_id?, kind (`offer`, `counter`, `revised`, `message`, `accept`, `decline`), terms jsonb?, note? | The negotiation thread. `terms` is a list of label/value pairs per deal type |
+
+Accepting an offer runs in one database transaction: the offer becomes `accepted`, the story becomes
+`optioned`, other open exclusive offers become `frozen`, and a project is created in the producer's
+company with `origin = content` and `story_id` set.
+
+## 10. Social (phase 5)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `posts` | P | author_id → users, as_company_id? → companies, door (`slate`, `content`, `crew`), body?, link_url?, link_title?, media_file_id?, repost_of_id? → posts, project_ref_id?, kind (`user`, `system`), visibility (`public`, `connections`) | System posts: greenlit, new casting call, story published |
+| `post_likes` | P | post_id, user_id, unique | |
+| `post_comments` | P | post_id, author_id, body | |
+| `connections` | P | requester_id, addressee_id, status (`pending`, `accepted`, `ignored`), responded_at?, unique pair | |
+| `follows` | P | follower_id, followee_id, unique pair | |
+| `conversations` | P | kind (`direct`, `group`, `offer`), subject_type?, subject_id?, last_message_at | `offer` links a thread to a deal |
+| `conversation_participants` | P | conversation_id, user_id, last_read_at? | |
+| `messages` | P | conversation_id, sender_id?, body, attachments uuid[] | |
+
+## 11. Executive Producer (phase 6)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `scripts` | C | company_id, project_id, file_id → files, label?, page_count?, text_extracted_at?, language? | Extracted text stored in S3, not the database |
+| `script_breakdowns` | C | company_id, script_id, kind (`summary`, `overview`, `casting`, `crew`, `locations`, `equipment`, `placement`), status (`queued`, `running`, `done`, `failed`), model, data jsonb, locale, version, generated_by, generated_at? | AI output; regenerating creates a new version |
+| `script_characters` | C | company_id, script_id, name, gender?, age_range?, nationality?, languages?, physical?, description?, relationships?, nudity?, role_size?, scene_count?, image_file_id? | Normalised from the casting breakdown so casting can link to characters |
+| `booking_slots` | C | company_id, project_id, department (`casting`, `crew`, `locations`, `equipment`, `placement`), title, detail?, quantity_needed, source (`manual`, `sicala`), breakdown_ref?, position | |
+| `booking_candidates` | C | company_id, slot_id, profile_id?, name, contact?, fee_text?, status (`contacted`, `negotiating`, `booked`, `passed`) | |
+| `engagements` | C | company_id, project_id, kind (`cast`, `crew`), role, talent_type?, profile_id?, talent_name?, manager_name?, status (`pending`, `in_progress`, `closed`, `hired`), budget_minor?, cost_minor?, offer jsonb?, signed_at?, extra jsonb | The cast table and crew table. `extra` holds user-defined columns |
+| `engagement_columns` | C | company_id, project_id, kind, key, label, position | User-defined columns for the tables above |
+| `engagement_requirements` | C | company_id, project_id, kind, requirement_type (`document`, `info`), label | "Needed documents / info" lists |
+| `engagement_comments` | C | company_id, engagement_id, author_id?, body | Files (legal docs, drafts, signed) via `files` |
+| `job_postings` | C | company_id, project_id, kind (`cast`, `crew`), department?, title, talent_type?, description?, location?, dates_text?, rate_text?, status (`draft`, `open`, `filled`, `closed`), published_at?, filled_by_profile_id? | Shared with the Crew door: an open crew posting is visible to crew users |
+| `application_columns` | C | company_id, posting_id, label, position | Kanban columns per posting (customisable) |
+| `applications` | C | company_id, posting_id, applicant_user_id?, applicant_name, profile_id?, column_id?, status (`new`, `reviewing`, `shortlisted`, `selected`, `rejected`, `withdrawn`), rating smallint (0–5), starred boolean, review_by_manager boolean, has_selftape, has_photos, has_resume | Up to 15,000 per posting: indexed (posting_id, column_id), paged server-side |
+| `application_notes` | C | company_id, application_id, author_id?, body | |
+| `ep_permissions` | C | company_id, project_id, user_id, tabs text[] (`summary`, `overview`, `casting`, `crew`, `locations`, `equipment`, `placement`, `chat`), chat_scope (`all`, `casting`, `crew`, `locations`, `equipment`, `placement`, `summary`) | Per-user tab access inside the EP module |
+
+## 12. Crew (phase 7)
+
+| Table | Scope | Columns | Notes |
+|---|---|---|---|
+| `crew_profiles` | U | user_id (unique), primary_department, departments text[], day_rate_min_minor?, day_rate_max_minor?, currency?, union_member boolean, availability_status (`available`, `busy`, `unavailable`), verified (`none`, `email`, `credits`, `imdb`), search tsvector | Persona that unlocks the Crew door |
+| `crew_availability` | U | crew_profile_id, starts_on, ends_on, status (`available`, `booked`, `hold`) | |
+| `crew_reels` | U | crew_profile_id, file_id? or url, title, position | |
+| `crew_invitations` | C | company_id, posting_id?, project_id, crew_user_id, invited_by, message?, status (`sent`, `accepted`, `declined`), responded_at? | A producer invites a crew member to apply or join |
+
+Applications made from the Crew door are rows in `applications` (§11). One posting, one application,
+two views.
+
+---
+
+## 13. Relationships at a glance
+
+```
+users ─┬─ profiles ─ profile_roles / locations / credits
+       ├─ company_user ─ companies ─ company_settings
+       ├─ writer_profiles ─ stories ─ story_documents ─ files
+       │                         └─ offers ─ offer_messages      (offers belong to a company)
+       └─ crew_profiles ─ crew_availability / crew_reels
+                                └─ applications ─ job_postings ─ projects
+
+companies ─ projects ─┬─ project_members, project_companies
+                      ├─ checklist, comments, links, files, pitches ─ buyers
+                      ├─ budget_plans ─ categories ─ items
+                      ├─ talent_shortlist, prepro_items, distribution_contacts
+                      ├─ greenlights ─ intake / approvers / votes / quadrants / checklist / notes / events
+                      ├─ scripts ─ breakdowns, characters
+                      ├─ booking_slots ─ candidates
+                      ├─ engagements, job_postings ─ applications
+                      └─ (story_id) ← stories           (when created from a deal)
+```
+
+## 14. Legacy mapping (old platform → new)
+
+Used by the import at the end of the build. Full procedure in `MIGRATION-PLAN.md`.
+
+| Old table | New table(s) | Notes |
+|---|---|---|
+| `users` | `users`, `profiles`, `company_user` | Every user joins the one imported company. Old `admin` → `owner` for the seeded admin, `admin` for others; `member` → `member`; `external` → `external` |
+| `invitations` | `invitations` | Accepted ones kept for history |
+| `projects` | `projects`, `project_share_links`, `files` (cover) | Stage ids mapped (`desarrollo` → `development`, …); `origin` `interno`/`externo` → `internal`/`external`; `share_token` kept as-is so links keep working |
+| `project_user` | `project_members` | |
+| `project_files` | `files` | S3 objects copied to the new bucket; slot → collection |
+| `project_links` | `project_links` | |
+| `project_checklist` | `project_checklist_items` | Same item keys |
+| `comments` | `project_comments` | |
+| `buyers`, `pitches` | `buyers`, `pitches` | Pitch status ids mapped (`preparando` → `preparing`, …) |
+| `showcases`, `showcase_project` | `showcases`, `showcase_projects` | Tokens kept |
+| `usage_events` | `usage_events` | Cost converted to minor units |
+| `app_settings` (Anthropic key) | not imported | Re-entered by an admin in the new platform |
+| `login_codes`, `personal_access_tokens`, `sessions` | not imported | Users sign in again |
+
+## 15. Open questions
+
+| # | Question | Default if not ruled |
+|---|---|---|
+| Q1 | Can writers and crew sign up on their own, or only by invitation? | Open sign-up, behind a flag, off until launch |
+| Q2 | Should companies be able to customise the production checklist and the greenlight checklist? | Not in v1; the tables allow it later |
+| Q3 | Is a story visible to every company, or can a writer limit it to selected companies? | Visible to all companies; per-company limits later |
+| Q4 | Does a company pay for AI usage on its own key, or does Prodmee bill it? | Platform key, usage tracked per company, own key optional |
+| Q5 | Currency: one per company, or per project? | Per budget plan, defaulting to the company currency |
