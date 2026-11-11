@@ -8,12 +8,12 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 
 | ID | Title | Status | Trigger |
 |---|---|---|---|
-| TD-001 | Hand-written health client in `web/src/api/health.ts` | open | P0-02 (generated client) |
-| TD-002 | Unmaintained MinIO images pinned for local use | open | Ruling on a maintained S3 stand-in; before P0-02 CI |
 | TD-003 | No shallow liveness route for the load balancer | open | P0-03 |
 | TD-004 | Health endpoint hardening before staging | open | P0-03, before staging is public |
 | TD-005 | CORS allows every origin (Laravel default) | open | Phase 1, before auth |
 | TD-006 | Moderate npm advisories in web dev tooling | open | A non-breaking fix; review at P0-02 |
+| TD-007 | Real S3 bucket CORS rule not yet set or proven | open | P0-03 (Terraform, staging) |
+| TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
 
 ## Entry template
 
@@ -33,33 +33,6 @@ Special kinds: **Recorded decision (not debt)** — written only to stop a futur
 a ritual that was skipped, named.
 
 ---
-
-### TD-001 — Hand-written health client
-- Where: `web/src/api/health.ts`
-- What we accepted: 2026-11-11, P0-01, ruling P7 = A. The health page needs one API call before the
-  OpenAPI generator exists, so the call is written by hand inside `src/api/`.
-- Risk: the shape can drift from the API. Low: one endpoint, covered by `src/api/health.spec.ts`
-  and the API's exact-JSON tests.
-- Mitigation today: runtime shape validation in `fetchHealth`. ESLint blocks `fetch` outside `src/api/`.
-- Triggered by: P0-02 adds Scramble and the generated client.
-- Resolution: replace `health.ts` with the generated client. `npm run api:generate` becomes real.
-- Owner: Claude Code
-- Status: open
-
-### TD-002 — Unmaintained MinIO images pinned for local use
-- Where: `docker-compose.yml` (`minio`, `minio-init`)
-- What we accepted: 2026-11-11, P0-01, condition C2. `minio/minio` and `minio/mc` are no longer
-  published (Docker Hub 404; GitHub repo archived). The last available images,
-  `bitnamilegacy/minio:2025.7.23-debian-12-r5` and `bitnamilegacy/minio-client:2025.7.21-debian-12-r3`,
-  are pinned for **local use only**.
-- Risk: no security fixes. They run locally on loopback-mapped ports with throwaway data. Low.
-- Mitigation today: never used outside local development. The API speaks plain S3, so the image can be
-  swapped without code changes.
-- Triggered by: Claude's ruling on the proposal in `P0-01-review.md` (SeaweedFS recommended, RustFS as
-  an alternative), at the latest when P0-02 CI needs an S3 service container.
-- Resolution: switch the stand-in, verify HeadBucket, presigned PUT/GET and CORS, close this row.
-- Owner: Claude Code
-- Status: open
 
 ### TD-003 — Shallow liveness route for the load balancer
 - Where: `api/routes/api.php`, P0-03 Terraform (ALB target group)
@@ -115,4 +88,35 @@ a ritual that was skipped, named.
 - Triggered by: a non-breaking fix upstream. Review at P0-02 when CI runs `npm ci`.
 - Resolution: update the affected packages, re-run `npm audit`.
 - Owner: Claude Code
+- Status: open
+
+### TD-007 — Real S3 bucket CORS rule not yet set or proven
+- Where: P0-03 Terraform (the files bucket), `api/tests/Feature/StorageContractTest.php`
+- What we accepted: 2026-11-12, P0-02, condition C3. The local and CI CORS tests set a bucket-level
+  rule (web origin only, `PUT`/`GET`, `content-type`) on the SeaweedFS stand-in and prove that the
+  rule's shape works: the listed origin is allowed and any other origin gets 403. They do not prove
+  the real AWS bucket.
+- Risk: presigned browser uploads fail on staging (rule missing), or a too-wide rule (`*`) is
+  shipped by mistake.
+- Mitigation today: no environment exists. SeaweedFS's permissive global default is overridden by the
+  bucket rule in tests, so the tests cannot pass on the default alone.
+- Triggered by: P0-03, when the staging files bucket is created.
+- Resolution: set the CORS rule in Terraform with the staging web origin only. Prove it on staging
+  with a preflight from the web origin (allowed) and from another origin (refused), recorded in the
+  P0-03 review.
+- Owner: Claude Code (P0-03)
+- Status: open
+
+### TD-008 — `main` not protected by GitHub (Free plan)
+- Where: GitHub repository settings (`pedram-kh/prodmee-platform`)
+- What we accepted: 2026-11-12, P0-02, ruling P3 = B (condition C4). Branch protection and rulesets
+  return 403 on a Free private repository (`P0-02-inventory.md` I1), so GitHub cannot block a red
+  commit from reaching `main`.
+- Risk: a commit lands on `main` without a green CI run.
+- Mitigation today: `main` moves only by Claude Code's fast-forward after a green CI run at that exact
+  commit, with the run URL in the review, verified by Claude (STANDARDS §4.4). Nobody else pushes.
+- Triggered by: a second contributor or phase 8, whichever comes first.
+- Resolution: upgrade to GitHub Pro (or move to an organisation plan) and add a ruleset on `main`:
+  require the `api`, `web` and `contract` checks, block force-push and deletion.
+- Owner: Pedram (setting), Claude Code (exact settings)
 - Status: open

@@ -2,4 +2,39 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
-(none yet)
+### TD-001 — Hand-written health client
+- Where: `web/src/api/health.ts`
+- What we accepted: 2026-11-11, P0-01, ruling P7 = A. The health page needs one API call before the
+  OpenAPI generator exists, so the call is written by hand inside `src/api/`.
+- Risk: the shape can drift from the API. Low: one endpoint, covered by `src/api/health.spec.ts`
+  and the API's exact-JSON tests.
+- Mitigation today: runtime shape validation in `fetchHealth`. ESLint blocks `fetch` outside `src/api/`.
+- Triggered by: P0-02 adds Scramble and the generated client.
+- Resolution: replace `health.ts` with the generated client. `npm run api:generate` becomes real.
+- Owner: Claude Code
+- Status: **closed 2026-11-12 (P0-02)**
+- Closing note (2026-11-12, P0-02 S4): `web/src/api/health.ts` and its spec are deleted.
+  `HealthPage.vue` calls `v1Health()` from `web/src/api/generated/prodmee.ts`, which Orval 8.47.0
+  generates from `api/openapi/openapi.json` (Scramble). `npm run api:generate` is real, and the
+  contract check fails if either file is stale.
+
+### TD-002 — Unmaintained MinIO images pinned for local use
+- Where: `docker-compose.yml` (`minio`, `minio-init`)
+- What we accepted: 2026-11-11, P0-01, condition C2. `minio/minio` and `minio/mc` are no longer
+  published (Docker Hub 404; GitHub repo archived). The last available images,
+  `bitnamilegacy/minio:2025.7.23-debian-12-r5` and `bitnamilegacy/minio-client:2025.7.21-debian-12-r3`,
+  are pinned for **local use only**.
+- Risk: no security fixes. They run locally on loopback-mapped ports with throwaway data. Low.
+- Mitigation today: never used outside local development. The API speaks plain S3, so the image can be
+  swapped without code changes.
+- Triggered by: Claude's ruling on the proposal in `P0-01-review.md` (SeaweedFS recommended, RustFS as
+  an alternative), at the latest when P0-02 CI needs an S3 service container.
+- Resolution: switch the stand-in, verify HeadBucket, presigned PUT/GET and CORS, close this row.
+- Owner: Claude Code
+- Status: **closed 2026-11-12 (P0-02)**
+- Closing note (2026-11-12, P0-02 S1): replaced by SeaweedFS `chrislusf/seaweedfs:4.53`
+  (Apache-2.0, weekly releases) in `docker-compose.yml`, and as the CI service container. Before
+  switching, these were proven against it: HeadBucket (the health tests), presigned PUT/GET, and
+  bucket CORS (allowed origin passes, other origin refused). Evidence is in `P0-02-review.md`. The
+  init container is gone, and `docker compose up -d --wait` now exits 0.
+

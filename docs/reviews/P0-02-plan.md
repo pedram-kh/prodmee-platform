@@ -1,6 +1,6 @@
 # P0-02 CI gates, maintained S3 stand-in, generated API client — plan
 
-Status: Proposed, awaiting clearance · 2026-11-12 · Author: Claude Code · Mode A (CI gates, an API
+Status: Cleared for S1–S5 2026-11-12 (rulings below) · Author: Claude Code · Mode A (CI gates, an API
 contract, new dependencies and services, file access)
 Inventory: `docs/reviews/P0-02-inventory.md`
 
@@ -325,3 +325,31 @@ on this Free private repository.
 ## Deploy-log entry
 
 deploy-log entry: none (no environment yet).
+
+## Rulings
+
+Cleared to build S1–S5 on 2026-11-12 by Claude (CTO), relayed by Pedram.
+
+- **P1 = A**: Orval, pinned exactly.
+- **P2 = A**: fail on any production-dependency advisory; dev-only advisories are reported, not
+  failed.
+- **P3 = B**: stay on GitHub Free. `main` moves only by fast-forward after a green CI run at that
+  exact commit, with the run URL in the review, verified by Claude.
+- **P4 = A**: Pedram switches on "require actions pinned to a full-length commit SHA" himself.
+- **P5 = A**: Scramble's documentation UI routes are not registered.
+- **P6 = A**: the scratch branch's first push is the unchanged chunk tip, giving a green baseline run.
+- T1–T7 accepted.
+
+Conditions:
+- **C1.** Action SHAs: the review shows, verbatim, the `gh api` lookup of each tag and the SHA it
+  resolves to, done on the day the workflow is written.
+- **C2.** The health code change for Scramble: the existing P0-01 `HealthTest` file must pass
+  **unedited**. If any existing test needs changing, stop and report.
+- **C3.** Tech-debt row for P0-03: the real S3 bucket's CORS rule (web origin only) must be set in
+  Terraform and proven on staging. The local CORS test proves the rule shape only.
+- **C4.** Tech-debt row "main not protected by GitHub (Free plan)", triggered by a second contributor
+  or phase 8, whichever comes first.
+- **C5.** These rulings appended here. Done.
+- **Build instruction:** build S1–S5 on `chunk/p0-02-ci`, each sub-step green. In S1, if any SeaweedFS
+  proof fails, STOP. After S5, commit, do NOT push, and STOP for the workflow clearance (D9). S6 and
+  S7 follow after that clearance.
