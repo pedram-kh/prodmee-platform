@@ -1,6 +1,6 @@
 # P0-02 break-reverts
 
-Status: Open · 2026-11-12 · Author: Claude Code · Branch `chunk/p0-02-ci` (feature tree staged,
+Status: Complete (local BR1–BR6, CI RR0–RR2) · 2026-11-12 · Author: Claude Code · Branch `chunk/p0-02-ci` (feature tree staged,
 committed afterwards, unchanged since the run)
 
 Method (STANDARDS §4.1): each mutation replaces one exact string, and the helper asserts the string
@@ -24,11 +24,113 @@ touched by any mutation. The mutated file is the one that appears and then disap
 
 ## Summary — CI (D9, after workflow clearance)
 
-| # | Push | Expected | Run URL |
-|---|---|---|---|
-| RR0 | Scratch branch = chunk tip, unchanged (P6 = A) | all three jobs green | _pending workflow clearance_ |
-| RR1 | (a) a test changed to fail | `api` red | _pending_ |
-| RR2 | (b) API shape changed, spec regenerated, client stale | `contract` red | _pending_ |
+The workflow was cleared with one change (W1: `cancel-in-progress` is off on `main`), committed as
+`cceda54`. The scratch branch `scratch/p0-02-ci-proof` was then pushed three times. Each push waited
+for the previous run to finish, so concurrency could not cancel it. Every result was as expected.
+
+| # | Push | Expected | Run | api | web | contract | Run URL |
+|---|---|---|---|---|---|---|---|
+| RR0 | Scratch branch = chunk tip `cceda54`, unchanged (P6 = A) | all three jobs green | success | success (68 s) | success (73 s) | success (75 s) | https://github.com/pedram-kh/prodmee-platform/actions/runs/43122459612 |
+| RR1 | `e4fa15a`: `health reports ok for every check…` expects 201 instead of 200 | `api` red | failure | failure (56 s) — failed step: Tests (Pest on Postgres) | success (29 s) | success (37 s) | https://github.com/pedram-kh/prodmee-platform/actions/runs/43122688163 |
+| RR2 | `993d3cc`: RR1 reverted; an operation summary added to `HealthController::__invoke`; `composer openapi` run; client **not** regenerated | `contract` red | failure | success (55 s) | success (31 s) | failure (35 s) — failed step: OpenAPI spec and generated client are up to date | https://github.com/pedram-kh/prodmee-platform/actions/runs/43122860239 |
+
+Durations are each job's `completedAt − startedAt` from `gh run view --json jobs`. RR0 was the first
+run on the repository, so the composer and npm caches were cold ("Cache not found", then "Cache
+saved"). RR1 and RR2 ran with warm caches.
+
+**RR2 design note.** The plan said RR2 would add a new key to the health body. That would also turn
+`api` red, because P0-01's `HealthTest` asserts the exact JSON, and so it would not isolate the
+contract gate. I used an operation summary instead. It changes the spec and the generated client but
+not the response body, so `api` (including `OpenApiTest`, since the spec was regenerated) and `web`
+stay green and only `contract` fails. Found and changed locally before the push.
+
+### RR0 — step conclusions (verbatim, `gh run view 43122459612 --json jobs`)
+
+The annotation "Process completed with exit code 1" on `web` comes from the report-only step "Audit
+all npm packages (report only)", which has `continue-on-error: true` (the 13 dev-only advisories,
+TD-006). The step and the job conclude `success`, as P2 = A intends.
+
+```text
+web: Set up job=success | Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1=success | Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1=success | npm ci=success | Typecheck=success | Lint=success | Formatting (Prettier)=success | Tests (Vitest)=success | Translation key parity=success | Audit production npm packages (fails on any advisory)=success | Audit all npm packages (report only)=success | Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1=success | Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1=success | Complete job=success
+api: Set up job=success | Initialize containers=success | Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1=success | Run shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962=success | Composer cache directory=success | Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9=success | composer install=success | Tests (Pest on Postgres)=success | Static analysis (Larastan)=success | Formatting (Pint)=success | Audit production PHP packages (fails on any advisory)=success | Audit all PHP packages (report only)=success | Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9=success | Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1=success | Stop containers=success | Complete job=success
+contract: Set up job=success | Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1=success | Run shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962=success | Composer cache directory=success | Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9=success | composer install=success | Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1=success | npm ci=success | OpenAPI spec and generated client are up to date=success | Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1=success | Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9=success | Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1=success | Complete job=success
+```
+
+RR0 `api` job log excerpt (service health, tests, cache):
+
+```text
+Initialize containers	2026-11-11T23:47:47.2190573Z ##[group]Waiting for all services to be ready
+Initialize containers	2026-11-11T23:47:47.2427908Z healthy
+Initialize containers	2026-11-11T23:47:47.2477114Z postgres service is healthy.
+Initialize containers	2026-11-11T23:47:47.2652363Z healthy
+Initialize containers	2026-11-11T23:47:47.2673453Z redis service is healthy.
+Initialize containers	2026-11-11T23:47:53.4471633Z healthy
+Initialize containers	2026-11-11T23:47:53.4487794Z s3 service is healthy.
+Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9	2026-11-11T23:47:59.9412757Z Cache not found for input keys: composer-Linux-640bac4b85e175f6849d6e018bdf4b608a7d89b4b19abe65cb91dc4d8964964c,
+Tests (Pest on Postgres)	2026-11-11T23:48:10.0829451Z   Tests:    19 passed (109 assertions)
+Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9	2026-11-11T23:48:18.0011606Z Cache saved with key: composer-Linux-640bac4b85e175f6849d6e018bdf4b608a7d89b4b19abe65cb91dc4d8964964c
+```
+
+### RR1 — failing step log excerpt (`api` › "Tests (Pest on Postgres)")
+
+```text
+   FAILED  Tests\Feature\HealthTest > health reports ok for every check when…   
+  Expected response status code [201] but received 200.
+Failed asserting that 200 is identical to 201.
+  at tests/Feature/HealthTest.php:39
+     35▕ }
+     36▕ 
+     37▕ test('health reports ok for every check when all services are up', function () {
+     38▕     getJson('/api/v1/health')
+  ➜  39▕         ->assertStatus(201) // RR1: deliberately wrong (scratch branch only)
+     40▕         ->assertExactJson([
+     41▕             'data' => [
+     42▕                 'status' => 'ok',
+     43▕                 'checks' => ['database' => 'ok', 'redis' => 'ok', 'storage' => 'ok'],
+  Tests:    1 failed, 18 passed (108 assertions)
+  Duration: 1.59s
+```
+
+### RR2 — failing step log excerpt (`contract` › "OpenAPI spec and generated client are up to date")
+
+```text
+Contract check FAILED: the committed spec or client is not what the code generates.
+Run scripts/check-contract.sh locally and commit the result.
+ web/src/api/generated/prodmee.ts | 3 +++
+ 1 file changed, 3 insertions(+)
+diff --git a/web/src/api/generated/prodmee.ts b/web/src/api/generated/prodmee.ts
+index c7bac25..ce3a59e 100644
+--- a/web/src/api/generated/prodmee.ts
++++ b/web/src/api/generated/prodmee.ts
+@@ -122,6 +122,9 @@ export const getV1HealthUrl = () => {
+   return `/api/v1/health`
+ }
++/**
++ * @summary Report whether the API's dependencies are reachable. (RR2, scratch only)
++ */
+ export const v1Health = async (options?: RequestInit): Promise<v1HealthResponse> => {
+   const res = await fetch(getV1HealthUrl(), {
+     ...options,
+##[error]Process completed with exit code 1.
+```
+
+### Scratch branch deleted (verbatim)
+
+```text
+$ git push origin --delete scratch/p0-02-ci-proof
+To https://github.com/pedram-kh/prodmee-platform.git
+ - [deleted]         scratch/p0-02-ci-proof
+$ git branch -D scratch/p0-02-ci-proof
+Deleted branch scratch/p0-02-ci-proof (was 993d3cc).
+$ git ls-remote origin
+7c5b055cbfbfc2eb7aceaee187e6d2797098625c	HEAD
+7c5b055cbfbfc2eb7aceaee187e6d2797098625c	refs/heads/chunk/p0-01-repo-skeleton
+7c5b055cbfbfc2eb7aceaee187e6d2797098625c	refs/heads/main
+$ git branch --list
+  chunk/p0-01-repo-skeleton
+* chunk/p0-02-ci
+  main
+```
 
 ## BR4 — Node 22 (verbatim)
 

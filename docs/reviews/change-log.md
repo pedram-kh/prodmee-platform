@@ -4,6 +4,29 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P0-02 — CI gates, maintained S3 stand-in, generated API client — Landed (not pushed)
+- Why: every push must be checked by machines, not memory; the local S3 stand-in was unmaintained;
+  the web app called the API through a hand-written client
+- What:
+  - GitHub Actions `ci.yml` with jobs `api` (Pest on Postgres, Larastan, Pint, composer audit),
+    `web` (typecheck, lint, Prettier, Vitest, i18n parity, npm audit) and `contract` (spec and client
+    regenerated and unchanged).
+  - SeaweedFS replaces MinIO locally and in CI.
+  - Scramble generates `api/openapi/openapi.json`; Orval generates `web/src/api/generated/`, which
+    the health page uses.
+  - `engine-strict` with `npm ci`.
+- Touched: `.github/workflows/ci.yml`, `scripts/check-contract.sh`, `docker-compose.yml`, `api/`
+  (Scramble config, health code shape, AppServiceProvider, new tests), `web/` (Orval, generated
+  client, health page, `.npmrc`), `README.md`, `CLAUDE.md` §7, `04-API-DESIGN.md`, `07-TESTING.md`,
+  tech debt · Migration: none · Flag: none
+- PROD-DATA RISK: NONE — no environment exists; CI uses throwaway service containers only
+- Deploy obligation: none (no environment yet)
+- Commits: `f8a6060` (feature), `e334b13` (docs draft), `cceda54` (workflow review fix), the closing
+  docs commit · CI proof: RR0 https://github.com/pedram-kh/prodmee-platform/actions/runs/43122459612
+  (green), RR1 …/43122688163 (api red), RR2 …/43122860239 (contract red) · Chunk-branch CI run: after
+  the push
+- Review: docs/reviews/P0-02-review.md
+
 ### P0-01 — Repository skeleton, local stack, empty apps — Landed
 - Why: an empty but real platform to build every phase on: local services, an API, a web app, and
   every gate from the first commit

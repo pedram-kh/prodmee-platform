@@ -1,8 +1,10 @@
 # P0-02 CI gates, maintained S3 stand-in, generated API client — review
 
-Status: **Open — S1–S5 built; awaiting workflow clearance (D9)** · Branch: `chunk/p0-02-ci` ·
-Commits: the `P0-02: CI workflow, SeaweedFS, generated client` feature commit and this docs commit ·
-CI: none yet (no push before the workflow is cleared) · Pushed: **no**
+Status: **Open — S1–S7 done; awaiting chunk clearance** · Branch: `chunk/p0-02-ci` ·
+Commits: `f8a6060` (feature), `e334b13` (docs draft), `cceda54` (workflow review fix W1), and the
+closing docs commit · CI: proven on the scratch branch (RR0 green, RR1 api red, RR2 contract red, run
+URLs below). The chunk branch itself has **no CI run yet**; that comes with the push after clearance
+(TD-008 process) · Pushed: **no** (only the deleted scratch branch was pushed, as D9 allows)
 
 PROD-DATA RISK: NONE — no environment exists; CI uses throwaway service containers only; the local
 change touched only the empty local S3 stand-in.
@@ -61,7 +63,7 @@ change touched only the empty local S3 stand-in.
 | D6 | 4 actions pinned by full SHA (C1); `permissions: contents: read`; `persist-credentials: false` on checkout; no `secrets.*`; `concurrency` with `cancel-in-progress`; composer cache through `actions/cache`, npm cache through `setup-node` |
 | D7 | P2 = A: `composer audit --no-dev` and `npm audit --omit=dev --audit-level=low` fail the job. The full audits run with `continue-on-error` (report only). TD-006 stays open |
 | D8 | P3 = B: TD-008 added. P4 = A: Pedram enables SHA pinning in Settings → Actions |
-| D9 | Pending: this is the stop for workflow clearance |
+| D9 | Workflow cleared with W1. Scratch-branch runs: RR0 green, RR1 `api` red, RR2 `contract` red. Branch deleted (`P0-02-break-reverts.md`, CI section) |
 | D10 | No deploys, AWS, Terraform, Playwright, features or tables |
 | C1 | Below, verbatim |
 | C2 | `api/tests/Feature/HealthTest.php` is **unedited**: `git diff` on it is empty and all 9 runs pass |
@@ -505,17 +507,62 @@ committed).
 10. **actionlint 1.7.12** (March 2026) is the latest release. It validated the workflow syntax and
     ran shellcheck on the `run:` blocks. It cannot validate the inputs of action versions newer than
     its own data; that is checked by the real CI run (D9).
-11. **Not verified until the scratch-branch runs:**
-    - the service containers' health options on GitHub's runners;
-    - the composer and npm caches;
-    - the run durations (T7);
-    - that `npm ci` on Linux needs no install-script approvals.
+11. **Verified by the scratch-branch runs** (previously open):
+    - All three service containers report healthy on `ubuntu-24.04` (SeaweedFS about 6 s after
+      Postgres and Redis).
+    - The composer cache saves on the first run.
+    - `npm ci` on Linux succeeds without install-script approvals.
+    - Job durations are 29–75 s (T7). RR0 had cold caches.
+12. **RR2 differs from the plan's wording.** It uses an operation summary instead of a new body key,
+    so that only `contract` turns red; a new key would also fail `HealthTest`'s exact-JSON assertion.
+    Explained in the break-reverts file.
+13. **The chunk branch has not run in CI yet.** The scratch branch's RR0 ran the identical tree
+    (`cceda54`), and the docs commits after it change only `docs/`. STANDARDS §4.4's run at the
+    pushed commit happens when the chunk branch is pushed after clearance. `main` then fast-forwards
+    only after that run is green (TD-008).
 
-## Still to do after workflow clearance
+## W1 — workflow review fix (verbatim)
 
-- S6: the scratch branch with green baseline RR0, RR1 (api red) and RR2 (contract red). Run URLs go in
-  the break-reverts file; the branch is then deleted.
-- S7: `04-API-DESIGN.md` (spec location, contract check), `07-TESTING.md`, the change log,
-  resumption Part 2, and this review completed.
+`concurrency.cancel-in-progress` is now `${{ github.ref != 'refs/heads/main' }}`, so runs on `main`
+are never cancelled. Committed as `cceda54` `P0-02: workflow review fix`.
+
+```text
+$ docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color=false -verbose
+verbose: Linting all workflow files in repository: /repo
+verbose: Detected project: /repo
+verbose: Collected 1 YAML files
+verbose: Linting .github/workflows/ci.yml
+verbose: Using project at /repo
+verbose: Found 0 parse errors in 0 ms for .github/workflows/ci.yml
+verbose: Found total 0 errors in 24 ms for .github/workflows/ci.yml
+exit=0
+```
+
+## S6 — CI proof runs
+
+| # | Expected | Result | Run URL |
+|---|---|---|---|
+| RR0 | all three jobs green | **green**: api 68 s, web 73 s, contract 75 s | https://github.com/pedram-kh/prodmee-platform/actions/runs/43122459612 |
+| RR1 | `api` red | **api red** ("Tests (Pest on Postgres)": expected 201, received 200); web, contract green | https://github.com/pedram-kh/prodmee-platform/actions/runs/43122688163 |
+| RR2 | `contract` red | **contract red** ("OpenAPI spec and generated client are up to date": the client diff gains a `@summary`); api, web green | https://github.com/pedram-kh/prodmee-platform/actions/runs/43122860239 |
+
+Step conclusions, log excerpts and the branch deletion are in `P0-02-break-reverts.md`.
+`git ls-remote origin` after the deletion lists only `HEAD`, `main` and `chunk/p0-01-repo-skeleton`.
+
+## S7 — docs
+
+- `04-API-DESIGN.md`: a new "Contract" section (spec and client locations, writing code Scramble can
+  read, the checks).
+- `07-TESTING.md`: API and storage contract rows, CI, the SeaweedFS CORS caveat, and CI
+  break-reverts.
+- `CLAUDE.md` §7 (from S2/S5): exact commands, CI jobs, how `main` moves.
+- The change log (P0-02 Landed, not pushed), resumption Part 2, and tech debt (TD-001 and TD-002
+  closed; TD-006 stays open per P2; TD-007 and TD-008 added).
+
+## For Pedram
+
+- **P4:** Settings → Actions → General → enable "Require actions to be pinned to a full-length commit
+  SHA".
+- **Optional:** `docker volume rm prodmee_minio-data` removes the old MinIO data volume.
 
 _Provenance: drafted by Claude Code, reviewed read-only by Claude_

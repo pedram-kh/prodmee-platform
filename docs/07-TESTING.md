@@ -10,6 +10,8 @@ Status: v1 · 2026-11-11 · Owner: Claude (CTO)
 | Frontend unit | Vitest | Stores, composables, formatters |
 | End to end | Playwright | Critical journeys per door, desktop and phone width |
 | Import | Pest + fixture snapshot | `legacy:import` against a copy of the old schema with sample data |
+| API contract | Pest + `scripts/check-contract.sh` | The committed OpenAPI spec matches the code and documents each route's responses; the committed client matches the spec (CI job `contract`) |
+| Storage contract | Pest, against the S3 stand-in (SeaweedFS locally and in CI) | Presigned PUT then GET round trip; bucket CORS allows the web origin and refuses others |
 
 ## Rules
 
@@ -23,3 +25,12 @@ Status: v1 · 2026-11-11 · Owner: Claude (CTO)
   hits the real API and is never run in CI by default.
 - Mail: rendered for real in tests; only sending is faked.
 - Coverage is not a target; every rule in a spec has at least one test that names it.
+- **Where tests run (since P0-02):** locally against `docker compose up -d --wait`, and in CI
+  (`.github/workflows/ci.yml`, jobs `api`, `web`, `contract`) against service containers on the same
+  host ports, so `phpunit.xml` is the only test configuration. A chunk is not done until CI is green
+  at the pushed commit (STANDARDS §4.4).
+- **S3 stand-in caveat:** SeaweedFS answers CORS for any origin unless a bucket rule exists. CORS
+  tests always set a bucket-level rule, so they prove the rule, not the stand-in's default. The real
+  bucket's rule is proven on staging (`tech-debt.md` TD-007).
+- **Break-reverts for CI gates** are proven with real runs on a scratch branch (red run URLs in the
+  chunk's break-reverts file), not only locally.
