@@ -1,8 +1,8 @@
 # P0-01 Repository skeleton, local stack, empty apps — review
 
-Status: Accepted with fixes (2026-11-11) · Branch: `chunk/p0-01-repo-skeleton` · Feature commit: `20c7189` ·
+Status: Cleared — walk passed (2026-11-11; walk: `P0-01-walk.md`) · Branch: `chunk/p0-01-repo-skeleton` · Feature commit: `20c7189` ·
 Docs commit: `62b6de4` · Review fixes: the `P0-01: review fixes` commit · CI: none yet (P0-02) ·
-Pushed: **no** (Pedram walks the result first)
+Pushed: yes, after the walk and Claude's clearance (`P0-01: walk and clearance`)
 
 PROD-DATA RISK: NONE — new repository, empty local databases only, no migration writes a row, no
 environment exists, the old platform was not touched.

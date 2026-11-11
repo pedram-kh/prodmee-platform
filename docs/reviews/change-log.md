@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P0-01 — Repository skeleton, local stack, empty apps — Landed (not pushed)
+### P0-01 — Repository skeleton, local stack, empty apps — Landed
 - Why: an empty but real platform to build every phase on: local services, an API, a web app, and
   every gate from the first commit
 - What:
@@ -20,7 +20,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: NONE — new repository, empty local databases only, no environment exists
 - Deploy obligation: none (no environment yet)
 - Commits: `20c7189` (feature), `62b6de4` (docs), `P0-01: review fixes` (ports on 127.0.0.1,
-  `laravel/pao` removed, TD-004 Redis timeout, review rulings) · CI: none yet (P0-02)
+  `laravel/pao` removed, TD-004 Redis timeout, review rulings), `P0-01: walk and clearance` ·
+  CI: none yet (P0-02)
+- Walk: docs/reviews/P0-01-walk.md (W1–W4 passed, 2026-11-11) · Pushed to `main` after Claude's clearance
 - Review: docs/reviews/P0-01-review.md
 
 ### P0-00 — Foundation documents — Landed (docs only)
