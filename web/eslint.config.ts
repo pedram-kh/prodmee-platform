@@ -9,7 +9,9 @@ export default defineConfigWithVueTs(
     files: ['**/*.{vue,ts,mts,tsx}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+  // src/api/generated/ is written by `npm run api:generate` and checked by the contract job,
+  // not by lint (P0-02, D4).
+  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', 'src/api/generated/**']),
 
   ...pluginVue.configs['flat/recommended'],
   vueTsConfigs.recommended,

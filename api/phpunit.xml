@@ -3,7 +3,7 @@
   Tests run on Postgres, never SQLite (STANDARDS §4.2, architecture A11).
   Every value is set here with force="true", so tests never depend on a real .env (D8).
   Targets the local Compose stack: Postgres 5440 (database prodmee_test), Redis 6390 (db 15),
-  MinIO 9020 (bucket prodmee-test). APP_KEY below is a test-only key, not a secret.
+  S3 stand-in (SeaweedFS) 9020 (bucket prodmee-test). APP_KEY below is a test-only key, not a secret.
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" bootstrap="vendor/autoload.php" colors="true">
   <testsuites>

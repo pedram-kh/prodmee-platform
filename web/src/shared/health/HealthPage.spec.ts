@@ -3,15 +3,20 @@ import { flushPromises, mount } from '@vue/test-utils'
 
 import HealthPage from './HealthPage.vue'
 import { createAppI18n } from '@/i18n'
-import { fetchHealth, type HealthReport } from '@/api/health'
+import { v1Health, type V1Health200Data, type v1HealthResponse } from '@/api/generated/prodmee'
 
-vi.mock('@/api/health', () => ({ fetchHealth: vi.fn() }))
+vi.mock('@/api/generated/prodmee', () => ({ v1Health: vi.fn() }))
 
-const mockedFetch = vi.mocked(fetchHealth)
+const mockedFetch = vi.mocked(v1Health)
 
-const allOk: HealthReport = {
+const allOk: V1Health200Data = {
   status: 'ok',
   checks: { database: 'ok', redis: 'ok', storage: 'ok' },
+}
+
+// The generated client resolves to { status, data: <response body>, headers }.
+function reply(status: 200 | 503, report: V1Health200Data): v1HealthResponse {
+  return { status, data: { data: report }, headers: new Headers() } as v1HealthResponse
 }
 
 function mountPage() {
@@ -24,7 +29,7 @@ describe('HealthPage', () => {
   })
 
   it('shows ok for every check', async () => {
-    mockedFetch.mockResolvedValue(allOk)
+    mockedFetch.mockResolvedValue(reply(200, allOk))
     const wrapper = mountPage()
     await flushPromises()
 
@@ -41,10 +46,12 @@ describe('HealthPage', () => {
   })
 
   it('shows the failing check', async () => {
-    mockedFetch.mockResolvedValue({
-      status: 'failing',
-      checks: { database: 'ok', redis: 'failing', storage: 'ok' },
-    })
+    mockedFetch.mockResolvedValue(
+      reply(503, {
+        status: 'failing',
+        checks: { database: 'ok', redis: 'failing', storage: 'ok' },
+      }),
+    )
     const wrapper = mountPage()
     await flushPromises()
 
@@ -62,11 +69,26 @@ describe('HealthPage', () => {
     expect(wrapper.find('[data-test="overall"]').exists()).toBe(false)
   })
 
-  it('renders in Spanish', async () => {
+  it('shows the unreachable state on an unexpected status', async () => {
     mockedFetch.mockResolvedValue({
-      status: 'failing',
-      checks: { database: 'ok', redis: 'ok', storage: 'failing' },
-    })
+      status: 500,
+      data: {},
+      headers: new Headers(),
+    } as unknown as v1HealthResponse)
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.get('[data-test="unreachable"]').text()).toBe('The API cannot be reached.')
+    expect(wrapper.find('[data-test="overall"]').exists()).toBe(false)
+  })
+
+  it('renders in Spanish', async () => {
+    mockedFetch.mockResolvedValue(
+      reply(503, {
+        status: 'failing',
+        checks: { database: 'ok', redis: 'ok', storage: 'failing' },
+      }),
+    )
     const wrapper = mountPage()
     await flushPromises()
 

@@ -82,22 +82,28 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built in P0-01. The API runs on the host (PHP 8.4 + `redis` extension); Node 26 from
-`web/.nvmrc`.
+Exact scripts as built (P0-01, P0-02). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
+from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```
-docker compose up -d                    # local stack: Postgres 5440, Redis 6390, S3 stand-in 9020, Mailpit 1030/8030
-cd api && composer test                 # Pest on Postgres (database prodmee_test)
+docker compose up -d --wait             # Postgres 5440, Redis 6390, S3 (SeaweedFS) 9020, Mailpit 1030/8030
+cd api && composer install
+cd api && composer test                 # Pest on Postgres (database prodmee_test) and the S3 stand-in
 cd api && composer analyse              # Larastan, level max, no path filters
 cd api && composer format               # Pint (writes); `composer format:check` only checks
+cd api && composer openapi              # regenerate api/openapi/openapi.json (Scramble)
 cd api && php artisan serve --port=8010 # API on the host (needs api/.env, created by Pedram)
+cd web && nvm use && npm ci             # install; never `npm install` unless changing dependencies
 cd web && npm run typecheck && npm run lint && npm run format:check && npm run test
-cd web && npm run i18n:check            # translation key parity (runs from web/, P0-01 P6)
-cd web && npm run api:generate          # placeholder until P0-02
+cd web && npm run i18n:check            # translation key parity (runs from web/)
+cd web && npm run api:generate          # regenerate web/src/api/generated/ (Orval) from the spec
 cd web && npm run dev                   # web on 5180, proxies /api to 8010
+scripts/check-contract.sh               # spec + client regenerated and unchanged (CI job `contract`)
 ```
 
-`npm run e2e` (Playwright) does not exist yet; it is added in the chunk that introduces Playwright.
+CI (`.github/workflows/ci.yml`) runs the jobs `api`, `web` and `contract` on every push and on pull
+requests to `main`. `main` moves only by fast-forward after a green run at that exact commit
+(`docs/tech-debt.md` TD-008). `npm run e2e` (Playwright) does not exist yet.
 
 ## 8. Never
 

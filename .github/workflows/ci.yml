@@ -1,0 +1,197 @@
+# CI gates for every push and every pull request to main (P0-02, D3).
+# No deploys, no secrets. The credentials below are throwaway values for the service containers,
+# identical to docker-compose.yml, and the host ports match api/phpunit.xml so tests need no
+# CI-only configuration.
+# Third-party actions are pinned to full commit SHAs (D6); the tag each SHA was resolved from is in
+# the trailing comment and in docs/reviews/P0-02-review.md.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: api
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: prodmee_test
+          POSTGRES_USER: prodmee
+          POSTGRES_PASSWORD: prodmee-local
+        ports:
+          - 5440:5432
+        options: >-
+          --health-cmd "pg_isready -U prodmee -d prodmee_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6390:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+      s3:
+        image: chrislusf/seaweedfs:4.53
+        env:
+          AWS_ACCESS_KEY_ID: prodmee
+          AWS_SECRET_ACCESS_KEY: prodmee-local
+          S3_BUCKET: prodmee-test
+        ports:
+          - 9020:8333
+        options: >-
+          --health-cmd "curl -fsS http://localhost:8333/healthz"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, redis
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('api/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Tests (Pest on Postgres)
+        run: composer test
+
+      - name: Static analysis (Larastan)
+        run: composer analyse
+
+      - name: Formatting (Pint)
+        run: composer format:check
+
+      - name: Audit production PHP packages (fails on any advisory)
+        run: composer audit --no-dev --abandoned=report
+
+      - name: Audit all PHP packages (report only)
+        continue-on-error: true
+        run: composer audit --abandoned=report
+
+  web:
+    name: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatting (Prettier)
+        run: npm run format:check
+
+      - name: Tests (Vitest)
+        run: npm run test
+
+      - name: Translation key parity
+        run: npm run i18n:check
+
+      - name: Audit production npm packages (fails on any advisory)
+        run: npm audit --omit=dev --audit-level=low
+
+      - name: Audit all npm packages (report only)
+        continue-on-error: true
+        run: npm audit
+
+  contract:
+    name: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, redis
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache directory
+        id: composer-cache
+        working-directory: api
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('api/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: composer install
+        working-directory: api
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: npm ci
+        working-directory: web
+        run: npm ci
+
+      - name: OpenAPI spec and generated client are up to date
+        run: scripts/check-contract.sh

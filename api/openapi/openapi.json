@@ -1,0 +1,149 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "Prodmee API",
+        "version": "0.1.0",
+        "description": "Prodmee platform API. Generated from the code by Scramble; do not edit by hand."
+    },
+    "servers": [
+        {
+            "url": "/api/v1"
+        }
+    ],
+    "paths": {
+        "/health": {
+            "get": {
+                "operationId": "v1.health",
+                "tags": [
+                    "Health"
+                ],
+                "responses": {
+                    "503": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "failing",
+                                                        "ok"
+                                                    ]
+                                                },
+                                                "checks": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "database": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "ok",
+                                                                "failing"
+                                                            ]
+                                                        },
+                                                        "redis": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "ok",
+                                                                "failing"
+                                                            ]
+                                                        },
+                                                        "storage": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "ok",
+                                                                "failing"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "database",
+                                                        "redis",
+                                                        "storage"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "checks"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "failing",
+                                                        "ok"
+                                                    ]
+                                                },
+                                                "checks": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "database": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "ok",
+                                                                "failing"
+                                                            ]
+                                                        },
+                                                        "redis": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "ok",
+                                                                "failing"
+                                                            ]
+                                                        },
+                                                        "storage": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "ok",
+                                                                "failing"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "database",
+                                                        "redis",
+                                                        "storage"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "checks"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -13,13 +13,15 @@ docs/    specs, process, reviews, runbooks
 ## Local setup
 
 Needs Docker, PHP 8.4 with the `pdo_pgsql` and `redis` extensions, Composer, and Node 26 (`web/.nvmrc`).
+The web install is `nvm use && npm ci`: `web/.npmrc` sets `engine-strict`, so the wrong Node version fails
+loudly instead of rewriting `package-lock.json`.
 
 ```bash
-docker compose up -d                                   # Postgres 5440, Redis 6390, MinIO 9020/9021, Mailpit 1030/8030
+docker compose up -d                                   # Postgres 5440, Redis 6390, S3 (SeaweedFS) 9020, Mailpit 1030/8030
 cd api && composer install
 cp .env.example .env && php artisan key:generate       # once; tooling never edits .env
 php artisan serve --port=8010                          # API on http://localhost:8010/api/v1/health
-cd web && nvm use && npm install && npm run dev        # web on http://localhost:5180
+cd web && nvm use && npm ci && npm run dev            # web on http://localhost:5180 (npm ci, never npm install)
 ```
 
 All checks: see `CLAUDE.md` §7.

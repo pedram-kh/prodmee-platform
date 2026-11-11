@@ -2,10 +2,13 @@
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { fetchHealth, type HealthReport } from '@/api/health'
+import { v1Health, type V1Health200Data } from '@/api/generated/prodmee'
 import { SUPPORTED_LOCALES, type AppLocale } from '@/i18n'
 
 const { t, locale } = useI18n()
+
+// 200 and 503 both carry the same report (04-API-DESIGN, "Health endpoint").
+type HealthReport = V1Health200Data
 
 type State =
   { kind: 'loading' } | { kind: 'unreachable' } | { kind: 'report'; report: HealthReport }
@@ -16,7 +19,14 @@ const checkKeys = ['database', 'redis', 'storage'] as const
 async function load(): Promise<void> {
   state.value = { kind: 'loading' }
   try {
-    state.value = { kind: 'report', report: await fetchHealth() }
+    const response = await v1Health()
+    // The generated type lists only 200 and 503. Any other status (a proxy error, say) is
+    // treated as the API being unreachable rather than trusted as a report.
+    const status: number = response.status
+    state.value =
+      status === 200 || status === 503
+        ? { kind: 'report', report: response.data.data }
+        : { kind: 'unreachable' }
   } catch {
     state.value = { kind: 'unreachable' }
   }

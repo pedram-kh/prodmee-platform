@@ -36,39 +36,25 @@ services:
       timeout: 3s
       retries: 20
 
-  # S3 stand-in. The official minio/minio and minio/mc images are no longer
-  # published (Docker Hub 404, GitHub repo archived). These are the last
-  # available images, pinned for LOCAL use only (P0-01 condition C2, TD-002).
-  minio:
-    image: bitnamilegacy/minio:2025.7.23-debian-12-r5
+  # S3 stand-in: SeaweedFS in its default all-in-one "mini" mode (P0-02, D2; replaces the
+  # unmaintained MinIO images, TD-002 closed). S3_BUCKET creates the buckets before the
+  # service reports ready, so no init container is needed and `up -d --wait` works.
+  # Only the S3 port is published; host port 9020 is unchanged from P0-01.
+  s3:
+    image: chrislusf/seaweedfs:4.53
     environment:
-      MINIO_ROOT_USER: prodmee
-      MINIO_ROOT_PASSWORD: prodmee-local
+      AWS_ACCESS_KEY_ID: prodmee
+      AWS_SECRET_ACCESS_KEY: prodmee-local
+      S3_BUCKET: prodmee-local,prodmee-test
     ports:
-      - "127.0.0.1:9020:9000"
-      - "127.0.0.1:9021:9001"
+      - "127.0.0.1:9020:8333"
     volumes:
-      - minio-data:/bitnami/minio/data
+      - s3-data:/data
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8333/healthz"]
       interval: 5s
       timeout: 3s
-      retries: 20
-
-  # One-shot: creates the buckets, then exits 0 (P0-01 plan, T1).
-  minio-init:
-    image: bitnamilegacy/minio-client:2025.7.21-debian-12-r3
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - >
-        mc alias set local http://minio:9000 prodmee prodmee-local &&
-        mc mb --ignore-existing local/prodmee-local &&
-        mc mb --ignore-existing local/prodmee-test &&
-        mc ls local
-    restart: "no"
+      retries: 30
 
   mailpit:
     image: axllent/mailpit:v1.33.1
@@ -84,4 +70,4 @@ services:
 volumes:
   postgres-data:
   redis-data:
-  minio-data:
+  s3-data:
