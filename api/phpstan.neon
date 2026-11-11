@@ -1,0 +1,13 @@
+# Larastan, level max (P0-01 plan, T2). Lowering the level needs a recorded decision.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - app
+        - bootstrap/app.php
+        - config
+        - database
+        - routes
+        - tests

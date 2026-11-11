@@ -1,0 +1,2 @@
+# Intentionally empty. Tests take every value from phpunit.xml (D8: no real .env is read).
+# tests/TestCase.php points Laravel here so it never probes for api/.env.

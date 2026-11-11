@@ -1,0 +1,4 @@
+-- Runs once, when the Postgres volume is first created.
+-- The dev database (prodmee) is created by POSTGRES_DB; this adds the test database,
+-- so running the test suite never touches local development data (P0-01 plan, T6).
+CREATE DATABASE prodmee_test OWNER prodmee;

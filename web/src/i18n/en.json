@@ -1,0 +1,29 @@
+{
+  "app": {
+    "name": "Prodmee"
+  },
+  "locale": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español"
+  },
+  "health": {
+    "title": "System status",
+    "loading": "Checking…",
+    "unreachable": "The API cannot be reached.",
+    "overall": {
+      "ok": "All systems working",
+      "failing": "Some systems are failing"
+    },
+    "status": {
+      "ok": "OK",
+      "failing": "Failing"
+    },
+    "check": {
+      "database": "Database",
+      "redis": "Cache and queues (Redis)",
+      "storage": "File storage"
+    },
+    "retry": "Check again"
+  }
+}

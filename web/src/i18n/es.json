@@ -1,0 +1,29 @@
+{
+  "app": {
+    "name": "Prodmee"
+  },
+  "locale": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español"
+  },
+  "health": {
+    "title": "Estado del sistema",
+    "loading": "Comprobando…",
+    "unreachable": "No se puede conectar con la API.",
+    "overall": {
+      "ok": "Todo funciona correctamente",
+      "failing": "Algunos sistemas fallan"
+    },
+    "status": {
+      "ok": "Correcto",
+      "failing": "Con fallos"
+    },
+    "check": {
+      "database": "Base de datos",
+      "redis": "Caché y colas (Redis)",
+      "storage": "Almacenamiento de archivos"
+    },
+    "retry": "Volver a comprobar"
+  }
+}
