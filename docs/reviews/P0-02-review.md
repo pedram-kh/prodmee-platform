@@ -1,6 +1,6 @@
 # P0-02 CI gates, maintained S3 stand-in, generated API client — review
 
-Status: **Open — S1–S7 done; awaiting chunk clearance** · Branch: `chunk/p0-02-ci` ·
+Status: **Cleared — walk passed** (2026-11-12; walk: `P0-02-walk.md`) · Branch: `chunk/p0-02-ci` ·
 Commits: `f8a6060` (feature), `e334b13` (docs draft), `cceda54` (workflow review fix W1), and the
 closing docs commit · CI: proven on the scratch branch (RR0 green, RR1 api red, RR2 contract red, run
 URLs below). The chunk branch itself has **no CI run yet**; that comes with the push after clearance
