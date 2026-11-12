@@ -20,8 +20,12 @@ test('switch company', async ({ page }, info) => {
 
   const beta = await switcher.locator('option', { hasText: 'Beta Studio' }).getAttribute('value')
   await switcher.selectOption(beta!)
+  await expect(page.getByTestId('home-company')).toContainText('Beta Studio')
+  // The title is static, so wait for the page's own API call before reading the headers sent.
+  const members = page.waitForResponse((r) => r.url().includes('/api/v1/company/members'))
   await page.goto('/members')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Beta Studio')
+  await members
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(es ? 'Equipo' : 'Team')
   expect(sent.length).toBeGreaterThan(0)
   expect(new Set(sent)).toEqual(new Set([beta]))
   await shot(page, info, '03-team-beta')

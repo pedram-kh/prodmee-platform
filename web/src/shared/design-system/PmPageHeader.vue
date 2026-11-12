@@ -55,11 +55,30 @@ const target = inject(pageHeaderTargetKey, null)
   gap: var(--sp-3);
 }
 @media (max-width: 760px) {
+  /* F2: one row on phones: the title shrinks with an ellipsis, never wraps around the menu
+     button; the badge and count move out (the role is in the sidebar's user row); actions stay
+     compact at the right. */
+  .pm-page-header {
+    flex-wrap: nowrap;
+    gap: var(--sp-3);
+  }
+  .pm-page-header__title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-input);
+  }
+  .pm-page-header :deep(.pm-badge),
+  .pm-page-header__count,
   .pm-page-header__spacer {
     display: none;
   }
-  .pm-page-header__title {
-    font-size: var(--fs-input);
+  .pm-page-header__actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  .pm-page-header__actions :deep(.pm-button) {
+    min-height: var(--control-h-sm);
+    padding: var(--sp-2) var(--sp-4);
   }
 }
 </style>

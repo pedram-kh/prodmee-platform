@@ -91,6 +91,8 @@ describe('PmConfirm', () => {
     const first = ask(request)
     await flushPromises()
     expect(dialog()?.textContent).toContain('Ben will lose access.')
+    // F4: the safe choice has the initial focus, not the close button.
+    expect(document.activeElement?.getAttribute('data-test')).toBe('confirm-cancel')
     ;(document.querySelector('[data-test="confirm-ok"]') as HTMLElement).click()
     expect(await first).toBe(true)
 

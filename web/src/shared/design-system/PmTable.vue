@@ -8,6 +8,8 @@ export interface Column {
   label: string
 }
 
+import { Comment, Fragment, Text, useSlots, type VNode } from 'vue'
+
 defineProps<{
   columns: Column[]
   rows: Row[]
@@ -16,6 +18,28 @@ defineProps<{
   captionVisible?: boolean
   rowTest?: (row: Row) => string
 }>()
+
+const slots = useSlots()
+
+function hasContent(nodes: VNode[]): boolean {
+  return nodes.some((node) => {
+    if (node.type === Comment) return false
+    if (node.type === Text) return String(node.children ?? '').trim() !== ''
+    if (node.type === Fragment) return hasContent((node.children as VNode[] | null) ?? [])
+    return true
+  })
+}
+
+/**
+ * F3: whether a cell renders anything. An empty cell (for example the actions of your own row)
+ * is marked, so the stacked phone layout shows no label for it.
+ */
+function isEmpty(row: Row, key: string): boolean {
+  const slot = slots[`cell-${key}`]
+  if (slot) return !hasContent(slot({ row }))
+  const value = row[key]
+  return value === null || value === undefined || String(value) === ''
+}
 </script>
 
 <template>
@@ -33,7 +57,12 @@ defineProps<{
       </thead>
       <tbody>
         <tr v-for="row in rows" :key="rowKey(row)" :data-test="rowTest ? rowTest(row) : undefined">
-          <td v-for="c in columns" :key="c.key" :data-label="c.label">
+          <td
+            v-for="c in columns"
+            :key="c.key"
+            :data-label="c.label"
+            :data-empty="isEmpty(row, c.key) ? 'true' : undefined"
+          >
             <slot :name="`cell-${c.key}`" :row="row">{{ row[c.key] }}</slot>
           </td>
         </tr>
@@ -101,6 +130,10 @@ tbody tr:last-child td {
   td {
     padding: var(--sp-1) var(--sp-5);
     border: 0;
+  }
+  /* F3: a cell with no content shows no label at all. */
+  td[data-empty='true'] {
+    display: none;
   }
   td::before {
     content: attr(data-label);

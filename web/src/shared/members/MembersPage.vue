@@ -46,7 +46,6 @@ const company = useCompanyStore()
 const router = useRouter()
 
 const myRole = ref<Role | null>(null)
-const companyName = ref('')
 const members = ref<MemberResource[]>([])
 const invitations = ref<InvitationResource[]>([])
 const failure = ref<string | null>(null)
@@ -113,7 +112,6 @@ async function load(): Promise<void> {
     return
   }
   myRole.value = shown.data.data.myRole as Role
-  companyName.value = shown.data.data.name
   // Externals do not see the member list (P1-02 P7); the nav hides the link, this the page.
   if (myRole.value === 'external') {
     await router.replace({ name: 'home' })
@@ -224,9 +222,8 @@ onMounted(async () => {
 
 <template>
   <div class="members">
-    <PmPageHeader
-      :title="companyName ? `${t('members.title')} · ${companyName}` : t('members.title')"
-    >
+    <!-- P8: the page is "Team" in the nav and the header; the company is in the sidebar. -->
+    <PmPageHeader :title="t('shell.nav.team')">
       <template v-if="myRole" #badge>
         <PmBadge :tone="myRoleTone">{{ t(`roles.${myRole}`) }}</PmBadge>
       </template>
@@ -236,9 +233,6 @@ onMounted(async () => {
         </PmButton>
       </template>
     </PmPageHeader>
-    <span class="visually-hidden" data-test="title"
-      >{{ t('members.title') }} · {{ companyName }}</span
-    >
 
     <PmNotice v-if="failure" tone="error" data-test="failure">{{ failure }}</PmNotice>
 

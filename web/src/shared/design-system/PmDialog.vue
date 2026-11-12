@@ -19,10 +19,22 @@ import PmIcon from './PmIcon.vue'
  * sheet at phone width.
  */
 const open = defineModel<boolean>('open', { required: true })
-withDefaults(defineProps<{ title: string; description?: string; size?: 'md' | 'sm' }>(), {
-  description: undefined,
-  size: 'md',
-})
+const props = withDefaults(
+  defineProps<{ title: string; description?: string; size?: 'md' | 'sm'; initialFocus?: string }>(),
+  { description: undefined, size: 'md', initialFocus: undefined },
+)
+
+/** Focus a chosen element when the dialog opens (a CSS selector inside it), not the first one. */
+function onOpenAutoFocus(event: Event): void {
+  if (!props.initialFocus) return
+  const target = (event.target as HTMLElement | null)?.querySelector<HTMLElement>(
+    props.initialFocus,
+  )
+  if (target) {
+    event.preventDefault()
+    target.focus()
+  }
+}
 const { t } = useI18n()
 </script>
 
@@ -30,7 +42,11 @@ const { t } = useI18n()
   <DialogRoot v-model:open="open">
     <DialogPortal>
       <DialogOverlay class="pm-dialog__scrim" />
-      <DialogContent class="pm-dialog" :class="`pm-dialog--${size}`">
+      <DialogContent
+        class="pm-dialog"
+        :class="`pm-dialog--${size}`"
+        @open-auto-focus="onOpenAutoFocus"
+      >
         <header class="pm-dialog__head">
           <DialogTitle class="pm-dialog__title">{{ title }}</DialogTitle>
           <DialogDescription v-if="description" class="pm-dialog__description">{{

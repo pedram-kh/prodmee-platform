@@ -41,4 +41,26 @@ describe('PmTable', () => {
     expect(cells[1]?.text()).toBe('OWNER')
     await expectNoA11yViolations(document.body)
   })
+
+  it('a cell whose slot renders nothing is empty, so the stacked layout shows no label for it', () => {
+    const wrapper = mountUi({
+      render: () =>
+        h(
+          PmTable as Component,
+          {
+            caption: 'Members',
+            columns: [
+              { key: 'name', label: 'Name' },
+              { key: 'actions', label: 'Actions' },
+            ],
+            rows: [{ id: '1', name: 'Ana' }],
+            rowKey: (r: { id: string }) => r.id,
+          },
+          { 'cell-actions': () => null },
+        ),
+    })
+    const cells = wrapper.findAll('tbody td')
+    expect(cells[0]?.attributes('data-empty')).toBeUndefined()
+    expect(cells[1]?.attributes('data-empty')).toBe('true')
+  })
 })

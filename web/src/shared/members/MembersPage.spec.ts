@@ -115,7 +115,13 @@ describe('MembersPage', () => {
     setup('admin')
     const wrapper = await mountMembers()
 
-    expect(wrapper.get('[data-test="title"]').text()).toBe('Members · Acme')
+    // P8 (F1): the header says "Team"; "Members" stays as the table caption.
+    expect(wrapper.get('h1').text()).toBe('Team')
+    expect(wrapper.get('caption').text()).toBe('Members')
+    // F3: your own row has no actions, so its actions cell is empty (no stacked label).
+    expect(
+      row('u-me@example.test').querySelector('td:last-child')?.getAttribute('data-empty'),
+    ).toBe('true')
     const selects = wrapper.findAll('[data-test="role-select"]')
     expect(selects).toHaveLength(1) // only Mia: not Olga (owner), not Me
     expect(selects[0]?.findAll('option').map((o) => o.attributes('value'))).toEqual([

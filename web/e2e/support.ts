@@ -147,6 +147,24 @@ export async function openSidebar(page: Page): Promise<void> {
 }
 
 /**
+ * F2: on phones the menu button, the page title and the primary action share one row, and the
+ * title does not wrap (it shortens with an ellipsis instead).
+ */
+export async function expectOneRowHeader(page: Page): Promise<void> {
+  const title = page.getByRole('heading', { level: 1 })
+  const menu = await page.getByTestId('menu-button').boundingBox()
+  const titleBox = await title.boundingBox()
+  const action = await page.locator('.pm-page-header__actions').boundingBox()
+  expect(menu && titleBox && action, 'header parts are visible').toBeTruthy()
+  const middle = (b: { y: number; height: number }) => b.y + b.height / 2
+  expect(Math.abs(middle(menu!) - middle(titleBox!))).toBeLessThan(6)
+  expect(Math.abs(middle(menu!) - middle(action!))).toBeLessThan(6)
+  const lineHeight = await title.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+  expect(titleBox!.height).toBeLessThan(lineHeight * 1.5)
+  expect(action!.x + action!.width).toBeLessThanOrEqual((page.viewportSize()?.width ?? 375) + 0.5)
+}
+
+/**
  * A fresh browser context for a second person, with the project's viewport and language. The
  * empty storage state matters: newContext() inside a test inherits the project's options,
  * including the owner's saved sign-in.

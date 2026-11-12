@@ -3,6 +3,7 @@
 import {
   expect,
   expectAccessible,
+  expectOneRowHeader,
   guard,
   openSidebar,
   readRun,
@@ -30,8 +31,11 @@ test('invite, accept in a second browser, change a role, disable', async ({
   await page
     .getByTestId('company-switcher')
     .selectOption({ label: es ? 'Acme Films · Propietario' : 'Acme Films · Owner' })
+  await expect(page.getByTestId('home-company')).toContainText('Acme Films')
   await page.goto('/members')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Acme Films')
+  // P8 (F1): the header names the page, "Team"; the company is in the sidebar.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(es ? 'Equipo' : 'Team')
+  if (project === 'phone') await expectOneRowHeader(page)
   await expectAccessible(page)
   await shot(page, info, '04-team')
 
@@ -89,8 +93,14 @@ test('invite, accept in a second browser, change a role, disable', async ({
 
   // Disable (confirmed); the invitee's next page loses the company.
   await row.getByTestId('disable').click()
+  // F4: the confirmation opens with Cancel focused.
+  await expect(page.getByTestId('confirm-cancel')).toBeFocused()
   await page.getByTestId('confirm-ok').click()
   await expect(row.getByTestId('enable')).toBeVisible()
+  // F3: your own row's actions cell is empty, so no "Actions" label is shown for it.
+  const own = page.getByTestId(`member-${run.owners[project]!.email}`)
+  await expect(own.locator('td[data-empty="true"]')).toHaveCount(1)
+  if (project === 'phone') await expect(own.locator('td[data-empty="true"]')).toBeHidden()
   await shot(page, info, '10-disabled')
 
   await theirs.goto('/')

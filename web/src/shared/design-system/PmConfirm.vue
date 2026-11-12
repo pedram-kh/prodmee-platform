@@ -22,6 +22,7 @@ const open = computed({
     v-model:open="open"
     :title="confirmState.pending.title"
     size="sm"
+    initial-focus="[data-test='confirm-cancel']"
   >
     <p class="pm-confirm__message">{{ confirmState.pending.message }}</p>
     <template #footer>
