@@ -28,7 +28,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Deploy obligation: none (no environment yet). At the Staging chunk: migrations, `user:create` for
   the first account, `CORS_ALLOWED_ORIGINS`, and the CSP header (TD-013)
 - Commits: `59bfb99` (feature), `ed928bd` (docs), `9fec72a` (review fixes; F1: atomic attempt limit,
-  found in Claude's code review), `P1-01: walk and clearance` · CI: after the push
+  found in Claude's code review), `743d3d3` (walk and clearance), the CI-run docs commit ·
+  Chunk-branch CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/43195178948 (green at `743d3d3`)
 - Walk: passed 2026-11-12, W1–W5 (`P1-01-walk.md`); Claude cleared the push
 - Review: docs/reviews/P1-01-review.md
 

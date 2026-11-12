@@ -29,9 +29,8 @@ to `resumption-history.md`._
   - Break-reverts BR1–BR19 (BR19: review fix F1). End-to-end runs EN/ES on desktop and phone against
     the production build.
   - Claude's review (F1 fixed in `9fec72a`); Pedram's walk passed W1–W5 (`P1-01-walk.md`); push
-    cleared 2026-11-12.
+    cleared 2026-11-12. Chunk-branch CI green at `743d3d3`: https://github.com/pedram-kh/prodmee-platform/actions/runs/43195178948.
 - Open threads:
-  - CI run URLs for P1-01 are recorded in `P1-01-review.md` and the change log once green.
   - Tech debt TD-011 to TD-018 (login events, token storage, CSP header, code-burning, device list,
     `last_used_at`, verify timing, field messages).
   - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain (M4 also

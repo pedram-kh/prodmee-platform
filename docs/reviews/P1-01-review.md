@@ -2,7 +2,9 @@
 
 Status: **Cleared — walk passed** (2026-11-12; walk: `P1-01-walk.md`, W1–W5 OK) · Branch:
 `chunk/p1-01-login` · Commits: `59bfb99` (feature), `ed928bd` (docs), `9fec72a` (review fixes, F1),
-and `P1-01: walk and clearance` · CI: after the push · Pushed: after clearance
+`743d3d3` (walk and clearance), and the closing docs commit · **Chunk branch CI: green on api, web,
+contract and image at `743d3d3`**: https://github.com/pedram-kh/prodmee-platform/actions/runs/43195178948 · Pushed after clearance
+(`chunk/p1-01-login`, then `main` by fast-forward after a green run at that exact commit, TD-008)
 
 PROD-DATA RISK: NONE — no environment exists; three new empty tables; no migration writes a row;
 local runs used the throwaway `prodmee_smoke` and `prodmee_test` databases.
@@ -481,6 +483,21 @@ exit=0
 $ git status --short -- api web scripts .github docker | grep -v '^[AMDR] ' || true
 exit=0
 ```
+
+## CI at the chunk tip (after clearance)
+
+Run https://github.com/pedram-kh/prodmee-platform/actions/runs/43195178948 at `743d3d3`: api, web, contract and image all `success`. The two pieces that could
+not be run locally in CI form both worked there:
+
+- **`contract`:** the new `postgres:16-alpine` service (`prodmee_test`) became healthy, and the check
+  printed `Contract check passed: api/openapi and web/src/api/generated match the code.` Scramble
+  printed one warning, `[MD001] Cannot read database schema for App\Domain\Identity\Models\User:
+  table users does not exist` (the service database is empty). The spec is still byte-identical,
+  as deviation 3 below found locally.
+- **`image`:** the service database is `prodmee_smoke`. The smoke test logged `PASS 2. migrate`
+  (all three P1-01 migrations), `PASS 3. GET /api/v1/me without a token -> 401` with the error
+  envelope, and every other check. The web smoke test logged `PASS CSP meta tag present and strict`.
+- `api` ran 112 tests (577 assertions); `web` ran 29 tests.
 
 ## For Pedram's walk
 
