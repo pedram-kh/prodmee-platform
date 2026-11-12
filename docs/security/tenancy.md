@@ -1,6 +1,6 @@
 # Tenancy contract
 
-Status: v1.1 · 2026-11-12 (P1-02: X9–X11, setters, Files column) · Owner: Claude (CTO)
+Status: v1.2 · 2026-11-12 (P1-02: X9–X11, setters, Files column; review F1: write paths) · Owner: Claude (CTO)
 
 ## Contract
 
@@ -16,9 +16,26 @@ Status: v1.1 · 2026-11-12 (P1-02: X9–X11, setters, Files column) · Owner: Cl
    not-a-member, disabled-membership or suspended-company `X-Company` is
    `403 company_access_denied`.
 
+6. **A model hook is not a wall** (P1-02 review F1). Every write path of a company-owned model goes
+   through `App\Support\Tenancy\CompanyBuilder`, which does not rely on model events:
+   - `insert`, `insertOrIgnore`, `insertGetId`, `insertOrIgnoreReturning`, `upsert` (and
+     `fillAndInsert*`, which call them) fill each row's `company_id` from the current company,
+     refuse a different one, and throw `NoCurrentCompany` without a current company;
+   - `insertUsing`, `insertOrIgnoreUsing`, `updateOrInsert` and `updateFrom` are refused (their rows
+     cannot be checked);
+   - `update`, `increment`, `decrement`, `incrementEach`, `decrementEach` and an upsert's update list
+     refuse `company_id`.
+
+   A model saved without events (`saveQuietly`) still writes through this builder.
+7. **Quiet writes and builder escapes** (`saveQuietly`, `createQuietly`, `updateQuietly`,
+   `deleteQuietly`, `forceCreateQuietly`, `restoreQuietly`, `withoutEvents`,
+   `unsetEventDispatcher`, `setEventDispatcher`, `flushEventListeners`, `toBase`, `getQuery`,
+   `newQueryWithoutScopes`) appear in `app/` only in the files listed under "Write paths" below.
+
 **Enforced by** `api/tests/Feature/Tenancy/TenancyArchTest.php`. It reads the **Files** columns of
 both tables below. A file not listed there may not call `withoutGlobalScope(s)`, raw SQL that names a
-company table, `runAs()` or `enterAsMember()`.
+company table, `runAs()`, `enterAsMember()`, or a quiet write or builder escape (contract 7).
+`api/tests/Feature/Tenancy/WritePathsTest.php` proves contract 6.
 
 ## Who sets the current company
 
@@ -31,6 +48,14 @@ company table, `runAs()` or `enterAsMember()`.
 
 `api/app/Support/Tenancy/CurrentCompany.php` defines these methods and is the only other file
 that may contain them.
+
+## Write paths
+
+Files allowed to use a quiet write or builder escape (contract 7).
+
+| File | Why | Test |
+|---|---|---|
+| `api/app/Support/Tenancy/CompanyBuilder.php` | It is the guard: it hands rows it has checked to the base query builder (`toBase`) | `WritePathsTest`, `TenancyArchTest` |
 
 ## Cross-tenant allowlist
 

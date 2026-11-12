@@ -1,6 +1,6 @@
 # P1-02 break-reverts
 
-Status: Complete (local BR1–BR24) · 2026-11-12 · Author: Claude Code · Branch
+Status: Complete (local BR1–BR27; BR25–BR27 for review fix F1) · 2026-11-12 · Author: Claude Code · Branch
 `chunk/p1-02-companies` (feature tree staged, committed afterwards as `60d22c4`)
 
 Method (STANDARDS §4.1):
@@ -39,6 +39,10 @@ Method (STANDARDS §4.1):
 | BR22 | The web app sends `X-Company` | `headers.set('X-Company', …)` commented out | `sends X-Company when a company is chosen…` | **Failed as expected** |
 | BR23 (C1) | The inviter's authority is re-checked at accept | The `InviterAuthority` check removed from accept | 4 C1 tests (200 instead of 404); the list-flag test passes, as it should (computed separately) | **Failed as expected** |
 | BR24 (C2) | The page sends no referrer | The `no-referrer` meta tag removed | `scripts/smoke-web.sh`: "dist/index.html has no <meta name=\"referrer\" …>" | **Failed as expected** |
+| BR25 (F1 a) | Bulk writes cannot carry another company's id | `CompanyBuilder`'s row check removed | 8 `a bulk write with another company's id is refused…` datasets | **Failed as expected** |
+| BR25b (F1 a) | Company-owned models use `CompanyBuilder` | `newEloquentBuilder` renamed (Laravel's default builder) | the 8 bulk-write datasets (the no-company ones still pass: `toBase()` applies the throwing scope) | **Failed as expected** |
+| BR26 (F1 b) | A builder update cannot set `company_id` | The update check removed | both `a builder update that sets company_id…` datasets and `a quiet save cannot move a row…` | **Failed as expected** after the test fix (note 6) |
+| BR27 (F1 c) | No quiet write outside listed files | `saveQuietly()` added in `RevokeInvitation` | `quiet writes and builder escapes appear only in files listed…` | **Failed as expected** |
 
 ## Notes
 
@@ -57,6 +61,10 @@ Method (STANDARDS §4.1):
 5. **Before this run** the runner found that `IsolationTest` used `membershipOf()` from
    `MembersTest.php`, so it passed only when that file loaded first. The helpers moved to
    `tests/Helpers.php`, and every test file was then run on its own (all green) before this log.
+
+6. **BR26's first run found a weak test.** The update dataset looked up company B's id before the
+   test created B, so it sent `company_id = null`, and the mutation hit the NOT NULL constraint
+   instead of moving rows. The test now uses B's real id; the rerun fails on the refusal itself.
 
 ## Log (verbatim)
 
@@ -679,4 +687,151 @@ exit=0
 $ git diff --stat -- api web scripts && git status --short -- api web scripts | grep -v "^[AM]  " || true
 exit=0
 
+```
+
+## Review fix F1: BR25–BR27 (verbatim)
+
+```text
+## BR25 — review F1 (a): bulk writes accept another company id (the row check removed)
+mutated api/app/Support/Tenancy/CompanyBuilder.php
+$ git diff --stat -- api web scripts
+ api/app/Support/Tenancy/CompanyBuilder.php | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+exit=0
+
+$ cd api && vendor/bin/pest --colors=never '--filter=bulk write with another company' 'tests/Feature/Tenancy/WritePathsTest.php' 2>&1
+   FAIL  Tests\Feature\Tenancy\WritePathsTest
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.21s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a bulk wri…  LogicException   
+  ➜  67▕         throw new LogicException('expected CompanyMismatch');
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a bulk wri…  LogicException   
+  ➜  67▕         throw new LogicException('expected CompanyMismatch');
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a bulk wri…  LogicException   
+  ➜  67▕         throw new LogicException('expected CompanyMismatch');
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a bulk write wi…  TypeError   
+exit=2
+
+$ git checkout -- api/app/Support/Tenancy/CompanyBuilder.php
+exit=0
+
+$ git diff --stat -- api web scripts && git status --short -- api web scripts | grep -v "^[AM]  " || true
+exit=0
+
+## BR25b — review F1 (a): company-owned models no longer use CompanyBuilder
+mutated api/app/Support/Tenancy/BelongsToCompany.php
+$ git diff --stat -- api web scripts
+ api/app/Support/Tenancy/BelongsToCompany.php | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+exit=0
+
+$ cd api && vendor/bin/pest --colors=never '--filter=bulk write|CompanyBuilder' 'tests/Feature/Tenancy/WritePathsTest.php' 'tests/Feature/Tenancy/TenancyArchTest.php' 2>&1
+   FAIL  Tests\Feature\Tenancy\WritePathsTest
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.19s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.01s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.01s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.01s  
+  ⨯ a bulk write with another company's id is refused and writes nothin… 0.01s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.02s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.01s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.01s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.01s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.01s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.01s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.01s  
+exit=2
+
+$ git checkout -- api/app/Support/Tenancy/BelongsToCompany.php
+exit=0
+
+$ git diff --stat -- api web scripts && git status --short -- api web scripts | grep -v "^[AM]  " || true
+exit=0
+
+## BR26 — review F1 (b): a builder update may set company_id
+mutated api/app/Support/Tenancy/CompanyBuilder.php
+$ git diff --stat -- api web scripts
+ api/app/Support/Tenancy/CompanyBuilder.php | 2 --
+ 1 file changed, 2 deletions(-)
+exit=0
+
+$ cd api && vendor/bin/pest --colors=never '--filter=builder update that sets company_id|quiet save' 'tests/Feature/Tenancy/WritePathsTest.php' 2>&1
+   FAIL  Tests\Feature\Tenancy\WritePathsTest
+  ⨯ a builder update that sets company_id is refused and changes nothin… 0.19s  
+  ⨯ a builder update that sets company_id is refused and changes nothin… 0.02s  
+  ⨯ a quiet save cannot move a row to another company, though it fires…  0.02s  
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a builder…   QueryException   
+  SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column "company_id" of relation "company_user" violates not-null constraint
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a builder…   QueryException   
+  SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column "company_id" of relation "company_user" violates not-null constraint
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a quiet sa…  LogicException   
+  ➜ 161▕         throw new LogicException('expected CompanyMismatch');
+  Tests:    3 failed (0 assertions)
+exit=2
+
+$ git checkout -- api/app/Support/Tenancy/CompanyBuilder.php
+exit=0
+
+$ git diff --stat -- api web scripts && git status --short -- api web scripts | grep -v "^[AM]  " || true
+exit=0
+
+## BR27 — review F1 (c): a quiet write in a file not listed in tenancy.md
+mutated api/app/Domain/Tenancy/Actions/RevokeInvitation.php
+$ git diff --stat -- api web scripts
+ api/app/Domain/Tenancy/Actions/RevokeInvitation.php | 2 ++
+ 1 file changed, 2 insertions(+)
+exit=0
+
+$ cd api && vendor/bin/pest --colors=never '--filter=quiet writes and builder escapes' 'tests/Feature/Tenancy/TenancyArchTest.php' 2>&1
+   FAIL  Tests\Feature\Tenancy\TenancyArchTest
+  ⨯ quiet writes and builder escapes appear only in files listed under…  0.18s  
+   FAILED  Tests\Feature\Tenancy\TenancyArchTest > quiet writes and builder…    
+  Failed asserting that two arrays are identical.
+  Tests:    1 failed (1 assertions)
+exit=1
+
+$ git checkout -- api/app/Domain/Tenancy/Actions/RevokeInvitation.php
+exit=0
+
+$ git diff --stat -- api web scripts && git status --short -- api web scripts | grep -v "^[AM]  " || true
+exit=0
+```
+
+## BR26 rerun after the test fix (verbatim)
+
+```text
+## BR26 — review F1 (b): a builder update may set company_id
+mutated api/app/Support/Tenancy/CompanyBuilder.php
+$ git diff --stat -- api web scripts
+ api/app/Support/Tenancy/CompanyBuilder.php | 2 --
+ 1 file changed, 2 deletions(-)
+exit=0
+
+$ cd api && vendor/bin/pest --colors=never '--filter=builder update that sets company_id|quiet save' 'tests/Feature/Tenancy/WritePathsTest.php' 2>&1
+   FAIL  Tests\Feature\Tenancy\WritePathsTest
+  ⨯ a builder update that sets company_id is refused and changes nothin… 0.19s  
+  ⨯ a builder update that sets company_id is refused and changes nothin… 0.02s  
+  ⨯ a quiet save cannot move a row to another company, though it fires…  0.02s  
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a builder…   LogicException   
+  ➜ 115▕         throw new LogicException('expected CompanyMismatch');
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a builder…   LogicException   
+  ➜ 115▕         throw new LogicException('expected CompanyMismatch');
+   FAILED  Tests\Feature\Tenancy\WritePathsTest > a quiet sa…  LogicException   
+  ➜ 157▕         throw new LogicException('expected CompanyMismatch');
+  Tests:    3 failed (0 assertions)
+exit=2
+
+$ git checkout -- api/app/Support/Tenancy/CompanyBuilder.php
+exit=0
+
+$ git diff --stat -- api web scripts && git status --short -- api web scripts | grep -v "^[AM]  " || true
+exit=0
 ```

@@ -1,8 +1,8 @@
 # P1-02 Companies, roles, invitations, switcher, tenancy — review
 
-Status: **Open — waiting for Claude's review and Pedram's walk** · Branch: `chunk/p1-02-companies` ·
-Commits: `2817f20` (inventory and plan), `60d22c4` (feature), and `P1-02: docs` · CI: none yet (not
-pushed) · Pushed: **no**
+Status: **Accepted with one required fix (F1), fixed** · Branch: `chunk/p1-02-companies` · Commits:
+`2817f20` (inventory and plan), `60d22c4` (feature), `c39d21d` (docs), and `P1-02: review fixes` ·
+CI: none yet (not pushed) · Pushed: **no**
 
 PROD-DATA RISK: NONE — no environment exists; four new empty tables; no migration writes a row;
 local runs used the throwaway `prodmee_test` and `prodmee_smoke` databases only.
@@ -251,6 +251,173 @@ In the Spanish runs, Lucía's accept page and invitation email are in **English*
 a new invitee's account takes the company's default language (`en` here), not the inviter's. A
 company that sets Spanish as its default (Members page settings, or `PATCH /company`) invites in
 Spanish.
+
+## Review fixes (Claude's code review, 2026-11-12)
+
+**F2: found in Claude's code review, not by a test.** My tests and break-reverts covered
+`save()`/`create()` and the global scope, but not the write paths that skip model events. The trap
+is in the resumption notes: "a model hook is not a wall — check every write path, not only
+save()".
+
+**F1, the defect.** `BelongsToCompany` guarded writes only through its `creating` and `updating`
+hooks, which three paths skip:
+- (a) bulk writes through the builder: `insert`, `insertOrIgnore`, `insertGetId`, `insertUsing` and
+  `upsert` (Laravel forwards most of them to the base query builder). Any of them could write a row
+  carrying another company's id.
+- (b) a builder `update(['company_id' => …])`, which could move rows to another company.
+- (c) quiet writes: `saveQuietly`, `createQuietly`, `withoutEvents` and the event-dispatcher
+  switches, which turn the hooks off.
+
+**F1, the fix:**
+- **`App\Support\Tenancy\CompanyBuilder`**, the builder of every company-owned model
+  (`BelongsToCompany::newEloquentBuilder`). It does not rely on events:
+  - `insert`, `insertOrIgnore`, `insertGetId`, `insertOrIgnoreReturning` and `upsert` (and
+    `fillAndInsert*`, which call them) fill each row's `company_id` from the current company, refuse
+    a different one with `CompanyMismatch`, and throw `NoCurrentCompany` without one;
+  - `insertUsing`, `insertOrIgnoreUsing`, `updateOrInsert` and `updateFrom` are refused outright,
+    because their rows cannot be checked;
+  - `update`, `increment`, `decrement`, `incrementEach`, `decrementEach` and an upsert's update list
+    refuse `company_id`, plain or table-qualified.
+- **Quiet saves are walled too.** A model saved or created quietly still writes through this builder,
+  so `saveQuietly()` cannot move a row and `createQuietly()` cannot write into another company.
+  Tests prove both.
+- **An arch test (c)** forbids, in `app/`, outside files listed under "Write paths" in tenancy.md:
+  `saveQuietly`, `createQuietly`, `updateQuietly`, `deleteQuietly`, `forceCreateQuietly`,
+  `restoreQuietly`, `withoutEvents`, `unsetEventDispatcher`, `setEventDispatcher`,
+  `flushEventListeners`, and the builder escapes `toBase`, `getQuery` and `newQueryWithoutScopes`.
+  Only `CompanyBuilder.php` is listed, because it passes checked rows to the base builder.
+- **Another arch test** asserts that every company-owned model returns a `CompanyBuilder`.
+- **`tenancy.md` contract lines 6 and 7** and a "Write paths" section.
+
+**Tests:** `tests/Feature/Tenancy/WritePathsTest.php`, 31 tests:
+- each of the 8 bulk paths with another company's id is refused and writes nothing;
+- each with no current company throws and writes nothing;
+- a bulk insert without `company_id` is filled with the current company, and one with the current
+  company's own id is accepted;
+- the four unverifiable paths are refused;
+- a builder update of `company_id` (plain and qualified) is refused and changes nothing, and so are
+  the four increment/decrement forms;
+- an upsert's update list cannot include `company_id`;
+- quiet save and quiet create are refused.
+
+`TenancyArchTest` gained the quiet-write test and the `CompanyBuilder` test.
+
+**Break-reverts** (`P1-02-break-reverts.md`), all failed as expected:
+- BR25 (a): the row check removed. All 8 bulk paths are accepted.
+- BR25b (a): models no longer use `CompanyBuilder`.
+- BR26 (b): the update check removed. The builder updates and the quiet save move rows. The first
+  BR26 run exposed a weak test, which now uses company B's real id (see the break-reverts file).
+- BR27 (c): `saveQuietly()` added in `RevokeInvitation`.
+
+**Notes:**
+- With no current company, even the base builder fails closed: `toBase()` applies the global scope,
+  which throws (seen in BR25b, where the "no current company" tests still passed). The arch test
+  keeps `toBase()` out of `app/` anyway.
+- **Honest limit:** a plain `php artisan test` (or `vendor/bin/pest`) now exceeds PHP's default
+  128 MB in this suite. That was already true before F1: the P1-02 suite without the fix also failed
+  at 128 MB when run that way. The gate, `composer test`, which CI also runs, passes, because
+  Composer gives the PHP it starts its own raised memory limit.
+
+**Gate board after the fix (verbatim).** It ran on `c39d21d` plus the staged review fix, which is
+exactly the `P1-02: review fixes` commit. Pint prints no newline, so its `exit=0` shares a line.
+
+```text
+node v26.13.1, npm 11.20.0
+$ git rev-parse --short HEAD && git status --short | grep -v '^[AM]  ' | head; true
+c39d21d
+exit=0
+
+$ cd api && composer test
+  Tests:    282 passed (1215 assertions)
+  Duration: 12.91s
+exit=0
+
+$ cd api && composer analyse
+ [OK] No errors                                                                 
+
+exit=0
+
+$ cd api && composer format:check
+{"tool":"pint","result":"passed"}exit=0
+
+$ cd api && composer audit --no-dev
+No security vulnerability advisories found.
+exit=0
+
+$ cd web && npm ci
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+exit=0
+
+$ cd web && npm run typecheck
+> vue-tsc --build
+
+exit=0
+
+$ cd web && npm run lint
+> eslint .
+
+exit=0
+
+$ cd web && npm run format:check
+All matched files use Prettier code style!
+exit=0
+
+$ cd web && npm run test
+ Test Files  12 passed (12)
+      Tests  52 passed (52)
+exit=0
+
+$ cd web && npm run i18n:check
+i18n:check passed: locales in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/src/i18n have identical keys and no empty values.
+exit=0
+
+$ cd web && npm audit --omit=dev
+found 0 vulnerabilities
+exit=0
+
+$ scripts/check-contract.sh
+Contract check passed: api/openapi and web/src/api/generated match the code.
+exit=0
+
+$ scripts/smoke-web.sh
+PASS  build: 17 files in dist/
+PASS  CSP meta tag present and strict: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+PASS  referrer policy: no-referrer
+PASS  GET / -> 200, contains <div id="app">
+PASS  GET /assets/index-B0z_xSGl.js -> 200
+PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
+exit=0
+
+$ docker build -t prodmee-api:local api/
+#25 DONE 1.9s
+exit=0
+
+$ scripts/smoke-image.sh prodmee-api:local
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1c. missing WEB_URL refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: WEB_URL
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  2. migrate:  INFO Nothing to migrate. 
+PASS  3. GET /api/v1/live -> 200 {"data":{"status":"ok"}}
+PASS  3. GET /api/v1/health -> HTTP/1.1 200 OK {"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}
+PASS  3. no X-Powered-By and no Server header
+PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated","message":"Sign in to continue."}}
+PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
+PASS  4. no host, password or exception message in the response
+PASS  4. GET /api/v1/live with Redis down -> 200
+PASS  4. docker logs: [2026-11-12 18:00:22] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  5. worker running after 5 s
+PASS  6. runs as uid 10001
+PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
+PASS  6. no dev packages in vendor/
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+exit=0
+
+$ docker run --rm -v /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform:/repo --workdir /repo rhysd/actionlint:1.7.12 -color=false && echo actionlint-ok
+actionlint-ok
+exit=0
+```
 
 ## For Pedram's walk
 

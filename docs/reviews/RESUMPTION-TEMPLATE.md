@@ -20,14 +20,15 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-12 (P1-02)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-02: docs` on `chunk/p1-02-companies`. **Not pushed**; `origin/main` is `ac8ec6f`
+- HEAD: `P1-02: review fixes` on `chunk/p1-02-companies`. **Not pushed**; `origin/main` is `ac8ec6f`
   (P1-01 closed: walk passed, CI green, `main` fast-forwarded).
 - Done:
   - P1-02 S1–S8: companies, memberships and roles, invitations (C1 inviter re-check, C2
     no-referrer), switcher, members and accept pages, `company:create`, `WEB_URL`.
   - Fail-closed tenancy (`App\Support\Tenancy`) with tenancy.md setters S1–S4 and rows X9–X11
     enforced by arch tests.
-  - Break-reverts BR1–BR24. End-to-end runs EN/ES on desktop and phone (three browser profiles).
+  - Break-reverts BR1–BR27. End-to-end runs EN/ES on desktop and phone (three browser profiles).
+  - Claude's review F1 fixed: `CompanyBuilder` guards every write path of a company-owned model.
 - Open threads:
   - Claude reviews P1-02, then Pedram's walk (W1–W6 in `P1-02-review.md`), then the push, a green
     CI run, and `main` fast-forwards (TD-008).
@@ -51,6 +52,8 @@ to `resumption-history.md`._
     a test pass only by load order. Run each test file alone before trusting it.
   - The contract check compares with the git index: stage regenerated files (all of `api/openapi`).
   - In zsh an unquoted `$var` is not word-split.
+  - A model hook is not a wall — check every write path, not only save() (review F1: bulk inserts,
+    builder updates and quiet saves skipped `BelongsToCompany`'s hooks).
 
 ### Previous close — 2026-11-12 (P1-01)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)

@@ -1,6 +1,10 @@
 <?php
 
+use App\Domain\Tenancy\Models\CompanySettings;
+use App\Domain\Tenancy\Models\Invitation;
+use App\Domain\Tenancy\Models\Membership;
 use App\Support\Tenancy\BelongsToCompany;
+use App\Support\Tenancy\CompanyBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -58,10 +62,12 @@ function appSources(): array
 test('tenancy.md lists files for its setters and its P1-02 allowlist rows, and they exist', function () {
     $setters = tenancyListedFiles('Who sets the current company');
     $allowlist = tenancyListedFiles('Cross-tenant allowlist');
+    $writePaths = tenancyListedFiles('Write paths');
+    expect($writePaths)->toBe(['app/Support/Tenancy/CompanyBuilder.php']);
 
     expect($setters)->toContain('app/Domain/Tenancy/Http/Middleware/SetCurrentCompany.php')
         ->and($allowlist)->toContain('app/Domain/Tenancy/Http/Middleware/SetCurrentCompany.php');
-    foreach ([...$setters, ...$allowlist] as $path) {
+    foreach ([...$setters, ...$allowlist, ...$writePaths] as $path) {
         expect(file_exists(dirname(__DIR__, 3).'/'.$path))->toBeTrue("$path is listed in tenancy.md but does not exist");
     }
 });
@@ -150,6 +156,27 @@ test('the current company is set only by the setters listed in tenancy.md', func
     }
 
     expect($offences)->toBe([]);
+});
+
+test('quiet writes and builder escapes appear only in files listed under Write paths in tenancy.md', function () {
+    // Review F1 (c): these switch off model events or step around CompanyBuilder.
+    $allowed = tenancyListedFiles('Write paths');
+    $pattern = '/(saveQuietly|createQuietly|updateQuietly|deleteQuietly|forceCreateQuietly|restoreQuietly|withoutEvents|unsetEventDispatcher|setEventDispatcher|flushEventListeners|toBase|getQuery|newQueryWithoutScopes)\s*\(/';
+
+    $offences = [];
+    foreach (appSources() as $path => $source) {
+        if (preg_match($pattern, $source, $m) === 1 && ! in_array($path, $allowed, true)) {
+            $offences[] = $path.' uses '.$m[1];
+        }
+    }
+
+    expect($offences)->toBe([]);
+});
+
+test('every company-owned model queries through CompanyBuilder', function () {
+    foreach ([Membership::class, Invitation::class, CompanySettings::class] as $class) {
+        expect((new $class)->newQueryWithoutScopes())->toBeInstanceOf(CompanyBuilder::class);
+    }
 });
 
 test('the company scope never reads the log Context', function () {
