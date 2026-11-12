@@ -99,10 +99,14 @@ cd web && npm run i18n:check            # translation key parity (runs from web/
 cd web && npm run api:generate          # regenerate web/src/api/generated/ (Orval) from the spec
 cd web && npm run dev                   # web on 5180, proxies /api to 8010
 scripts/check-contract.sh               # spec + client regenerated and unchanged (CI job `contract`)
+docker build -t prodmee-api:local api/  # the production API image (P0-03)
+scripts/smoke-image.sh prodmee-api:local [--keep]   # image smoke test (CI job `image`); --keep: web on 8011
+scripts/smoke-web.sh                    # production web build smoke test (CI job `image`)
 ```
 
-CI (`.github/workflows/ci.yml`) runs the jobs `api`, `web` and `contract` on every push and on pull
-requests to `main`. `main` moves only by fast-forward after a green run at that exact commit
+CI (`.github/workflows/ci.yml`) runs the jobs `api`, `web`, `contract` and `image` on every push and
+on pull requests to `main`. The image runs as `web` (default), `worker`, `migrate` or `artisan …`;
+migrations are always an explicit step, never on boot. `main` moves only by fast-forward after a green run at that exact commit
 (`docs/tech-debt.md` TD-008). `npm run e2e` (Playwright) does not exist yet.
 
 ## 8. Never

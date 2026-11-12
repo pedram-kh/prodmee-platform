@@ -1,8 +1,9 @@
 # P0-03 Production image, smoke-tested in CI — review
 
-Status: **Open — S1–S6 built; awaiting workflow clearance** · Branch: `chunk/p0-03-image` · Commits: the
-`P0-03: production image, liveness, image job` feature commit and this docs commit · CI: none yet (no
-push before the workflow is cleared) · Pushed: **no**
+Status: **Open — S1–S7 done; awaiting chunk clearance** · Branch: `chunk/p0-03-image` · Commits:
+`32336e0` (feature), `327e687` (docs draft), `b17d4e1` (workflow review fix W1), and the closing docs
+commit · CI: proven on a deleted scratch branch (RR0 all green https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726; RR1 `image` red https://github.com/pedram-kh/prodmee-platform/actions/runs/43134797316). The chunk
+branch has no CI run of its own yet · Pushed: **no** (only the scratch branch, as P6 allows)
 
 PROD-DATA RISK: NONE — no environment exists or is created; images are built and discarded; locally,
 only the empty Compose stack was used.
@@ -71,12 +72,12 @@ only the empty Compose stack was used.
 | D4 | Job `image`: build (not pushed), `migrate` as an explicit step (check 2), `/api/v1/health` 200 with all ok (check 3), `npm run build` fails on errors (BR8) |
 | D5 | `/api/v1/live` (P3 = A). Route test and spec updated. TD-003 closed |
 | D6 | Database and Redis connect timeouts; no `X-Powered-By` (and no `Server`). The rate limit stays open (TD-004, re-triggered in S7) |
-| D7 | S7, after clearance |
+| D7 | S7 done (below). `ACTIVE-PHASE.md` stays Phase 0 until this chunk lands |
 | D8 | No Terraform, AWS, registry, deploy, feature or table |
 | C1 | `LOG_CHANNEL=stderr` by default. Check 4 finds `production.WARNING: Health check failed {"check":"redis",…}` in `docker logs`, and no host, password, key or exception text in the response. Check 6: no log files in `storage/logs` |
 | C2 | Entrypoint exit 64 on `APP_ENV=production` with debug on (`true`, `1`, `yes`, `on`). Check 1b and BR9 |
 | C3 | TD-009 (image vulnerability scan) and TD-010 (trusted proxies) added, triggered by the Staging chunk |
-| C4 | `HealthTimeoutTest` is stable locally (3.12 s and 2.03 s, repeated runs). Its behaviour on GitHub's runners is checked in the first CI run; if it is flaky or different there, I stop and report |
+| C4 | Stable locally (3.12 s, 2.03 s) and on GitHub's runner in RR0 (3.04 s, 2.02 s). Same behaviour, not flaky |
 | C5 | Below, verbatim |
 | C6 | "Honest limits", item 1 |
 | C7 | Rulings appended to `P0-03-plan.md` |
@@ -483,21 +484,112 @@ exit=0
    migrate"). Locally it shares the database the Pest suite uses. Once migrations exist, the script
    should use its own database. To revisit in phase 1.
 10. **The scripts are bash-3.2 compatible** (macOS's default bash): plain arrays, no `mapfile`.
-11. **Not verified until the CI runs (P6):**
-    - `type=gha` layer caching and `host-gateway` on GitHub's runners;
-    - `HealthTimeoutTest` on the runners (C4);
-    - the `image` job's duration (estimated 3–5 minutes cold, 1–2 warm).
+11. **Verified by the CI runs (P6):**
+    - `host-gateway` works on the runner (every smoke check passed in RR0).
+    - `HealthTimeoutTest` behaves the same as locally (C4).
+    - The `image` job took 169 s cold (the build step 95 s), inside the 3–5 minute estimate.
+    - The `type=gha` cache is exported and imported. RR1 reused the layers before its mutation.
+12. **Not yet shown: a fully warm build of unchanged code.** RR1 changed the `composer install` line,
+    which invalidates every later layer. The chunk branch's own push (after clearance) will show it.
+13. **`.editorconfig`, `.gitattributes` and `.gitignore` are still in `/app`.** They are harmless
+    text files; W1 targeted `.env.example` and `docker/`. They can join `.dockerignore` later if
+    wanted.
 
-## Still to do after workflow clearance
+## W1 — workflow review fix (verbatim)
 
-- **P6:** scratch branch with RR0 (the tip, all green) and RR1 (dev packages in the image, `image`
-  red). URLs, durations and excerpts go in the break-reverts file; the branch is then deleted.
-- **S7 (D7):**
-  - `PHASES.md` (phase 0 ends here; the Staging chunk at the end of phase 2).
-  - Architecture decision A13.
-  - `services.md`; TD-004 and TD-007 re-triggered to the Staging chunk.
-  - `04-API-DESIGN.md` (`/live`), `07-TESTING.md` (smoke tests), `CLAUDE.md` §7 (image commands).
-  - P0-02 P4 recorded as applied.
-  - The change log, resumption Part 2, and `ACTIVE-PHASE.md` → Phase 1 in the closing docs commit.
+- `.env.example` is excluded by `.dockerignore`.
+- `docker/` is removed from `/app` in the vendor stage. It stays in the build context, because the
+  runtime stage copies `php.ini`, the Caddyfile and the entrypoint from it.
+- Smoke check 6 asserts that `.env`, `.env.example`, `.env.production`, `docker`, `Dockerfile` and
+  `.dockerignore` are all absent from `/app`.
+- The new check was first run against the image built before W1, to prove it catches the problem.
+- Committed as `b17d4e1` `P0-03: workflow review fix`.
+
+```text
+$ scripts/smoke-image.sh prodmee-api:local   # image built before W1
+FAIL  6. files that must not be in /app: .env.example
+docker
+exit=1
+
+$ docker build -q -t prodmee-api:local api/
+sha256:3923a87c021332cc0dddc4a9ba5f5db49e7849bb66edd82b896ffaca88d61fc1
+exit=0
+$ docker run --rm --entrypoint sh prodmee-api:local -c "ls -a /app"
+. .. .editorconfig .gitattributes .gitignore app artisan bootstrap composer.json composer.lock config database public resources routes storage vendor 
+
+$ scripts/smoke-image.sh prodmee-api:local
+== Image: prodmee-api:local
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  2. migrate:  INFO Nothing to migrate. 
+PASS  3. GET /api/v1/live -> 200 {"data":{"status":"ok"}}
+PASS  3. GET /api/v1/health -> HTTP/1.1 200 OK {"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}
+PASS  3. no X-Powered-By and no Server header
+PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
+PASS  4. no host, password or exception message in the response
+PASS  4. GET /api/v1/live with Redis down -> 200
+PASS  4. docker logs: [2026-11-12 01:25:06] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  5. worker running after 5 s
+PASS  6. runs as uid 10001
+PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
+PASS  6. no dev packages in vendor/
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+== Image smoke test passed.
+exit=0
+
+$ scripts/smoke-web.sh
+PASS  build: 5 files in dist/
+PASS  GET / -> 200, contains <div id="app">
+PASS  GET /assets/index-CFXXfKxS.js -> 200
+PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
+== Web smoke test passed.
+exit=0
+
+$ docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color=false
+exit=0
+$ shellcheck scripts/smoke-image.sh
+exit=0
+```
+
+## P6 — CI proof runs
+
+| # | Expected | Result | Run URL |
+|---|---|---|---|
+| RR0 | all four jobs green | **green**: api 68 s, web 38 s, contract 67 s, image 169 s (cold) | https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726 |
+| RR1 | `image` red at the guard | **image red** at "Build the API image (not pushed)": "Dev packages in the production image: brianium/paratest, …, dedoc/scramble, …"; api, web, contract green | https://github.com/pedram-kh/prodmee-platform/actions/runs/43134797316 |
+
+Cache use, `HealthTimeoutTest` timings (C4), excerpts and the branch deletion are in
+`P0-03-break-reverts.md`.
+
+## S7 — docs (D7)
+
+- **`PHASES.md`:**
+  - Phase 0 = P0-01 to P0-03, ending with the image smoke test; Terraform, the staging deploy, the
+    restore rehearsal and error tracking move to the Staging chunk.
+  - Phase 1 and 2 exits say "proven locally and in CI".
+  - The new last chunk of phase 2, **Staging**, lists Terraform (VPC, RDS, ElastiCache, S3,
+    CloudFront, ECS api and worker, SES, Secrets Manager), the first deploy, the restore rehearsal,
+    error tracking, the health rate limit, the bucket CORS rule, the image scan and trusted proxies.
+  - Phases 3–7 keep "on staging".
+- **`00-MASTER-ARCHITECTURE.md`:**
+  - Decision **A13** "No AWS until the end of phase 2". Reason: the cost of an idle environment with
+    one developer and nothing to show. Accepted risk: deployment surprises found later. Mitigation:
+    the image job.
+  - §14 environments aligned (SeaweedFS; staging from the Staging chunk).
+- **`services.md`:** AWS, SES, error tracking and domain are "needed by the Staging chunk". SES
+  approval takes days; open the AWS account a few weeks before.
+- **Tech debt:**
+  - TD-004 narrowed to the rate limit (timeouts and banners done, with evidence), triggered by the
+    Staging chunk.
+  - TD-007 re-triggered to the Staging chunk.
+  - TD-003 closed; TD-009 and TD-010 added (C3).
+- **`04-API-DESIGN.md`:** liveness endpoint. **`07-TESTING.md`:** image, web and timeout rows.
+  **`CLAUDE.md` §7:** image build and smoke commands, the four CI jobs, the image roles.
+- **P0-02 P4 recorded as applied**, in a dated post-close addendum to `P0-02-review.md`
+  (STANDARDS §1.7). The addendum also records the Scramble config defect (C6).
+- **Change log** P0-03 Landed (not pushed); **resumption Part 2**.
+- **`ACTIVE-PHASE.md` still Phase 0**, as instructed. The closing docs commit after the chunk lands
+  sets Phase 1.
 
 _Provenance: drafted by Claude Code, reviewed read-only by Claude_

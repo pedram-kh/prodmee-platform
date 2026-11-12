@@ -566,3 +566,14 @@ Step conclusions, log excerpts and the branch deletion are in `P0-02-break-rever
 - **Optional:** `docker volume rm prodmee_minio-data` removes the old MinIO data volume.
 
 _Provenance: drafted by Claude Code, reviewed read-only by Claude_
+
+## Post-close addendum — 2026-11-12 (recorded in P0-03, STANDARDS §1.7)
+
+- **P4 applied.** Pedram switched on "require actions pinned to a full-length commit SHA". Verified
+  read-only: `gh api repos/pedram-kh/prodmee-platform/actions/permissions` →
+  `{"enabled":true,"allowed_actions":"all","sha_pinning_required":true}`.
+- **A defect this chunk shipped.** `api/config/scramble.php` (published in S3) referenced
+  `Dedoc\Scramble\OpenApiVersion`, a class from the dev-only Scramble package. The API could not boot
+  without dev packages, and no P0-02 gate covered it, because every job installs dev dependencies.
+  Found by the P0-03 inventory prototype and fixed in P0-03 S1. The P0-03 `image` job is the gate
+  from now on (`P0-03-review.md`, "Honest limits" 1; break-revert BR5).

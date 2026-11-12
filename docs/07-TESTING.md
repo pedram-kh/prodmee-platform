@@ -12,6 +12,9 @@ Status: v1 · 2026-11-11 · Owner: Claude (CTO)
 | Import | Pest + fixture snapshot | `legacy:import` against a copy of the old schema with sample data |
 | API contract | Pest + `scripts/check-contract.sh` | The committed OpenAPI spec matches the code and documents each route's responses; the committed client matches the spec (CI job `contract`) |
 | Storage contract | Pest, against the S3 stand-in (SeaweedFS locally and in CI) | Presigned PUT then GET round trip; bucket CORS allows the web origin and refuses others |
+| Production image | `scripts/smoke-image.sh` (CI job `image`) | The image builds without dev packages (build guard); refuses to start on a missing setting or debug in production; `migrate` as an explicit step; `/live` and `/health` answer; a down service gives 503 and is logged without leaking; no version banners; non-root; no `.env`, `docker/` or log files inside |
+| Web build | `scripts/smoke-web.sh` (CI job `image`) | `npm run build` succeeds; the page, a hashed asset and the SPA fallback are served |
+| Dependency timeouts | Pest (`HealthTimeoutTest`) | A silent database or Redis host is reported failing within the connect timeout |
 
 ## Rules
 
@@ -34,3 +37,7 @@ Status: v1 · 2026-11-11 · Owner: Claude (CTO)
   bucket's rule is proven on staging (`tech-debt.md` TD-007).
 - **Break-reverts for CI gates** are proven with real runs on a scratch branch (red run URLs in the
   chunk's break-reverts file), not only locally.
+- **Production shape (since P0-03):** every push builds the production image and runs it against the
+  same throwaway services. Anything that only breaks without dev packages, or only inside the
+  container (extensions, permissions, settings), fails the `image` job. The P0-02 Scramble config
+  defect is the example this job exists for.

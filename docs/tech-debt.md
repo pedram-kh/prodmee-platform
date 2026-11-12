@@ -8,10 +8,10 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 
 | ID | Title | Status | Trigger |
 |---|---|---|---|
-| TD-004 | Health endpoint hardening before staging | open | P0-03, before staging is public |
+| TD-004 | Health route rate limit | open | Staging chunk (end of phase 2) |
 | TD-005 | CORS allows every origin (Laravel default) | open | Phase 1, before auth |
 | TD-006 | Moderate npm advisories in web dev tooling | open | A non-breaking fix; review at P0-02 |
-| TD-007 | Real S3 bucket CORS rule not yet set or proven | open | P0-03 (Terraform, staging) |
+| TD-007 | Real S3 bucket CORS rule not yet set or proven | open | Staging chunk (end of phase 2) |
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
 | TD-009 | No vulnerability scan of the API image | open | Staging chunk (end of phase 2), before the first deploy |
 | TD-010 | Trusted proxies / forwarded headers not configured | open | Staging chunk (end of phase 2), behind the load balancer |
@@ -35,22 +35,20 @@ a ritual that was skipped, named.
 
 ---
 
-### TD-004 — Health endpoint hardening before staging
-- Where: `api/routes/api.php`, `api/app/Support/Health/DatabaseCheck.php`,
-  `api/app/Support/Health/RedisCheck.php`, `api/config/database.php`, PHP/web server config
-- What we accepted: 2026-11-11, P0-01, tracked item T4 and review limits 8–9. No rate limit on
-  `/api/v1/health`; no explicit database connect timeout (a black-holed host waits for the libpq
-  default); no explicit Redis connect timeout (phpredis waits for its default, and the `default`
-  connection retries up to 3 times with backoff); PHP sends `X-Powered-By`. Redis timeout added
-  2026-11-11 by the P0-01 review (F3).
-- Risk: none locally. On a public host, an unthrottled endpoint that touches three services, slow
-  health answers, and a version banner.
-- Mitigation today: no public environment.
-- Triggered by: P0-03, before staging is reachable.
-- Resolution: throttle the route, set `connect_timeout` on the pgsql connection, set a Redis
-  connect timeout (`timeout` on the Redis connection, with retries bounded for the health check), and
-  turn off `expose_php` in the API image.
-- Owner: Claude Code (P0-03)
+### TD-004 — Health route rate limit
+- Where: `api/routes/api.php`
+- What we accepted: 2026-11-11, P0-01, tracked item T4. No rate limit on `/api/v1/health`, which
+  touches three services per request.
+- Narrowed 2026-11-12 (P0-03, D6): the rest of the original row is done. Database connect timeout
+  (`PDO::ATTR_TIMEOUT`, default 3 s) and Redis connect/read timeouts (default 2 s), proven by
+  `HealthTimeoutTest` (3.04 s and 2.02 s on GitHub's runner; 30.08 s without the database timeout).
+  No `X-Powered-By` and no `Server` header in the image, proven by the image smoke test.
+- Risk: none while no environment exists. On a public host, an unthrottled route that reaches three
+  services.
+- Mitigation today: no public environment. Liveness (`/api/v1/live`) touches nothing.
+- Triggered by: the Staging chunk (end of phase 2), before staging is reachable.
+- Resolution: throttle `/api/v1/health` per client IP (needs trusted proxies, TD-010), with a test.
+- Owner: Claude Code (Staging chunk)
 - Status: open
 
 ### TD-005 — CORS allows every origin
@@ -87,11 +85,12 @@ a ritual that was skipped, named.
   shipped by mistake.
 - Mitigation today: no environment exists. SeaweedFS's permissive global default is overridden by the
   bucket rule in tests, so the tests cannot pass on the default alone.
-- Triggered by: P0-03, when the staging files bucket is created.
+- Triggered by: the Staging chunk (end of phase 2), when the staging files bucket is created
+  (re-triggered 2026-11-12, decision A13).
 - Resolution: set the CORS rule in Terraform with the staging web origin only. Prove it on staging
   with a preflight from the web origin (allowed) and from another origin (refused), recorded in the
   P0-03 review.
-- Owner: Claude Code (P0-03)
+- Owner: Claude Code (Staging chunk)
 - Status: open
 
 ### TD-008 — `main` not protected by GitHub (Free plan)

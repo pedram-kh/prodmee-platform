@@ -1,6 +1,6 @@
 # P0-03 break-reverts
 
-Status: Open (local BR1–BR9 done; CI proof P6 after workflow clearance) · 2026-11-12 · Author: Claude
+Status: Complete (local BR1–BR9; CI RR0 green, RR1 image red) · 2026-11-12 · Author: Claude
 Code · Branch `chunk/p0-03-image` (feature tree staged, committed afterwards, unchanged since the run)
 
 Method (STANDARDS §4.1): each mutation replaces one exact string (the helper asserts it occurs exactly
@@ -37,10 +37,101 @@ recorded runs:
 
 ## Summary — CI (P6, after workflow clearance)
 
-| # | Push | Expected | Run URL |
-|---|---|---|---|
-| RR0 | Scratch branch = chunk tip, unchanged | all four jobs green | _pending workflow clearance_ |
-| RR1 | Dev packages in the image (BR1's mutation) | `image` red at the dev-package guard | _pending_ |
+The workflow was cleared with one change (W1: `.env.example` and `docker/` kept out of `/app`, with a
+new smoke check), committed as `b17d4e1`. The scratch branch `scratch/p0-03-image-proof` was then
+pushed twice; the second push waited for the first run to finish.
+
+| # | Push | Expected | Run | api | web | contract | image | Run URL |
+|---|---|---|---|---|---|---|---|---|
+| RR0 | Scratch branch = chunk tip `b17d4e1` (after W1), unchanged | all four jobs green | success | success (68 s) | success (38 s) | success (67 s) | success (169 s) | https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726 |
+| RR1 | `0d79adc`: `--no-dev` removed from `composer install` and `dump-autoload` (BR1's mutation) | `image` red at the dev-package guard | failure | success (63 s) | success (40 s) | success (35 s) | failure (67 s): failed step "Build the API image (not pushed)" | https://github.com/pedram-kh/prodmee-platform/actions/runs/43134797316 |
+
+Durations are each job's `completedAt − startedAt`.
+
+**Layer cache.**
+- RR0 was the first build on the repository. It imported an empty cache, built cold (step "Build the
+  API image" 95 s), and exported its layers ("exporting to GitHub Actions Cache").
+- RR1 imported that cache. The layers before the mutated line (`WORKDIR`, `COPY composer.json
+  composer.lock`) were `CACHED`. The mutated `composer install` line invalidates everything after it,
+  as intended, and the build failed at the guard after 19 s.
+- RR1 therefore shows the cache is used, but not a fully warm build of unchanged code. That will show
+  on the chunk branch's own push.
+
+**`HealthTimeoutTest` on the runner (C4):** database **3.04 s**, Redis **2.02 s**, both passing under
+the 5 s limit. Locally: 3.12 s and 2.03 s. Same behaviour, not flaky:
+
+```text
+   PASS  Tests\Feature\HealthTimeoutTest
+  ✓ health reports the database as failing within the connect timeout w… 3.04s  
+  ✓ health reports redis as failing within the connect timeout when the… 2.02s  
+  Tests:    24 passed (125 assertions)
+```
+
+### RR0 — `image` job: cache, guard and smoke output (excerpt, verbatim)
+
+On the runner, smoke check 4 logged "Connection refused" (Linux), where the Mac logged "Network is
+unreachable". The check only requires `failing`, the 503 and the log line.
+
+```text
+#13 importing cache manifest from gha:6818233322228645608
+#21 0.062 Dev-package guard: 133 packages, none dev-only.
+#31 exporting to GitHub Actions Cache
+== Image: prodmee-api:ci
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  2. migrate:  INFO Preparing database. Creating migration table ....................................... 5.97ms DONE INFO Nothing to migrate. 
+PASS  3. GET /api/v1/live -> 200 {"data":{"status":"ok"}}
+PASS  3. GET /api/v1/health -> HTTP/1.1 200 OK {"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}
+PASS  3. no X-Powered-By and no Server header
+PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
+PASS  4. no host, password or exception message in the response
+PASS  4. GET /api/v1/live with Redis down -> 200
+PASS  4. docker logs: [2026-11-12 01:27:48] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Connection refused"} 
+PASS  5. worker running after 5 s
+PASS  6. runs as uid 10001
+PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
+PASS  6. no dev packages in vendor/
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+== Image smoke test passed.
+== npm run build
+PASS  build: 5 files in dist/
+PASS  GET / -> 200, contains <div id="app">
+PASS  GET /assets/index-CFXXfKxS.js -> 200
+PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
+== Web smoke test passed.
+```
+
+### RR1 — failing step excerpt (`image` › "Build the API image (not pushed)")
+
+```text
+#13 importing cache manifest from gha:8788801504859230236
+#14 CACHED
+#15 CACHED
+#20 [vendor 8/8] RUN php -r '$i = require "vendor/composer/installed.php";         $dev = array_keys(array_filter($i["versions"], fn ($p) => $p["dev_requirement"] ?? false));         if (($i["root"]["dev"] ?? true) || $dev !== []) {             fwrite(STDERR, "Dev packages in the production image: ".implode(", ", $dev ?: ["(root installed with dev)"])."\n");             exit(1);         }         …
+#20 0.050 Dev packages in the production image: brianium/paratest, composer/pcre, composer/xdebug-handler, cordoval/hamcrest-php, davedevelopment/hamcrest-php, dedoc/scramble, doctrine/deprecations, fakerphp/faker, fidry/cpu-core-counter, filp/whoops, hamcrest/hamcrest-php, iamcal/sql-parser, jean85/pretty-package-versions, kodova/hamcrest-php, larastan/larastan, laravel/pail, laravel/pint, mocker…
+#20 ERROR: process "/bin/sh -c php -r '$i = require \"vendor/composer/installed.php\";         $dev = array_keys(array_filter($i[\"versions\"], fn ($p) => $p[\"dev_requirement\"] ?? false));         if (($i[\"root\"][\"dev\"] ?? true) || $dev !== []) {             fwrite(STDERR, \"Dev packages in the production image: \".implode(\", \", $dev ?: [\"(root installed with dev)\"]).\"\\n\");           …
+```
+
+### Scratch branch deleted (verbatim)
+
+```text
+$ git push origin --delete scratch/p0-03-image-proof
+To https://github.com/pedram-kh/prodmee-platform.git
+ - [deleted]         scratch/p0-03-image-proof
+$ git branch -D scratch/p0-03-image-proof
+Deleted branch scratch/p0-03-image-proof (was 0d79adc).
+$ git ls-remote origin
+d44ede5519fc9f884341bf223e49b2785c82d6e2	HEAD
+7c5b055cbfbfc2eb7aceaee187e6d2797098625c	refs/heads/chunk/p0-01-repo-skeleton
+d44ede5519fc9f884341bf223e49b2785c82d6e2	refs/heads/chunk/p0-02-ci
+d44ede5519fc9f884341bf223e49b2785c82d6e2	refs/heads/main
+$ git branch --list
+  chunk/p0-01-repo-skeleton
+  chunk/p0-02-ci
+* chunk/p0-03-image
+  main
+```
 
 ## Raw log
 

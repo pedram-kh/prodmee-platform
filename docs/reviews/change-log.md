@@ -4,6 +4,29 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P0-03 — Production image, smoke-tested in CI; staging moved to the end of phase 2 — Landed (not pushed)
+- Why: prove the production shape early without paying for an idle AWS environment (decision A13); the
+  image would have to exist for staging anyway
+- What:
+  - `api/Dockerfile`: multi-stage, pinned by digest, no dev packages (build guard), non-root,
+    FrankenPHP. An entrypoint with roles web, worker, migrate and artisan, which refuses to start on
+    missing settings or debug in production.
+  - CI job `image`: builds the image (not pushed) and smoke-tests it with the web build.
+  - `GET /api/v1/live` (liveness).
+  - Database and Redis connect timeouts; no version banners.
+  - Fixes the P0-02 config that could not boot without dev packages.
+  - Phase 0 ends here; Terraform and the first deploy move to the Staging chunk (end of phase 2).
+- Touched: `api/` (Dockerfile, docker/, config, Live route and controller, tests), `scripts/`
+  (smoke-image, smoke-web), `.github/workflows/ci.yml`, `PHASES.md`, `00-MASTER-ARCHITECTURE.md`
+  (A13), `services.md`, `04-API-DESIGN.md`, `07-TESTING.md`, `CLAUDE.md` §7, tech debt ·
+  Migration: none · Flag: none
+- PROD-DATA RISK: NONE — no environment exists or is created; images are built and discarded in CI
+- Deploy obligation: none (no environment yet)
+- Commits: `32336e0` (feature), `327e687` (docs draft), `b17d4e1` (workflow review fix), the closing
+  docs commit · CI proof: RR0 https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726 (green), RR1 …/43134797316 (`image` red at the guard) ·
+  Chunk-branch CI run: after the push
+- Review: docs/reviews/P0-03-review.md
+
 ### P0-02 — CI gates, maintained S3 stand-in, generated API client — Landed
 - Why: every push must be checked by machines, not memory; the local S3 stand-in was unmaintained;
   the web app called the API through a hand-written client

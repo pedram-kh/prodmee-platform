@@ -63,8 +63,8 @@ No auth, read-only, sanitized: `/api/v1/public/share/{token}`, `/api/v1/public/s
 `failing`. It answers `200` when every check is ok and `503` when any check is failing, and in both
 cases the body keeps the **success envelope**: `{ "data": { "status": "ok|failing", "checks": { … } } }`.
 It is a status report, not an error, so the `error` shape above does not apply. The body never
-contains exception messages, hosts or credentials. A shallow liveness route for the load balancer is
-added separately in P0-03 (`docs/tech-debt.md` TD-003).
+contains exception messages, hosts or credentials. The load balancer uses the separate liveness route
+below.
 
 ## Contract (since P0-02)
 
@@ -82,3 +82,10 @@ added separately in P0-03 (`docs/tech-debt.md` TD-003).
 - **Checks:** `api/tests/Feature/OpenApiTest.php` fails if the committed spec differs from the code.
   `scripts/check-contract.sh` (CI job `contract`) regenerates the spec and the client and fails on any
   difference. After an API change, run `scripts/check-contract.sh` locally and commit both files.
+
+## Liveness endpoint (since P0-03)
+
+`GET /api/v1/live` returns `200 {"data":{"status":"ok"}}` and touches no database, Redis or storage.
+It only shows that the API process is up, for the load balancer (configured in the Staging chunk).
+Readiness of the dependencies is `/api/v1/health` (above). Keeping them separate means a short Redis
+or storage outage doesn't drain every API task. Both are public and in the spec.

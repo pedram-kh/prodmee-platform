@@ -266,8 +266,10 @@ remote state with locking, no secret values in Terraform state). The old Terrafo
 | DNS and TLS | Route 53, ACM | |
 | Logs and errors | CloudWatch Logs; error tracking service decided in `services.md` | |
 
-**Environments:** local (Docker Compose with Postgres, Redis, MinIO for S3, Mailpit), CI, **staging**
-(same shape as production, smaller), **production**. Every deploy goes to staging first.
+**Environments:** local (Docker Compose with Postgres, Redis, SeaweedFS for S3, Mailpit), CI,
+**staging** (same shape as production, smaller), **production**. Every deploy goes to staging first.
+Staging is created by the Staging chunk at the end of phase 2, not in phase 0 (decision A13); until
+then the production image is built and smoke-tested in CI on every push (P0-03).
 
 **Deploys** are a separate, deliberate step: a push never deploys production. Staging deploys are
 triggered manually from CI; production deploys follow a runbook and are recorded in `deploy-log.md`.
@@ -303,3 +305,4 @@ and cutover steps: `MIGRATION-PLAN.md`.
 | A10 | UUIDv7 primary keys | Safe to expose in URLs, ordered for indexes, no ID clashes during import | Auto-increment integers |
 | A11 | Tests on Postgres from day one | SQLite hid real failures on Catalyst | SQLite in CI |
 | A12 | Import at the end of the full build | The old platform is never disturbed; the import is tested against the final schema | Import after the foundation phase |
+| A13 | No AWS until the end of phase 2 (Pedram, 2026-11-12). Phases 0–2 are proven locally and in CI; the Staging chunk (last of phase 2) builds staging before phase 3, long before phase 8 | An idle environment costs money every month while there is one developer and nothing to show. **Accepted risk:** deployment surprises (networking, IAM, secrets, load balancer) are found later. **Mitigation:** the production image is built and smoke-tested in CI on every push against real Postgres, Redis and S3 stand-ins (P0-03); SES and the AWS account are opened weeks ahead (`services.md`) | Staging in phase 0 (as first planned) |

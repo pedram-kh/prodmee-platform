@@ -13,20 +13,21 @@ chunks (`P<phase>-<nn>`, for example `P1-04`), each following the loop in `PROCE
 
 ## Phase 0 — Setup
 
-**Goal:** an empty but real platform: repository, local stack, CI gates, staging environment, and the
-production records, before any feature code.
+**Goal:** an empty but real platform before any feature code: repository, local stack, CI gates, and
+the production image built and smoke-tested in CI. No cloud environment yet (decision A13).
 
-- Repository `prodmee-platform` with `api/`, `web/`, `infra/`, `docs/`, `CLAUDE.md`
-- Local stack in Docker Compose: Postgres 16, Redis, MinIO (S3), Mailpit
+- Repository `prodmee-platform` with `api/`, `web/`, `infra/`, `docs/`, `CLAUDE.md` (P0-01)
+- Local stack in Docker Compose: Postgres 16, Redis, SeaweedFS (S3), Mailpit (P0-01, P0-02)
 - CI on GitHub Actions: backend tests on Postgres, static analysis (Larastan), formatting (Pint),
-  frontend typecheck, lint, unit tests, i18n key parity, OpenAPI client up to date
-- Terraform for **staging**: VPC, RDS, ElastiCache, S3, CloudFront, ECS (api, worker), SES, Secrets Manager
-- First staging deploy of an empty app with a health check
-- `deploy-log.md` opened with its template; one database restore rehearsed on staging and recorded
-- Error tracking and log retention chosen (`services.md`)
+  frontend typecheck, lint, unit tests, i18n key parity, OpenAPI spec and client up to date (P0-02)
+- The API production image (multi-stage, no dev packages, non-root) and the web production build,
+  smoke-tested in CI against throwaway services on every push; liveness route `/api/v1/live` (P0-03)
+- `deploy-log.md` opened with its template
 
-**Exit:** a commit on `main` passes every gate in CI; staging serves the empty app; a restore has been
-done once and logged.
+**Exit:** a commit on `main` passes every gate in CI, including the image smoke test.
+
+Moved to the **Staging** chunk at the end of phase 2 (decision A13): Terraform for staging, the first
+staging deploy, the restore rehearsal, error tracking and log retention.
 
 ## Phase 1 — Foundation
 
@@ -45,8 +46,9 @@ done once and logged.
 - **Admin:** platform admin (companies, users), company admin (members, invitations, roles, API key,
   model, usage)
 
-**Exit:** two companies on staging cannot see each other's data (proven by tests and break-reverts);
-a user in two companies switches between them; Sícala streams a reply and runs a confirmed tool.
+**Exit (proven locally and in CI):** two companies cannot see each other's data (proven by tests and
+break-reverts); a user in two companies switches between them; Sícala streams a reply and runs a
+confirmed tool.
 
 ## Phase 2 — Slate
 
@@ -61,8 +63,16 @@ project-depth features from the later prototypes.
   pre-production lists and document buckets, production documents with a current version, distribution
   list and "notify cast and crew" email, post and delivery buckets, decks, media
 - **Sícala tools** for all of the above
+- **Staging (last chunk of phase 2, decision A13):** Terraform for staging (VPC, RDS, ElastiCache, S3,
+  CloudFront, ECS `api` and `worker` from the P0-03 image, SES, Secrets Manager); the first deploy;
+  one database restore rehearsed and recorded; error tracking and log retention chosen
+  (`services.md`); the health route rate limit (TD-004); the real bucket's CORS rule (TD-007); an
+  image vulnerability scan (TD-009); trusted proxies behind the load balancer (TD-010). Phase 3 does
+  not start until staging serves the phase 2 build.
 
-**Exit:** every feature in the production build works on staging; the depth features match vJul23.
+**Exit (proven locally and in CI; the Staging chunk then on staging):** every feature in the
+production build works; the depth features match vJul23; staging serves the build and a restore has
+been done once and logged.
 
 ## Phase 3 — Greenlight
 

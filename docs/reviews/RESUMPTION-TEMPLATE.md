@@ -18,7 +18,35 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-12 (P0-02)
+### Close — 2026-11-12 (P0-03)
+- Active phase: 0 — Setup (`ACTIVE-PHASE.md` set to Phase 1 when P0-03 lands)
+- HEAD: the P0-03 closing docs commit on `chunk/p0-03-image` (after `b17d4e1`). **Not pushed**;
+  `origin/main` is `d44ede5`.
+- Done:
+  - P0-03 S1–S7: the API boots without dev packages (the P0-02 defect is fixed); database and Redis
+    timeouts; `/api/v1/live` (TD-003 closed); the production image and entrypoint; both smoke
+    scripts; CI job `image`.
+  - CI proven on a deleted scratch branch: RR0 all green, RR1 `image` red (run URLs in
+    `P0-03-review.md`).
+  - Decision A13: no AWS until the Staging chunk at the end of phase 2.
+- Open threads:
+  - Claude reviews P0-03, then the chunk branch is pushed and must run green, `main` fast-forwards
+    (TD-008), and the closing commit sets `ACTIVE-PHASE.md` to Phase 1.
+  - Before the Staging chunk: open the AWS account a few weeks ahead; SES approval takes days
+    (`services.md`).
+  - Earlier open questions: `03-DATA-MODEL.md` Q1–Q6, `MIGRATION-PLAN.md` M1–M6, error tracking
+    vendor, domain.
+- Next: phase 1 — Foundation (the first chunk is planned by Claude).
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - A config file must never reference a dev-only class: Laravel loads all config at boot. The `image`
+    job catches it.
+  - The FrankenPHP base declares a `HEALTHCHECK` on Caddy's admin port; ours is `NONE`.
+  - Smoke checks that expect a refusal must not block on a container that starts instead.
+  - Laravel's Postgres DSN has no `connect_timeout`; use `PDO::ATTR_TIMEOUT`.
+  - macOS ships bash 3.2 (no `mapfile`).
+
+### Previous close — 2026-11-12 (P0-02)
 - Active phase: 0 — Setup
 - HEAD: `main` = `origin/main` at the `P0-02: CI run recorded` commit (fast-forwarded from
   `chunk/p0-02-ci` after a green run at that commit).
@@ -47,31 +75,3 @@ to `resumption-history.md`._
   - Concurrency cancels superseded branch runs, so wait for each run before the next push to the same
     branch.
 
-### Previous close — 2026-11-11 (P0-01)
-- Active phase: 0 — Setup
-- HEAD: `P0-01: walk and clearance` on `main`, pushed; `main` = `origin/main`
-  (feature `20c7189`, docs `62b6de4`, review fixes `0ca173d`).
-- Done:
-  - P0-00 foundation docs (`b4c7705`).
-  - P0-01 inventory and plan (`4eb2b00`), then the build: local stack, empty API with
-    `/api/v1/health`, empty web app with an EN/ES health page, all local gates green. Break-reverts
-    BR1–BR7 logged.
-- Open threads:
-  - P0-01 closed: accepted with fixes, walk W1–W4 passed (`P0-01-walk.md`), pushed after Claude's
-    clearance. No CI run exists yet (P0-02).
-  - P0-02 first sub-step: switch the S3 stand-in to SeaweedFS after testing it (TD-002).
-  - Earlier open questions: `03-DATA-MODEL.md` §15 (now Q1–Q6) and `MIGRATION-PLAN.md` §8 (now
-    M1–M6), error tracking vendor, domain.
-- Next: P0-02 — CI on GitHub Actions (backend tests on Postgres, Larastan, Pint, web gates, i18n
-  parity, and the generated API client with its up-to-date gate).
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - Laravel 13's skeleton ships `CLAUDE.md`/`AGENTS.md` with agent instructions (Boost). Removed;
-    do not follow.
-  - `laravel/pao` (a Laravel 13 skeleton default) turns tool output into JSON for agents. Removed in
-    the P0-01 review fixes. Pint's own PHAR still prints one JSON line; that is expected.
-  - `docker compose up -d --wait` exits 1 because of the one-shot `minio-init`. Use `up -d`, or plan
-    around it in CI.
-  - The official MinIO images are gone (TD-002).
-  - Break-reverts: mutate the code path the test actually takes. BR1's first mutation sat after the
-    line that throws.
