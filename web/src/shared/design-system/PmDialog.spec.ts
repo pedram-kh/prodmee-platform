@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { defineComponent, h, ref } from 'vue'
 
@@ -50,6 +50,10 @@ describe('PmDialog', () => {
     // Focus moved into the dialog.
     expect(dialog()?.contains(document.activeElement)).toBe(true)
     await expectNoA11yViolations(document.body)
+
+    // Focus moved outside while the dialog is open comes back inside (the trap; BR4).
+    ;(opener.element as HTMLElement).focus()
+    await vi.waitFor(() => expect(dialog()?.contains(document.activeElement)).toBe(true))
 
     // Tab from the last focusable element wraps to the first: focus never leaves the dialog.
     const last = document.getElementById('last') as HTMLElement

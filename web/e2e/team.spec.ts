@@ -41,6 +41,12 @@ test('invite, accept in a second browser, change a role, disable', async ({
 
   // Invite as Member from the dialog.
   const since = Date.now()
+  // Escape closes the dialog in a real browser (D7; BR5), then it opens again.
+  await page.getByTestId('invite-open').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByTestId('invite-open')).toBeFocused()
   await page.getByTestId('invite-open').click()
   await page.getByTestId('invite-email').fill(invitee)
   await page.getByTestId('invite-name').fill('Lucía Pérez')
