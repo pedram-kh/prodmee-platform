@@ -99,6 +99,14 @@ export type V1Health503 = {
   data: V1Health503Data
 }
 
+export type V1Live200Data = {
+  status: 'ok'
+}
+
+export type V1Live200 = {
+  data: V1Live200Data
+}
+
 export type v1HealthResponse200 = {
   data: V1Health200
   status: 200
@@ -132,4 +140,30 @@ export const v1Health = async (options?: RequestInit): Promise<v1HealthResponse>
 
   const data: v1HealthResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as v1HealthResponse
+}
+
+export type v1LiveResponse200 = {
+  data: V1Live200
+  status: 200
+}
+
+export type v1LiveResponseSuccess = v1LiveResponse200 & {
+  headers: Headers
+}
+export type v1LiveResponse = v1LiveResponseSuccess
+
+export const getV1LiveUrl = () => {
+  return `/api/v1/live`
+}
+
+export const v1Live = async (options?: RequestInit): Promise<v1LiveResponse> => {
+  const res = await fetch(getV1LiveUrl(), {
+    ...options,
+    method: 'GET',
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+
+  const data: v1LiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as v1LiveResponse
 }

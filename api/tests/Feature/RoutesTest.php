@@ -6,7 +6,7 @@ use Illuminate\Routing\Route;
 use Tests\TestCase;
 
 /*
-| P0-01 shipped exactly one route; P0-02 keeps it that way. Scramble's /docs/api, /docs/api.json
+| P0-01 shipped exactly one route; P0-03 adds the liveness route (S3), nothing else. Scramble's /docs/api, /docs/api.json
 | and dev-tools routes are not registered (P0-02, P5 = A). The application is booted again with
 | APP_DEBUG=true, because packages tend to add development routes only when debug is on.
 |
@@ -14,7 +14,7 @@ use Tests\TestCase;
 */
 final class RoutesTest extends TestCase
 {
-    public function test_only_the_health_route_is_registered(): void
+    public function test_only_the_health_and_live_routes_are_registered(): void
     {
         $previous = getenv('APP_DEBUG');
         $this->setAppDebug('true');
@@ -28,7 +28,7 @@ final class RoutesTest extends TestCase
                 ->values()
                 ->all();
 
-            $this->assertSame(['api/v1/health'], $uris);
+            $this->assertSame(['api/v1/health', 'api/v1/live'], $uris);
         } finally {
             $this->setAppDebug($previous === false ? 'false' : $previous);
             $this->refreshApplication();

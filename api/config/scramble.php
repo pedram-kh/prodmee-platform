@@ -1,7 +1,6 @@
 <?php
 
 use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
-use Dedoc\Scramble\OpenApiVersion;
 
 return [
     /*
@@ -43,9 +42,10 @@ return [
     ],
 
     /*
-     * OpenAPI version of the resulting document.
+     * OpenAPI version: not set here. Scramble's default (3.1) applies. Referencing
+     * Dedoc\Scramble\OpenApiVersion here made the app fail to boot without dev packages, because
+     * Scramble is a dev dependency and every config file is loaded at boot (P0-03, S1).
      */
-    'openapi_version' => OpenApiVersion::V3_1,
 
     'info' => [
         /*

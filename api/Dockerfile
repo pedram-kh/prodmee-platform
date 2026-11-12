@@ -1,0 +1,81 @@
+# syntax=docker/dockerfile:1
+#
+# Prodmee API production image (P0-03). Built and smoke-tested in CI (job `image`); never pushed
+# to a registry in phase 0. Base images are pinned by tag and digest.
+#
+#   docker build -t prodmee-api api/
+#   docker run --env-file <settings> prodmee-api [web|worker|migrate|artisan <command>]
+#
+# Configuration comes only from environment variables: no .env, no secrets in the image.
+
+ARG COMPOSER_IMAGE=composer:2.11.2@sha256:5bcb28b8d0edc4091125f8218f9d088f998bdfc843f8fbb9a4beb4dcd8625684
+ARG RUNTIME_IMAGE=dunglas/frankenphp:1.13.5-php8.4.27-trixie@sha256:08af88488ce218936d530b80f6f55dc2afe4d0d91f13f9e6ae350a9e7752128e
+
+# ---------------------------------------------------------------------------------------------
+# Stage 1: production PHP dependencies only.
+# ---------------------------------------------------------------------------------------------
+FROM ${COMPOSER_IMAGE} AS vendor
+WORKDIR /app
+
+# Dependencies first, so a code change does not reinstall them (layer cache).
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction \
+        --no-progress --ignore-platform-reqs
+
+COPY . .
+# post-autoload-dump runs `artisan package:discover`, which boots the application: a config file
+# that needs a dev package fails the build here (P0-03, S1).
+RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction
+
+# Dev-package guard: the image must never contain require-dev packages (Pest, Larastan, Scramble…).
+RUN php -r '$i = require "vendor/composer/installed.php"; \
+        $dev = array_keys(array_filter($i["versions"], fn ($p) => $p["dev_requirement"] ?? false)); \
+        if (($i["root"]["dev"] ?? true) || $dev !== []) { \
+            fwrite(STDERR, "Dev packages in the production image: ".implode(", ", $dev ?: ["(root installed with dev)"])."\n"); \
+            exit(1); \
+        } \
+        echo "Dev-package guard: ".count($i["versions"])." packages, none dev-only.\n";'
+
+# ---------------------------------------------------------------------------------------------
+# Stage 2: runtime. FrankenPHP (Caddy with PHP built in), one process, non-root.
+# ---------------------------------------------------------------------------------------------
+FROM ${RUNTIME_IMAGE} AS runtime
+
+# Safe defaults; everything else must be provided at run time (see the entrypoint).
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr \
+    LOG_LEVEL=info
+
+RUN install-php-extensions pdo_pgsql redis opcache intl pcntl \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin app \
+    # The app listens on 8080 and needs no capability to bind a low port.
+    && setcap -r /usr/local/bin/frankenphp \
+    && mkdir -p /data/caddy /config/caddy \
+    && chown -R app:app /data /config
+
+COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-prodmee.ini"
+COPY docker/Caddyfile /etc/frankenphp/Caddyfile
+COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/prodmee-entrypoint
+
+WORKDIR /app
+# Application files stay owned by root (read-only to the app user); only storage/ and
+# bootstrap/cache/ are writable by it.
+COPY --from=vendor /app /app
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views \
+        storage/logs bootstrap/cache \
+    && chown -R app:app storage bootstrap/cache
+
+# Every PHP extension the production dependencies require is present (composer is mounted for
+# this check only and is not left in the image).
+RUN --mount=type=bind,from=vendor,source=/usr/bin/composer,target=/usr/local/bin/composer \
+    composer check-platform-reqs --no-dev --no-interaction
+
+USER app
+EXPOSE 8080
+# The base image's HEALTHCHECK polls Caddy's admin port, which is off here; it would mark a healthy
+# container unhealthy. Health is the orchestrator's job, through /api/v1/live (P0-03, T6).
+HEALTHCHECK NONE
+ENTRYPOINT ["/usr/local/bin/prodmee-entrypoint"]
+CMD ["web"]

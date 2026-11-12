@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+# Smoke test of the API production image (P0-03, D4). The one definition, used by the CI job
+# `image` and locally. Needs the Postgres, Redis and S3 services on the host ports of
+# docker-compose.yml / phpunit.xml (5440, 6390, 9020): `docker compose up -d --wait` locally,
+# service containers in CI.
+#
+#   scripts/smoke-image.sh <image> [--keep]
+#
+#   --keep   leave the web container running on http://127.0.0.1:8011 afterwards (P5 = A)
+#
+# Containers reach the services through host.docker.internal (mapped to the host gateway, so the
+# same command works on Linux runners and Docker Desktop). Exits 1 on the first failed check.
+set -euo pipefail
+
+image="${1:?usage: scripts/smoke-image.sh <image> [--keep]}"
+keep="${2:-}"
+svc_host="host.docker.internal"
+web_port=8011
+redis_down_port=8012
+prefix="prodmee-smoke"
+
+pass() { echo "PASS  $*"; }
+fail() {
+    echo "FAIL  $*" >&2
+    exit 1
+}
+
+cleanup() {
+    local names
+    names=$(docker ps -aq --filter "name=^${prefix}-" || true)
+    if [ "$keep" = "--keep" ]; then
+        names=$(docker ps -aq --filter "name=^${prefix}-" | grep -v "$(docker ps -aq --filter "name=^${prefix}-web$")" || true)
+    fi
+    if [ -n "$names" ]; then
+        # shellcheck disable=SC2086
+        docker rm -f $names >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT
+cleanup
+
+# Settings for a container. Throwaway local values, identical to docker-compose.yml; nothing here
+# is a secret. APP_KEY is generated per run. (Plain arrays only: macOS ships bash 3.2.)
+app_key="base64:$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
+envs=(
+    "APP_KEY=${app_key}"
+    "APP_URL=http://127.0.0.1:${web_port}"
+    "DB_CONNECTION=pgsql" "DB_HOST=${svc_host}" "DB_PORT=5440"
+    "DB_DATABASE=prodmee_test" "DB_USERNAME=prodmee" "DB_PASSWORD=prodmee-local"
+    "REDIS_CLIENT=phpredis" "REDIS_HOST=${svc_host}" "REDIS_PORT=6390"
+    "CACHE_STORE=redis" "QUEUE_CONNECTION=redis" "SESSION_DRIVER=array"
+    "FILESYSTEM_DISK=s3" "AWS_ACCESS_KEY_ID=prodmee" "AWS_SECRET_ACCESS_KEY=prodmee-local"
+    "AWS_DEFAULT_REGION=us-east-1" "AWS_BUCKET=prodmee-test"
+    "AWS_ENDPOINT=http://${svc_host}:9020" "AWS_USE_PATH_STYLE_ENDPOINT=true"
+)
+
+# run_args [NAME]: sets the global array `args` to the `docker run` options for the settings
+# above, leaving out NAME if given.
+run_args() {
+    local drop="${1:-}" pair
+    args=(--add-host "host.docker.internal:host-gateway")
+    for pair in "${envs[@]}"; do
+        if [ -n "$drop" ] && [ "${pair%%=*}" = "$drop" ]; then
+            continue
+        fi
+        args+=(-e "$pair")
+    done
+}
+
+wait_for_live() {
+    local port="$1" name="$2"
+    for _ in $(seq 1 60); do
+        if curl -fsS -o /dev/null "http://127.0.0.1:${port}/api/v1/live" 2>/dev/null; then
+            return 0
+        fi
+        if [ "$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null)" != "true" ]; then
+            docker logs "$name" >&2 || true
+            fail "$name exited before answering /api/v1/live"
+        fi
+        sleep 1
+    done
+    docker logs "$name" >&2 || true
+    fail "$name did not answer /api/v1/live within 60 s"
+}
+
+echo "== Image: ${image}"
+
+# expect_refusal NAME LABEL MUST_MENTION [extra docker run options...]
+# Starts the web role detached and requires it to exit by itself with code 64 within 20 s,
+# naming MUST_MENTION. A container that keeps running fails the check instead of hanging it.
+expect_refusal() {
+    local name="$1" label="$2" mention="$3" code out
+    shift 3
+    docker run -d --name "$name" "$@" "$image" web >/dev/null
+    for _ in $(seq 1 20); do
+        if [ "$(docker inspect -f '{{.State.Running}}' "$name")" != "true" ]; then break; fi
+        sleep 1
+    done
+    if [ "$(docker inspect -f '{{.State.Running}}' "$name")" = "true" ]; then
+        out=$(docker logs "$name" 2>&1 | tail -5)
+        fail "$label: the container started instead of refusing: $out"
+    fi
+    code=$(docker inspect -f '{{.State.ExitCode}}' "$name")
+    out=$(docker logs "$name" 2>&1)
+    docker rm -f "$name" >/dev/null
+    [ "$code" = 64 ] || fail "$label: expected exit 64, got $code: $out"
+    [[ "$out" == *"$mention"* ]] || fail "$label: the message does not name $mention: $out"
+    [[ "$out" != *"${app_key}"* ]] || fail "$label: a setting value was printed"
+    pass "$label refused (exit 64): $out"
+}
+
+# 1. A missing required setting stops the container (exit 64) and names the setting.
+run_args APP_KEY
+expect_refusal "${prefix}-no-key" "1. missing APP_KEY" "APP_KEY" "${args[@]}"
+
+# 1b. APP_DEBUG on in production stops the container (exit 64) (condition C2).
+run_args
+expect_refusal "${prefix}-debug" "1b. APP_DEBUG=true with APP_ENV=production" "APP_DEBUG" \
+    "${args[@]}" -e APP_ENV=production -e APP_DEBUG=true
+
+# 2. Migrations run as an explicit step, never on boot.
+out=$(docker run --rm "${args[@]}" "$image" migrate 2>&1) || fail "2. migrate failed: $out"
+pass "2. migrate: $(echo "$out" | tr '\n' ' ' | sed 's/  */ /g')"
+
+# 3. Web role with every service up.
+docker run -d --name "${prefix}-web" -p "127.0.0.1:${web_port}:8080" "${args[@]}" "$image" web >/dev/null
+wait_for_live "$web_port" "${prefix}-web"
+
+body=$(curl -fsS "http://127.0.0.1:${web_port}/api/v1/live")
+[ "$body" = '{"data":{"status":"ok"}}' ] || fail "3. /api/v1/live body: $body"
+pass "3. GET /api/v1/live -> 200 $body"
+
+headers=$(curl -sS -D - -o /tmp/prodmee-smoke-health.json "http://127.0.0.1:${web_port}/api/v1/health")
+body=$(cat /tmp/prodmee-smoke-health.json)
+status=$(echo "$headers" | head -1 | tr -d '\r')
+[[ "$status" == *" 200"* ]] || fail "3. /api/v1/health status: $status $body"
+[ "$body" = '{"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}' ] \
+    || fail "3. /api/v1/health body: $body"
+pass "3. GET /api/v1/health -> $status $body"
+
+if echo "$headers" | grep -qi '^x-powered-by:'; then fail "3. X-Powered-By header present"; fi
+if echo "$headers" | grep -qi '^server:'; then fail "3. Server header present"; fi
+pass "3. no X-Powered-By and no Server header"
+
+# 4. Web role with Redis pointed at a closed port: health 503 (redis failing), live still 200,
+#    the reason is logged, and nothing leaks into the response (condition C1).
+docker run -d --name "${prefix}-redis-down" -p "127.0.0.1:${redis_down_port}:8080" \
+    "${args[@]}" -e REDIS_PORT=1 "$image" web >/dev/null
+wait_for_live "$redis_down_port" "${prefix}-redis-down"
+
+code=$(curl -sS -o /tmp/prodmee-smoke-health.json -w '%{http_code}' "http://127.0.0.1:${redis_down_port}/api/v1/health")
+body=$(cat /tmp/prodmee-smoke-health.json)
+[ "$code" = 503 ] || fail "4. /api/v1/health with Redis down: expected 503, got $code $body"
+[ "$body" = '{"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}' ] \
+    || fail "4. /api/v1/health body with Redis down: $body"
+pass "4. GET /api/v1/health with Redis down -> 503 $body"
+
+for needle in host.docker.internal 127.0.0.1 prodmee-local Exception refused "${app_key}"; do
+    [[ "$body" != *"$needle"* ]] || fail "4. the response leaks '$needle'"
+done
+pass "4. no host, password or exception message in the response"
+
+code=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${redis_down_port}/api/v1/live")
+[ "$code" = 200 ] || fail "4. /api/v1/live with Redis down: expected 200, got $code"
+pass "4. GET /api/v1/live with Redis down -> 200"
+
+logs=$(docker logs "${prefix}-redis-down" 2>&1)
+log_line=$(echo "$logs" | grep 'Health check failed' | grep '"check":"redis"' | head -1 || true)
+[ -n "$log_line" ] || fail "4. 'Health check failed' for redis not found in docker logs"
+pass "4. docker logs: $(echo "$log_line" | cut -c1-160)"
+docker rm -f "${prefix}-redis-down" >/dev/null
+
+# 5. Worker role starts and keeps running.
+docker run -d --name "${prefix}-worker" "${args[@]}" "$image" worker >/dev/null
+sleep 5
+[ "$(docker inspect -f '{{.State.Running}}' "${prefix}-worker")" = "true" ] || {
+    docker logs "${prefix}-worker" >&2
+    fail "5. worker stopped within 5 s"
+}
+pass "5. worker running after 5 s"
+docker rm -f "${prefix}-worker" >/dev/null
+
+# 6. Image facts: non-root, no inherited HEALTHCHECK, no dev packages, no log files inside.
+uid=$(docker run --rm --entrypoint id "$image" -u)
+[ "$uid" != 0 ] || fail "6. the image runs as root"
+pass "6. runs as uid $uid"
+healthcheck=$(docker image inspect -f '{{json .Config.Healthcheck}}' "$image")
+case "$healthcheck" in
+    null | *'"NONE"'*) pass "6. no HEALTHCHECK in the image ($healthcheck)" ;;
+    *) fail "6. the image has a HEALTHCHECK: $healthcheck" ;;
+esac
+dev=$(docker run --rm --entrypoint sh "$image" -c 'for d in pestphp/pest larastan/larastan dedoc/scramble laravel/pint mockery/mockery; do [ -e "vendor/$d" ] && echo "$d"; done; true')
+[ -z "$dev" ] || fail "6. dev packages in the image: $dev"
+pass "6. no dev packages in vendor/"
+logs_in_container=$(docker exec "${prefix}-web" sh -c 'ls storage/logs | grep -v "^\.gitignore$" || true')
+[ -z "$logs_in_container" ] || fail "6. log files written inside the container: $logs_in_container"
+pass "6. no log files inside the container (LOG_CHANNEL=stderr)"
+
+if [ "$keep" = "--keep" ]; then
+    echo "== Kept: ${prefix}-web on http://127.0.0.1:${web_port} (stop: docker rm -f ${prefix}-web)"
+fi
+echo "== Image smoke test passed."

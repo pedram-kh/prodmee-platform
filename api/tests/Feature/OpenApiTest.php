@@ -58,3 +58,17 @@ test('health documents 200 and 503 with the report schema', function () {
         }
     }
 });
+
+test('live documents 200 with status ok', function () {
+    $spec = committedSpec();
+
+    $responses = data_get($spec, 'paths./live.get.responses');
+    expect($responses)->toBeArray();
+    assert(is_array($responses));
+    // JSON object keys like "200" decode to integers in PHP.
+    expect(array_keys($responses))->toEqual([200]);
+
+    $data = data_get($responses, '200.content.application/json.schema.properties.data');
+    expect(data_get($data, 'required'))->toBe(['status'])
+        ->and(data_get($data, 'properties.status.const'))->toBe('ok');
+});

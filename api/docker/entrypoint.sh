@@ -1,0 +1,69 @@
+#!/bin/sh
+# Prodmee API container entrypoint (P0-03, ruling P1 = A).
+#
+#   web              HTTP server (FrankenPHP) on :8080 (default)
+#   worker           queue worker (Horizon replaces it in phase 1)
+#   migrate          run database migrations, then exit (always an explicit step, never on boot)
+#   artisan <cmd>    any artisan command, for diagnostics
+#
+# Refuses to start (exit 64) when a required setting is missing, or when APP_DEBUG is on in
+# production. Prints the names of missing settings, never their values.
+set -eu
+
+REQUIRED="APP_KEY DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD REDIS_HOST AWS_BUCKET AWS_DEFAULT_REGION"
+
+refuse() {
+    echo "prodmee-entrypoint: refusing to start: $1" >&2
+    exit 64
+}
+
+check_settings() {
+    missing=""
+    for name in $REQUIRED; do
+        eval "value=\${$name:-}"
+        if [ -z "$value" ]; then
+            missing="$missing $name"
+        fi
+    done
+    if [ -n "$missing" ]; then
+        refuse "required settings missing:$missing"
+    fi
+
+    debug=$(printf '%s' "${APP_DEBUG:-false}" | tr '[:upper:]' '[:lower:]')
+    if [ "${APP_ENV:-}" = "production" ]; then
+        case "$debug" in
+            true | 1 | yes | on | "(true)")
+                refuse "APP_DEBUG must be false when APP_ENV=production"
+                ;;
+        esac
+    fi
+}
+
+role="${1:-web}"
+if [ "$#" -gt 0 ]; then
+    shift
+fi
+
+case "$role" in
+    web)
+        check_settings
+        php artisan optimize --no-interaction
+        exec frankenphp run --config /etc/frankenphp/Caddyfile
+        ;;
+    worker)
+        check_settings
+        php artisan optimize --no-interaction
+        exec php artisan queue:work redis --sleep=1 --tries=3 --no-interaction
+        ;;
+    migrate)
+        check_settings
+        exec php artisan migrate --force --no-interaction
+        ;;
+    artisan)
+        exec php artisan "$@"
+        ;;
+    *)
+        echo "usage: prodmee-entrypoint web | worker | migrate | artisan <command>" >&2
+        exit 64
+        ;;
+esac

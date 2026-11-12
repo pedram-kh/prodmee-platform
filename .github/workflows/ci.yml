@@ -197,3 +197,81 @@ jobs:
 
       - name: OpenAPI spec and generated client are up to date
         run: scripts/check-contract.sh
+
+  # Production image built and smoke-tested against the service containers (P0-03, D4).
+  # Nothing is pushed to a registry; layers are cached in the GitHub Actions cache.
+  image:
+    name: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: prodmee_test
+          POSTGRES_USER: prodmee
+          POSTGRES_PASSWORD: prodmee-local
+        ports:
+          - 5440:5432
+        options: >-
+          --health-cmd "pg_isready -U prodmee -d prodmee_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6390:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+      s3:
+        image: chrislusf/seaweedfs:4.53
+        env:
+          AWS_ACCESS_KEY_ID: prodmee
+          AWS_SECRET_ACCESS_KEY: prodmee-local
+          S3_BUCKET: prodmee-test
+        ports:
+          - 9020:8333
+        options: >-
+          --health-cmd "curl -fsS http://localhost:8333/healthz"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the API image (not pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: api
+          load: true
+          push: false
+          tags: prodmee-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test the API image
+        run: scripts/smoke-image.sh prodmee-api:ci
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: npm ci
+        working-directory: web
+        run: npm ci
+
+      - name: Build and smoke test the web app
+        run: scripts/smoke-web.sh
