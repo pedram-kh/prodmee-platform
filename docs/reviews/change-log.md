@@ -31,7 +31,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   required by the image), `company:create` for the first company, and RLS (TD-019)
 - Commits: `2817f20` (inventory and plan), `60d22c4` (feature), `c39d21d` (docs), `9234ca3` (review
   fixes; F1: every write path guarded by `CompanyBuilder`, found in Claude's code review),
-  `P1-02: walk and clearance` · CI: after the push
+  `f3b92e3` (walk and clearance), the CI-run docs commit · Chunk-branch CI:
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/43281801411 (green at `f3b92e3`; the C4 lock test passed on GitHub)
 - Walk: passed 2026-11-12, W1–W6 (`P1-02-walk.md`); Claude cleared the push
 - Review: docs/reviews/P1-02-review.md
 

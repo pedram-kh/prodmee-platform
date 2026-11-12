@@ -31,9 +31,9 @@ to `resumption-history.md`._
   - Claude's review F1 fixed: `CompanyBuilder` guards every write path of a company-owned model.
 - Open threads:
   - Claude's review (F1 fixed in `9234ca3`); Pedram's walk passed W1–W6 (`P1-02-walk.md`); push
-    cleared 2026-11-12. CI run URLs go in `P1-02-review.md` and the change log once green.
-  - **C4:** the two-connection lock test (`tests/Feature/Concurrency/OwnerLockTest.php`) has not run
-    on GitHub yet. If it is flaky or behaves differently there, stop and report; never loosen it.
+    cleared 2026-11-12. Chunk-branch CI green at `f3b92e3`: https://github.com/pedram-kh/prodmee-platform/actions/runs/43281801411.
+  - **C4:** the two-connection lock test (`tests/Feature/Concurrency/OwnerLockTest.php`) passed on
+    GitHub (1.39 s). If it ever turns flaky, stop and report; never loosen it.
   - Tech debt TD-011 (widened) and TD-019 to TD-022 (RLS, `mail.outbound`, `user:disable` and the
     last owner, leaving a company); TD-012 to TD-018 from P1-01.
   - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.

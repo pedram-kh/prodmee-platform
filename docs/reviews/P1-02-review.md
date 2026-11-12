@@ -2,8 +2,10 @@
 
 Status: **Cleared — walk passed** (2026-11-12; walk: `P1-02-walk.md`, W1–W6 OK at `9234ca3`) ·
 Branch: `chunk/p1-02-companies` · Commits: `2817f20` (inventory and plan), `60d22c4` (feature),
-`c39d21d` (docs), `9234ca3` (review fixes, F1), and `P1-02: walk and clearance` · CI: after the push
-· Pushed: after clearance
+`c39d21d` (docs), `9234ca3` (review fixes, F1), `f3b92e3` (walk and clearance), and the closing docs
+commit · **Chunk branch CI: green on api, web, contract and image at `f3b92e3`**:
+https://github.com/pedram-kh/prodmee-platform/actions/runs/43281801411 · Pushed after clearance (`chunk/p1-02-companies`, then `main` by
+fast-forward after a green run at that exact commit, TD-008)
 
 PROD-DATA RISK: NONE — no environment exists; four new empty tables; no migration writes a row;
 local runs used the throwaway `prodmee_test` and `prodmee_smoke` databases only.
@@ -419,6 +421,15 @@ $ docker run --rm -v /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform:/repo
 actionlint-ok
 exit=0
 ```
+
+## CI at the chunk tip (after clearance)
+
+Run https://github.com/pedram-kh/prodmee-platform/actions/runs/43281801411 at `f3b92e3`: api, web, contract and image all `success`.
+- `api` ran 282 tests (1215 assertions).
+- **C4:** the two-connection last-owner test ran on GitHub's runner for the first time and passed,
+  with no change to the test:
+  `✓ two connections changing owners at once are serialised by the compa… 1.39s` (the 1.39 s is the
+  expected one-second lock wait, plus setup).
 
 ## For Pedram's walk
 
