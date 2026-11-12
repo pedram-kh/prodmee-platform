@@ -23,6 +23,9 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
         --no-progress --ignore-platform-reqs
 
 COPY . .
+# The image build folder (docker/: php.ini, Caddyfile, entrypoint) is copied into the runtime
+# stage to its own paths below; it must not also sit in /app (P0-03 workflow review, W1).
+RUN rm -rf docker
 # post-autoload-dump runs `artisan package:discover`, which boots the application: a config file
 # that needs a dev package fails the build here (P0-03, S1).
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction

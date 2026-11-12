@@ -192,6 +192,9 @@ esac
 dev=$(docker run --rm --entrypoint sh "$image" -c 'for d in pestphp/pest larastan/larastan dedoc/scramble laravel/pint mockery/mockery; do [ -e "vendor/$d" ] && echo "$d"; done; true')
 [ -z "$dev" ] || fail "6. dev packages in the image: $dev"
 pass "6. no dev packages in vendor/"
+stray=$(docker run --rm --entrypoint sh "$image" -c 'cd /app && for f in .env .env.example .env.production docker Dockerfile .dockerignore; do [ -e "$f" ] && echo "$f"; done; true')
+[ -z "$stray" ] || fail "6. files that must not be in /app: $stray"
+pass "6. no .env, .env.example or docker/ build folder in /app"
 logs_in_container=$(docker exec "${prefix}-web" sh -c 'ls storage/logs | grep -v "^\.gitignore$" || true')
 [ -z "$logs_in_container" ] || fail "6. log files written inside the container: $logs_in_container"
 pass "6. no log files inside the container (LOG_CHANNEL=stderr)"
