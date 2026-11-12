@@ -3,8 +3,8 @@
 What is uploaded to the Claude Project, and where each file lives in the repository.
 
 - The repository is the only working copy. Only Claude Code writes and commits docs.
-- Claude is read-only: it reads the docs and code straight from GitHub during reviews, so nothing is
-  synced after each chunk.
+- Claude is read-only: it reads the docs and code straight from the repository, read-only (GitHub, or
+  Pedram's local clone), during reviews, so nothing is synced after each chunk.
 - The Project holds a snapshot for chats without repository access. At each phase boundary Claude tells
   Pedram the snapshot is due; when Pedram says go, Claude uploads the changed files to the same paths
   (this replaces them) and deletes the Project copy of any file renamed, moved or removed. This is

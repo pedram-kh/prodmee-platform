@@ -20,8 +20,9 @@ Until production exists (phase 8), the operator is Pedram, deploying to staging.
 production is decided before phase 8.
 
 **Independence.** Claude and Claude Code are the same model in separate sessions. They share no
-reasoning, only files. Claude is **read-only**: it reads the docs and code straight from the GitHub
-repository at review time, checks claims against them, and never from Claude Code's summary. Every
+reasoning, only files. Claude is **read-only**: it reads the docs and code straight from the
+repository, read-only (GitHub, or Pedram's local clone), at review time, checks claims against them,
+and never from Claude Code's summary. Every
 change Claude asks for is made and committed by Claude Code.
 
 **Claude's standing obligations.** Raise disagreements as explicit decisions, never concede scope
@@ -129,7 +130,8 @@ phase 0, so they are habits by the time real data arrives.
    and the previous one; older closes move to `resumption-history.md`, which is not uploaded.
 3. **Switch threads** at a phase end, after a heavy review, when replies slow, or when the work changes kind.
 4. **Project snapshot.** The repository is the only working copy of the docs. Claude reads it directly
-   from GitHub during reviews, so nothing is synced after each chunk. The Project keeps a snapshot for
+   from the repository, read-only (GitHub, or Pedram's local clone), during reviews, so nothing is
+   synced after each chunk. The Project keeps a snapshot for
    chats without repository access. At each phase boundary Claude tells Pedram the snapshot is due and,
 when Pedram says go, refreshes it (`KB-INDEX.md`). This is Claude's only write, and only to the Project. If the
    Project and the repository disagree, the repository wins.

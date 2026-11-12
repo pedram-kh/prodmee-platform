@@ -48,6 +48,18 @@ staging deploy, the restore rehearsal, error tracking and log retention.
 - **Admin:** platform admin (companies, users), company admin (members, invitations, roles, API key,
   model, usage)
 
+**Chunks** (Pedram, 2026-11-12):
+
+| Chunk | Scope |
+|---|---|
+| P1-01 | Accounts and login by email code |
+| P1-02 | Companies, roles, invitations, company switcher, tenancy |
+| P1-03 | App shell and design system |
+| P1-04 | Profiles and files |
+| P1-05 | Notifications, activity log, feature flags, Horizon |
+| P1-06 | Sícala core with usage, cost and caps |
+| P1-07 | Admin screens (including the platform-admin second factor) |
+
 **Exit (proven locally and in CI):** two companies cannot see each other's data (proven by tests and
 break-reverts); a user in two companies switches between them; Sícala streams a reply and runs a
 confirmed tool.
