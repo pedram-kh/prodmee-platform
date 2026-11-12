@@ -79,6 +79,13 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
   img-src 'self' data:; font-src 'self'; connect-src 'self' [API origin]; base-uri 'self';
   form-action 'self'; object-src 'none'` as a meta tag (checked by `scripts/smoke-web.sh`). The
   Staging chunk sends it as a header, with `frame-ancestors` (TD-013).
+  Since P1-03:
+  - fonts are self-hosted and never inlined as `data:` URIs;
+  - no static inline styles (lint);
+  - `smoke-web.sh` fails on any remote URL or inlined font in the build;
+  - the end-to-end suite fails a test on any CSP violation.
+
+  The page also sends no referrer (`<meta name="referrer" content="no-referrer">`, P1-02 C2).
 - API CORS: only the configured web origins (`CORS_ALLOWED_ORIGINS`), no credentials (since P1-01).
 
 ## Audit

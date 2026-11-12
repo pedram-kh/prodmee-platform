@@ -8,7 +8,7 @@ Status: v1 · 2026-11-11 · Owner: Claude (CTO)
 | Backend unit tests | Pest | Actions, voting rules, deal transitions, money, mappers |
 | Architecture tests | Pest arch | Domain boundaries, no data in migrations, only Sicala calls Anthropic, no `withoutGlobalScopes` outside the allowlist |
 | Frontend unit | Vitest | Stores, composables, formatters |
-| End to end | Playwright | Critical journeys per door, desktop and phone width |
+| End to end | Playwright (`web/e2e`, `npm run e2e`, CI job `e2e`) | Critical journeys per door, desktop and phone width; since P1-03: sign in by code, invite and accept in a second browser, switch company, change a role (owner changes confirmed), disable a member. Every page runs axe (WCAG 2.1 A/AA, contrast included) and fails on any console error, 5xx or CSP violation |
 | Import | Pest + fixture snapshot | `legacy:import` against a copy of the old schema with sample data |
 | API contract | Pest + `scripts/check-contract.sh` | The committed OpenAPI spec matches the code and documents each route's responses; the committed client matches the spec (CI job `contract`) |
 | Storage contract | Pest, against the S3 stand-in (SeaweedFS locally and in CI) | Presigned PUT then GET round trip; bucket CORS allows the web origin and refuses others |
@@ -17,6 +17,22 @@ Status: v1 · 2026-11-11 · Owner: Claude (CTO)
 | Dependency timeouts | Pest (`HealthTimeoutTest`) | A silent database or Redis host is reported failing within the connect timeout |
 
 ## Rules
+
+- **End to end (since P1-03):**
+  - `docker compose up -d --wait`, then `cd web && npm run e2e`.
+  - It starts the API (`php -S`, port 8019), a queue worker and the **production** web build (with
+    its CSP) on 5189.
+  - It seeds a fresh `prodmee_e2e` through `user:create` and `company:create`.
+  - Projects: `desktop` (English) and `phone` (375px, Spanish). Workers 1, retries 0: a flaky test
+    is investigated, never retried.
+  - **The e2e API reads no `api/.env`:** `PRODMEE_ENVIRONMENT_FILE` points Laravel at
+    `api/tests/environment.empty`, and a seed test checks it every run. Every setting it needs is in
+    `web/e2e/env.ts`, the same as CI.
+  - Review screenshots: `PRODMEE_E2E_SHOTS=<dir>`, with `PRODMEE_E2E_SWAP_LOCALES=1` for the other
+    languages.
+- **No runner borrows a developer's `.env`:** Pest, e2e and `composer openapi` use the empty
+  environment file; only the developer's own `php artisan serve`, `queue:work` and commands read
+  `api/.env`.
 
 - Tests on Postgres everywhere (`STANDARDS.md` §4.2). Factories create a company and user context by
   default; a helper `actingInCompany($user, $company)` sets the tenant.

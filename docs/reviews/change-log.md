@@ -4,6 +4,42 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P1-03 — App shell and design system — Landed (not pushed)
+- Why: every later screen needs one look, one shell and one accessible set of components; the
+  prototype is the target
+- What:
+  - Design tokens in one file (`tokens.css`), self-hosted fonts, the prototype's mark; Stylelint
+    and ESLint keep raw colours, pixels and static inline styles out of components.
+  - 21 `Pm*` components on Reka UI and Lucide, each with Vitest and axe; a gallery in development
+    only, proven absent from the production build.
+  - The app shell: sidebar with company switcher, nav (Home, Team) and user menu (language, sign
+    out); a door switcher shown only with two or more doors; a phone drawer at 375px.
+  - Login, home, team, accept invitation, status and "not in a company yet" restyled; owner role
+    changes confirmed first (C2); the tagline "One platform · three doors" (C1).
+  - API validation `fields` messages follow Accept-Language in EN and ES (TD-018 closed).
+  - Playwright end-to-end suite (desktop EN, phone ES) and CI job `e2e`; its API and worker read no
+    `api/.env` (`PRODMEE_ENVIRONMENT_FILE`), and neither does `composer openapi`.
+- Touched:
+  - `web/src/shared/{design-system,layout}`, pages, i18n, `web/e2e`, `playwright.config.ts`,
+    lint configs, `vite.config.ts`;
+  - `api/bootstrap/app.php`, `api/lang/{en,es}/validation.php`, `composer.json` (`openapi`),
+    tests;
+  - `.github/workflows/ci.yml` (job `e2e`), `scripts/smoke-web.sh`;
+  - docs (02, 04, 05, 07, CLAUDE.md §7, tech debt).
+
+  Migrations: none · Flag: none
+- PROD-DATA RISK: NONE — no environment exists; no migration; the e2e suite uses its own
+  throwaway `prodmee_e2e` database and Redis DBs 11/12
+- Deploy obligation: none
+- Commits: `a515a83` (inventory and plan), `49f71a4` (feature, S1–S6), `5e34a0c` (review fixes
+  F1–F4), `1041479` (dialog tests strengthened, BR4/BR5), `e25b9f9` (e2e environment fix), the docs
+  commit · CI proof on deleted scratch branches: baseline green
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/43326186350, BR3 red
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/43326671095 (the first baseline,
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/43303386520, was red: the trap below)
+- Walk: pending
+- Review: docs/reviews/P1-03-review.md
+
 ### P1-02 — Companies, roles, invitations, switcher, fail-closed tenancy — Landed
 - Why: every later feature lives inside a company; one company must never see another's data
 - What:

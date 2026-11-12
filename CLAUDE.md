@@ -82,7 +82,7 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
+Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e`). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
 from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```
@@ -109,12 +109,13 @@ scripts/check-contract.sh               # spec + client regenerated and unchange
 docker build -t prodmee-api:local api/  # the production API image (P0-03)
 scripts/smoke-image.sh prodmee-api:local [--keep]   # image smoke test (CI job `image`); --keep: web on 8011
 scripts/smoke-web.sh                    # production web build smoke test (CI job `image`)
+cd web && npm run e2e                   # Playwright end to end (needs docker compose up); CI job `e2e`
 ```
 
-CI (`.github/workflows/ci.yml`) runs the jobs `api`, `web`, `contract` and `image` on every push and
+CI (`.github/workflows/ci.yml`) runs the jobs `api`, `web`, `contract`, `image` and `e2e` on every push and
 on pull requests to `main`. The image runs as `web` (default), `worker`, `migrate` or `artisan …`;
 migrations are always an explicit step, never on boot. `main` moves only by fast-forward after a green run at that exact commit
-(`docs/tech-debt.md` TD-008). `npm run e2e` (Playwright) does not exist yet.
+(`docs/tech-debt.md` TD-008). Test runners never read `api/.env` (`PRODMEE_ENVIRONMENT_FILE`, 07-TESTING).
 
 ## 8. Never
 

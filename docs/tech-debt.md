@@ -21,11 +21,12 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-015 | No per-device token list or revocation in the UI | open | Profile screens (P1-04 or later) |
 | TD-016 | Sanctum writes `last_used_at` on every authenticated request | open | Staging chunk: measure under load |
 | TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
-| TD-018 | API validation `fields` messages are English for every locale | open | First user-visible use of `fields` text, or P1-03 |
 | TD-019 | No Postgres row-level security under the tenancy scope | open | Staging chunk (database roles), before phase 8 data |
 | TD-020 | No `mail.outbound` flag: invitation mail sends whenever a worker runs | open | P1-05 (Pennant) |
 | TD-021 | Disabling an owner's account does not check the last-owner rule | open | Platform-admin console (X7) |
 | TD-022 | A member cannot leave a company on their own | open | Profile and account screens (P1-04 or later) |
+| TD-023 | End-to-end tests run in Chromium only | open | Staging chunk (real devices) |
+| TD-024 | EP and Crew prototype styles not inventoried beyond the shared tokens | open | Phases 6 and 7 |
 
 ## Entry template
 
@@ -237,18 +238,6 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-018 — API validation `fields` messages are English for every locale
-- Where: `api/lang/` (only `errors.php` and `auth.php` are translated)
-- What we accepted: 2026-11-12, P1-01. Error codes and `message` follow `Accept-Language` (en, es).
-  The per-field texts in `fields` come from Laravel's English validation messages.
-- Risk: Spanish users would see English field messages if the web app ever showed them. Today it
-  shows its own translated messages, chosen by error code.
-- Mitigation today: the web app never displays `fields` text.
-- Triggered by: the first screen that shows `fields` text, or P1-03 (design system forms).
-- Resolution: add `lang/es/validation.php` for the rules in use (`TranslationsTest` checks parity).
-- Owner: Claude Code
-- Status: open
-
 ### TD-019 — No Postgres row-level security under the tenancy scope
 - Where: every company-owned table (`company_user`, `invitations`, `company_settings`, later all of
   scope **C**)
@@ -298,6 +287,28 @@ a ritual that was skipped, named.
 - Triggered by: the profile and account screens (P1-04 or later).
 - Resolution: a "leave company" action on the account screen, going through `OwnerGuard` (the last
   active owner cannot leave).
+- Owner: Claude Code
+- Status: open
+
+### TD-023 — End-to-end tests run in Chromium only
+- Where: `web/playwright.config.ts` (projects `desktop` and `phone`, both Chromium)
+- What we accepted: 2026-11-12, P1-03, P9 = A (plan T5).
+- Risk: a Safari- or Firefox-only rendering or behaviour difference is not caught.
+- Mitigation today: the flows, CSP and axe checks are engine-independent; components use native
+  controls and Reka UI, which target every evergreen browser.
+- Triggered by: the Staging chunk (real devices), or the first engine-specific bug report.
+- Resolution: add a WebKit project (phone) and Firefox (desktop) to the same suite.
+- Owner: Claude Code
+- Status: open
+
+### TD-024 — EP and Crew prototype styles not inventoried beyond the shared tokens
+- Where: `docs/reference/…vJul23l.html` lines 5079 (Executive Producer app) and 5429 (Crew app)
+- What we accepted: 2026-11-12, P1-03 (plan T6). The EP app repeats the Slate tokens (plus a
+  Fraunces serif); the Crew app is a minified React bundle with its own variables.
+- Risk: those doors' screens may need components or tokens the design system lacks.
+- Mitigation today: the tokens and components are shared; nothing of those doors is built.
+- Triggered by: phases 6 (Executive Producer) and 7 (Crew).
+- Resolution: inventory those apps' styles against the design system at the start of each phase.
 - Owner: Claude Code
 - Status: open
 

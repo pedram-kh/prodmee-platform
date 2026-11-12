@@ -3,6 +3,36 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-12 (P1-01)
+- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
+- HEAD: `P1-01: walk and clearance` on `chunk/p1-01-login`, cleared for push; `main` fast-forwards
+  to the chunk tip after a green CI run at that exact commit (TD-008).
+- Done:
+  - P1-01: accounts, email-code sign-in, tokens, `me`, `user:create` and `user:disable`; the error
+    envelope; CORS; the public-route allowlist; domain boundaries; the PII coverage test.
+  - Web login, guard and home, with the CSP in the build.
+  - Break-reverts BR1–BR19 (BR19: review fix F1). End-to-end runs EN/ES on desktop and phone against
+    the production build.
+  - Claude's review (F1 fixed in `9fec72a`); Pedram's walk passed W1–W5 (`P1-01-walk.md`); push
+    cleared 2026-11-12. Chunk-branch CI green at `743d3d3`: https://github.com/pedram-kh/prodmee-platform/actions/runs/43195178948.
+- Open threads:
+  - Tech debt TD-011 to TD-018 (login events, token storage, CSP header, code-burning, device list,
+    `last_used_at`, verify timing, field messages).
+  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain (M4 also
+    drives TD-012).
+- Next: P1-02 — companies, roles, invitations, switcher, tenancy.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - Run Larastan as `composer analyse`; without `--memory-limit` it can die silently.
+  - `php artisan serve` passes only allowlisted environment variables, so the server reads
+    `api/.env`.
+  - Scramble's export crashes without a reachable database.
+  - OpenAPI has one response per status; merge domain errors with `#[ApiErrors]`.
+  - Node 26's global `localStorage` shadows jsdom's (see `src/test/setup.ts`).
+  - Quote Pest `--filter` values in scripts, or the runner errors instead of failing.
+  - Limits and single-use rules must be enforced inside the SQL statement, and tested by changing the
+    database under the code (review F1: the attempt limit read a stale count).
+
 ### Close — 2026-11-12 (P0-03)
 - Active phase: **1 — Foundation** (phase 0 closed 2026-11-12, `ACTIVE-PHASE.md`)
 - HEAD: `main` = `origin/main` at the `P0-03: CI run recorded` commit (fast-forwarded from

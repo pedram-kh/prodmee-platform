@@ -18,7 +18,46 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-12 (P1-02)
+### Close — 2026-11-13 (P1-03)
+- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
+- HEAD: the `P1-03: docs` commit on `chunk/p1-03-shell`, **not pushed**; `origin/main` is
+  `83298b9`. Awaiting Claude's review and Pedram's walk.
+- Done:
+  - P1-03 S1–S7: tokens, fonts and lint rules; 21 `Pm*` components and the dev-only gallery; the
+    app shell and phone drawer; pages restyled; EN/ES validation messages (TD-018 closed);
+    Playwright suite and CI job `e2e`.
+  - Claude's workflow review F1–F4 fixed (`5e34a0c`); the CI baseline found the e2e API borrowing
+    `api/.env`, fixed structurally (`e25b9f9`).
+  - Break-reverts BR1–BR18; CI proof (P12): baseline all five jobs green, BR3 makes `e2e` red;
+    scratch branches deleted.
+- Open threads:
+  - Claude's review of the chunk, then Pedram's walk W1–W6 (`P1-03-review.md`); push after both.
+  - Tech debt TD-023 (e2e Chromium only) and TD-024 (EP and Crew styles); TD-011, TD-012 to
+    TD-017, TD-019 to TD-022 unchanged.
+  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
+- Next: P1-04 (not started).
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A green local run proves nothing about an environment it silently borrowed.** The first e2e
+    runs passed locally only because Laravel filled unset settings from `api/.env`; CI had no such
+    file and failed. Test runners point `PRODMEE_ENVIRONMENT_FILE` at `tests/environment.empty`, and
+    the e2e seed asserts it.
+  - A break-revert that passes means the test is weaker than its claim (BR4: Reka loops Tab even
+    when not modal; BR5: jsdom closes a dialog on Escape regardless). Prove keyboard behaviour in a
+    real browser.
+  - Prettier reformats files, so scripted string replacements miss; read the file and use exact
+    edits.
+  - Playwright `browser.newContext()` inherits the project's `storageState`; pass an empty one for
+    a second person. `testIdAttribute` must match `data-test`.
+  - Vite inlines small fonts as `data:` URIs, which the CSP blocks; `assetsInlineLimit` refuses
+    fonts and `smoke-web.sh` checks.
+  - A static page title is ready before the data: wait for the page's own API response, not the
+    heading.
+  - Vue's slot fallback leaves an empty text node, so `:empty` never matches; compute emptiness.
+  - Run Larastan as `composer analyse`; the contract check compares with the git index (stage
+    regenerated files); in zsh an unquoted `$var` is not word-split.
+
+### Previous close — 2026-11-12 (P1-02)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
 - HEAD: `P1-02: walk and clearance` on `chunk/p1-02-companies`, cleared for push; `main`
   fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
@@ -54,33 +93,3 @@ to `resumption-history.md`._
   - In zsh an unquoted `$var` is not word-split.
   - A model hook is not a wall — check every write path, not only save() (review F1: bulk inserts,
     builder updates and quiet saves skipped `BelongsToCompany`'s hooks).
-
-### Previous close — 2026-11-12 (P1-01)
-- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-01: walk and clearance` on `chunk/p1-01-login`, cleared for push; `main` fast-forwards
-  to the chunk tip after a green CI run at that exact commit (TD-008).
-- Done:
-  - P1-01: accounts, email-code sign-in, tokens, `me`, `user:create` and `user:disable`; the error
-    envelope; CORS; the public-route allowlist; domain boundaries; the PII coverage test.
-  - Web login, guard and home, with the CSP in the build.
-  - Break-reverts BR1–BR19 (BR19: review fix F1). End-to-end runs EN/ES on desktop and phone against
-    the production build.
-  - Claude's review (F1 fixed in `9fec72a`); Pedram's walk passed W1–W5 (`P1-01-walk.md`); push
-    cleared 2026-11-12. Chunk-branch CI green at `743d3d3`: https://github.com/pedram-kh/prodmee-platform/actions/runs/43195178948.
-- Open threads:
-  - Tech debt TD-011 to TD-018 (login events, token storage, CSP header, code-burning, device list,
-    `last_used_at`, verify timing, field messages).
-  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain (M4 also
-    drives TD-012).
-- Next: P1-02 — companies, roles, invitations, switcher, tenancy.
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - Run Larastan as `composer analyse`; without `--memory-limit` it can die silently.
-  - `php artisan serve` passes only allowlisted environment variables, so the server reads
-    `api/.env`.
-  - Scramble's export crashes without a reachable database.
-  - OpenAPI has one response per status; merge domain errors with `#[ApiErrors]`.
-  - Node 26's global `localStorage` shadows jsdom's (see `src/test/setup.ts`).
-  - Quote Pest `--filter` values in scripts, or the runner errors instead of failing.
-  - Limits and single-use rules must be enforced inside the SQL statement, and tested by changing the
-    database under the code (review F1: the attempt limit read a stale count).

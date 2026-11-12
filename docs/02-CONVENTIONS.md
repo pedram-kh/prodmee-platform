@@ -50,6 +50,27 @@ src/
 - Design tokens (colours, spacing, type) in one file, ported from the current build's `style.css`.
 - Accessible by default: labels on inputs, focus states, keyboard support on boards and modals.
 
+### Design system (since P1-03)
+
+- **Tokens:** `src/shared/design-system/tokens.css` is the only file with raw values (the vJul23
+  prototype's palette, AA-adjusted). Everything else uses `var(--…)`. Stylelint rejects hex, colour
+  functions, named colours and `px` outside it; z-index, font weights, families, line heights and
+  letter-spacing must be tokens. The one breakpoint is `@media (max-width: 760px)`
+  (`tokens.spec.ts` checks it).
+- **Components:** use the `Pm*` components in `src/shared/design-system/` (button, field and
+  controls, table, tabs, dialog, confirm, menu, toast, notice, card, badge, avatar, empty state,
+  spinner, skeleton, page header, icon) before writing new markup. Dialog, menu and tabs are built
+  on Reka UI; select and checkbox stay native.
+- **Icons:** `@lucide/vue` through `PmIcon` (decorative unless labelled).
+- **No static inline styles** (`vue/no-static-inline-styles`): the strict CSP blocks them when Vue
+  stringifies static markup. A dynamic value is passed as a CSS custom property through `:style`.
+- **Layout:** signed-in pages render in `src/shared/layout/AppShell.vue` and put their title and
+  actions in `PmPageHeader`. Pages outside the shell (login, accept, status) use `CenteredPage`.
+- **Fonts** are self-hosted (`@fontsource-variable/*`) and never inlined as data URIs.
+- **Gallery:** `/_gallery` in development only, absent from the build (`smoke-web.sh`).
+- **Tests:** every component spec ends with an axe check (`src/test/axe.ts`); colour contrast is
+  checked by `tokens.spec.ts` and by Playwright.
+
 ## Docs
 
 - Kebab-case names except the fixed upper-case process files; no spaces.

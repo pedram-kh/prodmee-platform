@@ -118,8 +118,8 @@ The envelope above is rendered for every `api/*` error by `App\Support\Api\Error
   `DESCRIPTION`, for example `InvalidLoginCode` → `422 invalid_code`.
 - **In the spec:** a controller action declares them with `#[ApiErrors(...)]`. When a domain error
   shares a status with another error, the spec merges the codes into one response.
-- **Messages** follow `Accept-Language` (en, es; default en). The `fields` texts are English for now
-  (`tech-debt.md` TD-018).
+- **Messages** follow `Accept-Language` (en, es; default en), and since P1-03 so do the `fields`
+  texts (`lang/{en,es}/validation.php`, with field names; TD-018 closed).
 
 ## Companies and invitations (since P1-02)
 

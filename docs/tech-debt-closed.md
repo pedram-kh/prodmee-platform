@@ -2,6 +2,24 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-018 — API validation `fields` messages are English for every locale
+- Where: `api/lang/` (only `errors.php` and `auth.php` are translated)
+- What we accepted: 2026-11-12, P1-01. Error codes and `message` follow `Accept-Language` (en, es).
+  The per-field texts in `fields` come from Laravel's English validation messages.
+- Risk: Spanish users would see English field messages if the web app ever showed them. Today it
+  shows its own translated messages, chosen by error code.
+- Mitigation today: the web app never displays `fields` text.
+- Triggered by: the first screen that shows `fields` text, or P1-03 (design system forms).
+- Resolution: add `lang/es/validation.php` for the rules in use (`TranslationsTest` checks parity).
+- Owner: Claude Code
+- Status: **closed 2026-11-12 (P1-03)**
+- Closing note (2026-11-12, P1-03 S5): `api/lang/en/validation.php` and `api/lang/es/validation.php`
+  hold the messages for every rule our form requests use, plus a name for every field. Laravel
+  merges them over its own English file. `ValidationMessagesTest`: `fields` follow `Accept-Language`
+  in EN and ES (login code, `PATCH /me`, an invitation), and every rule and field used by a form
+  request has both languages. Break-reverts BR12 (a Spanish key removed) and BR13 (the locale
+  middleware removed) fail them.
+
 ### TD-005 — CORS allows every origin
 - Where: Laravel's default CORS handling for `api/*` (`Access-Control-Allow-Origin: *`)
 - What we accepted: 2026-11-11, P0-01. The only route is a public status report, and the web app

@@ -1,0 +1,395 @@
+# P1-03 App shell and design system — review
+
+Status: **Built, not pushed** (2026-11-13) · Branch: `chunk/p1-03-shell` (6 commits plus this docs
+commit ahead of `origin/main` `83298b9`) · Commits:
+- `a515a83` inventory and plan;
+- `49f71a4` feature, S1–S6;
+- `5e34a0c` review fixes F1–F4;
+- `1041479` dialog tests strengthened (BR4, BR5);
+- `e25b9f9` e2e environment fix;
+- the docs commit (S7).
+
+**CI proof (P12), on deleted scratch branches:**
+- baseline at `e25b9f9`, all five jobs green:
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/43326186350
+- BR3 applied, `e2e` red:
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/43326671095
+
+PROD-DATA RISK: NONE — no environment exists; no migration; no data command. Local runs used the
+throwaway `prodmee_test`, `prodmee_smoke` and `prodmee_e2e` databases only.
+
+## What shipped
+
+- **Tokens (D3):** `web/src/shared/design-system/tokens.css` is the only file with raw values:
+  colours, type scale, spacing, radii, shadows, layers and sizes. Two text colours are lifted for AA
+  (P5).
+  - Stylelint rejects hex, colour functions, named colours and `px` everywhere else. It also
+    requires tokens for `z-index`, `font-weight`, `font-family`, `line-height` and
+    `letter-spacing`.
+  - ESLint `vue/no-static-inline-styles`.
+  - One breakpoint, `@media (max-width: 760px)` (a literal, since CSS cannot use a variable there).
+- **Fonts:** Inter and JetBrains Mono, self-hosted through `@fontsource-variable`. Vite never inlines
+  them (`assetsInlineLimit`), so the strict CSP holds; `smoke-web.sh` checks there is no `data:` font
+  and no remote URL.
+- **Components (D4, P6):** 21 `Pm*` components in `web/src/shared/design-system/`, covered by eight
+  Vitest spec files, each with an axe check (`PmIcon` only through the components that use it):
+  - Avatar, Badge, Button, Card, Checkbox, Confirm, Dialog, EmptyState, Field, Icon, Input, Menu;
+  - Notice, PageHeader, Select, Skeleton, Spinner, Table, Tabs, Textarea, Toaster.
+
+  Dialog, Menu and Tabs are built on Reka UI 2.11.0; the icons are `@lucide/vue` 1.72.0.
+- **Gallery (D8, P13):** `/_gallery`, development only. It is behind the build-time
+  `import.meta.env.DEV`, and `smoke-web.sh` proves it is absent from `dist/`.
+- **Shell (D5, P1):** `web/src/shared/layout/`.
+  - The sidebar holds the logo, the company switcher, the user row and nav (Home, Team), and System
+    status at the foot.
+  - The user row opens the account menu: email, English and Spanish, sign out.
+  - A door switcher appears only with two or more doors, so never today.
+  - At 760px and below, the sidebar is a modal drawer behind ☰ (Reka Dialog): focus is trapped,
+    Escape and the backdrop close it, and focus returns to ☰.
+  - A skip link leads to the content.
+- **Pages (D6):** login, home, Team (members), accept invitation, status and "not in a company yet"
+  are restyled. Behaviour is unchanged except for C2.
+  - The login tagline is the prototype door gate's, verbatim (C1): **"One platform · three
+    doors"**, in Spanish "Una plataforma · tres puertas".
+  - Changing a role to or from owner asks first in `PmConfirm` (C2); other role changes stay direct.
+- **API (D9):** `api/lang/{en,es}/validation.php` holds messages for every rule in use, plus
+  attribute names. The `fields` messages follow Accept-Language, which closes TD-018.
+- **End to end (D10, P9–P11):** Playwright 1.65.0 with the projects `seed`, `setup`, `desktop` (EN)
+  and `phone` (375px, ES).
+  - It runs against the production build (with its CSP), a real API, a queue worker and Mailpit.
+  - It has its own ports (API 8019, web 5189), database `prodmee_e2e` and Redis DBs 11/12.
+  - Every page is checked for console errors, page errors, 5xx responses, CSP violations and
+    WCAG 2.1 AA (axe).
+  - The CI job is `e2e`.
+- **No `api/.env` in test runners:** the e2e API, worker and seed, and `composer openapi`, load
+  `api/tests/environment.empty` through `PRODMEE_ENVIRONMENT_FILE` (`api/bootstrap/app.php`), the
+  same file Pest uses. The first seed test asserts it on every run. See "The e2e environment fix"
+  below.
+
+## Decisions and how each was met
+
+| | Decision | Met by | Evidence |
+|---|---|---|---|
+| D1 | Branch, nothing pushed | `chunk/p1-03-shell`; only scratch branches (deleted) were pushed, under P12 | `git log origin/main` = `83298b9` |
+| D2 | The prototype is the target | Palette, sizes, sidebar, header, drawer from vJul23; differences listed under Deviations | screenshots, `prototype-*.png` beside them |
+| D3 | One token file; lint; self-hosted fonts; strict CSP | `tokens.css`; Stylelint and ESLint rules; `@fontsource-variable` | BR1, BR2, BR9, BR10; `smoke-web.sh`; e2e CSP guard |
+| D4 | Base components with Vitest | 21 `Pm*` components; eight spec files with axe | `npm run test`: 85 tests in 23 files |
+| D5 | Shell: sidebar, switcher, user menu, doors only if held, nothing unbuilt | `AppShell`, `SidebarContent`, `UserMenu`, `NavMenu`, `DoorSwitcher` | shell specs; BR6, BR7 |
+| D6 | Pages restyled, behaviour unchanged | Six pages on the components; P1-02 tests updated for markup only | `npm run test`; e2e |
+| D7 | 375px; labels; focus; trap and Escape; keyboard menus and tabs; AA; automated check | axe in Vitest and in every e2e page; `tokens.spec.ts` computes every text/background ratio | BR3, BR4, BR5, BR6, BR11, BR16 |
+| D8 | Gallery dev-only, absent from the build | the `DEV` guard; smoke check | BR8 |
+| D9 | Field messages in EN and ES | `validation.php` both languages; `ValidationMessagesTest`, `TranslationsTest` | BR12, BR13 |
+| D10 | Playwright flows, one command, CI job, desktop and phone | `npm run e2e`; job `e2e` | BR14, BR15, BR17, BR18; the CI runs above |
+| D11 | Out of scope stays out | No endpoint, migration, profile, notification or theme | `git diff 83298b9 --stat -- api/routes api/database` is empty |
+
+| Ruling | Met |
+|---|---|
+| P1 = A | Switcher and user row in the sidebar, as in the prototype |
+| P2 = A | Reka UI 2.11.0 (Dialog, DropdownMenu, Tabs only) |
+| P3 = A | `@lucide/vue` 1.72.0, through `PmIcon` |
+| P4 = A | Plain scoped CSS; Stylelint 18.0.0 with `stylelint-declaration-strict-value` 1.13.0 |
+| P5 = A | `--text3` #5c6676 → #8a919e; `--red-text` #de706c for red text; `--red` unchanged. `tokens.spec.ts` checks every pair ≥ 4.5:1 and that no other prototype value moved |
+| P6 = A | `PmTextarea` and `PmIcon` added; the rest of inventory I3 deferred to the chunks that use it |
+| P7 = A | Invite in a dialog; disable through `PmConfirm`; toasts for results |
+| P8 = A | Nav and header "Team" / "Equipo"; the table caption is "Members" (F1) |
+| P9 = A | Chromium only (TD-023) |
+| P10 = A | Desktop in English, phone in Spanish; `PRODMEE_E2E_SWAP_LOCALES=1` swaps them, and was run for the screenshots |
+| P11 = A | Own ports, database and Redis DBs |
+| P12 = A | Scratch push after Claude cleared the workflow and Pedram gave his go; see "CI proof" |
+| P13 = A | The gallery is in English only |
+| P14 = A | The prototype's mark, `web/src/assets/prodmee-mark.png` |
+| P15 = A | Server `fields` errors appear under the matching `PmField` |
+| C1 | The tagline is the door gate's, verbatim (above) |
+| C2 | `MembersPage` confirms to or from owner; Vitest (`MembersPage.spec.ts`) and e2e (`team.spec.ts`, cancel keeps "member") |
+| C3 | Retries 0, workers 1, no sleeps or skips. Locally: three consecutive runs after `e25b9f9` (19.7 s, 18.6 s, 18.5 s) plus the board run (20.4 s), all 8 passed. On GitHub, `e2e` took 2 m 46 s, well under 6 minutes; installing Chromium dominates. No flake was seen |
+| C4 | Rulings appended to `P1-03-plan.md` |
+
+## Gate board (final, verbatim)
+
+Run on the tree committed as `e25b9f9` (staged at the time, hence `1041479` on the first line), with
+Node 26. File: `docs/reviews/P1-03-gate-board.txt`.
+
+```text
+node v26.13.1, npm 11.20.0
+$ git rev-parse --short HEAD && git status --short | grep -v '^[AM]  ' | head; true
+1041479
+exit=0
+
+$ cd api && composer test
+  Tests:    285 passed (1285 assertions)
+  Duration: 12.97s
+exit=0
+
+$ cd api && composer analyse
+ [OK] No errors                                                                 
+
+exit=0
+
+$ cd api && composer format:check
+{"tool":"pint","result":"passed"}exit=0
+
+$ cd api && composer audit --no-dev
+No security vulnerability advisories found.
+exit=0
+
+$ cd web && npm ci
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+exit=0
+
+$ cd web && npm run typecheck
+> vue-tsc --build
+
+exit=0
+
+$ cd web && npm run lint
+> eslint . && stylelint "**/*.{css,vue}"
+
+exit=0
+
+$ cd web && npm run format:check
+All matched files use Prettier code style!
+exit=0
+
+$ cd web && npm run test
+ Test Files  23 passed (23)
+      Tests  85 passed (85)
+exit=0
+
+$ cd web && npm run i18n:check
+i18n:check passed: locales in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/src/i18n have identical keys and no empty values.
+exit=0
+
+$ cd web && npm audit --omit=dev
+found 0 vulnerabilities
+exit=0
+
+$ scripts/check-contract.sh
+Contract check passed: api/openapi and web/src/api/generated match the code.
+exit=0
+
+$ cd web && npm run e2e
+  8 passed (20.4s)
+exit=0
+
+$ scripts/smoke-web.sh
+PASS  build: 36 files in dist/
+PASS  CSP meta tag present and strict: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+PASS  referrer policy: no-referrer
+PASS  no component gallery in the production build
+PASS  no remote URL in dist/index.html or dist/assets/*.css; 13 self-hosted font files
+PASS  GET / -> 200, contains <div id="app">
+PASS  GET /assets/index-WpKkcXLd.js -> 200
+PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
+exit=0
+
+$ docker build -t prodmee-api:local api/
+#25 DONE 1.9s
+exit=0
+
+$ scripts/smoke-image.sh prodmee-api:local
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1c. missing WEB_URL refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: WEB_URL
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  2. migrate:  INFO Nothing to migrate. 
+PASS  3. GET /api/v1/live -> 200 {"data":{"status":"ok"}}
+PASS  3. GET /api/v1/health -> HTTP/1.1 200 OK {"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}
+PASS  3. no X-Powered-By and no Server header
+PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated","message":"Sign in to continue."}}
+PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
+PASS  4. no host, password or exception message in the response
+PASS  4. GET /api/v1/live with Redis down -> 200
+PASS  4. docker logs: [2026-11-12 23:06:31] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  5. worker running after 5 s
+PASS  6. runs as uid 10001
+PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
+PASS  6. no dev packages in vendor/
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+exit=0
+
+$ docker run --rm -v /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform:/repo --workdir /repo rhysd/actionlint:1.7.12 -color=false && echo actionlint-ok
+actionlint-ok
+exit=0
+
+```
+
+## Break-reverts
+
+BR1–BR18, every one failing as expected: `P1-03-break-reverts.md` (summary table, verbatim logs).
+- BR4 and BR5 first passed. The tests were strengthened in `1041479`, and BR5's check moved to
+  Playwright.
+- BR15 is the CI proof.
+- BR17 and BR18 prove the e2e environment fix.
+
+## CI proof (P12)
+
+| Run | Commit | Result | Durations |
+|---|---|---|---|
+| Baseline, `scratch/p1-03-e2e-proof-2` | `e25b9f9` (the chunk tip, unchanged) | **all five green** — https://github.com/pedram-kh/prodmee-platform/actions/runs/43326186350 | api 1 m 15 s · contract 1 m 39 s · web 2 m 03 s · image 2 m 32 s · **e2e 2 m 46 s** |
+| BR3, the same branch | `63c4fbd` (`--text3` back to #5c6676) | **e2e red** (`color-contrast: p, label, a`), web red (`tokens.spec.ts`), others green — https://github.com/pedram-kh/prodmee-platform/actions/runs/43326671095 | — |
+| First baseline, `scratch/p1-03-e2e-proof` | `1041479` | **e2e red**, `503 /api/v1/health` — https://github.com/pedram-kh/prodmee-platform/actions/runs/43303386520 | see below |
+
+Both scratch branches and the temporary local branch are deleted.
+
+## The e2e environment fix
+
+- **What happened.** The first CI baseline (`1041479`) failed in `e2e`. The status page's
+  `GET /api/v1/health` answered 503 because storage was failing: the e2e API had no S3 settings.
+  - Locally the same suite had passed every time. `web/e2e/env.ts` never set the `AWS_*` values,
+    and Laravel filled them in from Pedram's `api/.env`.
+  - I stopped and reported (C3).
+- **The fix (cleared by Pedram and Claude), in `e25b9f9`:**
+  1. **Throwaway values.** `web/e2e/env.ts` sets the throwaway SeaweedFS `AWS_*` values and
+     `FILESYSTEM_DISK=s3`. The CI `e2e` job gained the `s3` service, with the same image, env,
+     port and health check as the `api` job.
+  2. **Structural, not a checklist.** `api/bootstrap/app.php` honours `PRODMEE_ENVIRONMENT_FILE`.
+     The e2e API, worker and seed set it to `tests/environment.empty`, the file Pest already uses,
+     so local and CI read the same (empty) file.
+  3. **Proven on every run.** The first `seed` test, `the e2e API reads no .env file`, asks the app
+     for `environmentFilePath()` and fails unless it is the empty file.
+  4. **Proven by break-revert.**
+     - **BR17:** one `AWS_*` value removed fails locally exactly as CI did (503 health).
+     - **BR18:** removing the switch makes the proof test fail with the path of `api/.env`.
+  5. **Without opening `api/.env`.** The suite passed with the variable alone pointing Laravel at the
+     empty file: I did not open, edit, move or rename `api/.env`.
+
+     Direct check through `php artisan tinker`:
+     - with the variable, `environmentFilePath()` is `…/api/tests/environment.empty`;
+     - without it, `…/api/.env`.
+- **Runner audit (step 3 of the instruction):**
+
+| Runner | Reads `api/.env`? | Action |
+|---|---|---|
+| `composer test` (Pest) | No: `tests/environment.empty` (since P0-02) | none |
+| `npm run e2e` (API, worker, seed) | **Did**; now no | fixed (above) |
+| `composer openapi` and `scripts/check-contract.sh` | **Did** (Scramble boots the app); now no | `openapi` script prefixed with `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty`; the regenerated spec is byte-identical |
+| `scripts/smoke-web.sh` | No: web only, and no `web/.env*` exists | none |
+| `scripts/smoke-image.sh` (and `--keep`) | No: the container gets `-e` values only; check 6 proves there is no `.env` in the image | none |
+| Walk commands: `php artisan serve`, `queue:work`, `migrate`, `user:create`, `company:create` | Yes, by design: they are the developer's own environment | none |
+
+- **The trap** is recorded in the resumption notes: "a green local run proves nothing about an
+  environment it silently borrowed."
+
+## Review fixes (Claude's workflow review, 2026-11-12), `5e34a0c`
+
+| | Finding | Fix | Proof |
+|---|---|---|---|
+| F1 | The Team page header did not name the page "Team" | The header and nav read "Team" / "Equipo"; "Members" is only the table caption | e2e heading checks (`team.spec.ts`, `switch-company.spec.ts`) |
+| F2 | The phone header was not kept to one row | One row: ☰ level with the title, no wrap, the badge and count hidden, a compact primary action | `expectOneRowHeader` in e2e at 375px, EN and ES (`PRODMEE_E2E_SWAP_LOCALES=1`); `phone-*-04-team.png` |
+| F3 | Stacked rows showed an "Actions" label over an empty cell | `PmTable` marks cells with no rendered content `data-empty="true"`, hidden on phones | `PmTable` spec; e2e own row |
+| F4 | `PmConfirm` focused ✕ first | `initial-focus` on Cancel (`PmDialog` `initialFocus` prop) | `PmConfirm` spec; e2e; BR16 |
+
+## End to end and screenshots
+
+- 8 tests: seed (2), setup (2), and `switch company` plus `invite, accept in a second browser,
+  change a role, disable` on desktop and phone.
+- 48 screenshots in `docs/reviews/P1-03-screenshots/`, `{desktop,phone}-{en,es}-NN-*.png` (12 per
+  profile), taken with `PRODMEE_E2E_SHOTS`. The ES-desktop and EN-phone sets come from the swapped
+  run. Six `prototype-*.png` files sit beside them for comparison.
+
+## For Pedram's walk
+
+Setup, once (Docker running; your `api/.env` needs no change):
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform && git switch chunk/p1-03-shell
+```
+
+```bash
+docker compose up -d --wait
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && composer install && php artisan migrate
+```
+
+Then three terminals:
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan serve --port=8010
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan queue:work
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && nvm use && npm ci && npm run dev
+```
+
+The walk (with the companies you created in the P1-02 walk; a second one makes the switcher show):
+
+| # | Step | Expect |
+|---|---|---|
+| W1 | Open <http://localhost:5180> signed out | The dark login card with the red top bar, the logo and "One platform · three doors"; sign in with the code from Mailpit (<http://localhost:8030>) |
+| W2 | Home | Sidebar: logo, company switcher, your name and role, Home and Team, System status at the foot. No door switcher. Switching company changes the home card |
+| W3 | Click your name → Español, then back to English | The whole app changes language; the menu works with arrow keys and Escape |
+| W4 | Team → **Invite** (press Escape once, then open it again) and invite any email as Member | Escape closes the dialog and focus returns to Invite; the toast confirms, and the invitation is listed |
+| W5 | On a member's row choose **Owner**, then Cancel; choose **Admin**; then **Disable** | Owner asks first and Cancel keeps the role; Admin applies directly; the disable confirmation opens with **Cancel** focused |
+| W6 | Dev tools, 375px wide: Team, then ☰ | The header stays on one row; rows stack with labels and no empty "Actions" label on your own row; ☰ opens the drawer, Escape closes it |
+
+Optional:
+- The gallery at <http://localhost:5180/_gallery>, in development only.
+- The status page.
+- The whole suite in one command (Docker up; it uses its own ports and database):
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && npm run e2e
+```
+
+## Deviations and honest limits
+
+1. **The first e2e runs passed locally only because of `api/.env`.** The e2e API filled the missing
+   S3 settings from Pedram's file. Nothing local showed it; **the CI baseline run found it**
+   (https://github.com/pedram-kh/prodmee-platform/actions/runs/43303386520).
+   - Before the fix, every local e2e "pass", including the one on the first S6 board, proved
+     nothing about the environment the suite declares.
+   - Fixed structurally in `e25b9f9` (above). The trap is in the resumption notes.
+2. **`api/bootstrap/app.php` changed**, which the plan did not list. It is the smallest place to
+   choose the environment file before Laravel loads it. It does nothing unless
+   `PRODMEE_ENVIRONMENT_FILE` is set, and production never sets it.
+3. **The jsdom Escape check is not meaningful.** In jsdom the dialog closes on Escape even when
+   Reka's escape event is prevented; I did not find which path closes it there.
+   - The Playwright check (`team.spec.ts`) carries the claim: BR5 fails there.
+   - The jsdom spec is kept only as a smoke check.
+4. **BR8's router test does not catch the gallery in the build;** it checks the runtime option. The
+   smoke check does catch it, as planned.
+5. **Chromium only** (P9, TD-023). Safari and Firefox are not exercised.
+6. **The phone header hides the role badge and count** to stay on one row (F2). The sidebar still
+   shows the role.
+7. **Members are a table, not the prototype's person cards** (D4, plan "What it will look like").
+   At phone width the table stacks into labelled rows.
+8. **Contrast:** two prototype text colours are lifted (P5). Grey labels are slightly brighter than
+   in the prototype.
+9. **Nav shows only Home and Team** (P-7, P8). The prototype's other entries are later chunks.
+10. **The breakpoint is a literal** `760px` in each media query (T3): CSS cannot use a custom
+    property there. Stylelint allows that one value.
+11. **The S5 tests live in `api/tests/Feature/Platform/ValidationMessagesTest.php`;**
+    `TranslationsTest` (EN/ES parity) stays in `api/tests/Feature/`.
+12. **`PmTable` computes empty cells (F3)** by inspecting the slot's output. CSS `:empty` cannot
+    work, because Vue's slot fallback leaves an empty text node.
+13. **The account language applied on every page was already done in P1-02** (its finding 4), not
+    here.
+14. **The P1-03 TD-018 entry** moved to `tech-debt-closed.md`, with a closing note.
+15. **EP and Crew prototype styles are not inventoried** (TD-024); they arrive with their phases.
+
+## Deferred (with triggers)
+
+| Item | Where | Trigger |
+|---|---|---|
+| Firefox and WebKit in the e2e suite | TD-023 | Before the first external users, or a browser-specific bug |
+| EP (Content) and Crew styles | TD-024 | Phases 4 and 7 |
+| Phase-2 building blocks (kanban, filter bar, progress, chips) | inventory I3 | The chunks that use them |
+
+## Deploy-log entry
+
+None: no environment exists, no migration and no new runtime setting. `PRODMEE_ENVIRONMENT_FILE` is
+for test runners only, and production never sets it.
+
+## Spot-checks performed
+
+- `environmentFilePath()` through tinker, with and without the variable (above).
+- The regenerated OpenAPI spec is unchanged after the `composer openapi` fix (`check-contract.sh`).
+- `git status` was clean apart from the docs before this commit; no `.env` file is tracked
+  (`git ls-files | grep -E '(^|/)\.env$'` is empty).
