@@ -13,6 +13,7 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1AuthLogout: vi.fn(),
   v1MeShow: vi.fn(),
   v1MeUpdate: vi.fn(),
+  v1MeCompanies: vi.fn(),
 }))
 
 function mountPage(locale: 'en' | 'es' = 'en') {

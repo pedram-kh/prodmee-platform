@@ -1,28 +1,51 @@
 # Tenancy contract
 
-Status: v1 · 2026-11-11 · Owner: Claude (CTO)
+Status: v1.1 · 2026-11-12 (P1-02: X9–X11, setters, Files column) · Owner: Claude (CTO)
 
 ## Contract
 
-1. Every company-owned table has `company_id not null` (`03-DATA-MODEL.md`, scope **C**).
-2. Company-owned models use `BelongsToCompany`; queries without a current company throw.
-3. The current company is set only by the `SetCurrentCompany` middleware from `X-Company`, after
-   checking membership, or by a queued job that carries the company id explicitly.
-4. `withoutGlobalScopes()` and raw queries on company tables are allowed only in routes and jobs listed
-   below, each with a test.
-5. Responses for resources outside the user's reach are `404`.
+1. Every company-owned table has `company_id not null` (`03-DATA-MODEL.md`, scope **C**), and an index
+   that starts with it.
+2. Company-owned models use `BelongsToCompany`; queries without a current company throw
+   (`NoCurrentCompany`). Creating a row fills `company_id` from the current company and refuses a
+   different one (`CompanyMismatch`); `company_id` never changes after creation.
+3. The current company is set only by the setters listed below.
+4. `withoutGlobalScope(s)()` and raw SQL on company tables are allowed only in the files listed in the
+   allowlist below, each with a test.
+5. Responses for resources outside the user's reach are `404`. A missing, malformed, unknown,
+   not-a-member, disabled-membership or suspended-company `X-Company` is
+   `403 company_access_denied`.
+
+**Enforced by** `api/tests/Feature/Tenancy/TenancyArchTest.php`. It reads the **Files** columns of
+both tables below. A file not listed there may not call `withoutGlobalScope(s)`, raw SQL that names a
+company table, `runAs()` or `enterAsMember()`.
+
+## Who sets the current company
+
+| # | Setter | How | Files | Test |
+|---|---|---|---|---|
+| S1 | `SetCurrentCompany` middleware (alias `company`) | From `X-Company`, after checking an active membership in an active company (X9); cleared when the request ends | `api/app/Domain/Tenancy/Http/Middleware/SetCurrentCompany.php` | `SetCurrentCompanyTest` |
+| S2 | `WithCompany`, applied to **every** job through `Bus::pipeThrough` | The job's own `companyId()` (`RunsInCompany`), or explicitly **no company** for any other job. The previous value is restored afterwards, so a sync job never inherits the request's company | `api/app/Support/Tenancy/WithCompany.php` | `CompanyJobsTest` |
+| S3 | `CurrentCompany::runAs($id, …)` in console commands | The command names its company explicitly | `api/app/Domain/Tenancy/Console/CreateCompanyCommand.php` | `CompanyCommandsTest` |
+| S4 | `runAs()` inside an allowlisted cross-tenant action, after it has validated access | Only the company of the row it has validated | `api/app/Domain/Tenancy/Actions/AcceptInvitation.php` | `AcceptInvitationTest` |
+
+`api/app/Support/Tenancy/CurrentCompany.php` defines these methods and is the only other file
+that may contain them.
 
 ## Cross-tenant allowlist
 
-| # | Route / job | Reads | Why | Test |
-|---|---|---|---|---|
-| X1 | Writer: list offers on my stories | `offers`, `offer_messages` of any company, where `story.writer = me` | The writer is the other party to the deal | (phase 4) |
-| X2 | Writer: list access requests on my stories | `story_access_requests` of any company | Same | (phase 4) |
-| X3 | Crew: list open job postings | `job_postings` where `status = open` and `kind = crew` | Postings are published to crew | (phase 7) |
-| X4 | Crew: my applications | `applications` where `applicant_user_id = me` | The applicant is the other party | (phase 7) |
-| X5 | Co-production partner reads a shared project | `projects` and allowed children where `project_companies` grants the partner | Co-productions | (phase 2) |
-| X6 | Public share and showcase pages | Sanitized project fields by token | Public links | (phase 2) |
-| X7 | Platform admin console | Companies and users | Operating the platform | (phase 1) |
-| X8 | `legacy:import` command | Writes into the import company only | One-time import | (phase 8) |
+| # | Route / job | Reads | Why | Files | Test |
+|---|---|---|---|---|---|
+| X1 | Writer: list offers on my stories | `offers`, `offer_messages` of any company, where `story.writer = me` | The writer is the other party to the deal | (phase 4) | (phase 4) |
+| X2 | Writer: list access requests on my stories | `story_access_requests` of any company | Same | (phase 4) | (phase 4) |
+| X3 | Crew: list open job postings | `job_postings` where `status = open` and `kind = crew` | Postings are published to crew | (phase 7) | (phase 7) |
+| X4 | Crew: my applications | `applications` where `applicant_user_id = me` | The applicant is the other party | (phase 7) | (phase 7) |
+| X5 | Co-production partner reads a shared project | `projects` and allowed children where `project_companies` grants the partner | Co-productions | (phase 2) | (phase 2) |
+| X6 | Public share and showcase pages | Sanitized project fields by token | Public links | (phase 2) | (phase 2) |
+| X7 | Platform admin console | Companies and users | Operating the platform | (phase 1) | (phase 1) |
+| X8 | `legacy:import` command | Writes into the import company only | One-time import | (phase 8) | (phase 8) |
+| X9 | `SetCurrentCompany`: the membership check on every company request | One `company_user` row where `company_id = X-Company` and `user_id = me` and `status = active`, and its company's `status` | It decides whether there is a current company, so it cannot run inside one | `api/app/Domain/Tenancy/Http/Middleware/SetCurrentCompany.php` | `SetCurrentCompanyTest` (P1-02) |
+| X10 | `GET /api/v1/me/companies` (the switcher) | `company_user` rows where `user_id = me` and `status = active`, joined to active `companies` (id, name, role only) | The switcher lists the companies to choose from, before one is chosen | `api/app/Domain/Tenancy/Queries/MyCompanies.php` | `CompanyTest` "me/companies …" (P1-02) |
+| X11 | `POST /api/v1/invitations/lookup` and `/accept` | One `invitations` row by `token_hash` (any company), then the inviter's `company_user` row in that company (C1). The accept write runs inside that company (setter S4) | The invitee is not a member yet, so there is no company to send | `api/app/Domain/Tenancy/Actions/FindInvitationByToken.php` | `AcceptInvitationTest` (P1-02) |
 
 Add a row before writing any new cross-tenant code.

@@ -1,10 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { apiFetch } from './http'
-import { getToken, onUnauthorized, setRequestLocale, setToken } from './session'
+import {
+  getCompany,
+  getToken,
+  onCompanyLost,
+  onUnauthorized,
+  setCompany,
+  setRequestLocale,
+  setToken,
+} from './session'
 
 function stubFetch(status: number, body: unknown = {}) {
-  const spy = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }))
+  const spy = vi
+    .fn()
+    .mockImplementation(() => Promise.resolve(new Response(JSON.stringify(body), { status })))
   vi.stubGlobal('fetch', spy)
   return spy
 }
@@ -60,5 +70,46 @@ describe('apiFetch', () => {
 
     expect(getToken()).toBeNull()
     expect(handler).toHaveBeenCalledOnce()
+  })
+
+  it('sends X-Company when a company is chosen, and not otherwise', async () => {
+    const spy = stubFetch(200, { data: {} })
+
+    await apiFetch('/api/v1/me')
+    expect(new Headers((spy.mock.calls[0]?.[1] as RequestInit).headers).has('X-Company')).toBe(
+      false,
+    )
+
+    setCompany('0192f0c8-0000-7000-8000-00000000000a')
+    await apiFetch('/api/v1/company')
+    expect(new Headers((spy.mock.calls[1]?.[1] as RequestInit).headers).get('X-Company')).toBe(
+      '0192f0c8-0000-7000-8000-00000000000a',
+    )
+  })
+
+  it('a 403 company_access_denied clears the stored company and notifies the app', async () => {
+    setToken('uuid|prodmee_secret')
+    setCompany('0192f0c8-0000-7000-8000-00000000000a')
+    const handler = vi.fn()
+    onCompanyLost(handler)
+    stubFetch(403, { error: { code: 'company_access_denied', message: 'No access.' } })
+
+    await apiFetch('/api/v1/company')
+
+    expect(getCompany()).toBeNull()
+    expect(getToken()).toBe('uuid|prodmee_secret')
+    expect(handler).toHaveBeenCalledOnce()
+  })
+
+  it('a plain 403 forbidden keeps the stored company', async () => {
+    setCompany('0192f0c8-0000-7000-8000-00000000000a')
+    const handler = vi.fn()
+    onCompanyLost(handler)
+    stubFetch(403, { error: { code: 'forbidden', message: 'No.' } })
+
+    await apiFetch('/api/v1/company/members')
+
+    expect(getCompany()).toBe('0192f0c8-0000-7000-8000-00000000000a')
+    expect(handler).not.toHaveBeenCalled()
   })
 })

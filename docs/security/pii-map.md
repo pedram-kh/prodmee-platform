@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v1.1 · 2026-11-12 · Owner: Claude (CTO)
+Status: v1.2 · 2026-11-12 (P1-02: companies, memberships, invitations) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -25,7 +25,11 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | login_codes.email, code_hash, attempts, expires_at, consumed_at | Email and a short-lived sign-in code (HMAC only) | No | Rows deleted | 1 |
 | personal_access_tokens.tokenable_id, name, last_used_at | Sign-in tokens per device and last use | No | Rows deleted (all tokens revoked) | 1 |
 | (queue) `SendLoginCode` job payload | Email, in Redis for seconds while the job waits | No | Not stored; consumed by the worker | 1 |
-| invitations.email | Email | No | Replaced as users.email | 1 |
+| invitations.email | Invitee's email | No (the company's record) | Replaced as users.email | 1 |
+| invitations.invited_by, accepted_at, last_sent_at, send_count | Who invited whom, and when it was sent and accepted (audit) | No | Inviter kept as id (set null if the account is deleted) | 1 |
+| company_user.user_id, job_title | Membership of a company, and the person's job title there | Yes (own memberships) | Membership disabled; job title cleared | 1 |
+| companies.created_by | Who created the company | No | Set null when the account is deleted | 1 |
+| (queue) `SendInvitation` job payload | Company and invitation ids only; no email, no token (the token is generated inside the job) | No | Not stored | 1 |
 | activity_log.actor_id, properties | Actions | Yes (own) | Actor kept as id, properties scrubbed of names | 1 |
 | ai_messages.content | Chat content | Yes | Conversations deleted | 1 |
 | project_comments.author_name, body | Comments | Yes (own) | Author "Deleted user"; body kept (company record) | 2 |
@@ -51,3 +55,6 @@ must be added to one of the two tables.
 | users.id, platform_role, status, locale, created_at, updated_at | Identifier, access flags, UI preference, row timestamps |
 | login_codes.id, created_at, updated_at | Identifier and row timestamps |
 | personal_access_tokens.id, tokenable_type, token, abilities, expires_at, created_at, updated_at | Identifier, owner type, SHA-256 of the token secret, scopes, expiry, row timestamps |
+| companies.id, name, slug, status, created_at, updated_at | A company's identifier, name, URL key, status and row timestamps (company data, not a person's) |
+| company_user.id, company_id, role, status, created_at, updated_at | Identifier, company, access role and state, row timestamps |
+| invitations.id, company_id, role, token_hash, expires_at, revoked_at, created_at, updated_at | Identifier, company, offered role, SHA-256 of the link token, validity, row timestamps |

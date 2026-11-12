@@ -15,6 +15,7 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1AuthLogout: vi.fn(),
   v1MeShow: vi.fn(),
   v1MeUpdate: vi.fn(),
+  v1MeCompanies: vi.fn(),
 }))
 
 const ana = {
@@ -25,6 +26,17 @@ const ana = {
   platformRole: 'none' as const,
 }
 
+function companies(list: { id: string; name: string; role: string }[]) {
+  vi.mocked(api.v1MeCompanies).mockResolvedValue({
+    status: 200,
+    data: { data: list },
+    headers: new Headers(),
+  } as Awaited<ReturnType<typeof api.v1MeCompanies>>)
+}
+
+const acme = { id: '0192f0c8-0000-7000-8000-00000000000a', name: 'Acme', role: 'owner' }
+const beta = { id: '0192f0c8-0000-7000-8000-00000000000b', name: 'Beta', role: 'external' }
+
 function mountHome() {
   const router = createRouter({
     history: createMemoryHistory(),
@@ -32,6 +44,7 @@ function mountHome() {
       { path: '/', name: 'home', component: HomePage },
       { path: '/login', name: 'login', component: { template: '<p>login</p>' } },
       { path: '/status', component: { template: '<p>status</p>' } },
+      { path: '/members', component: { template: '<p>members</p>' } },
     ],
   })
   const wrapper = mount(HomePage, { global: { plugins: [createAppI18n('en'), router] } })
@@ -46,6 +59,7 @@ describe('HomePage', () => {
     useAuthStore().user = ana
     vi.mocked(api.v1MeUpdate).mockReset()
     vi.mocked(api.v1AuthLogout).mockReset()
+    companies([])
   })
 
   it('greets the user and saves a language change', async () => {
@@ -81,5 +95,41 @@ describe('HomePage', () => {
     expect(api.v1AuthLogout).toHaveBeenCalledOnce()
     expect(useAuthStore().isSignedIn).toBe(false)
     expect(router.currentRoute.value.name).toBe('login')
+  })
+
+  it('shows the no-company state when the user is in no company', async () => {
+    const { wrapper } = mountHome()
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="no-company"]').text()).toContain(
+      'You are not in a company yet',
+    )
+    expect(wrapper.find('[data-test="company-switcher"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="members-link"]').exists()).toBe(false)
+  })
+
+  it('shows the switcher with several companies, and the members link except for externals', async () => {
+    companies([acme, beta])
+    const { wrapper } = mountHome()
+    await flushPromises()
+
+    const select = wrapper.get('[data-test="company-switcher"]')
+    expect(select.findAll('option').map((o) => o.text())).toContain('Acme · Owner')
+    expect(wrapper.find('[data-test="members-link"]').exists()).toBe(false)
+
+    await select.setValue(acme.id)
+    expect(localStorage.getItem('prodmee.company')).toBe(acme.id)
+    expect(wrapper.find('[data-test="members-link"]').exists()).toBe(true)
+
+    await select.setValue(beta.id)
+    expect(wrapper.find('[data-test="members-link"]').exists()).toBe(false)
+  })
+
+  it('selects the only company automatically', async () => {
+    companies([acme])
+    mountHome()
+    await flushPromises()
+
+    expect(localStorage.getItem('prodmee.company')).toBe(acme.id)
   })
 })

@@ -1,11 +1,13 @@
 <?php
 
+use App\Domain\Tenancy\Http\Middleware\SetCurrentCompany;
 use App\Http\Middleware\SetLocaleFromRequest;
 use App\Support\Api\ErrorRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [SetLocaleFromRequest::class]);
         // Bearer-token API: never redirect a guest to a login page; the error envelope answers 401.
         $middleware->redirectGuestsTo(fn () => null);
+        // The current company (P1-02, D3). It must run before route-model binding, which would
+        // otherwise query a company-owned model with no current company (inventory I2, P-6).
+        $middleware->alias(['company' => SetCurrentCompany::class]);
+        $middleware->prependToPriorityList(SubstituteBindings::class, SetCurrentCompany::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

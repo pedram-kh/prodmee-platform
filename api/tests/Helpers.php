@@ -1,0 +1,108 @@
+<?php
+
+/*
+| Tenancy test helpers (07-TESTING "actingInCompany", P1-02 T12). Company-owned rows are created
+| inside their company, through the same creating hook as production code.
+*/
+
+use App\Domain\Identity\Models\User;
+use App\Domain\Tenancy\Mail\InvitationMail;
+use App\Domain\Tenancy\Models\Company;
+use App\Domain\Tenancy\Models\CompanySettings;
+use App\Domain\Tenancy\Models\Membership;
+use App\Support\Tenancy\CurrentCompany;
+use Illuminate\Support\Facades\Mail;
+
+/**
+ * @template T
+ *
+ * @param  Closure(): T  $callback
+ * @return T
+ */
+function inCompany(Company|string $company, Closure $callback): mixed
+{
+    return app(CurrentCompany::class)->runAs($company instanceof Company ? $company->id : $company, $callback);
+}
+
+/** @param  array<string, mixed>  $attributes */
+function makeCompany(array $attributes = []): Company
+{
+    $company = Company::factory()->create($attributes);
+    inCompany($company, fn () => CompanySettings::query()->create([]));
+
+    return $company;
+}
+
+function addMember(Company $company, User $user, string $role = 'member', string $status = 'active'): Membership
+{
+    return inCompany($company, fn () => Membership::query()->create([
+        'user_id' => $user->id,
+        'role' => $role,
+        'status' => $status,
+    ]));
+}
+
+/**
+ * A new active user who is a member of the company with the given role.
+ *
+ * @param  array<string, mixed>  $userAttributes
+ */
+function memberOf(Company $company, string $role = 'member', array $userAttributes = [], string $status = 'active'): User
+{
+    $user = User::factory()->create($userAttributes);
+    addMember($company, $user, $role, $status);
+
+    return $user;
+}
+
+/**
+ * Bearer headers for this user. Also forgets the resolved auth guards: within one test the guard
+ * would otherwise keep the user of the first request for every later request.
+ *
+ * @return array<string, string>
+ */
+function signedInHeaders(User $user): array
+{
+    app('auth')->forgetGuards();
+
+    return ['Authorization' => 'Bearer '.$user->createToken('web', ['*'], now()->addDays(30))->plainTextToken];
+}
+
+/**
+ * Headers for a request as this user, in this company (07-TESTING actingInCompany).
+ *
+ * @return array<string, string>
+ */
+function actingInCompany(User $user, Company|string $company): array
+{
+    return signedInHeaders($user) + ['X-Company' => $company instanceof Company ? $company->id : $company];
+}
+
+/** The token from the link in the last invitation email sent (Mail::fake()). */
+function lastInvitationToken(): string
+{
+    $mail = Mail::sent(InvitationMail::class)->last();
+    assert($mail instanceof InvitationMail);
+    parse_str((string) parse_url($mail->url, PHP_URL_QUERY), $query);
+    $token = $query['token'] ?? null;
+    assert(is_string($token));
+
+    return $token;
+}
+
+/* Reading a user's membership in a company (inside that company). */
+
+function membershipOf(Company $company, User $user): Membership
+{
+    return inCompany($company, fn () => Membership::query()->where('user_id', $user->id)->firstOrFail());
+}
+
+function roleOf(Company $company, User $user): string
+{
+    return membershipOf($company, $user)->role->value;
+}
+
+function statusOf(Company $company, User $user): string
+{
+    return membershipOf($company, $user)->status->value;
+}

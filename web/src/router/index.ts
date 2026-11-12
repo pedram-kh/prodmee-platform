@@ -27,6 +27,17 @@ export function createAppRouter(): Router {
         meta: { public: true, guestOnly: true },
       },
       {
+        path: '/members',
+        name: 'members',
+        component: () => import('@/shared/members/MembersPage.vue'),
+      },
+      {
+        // Signed in only: the login redirect keeps ?token=… (P1-02, D9).
+        path: '/invitations/accept',
+        name: 'accept-invitation',
+        component: () => import('@/shared/invitations/AcceptInvitationPage.vue'),
+      },
+      {
         path: '/status',
         name: 'status',
         component: () => import('@/shared/health/HealthPage.vue'),

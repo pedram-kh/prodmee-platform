@@ -55,6 +55,12 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | The web app's address, used for links in emails such as invitations (P1-02, P14 = A).
+    | Required by the production image's entrypoint, so a link never points at localhost there.
+    */
+    'web_url' => rtrim((string) env('WEB_URL', 'http://localhost:5180'), '/'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

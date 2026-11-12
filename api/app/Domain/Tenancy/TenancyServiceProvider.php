@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Domain\Tenancy;
+
+use App\Domain\Tenancy\Console\CreateCompanyCommand;
+use App\Domain\Tenancy\Models\Company;
+use App\Domain\Tenancy\Models\Invitation;
+use App\Domain\Tenancy\Models\Membership;
+use App\Domain\Tenancy\Policies\CompanyPolicy;
+use App\Domain\Tenancy\Policies\InvitationPolicy;
+use App\Domain\Tenancy\Policies\MembershipPolicy;
+use App\Support\Tenancy\CurrentCompany;
+use App\Support\Tenancy\WithCompany;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Tenancy wiring (P1-02): the current-company context, the job pipe, policies, limits, commands.
+ * The `company` middleware alias and its priority are in bootstrap/app.php.
+ */
+class TenancyServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // Scoped: forgotten by the queue worker before every job (inventory I2).
+        $this->app->scoped(CurrentCompany::class);
+    }
+
+    public function boot(): void
+    {
+        // Setter S2: every job runs in its own declared company, or explicitly in none.
+        Bus::pipeThrough([WithCompany::class]);
+
+        // Policies only; no role checks in controllers (D4, STANDARDS §3.3).
+        Gate::policy(Company::class, CompanyPolicy::class);
+        Gate::policy(Membership::class, MembershipPolicy::class);
+        Gate::policy(Invitation::class, InvitationPolicy::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CreateCompanyCommand::class]);
+        }
+    }
+}

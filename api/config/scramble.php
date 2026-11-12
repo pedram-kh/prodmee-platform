@@ -5,6 +5,7 @@ use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
 use Prodmee\OpenApi\ApiErrorEnvelopeExtension;
 use Prodmee\OpenApi\AuthenticationEnvelopeExtension;
 use Prodmee\OpenApi\AuthorizationEnvelopeExtension;
+use Prodmee\OpenApi\CompanyContextExtension;
 use Prodmee\OpenApi\DomainErrorsExtension;
 use Prodmee\OpenApi\ModelNotFoundEnvelopeExtension;
 use Prodmee\OpenApi\NotFoundHttpEnvelopeExtension;
@@ -184,6 +185,7 @@ return [
         ApiErrorEnvelopeExtension::class,
         ThrottleResponseExtension::class,
         DomainErrorsExtension::class,
+        CompanyContextExtension::class,
     ],
 
     // Bearer on routes with auth middleware; every other route is documented as public.

@@ -6,6 +6,77 @@
  * OpenAPI spec version: 0.1.0
  */
 import { apiFetch } from '../http'
+export interface CompanyResource {
+  id: string
+  name: string
+  defaultLocale: string
+  defaultCurrency: string
+  myRole: string
+}
+
+export type CreateInvitationRequestRole =
+  (typeof CreateInvitationRequestRole)[keyof typeof CreateInvitationRequestRole]
+
+export const CreateInvitationRequestRole = {
+  owner: 'owner',
+  admin: 'admin',
+  member: 'member',
+  external: 'external',
+} as const
+
+export interface CreateInvitationRequest {
+  /** @maxLength 254 */
+  email: string
+  /**
+   * Used only if no account exists yet; required either way, so the request does not
+   * depend on whether the email has an account (inventory I5).
+   * @minLength 1
+   * @maxLength 120
+   */
+  name: string
+  role: CreateInvitationRequestRole
+}
+
+export type InvitationResourceRole =
+  (typeof InvitationResourceRole)[keyof typeof InvitationResourceRole]
+
+export const InvitationResourceRole = {
+  owner: 'owner',
+  admin: 'admin',
+  member: 'member',
+  external: 'external',
+} as const
+
+/**
+ * @nullable
+ */
+export type InvitationResourceInvitedBy = {
+  id: string
+  name: string
+} | null
+
+export interface InvitationResource {
+  id: string
+  email: string
+  role: InvitationResourceRole
+  /** @nullable */
+  invitedBy: InvitationResourceInvitedBy
+  expiresAt: string
+  expired: boolean
+  /** @nullable */
+  lastSentAt: string | null
+  sendCount: number
+  inviterAllowed: boolean
+}
+
+/**
+ * The invitation link token, sent in the body so it never appears in an API URL.
+ */
+export interface InvitationTokenRequest {
+  /** @maxLength 200 */
+  token: string
+}
+
 export interface LoginRequest {
   /** @maxLength 254 */
   email: string
@@ -13,9 +84,74 @@ export interface LoginRequest {
   code: string
 }
 
+export type MemberResourceUser = {
+  id: string
+  name: string
+  email: string
+}
+
+export type MemberResourceRole = (typeof MemberResourceRole)[keyof typeof MemberResourceRole]
+
+export const MemberResourceRole = {
+  owner: 'owner',
+  admin: 'admin',
+  member: 'member',
+  external: 'external',
+} as const
+
+export type MemberResourceStatus = (typeof MemberResourceStatus)[keyof typeof MemberResourceStatus]
+
+export const MemberResourceStatus = {
+  invited: 'invited',
+  active: 'active',
+  disabled: 'disabled',
+} as const
+
+export interface MemberResource {
+  id: string
+  user: MemberResourceUser
+  role: MemberResourceRole
+  status: MemberResourceStatus
+  /** @nullable */
+  jobTitle: string | null
+}
+
 export interface RequestLoginCodeRequest {
   /** @maxLength 254 */
   email: string
+}
+
+export type UpdateCompanyRequestDefaultLocale =
+  (typeof UpdateCompanyRequestDefaultLocale)[keyof typeof UpdateCompanyRequestDefaultLocale]
+
+export const UpdateCompanyRequestDefaultLocale = {
+  en: 'en',
+  es: 'es',
+} as const
+
+export type UpdateCompanyRequestDefaultCurrency =
+  (typeof UpdateCompanyRequestDefaultCurrency)[keyof typeof UpdateCompanyRequestDefaultCurrency]
+
+export const UpdateCompanyRequestDefaultCurrency = {
+  EUR: 'EUR',
+  USD: 'USD',
+  GBP: 'GBP',
+  MXN: 'MXN',
+  COP: 'COP',
+  ARS: 'ARS',
+  CLP: 'CLP',
+  PEN: 'PEN',
+  BRL: 'BRL',
+} as const
+
+export interface UpdateCompanyRequest {
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  name?: string
+  defaultLocale?: UpdateCompanyRequestDefaultLocale
+  defaultCurrency?: UpdateCompanyRequestDefaultCurrency
 }
 
 export type UpdateMeRequestLocale =
@@ -38,6 +174,20 @@ export interface UpdateMeRequest {
   status?: string
   platformRole?: string
   platform_role?: string
+}
+
+export type UpdateMemberRequestRole =
+  (typeof UpdateMemberRequestRole)[keyof typeof UpdateMemberRequestRole]
+
+export const UpdateMemberRequestRole = {
+  owner: 'owner',
+  admin: 'admin',
+  member: 'member',
+  external: 'external',
+} as const
+
+export interface UpdateMemberRequest {
+  role: UpdateMemberRequestRole
 }
 
 export type UserResourceLocale = (typeof UserResourceLocale)[keyof typeof UserResourceLocale]
@@ -112,6 +262,238 @@ export type AuthenticationExceptionResponseError = {
 
 export type AuthenticationExceptionResponse = {
   error: AuthenticationExceptionResponseError
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type ModelNotFoundExceptionResponseErrorCode =
+  (typeof ModelNotFoundExceptionResponseErrorCode)[keyof typeof ModelNotFoundExceptionResponseErrorCode]
+
+export const ModelNotFoundExceptionResponseErrorCode = {
+  not_found: 'not_found',
+} as const
+
+export type ModelNotFoundExceptionResponseError = {
+  /** Stable machine-readable error code. */
+  code: ModelNotFoundExceptionResponseErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type ModelNotFoundExceptionResponse = {
+  error: ModelNotFoundExceptionResponseError
+}
+
+export type V1InvitationsLookup200DataCompany = {
+  id: string
+  name: string
+}
+
+export type V1InvitationsLookup200DataRole =
+  (typeof V1InvitationsLookup200DataRole)[keyof typeof V1InvitationsLookup200DataRole]
+
+export const V1InvitationsLookup200DataRole = {
+  owner: 'owner',
+  admin: 'admin',
+  member: 'member',
+  external: 'external',
+} as const
+
+export type V1InvitationsLookup200DataInvitedBy = {
+  name: string
+}
+
+export type V1InvitationsLookup200Data = {
+  company: V1InvitationsLookup200DataCompany
+  role: V1InvitationsLookup200DataRole
+  invitedBy: V1InvitationsLookup200DataInvitedBy
+  expiresAt: string
+}
+
+export type V1InvitationsLookup200 = {
+  data: V1InvitationsLookup200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1InvitationsLookup403ErrorCode =
+  (typeof V1InvitationsLookup403ErrorCode)[keyof typeof V1InvitationsLookup403ErrorCode]
+
+export const V1InvitationsLookup403ErrorCode = {
+  invitation_email_mismatch: 'invitation_email_mismatch',
+} as const
+
+export type V1InvitationsLookup403Error = {
+  /** Stable machine-readable error code. */
+  code: V1InvitationsLookup403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1InvitationsLookup403 = {
+  error: V1InvitationsLookup403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1InvitationsLookup404ErrorCode =
+  (typeof V1InvitationsLookup404ErrorCode)[keyof typeof V1InvitationsLookup404ErrorCode]
+
+export const V1InvitationsLookup404ErrorCode = {
+  invitation_not_found: 'invitation_not_found',
+} as const
+
+export type V1InvitationsLookup404Error = {
+  /** Stable machine-readable error code. */
+  code: V1InvitationsLookup404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1InvitationsLookup404 = {
+  error: V1InvitationsLookup404Error
+}
+
+export type V1InvitationsAccept200DataCompany = {
+  id: string
+  name: string
+}
+
+export type V1InvitationsAccept200DataRole =
+  (typeof V1InvitationsAccept200DataRole)[keyof typeof V1InvitationsAccept200DataRole]
+
+export const V1InvitationsAccept200DataRole = {
+  owner: 'owner',
+  admin: 'admin',
+  member: 'member',
+  external: 'external',
+} as const
+
+export type V1InvitationsAccept200Data = {
+  company: V1InvitationsAccept200DataCompany
+  role: V1InvitationsAccept200DataRole
+}
+
+export type V1InvitationsAccept200 = {
+  data: V1InvitationsAccept200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1InvitationsAccept403ErrorCode =
+  (typeof V1InvitationsAccept403ErrorCode)[keyof typeof V1InvitationsAccept403ErrorCode]
+
+export const V1InvitationsAccept403ErrorCode = {
+  invitation_email_mismatch: 'invitation_email_mismatch',
+} as const
+
+export type V1InvitationsAccept403Error = {
+  /** Stable machine-readable error code. */
+  code: V1InvitationsAccept403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1InvitationsAccept403 = {
+  error: V1InvitationsAccept403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1InvitationsAccept404ErrorCode =
+  (typeof V1InvitationsAccept404ErrorCode)[keyof typeof V1InvitationsAccept404ErrorCode]
+
+export const V1InvitationsAccept404ErrorCode = {
+  invitation_not_found: 'invitation_not_found',
+} as const
+
+export type V1InvitationsAccept404Error = {
+  /** Stable machine-readable error code. */
+  code: V1InvitationsAccept404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1InvitationsAccept404 = {
+  error: V1InvitationsAccept404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1InvitationsAccept409ErrorCode =
+  (typeof V1InvitationsAccept409ErrorCode)[keyof typeof V1InvitationsAccept409ErrorCode]
+
+export const V1InvitationsAccept409ErrorCode = {
+  member_disabled: 'member_disabled',
+} as const
+
+export type V1InvitationsAccept409Error = {
+  /** Stable machine-readable error code. */
+  code: V1InvitationsAccept409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1InvitationsAccept409 = {
+  error: V1InvitationsAccept409Error
+}
+
+export type V1CompanyShow200 = {
+  data: CompanyResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyShow403ErrorCode =
+  (typeof V1CompanyShow403ErrorCode)[keyof typeof V1CompanyShow403ErrorCode]
+
+export const V1CompanyShow403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyShow403 = {
+  error: V1CompanyShow403Error
+}
+
+export type V1CompanyUpdate200 = {
+  data: CompanyResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyUpdate403ErrorCode =
+  (typeof V1CompanyUpdate403ErrorCode)[keyof typeof V1CompanyUpdate403ErrorCode]
+
+export const V1CompanyUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyUpdate403 = {
+  error: V1CompanyUpdate403Error
 }
 
 export type V1Health200DataStatus =
@@ -208,6 +590,233 @@ export type V1Health503 = {
   data: V1Health503Data
 }
 
+export type V1CompanyInvitationsIndexParams = {
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1CompanyInvitationsIndex200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1CompanyInvitationsIndex200 = {
+  data: InvitationResource[]
+  meta: V1CompanyInvitationsIndex200Meta
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyInvitationsIndex403ErrorCode =
+  (typeof V1CompanyInvitationsIndex403ErrorCode)[keyof typeof V1CompanyInvitationsIndex403ErrorCode]
+
+export const V1CompanyInvitationsIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyInvitationsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyInvitationsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyInvitationsIndex403 = {
+  error: V1CompanyInvitationsIndex403Error
+}
+
+export type V1CompanyInvitationsStore201 = {
+  data: InvitationResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyInvitationsStore403ErrorCode =
+  (typeof V1CompanyInvitationsStore403ErrorCode)[keyof typeof V1CompanyInvitationsStore403ErrorCode]
+
+export const V1CompanyInvitationsStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyInvitationsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyInvitationsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyInvitationsStore403 = {
+  error: V1CompanyInvitationsStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyInvitationsStore409ErrorCode =
+  (typeof V1CompanyInvitationsStore409ErrorCode)[keyof typeof V1CompanyInvitationsStore409ErrorCode]
+
+export const V1CompanyInvitationsStore409ErrorCode = {
+  already_member: 'already_member',
+  member_disabled: 'member_disabled',
+  invitation_pending: 'invitation_pending',
+} as const
+
+export type V1CompanyInvitationsStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyInvitationsStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyInvitationsStore409 = {
+  error: V1CompanyInvitationsStore409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyInvitationsStore429ErrorCode =
+  (typeof V1CompanyInvitationsStore429ErrorCode)[keyof typeof V1CompanyInvitationsStore429ErrorCode]
+
+export const V1CompanyInvitationsStore429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1CompanyInvitationsStore429Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyInvitationsStore429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyInvitationsStore429 = {
+  error: V1CompanyInvitationsStore429Error
+}
+
+export type V1CompanyInvitationsResend200 = {
+  data: InvitationResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyInvitationsResend403ErrorCode =
+  (typeof V1CompanyInvitationsResend403ErrorCode)[keyof typeof V1CompanyInvitationsResend403ErrorCode]
+
+export const V1CompanyInvitationsResend403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyInvitationsResend403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyInvitationsResend403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyInvitationsResend403 = {
+  error: V1CompanyInvitationsResend403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyInvitationsResend409ErrorCode =
+  (typeof V1CompanyInvitationsResend409ErrorCode)[keyof typeof V1CompanyInvitationsResend409ErrorCode]
+
+export const V1CompanyInvitationsResend409ErrorCode = {
+  invitation_closed: 'invitation_closed',
+} as const
+
+export type V1CompanyInvitationsResend409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyInvitationsResend409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyInvitationsResend409 = {
+  error: V1CompanyInvitationsResend409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyInvitationsResend429ErrorCode =
+  (typeof V1CompanyInvitationsResend429ErrorCode)[keyof typeof V1CompanyInvitationsResend429ErrorCode]
+
+export const V1CompanyInvitationsResend429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1CompanyInvitationsResend429Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyInvitationsResend429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyInvitationsResend429 = {
+  error: V1CompanyInvitationsResend429Error
+}
+
+export type V1CompanyInvitationsRevoke200 = {
+  data: InvitationResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyInvitationsRevoke403ErrorCode =
+  (typeof V1CompanyInvitationsRevoke403ErrorCode)[keyof typeof V1CompanyInvitationsRevoke403ErrorCode]
+
+export const V1CompanyInvitationsRevoke403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyInvitationsRevoke403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyInvitationsRevoke403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyInvitationsRevoke403 = {
+  error: V1CompanyInvitationsRevoke403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyInvitationsRevoke409ErrorCode =
+  (typeof V1CompanyInvitationsRevoke409ErrorCode)[keyof typeof V1CompanyInvitationsRevoke409ErrorCode]
+
+export const V1CompanyInvitationsRevoke409ErrorCode = {
+  invitation_closed: 'invitation_closed',
+} as const
+
+export type V1CompanyInvitationsRevoke409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyInvitationsRevoke409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyInvitationsRevoke409 = {
+  error: V1CompanyInvitationsRevoke409Error
+}
+
 export type V1Live200Data = {
   status: 'ok'
 }
@@ -286,6 +895,178 @@ export type V1MeUpdate200 = {
   data: UserResource
 }
 
+export type V1CompanyMembersIndexParams = {
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1CompanyMembersIndex200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1CompanyMembersIndex200 = {
+  data: MemberResource[]
+  meta: V1CompanyMembersIndex200Meta
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyMembersIndex403ErrorCode =
+  (typeof V1CompanyMembersIndex403ErrorCode)[keyof typeof V1CompanyMembersIndex403ErrorCode]
+
+export const V1CompanyMembersIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyMembersIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyMembersIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyMembersIndex403 = {
+  error: V1CompanyMembersIndex403Error
+}
+
+export type V1CompanyMembersUpdate200 = {
+  data: MemberResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyMembersUpdate403ErrorCode =
+  (typeof V1CompanyMembersUpdate403ErrorCode)[keyof typeof V1CompanyMembersUpdate403ErrorCode]
+
+export const V1CompanyMembersUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyMembersUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyMembersUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyMembersUpdate403 = {
+  error: V1CompanyMembersUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyMembersUpdate409ErrorCode =
+  (typeof V1CompanyMembersUpdate409ErrorCode)[keyof typeof V1CompanyMembersUpdate409ErrorCode]
+
+export const V1CompanyMembersUpdate409ErrorCode = {
+  last_owner: 'last_owner',
+} as const
+
+export type V1CompanyMembersUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyMembersUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyMembersUpdate409 = {
+  error: V1CompanyMembersUpdate409Error
+}
+
+export type V1CompanyMembersDisable200 = {
+  data: MemberResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyMembersDisable403ErrorCode =
+  (typeof V1CompanyMembersDisable403ErrorCode)[keyof typeof V1CompanyMembersDisable403ErrorCode]
+
+export const V1CompanyMembersDisable403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyMembersDisable403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyMembersDisable403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyMembersDisable403 = {
+  error: V1CompanyMembersDisable403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyMembersDisable409ErrorCode =
+  (typeof V1CompanyMembersDisable409ErrorCode)[keyof typeof V1CompanyMembersDisable409ErrorCode]
+
+export const V1CompanyMembersDisable409ErrorCode = {
+  last_owner: 'last_owner',
+} as const
+
+export type V1CompanyMembersDisable409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyMembersDisable409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyMembersDisable409 = {
+  error: V1CompanyMembersDisable409Error
+}
+
+export type V1CompanyMembersEnable200 = {
+  data: MemberResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyMembersEnable403ErrorCode =
+  (typeof V1CompanyMembersEnable403ErrorCode)[keyof typeof V1CompanyMembersEnable403ErrorCode]
+
+export const V1CompanyMembersEnable403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyMembersEnable403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyMembersEnable403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyMembersEnable403 = {
+  error: V1CompanyMembersEnable403Error
+}
+
+export type V1MeCompanies200DataItem = {
+  id: string
+  name: string
+  role: string
+}
+
+export type V1MeCompanies200 = {
+  data: V1MeCompanies200DataItem[]
+}
+
 export type V1AuthLoginCode202Data = {
   status: 'accepted'
 }
@@ -313,6 +1094,277 @@ export type V1AuthLoginCode429Error = {
 
 export type V1AuthLoginCode429 = {
   error: V1AuthLoginCode429Error
+}
+
+export type v1InvitationsLookupResponse200 = {
+  data: V1InvitationsLookup200
+  status: 200
+}
+
+export type v1InvitationsLookupResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1InvitationsLookupResponse403 = {
+  data: V1InvitationsLookup403
+  status: 403
+}
+
+export type v1InvitationsLookupResponse404 = {
+  data: V1InvitationsLookup404
+  status: 404
+}
+
+export type v1InvitationsLookupResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1InvitationsLookupResponseSuccess = v1InvitationsLookupResponse200 & {
+  headers: Headers
+}
+export type v1InvitationsLookupResponseError = (
+  | v1InvitationsLookupResponse401
+  | v1InvitationsLookupResponse403
+  | v1InvitationsLookupResponse404
+  | v1InvitationsLookupResponse422
+) & {
+  headers: Headers
+}
+
+export type v1InvitationsLookupResponse =
+  v1InvitationsLookupResponseSuccess | v1InvitationsLookupResponseError
+
+export const getV1InvitationsLookupUrl = () => {
+  return `/api/v1/invitations/lookup`
+}
+
+/**
+ * @summary Show what an invitation offers before accepting it
+ */
+export const v1InvitationsLookup = async (
+  invitationTokenRequest: InvitationTokenRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1InvitationsLookupResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1InvitationsLookupResponse>(getV1InvitationsLookupUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(invitationTokenRequest),
+  })
+}
+
+export type v1InvitationsAcceptResponse200 = {
+  data: V1InvitationsAccept200
+  status: 200
+}
+
+export type v1InvitationsAcceptResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1InvitationsAcceptResponse403 = {
+  data: V1InvitationsAccept403
+  status: 403
+}
+
+export type v1InvitationsAcceptResponse404 = {
+  data: V1InvitationsAccept404
+  status: 404
+}
+
+export type v1InvitationsAcceptResponse409 = {
+  data: V1InvitationsAccept409
+  status: 409
+}
+
+export type v1InvitationsAcceptResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1InvitationsAcceptResponseSuccess = v1InvitationsAcceptResponse200 & {
+  headers: Headers
+}
+export type v1InvitationsAcceptResponseError = (
+  | v1InvitationsAcceptResponse401
+  | v1InvitationsAcceptResponse403
+  | v1InvitationsAcceptResponse404
+  | v1InvitationsAcceptResponse409
+  | v1InvitationsAcceptResponse422
+) & {
+  headers: Headers
+}
+
+export type v1InvitationsAcceptResponse =
+  v1InvitationsAcceptResponseSuccess | v1InvitationsAcceptResponseError
+
+export const getV1InvitationsAcceptUrl = () => {
+  return `/api/v1/invitations/accept`
+}
+
+/**
+ * @summary Accept the invitation and join the company with the invited role
+ */
+export const v1InvitationsAccept = async (
+  invitationTokenRequest: InvitationTokenRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1InvitationsAcceptResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1InvitationsAcceptResponse>(getV1InvitationsAcceptUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(invitationTokenRequest),
+  })
+}
+
+export type v1CompanyShowResponse200 = {
+  data: V1CompanyShow200
+  status: 200
+}
+
+export type v1CompanyShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyShowResponse403 = {
+  data: V1CompanyShow403
+  status: 403
+}
+
+export type v1CompanyShowResponseSuccess = v1CompanyShowResponse200 & {
+  headers: Headers
+}
+export type v1CompanyShowResponseError = (v1CompanyShowResponse401 | v1CompanyShowResponse403) & {
+  headers: Headers
+}
+
+export type v1CompanyShowResponse = v1CompanyShowResponseSuccess | v1CompanyShowResponseError
+
+export const getV1CompanyShowUrl = () => {
+  return `/api/v1/company`
+}
+
+/**
+ * @summary The current company, its settings and your role in it
+ */
+export const v1CompanyShow = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyShowResponse> => {
+  return apiFetch<v1CompanyShowResponse>(getV1CompanyShowUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanyUpdateResponse200 = {
+  data: V1CompanyUpdate200
+  status: 200
+}
+
+export type v1CompanyUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyUpdateResponse403 = {
+  data: V1CompanyUpdate403
+  status: 403
+}
+
+export type v1CompanyUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyUpdateResponseSuccess = v1CompanyUpdateResponse200 & {
+  headers: Headers
+}
+export type v1CompanyUpdateResponseError = (
+  v1CompanyUpdateResponse401 | v1CompanyUpdateResponse403 | v1CompanyUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanyUpdateResponse = v1CompanyUpdateResponseSuccess | v1CompanyUpdateResponseError
+
+export const getV1CompanyUpdateUrl = () => {
+  return `/api/v1/company`
+}
+
+/**
+ * @summary Change the company's name, default language or default currency (owners and admins)
+ */
+export const v1CompanyUpdate = async (
+  updateCompanyRequest?: UpdateCompanyRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanyUpdateResponse>(getV1CompanyUpdateUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateCompanyRequest),
+  })
 }
 
 export type v1HealthResponse200 = {
@@ -345,6 +1397,280 @@ export const v1Health = async (
     ...options,
     method: 'GET',
   })
+}
+
+export type v1CompanyInvitationsIndexResponse200 = {
+  data: V1CompanyInvitationsIndex200
+  status: 200
+}
+
+export type v1CompanyInvitationsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyInvitationsIndexResponse403 = {
+  data: V1CompanyInvitationsIndex403
+  status: 403
+}
+
+export type v1CompanyInvitationsIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyInvitationsIndexResponseSuccess = v1CompanyInvitationsIndexResponse200 & {
+  headers: Headers
+}
+export type v1CompanyInvitationsIndexResponseError = (
+  | v1CompanyInvitationsIndexResponse401
+  | v1CompanyInvitationsIndexResponse403
+  | v1CompanyInvitationsIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanyInvitationsIndexResponse =
+  v1CompanyInvitationsIndexResponseSuccess | v1CompanyInvitationsIndexResponseError
+
+export const getV1CompanyInvitationsIndexUrl = (params?: V1CompanyInvitationsIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/company/invitations?${stringifiedParams}`
+    : `/api/v1/company/invitations`
+}
+
+/**
+ * @summary Live invitations (not accepted, not revoked), oldest first. Expired ones are flagged
+ */
+export const v1CompanyInvitationsIndex = async (
+  params?: V1CompanyInvitationsIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyInvitationsIndexResponse> => {
+  return apiFetch<v1CompanyInvitationsIndexResponse>(getV1CompanyInvitationsIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanyInvitationsStoreResponse201 = {
+  data: V1CompanyInvitationsStore201
+  status: 201
+}
+
+export type v1CompanyInvitationsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyInvitationsStoreResponse403 = {
+  data: V1CompanyInvitationsStore403
+  status: 403
+}
+
+export type v1CompanyInvitationsStoreResponse409 = {
+  data: V1CompanyInvitationsStore409
+  status: 409
+}
+
+export type v1CompanyInvitationsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyInvitationsStoreResponse429 = {
+  data: V1CompanyInvitationsStore429
+  status: 429
+}
+
+export type v1CompanyInvitationsStoreResponseSuccess = v1CompanyInvitationsStoreResponse201 & {
+  headers: Headers
+}
+export type v1CompanyInvitationsStoreResponseError = (
+  | v1CompanyInvitationsStoreResponse401
+  | v1CompanyInvitationsStoreResponse403
+  | v1CompanyInvitationsStoreResponse409
+  | v1CompanyInvitationsStoreResponse422
+  | v1CompanyInvitationsStoreResponse429
+) & {
+  headers: Headers
+}
+
+export type v1CompanyInvitationsStoreResponse =
+  v1CompanyInvitationsStoreResponseSuccess | v1CompanyInvitationsStoreResponseError
+
+export const getV1CompanyInvitationsStoreUrl = () => {
+  return `/api/v1/company/invitations`
+}
+
+/**
+ * @summary Invite someone by email. The answer is the same whether or not the email has an account
+ */
+export const v1CompanyInvitationsStore = async (
+  createInvitationRequest: CreateInvitationRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyInvitationsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanyInvitationsStoreResponse>(getV1CompanyInvitationsStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createInvitationRequest),
+  })
+}
+
+export type v1CompanyInvitationsResendResponse200 = {
+  data: V1CompanyInvitationsResend200
+  status: 200
+}
+
+export type v1CompanyInvitationsResendResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyInvitationsResendResponse403 = {
+  data: V1CompanyInvitationsResend403
+  status: 403
+}
+
+export type v1CompanyInvitationsResendResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1CompanyInvitationsResendResponse409 = {
+  data: V1CompanyInvitationsResend409
+  status: 409
+}
+
+export type v1CompanyInvitationsResendResponse429 = {
+  data: V1CompanyInvitationsResend429
+  status: 429
+}
+
+export type v1CompanyInvitationsResendResponseSuccess = v1CompanyInvitationsResendResponse200 & {
+  headers: Headers
+}
+export type v1CompanyInvitationsResendResponseError = (
+  | v1CompanyInvitationsResendResponse401
+  | v1CompanyInvitationsResendResponse403
+  | v1CompanyInvitationsResendResponse404
+  | v1CompanyInvitationsResendResponse409
+  | v1CompanyInvitationsResendResponse429
+) & {
+  headers: Headers
+}
+
+export type v1CompanyInvitationsResendResponse =
+  v1CompanyInvitationsResendResponseSuccess | v1CompanyInvitationsResendResponseError
+
+export const getV1CompanyInvitationsResendUrl = (invitation: string) => {
+  return `/api/v1/company/invitations/${invitation}/resend`
+}
+
+/**
+ * @summary Send the invitation again: a new link (the old one stops working), 14 more days, and you
+become the inviter
+ */
+export const v1CompanyInvitationsResend = async (
+  invitation: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyInvitationsResendResponse> => {
+  return apiFetch<v1CompanyInvitationsResendResponse>(
+    getV1CompanyInvitationsResendUrl(invitation),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
+export type v1CompanyInvitationsRevokeResponse200 = {
+  data: V1CompanyInvitationsRevoke200
+  status: 200
+}
+
+export type v1CompanyInvitationsRevokeResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyInvitationsRevokeResponse403 = {
+  data: V1CompanyInvitationsRevoke403
+  status: 403
+}
+
+export type v1CompanyInvitationsRevokeResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1CompanyInvitationsRevokeResponse409 = {
+  data: V1CompanyInvitationsRevoke409
+  status: 409
+}
+
+export type v1CompanyInvitationsRevokeResponseSuccess = v1CompanyInvitationsRevokeResponse200 & {
+  headers: Headers
+}
+export type v1CompanyInvitationsRevokeResponseError = (
+  | v1CompanyInvitationsRevokeResponse401
+  | v1CompanyInvitationsRevokeResponse403
+  | v1CompanyInvitationsRevokeResponse404
+  | v1CompanyInvitationsRevokeResponse409
+) & {
+  headers: Headers
+}
+
+export type v1CompanyInvitationsRevokeResponse =
+  v1CompanyInvitationsRevokeResponseSuccess | v1CompanyInvitationsRevokeResponseError
+
+export const getV1CompanyInvitationsRevokeUrl = (invitation: string) => {
+  return `/api/v1/company/invitations/${invitation}/revoke`
+}
+
+/**
+ * @summary Revoke the invitation; its link stops working
+ */
+export const v1CompanyInvitationsRevoke = async (
+  invitation: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyInvitationsRevokeResponse> => {
+  return apiFetch<v1CompanyInvitationsRevokeResponse>(
+    getV1CompanyInvitationsRevokeUrl(invitation),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
 }
 
 export type v1LiveResponse200 = {
@@ -553,6 +1879,294 @@ export const v1MeUpdate = async (
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(updateMeRequest),
+  })
+}
+
+export type v1CompanyMembersIndexResponse200 = {
+  data: V1CompanyMembersIndex200
+  status: 200
+}
+
+export type v1CompanyMembersIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyMembersIndexResponse403 = {
+  data: V1CompanyMembersIndex403
+  status: 403
+}
+
+export type v1CompanyMembersIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyMembersIndexResponseSuccess = v1CompanyMembersIndexResponse200 & {
+  headers: Headers
+}
+export type v1CompanyMembersIndexResponseError = (
+  | v1CompanyMembersIndexResponse401
+  | v1CompanyMembersIndexResponse403
+  | v1CompanyMembersIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanyMembersIndexResponse =
+  v1CompanyMembersIndexResponseSuccess | v1CompanyMembersIndexResponseError
+
+export const getV1CompanyMembersIndexUrl = (params?: V1CompanyMembersIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/company/members?${stringifiedParams}`
+    : `/api/v1/company/members`
+}
+
+/**
+ * @summary List the members, oldest first (owners, admins and members; not externals)
+ */
+export const v1CompanyMembersIndex = async (
+  params?: V1CompanyMembersIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyMembersIndexResponse> => {
+  return apiFetch<v1CompanyMembersIndexResponse>(getV1CompanyMembersIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanyMembersUpdateResponse200 = {
+  data: V1CompanyMembersUpdate200
+  status: 200
+}
+
+export type v1CompanyMembersUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyMembersUpdateResponse403 = {
+  data: V1CompanyMembersUpdate403
+  status: 403
+}
+
+export type v1CompanyMembersUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1CompanyMembersUpdateResponse409 = {
+  data: V1CompanyMembersUpdate409
+  status: 409
+}
+
+export type v1CompanyMembersUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyMembersUpdateResponseSuccess = v1CompanyMembersUpdateResponse200 & {
+  headers: Headers
+}
+export type v1CompanyMembersUpdateResponseError = (
+  | v1CompanyMembersUpdateResponse401
+  | v1CompanyMembersUpdateResponse403
+  | v1CompanyMembersUpdateResponse404
+  | v1CompanyMembersUpdateResponse409
+  | v1CompanyMembersUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanyMembersUpdateResponse =
+  v1CompanyMembersUpdateResponseSuccess | v1CompanyMembersUpdateResponseError
+
+export const getV1CompanyMembersUpdateUrl = (member: string) => {
+  return `/api/v1/company/members/${member}`
+}
+
+/**
+ * @summary Change a member's role. Only owners grant or change the owner role
+ */
+export const v1CompanyMembersUpdate = async (
+  member: string,
+  updateMemberRequest: UpdateMemberRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyMembersUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanyMembersUpdateResponse>(getV1CompanyMembersUpdateUrl(member), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateMemberRequest),
+  })
+}
+
+export type v1CompanyMembersDisableResponse200 = {
+  data: V1CompanyMembersDisable200
+  status: 200
+}
+
+export type v1CompanyMembersDisableResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyMembersDisableResponse403 = {
+  data: V1CompanyMembersDisable403
+  status: 403
+}
+
+export type v1CompanyMembersDisableResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1CompanyMembersDisableResponse409 = {
+  data: V1CompanyMembersDisable409
+  status: 409
+}
+
+export type v1CompanyMembersDisableResponseSuccess = v1CompanyMembersDisableResponse200 & {
+  headers: Headers
+}
+export type v1CompanyMembersDisableResponseError = (
+  | v1CompanyMembersDisableResponse401
+  | v1CompanyMembersDisableResponse403
+  | v1CompanyMembersDisableResponse404
+  | v1CompanyMembersDisableResponse409
+) & {
+  headers: Headers
+}
+
+export type v1CompanyMembersDisableResponse =
+  v1CompanyMembersDisableResponseSuccess | v1CompanyMembersDisableResponseError
+
+export const getV1CompanyMembersDisableUrl = (member: string) => {
+  return `/api/v1/company/members/${member}/disable`
+}
+
+/**
+ * @summary Disable a member: they lose access to this company at once. Their account is unchanged
+ */
+export const v1CompanyMembersDisable = async (
+  member: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyMembersDisableResponse> => {
+  return apiFetch<v1CompanyMembersDisableResponse>(getV1CompanyMembersDisableUrl(member), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1CompanyMembersEnableResponse200 = {
+  data: V1CompanyMembersEnable200
+  status: 200
+}
+
+export type v1CompanyMembersEnableResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyMembersEnableResponse403 = {
+  data: V1CompanyMembersEnable403
+  status: 403
+}
+
+export type v1CompanyMembersEnableResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1CompanyMembersEnableResponseSuccess = v1CompanyMembersEnableResponse200 & {
+  headers: Headers
+}
+export type v1CompanyMembersEnableResponseError = (
+  | v1CompanyMembersEnableResponse401
+  | v1CompanyMembersEnableResponse403
+  | v1CompanyMembersEnableResponse404
+) & {
+  headers: Headers
+}
+
+export type v1CompanyMembersEnableResponse =
+  v1CompanyMembersEnableResponseSuccess | v1CompanyMembersEnableResponseError
+
+export const getV1CompanyMembersEnableUrl = (member: string) => {
+  return `/api/v1/company/members/${member}/enable`
+}
+
+/**
+ * @summary Enable a disabled member again
+ */
+export const v1CompanyMembersEnable = async (
+  member: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyMembersEnableResponse> => {
+  return apiFetch<v1CompanyMembersEnableResponse>(getV1CompanyMembersEnableUrl(member), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1MeCompaniesResponse200 = {
+  data: V1MeCompanies200
+  status: 200
+}
+
+export type v1MeCompaniesResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeCompaniesResponseSuccess = v1MeCompaniesResponse200 & {
+  headers: Headers
+}
+export type v1MeCompaniesResponseError = v1MeCompaniesResponse401 & {
+  headers: Headers
+}
+
+export type v1MeCompaniesResponse = v1MeCompaniesResponseSuccess | v1MeCompaniesResponseError
+
+export const getV1MeCompaniesUrl = () => {
+  return `/api/v1/me/companies`
+}
+
+export const v1MeCompanies = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeCompaniesResponse> => {
+  return apiFetch<v1MeCompaniesResponse>(getV1MeCompaniesUrl(), {
+    ...options,
+    method: 'GET',
   })
 }
 

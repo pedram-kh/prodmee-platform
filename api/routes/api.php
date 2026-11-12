@@ -4,6 +4,11 @@ use App\Domain\Identity\Http\Controllers\LoginController;
 use App\Domain\Identity\Http\Controllers\LogoutController;
 use App\Domain\Identity\Http\Controllers\MeController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
+use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
+use App\Domain\Tenancy\Http\Controllers\CompanyController;
+use App\Domain\Tenancy\Http\Controllers\InvitationsController;
+use App\Domain\Tenancy\Http\Controllers\MembersController;
+use App\Domain\Tenancy\Http\Controllers\MyCompaniesController;
 use App\Http\Controllers\V1\HealthController;
 use App\Http\Controllers\V1\LiveController;
 use Illuminate\Support\Facades\Route;
@@ -31,4 +36,27 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', LogoutController::class)->name('v1.auth.logout');
     Route::get('/me', [MeController::class, 'show'])->name('v1.me.show');
     Route::patch('/me', [MeController::class, 'update'])->name('v1.me.update');
+
+    // Companies (P1-02). The switcher reads across companies (tenancy.md X10).
+    Route::get('/me/companies', MyCompaniesController::class)->name('v1.me.companies');
+
+    // The company named in X-Company; `company` checks the membership on every request (D3, D8).
+    Route::middleware('company')->prefix('company')->name('v1.company.')->group(function () {
+        Route::get('/', [CompanyController::class, 'show'])->name('show');
+        Route::patch('/', [CompanyController::class, 'update'])->name('update');
+
+        Route::get('/members', [MembersController::class, 'index'])->name('members.index');
+        Route::patch('/members/{member}', [MembersController::class, 'update'])->whereUuid('member')->name('members.update');
+        Route::post('/members/{member}/disable', [MembersController::class, 'disable'])->whereUuid('member')->name('members.disable');
+        Route::post('/members/{member}/enable', [MembersController::class, 'enable'])->whereUuid('member')->name('members.enable');
+
+        Route::get('/invitations', [InvitationsController::class, 'index'])->name('invitations.index');
+        Route::post('/invitations', [InvitationsController::class, 'store'])->name('invitations.store');
+        Route::post('/invitations/{invitation}/resend', [InvitationsController::class, 'resend'])->whereUuid('invitation')->name('invitations.resend');
+        Route::post('/invitations/{invitation}/revoke', [InvitationsController::class, 'revoke'])->whereUuid('invitation')->name('invitations.revoke');
+    });
+
+    // Accepting an invitation, by its link token: no X-Company yet (tenancy.md X11).
+    Route::post('/invitations/lookup', [AcceptInvitationController::class, 'lookup'])->name('v1.invitations.lookup');
+    Route::post('/invitations/accept', [AcceptInvitationController::class, 'accept'])->name('v1.invitations.accept');
 });

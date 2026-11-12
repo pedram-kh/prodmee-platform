@@ -10,7 +10,7 @@ import {
   type UpdateMeRequest,
   type UserResource,
 } from '@/api/generated/prodmee'
-import { clearToken, getToken, onUnauthorized, setToken } from '@/api/session'
+import { clearCompany, clearToken, getToken, onUnauthorized, setToken } from '@/api/session'
 
 /** What a sign-in step can report to the page; the page turns it into translated text. */
 export type AuthError = 'invalidCode' | 'invalidEmail' | 'rateLimited' | 'generic'
@@ -34,6 +34,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   function forget(): void {
     clearToken()
+    // The next person on this browser starts without the previous one's company (P1-02).
+    clearCompany()
     token.value = null
     user.value = null
   }

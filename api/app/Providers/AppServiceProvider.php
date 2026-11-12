@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
+use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Dedoc\Scramble\Support\Generator\Server;
 use Illuminate\Support\ServiceProvider;
 
@@ -32,6 +33,11 @@ class AppServiceProvider extends ServiceProvider
             // locally and in CI (the contract check compares it byte for byte).
             Scramble::configure()->withDocumentTransformers(function (OpenApi $openApi): void {
                 $openApi->servers = [new Server('/api/v1')];
+                // The active company for routes behind the `company` middleware (P1-02).
+                $company = SecurityScheme::apiKey('header', 'X-Company');
+                assert($company instanceof SecurityScheme);
+                $company->setDescription('The active company id (UUID). Required on /company routes; sent by web/src/api/http.ts.');
+                $openApi->components->addSecurityScheme('company', $company);
             });
         }
     }

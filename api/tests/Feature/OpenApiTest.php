@@ -109,3 +109,70 @@ test('health, live and the sign-in routes are public in the spec; the rest needs
         expect(data_get($spec, "paths.{$path}.{$method}.security"))->toBeNull("$method $path should inherit bearer");
     }
 });
+
+/*
+| P1-02: company routes need the bearer token and X-Company; their errors are documented.
+*/
+
+/** @return list<string> */
+function documentedCodes(string $path, string $method, string $status): array
+{
+    $spec = committedSpec();
+    $response = data_get($spec, "paths.{$path}.{$method}.responses.{$status}");
+    if (is_array($response) && isset($response['$ref']) && is_string($response['$ref'])) {
+        $response = data_get($spec, str_replace(['#/', '/'], ['', '.'], $response['$ref']));
+    }
+    $codes = data_get($response, 'content.application/json.schema.properties.error.properties.code.enum');
+    if (! is_array($codes)) {
+        $codes = [data_get($response, 'content.application/json.schema.properties.error.properties.code.const')];
+    }
+
+    return array_values(array_filter($codes, 'is_string'));
+}
+
+test('company routes require the bearer token and X-Company, and document company_access_denied', function () {
+    $spec = committedSpec();
+
+    expect(data_get($spec, 'components.securitySchemes.company'))->toBe([
+        'type' => 'apiKey',
+        'description' => 'The active company id (UUID). Required on /company routes; sent by web/src/api/http.ts.',
+        'in' => 'header',
+        'name' => 'X-Company',
+    ]);
+
+    $paths = data_get($spec, 'paths');
+    assert(is_array($paths));
+    $companyOperations = 0;
+    foreach ($paths as $path => $operations) {
+        assert(is_array($operations));
+        foreach ($operations as $method => $operation) {
+            $isCompany = str_starts_with((string) $path, '/company');
+            expect(data_get($operation, 'security'))->toBe($isCompany ? [['http' => [], 'company' => []]] : data_get($operation, 'security'));
+            if ($isCompany) {
+                $companyOperations++;
+                expect(documentedCodes((string) $path, (string) $method, '403'))->toContain('company_access_denied');
+            }
+        }
+    }
+    expect($companyOperations)->toBe(10);
+});
+
+test('routes without X-Company do not declare the company scheme', function () {
+    $spec = committedSpec();
+
+    foreach (['/me/companies' => 'get', '/invitations/lookup' => 'post', '/invitations/accept' => 'post', '/me' => 'get'] as $path => $method) {
+        expect(data_get($spec, "paths.{$path}.{$method}.security"))->toBeNull();
+    }
+});
+
+test('invitation and member errors are documented with every code', function () {
+    expect(documentedCodes('/company/invitations', 'post', '409'))->toBe(['already_member', 'member_disabled', 'invitation_pending'])
+        ->and(documentedCodes('/company/invitations', 'post', '429'))->toBe(['rate_limited'])
+        ->and(documentedCodes('/company/invitations/{invitation}/resend', 'post', '409'))->toBe(['invitation_closed'])
+        ->and(documentedCodes('/company/members/{member}', 'patch', '409'))->toBe(['last_owner'])
+        ->and(documentedCodes('/company/members/{member}', 'patch', '403'))->toBe(['forbidden', 'company_access_denied'])
+        ->and(documentedCodes('/invitations/accept', 'post', '404'))->toBe(['invitation_not_found'])
+        ->and(documentedCodes('/invitations/accept', 'post', '403'))->toBe(['invitation_email_mismatch'])
+        ->and(documentedCodes('/invitations/accept', 'post', '409'))->toBe(['member_disabled'])
+        ->and(documentedCodes('/auth/login', 'post', '422'))->toBe(['validation_failed', 'invalid_code']);
+});

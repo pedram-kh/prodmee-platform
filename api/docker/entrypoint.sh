@@ -10,7 +10,7 @@
 # production. Prints the names of missing settings, never their values.
 set -eu
 
-REQUIRED="APP_KEY DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD REDIS_HOST AWS_BUCKET AWS_DEFAULT_REGION"
+REQUIRED="APP_KEY WEB_URL DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD REDIS_HOST AWS_BUCKET AWS_DEFAULT_REGION"
 
 refuse() {
     echo "prodmee-entrypoint: refusing to start: $1" >&2

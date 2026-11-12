@@ -1,9 +1,19 @@
 // The custom fetch used by the generated client (Orval `override.mutator`, P1-01 S8). This file
 // and src/api/generated/ are the only network code in the web app (ESLint blocks fetch elsewhere).
 //
-// It adds the bearer token and Accept-Language, and turns any 401 into "signed out".
+// It adds the bearer token, Accept-Language and the active company (X-Company, P1-02 D9). It turns
+// any 401 into "signed out", and a 403 company_access_denied into "pick another company".
 
-import { getRequestLocale, getToken, clearToken, notifyUnauthorized } from './session'
+import {
+  clearCompany,
+  clearToken,
+  getCompany,
+  getRequestLocale,
+  getToken,
+  notifyCompanyLost,
+  notifyUnauthorized,
+} from './session'
+import { errorCode } from './errors'
 
 export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers)
@@ -15,6 +25,11 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     headers.set('Authorization', `Bearer ${token}`)
   }
 
+  const company = getCompany()
+  if (company) {
+    headers.set('X-Company', company)
+  }
+
   const response = await fetch(url, { ...options, headers })
 
   if (response.status === 401 && token) {
@@ -24,6 +39,11 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
 
   const text = [204, 205, 304].includes(response.status) ? '' : await response.text()
   const data: unknown = text ? JSON.parse(text) : {}
+
+  if (response.status === 403 && company && errorCode(data) === 'company_access_denied') {
+    clearCompany()
+    notifyCompanyLost()
+  }
 
   return { data, status: response.status, headers: response.headers } as T
 }

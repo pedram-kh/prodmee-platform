@@ -6,15 +6,13 @@ use App\Support\Api\ApiError;
 use App\Support\Api\Attributes\ApiErrors;
 use Dedoc\Scramble\Extensions\OperationExtension;
 use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\Generator\Reference;
-use Dedoc\Scramble\Support\Generator\Response;
 use Dedoc\Scramble\Support\RouteInfo;
 
 /**
  * Documents the domain errors declared with #[ApiErrors(...)] on a controller action. OpenAPI has
- * one response per status, so a domain error that shares a status with another documented error
- * (for example 422 invalid_code next to 422 validation_failed) is merged into one response that
- * lists every code (P1-01).
+ * one response per status, so every code of one status is merged into one response, together with
+ * the code of a response Scramble already inferred for that status (P1-01; generalised in P1-02,
+ * where several 409 codes share one action).
  */
 final class DomainErrorsExtension extends OperationExtension
 {
@@ -25,56 +23,37 @@ final class DomainErrorsExtension extends OperationExtension
             return;
         }
 
+        /** @var array<int, array{codes: list<string>, descriptions: list<string>}> $byStatus */
+        $byStatus = [];
         foreach ($method->getAttributes(ApiErrors::class) as $attribute) {
             foreach ($attribute->newInstance()->errors as $errorClass) {
-                $this->document($operation, $errorClass);
+                [$status, $code, $description] = self::describe($errorClass);
+                if ($status === null) {
+                    continue;
+                }
+                $byStatus[$status]['codes'][] = $code;
+                $byStatus[$status]['descriptions'][] = $description;
             }
+        }
+
+        foreach ($byStatus as $status => $group) {
+            ErrorResponses::merge($operation, $this->openApiTransformer->getComponents(), $status, $group['codes'], $group['descriptions']);
         }
     }
 
     /**
      * @param  class-string<ApiError>  $errorClass
+     * @return array{0: int|null, 1: string, 2: string}
      */
-    private function document(Operation $operation, string $errorClass): void
+    private static function describe(string $errorClass): array
     {
         $code = defined("$errorClass::CODE") ? constant("$errorClass::CODE") : null;
         $status = defined("$errorClass::STATUS") ? constant("$errorClass::STATUS") : null;
         $description = defined("$errorClass::DESCRIPTION") ? constant("$errorClass::DESCRIPTION") : null;
         if (! is_string($code) || ! is_int($status)) {
-            return;
+            return [null, '', ''];
         }
 
-        $codes = [$code];
-        $withFields = false;
-        $descriptions = [is_string($description) ? $description : $code];
-        $kept = [];
-
-        foreach ($operation->responses ?? [] as $existing) {
-            $resolved = $existing instanceof Reference
-                ? $this->openApiTransformer->getComponents()->get($existing)
-                : $existing;
-
-            if ($resolved instanceof Response && (int) $resolved->code === $status) {
-                // Merge: the only shared status today is 422 with validation_failed (+ fields).
-                if ($status === 422) {
-                    array_unshift($codes, 'validation_failed');
-                    array_unshift($descriptions, 'Validation failed');
-                    $withFields = true;
-                }
-
-                continue;
-            }
-
-            $kept[] = $existing;
-        }
-
-        $operation->responses = $kept;
-        $operation->addResponse(ErrorResponses::make(
-            $status,
-            implode('; or ', $descriptions),
-            array_values(array_unique($codes)),
-            $withFields,
-            fieldsRequired: false,
-        ));
+        return [$status, $code, is_string($description) ? $description : $code];
     }
 }

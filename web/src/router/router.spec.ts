@@ -11,6 +11,7 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1AuthLogout: vi.fn(),
   v1MeShow: vi.fn(),
   v1MeUpdate: vi.fn(),
+  v1MeCompanies: vi.fn(),
   v1Health: vi.fn(),
 }))
 
@@ -65,5 +66,14 @@ describe('the route guard', () => {
     await router.push('/status')
 
     expect(router.currentRoute.value.name).toBe('status')
+  })
+
+  it('sends a signed-out invitee to login and keeps the invitation link for after sign-in', async () => {
+    const router = createAppRouter()
+
+    await router.push('/invitations/accept?token=abc')
+
+    expect(router.currentRoute.value.name).toBe('login')
+    expect(router.currentRoute.value.query.redirect).toBe('/invitations/accept?token=abc')
   })
 })

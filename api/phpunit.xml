@@ -26,6 +26,7 @@
     <env name="APP_ENV" value="testing" force="true"/>
     <env name="APP_KEY" value="base64:jSFC+ZG7M2JRyTot7OtIPeqIXwjrn5T8+36OWrwol58=" force="true"/>
     <env name="APP_DEBUG" value="false" force="true"/>
+    <env name="WEB_URL" value="http://localhost:5180" force="true"/>
     <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
     <env name="BCRYPT_ROUNDS" value="4" force="true"/>
     <env name="BROADCAST_CONNECTION" value="null" force="true"/>

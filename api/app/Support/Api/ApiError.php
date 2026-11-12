@@ -18,4 +18,10 @@ class ApiError extends RuntimeException
     ) {
         parent::__construct($errorCode);
     }
+
+    /** @return array<string, string|int> extra response headers (for example Retry-After) */
+    public function headers(): array
+    {
+        return [];
+    }
 }

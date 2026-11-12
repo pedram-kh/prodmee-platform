@@ -29,7 +29,7 @@ final class ErrorRenderer
         }
 
         return match (true) {
-            $e instanceof ApiError => self::respond($e->errorCode, __($e->messageKey), $e->status),
+            $e instanceof ApiError => self::respond($e->errorCode, __($e->messageKey), $e->status, headers: $e->headers()),
             $e instanceof ValidationException => self::respond(
                 'validation_failed',
                 __('errors.validation_failed'),

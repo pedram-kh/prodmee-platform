@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 import * as api from '@/api/generated/prodmee'
-import { getToken, notifyUnauthorized, setToken } from '@/api/session'
+import { getCompany, getToken, notifyUnauthorized, setCompany, setToken } from '@/api/session'
 import { AuthStepError, useAuthStore } from './authStore'
 
 vi.mock('@/api/generated/prodmee', () => ({
@@ -11,6 +11,7 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1AuthLogout: vi.fn(),
   v1MeShow: vi.fn(),
   v1MeUpdate: vi.fn(),
+  v1MeCompanies: vi.fn(),
 }))
 
 const user = {
@@ -104,5 +105,16 @@ describe('authStore', () => {
     vi.mocked(api.v1MeShow).mockResolvedValueOnce(reply(401, { error: {} }))
     expect(await fresh.loadMe()).toBeNull()
     expect(fresh.isSignedIn).toBe(false)
+  })
+
+  it('signing out clears the stored company', async () => {
+    setToken('uuid|prodmee_t')
+    setCompany('0192f0c8-0000-7000-8000-00000000000a')
+    vi.mocked(api.v1AuthLogout).mockResolvedValue(reply(204, undefined))
+
+    await useAuthStore().logout()
+
+    expect(getToken()).toBeNull()
+    expect(getCompany()).toBeNull()
   })
 })

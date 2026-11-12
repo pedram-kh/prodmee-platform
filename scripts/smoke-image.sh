@@ -46,7 +46,7 @@ cleanup
 app_key="base64:$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
 envs=(
     "APP_KEY=${app_key}"
-    "APP_URL=http://127.0.0.1:${web_port}"
+    "APP_URL=http://127.0.0.1:${web_port}" "WEB_URL=http://127.0.0.1:5180"
     "DB_CONNECTION=pgsql" "DB_HOST=${svc_host}" "DB_PORT=5440"
     "DB_DATABASE=${smoke_db}" "DB_USERNAME=prodmee" "DB_PASSWORD=prodmee-local"
     "REDIS_CLIENT=phpredis" "REDIS_HOST=${svc_host}" "REDIS_PORT=6390"
@@ -114,6 +114,10 @@ expect_refusal() {
 # 1. A missing required setting stops the container (exit 64) and names the setting.
 run_args APP_KEY
 expect_refusal "${prefix}-no-key" "1. missing APP_KEY" "APP_KEY" "${args[@]}"
+
+# 1c. Without WEB_URL, invitation links would point nowhere useful (P1-02, P14 = A).
+run_args WEB_URL
+expect_refusal "${prefix}-no-web-url" "1c. missing WEB_URL" "WEB_URL" "${args[@]}"
 
 # 1b. APP_DEBUG on in production stops the container (exit 64) (condition C2).
 run_args

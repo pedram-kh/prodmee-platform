@@ -35,6 +35,11 @@ inline=$(grep -oE '<script(>| [^>]*>)' dist/index.html | grep -v ' src=' || true
 [ -z "$inline" ] || fail "dist/index.html has an inline script, which the CSP would block: $inline"
 pass "CSP meta tag present and strict: ${csp#*content=}"
 
+# No referrer to any site, so an invitation token in the address never leaks (P1-02, C2).
+grep -qE '<meta name="referrer" content="no-referrer"' dist/index.html \
+    || fail "dist/index.html has no <meta name=\"referrer\" content=\"no-referrer\">"
+pass "referrer policy: no-referrer"
+
 npx vite preview --host 127.0.0.1 --port "$port" --strictPort >/tmp/prodmee-smoke-web.log 2>&1 &
 preview=$!
 trap 'kill "$preview" 2>/dev/null || true' EXIT

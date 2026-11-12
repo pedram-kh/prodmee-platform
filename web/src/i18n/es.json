@@ -51,6 +51,86 @@
   "home": {
     "greeting": "Hola, {name}",
     "signOut": "Cerrar sesión",
-    "statusLink": "Estado del sistema"
+    "statusLink": "Estado del sistema",
+    "membersLink": "Miembros"
+  },
+  "roles": {
+    "owner": "Propietario",
+    "admin": "Administrador",
+    "member": "Miembro",
+    "external": "Externo"
+  },
+  "company": {
+    "switcher": {
+      "label": "Empresa"
+    },
+    "none": {
+      "title": "Todavía no perteneces a ninguna empresa",
+      "body": "Pide a un propietario o administrador que te invite y abre el enlace del correo."
+    },
+    "lost": "Ya no tienes acceso a esa empresa."
+  },
+  "members": {
+    "title": "Miembros",
+    "back": "Volver al inicio",
+    "you": "(tú)",
+    "columns": {
+      "name": "Nombre",
+      "email": "Correo",
+      "role": "Rol",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "status": {
+      "active": "Activo",
+      "disabled": "Desactivado"
+    },
+    "actions": {
+      "disable": "Desactivar",
+      "enable": "Activar",
+      "confirmDisable": "{name} perderá el acceso a esta empresa de inmediato. ¿Continuar?"
+    },
+    "invite": {
+      "title": "Invitar a alguien",
+      "email": "Correo",
+      "name": "Nombre",
+      "role": "Rol",
+      "submit": "Enviar invitación",
+      "sent": "Invitación enviada a {email}."
+    },
+    "invitations": {
+      "title": "Invitaciones pendientes",
+      "none": "No hay invitaciones pendientes.",
+      "expires": "Caduca el {date}",
+      "expired": "Caducada",
+      "notSent": "Aún no enviada",
+      "inviterNotAllowed": "Quien invitó ya no tiene permiso: reenvíala en tu nombre o revócala.",
+      "resend": "Reenviar",
+      "revoke": "Revocar",
+      "invitedBy": "Invitado por {name}"
+    }
+  },
+  "invitation": {
+    "accept": {
+      "title": "Unirte a {company}",
+      "body": "{inviter} te ha invitado a unirte a {company} como {role}.",
+      "submit": "Aceptar y continuar",
+      "loading": "Comprobando la invitación…",
+      "invalid": "Este enlace de invitación no es válido o ha caducado. Pide uno nuevo.",
+      "wrongEmail": "Esta invitación se envió a otro correo. Cierra sesión e inicia sesión con ese correo.",
+      "memberDisabled": "Tu membresía en esta empresa está desactivada. Pregunta a un propietario o administrador.",
+      "signOut": "Cerrar sesión"
+    }
+  },
+  "errors": {
+    "lastOwner": "Una empresa necesita al menos un propietario activo.",
+    "alreadyMember": "Esta persona ya es miembro.",
+    "memberDisabled": "La membresía de esta persona está desactivada. Actívala en la lista de arriba.",
+    "invitationPending": "Ya hay una invitación pendiente para este correo. Reenvíala en su lugar.",
+    "invitationClosed": "Esta invitación ya fue aceptada o revocada.",
+    "rateLimited": "Demasiadas invitaciones. Espera e inténtalo de nuevo.",
+    "forbidden": "No tienes permiso para hacer esto.",
+    "invalid": "Revisa los campos e inténtalo de nuevo.",
+    "generic": "Algo ha fallado. Inténtalo de nuevo."
   }
 }

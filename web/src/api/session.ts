@@ -5,8 +5,11 @@
 // The main defence against theft is the Content-Security-Policy (C1) and the 30-day lifetime.
 
 const TOKEN_KEY = 'prodmee.token'
+// The active company, sent as X-Company by src/api/http.ts only (P1-02, D9).
+const COMPANY_KEY = 'prodmee.company'
 
 let unauthorizedHandler: (() => void) | null = null
+let companyLostHandler: (() => void) | null = null
 let currentLocale = 'en'
 
 function storage(): Storage | null {
@@ -44,4 +47,25 @@ export function onUnauthorized(handler: () => void): void {
 
 export function notifyUnauthorized(): void {
   unauthorizedHandler?.()
+}
+
+export function getCompany(): string | null {
+  return storage()?.getItem(COMPANY_KEY) ?? null
+}
+
+export function setCompany(companyId: string): void {
+  storage()?.setItem(COMPANY_KEY, companyId)
+}
+
+export function clearCompany(): void {
+  storage()?.removeItem(COMPANY_KEY)
+}
+
+/** Registered by the company store: called when the API refuses the stored X-Company. */
+export function onCompanyLost(handler: () => void): void {
+  companyLostHandler = handler
+}
+
+export function notifyCompanyLost(): void {
+  companyLostHandler?.()
 }

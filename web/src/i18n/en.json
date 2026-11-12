@@ -51,6 +51,86 @@
   "home": {
     "greeting": "Hello, {name}",
     "signOut": "Sign out",
-    "statusLink": "System status"
+    "statusLink": "System status",
+    "membersLink": "Members"
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "member": "Member",
+    "external": "External"
+  },
+  "company": {
+    "switcher": {
+      "label": "Company"
+    },
+    "none": {
+      "title": "You are not in a company yet",
+      "body": "Ask an owner or admin to invite you, then open the link in the email."
+    },
+    "lost": "You no longer have access to that company."
+  },
+  "members": {
+    "title": "Members",
+    "back": "Back to home",
+    "you": "(you)",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "actions": {
+      "disable": "Disable",
+      "enable": "Enable",
+      "confirmDisable": "{name} will lose access to this company at once. Continue?"
+    },
+    "invite": {
+      "title": "Invite someone",
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "submit": "Send invitation",
+      "sent": "Invitation sent to {email}."
+    },
+    "invitations": {
+      "title": "Pending invitations",
+      "none": "No pending invitations.",
+      "expires": "Expires {date}",
+      "expired": "Expired",
+      "notSent": "Not sent yet",
+      "inviterNotAllowed": "Inviter no longer allowed: resend it under your name, or revoke it.",
+      "resend": "Resend",
+      "revoke": "Revoke",
+      "invitedBy": "Invited by {name}"
+    }
+  },
+  "invitation": {
+    "accept": {
+      "title": "Join {company}",
+      "body": "{inviter} invited you to join {company} as {role}.",
+      "submit": "Accept and continue",
+      "loading": "Checking the invitation…",
+      "invalid": "This invitation link is not valid or has expired. Ask for a new one.",
+      "wrongEmail": "This invitation was sent to a different email. Sign out and sign in with that email.",
+      "memberDisabled": "Your membership in this company is disabled. Ask an owner or admin.",
+      "signOut": "Sign out"
+    }
+  },
+  "errors": {
+    "lastOwner": "A company needs at least one active owner.",
+    "alreadyMember": "This person is already a member.",
+    "memberDisabled": "This person's membership is disabled. Enable it in the list above instead.",
+    "invitationPending": "There is already a pending invitation for this email. Resend it instead.",
+    "invitationClosed": "This invitation was already accepted or revoked.",
+    "rateLimited": "Too many invitations. Please wait and try again.",
+    "forbidden": "You are not allowed to do this.",
+    "invalid": "Check the fields and try again.",
+    "generic": "Something went wrong. Please try again."
   }
 }
