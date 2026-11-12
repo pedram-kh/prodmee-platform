@@ -20,8 +20,8 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-12 (P1-02)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-02: review fixes` on `chunk/p1-02-companies`. **Not pushed**; `origin/main` is `ac8ec6f`
-  (P1-01 closed: walk passed, CI green, `main` fast-forwarded).
+- HEAD: `P1-02: walk and clearance` on `chunk/p1-02-companies`, cleared for push; `main`
+  fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
 - Done:
   - P1-02 S1–S8: companies, memberships and roles, invitations (C1 inviter re-check, C2
     no-referrer), switcher, members and accept pages, `company:create`, `WEB_URL`.
@@ -30,8 +30,8 @@ to `resumption-history.md`._
   - Break-reverts BR1–BR27. End-to-end runs EN/ES on desktop and phone (three browser profiles).
   - Claude's review F1 fixed: `CompanyBuilder` guards every write path of a company-owned model.
 - Open threads:
-  - Claude reviews P1-02, then Pedram's walk (W1–W6 in `P1-02-review.md`), then the push, a green
-    CI run, and `main` fast-forwards (TD-008).
+  - Claude's review (F1 fixed in `9234ca3`); Pedram's walk passed W1–W6 (`P1-02-walk.md`); push
+    cleared 2026-11-12. CI run URLs go in `P1-02-review.md` and the change log once green.
   - **C4:** the two-connection lock test (`tests/Feature/Concurrency/OwnerLockTest.php`) has not run
     on GitHub yet. If it is flaky or behaves differently there, stop and report; never loosen it.
   - Tech debt TD-011 (widened) and TD-019 to TD-022 (RLS, `mail.outbound`, `user:disable` and the

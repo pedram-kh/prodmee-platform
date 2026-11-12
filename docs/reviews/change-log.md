@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P1-02 — Companies, roles, invitations, switcher, fail-closed tenancy — Landed (not pushed)
+### P1-02 — Companies, roles, invitations, switcher, fail-closed tenancy — Landed
 - Why: every later feature lives inside a company; one company must never see another's data
 - What:
   - Companies with owner, admin, member and external roles; `company:create` for the first one.
@@ -29,9 +29,10 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: NONE — no environment exists; new empty tables; no migration writes a row
 - Deploy obligation: none (no environment yet). At the Staging chunk: migrations, `WEB_URL` (now
   required by the image), `company:create` for the first company, and RLS (TD-019)
-- Commits: `2817f20` (inventory and plan), `60d22c4` (feature), `c39d21d` (docs), `P1-02: review
-  fixes` (F1: every write path guarded by `CompanyBuilder`, found in Claude's code review) · CI: after
-  the push
+- Commits: `2817f20` (inventory and plan), `60d22c4` (feature), `c39d21d` (docs), `9234ca3` (review
+  fixes; F1: every write path guarded by `CompanyBuilder`, found in Claude's code review),
+  `P1-02: walk and clearance` · CI: after the push
+- Walk: passed 2026-11-12, W1–W6 (`P1-02-walk.md`); Claude cleared the push
 - Review: docs/reviews/P1-02-review.md
 
 ### P1-01 — Accounts and login by email code — Landed
