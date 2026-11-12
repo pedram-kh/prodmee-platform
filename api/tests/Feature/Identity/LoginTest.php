@@ -7,6 +7,7 @@ use App\Domain\Identity\Models\LoginCode;
 use App\Domain\Identity\Models\User;
 use App\Support\Security\Hmac;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
@@ -199,4 +200,32 @@ test('login events are logged without the code or the raw email', function () {
     foreach (['ana@example.test', 'nobody@example.test', $code, hash('sha256', 'ana@example.test')] as $forbidden) {
         expect(str_contains($all, $forbidden))->toBeFalse("leaked into logs: $forbidden");
     }
+});
+
+test('a code with five attempts used is refused even with the right code, and the counter stays at five', function () {
+    User::factory()->create(['email' => 'ana@example.test']);
+    $code = issueCode('ana@example.test');
+    LoginCode::query()->update(['attempts' => 5]);
+
+    expect(login('ana@example.test', $code)->assertStatus(422)->getContent())->toBe(GENERIC_FAILURE);
+    login('ana@example.test', $code, '10.1.5.2')->assertStatus(422);
+
+    expect(LoginCode::query()->sole()->attempts)->toBe(5)
+        ->and(User::query()->sole()->tokens()->count())->toBe(0);
+});
+
+test('the attempt limit is enforced by the database update, not by the value read earlier', function () {
+    // P1-01 review F1: concurrent verifies must not all pass the limit check with a stale count.
+    // Simulate another request using up the attempts between our read and our update: as soon as
+    // AttemptLogin has loaded the code (attempts = 0), the database row is moved to 5.
+    User::factory()->create(['email' => 'ana@example.test']);
+    $code = issueCode('ana@example.test');
+
+    LoginCode::retrieved(function (LoginCode $loaded) {
+        DB::table('login_codes')->where('id', $loaded->id)->update(['attempts' => 5]);
+    });
+
+    expect(login('ana@example.test', $code)->assertStatus(422)->getContent())->toBe(GENERIC_FAILURE);
+    expect(LoginCode::query()->sole()->attempts)->toBe(5)
+        ->and(User::query()->sole()->tokens()->count())->toBe(0);
 });

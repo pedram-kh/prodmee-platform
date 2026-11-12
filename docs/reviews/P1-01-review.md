@@ -1,8 +1,8 @@
 # P1-01 Accounts and login by email code — review
 
-Status: **Open — built; awaiting review** · Branch: `chunk/p1-01-login` · Commits: the
-`P1-01: accounts and login by email code` feature commit and the docs commit · CI: none yet (not
-pushed) · Pushed: **no**
+Status: **Accepted with one required fix (F1), fixed** · Branch: `chunk/p1-01-login` · Commits:
+`59bfb99` (feature), `ed928bd` (docs), and `P1-01: review fixes` · CI: none yet (not pushed) ·
+Pushed: **no**
 
 PROD-DATA RISK: NONE — no environment exists; three new empty tables; no migration writes a row;
 local runs used the throwaway `prodmee_smoke` and `prodmee_test` databases.
@@ -570,5 +570,139 @@ needs the values from `api/.env.example` for the queue (`QUEUE_CONNECTION=redis`
 - **Already in the inventory-and-plan commit:** the `PHASES.md` chunk list, and the
   `PROCESS.md`/`KB-INDEX.md` wording.
 - The change log and resumption Part 2.
+
+## Review fixes (Claude's code review, 2026-11-12)
+
+### F1 — the attempt limit was not atomic
+
+**Found in Claude's code review, not by a test (F2).** None of the 110 tests, 18 break-reverts or the
+end-to-end runs caught it, because they never ran verifies concurrently.
+
+- **The defect.** `AttemptLogin` incremented the counter, then checked the limit against
+  `$record->attempts + 1`, the value read *before* the increment. Concurrent verifies of one code
+  would all read `attempts = 0`, all pass the check, and all compare the code. So the
+  5-attempt limit did not hold under concurrency: one code could get far more than 5 guesses in
+  parallel. The per-IP limit of 10 per minute only partly bounded this.
+- **The fix.** Counting and checking are now one statement:
+  `update login_codes set attempts = attempts + 1 where id = ? and attempts < 5 returning attempts`.
+  No row returned means no attempts left, which fails as `locked`. The value read earlier is no
+  longer used for the limit.
+- **Tests:**
+  - (a) `a code with five attempts used is refused even with the right code, and the counter stays
+    at five`.
+  - (b) `the attempt limit is enforced by the database update, not by the value read earlier`. It
+    moves the database row to 5 through the model's `retrieved` event, right after `AttemptLogin`
+    loaded the code, so only a guard inside the SQL can refuse it.
+- **Break-revert BR19** (verbatim in `P1-01-break-reverts.md`): restoring the read-then-compare
+  version makes (b) fail with **200 instead of 422** (the stale count let the sign-in through), and
+  (a) fail with the counter at **7 instead of 5**. Both pass after the revert.
+- **What this says about the process:** concurrency rules need a test that changes the database
+  under the code, not only sequential requests. Noted in resumption "Traps learned".
+
+### Gate board after the fix (verbatim)
+
+```text
+$ git rev-parse --abbrev-ref HEAD
+chunk/p1-01-login
+exit=0
+
+$ docker compose up -d --wait 2>&1 | grep -c Healthy
+4
+exit=0
+
+$ cd api && composer test 2>&1 | sed 's/\[[0-9;]*m//g' | tail -4
+
+  Tests:    112 passed (577 assertions)
+  Duration: 7.02s
+
+exit=0
+
+$ cd api && composer analyse 2>&1 | tail -2
+ [OK] No errors                                                                 
+
+exit=0
+
+$ cd api && composer format:check
+{"tool":"pint","result":"passed"}exit=0
+
+$ cd api && composer audit --no-dev --abandoned=report
+No security vulnerability advisories found.
+exit=0
+
+$ cd web && npm ci 2>&1 | tail -2
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+exit=0
+
+$ cd web && npm run typecheck
+
+> prodmee-web@0.0.0 typecheck
+> vue-tsc --build
+
+exit=0
+
+$ cd web && npm run lint
+
+> prodmee-web@0.0.0 lint
+> eslint .
+
+exit=0
+
+$ cd web && npm run format:check
+
+> prodmee-web@0.0.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+$ cd web && npm run test 2>&1 | sed 's/\[[0-9;]*m//g' | tail -6
+
+ Test Files  8 passed (8)
+      Tests  29 passed (29)
+   Start at  08:47:57
+   Duration  464ms (transform 244ms, setup 46ms, import 512ms, tests 116ms, environment 1.62s)
+
+exit=0
+
+$ cd web && npm run i18n:check
+
+> prodmee-web@0.0.0 i18n:check
+> node scripts/i18n-check.ts
+
+i18n:check passed: locales in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/src/i18n have identical keys and no empty values.
+exit=0
+
+$ cd web && npm audit --omit=dev --audit-level=low
+found 0 vulnerabilities
+exit=0
+
+$ scripts/check-contract.sh 2>&1 | sed 's/\[[0-9;]*m//g' | tail -1
+Contract check passed: api/openapi and web/src/api/generated match the code.
+exit=0
+
+$ docker build -q -t prodmee-api:local api/
+sha256:6958c7d30873bdee26e221116bbb9d496855346c85d06007de38e304d140abdd
+exit=0
+
+$ scripts/smoke-image.sh prodmee-api:local 2>&1 | tail -3
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+== Image smoke test passed.
+exit=0
+
+$ scripts/smoke-web.sh 2>&1 | sed 's/\[[0-9;]*m//g' | grep -E 'PASS|FAIL|passed'
+PASS  build: 12 files in dist/
+PASS  CSP meta tag present and strict: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+PASS  GET / -> 200, contains <div id="app">
+PASS  GET /assets/index-D5pH8jLr.js -> 200
+PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
+== Web smoke test passed.
+exit=0
+
+$ docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color=false
+exit=0
+```
 
 _Provenance: drafted by Claude Code, reviewed read-only by Claude_

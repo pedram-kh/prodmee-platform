@@ -27,7 +27,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: NONE — no environment exists; new empty tables; no migration writes a row
 - Deploy obligation: none (no environment yet). At the Staging chunk: migrations, `user:create` for
   the first account, `CORS_ALLOWED_ORIGINS`, and the CSP header (TD-013)
-- Commits: the feature commit and the docs commit · CI: after the push
+- Commits: `59bfb99` (feature), `ed928bd` (docs), `P1-01: review fixes` (F1: atomic attempt limit,
+  found in Claude's code review) · CI: after the push
 - Review: docs/reviews/P1-01-review.md
 
 ### P0-03 — Production image, smoke-tested in CI; staging moved to the end of phase 2 — Landed

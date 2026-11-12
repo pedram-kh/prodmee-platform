@@ -20,7 +20,7 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-12 (P1-01)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: the P1-01 docs commit on `chunk/p1-01-login`. **Not pushed**; `origin/main` is `53f0cfc`.
+- HEAD: `P1-01: review fixes` on `chunk/p1-01-login`. **Not pushed**; `origin/main` is `53f0cfc`.
 - Done:
   - P1-01: accounts, email-code sign-in, tokens, `me`, `user:create` and `user:disable`; the error
     envelope; CORS; the public-route allowlist; domain boundaries; the PII coverage test.
@@ -43,6 +43,8 @@ to `resumption-history.md`._
   - OpenAPI has one response per status; merge domain errors with `#[ApiErrors]`.
   - Node 26's global `localStorage` shadows jsdom's (see `src/test/setup.ts`).
   - Quote Pest `--filter` values in scripts, or the runner errors instead of failing.
+  - Limits and single-use rules must be enforced inside the SQL statement, and tested by changing the
+    database under the code (review F1: the attempt limit read a stale count).
 
 ### Previous close — 2026-11-12 (P0-03)
 - Active phase: **1 — Foundation** (phase 0 closed 2026-11-12, `ACTIVE-PHASE.md`)

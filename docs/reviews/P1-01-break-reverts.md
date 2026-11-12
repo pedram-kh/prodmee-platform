@@ -1,6 +1,6 @@
 # P1-01 break-reverts
 
-Status: Complete (local BR1–BR18) · 2026-11-12 · Author: Claude Code · Branch `chunk/p1-01-login`
+Status: Complete (local BR1–BR19) · 2026-11-12 · Author: Claude Code · Branch `chunk/p1-01-login`
 (feature tree staged, committed afterwards, unchanged since the run)
 
 Method (STANDARDS §4.1):
@@ -34,6 +34,7 @@ Method (STANDARDS §4.1):
 | BR16 | Domain boundaries | A scratch Identity class uses `App\Domain\Tenancy\Models\Company` | `a domain uses another domain only through its Services` | **Failed as expected**; passes after removal |
 | BR17 (C1) | The production build carries the CSP | The CSP plugin removed from `vite.config.ts` | `scripts/smoke-web.sh`: "dist/index.html has no Content-Security-Policy meta tag" | **Failed as expected**; passes after revert |
 | BR18 (C2) | No plain hash of an email in logs | `Hmac::email` returns `sha256(email)` | `login events are logged without the code or the raw email` | **Failed as expected** |
+| BR19 (review F1) | The attempt limit holds under concurrency | The read-then-compare attempt check restored | `the attempt limit is enforced by the database update…` (200 instead of 422) and `a code with five attempts used…` (counter 7 instead of 5) | **Failed as expected**; both pass after revert |
 
 ## Honest note — the first run was invalid and was discarded
 
@@ -576,4 +577,49 @@ exit=0
 $ git diff --stat -- api web scripts .github docker
 exit=0
 
+```
+
+## BR19 — added after Claude's review (F1), verbatim
+
+```text
+## BR19 (review F1) — the read-then-compare attempt check restored
+$ python3 /tmp/br19.py
+mutated api/app/Domain/Identity/Actions/AttemptLogin.php (restored the read-then-compare version)
+exit=0
+
+$ git diff --stat -- api
+ api/app/Domain/Identity/Actions/AttemptLogin.php | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+exit=0
+
+$ cd api && vendor/bin/pest --colors=never --filter='the attempt limit is enforced by the database update' tests/Feature/Identity/LoginTest.php 2>&1 | grep -v '^\s*$' | grep -E 'FAIL|PASS|⨯|✓|Failed|Expected|Tests:' | head -8
+   FAIL  Tests\Feature\Identity\LoginTest
+  ⨯ the attempt limit is enforced by the database update, not by the va… 0.17s  
+   FAILED  Tests\Feature\Identity\LoginTest > the attempt limit is enforced…    
+  Expected response status code [422] but received 200.
+Failed asserting that 200 is identical to 422.
+  ➜ 228▕     expect(login('ana@example.test', $code)->assertStatus(422)->getContent())->toBe(GENERIC_FAILURE);
+  Tests:    1 failed (2 assertions)
+exit=1
+
+$ cd api && vendor/bin/pest --colors=never --filter='five attempts used' tests/Feature/Identity/LoginTest.php 2>&1 | grep -v '^\s*$' | grep -E 'FAIL|PASS|⨯|✓|Failed|Expected|Tests:' | head -8
+   FAIL  Tests\Feature\Identity\LoginTest
+  ⨯ a code with five attempts used is refused even with the right code,… 0.17s  
+   FAILED  Tests\Feature\Identity\LoginTest > a code with five attempts used…   
+  Failed asserting that 7 is identical to 5.
+    210▕     expect(login('ana@example.test', $code)->assertStatus(422)->getContent())->toBe(GENERIC_FAILURE);
+  Tests:    1 failed (5 assertions)
+exit=1
+
+$ git checkout -- api/app/Domain/Identity/Actions/AttemptLogin.php
+exit=0
+
+$ git diff --stat -- api
+exit=0
+
+$ cd api && vendor/bin/pest --colors=never --filter='the attempt limit is enforced by the database update' tests/Feature/Identity/LoginTest.php 2>&1 | tail -3
+  Tests:    1 passed (5 assertions)
+  Duration: 0.18s
+
+exit=0
 ```
