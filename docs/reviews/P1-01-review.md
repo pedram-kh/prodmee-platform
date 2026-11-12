@@ -1,8 +1,8 @@
 # P1-01 Accounts and login by email code — review
 
-Status: **Accepted with one required fix (F1), fixed** · Branch: `chunk/p1-01-login` · Commits:
-`59bfb99` (feature), `ed928bd` (docs), and `P1-01: review fixes` · CI: none yet (not pushed) ·
-Pushed: **no**
+Status: **Cleared — walk passed** (2026-11-12; walk: `P1-01-walk.md`, W1–W5 OK) · Branch:
+`chunk/p1-01-login` · Commits: `59bfb99` (feature), `ed928bd` (docs), `9fec72a` (review fixes, F1),
+and `P1-01: walk and clearance` · CI: after the push · Pushed: after clearance
 
 PROD-DATA RISK: NONE — no environment exists; three new empty tables; no migration writes a row;
 local runs used the throwaway `prodmee_smoke` and `prodmee_test` databases.

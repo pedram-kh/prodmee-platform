@@ -20,15 +20,18 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-12 (P1-01)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-01: review fixes` on `chunk/p1-01-login`. **Not pushed**; `origin/main` is `53f0cfc`.
+- HEAD: `P1-01: walk and clearance` on `chunk/p1-01-login`, cleared for push; `main` fast-forwards
+  to the chunk tip after a green CI run at that exact commit (TD-008).
 - Done:
   - P1-01: accounts, email-code sign-in, tokens, `me`, `user:create` and `user:disable`; the error
     envelope; CORS; the public-route allowlist; domain boundaries; the PII coverage test.
   - Web login, guard and home, with the CSP in the build.
-  - Break-reverts BR1–BR18. End-to-end runs EN/ES on desktop and phone against the production build.
+  - Break-reverts BR1–BR19 (BR19: review fix F1). End-to-end runs EN/ES on desktop and phone against
+    the production build.
+  - Claude's review (F1 fixed in `9fec72a`); Pedram's walk passed W1–W5 (`P1-01-walk.md`); push
+    cleared 2026-11-12.
 - Open threads:
-  - Claude reviews P1-01, then Pedram's walk (commands in `P1-01-review.md`), then the push, a green
-    CI run, and `main` fast-forwards (TD-008).
+  - CI run URLs for P1-01 are recorded in `P1-01-review.md` and the change log once green.
   - Tech debt TD-011 to TD-018 (login events, token storage, CSP header, code-burning, device list,
     `last_used_at`, verify timing, field messages).
   - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain (M4 also

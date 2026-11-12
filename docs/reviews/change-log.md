@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P1-01 — Accounts and login by email code — Landed (not pushed)
+### P1-01 — Accounts and login by email code — Landed
 - Why: the first real feature; every later chunk needs a signed-in user
 - What:
   - Accounts (`users`) created by `user:create`.
@@ -27,8 +27,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: NONE — no environment exists; new empty tables; no migration writes a row
 - Deploy obligation: none (no environment yet). At the Staging chunk: migrations, `user:create` for
   the first account, `CORS_ALLOWED_ORIGINS`, and the CSP header (TD-013)
-- Commits: `59bfb99` (feature), `ed928bd` (docs), `P1-01: review fixes` (F1: atomic attempt limit,
-  found in Claude's code review) · CI: after the push
+- Commits: `59bfb99` (feature), `ed928bd` (docs), `9fec72a` (review fixes; F1: atomic attempt limit,
+  found in Claude's code review), `P1-01: walk and clearance` · CI: after the push
+- Walk: passed 2026-11-12, W1–W5 (`P1-01-walk.md`); Claude cleared the push
 - Review: docs/reviews/P1-01-review.md
 
 ### P0-03 — Production image, smoke-tested in CI; staging moved to the end of phase 2 — Landed
