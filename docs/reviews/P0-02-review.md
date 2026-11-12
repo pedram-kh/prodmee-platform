@@ -3,8 +3,9 @@
 Status: **Cleared — walk passed** (2026-11-12; walk: `P0-02-walk.md`) · Branch: `chunk/p0-02-ci` ·
 Commits: `f8a6060` (feature), `e334b13` (docs draft), `cceda54` (workflow review fix W1), and the
 closing docs commit · CI: proven on the scratch branch (RR0 green, RR1 api red, RR2 contract red, run
-URLs below). The chunk branch itself has **no CI run yet**; that comes with the push after clearance
-(TD-008 process) · Pushed: **no** (only the deleted scratch branch was pushed, as D9 allows)
+URLs below). **Chunk branch CI: green on `api`, `web` and `contract` at `9b322f9`**: https://github.com/pedram-kh/prodmee-platform/actions/runs/43126034480 ·
+Pushed after clearance (`chunk/p0-02-ci`, then `main` by fast-forward after a green run at that exact
+commit, per TD-008)
 
 PROD-DATA RISK: NONE — no environment exists; CI uses throwaway service containers only; the local
 change touched only the empty local S3 stand-in.
@@ -516,10 +517,9 @@ committed).
 12. **RR2 differs from the plan's wording.** It uses an operation summary instead of a new body key,
     so that only `contract` turns red; a new key would also fail `HealthTest`'s exact-JSON assertion.
     Explained in the break-reverts file.
-13. **The chunk branch has not run in CI yet.** The scratch branch's RR0 ran the identical tree
-    (`cceda54`), and the docs commits after it change only `docs/`. STANDARDS §4.4's run at the
-    pushed commit happens when the chunk branch is pushed after clearance. `main` then fast-forwards
-    only after that run is green (TD-008).
+13. **Chunk branch CI (STANDARDS §4.4).** The first push of `chunk/p0-02-ci` (`9b322f9`) ran green
+    on all three jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/43126034480. This docs commit records it and is pushed and checked again before `main`
+    fast-forwards to it (TD-008).
 
 ## W1 — workflow review fix (verbatim)
 

@@ -20,16 +20,16 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-12 (P0-02)
 - Active phase: 0 — Setup
-- HEAD: the P0-02 closing docs commit on `chunk/p0-02-ci` (after `cceda54`). **Not pushed**;
-  `origin/main` is `7c5b055`.
+- HEAD: `main` = `origin/main` at the `P0-02: CI run recorded` commit (fast-forwarded from
+  `chunk/p0-02-ci` after a green run at that commit).
 - Done:
   - P0-02 S1–S7: SeaweedFS (TD-002 closed), `engine-strict` with `npm ci`, the Scramble spec,
     the Orval client (TD-001 closed), and `ci.yml` with jobs `api`, `web` and `contract`.
   - CI proven on a deleted scratch branch: RR0 green, RR1 api red, RR2 contract red (run URLs in
     `P0-02-review.md`).
 - Open threads:
-  - Claude reviews P0-02, then the chunk branch is pushed, its CI run must be green, and `main`
-    fast-forwards (TD-008 process).
+  - P0-02 closed: walk passed (`P0-02-walk.md`), chunk branch green (https://github.com/pedram-kh/prodmee-platform/actions/runs/43126034480), `main` fast-forwarded
+    after green.
   - Pedram: enable SHA-pinned actions (P4). Optionally remove the `prodmee_minio-data` volume.
   - Earlier open questions: `03-DATA-MODEL.md` Q1–Q6, `MIGRATION-PLAN.md` M1–M6, error tracking
     vendor, domain.

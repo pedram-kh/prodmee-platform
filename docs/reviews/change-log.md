@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P0-02 — CI gates, maintained S3 stand-in, generated API client — Landed (not pushed)
+### P0-02 — CI gates, maintained S3 stand-in, generated API client — Landed
 - Why: every push must be checked by machines, not memory; the local S3 stand-in was unmaintained;
   the web app called the API through a hand-written client
 - What:
@@ -23,8 +23,10 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Deploy obligation: none (no environment yet)
 - Commits: `f8a6060` (feature), `e334b13` (docs draft), `cceda54` (workflow review fix), the closing
   docs commit · CI proof: RR0 https://github.com/pedram-kh/prodmee-platform/actions/runs/43122459612
-  (green), RR1 …/43122688163 (api red), RR2 …/43122860239 (contract red) · Chunk-branch CI run: after
-  the push
+  (green), RR1 …/43122688163 (api red), RR2 …/43122860239 (contract red) · Chunk-branch CI:
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/43126034480 (green at `9b322f9`)
+- Walk: docs/reviews/P0-02-walk.md (W1 passed, 2026-11-12) · `main` fast-forwarded after a green run
+  at the exact commit (TD-008)
 - Review: docs/reviews/P0-02-review.md
 
 ### P0-01 — Repository skeleton, local stack, empty apps — Landed
