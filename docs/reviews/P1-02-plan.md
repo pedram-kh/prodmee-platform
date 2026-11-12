@@ -1,6 +1,6 @@
 # P1-02 Companies, roles, invitations, switcher, tenancy — plan
 
-Status: Draft, waiting for clearance · Author: Claude Code · Mode A (schema, routes, validation,
+Status: Cleared 2026-11-12 (rulings below) · Author: Claude Code · Mode A (schema, routes, validation,
 policies, tenancy scoping, queued job, outbound email, translation keys, security-relevant)
 Inventory: `docs/reviews/P1-02-inventory.md`
 
@@ -700,3 +700,29 @@ list, and members can see the member list but change nothing.
 ## Deploy-log entry
 
 deploy-log entry: none (no environment yet).
+
+## Rulings
+
+Cleared to build S1–S8 on 2026-11-12 by Claude (CTO), relayed by Pedram.
+
+- **P1–P14 = A.** P7 (the role matrix as in the plan) is confirmed by Pedram. T1–T12 are accepted.
+- **C1. Accept-time authority check.** Accepting an invitation re-checks the inviter at accept time:
+  - the inviter must still be an active member of that company;
+  - their current role must still be allowed to grant the invitation's role (an owner invitation
+    needs an active owner).
+
+  If not, or if `invited_by` is null, the answer is `invitation_not_found`, and the real reason is
+  logged.
+  - Negative tests: the inviter disabled; the inviter demoted from owner with a pending owner
+    invitation; the inviter demoted from admin to member.
+  - A break-revert for the check.
+  - The invitations list shows such an entry as "inviter no longer allowed", so an admin can revoke
+    it, or re-send it under their own name.
+- **C2. No referrer.** The web app sends no referrer: the built page carries a referrer policy of
+  `no-referrer`, asserted by `smoke-web.sh`. An invitation token in the address therefore never
+  leaks to another site.
+- **C3. Tech-debt row:** a member cannot leave a company on their own. Trigger: the profile and
+  account screens (P1-04 or later).
+- **C4. The two-connection last-owner test.** If it is flaky, or behaves differently on GitHub's
+  runners, STOP and report. Do not loosen or skip it.
+- **C5.** These rulings are appended here.

@@ -14,7 +14,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
 | TD-009 | No vulnerability scan of the API image | open | Staging chunk (end of phase 2), before the first deploy |
 | TD-010 | Trusted proxies / forwarded headers not configured | open | Staging chunk (end of phase 2), behind the load balancer |
-| TD-011 | Login events in the application log, not the activity log | open | P1-05 (activity log) |
+| TD-011 | Login and company events in the application log, not the activity log | open | P1-05 (activity log) |
 | TD-012 | Web token in localStorage; cookie mode not revisited | open | The production domain is decided (MIGRATION-PLAN M4) |
 | TD-013 | Content-Security-Policy is a meta tag, not a header | open | Staging chunk (end of phase 2) |
 | TD-014 | Anyone who knows an email can burn its sign-in attempts | open | First report of abuse, or before open sign-up |
@@ -22,6 +22,10 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-016 | Sanctum writes `last_used_at` on every authenticated request | open | Staging chunk: measure under load |
 | TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
 | TD-018 | API validation `fields` messages are English for every locale | open | First user-visible use of `fields` text, or P1-03 |
+| TD-019 | No Postgres row-level security under the tenancy scope | open | Staging chunk (database roles), before phase 8 data |
+| TD-020 | No `mail.outbound` flag: invitation mail sends whenever a worker runs | open | P1-05 (Pennant) |
+| TD-021 | Disabling an owner's account does not check the last-owner rule | open | Platform-admin console (X7) |
+| TD-022 | A member cannot leave a company on their own | open | Profile and account screens (P1-04 or later) |
 
 ## Entry template
 
@@ -131,7 +135,7 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-011 — Login events in the application log, not the activity log
+### TD-011 — Login and company events in the application log, not the activity log
 - Where: `api/app/Domain/Identity/Actions/{IssueLoginCode,AttemptLogin,DisableUser}.php`,
   `LogoutController`
 - What we accepted: 2026-11-12, P1-01, D15. `auth.code.requested`, `auth.code.ignored`,
@@ -141,6 +145,10 @@ a ritual that was skipped, named.
 - Risk: no queryable audit trail of sign-ins until P1-05; logs rotate.
 - Mitigation today: structured log lines with stable event names, easy to move.
 - Triggered by: P1-05 (activity log).
+- Widened 2026-11-12, P1-02 (D12): company events go to the same log with ids and `email_hmac`
+  only: `company.created`, `company.updated`, `company.access.denied`, `company.member.role_changed`,
+  `company.member.disabled`, `company.member.enabled`, `company.invitation.created`, `.sent`,
+  `.resent`, `.revoked`, `.accepted`, `.accept_refused`, `.mail.skipped`.
 - Resolution: record the same events in `activity_log` (05-SECURITY "Audit"); keep the log lines.
 - Owner: Claude Code (P1-05)
 - Status: open
@@ -240,3 +248,56 @@ a ritual that was skipped, named.
 - Resolution: add `lang/es/validation.php` for the rules in use (`TranslationsTest` checks parity).
 - Owner: Claude Code
 - Status: open
+
+### TD-019 — No Postgres row-level security under the tenancy scope
+- Where: every company-owned table (`company_user`, `invitations`, `company_settings`, later all of
+  scope **C**)
+- What we accepted: 2026-11-12, P1-02, P13 = A (inventory I3). Isolation is enforced in the
+  application: `BelongsToCompany` (fails closed), `SetCurrentCompany`, policies, and arch tests that
+  forbid scope bypasses and raw SQL on company tables outside the files listed in `tenancy.md`.
+- Risk: a query that escapes both Eloquent and the arch test (for example SQL built in a way the
+  test's pattern misses) is not stopped by the database.
+- Mitigation today: the arch tests; no data exists; every company-owned model has isolation tests.
+- Triggered by: the Staging chunk (it creates the database roles RLS needs: a non-owner application
+  role, a migration role, grants), and in any case before the phase-8 import brings real data.
+- Resolution: `ENABLE` and `FORCE ROW LEVEL SECURITY` with a `company_id = current_setting(...)`
+  policy, set per transaction; tests run as the non-owner role; allowlist rows get SQL bypasses.
+- Owner: Claude Code (Staging chunk)
+- Status: open
+
+### TD-020 — No `mail.outbound` flag: invitation mail sends whenever a worker runs
+- Where: `api/app/Domain/Tenancy/Jobs/SendInvitation.php` (and P1-01's `SendLoginCode`)
+- What we accepted: 2026-11-12, P1-02, D12. Pennant arrives in P1-05; locally all mail goes to
+  Mailpit.
+- Risk: none while no environment exists. On staging, mail would go to real addresses as soon as a
+  mail driver is configured.
+- Mitigation today: no environment; `MAIL_MAILER` points at Mailpit locally.
+- Triggered by: P1-05 (Pennant), and before any environment gets a real mail driver.
+- Resolution: a `mail.outbound` flag, default off (STANDARDS §2.7), checked by every mail job.
+- Owner: Claude Code (P1-05)
+- Status: open
+
+### TD-021 — Disabling an owner's account does not check the last-owner rule
+- Where: `user:disable` (P1-01, `App\Domain\Identity\Actions\DisableUser`)
+- What we accepted: 2026-11-12, P1-02 (plan T9). The last-owner rule guards memberships; disabling
+  the **account** of a company's only owner leaves the company without a usable owner.
+- Risk: a company no one can administer until a platform admin intervenes.
+- Mitigation today: only Pedram runs `user:disable`; the command is rare and explicit.
+- Triggered by: the platform-admin console (tenancy.md X7), which can also fix such a company.
+- Resolution: `user:disable` lists the companies where the account is the last active owner and
+  refuses (or requires `--force` with a named replacement owner).
+- Owner: Claude Code
+- Status: open
+
+### TD-022 — A member cannot leave a company on their own
+- Where: members API and page (`MembershipPolicy`: nobody changes their own membership, P11 = A)
+- What we accepted: 2026-11-12, P1-02, ruling C3. To leave, a member asks an owner or admin to
+  disable them.
+- Risk: a person stays listed in a company they no longer work with until someone acts.
+- Mitigation today: owners and admins can disable anyone they manage, at once (D8).
+- Triggered by: the profile and account screens (P1-04 or later).
+- Resolution: a "leave company" action on the account screen, going through `OwnerGuard` (the last
+  active owner cannot leave).
+- Owner: Claude Code
+- Status: open
+

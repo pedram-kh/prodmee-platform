@@ -3,6 +3,33 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-12 (P0-03)
+- Active phase: **1 — Foundation** (phase 0 closed 2026-11-12, `ACTIVE-PHASE.md`)
+- HEAD: `main` = `origin/main` at the `P0-03: CI run recorded` commit (fast-forwarded from
+  `chunk/p0-03-image` after a green run at that commit).
+- Done:
+  - P0-03 S1–S7: the API boots without dev packages (the P0-02 defect is fixed); database and Redis
+    timeouts; `/api/v1/live` (TD-003 closed); the production image and entrypoint; both smoke
+    scripts; CI job `image`.
+  - CI proven on a deleted scratch branch: RR0 all green, RR1 `image` red (run URLs in
+    `P0-03-review.md`).
+  - Decision A13: no AWS until the Staging chunk at the end of phase 2.
+- Open threads:
+  - P0-03 closed: cleared (no walk ruled), chunk branch green, `main` fast-forwarded after green.
+  - Before the Staging chunk: open the AWS account a few weeks ahead; SES approval takes days
+    (`services.md`).
+  - Earlier open questions: `03-DATA-MODEL.md` Q1–Q6, `MIGRATION-PLAN.md` M1–M6, error tracking
+    vendor, domain.
+- Next: phase 1 — Foundation (the first chunk is planned by Claude).
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - A config file must never reference a dev-only class: Laravel loads all config at boot. The `image`
+    job catches it.
+  - The FrankenPHP base declares a `HEALTHCHECK` on Caddy's admin port; ours is `NONE`.
+  - Smoke checks that expect a refusal must not block on a container that starts instead.
+  - Laravel's Postgres DSN has no `connect_timeout`; use `PDO::ATTR_TIMEOUT`.
+  - macOS ships bash 3.2 (no `mapfile`).
+
 ### Close — 2026-11-12 (P0-02)
 - Active phase: 0 — Setup
 - HEAD: `main` = `origin/main` at the `P0-02: CI run recorded` commit (fast-forwarded from

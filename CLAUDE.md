@@ -82,7 +82,7 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built (P0-01, P0-02). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
+Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
 from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```
@@ -97,6 +97,7 @@ cd api && php artisan serve --port=8010 # API on the host (needs api/.env, creat
 cd api && php artisan queue:work        # queue worker: sign-in codes are mailed from the queue
 cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=es] [--dry-run]
 cd api && php artisan user:disable --email= [--dry-run]   # disable an account, revoke its tokens
+cd api && php artisan company:create --name= --owner-email= [--dry-run]   # a company and its first owner (account must exist)
 # Mailpit (local mail): http://localhost:8030
 cd web && nvm use && npm ci             # install; never `npm install` unless changing dependencies
 cd web && npm run typecheck && npm run lint && npm run format:check && npm run test

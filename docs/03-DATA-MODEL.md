@@ -52,6 +52,16 @@ Notation below: `→ table` is a foreign key. `?` means nullable. Indexes are li
 | `company_settings` | C | company_id (unique), ai_model, ai_monthly_token_cap?, default_currency, default_locale, branding jsonb (colors) | |
 | `company_api_keys` | C | company_id, provider (`anthropic`, `openai`), key_encrypted, last4, created_by | Optional own key; otherwise the platform key is used |
 
+**As built in P1-02** (plan P3–P5 = A):
+- `companies`: no `logo_file_id` yet (added with `files`, P1-04) and no `plan` (billing).
+- `company_settings`: only `default_locale` and `default_currency`; `ai_model`,
+  `ai_monthly_token_cap` and `branding` are added by the chunks that use them.
+- `invitations`: also `revoked_at?`, `last_sent_at?`, `send_count`; `token_hash` (SHA-256) is null
+  until the mail job generates the token; one live invitation per (company, email).
+- `company_user.status = invited` is allowed but unused: the membership row is created at
+  acceptance; pending state lives in `invitations`.
+- No cascades: foreign keys to `companies` and `users` restrict deletion.
+
 ## 4. Platform (phase 1)
 
 | Table | Scope | Columns | Notes |

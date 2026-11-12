@@ -120,3 +120,42 @@ The envelope above is rendered for every `api/*` error by `App\Support\Api\Error
   shares a status with another error, the spec merges the codes into one response.
 - **Messages** follow `Accept-Language` (en, es; default en). The `fields` texts are English for now
   (`tech-debt.md` TD-018).
+
+## Companies and invitations (since P1-02)
+
+Every route below needs the bearer token. **C** marks routes behind the `company` middleware: they
+also need `X-Company: <company uuid>`, documented in the spec as the `company` apiKey security
+scheme (so the generated client adds no argument; `web/src/api/http.ts` sends the header).
+
+| Method and path | C | Body | Success | Errors |
+|---|---|---|---|---|
+| `GET /me/companies` | | — | `200 {data:[{id,name,role}]}` (active memberships, active companies, by name) | `401` |
+| `GET /company` | C | — | `200 {data:{id,name,defaultLocale,defaultCurrency,myRole}}` | `403` |
+| `PATCH /company` | C | `{name?, defaultLocale?, defaultCurrency?}` | `200` as above | `403`, `422` |
+| `GET /company/members` | C | `?cursor&limit` | `200 {data:[member], meta:{nextCursor}}`, by join date | `403` (externals) |
+| `PATCH /company/members/{member}` | C | `{role}` | `200 {data: member}` | `403`, `404`, `409 last_owner`, `422` |
+| `POST /company/members/{member}/disable` · `/enable` | C | — | `200 {data: member}` | `403`, `404`, `409 last_owner` |
+| `GET /company/invitations` | C | `?cursor&limit` | `200 {data:[invitation], meta}`, live ones, expired flagged | `403` |
+| `POST /company/invitations` | C | `{email, name, role}` | `201 {data: invitation}`, identical whether or not the email has an account | `403`, `409 already_member \| member_disabled \| invitation_pending`, `422`, `429` |
+| `POST /company/invitations/{invitation}/resend` | C | — | `200`: new link, 14 more days, the resender becomes the inviter | `403`, `404`, `409 invitation_closed`, `429` |
+| `POST /company/invitations/{invitation}/revoke` | C | — | `200` | `403`, `404`, `409 invitation_closed` |
+| `POST /invitations/lookup` | | `{token}` | `200 {data:{company:{id,name}, role, invitedBy:{name}, expiresAt}}` | `403 invitation_email_mismatch`, `404 invitation_not_found` |
+| `POST /invitations/accept` | | `{token}` | `200 {data:{company:{id,name}, role}}` | `403`, `404`, `409 member_disabled` |
+
+- `member`: `{id (membership id), user:{id,name,email}, role, status, jobTitle}`.
+- `invitation`: `{id, email, role, invitedBy:{id,name}|null, expiresAt, expired, lastSentAt,
+  sendCount, inviterAllowed}`. `inviterAllowed` is false when the inviter may no longer grant the
+  role (ruling C1); such a link answers `invitation_not_found` until someone allowed re-sends it.
+- **`403 company_access_denied`**: one body for a missing, malformed, unknown, not-a-member,
+  disabled-membership or suspended-company `X-Company`. A plain `403 forbidden` is a policy denial.
+  The web app clears its stored company only on `company_access_denied`.
+- **`404`** for another company's member or invitation id: rows outside the current company do not
+  exist for the request (tenancy contract 5).
+- **`invitation_not_found`** is one answer for unknown, malformed, expired, accepted or revoked
+  tokens, a suspended company and an inviter no longer allowed; the reason is logged.
+- The token travels in request bodies only, never in an API URL.
+- **Limits:** 30 invitation sends (creates plus resends) per company per hour; one resend per
+  invitation per 10 minutes. `429 rate_limited` with `Retry-After` (`App\Support\Api\RateLimited`).
+- **Errors as built:** a domain error may set response headers (`ApiError::headers()`); every code
+  of one status is merged into one documented response (`DomainErrorsExtension`).
+

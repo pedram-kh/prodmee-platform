@@ -4,6 +4,34 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P1-02 — Companies, roles, invitations, switcher, fail-closed tenancy — Landed (not pushed)
+- Why: every later feature lives inside a company; one company must never see another's data
+- What:
+  - Companies with owner, admin, member and external roles; `company:create` for the first one.
+  - Invitations by email and role: a SHA-256-stored token, 14 days, single use, bound to the email;
+    resend and revoke; the inviter's authority re-checked at accept (C1); EN/ES mail on the queue;
+    30 sends per company per hour.
+  - Members: list, change role, disable and enable; a company always keeps an active owner, checked
+    under a row lock.
+  - Fail-closed tenancy: the `X-Company` middleware checks the membership on every request; the
+    scope throws without a company; jobs carry their company or run in none.
+  - Web: switcher, members page, accept page, no-company and lost-access states; no referrer.
+- Touched:
+  - `api/app/Support/Tenancy`, `api/app/Domain/Tenancy`, `Identity/Services`, four migrations,
+    `openapi/src`, lang, tests;
+  - `web/` (session, http, company store, pages, i18n, `index.html`);
+  - `scripts/smoke-{image,web}.sh`;
+  - docs (tenancy, pii-map, 03, 04, 05, CLAUDE.md §7, tech debt).
+
+  Migrations: `create_companies_table`, `create_company_user_table`,
+  `create_company_settings_table`, `create_invitations_table` (structure only) · Flag: none
+  (`mail.outbound` arrives in P1-05, TD-020)
+- PROD-DATA RISK: NONE — no environment exists; new empty tables; no migration writes a row
+- Deploy obligation: none (no environment yet). At the Staging chunk: migrations, `WEB_URL` (now
+  required by the image), `company:create` for the first company, and RLS (TD-019)
+- Commits: `2817f20` (inventory and plan), `60d22c4` (feature), `P1-02: docs` · CI: after the push
+- Review: docs/reviews/P1-02-review.md
+
 ### P1-01 — Accounts and login by email code — Landed
 - Why: the first real feature; every later chunk needs a signed-in user
 - What:

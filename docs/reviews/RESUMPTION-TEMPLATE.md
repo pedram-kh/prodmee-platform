@@ -18,7 +18,41 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-12 (P1-01)
+### Close — 2026-11-12 (P1-02)
+- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
+- HEAD: `P1-02: docs` on `chunk/p1-02-companies`. **Not pushed**; `origin/main` is `ac8ec6f`
+  (P1-01 closed: walk passed, CI green, `main` fast-forwarded).
+- Done:
+  - P1-02 S1–S8: companies, memberships and roles, invitations (C1 inviter re-check, C2
+    no-referrer), switcher, members and accept pages, `company:create`, `WEB_URL`.
+  - Fail-closed tenancy (`App\Support\Tenancy`) with tenancy.md setters S1–S4 and rows X9–X11
+    enforced by arch tests.
+  - Break-reverts BR1–BR24. End-to-end runs EN/ES on desktop and phone (three browser profiles).
+- Open threads:
+  - Claude reviews P1-02, then Pedram's walk (W1–W6 in `P1-02-review.md`), then the push, a green
+    CI run, and `main` fast-forwards (TD-008).
+  - **C4:** the two-connection lock test (`tests/Feature/Concurrency/OwnerLockTest.php`) has not run
+    on GitHub yet. If it is flaky or behaves differently there, stop and report; never loosen it.
+  - Tech debt TD-011 (widened) and TD-019 to TD-022 (RLS, `mail.outbound`, `user:disable` and the
+    last owner, leaving a company); TD-012 to TD-018 from P1-01.
+  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
+- Next: P1-03 — app shell and design system.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - Run Larastan as `composer analyse`; without `--memory-limit` it can die silently.
+  - `php artisan serve` passes only allowlisted environment variables, so the server reads
+    `api/.env`.
+  - Scramble's export crashes without a reachable database; its warnings break `--stdout` JSON
+    (annotate resources whose resource is not a model with `@property-read`).
+  - Limits and single-use rules are enforced inside SQL and tested by changing the database under the
+    code (P1-01 F1); a guard across rows needs a lock, proven with a second connection.
+  - Within one test the auth guard keeps the first request's user: `signedInHeaders()` forgets it.
+  - Pest helper functions belong in `tests/Helpers.php`; a helper defined in another test file makes
+    a test pass only by load order. Run each test file alone before trusting it.
+  - The contract check compares with the git index: stage regenerated files (all of `api/openapi`).
+  - In zsh an unquoted `$var` is not word-split.
+
+### Previous close — 2026-11-12 (P1-01)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
 - HEAD: `P1-01: walk and clearance` on `chunk/p1-01-login`, cleared for push; `main` fast-forwards
   to the chunk tip after a green CI run at that exact commit (TD-008).
@@ -47,30 +81,3 @@ to `resumption-history.md`._
   - Quote Pest `--filter` values in scripts, or the runner errors instead of failing.
   - Limits and single-use rules must be enforced inside the SQL statement, and tested by changing the
     database under the code (review F1: the attempt limit read a stale count).
-
-### Previous close — 2026-11-12 (P0-03)
-- Active phase: **1 — Foundation** (phase 0 closed 2026-11-12, `ACTIVE-PHASE.md`)
-- HEAD: `main` = `origin/main` at the `P0-03: CI run recorded` commit (fast-forwarded from
-  `chunk/p0-03-image` after a green run at that commit).
-- Done:
-  - P0-03 S1–S7: the API boots without dev packages (the P0-02 defect is fixed); database and Redis
-    timeouts; `/api/v1/live` (TD-003 closed); the production image and entrypoint; both smoke
-    scripts; CI job `image`.
-  - CI proven on a deleted scratch branch: RR0 all green, RR1 `image` red (run URLs in
-    `P0-03-review.md`).
-  - Decision A13: no AWS until the Staging chunk at the end of phase 2.
-- Open threads:
-  - P0-03 closed: cleared (no walk ruled), chunk branch green, `main` fast-forwarded after green.
-  - Before the Staging chunk: open the AWS account a few weeks ahead; SES approval takes days
-    (`services.md`).
-  - Earlier open questions: `03-DATA-MODEL.md` Q1–Q6, `MIGRATION-PLAN.md` M1–M6, error tracking
-    vendor, domain.
-- Next: phase 1 — Foundation (the first chunk is planned by Claude).
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - A config file must never reference a dev-only class: Laravel loads all config at boot. The `image`
-    job catches it.
-  - The FrankenPHP base declares a `HEALTHCHECK` on Caddy's admin port; ours is `NONE`.
-  - Smoke checks that expect a refusal must not block on a container that starts instead.
-  - Laravel's Postgres DSN has no `connect_timeout`; use `PDO::ATTR_TIMEOUT`.
-  - macOS ships bash 3.2 (no `mapfile`).

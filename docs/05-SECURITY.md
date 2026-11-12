@@ -37,6 +37,36 @@ Status: v1 · 2026-11-11 · Owner: Claude (CTO)
 Tenancy scope, then policy, then resource grants (architecture §8). Every gate has negative tests and
 break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources outside the user's reach.
 
+**Tenancy as built (P1-02):**
+- `App\Support\Tenancy\BelongsToCompany` on every company-owned model: a global scope that throws
+  `NoCurrentCompany` with no current company; `company_id` filled on create, a different one
+  refused, never changed afterwards.
+- The current company is set only by the setters in `docs/security/tenancy.md`:
+  - `SetCurrentCompany` from `X-Company`, after checking an active membership in an active company,
+    on every request, before route-model binding;
+  - `WithCompany` on every job: a job's own declared company, or explicitly none (a job never
+    inherits the request's company, even when run synchronously);
+  - `runAs` in commands and in the one allowlisted cross-tenant action.
+- Arch tests read `tenancy.md`: no scope bypass, raw SQL on a company table, or setter call outside
+  the listed files; every `company_id` NOT NULL and leading an index; the trait if and only if the
+  column.
+- Policies decide roles (owner, admin, member, external); a company keeps at least one active owner,
+  checked under a `FOR UPDATE` lock on the company row.
+- Postgres row-level security is deferred to the Staging chunk (TD-019).
+
+**Invitations (P1-02):**
+- A 256-bit random token, generated inside the queued mail job; only its SHA-256 is stored, so the
+  plain token never sits in the database or the queue.
+- 14 days, single use (a conditional `UPDATE`), bound to the invited email (the signed-in account
+  must match). Resend issues a new token and kills the old one.
+- At accept time the inviter must still be an active member allowed to grant the role (ruling C1).
+- Inviting answers the same whether or not the email has an account; a new account is created as
+  `invited`. Honest limit: creating an account costs one more insert, an authenticated and
+  rate-limited admin action, so the timing is not equalised.
+- The web page sends no referrer (`<meta name="referrer" content="no-referrer">`, ruling C2) and
+  removes the token from the address bar before calling the API.
+- Limits: 30 sends per company per hour, one resend per invitation per 10 minutes.
+
 ## Data protection
 
 - In transit: HTTPS everywhere (ACM), HSTS. At rest: RDS and S3 encryption, S3 buckets private.
