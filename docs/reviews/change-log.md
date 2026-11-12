@@ -4,6 +4,32 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P1-01 — Accounts and login by email code — Landed (not pushed)
+- Why: the first real feature; every later chunk needs a signed-in user
+- What:
+  - Accounts (`users`) created by `user:create`.
+  - Sign-in by a 6-digit email code: the same answer for every email, mailed from the queue in EN/ES,
+    HMAC-stored, 10 minutes, single use, 5 attempts, rate limited.
+  - A 30-day bearer token; logout; `GET`/`PATCH /me`; `user:disable` revokes all tokens.
+  - The error envelope for every API error; a CORS allow-list; every route authenticated except a
+    tested allowlist.
+  - Web login (email, then code), guard, home, `/status`, and a CSP in the production build.
+- Touched:
+  - `api/` (the Identity domain, Support/Api, Support/Security, config, lang, three migrations,
+    tests), `api/openapi/src` (spec extensions);
+  - `web/` (http, session, auth store, router, pages, i18n, CSP);
+  - `scripts/smoke-*.sh`, `ci.yml` (Postgres in `contract`, `prodmee_smoke` in `image`), the Compose
+    init script;
+  - docs (`04-API-DESIGN.md`, `05-SECURITY.md`, `pii-map.md`, `CLAUDE.md` §7, tech debt).
+
+  Migrations: `create_users_table`, `create_login_codes_table`, `create_personal_access_tokens_table`
+  (structure only) · Flag: none
+- PROD-DATA RISK: NONE — no environment exists; new empty tables; no migration writes a row
+- Deploy obligation: none (no environment yet). At the Staging chunk: migrations, `user:create` for
+  the first account, `CORS_ALLOWED_ORIGINS`, and the CSP header (TD-013)
+- Commits: the feature commit and the docs commit · CI: after the push
+- Review: docs/reviews/P1-01-review.md
+
 ### P0-03 — Production image, smoke-tested in CI; staging moved to the end of phase 2 — Landed
 - Why: prove the production shape early without paying for an idle AWS environment (decision A13); the
   image would have to exist for staging anyway

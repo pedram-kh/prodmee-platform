@@ -89,3 +89,34 @@ below.
 It only shows that the API process is up, for the load balancer (configured in the Staging chunk).
 Readiness of the dependencies is `/api/v1/health` (above). Keeping them separate means a short Redis
 or storage outage doesn't drain every API task. Both are public and in the spec.
+
+## Authentication endpoints (since P1-01)
+
+| Method and path | Auth | Body | Success | Errors |
+|---|---|---|---|---|
+| `POST /api/v1/auth/login-code` | public | `{ "email" }` | `202 {"data":{"status":"accepted"}}`, identical for every email | `422 validation_failed`, `429 rate_limited` |
+| `POST /api/v1/auth/login` | public | `{ "email", "code" }` | `200 {"data":{"token","tokenType":"Bearer","expiresAt","user"}}` | `422 validation_failed` or `invalid_code` (one answer for every reason), `429` |
+| `POST /api/v1/auth/logout` | bearer | — | `204`: revokes the token used | `401` |
+| `GET /api/v1/me` | bearer | — | `200 {"data": user}` | `401` |
+| `PATCH /api/v1/me` | bearer | `{ "name"?, "locale"? }` (en, es) | `200 {"data": user}` | `401`, `422` |
+
+- User: `{ id, email, name, locale, platformRole }`.
+- Tokens: `<uuid>|prodmee_<secret>`, valid 30 days from sign-in, sent as
+  `Authorization: Bearer …`.
+- Limits: `login-code` 6 per minute per IP and 3 per 10 minutes per email; `login` 10 per minute per
+  IP.
+- Every route needs a token except the public allowlist in `api/tests/Feature/PublicRoutesTest.php`.
+
+## Errors as built (since P1-01)
+
+The envelope above is rendered for every `api/*` error by `App\Support\Api\ErrorRenderer`:
+`400 bad_request`, `401 unauthenticated`, `403 forbidden`, `404 not_found`,
+`405 method_not_allowed`, `422 validation_failed` (with `fields`), `429 rate_limited` (with
+`Retry-After`), `500 server_error` (never with details).
+
+- **Domain errors:** subclasses of `App\Support\Api\ApiError` with `CODE`, `STATUS` and
+  `DESCRIPTION`, for example `InvalidLoginCode` → `422 invalid_code`.
+- **In the spec:** a controller action declares them with `#[ApiErrors(...)]`. When a domain error
+  shares a status with another error, the spec merges the codes into one response.
+- **Messages** follow `Accept-Language` (en, es; default en). The `fields` texts are English for now
+  (`tech-debt.md` TD-018).

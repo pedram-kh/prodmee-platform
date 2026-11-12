@@ -9,12 +9,19 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | ID | Title | Status | Trigger |
 |---|---|---|---|
 | TD-004 | Health route rate limit | open | Staging chunk (end of phase 2) |
-| TD-005 | CORS allows every origin (Laravel default) | open | Phase 1, before auth |
 | TD-006 | Moderate npm advisories in web dev tooling | open | A non-breaking fix; review at P0-02 |
 | TD-007 | Real S3 bucket CORS rule not yet set or proven | open | Staging chunk (end of phase 2) |
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
 | TD-009 | No vulnerability scan of the API image | open | Staging chunk (end of phase 2), before the first deploy |
 | TD-010 | Trusted proxies / forwarded headers not configured | open | Staging chunk (end of phase 2), behind the load balancer |
+| TD-011 | Login events in the application log, not the activity log | open | P1-05 (activity log) |
+| TD-012 | Web token in localStorage; cookie mode not revisited | open | The production domain is decided (MIGRATION-PLAN M4) |
+| TD-013 | Content-Security-Policy is a meta tag, not a header | open | Staging chunk (end of phase 2) |
+| TD-014 | Anyone who knows an email can burn its sign-in attempts | open | First report of abuse, or before open sign-up |
+| TD-015 | No per-device token list or revocation in the UI | open | Profile screens (P1-04 or later) |
+| TD-016 | Sanctum writes `last_used_at` on every authenticated request | open | Staging chunk: measure under load |
+| TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
+| TD-018 | API validation `fields` messages are English for every locale | open | First user-visible use of `fields` text, or P1-03 |
 
 ## Entry template
 
@@ -49,18 +56,6 @@ a ritual that was skipped, named.
 - Triggered by: the Staging chunk (end of phase 2), before staging is reachable.
 - Resolution: throttle `/api/v1/health` per client IP (needs trusted proxies, TD-010), with a test.
 - Owner: Claude Code (Staging chunk)
-- Status: open
-
-### TD-005 — CORS allows every origin
-- Where: Laravel's default CORS handling for `api/*` (`Access-Control-Allow-Origin: *`)
-- What we accepted: 2026-11-11, P0-01. The only route is a public status report, and the web app
-  reaches the API through the Vite proxy.
-- Risk: none today. Not acceptable once authenticated routes exist.
-- Mitigation today: no authenticated routes. Bearer tokens (phase 1) are not sent automatically by
-  browsers.
-- Triggered by: phase 1, before the first authenticated route.
-- Resolution: publish `config/cors.php` with an allow-list per environment, and add a test.
-- Owner: Claude Code
 - Status: open
 
 ### TD-006 — Moderate npm advisories in web dev tooling
@@ -133,5 +128,115 @@ a ritual that was skipped, named.
 - Triggered by: the Staging chunk (end of phase 2).
 - Resolution: trust only the VPC's balancer range for `X-Forwarded-For/-Proto/-Port`, with a test,
   and prove it on staging (the logged client IP is the caller's).
+- Owner: Claude Code
+- Status: open
+
+### TD-011 — Login events in the application log, not the activity log
+- Where: `api/app/Domain/Identity/Actions/{IssueLoginCode,AttemptLogin,DisableUser}.php`,
+  `LogoutController`
+- What we accepted: 2026-11-12, P1-01, D15. `auth.code.requested`, `auth.code.ignored`,
+  `auth.login.succeeded`, `auth.login.failed`, `auth.login.locked`, `auth.logout` and
+  `auth.user.disabled` go to the application log (stderr in the image), with `user_id` or
+  `email_hmac`, never the code or the raw email.
+- Risk: no queryable audit trail of sign-ins until P1-05; logs rotate.
+- Mitigation today: structured log lines with stable event names, easy to move.
+- Triggered by: P1-05 (activity log).
+- Resolution: record the same events in `activity_log` (05-SECURITY "Audit"); keep the log lines.
+- Owner: Claude Code (P1-05)
+- Status: open
+
+### TD-012 — Web token in localStorage; cookie mode not revisited
+- Where: `web/src/api/session.ts`
+- What we accepted: 2026-11-12, P1-01, ruling P2 = A. The bearer token lives in `localStorage`. A
+  script injected into the page (XSS) could read it. An httpOnly cookie (Sanctum's cookie mode) would
+  hide it from scripts, but it needs the web and API on the same site plus CSRF handling, and the
+  domain is not decided.
+- Risk: token theft through XSS, for at most the token's 30-day life.
+- Mitigation today: strict CSP (C1, TD-013), Vue's escaping, no inline scripts, 30-day expiry,
+  revocation on logout and disable.
+- Triggered by: the production domain decision (MIGRATION-PLAN M4).
+- Resolution: re-evaluate cookie mode for the web app with the domain layout. Keep bearer tokens for
+  other clients.
+- Owner: Claude (decision), Claude Code (build)
+- Status: open
+
+### TD-013 — Content-Security-Policy is a meta tag, not a header
+- Where: `web/vite.config.ts` (`cspMetaTag`), checked by `scripts/smoke-web.sh`
+- What we accepted: 2026-11-12, P1-01, condition C1. No server sets headers yet, so the policy is
+  injected into `index.html` at build time.
+- Risk: a meta CSP cannot set `frame-ancestors` (clickjacking), `report-to`, or protect responses
+  other than the page itself.
+- Mitigation today: `default-src 'self'`, `script-src 'self'`, no inline scripts, `object-src 'none'`.
+- Triggered by: the Staging chunk (CloudFront response headers policy).
+- Resolution: send the same policy, plus `frame-ancestors 'none'` and HSTS, as response headers from
+  CloudFront. Remove the meta tag. Keep the smoke check on the header instead.
+- Owner: Claude Code (Staging chunk)
+- Status: open
+
+### TD-014 — Anyone who knows an email can burn its sign-in attempts (honest limit)
+- Where: `AttemptLogin` (5 attempts per code), the `login-code` limiter (3 per 10 minutes per email)
+- What we accepted: 2026-11-12, P1-01, condition C3. A third party who knows a user's email can
+  request codes for it and spend the attempts with wrong codes, so the real user's code stops working
+  for the window. They cannot sign in, but they can deny sign-in to that address.
+- Risk: targeted, temporary denial of sign-in.
+- Mitigation today: the per-IP limits slow it down, and every event is logged with `email_hmac`
+  (TD-011).
+- Triggered by: the first report of abuse, or before open sign-up.
+- Resolution, options (none built now): count attempts per (email, IP) rather than per code; bind a
+  code to the browser that requested it (a request id returned by `login-code`); a CAPTCHA after
+  repeated failures; magic links as an alternative.
+- Owner: Claude (decision)
+- Status: open
+
+### TD-015 — No per-device token list or revocation in the UI
+- Where: `personal_access_tokens`, the profile screens (not built)
+- What we accepted: 2026-11-12, P1-01 (inventory premise 5). `05-SECURITY.md` says tokens are revocable
+  from the profile. Today a user can sign out the current device, and `user:disable` revokes
+  everything.
+- Risk: a user cannot end a session on a lost device without an admin.
+- Mitigation today: tokens expire after 30 days. An admin can disable and re-enable the account (the
+  re-enable command arrives with the admin screens).
+- Triggered by: the profile screens (P1-04 or later).
+- Resolution: list the user's tokens (name, created, last used) with "sign out" per device and
+  "sign out everywhere".
+- Owner: Claude Code
+- Status: open
+
+### TD-016 — Sanctum writes `last_used_at` on every authenticated request
+- Where: Sanctum's guard (`vendor/laravel/sanctum/src/Guard.php`)
+- What we accepted: 2026-11-12, P1-01 (inventory I2, T6). One `UPDATE personal_access_tokens` per
+  authenticated API call.
+- Risk: write load and row churn at scale.
+- Mitigation today: negligible at current scale.
+- Triggered by: the Staging chunk (measure), or noticeable database load.
+- Resolution: throttle the update (for example once per minute per token), or drop `last_used_at`
+  tracking if TD-015 doesn't need it.
+- Owner: Claude Code
+- Status: open
+
+### TD-017 — Verify timing differs slightly when the email has a live code (honest limit)
+- Where: `AttemptLogin`
+- What we accepted: 2026-11-12, P1-01. The answer is byte-identical for every failure (test 21). But
+  when the email has an unconsumed code, verify also counts the attempt (one `UPDATE`) before failing.
+  A code only exists for a real account (the request endpoint itself is identical, I4), so someone
+  could request a code for an address and then time verify to learn whether it has an account.
+- Risk: account enumeration through timing, needing many samples. Verify is limited to 10 per minute
+  per IP.
+- Mitigation today: the rate limits; the difference is one indexed update.
+- Triggered by: TD-014's work, or a security review before phase 8.
+- Resolution: equalise the work (always run the update against a dummy row, or a fixed minimum
+  response time), with a statistical test.
+- Owner: Claude Code
+- Status: open
+
+### TD-018 — API validation `fields` messages are English for every locale
+- Where: `api/lang/` (only `errors.php` and `auth.php` are translated)
+- What we accepted: 2026-11-12, P1-01. Error codes and `message` follow `Accept-Language` (en, es).
+  The per-field texts in `fields` come from Laravel's English validation messages.
+- Risk: Spanish users would see English field messages if the web app ever showed them. Today it
+  shows its own translated messages, chosen by error code.
+- Mitigation today: the web app never displays `fields` text.
+- Triggered by: the first screen that shows `fields` text, or P1-03 (design system forms).
+- Resolution: add `lang/es/validation.php` for the rules in use (`TranslationsTest` checks parity).
 - Owner: Claude Code
 - Status: open

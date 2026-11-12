@@ -2,6 +2,22 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-005 — CORS allows every origin
+- Where: Laravel's default CORS handling for `api/*` (`Access-Control-Allow-Origin: *`)
+- What we accepted: 2026-11-11, P0-01. The only route is a public status report, and the web app
+  reaches the API through the Vite proxy.
+- Risk: none today. Not acceptable once authenticated routes exist.
+- Mitigation today: no authenticated routes. Bearer tokens (phase 1) are not sent automatically by
+  browsers.
+- Triggered by: phase 1, before the first authenticated route.
+- Resolution: publish `config/cors.php` with an allow-list per environment, and add a test.
+- Owner: Claude Code
+- Status: **closed 2026-11-12 (P1-01)**
+- Closing note (2026-11-12, P1-01 S1): `api/config/cors.php` allows only the origins in
+  `CORS_ALLOWED_ORIGINS` (default `http://localhost:5180`), on `api/*`, without credentials (bearer
+  tokens). `CorsTest`: the web origin is allowed, another origin is refused. Break-revert BR13:
+  `allowed_origins = ['*']` fails the test.
+
 ### TD-003 — Shallow liveness route for the load balancer
 - Where: `api/routes/api.php`, P0-03 Terraform (ALB target group)
 - What we accepted: 2026-11-11, P0-01, condition C3. `/api/v1/health` checks Redis and storage and

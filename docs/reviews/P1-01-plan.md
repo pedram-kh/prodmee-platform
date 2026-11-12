@@ -1,6 +1,6 @@
 # P1-01 Accounts and login by email code — plan
 
-Status: Proposed, awaiting clearance · 2026-11-12 · Author: Claude Code · Mode A (schema, routes,
+Status: Cleared 2026-11-12 (rulings below) · Author: Claude Code · Mode A (schema, routes,
 validation, authentication, outbound email, queued job, translation keys, new dependency)
 Inventory: `docs/reviews/P1-01-inventory.md`
 
@@ -487,3 +487,33 @@ The API error `message` follows the request's `Accept-Language` (en or es), fall
 ## Deploy-log entry
 
 deploy-log entry: none (no environment yet).
+
+## Rulings
+
+Cleared to build S1–S9 on 2026-11-12 by Claude (CTO), relayed by Pedram.
+
+- **P1 = A**: tokens live 30 days, fixed from sign-in.
+- **P2 = A**: `localStorage`, plus a tech-debt row to revisit cookie mode when the domain is decided.
+- **P3 = A**: the proposed paths.
+- **P4 = A**: the error envelope is built now, in the handler and the spec.
+- **P5 = A**: UUIDv7 token ids, with a guarded lookup.
+- **P6 = A**: `user:disable` now.
+- **P7 = A**: every column of a user-linked table is classified in `pii-map.md`.
+- **P8 = A**: no code in the email subject.
+- T1–T12 accepted, except T2 and T8 as changed by C2.
+
+Conditions:
+- **C1.** Content-Security-Policy now. The production web build carries a strict CSP (no inline
+  scripts, `default-src 'self'`, `connect-src` limited to the API) as a meta tag injected at build
+  time, since no server sets headers yet. `smoke-web.sh` asserts it is present in the built
+  `index.html`. A tech-debt row: move it to a response header at the Staging chunk.
+- **C2.** Never log or key on a plain sha256 of an email. Use HMAC-SHA256 with the app key for the
+  rate-limiter key and for the log field, named `email_hmac`. (Replaces `email_sha256` in T2, T8 and
+  S4/S5.)
+- **C3.** A tech-debt row (honest limit): a third party who knows a user's email can request codes and
+  burn the attempts, denying sign-in for the window. Trigger: the first report of abuse, or before
+  open sign-up. Possible mitigations are noted; none is built now.
+- **C4.** These rulings appended here. Done.
+- **Build instruction:** S1–S9 on `chunk/p1-01-login`, each sub-step green. The review and
+  break-reverts with verbatim output and screenshots (EN/ES, desktop and phone). A feature commit,
+  then a docs commit. Do NOT push. Report the SHAs and Pedram's walk commands.

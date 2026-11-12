@@ -1,21 +1,30 @@
 # Personal-data map
 
-Status: v1 · 2026-11-11 · Owner: Claude (CTO)
+Status: v1.1 · 2026-11-12 · Owner: Claude (CTO)
 
-Every column that holds personal data, and what export and erasure do with it. A test fails when a
-user-linked column is added without a row here (`STANDARDS.md` §5.5). Rows are added by the chunk that
-creates the column; planned columns are listed from `03-DATA-MODEL.md`.
+Every column that holds personal data, and what export and erasure do with it. Rows are added by the
+chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
+
+**The coverage test** (`api/tests/Feature/Platform/PersonalDataMapTest.php`, P1-01 P7 = A) reads this
+file. It covers every column of a *user-linked* table: `users`, any table with a foreign key to `users`,
+any table with a polymorphic owner (`*able_id`/`*able_type`), and any table with an `email` column.
+Each such column must appear either in the personal-data table below or in "Reviewed, not personal"
+at the end. Otherwise the test fails (`STANDARDS.md` §5.5). Cells are `table.column`, optionally
+followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 
 | Table.column | Data | Export | Erasure | Phase |
 |---|---|---|---|---|
 | users.email | Email | Yes | Replaced with `deleted+<id>@invalid` | 1 |
 | users.name | Name | Yes | "Deleted user" | 1 |
+| users.last_login_at, email_verified_at | Account activity | Yes | Cleared | 1 |
 | profiles.display_name, headline, bio | Profile text | Yes | Cleared | 1 |
 | profiles.photo_file_id | Photo | Yes (file) | File deleted | 1 |
 | profiles.links, languages, skills | Profile data | Yes | Cleared | 1 |
 | profile_locations.* | City, country | Yes | Rows deleted | 1 |
 | profile_credits.* | Work history | Yes | Rows deleted | 1 |
-| login_codes.email | Email | No | Rows deleted | 1 |
+| login_codes.email, code_hash, attempts, expires_at, consumed_at | Email and a short-lived sign-in code (HMAC only) | No | Rows deleted | 1 |
+| personal_access_tokens.tokenable_id, name, last_used_at | Sign-in tokens per device and last use | No | Rows deleted (all tokens revoked) | 1 |
+| (queue) `SendLoginCode` job payload | Email, in Redis for seconds while the job waits | No | Not stored; consumed by the worker | 1 |
 | invitations.email | Email | No | Replaced as users.email | 1 |
 | activity_log.actor_id, properties | Actions | Yes (own) | Actor kept as id, properties scrubbed of names | 1 |
 | ai_messages.content | Chat content | Yes | Conversations deleted | 1 |
@@ -30,3 +39,15 @@ creates the column; planned columns are listed from `03-DATA-MODEL.md`.
 | crew_profiles.*, crew_availability.*, crew_reels.* | Crew data | Yes | Deleted | 7 |
 | applications.applicant_name, files | Applicant data | Yes | Anonymised; files deleted | 6 |
 | engagements.talent_name, manager_name, offer | Talent and agents | Company export | Company decides | 6 |
+
+## Reviewed, not personal
+
+Columns of user-linked tables that were reviewed and hold no personal data (ids, flags, technical
+timestamps, secrets that are not about the person). The coverage test accepts them; a new column
+must be added to one of the two tables.
+
+| Table.column | Why not personal |
+|---|---|
+| users.id, platform_role, status, locale, created_at, updated_at | Identifier, access flags, UI preference, row timestamps |
+| login_codes.id, created_at, updated_at | Identifier and row timestamps |
+| personal_access_tokens.id, tokenable_type, token, abilities, expires_at, created_at, updated_at | Identifier, owner type, SHA-256 of the token secret, scopes, expiry, row timestamps |

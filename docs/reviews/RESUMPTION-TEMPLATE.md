@@ -18,7 +18,33 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-12 (P0-03)
+### Close — 2026-11-12 (P1-01)
+- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
+- HEAD: the P1-01 docs commit on `chunk/p1-01-login`. **Not pushed**; `origin/main` is `53f0cfc`.
+- Done:
+  - P1-01: accounts, email-code sign-in, tokens, `me`, `user:create` and `user:disable`; the error
+    envelope; CORS; the public-route allowlist; domain boundaries; the PII coverage test.
+  - Web login, guard and home, with the CSP in the build.
+  - Break-reverts BR1–BR18. End-to-end runs EN/ES on desktop and phone against the production build.
+- Open threads:
+  - Claude reviews P1-01, then Pedram's walk (commands in `P1-01-review.md`), then the push, a green
+    CI run, and `main` fast-forwards (TD-008).
+  - Tech debt TD-011 to TD-018 (login events, token storage, CSP header, code-burning, device list,
+    `last_used_at`, verify timing, field messages).
+  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain (M4 also
+    drives TD-012).
+- Next: P1-02 — companies, roles, invitations, switcher, tenancy.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - Run Larastan as `composer analyse`; without `--memory-limit` it can die silently.
+  - `php artisan serve` passes only allowlisted environment variables, so the server reads
+    `api/.env`.
+  - Scramble's export crashes without a reachable database.
+  - OpenAPI has one response per status; merge domain errors with `#[ApiErrors]`.
+  - Node 26's global `localStorage` shadows jsdom's (see `src/test/setup.ts`).
+  - Quote Pest `--filter` values in scripts, or the runner errors instead of failing.
+
+### Previous close — 2026-11-12 (P0-03)
 - Active phase: **1 — Foundation** (phase 0 closed 2026-11-12, `ACTIVE-PHASE.md`)
 - HEAD: `main` = `origin/main` at the `P0-03: CI run recorded` commit (fast-forwarded from
   `chunk/p0-03-image` after a green run at that commit).
@@ -44,33 +70,3 @@ to `resumption-history.md`._
   - Smoke checks that expect a refusal must not block on a container that starts instead.
   - Laravel's Postgres DSN has no `connect_timeout`; use `PDO::ATTR_TIMEOUT`.
   - macOS ships bash 3.2 (no `mapfile`).
-
-### Previous close — 2026-11-12 (P0-02)
-- Active phase: 0 — Setup
-- HEAD: `main` = `origin/main` at the `P0-02: CI run recorded` commit (fast-forwarded from
-  `chunk/p0-02-ci` after a green run at that commit).
-- Done:
-  - P0-02 S1–S7: SeaweedFS (TD-002 closed), `engine-strict` with `npm ci`, the Scramble spec,
-    the Orval client (TD-001 closed), and `ci.yml` with jobs `api`, `web` and `contract`.
-  - CI proven on a deleted scratch branch: RR0 green, RR1 api red, RR2 contract red (run URLs in
-    `P0-02-review.md`).
-- Open threads:
-  - P0-02 closed: walk passed (`P0-02-walk.md`), chunk branch green (https://github.com/pedram-kh/prodmee-platform/actions/runs/43126034480), `main` fast-forwarded
-    after green.
-  - Pedram: enable SHA-pinned actions (P4). Optionally remove the `prodmee_minio-data` volume.
-  - Earlier open questions: `03-DATA-MODEL.md` Q1–Q6, `MIGRATION-PLAN.md` M1–M6, error tracking
-    vendor, domain.
-- Next: P0-03 — Terraform for staging (TD-003 liveness route, TD-004 health hardening, TD-007 bucket
-  CORS).
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - Scramble documents what it can infer. Runtime status codes and loop-built arrays come out wrong;
-    `OpenApiTest` checks the shape.
-  - Scramble passes servers through `url()`; we set a relative `/api/v1` with a document transformer.
-  - Scramble adds a dev-tools route when `APP_DEBUG` is on; it is disabled and `RoutesTest` boots with
-    debug on.
-  - `openapi-typescript` does not install with TypeScript 6.
-  - SeaweedFS reflects any CORS origin unless a bucket rule exists.
-  - Concurrency cancels superseded branch runs, so wait for each run before the next push to the same
-    branch.
-

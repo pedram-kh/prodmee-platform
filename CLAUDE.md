@@ -92,12 +92,18 @@ cd api && composer test                 # Pest on Postgres (database prodmee_tes
 cd api && composer analyse              # Larastan, level max, no path filters
 cd api && composer format               # Pint (writes); `composer format:check` only checks
 cd api && composer openapi              # regenerate api/openapi/openapi.json (Scramble)
+cd api && php artisan migrate           # local dev database (api/.env, created by Pedram)
 cd api && php artisan serve --port=8010 # API on the host (needs api/.env, created by Pedram)
+cd api && php artisan queue:work        # queue worker: sign-in codes are mailed from the queue
+cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=es] [--dry-run]
+cd api && php artisan user:disable --email= [--dry-run]   # disable an account, revoke its tokens
+# Mailpit (local mail): http://localhost:8030
 cd web && nvm use && npm ci             # install; never `npm install` unless changing dependencies
 cd web && npm run typecheck && npm run lint && npm run format:check && npm run test
 cd web && npm run i18n:check            # translation key parity (runs from web/)
 cd web && npm run api:generate          # regenerate web/src/api/generated/ (Orval) from the spec
 cd web && npm run dev                   # web on 5180, proxies /api to 8010
+cd web && npm run build && npx vite preview --port 5180   # production build (with its CSP), same proxy
 scripts/check-contract.sh               # spec + client regenerated and unchanged (CI job `contract`)
 docker build -t prodmee-api:local api/  # the production API image (P0-03)
 scripts/smoke-image.sh prodmee-api:local [--keep]   # image smoke test (CI job `image`); --keep: web on 8011
