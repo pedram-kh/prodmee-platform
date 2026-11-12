@@ -1,2 +1,4 @@
 # Intentionally empty. Tests take every value from phpunit.xml (D8: no real .env is read).
-# tests/TestCase.php points Laravel here so it never probes for api/.env.
+# tests/TestCase.php points Laravel here so it never probes for api/.env. Runners that must not
+# borrow a developer's api/.env point here too through PRODMEE_ENVIRONMENT_FILE (bootstrap/app.php):
+# the end-to-end servers and seed (web/e2e/env.ts) and `composer openapi`.

@@ -1,11 +1,11 @@
 node v26.13.1, npm 11.20.0
 $ git rev-parse --short HEAD && git status --short | grep -v '^[AM]  ' | head; true
-49f71a4
+1041479
 exit=0
 
 $ cd api && composer test
   Tests:    285 passed (1285 assertions)
-  Duration: 12.90s
+  Duration: 12.97s
 exit=0
 
 $ cd api && composer analyse
@@ -57,7 +57,7 @@ Contract check passed: api/openapi and web/src/api/generated match the code.
 exit=0
 
 $ cd web && npm run e2e
-  7 passed (18.6s)
+  8 passed (20.4s)
 exit=0
 
 $ scripts/smoke-web.sh
@@ -72,7 +72,7 @@ PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
 exit=0
 
 $ docker build -t prodmee-api:local api/
-#25 DONE 0.0s
+#25 DONE 1.9s
 exit=0
 
 $ scripts/smoke-image.sh prodmee-api:local
@@ -87,7 +87,7 @@ PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated
 PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
 PASS  4. no host, password or exception message in the response
 PASS  4. GET /api/v1/live with Redis down -> 200
-PASS  4. docker logs: [2026-11-12 20:37:58] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  4. docker logs: [2026-11-12 23:06:31] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
 PASS  5. worker running after 5 s
 PASS  6. runs as uid 10001
 PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})

@@ -327,6 +327,19 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 30
+      s3:
+        image: chrislusf/seaweedfs:4.53
+        env:
+          AWS_ACCESS_KEY_ID: prodmee
+          AWS_SECRET_ACCESS_KEY: prodmee-local
+          S3_BUCKET: prodmee-test
+        ports:
+          - 9020:8333
+        options: >-
+          --health-cmd "curl -fsS http://localhost:8333/healthz"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
       mailpit:
         image: axllent/mailpit:v1.33.1
         ports:

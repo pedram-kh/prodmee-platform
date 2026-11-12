@@ -9,7 +9,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
@@ -31,3 +31,16 @@ return Application::configure(basePath: dirname(__DIR__))
         // Every api/* error in the envelope from 04-API-DESIGN.md (P1-01, P4 = A).
         $exceptions->render(fn (Throwable $e, Request $request) => ErrorRenderer::render($e, $request));
     })->create();
+
+// Runners that must not depend on a developer's api/.env (the end-to-end servers and seed,
+// `composer openapi`) set PRODMEE_ENVIRONMENT_FILE to an empty environment file, the same
+// mechanism as the Pest suite (tests/TestCase.php). Every value then comes from the process
+// environment, as in CI and in the image. Unset everywhere else (P1-03 e2e environment fix).
+$environmentFile = getenv('PRODMEE_ENVIRONMENT_FILE');
+if (is_string($environmentFile) && $environmentFile !== '') {
+    $path = str_starts_with($environmentFile, '/') ? $environmentFile : $app->basePath($environmentFile);
+    $app->useEnvironmentPath(dirname($path));
+    $app->loadEnvironmentFrom(basename($path));
+}
+
+return $app;

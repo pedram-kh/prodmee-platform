@@ -1,7 +1,14 @@
 // A fresh e2e database and accounts for this run, through the real commands (inventory I5).
 import { mkdirSync, writeFileSync } from 'node:fs'
 
-import { RUN_FILE, artisan, test, type Run } from './support'
+import { RUN_FILE, artisan, expect, test, type Run } from './support'
+
+test('the e2e API reads no .env file: only the empty environment file and the variables set', () => {
+  // Structural proof for the e2e environment fix: Laravel's environment file is the Pest
+  // suite's empty one, never api/.env.
+  const file = artisan('tinker', '--execute=echo app()->environmentFilePath();').trim()
+  expect(file.endsWith('/api/tests/environment.empty'), file).toBe(true)
+})
 
 test('seed a fresh database with one owner per project and two companies each', () => {
   artisan('migrate', '--force') // creates prodmee_e2e on first use

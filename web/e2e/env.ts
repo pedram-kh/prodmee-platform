@@ -1,7 +1,9 @@
 // The end-to-end environment (P1-03, D10; inventory I5). Non-secret local values only, identical
-// to docker-compose.yml and phpunit.xml; nothing reads api/.env values on purpose (variables set
-// here win over any .env file). Ports and Redis databases are the suite's own, so a dev stack on
-// 8010/5180 and its rate-limit counters are never touched (P11 = A).
+// to docker-compose.yml and phpunit.xml. The API, the worker and the seed commands do NOT read
+// api/.env: PRODMEE_ENVIRONMENT_FILE points Laravel at the Pest suite's empty environment file,
+// so every value below is the whole environment, locally exactly as in CI (the first e2e runs
+// silently borrowed storage settings from api/.env; found by the CI baseline run). Ports and Redis
+// databases are the suite's own, so a dev stack on 8010/5180 is never touched (P11 = A).
 import { fileURLToPath } from 'node:url'
 
 export const API_PORT = 8019
@@ -12,6 +14,7 @@ export const WEB_URL = `http://127.0.0.1:${WEB_PORT}`
 export const API_DIR = fileURLToPath(new URL('../../api', import.meta.url))
 
 export const apiEnv: Record<string, string> = {
+  PRODMEE_ENVIRONMENT_FILE: 'tests/environment.empty',
   APP_NAME: 'Prodmee',
   APP_ENV: 'local',
   APP_DEBUG: 'false',
@@ -48,5 +51,12 @@ export const apiEnv: Record<string, string> = {
   MAIL_FROM_ADDRESS: 'no-reply@prodmee.test',
   MAIL_FROM_NAME: 'Prodmee',
   CORS_ALLOWED_ORIGINS: WEB_URL,
-  FILESYSTEM_DISK: 'local',
+  FILESYSTEM_DISK: 's3',
+  // The S3 stand-in (SeaweedFS), as in docker-compose.yml and phpunit.xml.
+  AWS_ACCESS_KEY_ID: 'prodmee',
+  AWS_SECRET_ACCESS_KEY: 'prodmee-local',
+  AWS_DEFAULT_REGION: 'us-east-1',
+  AWS_BUCKET: 'prodmee-test',
+  AWS_ENDPOINT: 'http://127.0.0.1:9020',
+  AWS_USE_PATH_STYLE_ENDPOINT: 'true',
 }
