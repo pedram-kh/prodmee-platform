@@ -11,3 +11,4 @@ parameters:
         - database
         - routes
         - tests
+        - openapi/src

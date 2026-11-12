@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Domain\Identity;
+
+use App\Domain\Identity\Console\CreateUserCommand;
+use App\Domain\Identity\Console\DisableUserCommand;
+use App\Domain\Identity\Models\PersonalAccessToken;
+use App\Domain\Identity\Models\User;
+use App\Support\Security\Hmac;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
+
+/**
+ * Identity domain wiring (P1-01): the UUID token model, rate limiters, commands.
+ */
+class IdentityServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
+        // A token only works while its user is not disabled (disabling also deletes the tokens).
+        Sanctum::authenticateAccessTokensUsing(
+            fn (PersonalAccessToken $token, bool $isValid): bool => $isValid
+                && $token->tokenable instanceof User
+                && ! $token->tokenable->isDisabled(),
+        );
+
+        $this->registerRateLimiters();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CreateUserCommand::class, DisableUserCommand::class]);
+        }
+    }
+
+    /**
+     * D6: requesting a code 6/min per IP and 3 per 10 minutes per email; verifying 10/min per IP.
+     * The email part of a key is an HMAC (C2), so no address sits in Redis keys.
+     */
+    private function registerRateLimiters(): void
+    {
+        RateLimiter::for('login-code', function (Request $request): array {
+            $email = $request->input('email');
+            $email = is_string($email) ? User::normaliseEmail($email) : '';
+
+            return [
+                Limit::perMinute(6)->by('login-code:ip:'.$request->ip()),
+                Limit::perMinutes(10, 3)->by('login-code:email:'.Hmac::email($email)),
+            ];
+        });
+
+        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(10)->by('login:ip:'.$request->ip()));
+    }
+}

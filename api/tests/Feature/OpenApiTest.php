@@ -72,3 +72,40 @@ test('live documents 200 with status ok', function () {
     expect(data_get($data, 'required'))->toBe(['status'])
         ->and(data_get($data, 'properties.status.const'))->toBe('ok');
 });
+
+test('the auth routes are documented with their errors in the envelope', function () {
+    $spec = committedSpec();
+
+    $codesOf = function (string $path, string $method, string $status) use ($spec): array {
+        $response = data_get($spec, "paths.{$path}.{$method}.responses.{$status}");
+        if (is_array($response) && isset($response['$ref']) && is_string($response['$ref'])) {
+            $response = data_get($spec, str_replace(['#/', '/'], ['', '.'], $response['$ref']));
+        }
+        $codes = data_get($response, 'content.application/json.schema.properties.error.properties.code.enum');
+
+        return is_array($codes) ? $codes : [];
+    };
+
+    expect($codesOf('/auth/login-code', 'post', '202'))->toBe([])
+        ->and($codesOf('/auth/login-code', 'post', '422'))->toBe(['validation_failed'])
+        ->and($codesOf('/auth/login-code', 'post', '429'))->toBe(['rate_limited'])
+        ->and($codesOf('/auth/login', 'post', '422'))->toBe(['validation_failed', 'invalid_code'])
+        ->and($codesOf('/auth/login', 'post', '429'))->toBe(['rate_limited'])
+        ->and($codesOf('/auth/logout', 'post', '401'))->toBe(['unauthenticated'])
+        ->and($codesOf('/me', 'get', '401'))->toBe(['unauthenticated'])
+        ->and($codesOf('/me', 'patch', '422'))->toBe(['validation_failed']);
+});
+
+test('health, live and the sign-in routes are public in the spec; the rest needs a bearer token', function () {
+    $spec = committedSpec();
+
+    expect(data_get($spec, 'components.securitySchemes.http.scheme'))->toBe('bearer')
+        ->and(data_get($spec, 'security.0'))->toHaveKey('http');
+
+    foreach ([['/health', 'get'], ['/live', 'get'], ['/auth/login-code', 'post'], ['/auth/login', 'post']] as [$path, $method]) {
+        expect(data_get($spec, "paths.{$path}.{$method}.security"))->toBe([], "$method $path should be public");
+    }
+    foreach ([['/auth/logout', 'post'], ['/me', 'get'], ['/me', 'patch']] as [$path, $method]) {
+        expect(data_get($spec, "paths.{$path}.{$method}.security"))->toBeNull("$method $path should inherit bearer");
+    }
+});

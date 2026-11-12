@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Identity\Models\User;
+
 return [
 
     /*
@@ -62,8 +64,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            // No User model until phase 1 (P0-01 plan, T5); never resolved in P0-01.
-            'model' => env('AUTH_MODEL', 'App\Models\User'),
+            'model' => User::class,
         ],
 
         // 'users' => [

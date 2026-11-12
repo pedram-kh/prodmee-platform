@@ -1,9 +1,14 @@
 <?php
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /*
 | Feature tests boot the Laravel application against the local Compose stack
-| (Postgres, Redis, MinIO), configured entirely by phpunit.xml.
+| (Postgres, Redis, the S3 stand-in), configured entirely by phpunit.xml.
+|
+| Identity and Platform tests use the schema, so they run on a freshly migrated database
+| (RefreshDatabase: migrate once per run, each test inside a rolled-back transaction).
 */
 pest()->extend(TestCase::class)->in('Feature');
+pest()->use(RefreshDatabase::class)->in('Feature/Identity', 'Feature/Platform');

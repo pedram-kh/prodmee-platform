@@ -25,5 +25,32 @@
       "storage": "Almacenamiento de archivos"
     },
     "retry": "Volver a comprobar"
+  },
+  "auth": {
+    "login": {
+      "title": "Iniciar sesión",
+      "email": {
+        "label": "Correo electrónico",
+        "submit": "Enviarme un código"
+      },
+      "code": {
+        "label": "Código de 6 dígitos",
+        "hint": "Si {email} tiene una cuenta, le hemos enviado un código. Caduca en 10 minutos.",
+        "submit": "Iniciar sesión",
+        "changeEmail": "Usar otro correo",
+        "resend": "Enviar un código nuevo"
+      },
+      "errors": {
+        "invalidCode": "Ese código no es válido. Revísalo o pide uno nuevo.",
+        "rateLimited": "Demasiados intentos. Espera unos minutos.",
+        "invalidEmail": "Introduce un correo electrónico válido.",
+        "generic": "Algo ha fallado. Inténtalo de nuevo."
+      }
+    }
+  },
+  "home": {
+    "greeting": "Hola, {name}",
+    "signOut": "Cerrar sesión",
+    "statusLink": "Estado del sistema"
   }
 }

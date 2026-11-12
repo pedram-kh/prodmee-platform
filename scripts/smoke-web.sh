@@ -23,6 +23,18 @@ npm run build || fail "npm run build"
 [ -f dist/index.html ] || fail "dist/index.html missing"
 pass "build: $(find dist -type f | wc -l | tr -d ' ') files in dist/"
 
+# Content-Security-Policy in the built page (P1-01, C1): a meta tag until a server sets headers.
+# Vite writes the quotes as &#39;; browsers decode attributes before applying the policy.
+csp=$(grep -oE '<meta http-equiv="Content-Security-Policy" content="[^"]+"' dist/index.html | sed "s/&#39;/'/g" || true)
+[ -n "$csp" ] || fail "dist/index.html has no Content-Security-Policy meta tag"
+for directive in "default-src 'self'" "script-src 'self'" "connect-src 'self'" "object-src 'none'"; do
+    [[ "$csp" == *"$directive"* ]] || fail "CSP lacks: $directive ($csp)"
+done
+[[ "$csp" != *"unsafe-inline"* && "$csp" != *"unsafe-eval"* ]] || fail "CSP allows unsafe-inline or unsafe-eval: $csp"
+inline=$(grep -oE '<script(>| [^>]*>)' dist/index.html | grep -v ' src=' || true)
+[ -z "$inline" ] || fail "dist/index.html has an inline script, which the CSP would block: $inline"
+pass "CSP meta tag present and strict: ${csp#*content=}"
+
 npx vite preview --host 127.0.0.1 --port "$port" --strictPort >/tmp/prodmee-smoke-web.log 2>&1 &
 preview=$!
 trap 'kill "$preview" 2>/dev/null || true' EXIT

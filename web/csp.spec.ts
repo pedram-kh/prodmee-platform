@@ -1,0 +1,25 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
+
+import { contentSecurityPolicy } from './vite.config.ts'
+
+describe('the production Content-Security-Policy (P1-01, C1)', () => {
+  it('allows only same-origin scripts, styles and connections, and no inline scripts', () => {
+    const policy = contentSecurityPolicy()
+
+    expect(policy).toContain("default-src 'self'")
+    expect(policy).toContain("script-src 'self'")
+    expect(policy).toContain("connect-src 'self'")
+    expect(policy).toContain("object-src 'none'")
+    expect(policy).not.toContain('unsafe-inline')
+    expect(policy).not.toContain('unsafe-eval')
+    expect(policy).not.toContain('*')
+  })
+
+  it('adds a separate API origin to connect-src only', () => {
+    const policy = contentSecurityPolicy('https://api.example.test')
+
+    expect(policy).toContain("connect-src 'self' https://api.example.test")
+    expect(policy).toContain("script-src 'self';")
+  })
+})

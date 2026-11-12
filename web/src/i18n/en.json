@@ -25,5 +25,32 @@
       "storage": "File storage"
     },
     "retry": "Check again"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "email": {
+        "label": "Email",
+        "submit": "Send me a code"
+      },
+      "code": {
+        "label": "6-digit code",
+        "hint": "If {email} has an account, we've sent it a code. It expires in 10 minutes.",
+        "submit": "Sign in",
+        "changeEmail": "Use a different email",
+        "resend": "Send a new code"
+      },
+      "errors": {
+        "invalidCode": "That code didn't work. Check it or request a new one.",
+        "rateLimited": "Too many attempts. Please wait a few minutes.",
+        "invalidEmail": "Enter a valid email address.",
+        "generic": "Something went wrong. Please try again."
+      }
+    }
+  },
+  "home": {
+    "greeting": "Hello, {name}",
+    "signOut": "Sign out",
+    "statusLink": "System status"
   }
 }

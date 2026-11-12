@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Domain\Identity\Console;
+
+use App\Domain\Identity\Enums\Locale;
+use App\Domain\Identity\Enums\PlatformRole;
+use App\Domain\Identity\Enums\UserStatus;
+use App\Domain\Identity\Models\User;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Validator;
+
+/**
+ * Creates an account (P1-01, D5). There is no self sign-up; invitations arrive in P1-02.
+ * Writes exactly one row, or none with --dry-run (STANDARDS §2.3).
+ */
+final class CreateUserCommand extends Command
+{
+    protected $signature = 'user:create
+        {--email= : The person\'s email address}
+        {--name= : Their name}
+        {--locale=en : Language of their emails and interface (en or es)}
+        {--platform-admin : Give them the platform-admin role}
+        {--dry-run : Show what would be created without writing anything}';
+
+    protected $description = 'Create an account that can sign in with an email code';
+
+    public function handle(): int
+    {
+        $email = User::normaliseEmail((string) $this->option('email'));
+        $name = trim((string) $this->option('name'));
+        $locale = (string) $this->option('locale');
+
+        $validator = Validator::make(
+            ['email' => $email, 'name' => $name, 'locale' => $locale],
+            [
+                'email' => ['required', 'email:rfc', 'max:254'],
+                'name' => ['required', 'string', 'min:1', 'max:120'],
+                'locale' => ['required', 'in:'.implode(',', Locale::active())],
+            ],
+        );
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $this->error($message);
+            }
+
+            return self::FAILURE;
+        }
+
+        if (User::query()->where('email', $email)->exists()) {
+            $this->error("An account with the email {$email} already exists. Nothing was changed.");
+
+            return self::FAILURE;
+        }
+
+        $role = $this->option('platform-admin') ? PlatformRole::Admin : PlatformRole::None;
+        $summary = [
+            ['email', $email],
+            ['name', $name],
+            ['locale', $locale],
+            ['platform role', $role->value],
+            ['status', UserStatus::Invited->value.' (becomes active at the first sign-in)'],
+        ];
+
+        if ($this->option('dry-run')) {
+            $this->info('Dry run: this account would be created (nothing written).');
+            $this->table(['field', 'value'], $summary);
+            $this->line('Accounts created: 0 (dry run)');
+
+            return self::SUCCESS;
+        }
+
+        $user = new User;
+        $user->fill(['email' => $email, 'name' => $name, 'locale' => $locale]);
+        $user->forceFill(['platform_role' => $role, 'status' => UserStatus::Invited])->save();
+
+        $this->info('Account created. They can now sign in with an email code.');
+        $this->table(['field', 'value'], [['id', $user->id], ...$summary]);
+        $this->line('Accounts created: 1');
+
+        return self::SUCCESS;
+    }
+}

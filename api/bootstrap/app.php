@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\SetLocaleFromRequest;
+use App\Support\Api\ErrorRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,10 +14,14 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->api(prepend: [SetLocaleFromRequest::class]);
+        // Bearer-token API: never redirect a guest to a login page; the error envelope answers 401.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // Every api/* error in the envelope from 04-API-DESIGN.md (P1-01, P4 = A).
+        $exceptions->render(fn (Throwable $e, Request $request) => ErrorRenderer::render($e, $request));
     })->create();

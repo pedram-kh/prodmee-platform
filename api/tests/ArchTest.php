@@ -8,21 +8,33 @@ test('no debug calls in app', function () {
     expect('App')->not->toUse(['dd', 'dump', 'ray', 'var_dump', 'print_r', 'die', 'exit']);
 });
 
-test('app/Domain contains no PHP classes yet', function () {
-    // P0-01: the folder exists with a README only. Phase 1 replaces this test
-    // with domain-boundary rules (STANDARDS §5.1).
-    $iterator = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator(dirname(__DIR__).'/app/Domain', FilesystemIterator::SKIP_DOTS),
-    );
+/*
+| Domain boundaries (STANDARDS §5.1): code in one domain may use another domain only through that
+| domain's Services/ namespace, never its models, actions, jobs or HTTP layer. Replaces P0's
+| "app/Domain is empty" test (P1-01, D10).
+*/
+test('a domain uses another domain only through its Services', function () {
+    $domainRoot = dirname(__DIR__).'/app/Domain';
+    $domains = array_values(array_filter(scandir($domainRoot) ?: [], fn ($d) => $d[0] !== '.' && is_dir("$domainRoot/$d")));
 
-    $php = [];
-    foreach ($iterator as $file) {
-        if ($file instanceof SplFileInfo && $file->getExtension() === 'php') {
-            $php[] = $file->getPathname();
+    $violations = [];
+    foreach ($domains as $domain) {
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$domainRoot/$domain", FilesystemIterator::SKIP_DOTS));
+        foreach ($iterator as $file) {
+            if (! $file instanceof SplFileInfo || $file->getExtension() !== 'php') {
+                continue;
+            }
+            $source = (string) file_get_contents($file->getPathname());
+            preg_match_all('/App\\\\Domain\\\\(\w+)\\\\(\w+)/', $source, $matches, PREG_SET_ORDER);
+            foreach ($matches as [, $otherDomain, $layer]) {
+                if ($otherDomain !== $domain && $layer !== 'Services') {
+                    $violations[] = str_replace($domainRoot.'/', '', $file->getPathname())." uses App\\Domain\\$otherDomain\\$layer";
+                }
+            }
         }
     }
 
-    expect($php)->toBe([]);
+    expect($violations)->toBe([]);
 });
 
 test('migrations contain no row writes', function () {

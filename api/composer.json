@@ -10,6 +10,7 @@
     "require": {
         "php": "^8.4",
         "laravel/framework": "^13.17",
+        "laravel/sanctum": "^4.4",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3"
     },
@@ -33,7 +34,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "Prodmee\\OpenApi\\": "openapi/src/"
         }
     },
     "scripts": {
@@ -61,7 +63,7 @@
             "@php vendor/bin/pint --test"
         ],
         "openapi": [
-            "@php artisan scramble:export --path=openapi/openapi.json --ansi"
+            "DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5440 DB_DATABASE=prodmee_test DB_USERNAME=prodmee DB_PASSWORD=prodmee-local php artisan scramble:export --path=openapi/openapi.json --ansi"
         ]
     },
     "extra": {

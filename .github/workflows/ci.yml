@@ -158,6 +158,22 @@ jobs:
     defaults:
       run:
         shell: bash
+    # Scramble asks the database whether each model's table exists and fails when no database is
+    # reachable (P1-01). The tables need not exist: the spec is identical either way.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: prodmee_test
+          POSTGRES_USER: prodmee
+          POSTGRES_PASSWORD: prodmee-local
+        ports:
+          - 5440:5432
+        options: >-
+          --health-cmd "pg_isready -U prodmee -d prodmee_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -211,13 +227,14 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: prodmee_test
+          # The image smoke test's own database (P1-01, S7).
+          POSTGRES_DB: prodmee_smoke
           POSTGRES_USER: prodmee
           POSTGRES_PASSWORD: prodmee-local
         ports:
           - 5440:5432
         options: >-
-          --health-cmd "pg_isready -U prodmee -d prodmee_test"
+          --health-cmd "pg_isready -U prodmee -d prodmee_smoke"
           --health-interval 2s
           --health-timeout 5s
           --health-retries 30

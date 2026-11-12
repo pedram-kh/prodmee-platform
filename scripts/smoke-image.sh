@@ -15,6 +15,8 @@ set -euo pipefail
 image="${1:?usage: scripts/smoke-image.sh <image> [--keep]}"
 keep="${2:-}"
 svc_host="host.docker.internal"
+# Its own database, so the smoke test never shares prodmee_test with Pest (P1-01, S7).
+smoke_db="${SMOKE_DB:-prodmee_smoke}"
 web_port=8011
 redis_down_port=8012
 prefix="prodmee-smoke"
@@ -46,7 +48,7 @@ envs=(
     "APP_KEY=${app_key}"
     "APP_URL=http://127.0.0.1:${web_port}"
     "DB_CONNECTION=pgsql" "DB_HOST=${svc_host}" "DB_PORT=5440"
-    "DB_DATABASE=prodmee_test" "DB_USERNAME=prodmee" "DB_PASSWORD=prodmee-local"
+    "DB_DATABASE=${smoke_db}" "DB_USERNAME=prodmee" "DB_PASSWORD=prodmee-local"
     "REDIS_CLIENT=phpredis" "REDIS_HOST=${svc_host}" "REDIS_PORT=6390"
     "CACHE_STORE=redis" "QUEUE_CONNECTION=redis" "SESSION_DRIVER=array"
     "FILESYSTEM_DISK=s3" "AWS_ACCESS_KEY_ID=prodmee" "AWS_SECRET_ACCESS_KEY=prodmee-local"
@@ -141,6 +143,13 @@ pass "3. GET /api/v1/health -> $status $body"
 if echo "$headers" | grep -qi '^x-powered-by:'; then fail "3. X-Powered-By header present"; fi
 if echo "$headers" | grep -qi '^server:'; then fail "3. Server header present"; fi
 pass "3. no X-Powered-By and no Server header"
+
+code=$(curl -sS -o /tmp/prodmee-smoke-me.json -w '%{http_code}' "http://127.0.0.1:${web_port}/api/v1/me")
+body=$(cat /tmp/prodmee-smoke-me.json)
+[ "$code" = 401 ] || fail "3. GET /api/v1/me without a token: expected 401, got $code $body"
+[ "$body" = '{"error":{"code":"unauthenticated","message":"Sign in to continue."}}' ] \
+    || fail "3. GET /api/v1/me without a token: body $body"
+pass "3. GET /api/v1/me without a token -> 401 $body"
 
 # 4. Web role with Redis pointed at a closed port: health 503 (redis failing), live still 200,
 #    the reason is logged, and nothing leaks into the response (condition C1).

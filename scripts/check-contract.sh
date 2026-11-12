@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Contract check (P0-02, D3/D4): regenerate the OpenAPI spec from the API code and the TypeScript
 # client from the spec, then fail if either differs from what is committed.
-# Used by the CI `contract` job and locally. Needs `composer install` in api/ and `npm ci` in web/.
+# Used by the CI `contract` job and locally. Needs `composer install` in api/, `npm ci` in web/, and
+# the local Postgres (docker compose up -d): Scramble checks model tables while exporting.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

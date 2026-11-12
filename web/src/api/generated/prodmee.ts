@@ -5,6 +5,115 @@
  * Prodmee platform API. Generated from the code by Scramble; do not edit by hand.
  * OpenAPI spec version: 0.1.0
  */
+import { apiFetch } from '../http'
+export interface LoginRequest {
+  /** @maxLength 254 */
+  email: string
+  /** @pattern ^\d{6}$ */
+  code: string
+}
+
+export interface RequestLoginCodeRequest {
+  /** @maxLength 254 */
+  email: string
+}
+
+export type UpdateMeRequestLocale =
+  (typeof UpdateMeRequestLocale)[keyof typeof UpdateMeRequestLocale]
+
+export const UpdateMeRequestLocale = {
+  en: 'en',
+  es: 'es',
+} as const
+
+export interface UpdateMeRequest {
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  name?: string
+  locale?: UpdateMeRequestLocale
+  /** Not changeable here: identity and access are managed elsewhere. */
+  email?: string
+  status?: string
+  platformRole?: string
+  platform_role?: string
+}
+
+export type UserResourceLocale = (typeof UserResourceLocale)[keyof typeof UserResourceLocale]
+
+export const UserResourceLocale = {
+  en: 'en',
+  es: 'es',
+  pt: 'pt',
+  fr: 'fr',
+} as const
+
+export type UserResourcePlatformRole =
+  (typeof UserResourcePlatformRole)[keyof typeof UserResourcePlatformRole]
+
+export const UserResourcePlatformRole = {
+  none: 'none',
+  admin: 'admin',
+} as const
+
+export interface UserResource {
+  id: string
+  email: string
+  name: string
+  locale: UserResourceLocale
+  platformRole: UserResourcePlatformRole
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type ValidationExceptionResponseErrorCode =
+  (typeof ValidationExceptionResponseErrorCode)[keyof typeof ValidationExceptionResponseErrorCode]
+
+export const ValidationExceptionResponseErrorCode = {
+  validation_failed: 'validation_failed',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type ValidationExceptionResponseErrorFields = { [key: string]: string[] }
+
+export type ValidationExceptionResponseError = {
+  /** Stable machine-readable error code. */
+  code: ValidationExceptionResponseErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields: ValidationExceptionResponseErrorFields
+}
+
+export type ValidationExceptionResponse = {
+  error: ValidationExceptionResponseError
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type AuthenticationExceptionResponseErrorCode =
+  (typeof AuthenticationExceptionResponseErrorCode)[keyof typeof AuthenticationExceptionResponseErrorCode]
+
+export const AuthenticationExceptionResponseErrorCode = {
+  unauthenticated: 'unauthenticated',
+} as const
+
+export type AuthenticationExceptionResponseError = {
+  /** Stable machine-readable error code. */
+  code: AuthenticationExceptionResponseErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type AuthenticationExceptionResponse = {
+  error: AuthenticationExceptionResponseError
+}
+
 export type V1Health200DataStatus =
   (typeof V1Health200DataStatus)[keyof typeof V1Health200DataStatus]
 
@@ -107,6 +216,105 @@ export type V1Live200 = {
   data: V1Live200Data
 }
 
+export type V1AuthLogin200Data = {
+  token: string
+  tokenType: 'Bearer'
+  /** @nullable */
+  expiresAt: string | null
+  user: UserResource
+}
+
+export type V1AuthLogin200 = {
+  data: V1AuthLogin200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AuthLogin422ErrorCode =
+  (typeof V1AuthLogin422ErrorCode)[keyof typeof V1AuthLogin422ErrorCode]
+
+export const V1AuthLogin422ErrorCode = {
+  validation_failed: 'validation_failed',
+  invalid_code: 'invalid_code',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1AuthLogin422ErrorFields = { [key: string]: string[] }
+
+export type V1AuthLogin422Error = {
+  /** Stable machine-readable error code. */
+  code: V1AuthLogin422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1AuthLogin422ErrorFields
+}
+
+export type V1AuthLogin422 = {
+  error: V1AuthLogin422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AuthLogin429ErrorCode =
+  (typeof V1AuthLogin429ErrorCode)[keyof typeof V1AuthLogin429ErrorCode]
+
+export const V1AuthLogin429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1AuthLogin429Error = {
+  /** Stable machine-readable error code. */
+  code: V1AuthLogin429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AuthLogin429 = {
+  error: V1AuthLogin429Error
+}
+
+export type V1MeShow200 = {
+  data: UserResource
+}
+
+export type V1MeUpdate200 = {
+  data: UserResource
+}
+
+export type V1AuthLoginCode202Data = {
+  status: 'accepted'
+}
+
+export type V1AuthLoginCode202 = {
+  data: V1AuthLoginCode202Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AuthLoginCode429ErrorCode =
+  (typeof V1AuthLoginCode429ErrorCode)[keyof typeof V1AuthLoginCode429ErrorCode]
+
+export const V1AuthLoginCode429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1AuthLoginCode429Error = {
+  /** Stable machine-readable error code. */
+  code: V1AuthLoginCode429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AuthLoginCode429 = {
+  error: V1AuthLoginCode429Error
+}
+
 export type v1HealthResponse200 = {
   data: V1Health200
   status: 200
@@ -130,16 +338,13 @@ export const getV1HealthUrl = () => {
   return `/api/v1/health`
 }
 
-export const v1Health = async (options?: RequestInit): Promise<v1HealthResponse> => {
-  const res = await fetch(getV1HealthUrl(), {
+export const v1Health = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1HealthResponse> => {
+  return apiFetch<v1HealthResponse>(getV1HealthUrl(), {
     ...options,
     method: 'GET',
   })
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
-
-  const data: v1HealthResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as v1HealthResponse
 }
 
 export type v1LiveResponse200 = {
@@ -156,14 +361,258 @@ export const getV1LiveUrl = () => {
   return `/api/v1/live`
 }
 
-export const v1Live = async (options?: RequestInit): Promise<v1LiveResponse> => {
-  const res = await fetch(getV1LiveUrl(), {
+export const v1Live = async (options?: Parameters<typeof apiFetch>[1]): Promise<v1LiveResponse> => {
+  return apiFetch<v1LiveResponse>(getV1LiveUrl(), {
     ...options,
     method: 'GET',
   })
+}
 
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+export type v1AuthLoginResponse200 = {
+  data: V1AuthLogin200
+  status: 200
+}
 
-  const data: v1LiveResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as v1LiveResponse
+export type v1AuthLoginResponse422 = {
+  data: V1AuthLogin422
+  status: 422
+}
+
+export type v1AuthLoginResponse429 = {
+  data: V1AuthLogin429
+  status: 429
+}
+
+export type v1AuthLoginResponseSuccess = v1AuthLoginResponse200 & {
+  headers: Headers
+}
+export type v1AuthLoginResponseError = (v1AuthLoginResponse422 | v1AuthLoginResponse429) & {
+  headers: Headers
+}
+
+export type v1AuthLoginResponse = v1AuthLoginResponseSuccess | v1AuthLoginResponseError
+
+export const getV1AuthLoginUrl = () => {
+  return `/api/v1/auth/login`
+}
+
+export const v1AuthLogin = async (
+  loginRequest: LoginRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AuthLoginResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AuthLoginResponse>(getV1AuthLoginUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(loginRequest),
+  })
+}
+
+export type v1AuthLogoutResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1AuthLogoutResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AuthLogoutResponseSuccess = v1AuthLogoutResponse204 & {
+  headers: Headers
+}
+export type v1AuthLogoutResponseError = v1AuthLogoutResponse401 & {
+  headers: Headers
+}
+
+export type v1AuthLogoutResponse = v1AuthLogoutResponseSuccess | v1AuthLogoutResponseError
+
+export const getV1AuthLogoutUrl = () => {
+  return `/api/v1/auth/logout`
+}
+
+export const v1AuthLogout = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AuthLogoutResponse> => {
+  return apiFetch<v1AuthLogoutResponse>(getV1AuthLogoutUrl(), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1MeShowResponse200 = {
+  data: V1MeShow200
+  status: 200
+}
+
+export type v1MeShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeShowResponseSuccess = v1MeShowResponse200 & {
+  headers: Headers
+}
+export type v1MeShowResponseError = v1MeShowResponse401 & {
+  headers: Headers
+}
+
+export type v1MeShowResponse = v1MeShowResponseSuccess | v1MeShowResponseError
+
+export const getV1MeShowUrl = () => {
+  return `/api/v1/me`
+}
+
+/**
+ * @summary The signed-in user
+ */
+export const v1MeShow = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeShowResponse> => {
+  return apiFetch<v1MeShowResponse>(getV1MeShowUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeUpdateResponse200 = {
+  data: V1MeUpdate200
+  status: 200
+}
+
+export type v1MeUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeUpdateResponseSuccess = v1MeUpdateResponse200 & {
+  headers: Headers
+}
+export type v1MeUpdateResponseError = (v1MeUpdateResponse401 | v1MeUpdateResponse422) & {
+  headers: Headers
+}
+
+export type v1MeUpdateResponse = v1MeUpdateResponseSuccess | v1MeUpdateResponseError
+
+export const getV1MeUpdateUrl = () => {
+  return `/api/v1/me`
+}
+
+/**
+ * @summary Update the signed-in user's name or language
+ */
+export const v1MeUpdate = async (
+  updateMeRequest?: UpdateMeRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeUpdateResponse>(getV1MeUpdateUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateMeRequest),
+  })
+}
+
+export type v1AuthLoginCodeResponse202 = {
+  data: V1AuthLoginCode202
+  status: 202
+}
+
+export type v1AuthLoginCodeResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AuthLoginCodeResponse429 = {
+  data: V1AuthLoginCode429
+  status: 429
+}
+
+export type v1AuthLoginCodeResponseSuccess = v1AuthLoginCodeResponse202 & {
+  headers: Headers
+}
+export type v1AuthLoginCodeResponseError = (
+  v1AuthLoginCodeResponse422 | v1AuthLoginCodeResponse429
+) & {
+  headers: Headers
+}
+
+export type v1AuthLoginCodeResponse = v1AuthLoginCodeResponseSuccess | v1AuthLoginCodeResponseError
+
+export const getV1AuthLoginCodeUrl = () => {
+  return `/api/v1/auth/login-code`
+}
+
+export const v1AuthLoginCode = async (
+  requestLoginCodeRequest: RequestLoginCodeRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AuthLoginCodeResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AuthLoginCodeResponse>(getV1AuthLoginCodeUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(requestLoginCodeRequest),
+  })
 }

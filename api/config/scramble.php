@@ -1,6 +1,15 @@
 <?php
 
 use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
+use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
+use Prodmee\OpenApi\ApiErrorEnvelopeExtension;
+use Prodmee\OpenApi\AuthenticationEnvelopeExtension;
+use Prodmee\OpenApi\AuthorizationEnvelopeExtension;
+use Prodmee\OpenApi\DomainErrorsExtension;
+use Prodmee\OpenApi\ModelNotFoundEnvelopeExtension;
+use Prodmee\OpenApi\NotFoundHttpEnvelopeExtension;
+use Prodmee\OpenApi\ThrottleResponseExtension;
+use Prodmee\OpenApi\ValidationEnvelopeExtension;
 
 return [
     /*
@@ -164,7 +173,21 @@ return [
         RestrictedDocsAccess::class,
     ],
 
-    'extensions' => [],
+    // Error envelope (04-API-DESIGN) and 429 on throttled routes (P1-01). Class-name strings only:
+    // Scramble is a dev dependency, so nothing here may load a Scramble class at boot (P0-03, S1).
+    'extensions' => [
+        ValidationEnvelopeExtension::class,
+        AuthenticationEnvelopeExtension::class,
+        AuthorizationEnvelopeExtension::class,
+        ModelNotFoundEnvelopeExtension::class,
+        NotFoundHttpEnvelopeExtension::class,
+        ApiErrorEnvelopeExtension::class,
+        ThrottleResponseExtension::class,
+        DomainErrorsExtension::class,
+    ],
+
+    // Bearer on routes with auth middleware; every other route is documented as public.
+    'security_strategy' => MiddlewareAuthSecurityStrategy::class,
 
     /*
      * Automatically document API security (OpenAPI `security` / `securitySchemes`) based on route
@@ -189,5 +212,4 @@ return [
      * ],
      */
     // 'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
-    'security_strategy' => null,
 ];
