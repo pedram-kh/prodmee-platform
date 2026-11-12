@@ -76,4 +76,9 @@ describe('the route guard', () => {
     expect(router.currentRoute.value.name).toBe('login')
     expect(router.currentRoute.value.query.redirect).toBe('/invitations/accept?token=abc')
   })
+
+  it('the gallery route does not exist in production', () => {
+    expect(createAppRouter({ gallery: false }).hasRoute('gallery')).toBe(false)
+    expect(createAppRouter({ gallery: true }).hasRoute('gallery')).toBe(true)
+  })
 })

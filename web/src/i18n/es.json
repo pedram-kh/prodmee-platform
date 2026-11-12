@@ -52,7 +52,8 @@
     "greeting": "Hola, {name}",
     "signOut": "Cerrar sesión",
     "statusLink": "Estado del sistema",
-    "membersLink": "Miembros"
+    "membersLink": "Miembros",
+    "title": "Inicio"
   },
   "roles": {
     "owner": "Propietario",
@@ -88,7 +89,14 @@
     "actions": {
       "disable": "Desactivar",
       "enable": "Activar",
-      "confirmDisable": "{name} perderá el acceso a esta empresa de inmediato. ¿Continuar?"
+      "confirmDisable": "{name} perderá el acceso a esta empresa de inmediato. ¿Continuar?",
+      "confirmDisableTitle": "¿Desactivar a {name}?",
+      "confirmOwnerToTitle": "¿Hacer propietario a {name}?",
+      "confirmOwnerTo": "Los propietarios pueden hacer de todo en esta empresa, incluso cambiar o desactivar a otros propietarios.",
+      "makeOwner": "Hacer propietario",
+      "confirmOwnerFromTitle": "¿Quitar a {name} como propietario?",
+      "confirmOwnerFrom": "{name} pasará a ser {role} y perderá los derechos de propietario.",
+      "changeRole": "Cambiar rol"
     },
     "invite": {
       "title": "Invitar a alguien",
@@ -96,7 +104,8 @@
       "name": "Nombre",
       "role": "Rol",
       "submit": "Enviar invitación",
-      "sent": "Invitación enviada a {email}."
+      "sent": "Invitación enviada a {email}.",
+      "open": "Invitar"
     },
     "invitations": {
       "title": "Invitaciones pendientes",
@@ -107,7 +116,14 @@
       "inviterNotAllowed": "Quien invitó ya no tiene permiso: reenvíala en tu nombre o revócala.",
       "resend": "Reenviar",
       "revoke": "Revocar",
-      "invitedBy": "Invitado por {name}"
+      "invitedBy": "Invitado por {name}",
+      "columns": {
+        "email": "Correo",
+        "role": "Rol",
+        "expires": "Caduca",
+        "invitedBy": "Invitado por",
+        "actions": "Acciones"
+      }
     }
   },
   "invitation": {
@@ -119,7 +135,8 @@
       "invalid": "Este enlace de invitación no es válido o ha caducado. Pide uno nuevo.",
       "wrongEmail": "Esta invitación se envió a otro correo. Cierra sesión e inicia sesión con ese correo.",
       "memberDisabled": "Tu membresía en esta empresa está desactivada. Pregunta a un propietario o administrador.",
-      "signOut": "Cerrar sesión"
+      "signOut": "Cerrar sesión",
+      "heading": "Invitación"
     }
   },
   "errors": {
@@ -132,5 +149,44 @@
     "forbidden": "No tienes permiso para hacer esto.",
     "invalid": "Revisa los campos e inténtalo de nuevo.",
     "generic": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  "ui": {
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "loading": "Cargando…",
+    "dismiss": "Descartar",
+    "required": "Obligatorio",
+    "notifications": "Notificaciones"
+  },
+  "shell": {
+    "skipToContent": "Saltar al contenido",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "nav": {
+      "label": "Navegación principal",
+      "section": "Vista",
+      "home": "Inicio",
+      "team": "Equipo"
+    },
+    "doors": {
+      "label": "Puertas",
+      "switchTo": "Cambiar a {door}",
+      "slate": "Slate",
+      "content": "Content",
+      "crew": "Crew"
+    },
+    "footer": {
+      "status": "Estado del sistema"
+    },
+    "logo": "Prodmee"
+  },
+  "userMenu": {
+    "label": "Menú de la cuenta",
+    "language": "Idioma",
+    "signOut": "Cerrar sesión"
+  },
+  "login": {
+    "tagline": "Una plataforma · tres puertas"
   }
 }

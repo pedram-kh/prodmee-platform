@@ -22,6 +22,10 @@ export default defineConfigWithVueTs(
     rules: {
       // Every user-facing string goes through i18n (CLAUDE.md §5).
       'vue/no-bare-strings-in-template': 'error',
+      // No static inline styles: Vue may stringify static template runs into HTML, which the
+      // strict CSP (style-src 'self') would block. Dynamic values go through :style custom
+      // properties (P1-03, inventory I4).
+      'vue/no-static-inline-styles': ['error', { allowBinding: true }],
       // Network calls only through src/api/ (02-CONVENTIONS, STANDARDS §5.3).
       'no-restricted-globals': [
         'error',
@@ -32,6 +36,14 @@ export default defineConfigWithVueTs(
   },
 
   {
+    // The component gallery is a development tool, absent from production and not translated
+    // (P1-03, P13 = A).
+    name: 'app/gallery',
+    files: ['src/shared/design-system/gallery/**/*.vue'],
+    rules: { 'vue/no-bare-strings-in-template': 'off' },
+  },
+
+  {
     name: 'app/api-layer',
     files: ['src/api/**/*.ts'],
     rules: { 'no-restricted-globals': 'off' },
@@ -39,7 +51,7 @@ export default defineConfigWithVueTs(
 
   {
     name: 'app/tests',
-    files: ['**/*.spec.ts'],
+    files: ['**/*.spec.ts', 'e2e/**/*.ts'],
     rules: { 'no-restricted-globals': 'off' },
   },
 

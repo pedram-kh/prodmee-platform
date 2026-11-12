@@ -1,0 +1,144 @@
+/*
+ * Prodmee design tokens — the ONE file with raw values (P1-03, D3). Everything else uses var(--…)
+ * (Stylelint: stylelint-declaration-strict-value). Source: the vJul23 prototype's :root
+ * (docs/reference/…vJul23l.html:9-15) and its recurring values; gaps filled from the old
+ * platform's style.css (inventory I2). Two text colours are lifted to meet WCAG AA (P5 = A).
+ *
+ * Breakpoint: CSS cannot use a variable inside @media, so the phone breakpoint is written as
+ * `@media (max-width: 760px)` wherever it is needed; tokens.spec.ts enforces that exact value.
+ * --bp-phone mirrors it for scripts (matchMedia).
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces (prototype) */
+  --bg: #0b0d12;
+  --surface: #11151d;
+  --card: #181e2a;
+  --card2: #232a39;
+  --border: #232a39;
+  --border2: #2e3645;
+  --scrim: rgb(5 12 22 / 82%);
+  --scrim-blur: 6px;
+
+  /* Accent (prototype) */
+  --red: #d23b35;
+  --red2: #b02f2a;
+  --red-glow: rgb(210 59 53 / 10%);
+  --red-glow2: rgb(210 59 53 / 18%);
+  --red-line: rgb(210 59 53 / 30%);
+
+  /* Text (prototype; --text3 and --red-text lifted for AA, P5) */
+  --white: #fff;
+  --text: #eff2f7;
+  --text2: #9aa5b8;
+  --text3: #8a919e;
+  --red-text: #de706c;
+  --on-red: #fff;
+
+  /* Semantic tones (prototype's hard-coded hues; old platform's ok/info tokens) */
+  --ok: #4dcc88;
+  --ok-glow: rgb(77 204 136 / 14%);
+  --ok-line: rgb(77 204 136 / 40%);
+  --info: #5599dd;
+  --info-text: #7fb3e8;
+  --info-glow: rgb(85 153 221 / 16%);
+  --info-line: rgb(85 153 221 / 42%);
+  --warn: #d98a44;
+  --warn-glow: rgb(217 138 68 / 16%);
+  --warn-line: rgb(217 138 68 / 42%);
+  --danger: #e0524f;
+  --danger-text: #ec7a77;
+  --danger-glow: rgb(224 82 79 / 14%);
+
+  /* Type */
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --fs-label: 9px;
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-input: 14px;
+  --fs-input-phone: 16px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 22px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+  --lh-tight: 1.2;
+  --lh-body: 1.5;
+  --ls-label: 1.5px;
+  --ls-wide: 2px;
+
+  /* Spacing (the prototype's recurring values) */
+  --sp-0: 0;
+  --sp-1: 4px;
+  --sp-2: 6px;
+  --sp-3: 8px;
+  --sp-4: 11px;
+  --sp-5: 14px;
+  --sp-6: 18px;
+  --sp-7: 24px;
+  --sp-8: 30px;
+  --sp-9: 48px;
+  --sp-10: 90px;
+
+  /* Radii */
+  --r: 6px;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-pill: 999px;
+  --r-round: 50%;
+
+  /* Borders and focus */
+  --bw: 1px;
+  --bw-accent: 3px;
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--red-text);
+
+  /* Shadows (prototype) */
+  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 70%);
+  --shadow-toast: 0 14px 40px rgb(0 0 0 / 50%);
+  --shadow-dialog: 0 18px 50px rgb(0 0 0 / 45%);
+  --shadow-btn: 0 4px 14px rgb(0 0 0 / 35%);
+
+  /* Layers (prototype ladder) */
+  --z-sticky: 10;
+  --z-dropdown: 1100;
+  --z-backdrop: 1150;
+  --z-drawer: 1200;
+  --z-menu-button: 1300;
+  --z-dialog: 1400;
+  --z-toast: 2000;
+
+  /* Motion */
+  --t-fast: 0.15s;
+  --t: 0.2s;
+  --t-drawer: 0.25s;
+
+  /* Sizes */
+  --sidebar-w: 248px;
+  --drawer-w: min(84vw, 300px);
+  --topbar-h: 58px;
+  --sb-head-h: 64px;
+  --control-h: 40px;
+  --control-h-sm: 30px;
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
+  --avatar-sm: 24px;
+  --avatar-md: 30px;
+  --avatar-lg: 40px;
+  --dialog-w: 640px;
+  --dialog-w-sm: 440px;
+  --login-w: 380px;
+  --content-w: 1120px;
+  --page-gutter: 24px;
+  --page-gutter-phone: 14px;
+  --hairline: 1px;
+  --bp-phone: 760px;
+}

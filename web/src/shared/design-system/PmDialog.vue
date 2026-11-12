@@ -1,0 +1,144 @@
+<script setup lang="ts">
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from 'reka-ui'
+import { X } from '@lucide/vue'
+import { useI18n } from 'vue-i18n'
+
+import PmIcon from './PmIcon.vue'
+
+/*
+ * Modal dialog (Reka UI: focus trapped, Escape and the scrim close, focus returns to the opener).
+ * The prototype's look (lines 628-643): card, 3px red top bar, head, body, foot; a full-screen
+ * sheet at phone width.
+ */
+const open = defineModel<boolean>('open', { required: true })
+withDefaults(defineProps<{ title: string; description?: string; size?: 'md' | 'sm' }>(), {
+  description: undefined,
+  size: 'md',
+})
+const { t } = useI18n()
+</script>
+
+<template>
+  <DialogRoot v-model:open="open">
+    <DialogPortal>
+      <DialogOverlay class="pm-dialog__scrim" />
+      <DialogContent class="pm-dialog" :class="`pm-dialog--${size}`">
+        <header class="pm-dialog__head">
+          <DialogTitle class="pm-dialog__title">{{ title }}</DialogTitle>
+          <DialogDescription v-if="description" class="pm-dialog__description">{{
+            description
+          }}</DialogDescription>
+          <DialogClose class="pm-dialog__close" :aria-label="t('ui.close')">
+            <PmIcon :icon="X" />
+          </DialogClose>
+        </header>
+        <div class="pm-dialog__body">
+          <slot />
+        </div>
+        <footer v-if="$slots.footer" class="pm-dialog__foot">
+          <slot name="footer" />
+        </footer>
+      </DialogContent>
+    </DialogPortal>
+  </DialogRoot>
+</template>
+
+<style scoped>
+.pm-dialog__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--scrim);
+  backdrop-filter: blur(var(--scrim-blur));
+}
+.pm-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--z-dialog);
+  width: min(calc(100vw - 2 * var(--sp-7)), var(--dialog-w));
+  max-height: calc(100vh - 2 * var(--sp-7));
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  border: var(--hairline) solid var(--border2);
+  border-top: var(--bw-accent) solid var(--red);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-dialog);
+}
+.pm-dialog--sm {
+  width: min(calc(100vw - 2 * var(--sp-7)), var(--dialog-w-sm));
+}
+.pm-dialog__head {
+  position: relative;
+  padding: var(--sp-7) var(--sp-8) var(--sp-5);
+  border-bottom: var(--hairline) solid var(--border);
+}
+.pm-dialog__title {
+  margin: 0;
+  padding-right: var(--sp-8);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-heavy);
+}
+.pm-dialog__description {
+  margin-top: var(--sp-2);
+  color: var(--text2);
+  font-size: var(--fs-md);
+}
+.pm-dialog__close {
+  position: absolute;
+  top: var(--sp-6);
+  right: var(--sp-6);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-2);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+}
+.pm-dialog__close:hover {
+  background: var(--card2);
+  color: var(--text);
+}
+.pm-dialog__body {
+  display: grid;
+  gap: var(--sp-6);
+  padding: var(--sp-7) var(--sp-8);
+}
+.pm-dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-8) var(--sp-7);
+  border-top: var(--hairline) solid var(--border);
+}
+@media (max-width: 760px) {
+  .pm-dialog,
+  .pm-dialog--sm {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 92vh;
+    transform: none;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .pm-dialog__head,
+  .pm-dialog__body,
+  .pm-dialog__foot {
+    padding-right: var(--sp-6);
+    padding-left: var(--sp-6);
+  }
+}
+</style>

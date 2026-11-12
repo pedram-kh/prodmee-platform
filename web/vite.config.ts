@@ -48,12 +48,19 @@ function cspMetaTag(apiOrigin: string): Plugin {
 }
 
 // Dev server on 5180; /api is proxied to the API on 8010 (P0-01 plan, P3 = A). `vite preview`
-// uses the same proxy, so the production build can be tried against the local API.
+// uses the same proxy, so the production build can be tried against the local API. The end-to-end
+// suite points the proxy at its own API port with PRODMEE_API_PROXY (P1-03, P11 = A).
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const apiProxy = process.env.PRODMEE_API_PROXY ?? 'http://127.0.0.1:8010'
 
   return {
     plugins: [vue(), cspMetaTag(env.VITE_API_ORIGIN ?? '')],
+    build: {
+      // Never inline fonts as data: URIs: the CSP allows fonts from 'self' only (P1-03; found by
+      // the e2e CSP guard). Other small assets keep Vite's default inlining.
+      assetsInlineLimit: (file: string) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -63,7 +70,12 @@ export default defineConfig(({ mode }) => {
       port: 5180,
       strictPort: true,
       proxy: {
-        '/api': { target: 'http://127.0.0.1:8010', changeOrigin: true },
+        '/api': { target: apiProxy, changeOrigin: true },
+      },
+    },
+    preview: {
+      proxy: {
+        '/api': { target: apiProxy, changeOrigin: true },
       },
     },
   }

@@ -1,15 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { h } from 'vue'
 
 import * as api from '@/api/generated/prodmee'
 import { setCompany, setToken } from '@/api/session'
-import { createAppI18n } from '@/i18n'
 import { useAuthStore } from '@/shared/auth/authStore'
+import PmConfirm from '@/shared/design-system/PmConfirm.vue'
+import { toastState } from '@/shared/design-system/toast'
+import { expectNoA11yViolations } from '@/test/axe'
+import { mountUi } from '@/test/mount'
 import MembersPage from './MembersPage.vue'
 
 vi.mock('@/api/generated/prodmee', () => ({
+  v1MeCompanies: vi.fn(),
   v1CompanyShow: vi.fn(),
   v1CompanyMembersIndex: vi.fn(),
   v1CompanyInvitationsIndex: vi.fn(),
@@ -45,6 +49,9 @@ function member(id: string, name: string, role: string, status = 'active') {
 }
 
 function setup(myRole: string, invitations: unknown[] = []) {
+  vi.mocked(api.v1MeCompanies).mockResolvedValue(
+    reply(200, { data: [{ id: COMPANY, name: 'Acme', role: myRole }] }),
+  )
   vi.mocked(api.v1CompanyShow).mockResolvedValue(
     reply(200, {
       data: { id: COMPANY, name: 'Acme', defaultLocale: 'en', defaultCurrency: 'EUR', myRole },
@@ -66,17 +73,31 @@ function setup(myRole: string, invitations: unknown[] = []) {
 }
 
 async function mountMembers() {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/', name: 'home', component: { template: '<p>home</p>' } },
-      { path: '/members', name: 'members', component: MembersPage },
-    ],
-  })
-  await router.push('/members')
-  const wrapper = mount(MembersPage, { global: { plugins: [createAppI18n('en'), router] } })
+  const wrapper = mountUi({ render: () => h('div', [h(MembersPage), h(PmConfirm)]) })
   await flushPromises()
-  return { wrapper, router }
+  return wrapper
+}
+
+function row(email: string): HTMLElement {
+  return document.querySelector(`[data-test="member-${email}"]`) as HTMLElement
+}
+
+async function chooseRole(email: string, role: string): Promise<void> {
+  const select = row(email).querySelector('[data-test="role-select"]') as HTMLSelectElement
+  select.value = role
+  select.dispatchEvent(new Event('change'))
+  await flushPromises()
+}
+
+function confirmDialog(): HTMLElement | null {
+  return document.querySelector('[role="dialog"]')
+}
+
+async function answer(ok: boolean): Promise<void> {
+  ;(
+    document.querySelector(`[data-test="${ok ? 'confirm-ok' : 'confirm-cancel'}"]`) as HTMLElement
+  ).click()
+  await flushPromises()
 }
 
 describe('MembersPage', () => {
@@ -87,11 +108,12 @@ describe('MembersPage', () => {
     setCompany(COMPANY)
     useAuthStore().user = me
     vi.clearAllMocks()
+    toastState.toasts = []
   })
 
   it('hides owner options from an admin, and offers no controls on owners or on themselves', async () => {
     setup('admin')
-    const { wrapper } = await mountMembers()
+    const wrapper = await mountMembers()
 
     expect(wrapper.get('[data-test="title"]').text()).toBe('Members · Acme')
     const selects = wrapper.findAll('[data-test="role-select"]')
@@ -101,47 +123,56 @@ describe('MembersPage', () => {
       'member',
       'external',
     ])
-    expect(
-      wrapper.get('[data-test="member-u-own@example.test"]').find('[data-test="disable"]').exists(),
-    ).toBe(false)
-    expect(
-      wrapper
-        .get('[data-test="invite-role"]')
-        .findAll('option')
-        .map((o) => o.attributes('value')),
-    ).toEqual(['admin', 'member', 'external'])
+    expect(row('u-own@example.test').querySelector('[data-test="disable"]')).toBeNull()
+
+    await wrapper.get('[data-test="invite-open"]').trigger('click')
+    await flushPromises()
+    const inviteRoles = [...document.querySelectorAll('[data-test="invite-role"] option')].map(
+      (o) => o.getAttribute('value'),
+    )
+    expect(inviteRoles).toEqual(['admin', 'member', 'external'])
+    await expectNoA11yViolations(document.body)
   })
 
   it('offers the owner role to an owner', async () => {
     setup('owner')
-    const { wrapper } = await mountMembers()
+    const wrapper = await mountMembers()
 
-    expect(
-      wrapper
-        .get('[data-test="invite-role"]')
-        .findAll('option')
-        .map((o) => o.attributes('value')),
-    ).toEqual(['owner', 'admin', 'member', 'external'])
     expect(wrapper.findAll('[data-test="role-select"]')).toHaveLength(2)
+    await wrapper.get('[data-test="invite-open"]').trigger('click')
+    await flushPromises()
+    const inviteRoles = [...document.querySelectorAll('[data-test="invite-role"] option')].map(
+      (o) => o.getAttribute('value'),
+    )
+    expect(inviteRoles).toEqual(['owner', 'admin', 'member', 'external'])
   })
 
-  it('shows no invite form or invitations to a member', async () => {
+  it('shows no invite button or invitations to a member', async () => {
     setup('member')
-    const { wrapper } = await mountMembers()
+    const wrapper = await mountMembers()
 
-    expect(wrapper.find('[data-test="invite-form"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="invite-open"]').exists()).toBe(false)
     expect(api.v1CompanyInvitationsIndex).not.toHaveBeenCalled()
+    await expectNoA11yViolations(document.body)
   })
 
-  it('sends an invitation and shows the confirmation', async () => {
+  it('the team page invites from a dialog and shows a toast', async () => {
     setup('owner')
     vi.mocked(api.v1CompanyInvitationsStore).mockResolvedValue(reply(201, { data: {} }))
-    const { wrapper } = await mountMembers()
+    const wrapper = await mountMembers()
 
-    await wrapper.get('[data-test="invite-email"]').setValue(' new@example.test ')
-    await wrapper.get('[data-test="invite-name"]').setValue('Nia')
-    await wrapper.get('[data-test="invite-role"]').setValue('external')
-    await wrapper.get('[data-test="invite-form"]').trigger('submit')
+    await wrapper.get('[data-test="invite-open"]').trigger('click')
+    await flushPromises()
+    const email = document.querySelector('[data-test="invite-email"]') as HTMLInputElement
+    const name = document.querySelector('[data-test="invite-name"]') as HTMLInputElement
+    const role = document.querySelector('[data-test="invite-role"]') as HTMLSelectElement
+    email.value = ' new@example.test '
+    email.dispatchEvent(new Event('input'))
+    name.value = 'Nia'
+    name.dispatchEvent(new Event('input'))
+    role.value = 'external'
+    role.dispatchEvent(new Event('change'))
+    ;(document.querySelector('[data-test="invite-form"]') as HTMLFormElement).requestSubmit()
     await flushPromises()
 
     expect(api.v1CompanyInvitationsStore).toHaveBeenCalledWith({
@@ -149,7 +180,10 @@ describe('MembersPage', () => {
       name: 'Nia',
       role: 'external',
     })
-    expect(wrapper.get('[data-test="message"]').text()).toBe('Invitation sent to new@example.test.')
+    expect(toastState.toasts.map((t) => t.message)).toEqual([
+      'Invitation sent to new@example.test.',
+    ])
+    expect(confirmDialog()).toBeNull()
   })
 
   it('shows the API reason when a change is refused', async () => {
@@ -157,14 +191,64 @@ describe('MembersPage', () => {
     vi.mocked(api.v1CompanyMembersUpdate).mockResolvedValue(
       reply(409, { error: { code: 'last_owner', message: '…' } }),
     )
-    const { wrapper } = await mountMembers()
+    const wrapper = await mountMembers()
 
-    await wrapper.findAll('[data-test="role-select"]')[0]?.setValue('member')
-    await flushPromises()
+    await chooseRole('u-mem@example.test', 'admin')
 
+    expect(api.v1CompanyMembersUpdate).toHaveBeenCalledWith('m-u-mem', { role: 'admin' })
     expect(wrapper.get('[data-test="failure"]').text()).toBe(
       'A company needs at least one active owner.',
     )
+  })
+
+  it('C2: other role changes are direct, with no confirmation', async () => {
+    setup('owner')
+    vi.mocked(api.v1CompanyMembersUpdate).mockResolvedValue(reply(200, { data: {} }))
+    await mountMembers()
+
+    await chooseRole('u-mem@example.test', 'external')
+
+    expect(confirmDialog()).toBeNull()
+    expect(api.v1CompanyMembersUpdate).toHaveBeenCalledWith('m-u-mem', { role: 'external' })
+  })
+
+  it('C2: making someone an owner asks first; cancel changes nothing, confirm applies it', async () => {
+    setup('owner')
+    vi.mocked(api.v1CompanyMembersUpdate).mockResolvedValue(reply(200, { data: {} }))
+    await mountMembers()
+
+    await chooseRole('u-mem@example.test', 'owner')
+    expect(confirmDialog()?.textContent).toContain('Make Mia an owner?')
+    await answer(false)
+    expect(api.v1CompanyMembersUpdate).not.toHaveBeenCalled()
+
+    await chooseRole('u-mem@example.test', 'owner')
+    await answer(true)
+    expect(api.v1CompanyMembersUpdate).toHaveBeenCalledWith('m-u-mem', { role: 'owner' })
+  })
+
+  it('C2: changing an owner to another role asks first', async () => {
+    setup('owner')
+    vi.mocked(api.v1CompanyMembersUpdate).mockResolvedValue(reply(200, { data: {} }))
+    await mountMembers()
+
+    await chooseRole('u-own@example.test', 'admin')
+    expect(confirmDialog()?.textContent).toContain('Remove Olga as owner?')
+    expect(confirmDialog()?.textContent).toContain('Olga will become Admin')
+    await answer(true)
+    expect(api.v1CompanyMembersUpdate).toHaveBeenCalledWith('m-u-own', { role: 'admin' })
+  })
+
+  it('confirms disabling in a dialog', async () => {
+    setup('owner')
+    vi.mocked(api.v1CompanyMembersDisable).mockResolvedValue(reply(200, { data: {} }))
+    await mountMembers()
+
+    ;(row('u-mem@example.test').querySelector('[data-test="disable"]') as HTMLElement).click()
+    await flushPromises()
+    expect(confirmDialog()?.textContent).toContain('Disable Mia?')
+    await answer(true)
+    expect(api.v1CompanyMembersDisable).toHaveBeenCalledWith('m-u-mem')
   })
 
   it('flags an invitation whose inviter is no longer allowed (ruling C1)', async () => {
@@ -181,13 +265,16 @@ describe('MembersPage', () => {
         inviterAllowed: false,
       },
     ])
-    const { wrapper } = await mountMembers()
+    await mountMembers()
 
-    const row = wrapper.get('[data-test="invitation-late@example.test"]')
-    expect(row.get('[data-test="inviter-not-allowed"]').text()).toContain(
+    const invitation = document.querySelector(
+      '[data-test="invitation-late@example.test"]',
+    ) as HTMLElement
+    expect(invitation.querySelector('[data-test="inviter-not-allowed"]')?.textContent).toContain(
       'Inviter no longer allowed',
     )
-    expect(row.find('[data-test="resend"]').exists()).toBe(true)
-    expect(row.find('[data-test="revoke"]').exists()).toBe(true)
+    expect(invitation.querySelector('[data-test="resend"]')).not.toBeNull()
+    expect(invitation.querySelector('[data-test="revoke"]')).not.toBeNull()
+    await expectNoA11yViolations(document.body)
   })
 })

@@ -40,6 +40,16 @@ grep -qE '<meta name="referrer" content="no-referrer"' dist/index.html \
     || fail "dist/index.html has no <meta name=\"referrer\" content=\"no-referrer\">"
 pass "referrer policy: no-referrer"
 
+# The component gallery is development-only (P1-03, D8): no gallery code in the production build.
+! grep -rlq "pm-gallery-marker\|GalleryPage" dist/ || fail "dist/ contains the component gallery"
+pass "no component gallery in the production build"
+
+# Fonts are self-hosted: no remote URL in the built HTML or CSS (P1-03, D3).
+! grep -lE "https?://" dist/index.html dist/assets/*.css >/dev/null 2>&1 || fail "dist/ references another origin: $(grep -lE 'https?://' dist/index.html dist/assets/*.css | tr '\n' ' ')"
+# No font inlined as a data: URI either: font-src 'self' blocks those (P1-03).
+! grep -l "data:font" dist/assets/*.css >/dev/null 2>&1 || fail "dist/ inlines a font as a data: URI, which the CSP blocks"
+pass "no remote URL in dist/index.html or dist/assets/*.css; $(ls dist/assets/*.woff2 | wc -l | tr -d ' ') self-hosted font files"
+
 npx vite preview --host 127.0.0.1 --port "$port" --strictPort >/tmp/prodmee-smoke-web.log 2>&1 &
 preview=$!
 trap 'kill "$preview" 2>/dev/null || true' EXIT

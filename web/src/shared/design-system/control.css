@@ -1,0 +1,35 @@
+/* Shared look of text inputs, textareas and selects (prototype .f input, line 645-652). */
+.pm-control {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--sp-4) var(--sp-5);
+  border: var(--hairline) solid var(--border2);
+  border-radius: var(--r);
+  background: var(--card2);
+  color: var(--text);
+  font-size: var(--fs-input);
+  transition: border-color var(--t-fast);
+}
+.pm-control::placeholder {
+  color: var(--text3);
+}
+.pm-control:hover:not(:disabled) {
+  border-color: var(--text3);
+}
+.pm-control:focus-visible,
+.pm-control:focus {
+  border-color: var(--red);
+  outline: none;
+}
+.pm-control[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.pm-control:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 760px) {
+  /* 16px text stops iOS zooming into the field (old platform, style.css:230). */
+  .pm-control {
+    font-size: var(--fs-input-phone);
+  }
+}

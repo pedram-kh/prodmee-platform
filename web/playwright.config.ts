@@ -1,0 +1,91 @@
+// End-to-end tests (P1-03, D10; inventory I5). Run with `npm run e2e` while `docker compose up
+// -d --wait` is running. The API, a queue worker and the PRODUCTION web build (with its CSP) are
+// started on the suite's own ports. Retries stay 0 (C3): a flaky test fails and is investigated.
+import { defineConfig, devices } from '@playwright/test'
+
+import { API_DIR, API_PORT, WEB_PORT, WEB_URL, WORKER_PORT, apiEnv } from './e2e/env'
+
+// Screenshot runs can swap the projects' languages so every page is captured in EN and ES at
+// both widths (PRODMEE_E2E_SWAP_LOCALES=1); normal runs use desktop EN and phone ES (P10 = A).
+const swap = process.env.PRODMEE_E2E_SWAP_LOCALES === '1'
+const desktopLocale = swap ? 'es' : 'en'
+const phoneLocale = swap ? 'en' : 'es'
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  forbidOnly: !!process.env.CI,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  outputDir: 'test-results',
+  use: {
+    baseURL: WEB_URL,
+    // The app marks elements for tests with data-test (as in the Vitest specs).
+    testIdAttribute: 'data-test',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    { name: 'seed', testMatch: /seed\.setup\.ts/ },
+    {
+      name: 'setup',
+      testMatch: /auth\.setup\.ts/,
+      dependencies: ['seed'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'desktop',
+      testIgnore: /\.setup\.ts/,
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        storageState: 'e2e/.auth/desktop.json',
+        locale: desktopLocale === 'es' ? 'es-ES' : 'en-GB',
+      },
+      metadata: { owner: 'desktop', locale: desktopLocale },
+    },
+    {
+      name: 'phone',
+      testIgnore: /\.setup\.ts/,
+      dependencies: ['setup'],
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 375, height: 812 },
+        storageState: 'e2e/.auth/phone.json',
+        locale: phoneLocale === 'es' ? 'es-ES' : 'en-GB',
+      },
+      metadata: { owner: 'phone', locale: phoneLocale },
+    },
+  ],
+  webServer: [
+    {
+      name: 'api',
+      command: `php -S 127.0.0.1:${API_PORT} -t public`,
+      cwd: API_DIR,
+      env: apiEnv,
+      url: `http://127.0.0.1:${API_PORT}/api/v1/live`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      name: 'worker',
+      command: `node ${new URL('./e2e/worker-server.mjs', import.meta.url).pathname} ${WORKER_PORT} ${API_DIR}`,
+      env: apiEnv,
+      url: `http://127.0.0.1:${WORKER_PORT}`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      name: 'web',
+      command: `npm run build && npx vite preview --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
+      env: { PRODMEE_API_PROXY: `http://127.0.0.1:${API_PORT}` },
+      url: WEB_URL,
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+  ],
+})

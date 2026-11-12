@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 
 import { SUPPORTED_LOCALES, type AppLocale } from '@/i18n'
 
+// Language buttons for pages outside the shell (inside it, the user menu switches language).
 const emit = defineEmits<{ change: [locale: AppLocale] }>()
 const { t, locale } = useI18n()
 
@@ -18,6 +19,7 @@ function choose(next: AppLocale): void {
       v-for="code in SUPPORTED_LOCALES"
       :key="code"
       type="button"
+      class="locale-switch__option"
       :lang="code"
       :aria-pressed="locale === code"
       :data-test="`locale-${code}`"
@@ -30,23 +32,25 @@ function choose(next: AppLocale): void {
 
 <style scoped>
 .locale-switch {
-  display: flex;
-  gap: 0.5rem;
+  display: inline-flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border: var(--hairline) solid var(--border2);
+  border-radius: var(--r-pill);
+  background: var(--card);
 }
-.locale-switch button {
-  padding: 0.4rem 0.8rem;
-  border: 1px solid #888;
-  border-radius: 6px;
-  background: #fff;
+.locale-switch__option {
+  padding: var(--sp-1) var(--sp-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text2);
+  font-size: var(--fs-sm);
   cursor: pointer;
-  font: inherit;
 }
-.locale-switch button[aria-pressed='true'] {
-  background: #1a1a1a;
-  color: #fff;
-}
-.locale-switch button:focus-visible {
-  outline: 3px solid #1a5fb4;
-  outline-offset: 2px;
+.locale-switch__option[aria-pressed='true'] {
+  background: var(--card2);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
 }
 </style>

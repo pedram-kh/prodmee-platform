@@ -84,7 +84,7 @@ describe('LoginPage', () => {
     const wrapper = mountPage('es')
 
     expect(wrapper.get('h1').text()).toBe('Iniciar sesión')
-    expect(wrapper.get('label[for="login-email"]').text()).toBe('Correo electrónico')
+    expect(wrapper.get('.pm-field__label').text()).toBe('Correo electrónico')
     expect(wrapper.get('[data-test="send-code"]').text()).toBe('Enviarme un código')
   })
 })

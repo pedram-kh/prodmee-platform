@@ -1,0 +1,105 @@
+// D10: invite a member and accept as them in a second browser; change a role (C2: to owner asks
+// first); disable them and their next page loses the company (tests 28, 30, 31, 32).
+import {
+  expect,
+  expectAccessible,
+  guard,
+  openSidebar,
+  readRun,
+  secondPerson,
+  shot,
+  signInByCode,
+  test,
+  waitForMail,
+} from './support'
+
+test('invite, accept in a second browser, change a role, disable', async ({
+  page,
+  browser,
+}, info) => {
+  const run = readRun()
+  const project = info.project.name
+  const locale = String(info.project.metadata.locale)
+  const es = locale === 'es'
+  const checks = guard(page)
+  const invitee = `invitee-${project}-${run.id}@example.test`
+
+  // The owner, signed in by the setup project, lands home with Acme selected (two companies).
+  await page.goto('/')
+  await openSidebar(page)
+  await page
+    .getByTestId('company-switcher')
+    .selectOption({ label: es ? 'Acme Films · Propietario' : 'Acme Films · Owner' })
+  await page.goto('/members')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Acme Films')
+  await expectAccessible(page)
+  await shot(page, info, '04-team')
+
+  // Invite as Member from the dialog.
+  const since = Date.now()
+  await page.getByTestId('invite-open').click()
+  await page.getByTestId('invite-email').fill(invitee)
+  await page.getByTestId('invite-name').fill('Lucía Pérez')
+  await page.getByTestId('invite-role').selectOption('member')
+  await expectAccessible(page)
+  await shot(page, info, '05-invite-dialog')
+  await page.getByTestId('invite-submit').click()
+  await expect(page.getByTestId('toast')).toContainText(invitee)
+  await expect(page.getByTestId(`invitation-${invitee}`)).toBeVisible()
+  await shot(page, info, '06-invited')
+
+  // The invitee opens the link in a second browser, signs in by code and accepts.
+  const mail = await waitForMail(invitee, since, (s) => /Acme Films/.test(s))
+  const link = mail.text.match(
+    /http:\/\/127\.0\.0\.1:\d+\/invitations\/accept\?token=[A-Za-z0-9_-]{43}/,
+  )?.[0]
+  expect(link, 'invitation link in the mail').toBeTruthy()
+  const second = await secondPerson(browser, info)
+  const theirs = await second.newPage()
+  const theirChecks = guard(theirs)
+  await theirs.goto(link!)
+  await expect(theirs).toHaveURL(/\/login\?redirect=/)
+  await signInByCode(theirs, invitee, locale)
+  await expect(theirs).toHaveURL(/\/invitations\/accept$/) // the token left the address bar
+  await expect(theirs.getByTestId('offer')).toContainText('Acme Films')
+  await expectAccessible(theirs)
+  await shot(theirs, info, '07-accept')
+  await theirs.getByTestId('accept').click()
+  await expect(theirs.getByTestId('home-company')).toContainText('Acme Films')
+  await shot(theirs, info, '08-invitee-home')
+
+  // Owner: a role change to owner asks first (C2); cancelling changes nothing.
+  await page.reload()
+  const row = page.getByTestId(`member-${invitee}`)
+  await row.getByTestId('role-select').selectOption('owner')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText(
+    es ? '¿Hacer propietario a Lucía Pérez?' : 'Make Lucía Pérez an owner?',
+  )
+  await expectAccessible(page)
+  await shot(page, info, '09-confirm-owner')
+  await page.getByTestId('confirm-cancel').click()
+  await expect(dialog).toBeHidden()
+  await expect(row.getByTestId('role-select')).toHaveValue('member')
+
+  // Other role changes are direct.
+  await row.getByTestId('role-select').selectOption('admin')
+  await expect(row.getByTestId('role-select')).toHaveValue('admin')
+  await expect(page.getByRole('dialog')).toBeHidden()
+
+  // Disable (confirmed); the invitee's next page loses the company.
+  await row.getByTestId('disable').click()
+  await page.getByTestId('confirm-ok').click()
+  await expect(row.getByTestId('enable')).toBeVisible()
+  await shot(page, info, '10-disabled')
+
+  await theirs.goto('/')
+  await expect(theirs.getByTestId('company-lost')).toBeVisible()
+  await expect(theirs.getByTestId('no-company')).toBeVisible()
+  await expectAccessible(theirs)
+  await shot(theirs, info, '11-lost-access')
+
+  await theirChecks.assertClean()
+  await second.close()
+  await checks.assertClean()
+})

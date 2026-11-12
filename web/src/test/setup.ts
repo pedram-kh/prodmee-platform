@@ -10,3 +10,14 @@ if (env.jsdom) {
     writable: true,
   })
 }
+
+// Unmount every wrapper after each test, so no component (timers, watchers) outlives its test,
+// then empty the document (hooks run last-registered first, so the clean-up is registered first).
+import { enableAutoUnmount } from '@vue/test-utils'
+import { afterEach } from 'vitest'
+
+afterEach(() => {
+  // Node-environment specs (csp, i18n-check) have no document.
+  if (typeof document !== 'undefined') document.body.innerHTML = ''
+})
+enableAutoUnmount(afterEach)

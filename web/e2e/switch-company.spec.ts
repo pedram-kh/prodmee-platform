@@ -1,0 +1,34 @@
+// D10: switch company (test 29). X-Company follows the switcher; Team shows that company.
+import { expect, expectAccessible, guard, openSidebar, shot, test } from './support'
+
+test('switch company', async ({ page }, info) => {
+  const es = String(info.project.metadata.locale) === 'es'
+  const checks = guard(page)
+  const sent: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('/api/v1/company')) sent.push(r.headers()['x-company'] ?? '')
+  })
+
+  await page.goto('/')
+  await openSidebar(page)
+  const switcher = page.getByTestId('company-switcher')
+  const owner = es ? 'Propietario' : 'Owner'
+  await expect(switcher.locator('option', { hasText: `Acme Films · ${owner}` })).toHaveCount(1)
+  await expect(switcher.locator('option', { hasText: `Beta Studio · ${owner}` })).toHaveCount(1)
+  await expectAccessible(page)
+  await shot(page, info, '02-home-sidebar')
+
+  const beta = await switcher.locator('option', { hasText: 'Beta Studio' }).getAttribute('value')
+  await switcher.selectOption(beta!)
+  await page.goto('/members')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Beta Studio')
+  expect(sent.length).toBeGreaterThan(0)
+  expect(new Set(sent)).toEqual(new Set([beta]))
+  await shot(page, info, '03-team-beta')
+
+  await page.goto('/status')
+  await expect(page.getByTestId('overall')).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, info, '12-status')
+  await checks.assertClean()
+})

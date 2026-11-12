@@ -5,6 +5,8 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { v1InvitationsAccept, v1InvitationsLookup } from '@/api/generated/prodmee'
 import { errorCode } from '@/api/errors'
+import { PmButton, PmNotice, PmSpinner } from '@/shared/design-system'
+import CenteredPage from '@/shared/layout/CenteredPage.vue'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
 
@@ -98,12 +100,18 @@ async function signOut(): Promise<void> {
 </script>
 
 <template>
-  <main class="accept">
-    <p v-if="state === 'loading'">{{ t('invitation.accept.loading') }}</p>
+  <CenteredPage
+    :title="
+      state === 'ready' && offer
+        ? t('invitation.accept.title', { company: offer.company })
+        : t('invitation.accept.heading')
+    "
+    :status-link="false"
+  >
+    <PmSpinner v-if="state === 'loading'" :label="t('invitation.accept.loading')" />
 
     <template v-else-if="state === 'ready' && offer">
-      <h1>{{ t('invitation.accept.title', { company: offer.company }) }}</h1>
-      <p data-test="offer">
+      <p class="accept__offer" data-test="offer">
         {{
           t('invitation.accept.body', {
             inviter: offer.inviter,
@@ -112,13 +120,13 @@ async function signOut(): Promise<void> {
           })
         }}
       </p>
-      <button type="button" :disabled="busy" data-test="accept" @click="accept">
+      <PmButton variant="primary" :loading="busy" data-test="accept" @click="accept">
         {{ t('invitation.accept.submit') }}
-      </button>
+      </PmButton>
     </template>
 
     <template v-else>
-      <p role="alert" :data-test="`state-${state}`">
+      <PmNotice tone="error" :data-test="`state-${state}`">
         {{
           t(
             state === 'wrongEmail'
@@ -130,34 +138,16 @@ async function signOut(): Promise<void> {
                   : 'errors.generic',
           )
         }}
-      </p>
-      <button v-if="state === 'wrongEmail'" type="button" data-test="sign-out" @click="signOut">
+      </PmNotice>
+      <PmButton v-if="state === 'wrongEmail'" data-test="sign-out" @click="signOut">
         {{ t('invitation.accept.signOut') }}
-      </button>
+      </PmButton>
     </template>
-  </main>
+  </CenteredPage>
 </template>
 
 <style scoped>
-/* Plain placeholder styling; the design system arrives in P1-03. */
-.accept {
-  max-width: 32rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  font-family: system-ui, sans-serif;
-  color: #1a1a1a;
-}
-button {
-  padding: 0.6rem 0.9rem;
-  border: 1px solid #1a1a1a;
-  border-radius: 6px;
-  background: #1a1a1a;
-  color: #fff;
-  cursor: pointer;
-  font: inherit;
-}
-button:focus-visible {
-  outline: 3px solid #1a5fb4;
-  outline-offset: 2px;
+.accept__offer {
+  color: var(--text2);
 }
 </style>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, type Component } from 'vue'
+import { Plus } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -19,6 +20,21 @@ import {
 } from '@/api/generated/prodmee'
 import { errorMessageKey } from '@/api/errors'
 import { useAuthStore } from '@/shared/auth/authStore'
+import {
+  PmBadge,
+  PmButton,
+  PmDialog,
+  PmField,
+  PmInput,
+  PmNotice,
+  PmPageHeader,
+  PmSelect,
+  PmTable,
+  useConfirm,
+  useToast,
+  type Column,
+  type SelectOption,
+} from '@/shared/design-system'
 import { useCompanyStore } from '@/shared/company/companyStore'
 
 type Role = CreateInvitationRequestRole
@@ -33,8 +49,12 @@ const myRole = ref<Role | null>(null)
 const companyName = ref('')
 const members = ref<MemberResource[]>([])
 const invitations = ref<InvitationResource[]>([])
-const message = ref<string | null>(null)
 const failure = ref<string | null>(null)
+const inviteOpen = ref(false)
+const toast = useToast()
+const confirm = useConfirm()
+// PmTable is generic; the template uses it with members and invitations.
+const Table = PmTable as Component
 const busy = ref(false)
 const invite = ref<{ email: string; name: string; role: Role }>({
   email: '',
@@ -59,8 +79,32 @@ function canChange(member: MemberResource): boolean {
 
 function fail(data: unknown, status: number): void {
   failure.value = t(errorMessageKey(data, status))
-  message.value = null
 }
+
+function roleOptions(current: Role): SelectOption[] {
+  const roles = grantable.value.includes(current) ? grantable.value : [current, ...grantable.value]
+  return roles.map((r) => ({ value: r, label: t(`roles.${r}`) }))
+}
+
+const memberColumns = computed<Column[]>(() => [
+  { key: 'name', label: t('members.columns.name') },
+  { key: 'email', label: t('members.columns.email') },
+  { key: 'role', label: t('members.columns.role') },
+  { key: 'status', label: t('members.columns.status') },
+  ...(manages.value ? [{ key: 'actions', label: t('members.columns.actions') }] : []),
+])
+
+const invitationColumns = computed<Column[]>(() => [
+  { key: 'email', label: t('members.invitations.columns.email') },
+  { key: 'role', label: t('members.invitations.columns.role') },
+  { key: 'expires', label: t('members.invitations.columns.expires') },
+  { key: 'invitedBy', label: t('members.invitations.columns.invitedBy') },
+  { key: 'actions', label: t('members.invitations.columns.actions') },
+])
+
+const myRoleTone = computed(() =>
+  myRole.value === 'owner' ? 'red' : myRole.value === 'admin' ? 'info' : 'neutral',
+)
 
 async function load(): Promise<void> {
   const shown = await v1CompanyShow()
@@ -70,6 +114,11 @@ async function load(): Promise<void> {
   }
   myRole.value = shown.data.data.myRole as Role
   companyName.value = shown.data.data.name
+  // Externals do not see the member list (P1-02 P7); the nav hides the link, this the page.
+  if (myRole.value === 'external') {
+    await router.replace({ name: 'home' })
+    return
+  }
 
   const listed = await v1CompanyMembersIndex({ limit: 100 })
   if (listed.status === 200) members.value = listed.data.data
@@ -101,11 +150,41 @@ async function run(
 }
 
 async function changeRole(member: MemberResource, role: Role): Promise<void> {
+  if (role === member.role) return
+  // C2: a change to or from owner asks first; other role changes are direct.
+  if (role === 'owner' || member.role === 'owner') {
+    const toOwner = role === 'owner'
+    const ok = await confirm({
+      title: t(
+        toOwner ? 'members.actions.confirmOwnerToTitle' : 'members.actions.confirmOwnerFromTitle',
+        {
+          name: member.user.name,
+        },
+      ),
+      message: toOwner
+        ? t('members.actions.confirmOwnerTo')
+        : t('members.actions.confirmOwnerFrom', {
+            name: member.user.name,
+            role: t(`roles.${role}`),
+          }),
+      confirmLabel: t(toOwner ? 'members.actions.makeOwner' : 'members.actions.changeRole'),
+    })
+    if (!ok) {
+      await load()
+      return
+    }
+  }
   if (!(await run(() => v1CompanyMembersUpdate(member.id, { role })))) await load()
 }
 
 async function disable(member: MemberResource): Promise<void> {
-  if (!window.confirm(t('members.actions.confirmDisable', { name: member.user.name }))) return
+  const ok = await confirm({
+    title: t('members.actions.confirmDisableTitle', { name: member.user.name }),
+    message: t('members.actions.confirmDisable', { name: member.user.name }),
+    confirmLabel: t('members.actions.disable'),
+    danger: true,
+  })
+  if (!ok) return
   await run(() => v1CompanyMembersDisable(member.id))
 }
 
@@ -116,14 +195,15 @@ async function enable(member: MemberResource): Promise<void> {
 async function sendInvite(): Promise<void> {
   const email = invite.value.email.trim()
   if (await run(() => v1CompanyInvitationsStore({ ...invite.value, email }), [201])) {
-    message.value = t('members.invite.sent', { email })
+    toast.show(t('members.invite.sent', { email }))
     invite.value = { email: '', name: '', role: 'member' }
+    inviteOpen.value = false
   }
 }
 
 async function resend(invitation: InvitationResource): Promise<void> {
   if (await run(() => v1CompanyInvitationsResend(invitation.id))) {
-    message.value = t('members.invite.sent', { email: invitation.email })
+    toast.show(t('members.invite.sent', { email: invitation.email }))
   }
 }
 
@@ -132,6 +212,8 @@ async function revoke(invitation: InvitationResource): Promise<void> {
 }
 
 onMounted(async () => {
+  // The shell loads the company list too; wait for it on a direct visit.
+  if (!company.loaded) await company.load()
   if (!company.activeId) {
     await router.replace({ name: 'home' })
     return
@@ -141,253 +223,229 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="members">
-    <RouterLink to="/">{{ t('members.back') }}</RouterLink>
-    <h1 data-test="title">{{ t('members.title') }} · {{ companyName }}</h1>
+  <div class="members">
+    <PmPageHeader
+      :title="companyName ? `${t('members.title')} · ${companyName}` : t('members.title')"
+    >
+      <template v-if="myRole" #badge>
+        <PmBadge :tone="myRoleTone">{{ t(`roles.${myRole}`) }}</PmBadge>
+      </template>
+      <template v-if="manages" #actions>
+        <PmButton variant="primary" :icon="Plus" data-test="invite-open" @click="inviteOpen = true">
+          {{ t('members.invite.open') }}
+        </PmButton>
+      </template>
+    </PmPageHeader>
+    <span class="visually-hidden" data-test="title"
+      >{{ t('members.title') }} · {{ companyName }}</span
+    >
 
-    <p v-if="message" role="status" class="members__ok" data-test="message">{{ message }}</p>
-    <p v-if="failure" role="alert" class="members__error" data-test="failure">{{ failure }}</p>
+    <PmNotice v-if="failure" tone="error" data-test="failure">{{ failure }}</PmNotice>
 
-    <div class="members__table">
-      <table>
-        <thead>
-          <tr>
-            <th>{{ t('members.columns.name') }}</th>
-            <th>{{ t('members.columns.email') }}</th>
-            <th>{{ t('members.columns.role') }}</th>
-            <th>{{ t('members.columns.status') }}</th>
-            <th v-if="manages">{{ t('members.columns.actions') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="m in members" :key="m.id" :data-test="`member-${m.user.email}`">
-            <td :data-label="t('members.columns.name')">
-              {{ m.user.name }}
-              <span v-if="m.user.id === auth.user?.id">{{ t('members.you') }}</span>
-            </td>
-            <td :data-label="t('members.columns.email')">{{ m.user.email }}</td>
-            <td :data-label="t('members.columns.role')">
-              <select
-                v-if="canChange(m)"
-                :value="m.role"
-                :disabled="busy"
-                :aria-label="t('members.columns.role')"
-                data-test="role-select"
-                @change="changeRole(m, ($event.target as HTMLSelectElement).value as Role)"
-              >
-                <option
-                  v-for="r in grantable.includes(m.role) ? grantable : [m.role, ...grantable]"
-                  :key="r"
-                  :value="r"
-                >
-                  {{ t(`roles.${r}`) }}
-                </option>
-              </select>
-              <span v-else>{{ t(`roles.${m.role}`) }}</span>
-            </td>
-            <td :data-label="t('members.columns.status')">
-              {{ t(`members.status.${m.status === 'disabled' ? 'disabled' : 'active'}`) }}
-            </td>
-            <td v-if="manages" :data-label="t('members.columns.actions')">
-              <template v-if="canChange(m)">
-                <button
-                  v-if="m.status === 'active'"
-                  type="button"
-                  :disabled="busy"
-                  data-test="disable"
-                  @click="disable(m)"
-                >
-                  {{ t('members.actions.disable') }}
-                </button>
-                <button v-else type="button" :disabled="busy" data-test="enable" @click="enable(m)">
-                  {{ t('members.actions.enable') }}
-                </button>
-              </template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <component
+      :is="Table"
+      :caption="t('members.title')"
+      :columns="memberColumns"
+      :rows="members"
+      :row-key="(m: MemberResource) => m.id"
+      :row-test="(m: MemberResource) => `member-${m.user.email}`"
+    >
+      <template #cell-name="{ row: m }">
+        <span class="members__name">{{ m.user.name }}</span>
+        <span v-if="m.user.id === auth.user?.id" class="members__you">{{ t('members.you') }}</span>
+      </template>
+      <template #cell-email="{ row: m }">
+        <span class="members__email">{{ m.user.email }}</span>
+      </template>
+      <template #cell-role="{ row: m }">
+        <PmSelect
+          v-if="canChange(m)"
+          :model-value="m.role"
+          :options="roleOptions(m.role)"
+          size="sm"
+          :aria-label="t('members.columns.role') + ': ' + m.user.name"
+          :disabled="busy"
+          data-test="role-select"
+          @update:model-value="(r: string) => changeRole(m, r as Role)"
+        />
+        <PmBadge v-else :tone="m.role === 'owner' ? 'red' : 'neutral'">{{
+          t(`roles.${m.role}`)
+        }}</PmBadge>
+      </template>
+      <template #cell-status="{ row: m }">
+        <PmBadge :tone="m.status === 'disabled' ? 'neutral' : 'ok'" dot>
+          {{ t(`members.status.${m.status === 'disabled' ? 'disabled' : 'active'}`) }}
+        </PmBadge>
+      </template>
+      <template #cell-actions="{ row: m }">
+        <template v-if="canChange(m)">
+          <PmButton
+            v-if="m.status === 'active'"
+            size="sm"
+            variant="danger"
+            :disabled="busy"
+            data-test="disable"
+            @click="disable(m)"
+          >
+            {{ t('members.actions.disable') }}
+          </PmButton>
+          <PmButton v-else size="sm" :disabled="busy" data-test="enable" @click="enable(m)">
+            {{ t('members.actions.enable') }}
+          </PmButton>
+        </template>
+      </template>
+    </component>
 
-    <template v-if="manages">
-      <section class="members__section">
-        <h2>{{ t('members.invite.title') }}</h2>
-        <form class="members__invite" data-test="invite-form" @submit.prevent="sendInvite">
-          <label>
-            {{ t('members.invite.email') }}
-            <input
-              v-model="invite.email"
-              type="email"
-              required
-              autocomplete="off"
-              data-test="invite-email"
-            />
-          </label>
-          <label>
-            {{ t('members.invite.name') }}
-            <input
-              v-model="invite.name"
-              type="text"
-              required
-              maxlength="120"
-              data-test="invite-name"
-            />
-          </label>
-          <label>
-            {{ t('members.invite.role') }}
-            <select v-model="invite.role" data-test="invite-role">
-              <option v-for="r in grantable" :key="r" :value="r">{{ t(`roles.${r}`) }}</option>
-            </select>
-          </label>
-          <button type="submit" :disabled="busy" data-test="invite-submit">
-            {{ t('members.invite.submit') }}
-          </button>
-        </form>
-      </section>
-
-      <section class="members__section">
-        <h2>{{ t('members.invitations.title') }}</h2>
-        <p v-if="invitations.length === 0">{{ t('members.invitations.none') }}</p>
-        <ul v-else class="members__invitations">
-          <li v-for="i in invitations" :key="i.id" :data-test="`invitation-${i.email}`">
-            <strong>{{ i.email }}</strong> · {{ t(`roles.${i.role}`) }} ·
-            <span v-if="i.expired">{{ t('members.invitations.expired') }}</span>
-            <span v-else>{{
-              t('members.invitations.expires', { date: d(new Date(i.expiresAt)) })
-            }}</span>
-            <span v-if="i.invitedBy">
-              · {{ t('members.invitations.invitedBy', { name: i.invitedBy.name }) }}</span
+    <section v-if="manages" class="members__section" aria-labelledby="pending-title">
+      <h2 id="pending-title" class="members__heading">{{ t('members.invitations.title') }}</h2>
+      <p v-if="invitations.length === 0" class="members__none">
+        {{ t('members.invitations.none') }}
+      </p>
+      <component
+        :is="Table"
+        v-else
+        :caption="t('members.invitations.title')"
+        :columns="invitationColumns"
+        :rows="invitations"
+        :row-key="(i: InvitationResource) => i.id"
+        :row-test="(i: InvitationResource) => `invitation-${i.email}`"
+      >
+        <template #cell-email="{ row: i }">
+          <span class="members__email">{{ i.email }}</span>
+          <PmNotice
+            v-if="!i.inviterAllowed"
+            tone="warn"
+            class="members__inviter"
+            data-test="inviter-not-allowed"
+          >
+            {{ t('members.invitations.inviterNotAllowed') }}
+          </PmNotice>
+        </template>
+        <template #cell-role="{ row: i }">
+          <PmBadge>{{ t(`roles.${i.role}`) }}</PmBadge>
+        </template>
+        <template #cell-expires="{ row: i }">
+          <PmBadge v-if="i.expired" tone="warn">{{ t('members.invitations.expired') }}</PmBadge>
+          <span v-else class="mono">{{ d(new Date(i.expiresAt)) }}</span>
+          <span v-if="!i.lastSentAt" class="members__muted">{{
+            t('members.invitations.notSent')
+          }}</span>
+        </template>
+        <template #cell-invitedBy="{ row: i }">
+          <span class="members__muted">{{ i.invitedBy?.name ?? '—' }}</span>
+        </template>
+        <template #cell-actions="{ row: i }">
+          <span class="members__buttons">
+            <PmButton
+              v-if="grantable.includes(i.role)"
+              size="sm"
+              :disabled="busy"
+              data-test="resend"
+              @click="resend(i)"
             >
-            <span v-if="!i.lastSentAt"> · {{ t('members.invitations.notSent') }}</span>
-            <p v-if="!i.inviterAllowed" class="members__warning" data-test="inviter-not-allowed">
-              {{ t('members.invitations.inviterNotAllowed') }}
-            </p>
-            <span class="members__buttons">
-              <button
-                v-if="grantable.includes(i.role)"
-                type="button"
-                :disabled="busy"
-                data-test="resend"
-                @click="resend(i)"
-              >
-                {{ t('members.invitations.resend') }}
-              </button>
-              <button
-                v-if="grantable.includes(i.role)"
-                type="button"
-                :disabled="busy"
-                data-test="revoke"
-                @click="revoke(i)"
-              >
-                {{ t('members.invitations.revoke') }}
-              </button>
-            </span>
-          </li>
-        </ul>
-      </section>
-    </template>
-  </main>
+              {{ t('members.invitations.resend') }}
+            </PmButton>
+            <PmButton
+              v-if="grantable.includes(i.role)"
+              size="sm"
+              variant="ghost"
+              :disabled="busy"
+              data-test="revoke"
+              @click="revoke(i)"
+            >
+              {{ t('members.invitations.revoke') }}
+            </PmButton>
+          </span>
+        </template>
+      </component>
+    </section>
+
+    <PmDialog v-if="manages" v-model:open="inviteOpen" :title="t('members.invite.title')">
+      <form
+        id="invite-form"
+        class="members__form"
+        data-test="invite-form"
+        @submit.prevent="sendInvite"
+      >
+        <PmField :label="t('members.invite.email')" required>
+          <PmInput
+            v-model="invite.email"
+            type="email"
+            autocomplete="off"
+            data-test="invite-email"
+          />
+        </PmField>
+        <PmField :label="t('members.invite.name')" required>
+          <PmInput v-model="invite.name" maxlength="120" data-test="invite-name" />
+        </PmField>
+        <PmField :label="t('members.invite.role')">
+          <PmSelect
+            v-model="invite.role"
+            :options="grantable.map((r) => ({ value: r, label: t(`roles.${r}`) }))"
+            data-test="invite-role"
+          />
+        </PmField>
+        <PmNotice v-if="failure" tone="error">{{ failure }}</PmNotice>
+      </form>
+      <template #footer>
+        <PmButton @click="inviteOpen = false">{{ t('ui.cancel') }}</PmButton>
+        <PmButton
+          type="submit"
+          form="invite-form"
+          variant="primary"
+          :loading="busy"
+          data-test="invite-submit"
+        >
+          {{ t('members.invite.submit') }}
+        </PmButton>
+      </template>
+    </PmDialog>
+  </div>
 </template>
 
 <style scoped>
-/* Plain placeholder styling; the design system arrives in P1-03. */
 .members {
-  max-width: 56rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  font-family: system-ui, sans-serif;
-  color: #1a1a1a;
+  display: grid;
+  gap: var(--sp-7);
 }
-.members__table {
-  overflow-x: auto;
+.members__name {
+  font-weight: var(--fw-semibold);
 }
-table {
-  border-collapse: collapse;
-  width: 100%;
+.members__you,
+.members__muted {
+  margin-left: var(--sp-2);
+  color: var(--text3);
+  font-size: var(--fs-xs);
 }
-th,
-td {
-  text-align: left;
-  padding: 0.5rem;
-  border-bottom: 1px solid #ddd;
-  vertical-align: top;
+.members__email {
+  color: var(--text2);
+  overflow-wrap: anywhere;
 }
 .members__section {
-  margin-top: 2rem;
+  display: grid;
+  gap: var(--sp-4);
 }
-.members__invite {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: flex-end;
+.members__heading {
+  color: var(--red-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
 }
-.members__invite label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+.members__none {
+  color: var(--text2);
 }
-.members__invitations {
-  padding-left: 1rem;
-}
-.members__invitations li {
-  margin-bottom: 0.75rem;
+.members__inviter {
+  margin-top: var(--sp-3);
 }
 .members__buttons {
   display: inline-flex;
-  gap: 0.5rem;
-  margin-left: 0.5rem;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
 }
-.members__ok {
-  color: #166534;
-}
-.members__error,
-.members__warning {
-  color: #b42318;
-}
-/* Phone width: each member becomes a labelled block instead of a wide table row. */
-@media (max-width: 640px) {
-  table,
-  tbody,
-  tr,
-  td {
-    display: block;
-  }
-  thead {
-    display: none;
-  }
-  tr {
-    border-bottom: 1px solid #ddd;
-    padding: 0.5rem 0;
-  }
-  td {
-    border: 0;
-    padding: 0.25rem 0;
-  }
-  td::before {
-    content: attr(data-label);
-    display: block;
-    font-size: 0.8rem;
-    color: #555;
-  }
-}
-input,
-select {
-  padding: 0.4rem;
-  font: inherit;
-}
-button {
-  padding: 0.4rem 0.7rem;
-  border: 1px solid #1a1a1a;
-  border-radius: 6px;
-  background: #fff;
-  cursor: pointer;
-  font: inherit;
-}
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 3px solid #1a5fb4;
-  outline-offset: 2px;
+.members__form {
+  display: grid;
+  gap: var(--sp-6);
 }
 </style>

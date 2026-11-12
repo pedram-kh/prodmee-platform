@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises } from '@vue/test-utils'
+
+import { mountUi } from '@/test/mount'
 
 import HealthPage from './HealthPage.vue'
-import { createAppI18n } from '@/i18n'
 import { v1Health, type V1Health200Data, type v1HealthResponse } from '@/api/generated/prodmee'
 
 vi.mock('@/api/generated/prodmee', () => ({ v1Health: vi.fn() }))
@@ -20,7 +21,7 @@ function reply(status: 200 | 503, report: V1Health200Data): v1HealthResponse {
 }
 
 function mountPage() {
-  return mount(HealthPage, { global: { plugins: [createAppI18n('en')] } })
+  return mountUi(HealthPage)
 }
 
 describe('HealthPage', () => {

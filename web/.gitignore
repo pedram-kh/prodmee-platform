@@ -37,3 +37,10 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Playwright (P1-03): reports, traces, saved sign-ins and run data stay local
+test-results/
+playwright-report/
+e2e/.auth/
+e2e/.run/
+e2e/.screenshots/

@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 
 import { isAppLocale, syncLocale } from '@/i18n/locale'
 import { useAuthStore } from '@/shared/auth/authStore'
+import PmConfirm from '@/shared/design-system/PmConfirm.vue'
+import PmToaster from '@/shared/design-system/PmToaster.vue'
 
 const { locale } = useI18n()
 const auth = useAuthStore()
@@ -25,4 +27,6 @@ watch(
 
 <template>
   <RouterView />
+  <PmToaster />
+  <PmConfirm />
 </template>

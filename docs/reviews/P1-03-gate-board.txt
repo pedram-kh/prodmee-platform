@@ -1,0 +1,102 @@
+node v26.13.1, npm 11.20.0
+$ git rev-parse --short HEAD && git status --short | grep -v '^[AM]  ' | head; true
+a515a83
+exit=0
+
+$ cd api && composer test
+  Tests:    285 passed (1285 assertions)
+  Duration: 13.01s
+exit=0
+
+$ cd api && composer analyse
+ [OK] No errors                                                                 
+
+exit=0
+
+$ cd api && composer format:check
+{"tool":"pint","result":"passed"}exit=0
+
+$ cd api && composer audit --no-dev
+No security vulnerability advisories found.
+exit=0
+
+$ cd web && npm ci
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+exit=0
+
+$ cd web && npm run typecheck
+> vue-tsc --build
+
+exit=0
+
+$ cd web && npm run lint
+> eslint . && stylelint "**/*.{css,vue}"
+
+exit=0
+
+$ cd web && npm run format:check
+All matched files use Prettier code style!
+exit=0
+
+$ cd web && npm run test
+ Test Files  23 passed (23)
+      Tests  84 passed (84)
+exit=0
+
+$ cd web && npm run i18n:check
+i18n:check passed: locales in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/src/i18n have identical keys and no empty values.
+exit=0
+
+$ cd web && npm audit --omit=dev
+found 0 vulnerabilities
+exit=0
+
+$ scripts/check-contract.sh
+Contract check passed: api/openapi and web/src/api/generated match the code.
+exit=0
+
+$ cd web && npm run e2e
+  7 passed (17.7s)
+exit=0
+
+$ scripts/smoke-web.sh
+PASS  build: 36 files in dist/
+PASS  CSP meta tag present and strict: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+PASS  referrer policy: no-referrer
+PASS  no component gallery in the production build
+PASS  no remote URL in dist/index.html or dist/assets/*.css; 13 self-hosted font files
+PASS  GET / -> 200, contains <div id="app">
+PASS  GET /assets/index-DX_xdmTT.js -> 200
+PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
+exit=0
+
+$ docker build -t prodmee-api:local api/
+#25 DONE 0.0s
+exit=0
+
+$ scripts/smoke-image.sh prodmee-api:local
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1c. missing WEB_URL refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: WEB_URL
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  2. migrate:  INFO Nothing to migrate. 
+PASS  3. GET /api/v1/live -> 200 {"data":{"status":"ok"}}
+PASS  3. GET /api/v1/health -> HTTP/1.1 200 OK {"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}
+PASS  3. no X-Powered-By and no Server header
+PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated","message":"Sign in to continue."}}
+PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
+PASS  4. no host, password or exception message in the response
+PASS  4. GET /api/v1/live with Redis down -> 200
+PASS  4. docker logs: [2026-11-12 20:25:40] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  5. worker running after 5 s
+PASS  6. runs as uid 10001
+PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
+PASS  6. no dev packages in vendor/
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+exit=0
+
+$ docker run --rm -v /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform:/repo --workdir /repo rhysd/actionlint:1.7.12 -color=false && echo actionlint-ok
+actionlint-ok
+exit=0
+

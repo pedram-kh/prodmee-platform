@@ -1,0 +1,29 @@
+// A fresh e2e database and accounts for this run, through the real commands (inventory I5).
+import { mkdirSync, writeFileSync } from 'node:fs'
+
+import { RUN_FILE, artisan, test, type Run } from './support'
+
+test('seed a fresh database with one owner per project and two companies each', () => {
+  artisan('migrate', '--force') // creates prodmee_e2e on first use
+  artisan('migrate:fresh', '--force')
+  // The e2e cache database holds the rate-limit counters: start each run from zero, so local
+  // runs back to back stay under P1-01's per-IP code limit (the limit itself is unchanged).
+  artisan('cache:clear')
+
+  const id = Date.now().toString(36)
+  const run: Run = { id, owners: {} }
+  // Desktop runs in English and phone in Spanish (P10); screenshot runs can swap them.
+  const swap = process.env.PRODMEE_E2E_SWAP_LOCALES === '1'
+  for (const [project, locale, name] of [
+    ['desktop', swap ? 'es' : 'en', 'Ana García'],
+    ['phone', swap ? 'en' : 'es', 'Ana Ruiz'],
+  ] as const) {
+    const email = `owner-${project}-${id}@example.test`
+    artisan('user:create', `--email=${email}`, `--name=${name}`, `--locale=${locale}`)
+    artisan('company:create', '--name=Acme Films', `--owner-email=${email}`)
+    artisan('company:create', '--name=Beta Studio', `--owner-email=${email}`)
+    run.owners[project] = { email, name, locale }
+  }
+  mkdirSync('e2e/.run', { recursive: true })
+  writeFileSync(RUN_FILE, JSON.stringify(run, null, 2))
+})

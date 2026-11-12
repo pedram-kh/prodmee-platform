@@ -1,0 +1,237 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { RouterView, createMemoryHistory, createRouter } from 'vue-router'
+import { defineComponent, h } from 'vue'
+
+import * as api from '@/api/generated/prodmee'
+import { setCompany, setToken } from '@/api/session'
+import { createAppI18n } from '@/i18n'
+import { useAuthStore } from '@/shared/auth/authStore'
+import { PmPageHeader } from '@/shared/design-system'
+import { expectNoA11yViolations } from '@/test/axe'
+import AppShell from './AppShell.vue'
+import DoorSwitcher from './DoorSwitcher.vue'
+
+vi.mock('@/api/generated/prodmee', () => ({
+  v1MeCompanies: vi.fn(),
+  v1MeUpdate: vi.fn(),
+  v1AuthLogout: vi.fn(),
+}))
+
+const ACME = '0192f0c8-0000-7000-8000-00000000000a'
+const ana = {
+  id: 'u1',
+  email: 'ana@example.test',
+  name: 'Ana García',
+  locale: 'en' as const,
+  platformRole: 'none' as const,
+}
+
+function reply<T>(status: number, data: unknown): T {
+  return { status, data, headers: new Headers() } as T
+}
+
+function companies(list: { id: string; name: string; role: string }[]) {
+  vi.mocked(api.v1MeCompanies).mockResolvedValue(reply(200, { data: list }))
+}
+
+function phone(on: boolean) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: on && query === '(max-width: 760px)',
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
+}
+
+const Page = defineComponent({
+  setup: () => () =>
+    h('div', [
+      h(PmPageHeader, { title: 'Team' }),
+      h('p', 'Page body'),
+      h('a', { href: '/x', id: 'later' }, 'later'),
+    ]),
+})
+
+async function mountShell(path = '/members') {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: '/',
+        component: AppShell,
+        children: [
+          { path: '', name: 'home', component: Page },
+          { path: 'members', name: 'members', component: Page },
+        ],
+      },
+      { path: '/login', name: 'login', component: { render: () => h('p', 'login') } },
+      { path: '/status', name: 'status', component: { render: () => h('p', 'status') } },
+    ],
+  })
+  await router.push(path)
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+  const wrapper = mount(
+    { render: () => h(RouterView) },
+    {
+      attachTo: host,
+      global: { plugins: [createAppI18n('en'), router] },
+    },
+  )
+  await flushPromises()
+  return { wrapper, router }
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  setActivePinia(createPinia())
+  setToken('uuid|prodmee_t')
+  useAuthStore().user = { ...ana }
+  vi.clearAllMocks()
+  phone(false)
+})
+
+describe('DoorSwitcher', () => {
+  it('renders nothing with one door and lists the other doors with two', async () => {
+    const one = mount(DoorSwitcher, {
+      props: { doors: ['slate'], current: 'slate' },
+      global: { plugins: [createAppI18n('en')] },
+    })
+    expect(one.find('[data-test="door-switcher"]').exists()).toBe(false)
+    expect(one.html()).toBe('<!--v-if-->')
+
+    const two = mount(DoorSwitcher, {
+      props: { doors: ['slate', 'content'], current: 'slate' },
+      global: { plugins: [createAppI18n('en')] },
+    })
+    expect(two.findAll('button').map((b) => b.text())).toEqual(['Switch to Content'])
+  })
+})
+
+describe('AppShell', () => {
+  it('shows the logo, the company switcher, the user and only Home and Team, with no door switch', async () => {
+    companies([{ id: ACME, name: 'Acme Films', role: 'owner' }])
+    const { wrapper } = await mountShell()
+
+    expect(wrapper.get('img').attributes('alt')).toBe('Prodmee')
+    expect(wrapper.get('[data-test="company-switcher"]').text()).toContain('Acme Films · Owner')
+    expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Ana García')
+    expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Owner')
+    expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
+      'Home',
+      'Team',
+    ])
+    expect(wrapper.get('[data-test="nav-team"]').attributes('aria-current')).toBe('page')
+    expect(wrapper.find('[data-test="door-switcher"]').exists()).toBe(false)
+    // The page header renders in the shell's header bar.
+    expect(document.querySelector('.shell__header h1')?.textContent).toBe('Team')
+    await expectNoA11yViolations(document.body)
+  })
+
+  it('hides Team from an external, and shows no company switcher without a company', async () => {
+    companies([{ id: ACME, name: 'Acme Films', role: 'external' }])
+    const external = await mountShell('/')
+    expect(
+      external.wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text()),
+    ).toEqual(['Home'])
+    external.wrapper.unmount()
+
+    setActivePinia(createPinia())
+    useAuthStore().user = { ...ana }
+    companies([])
+    const none = await mountShell('/')
+    expect(none.wrapper.find('[data-test="company-switcher"]').exists()).toBe(false)
+    expect(
+      none.wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text()),
+    ).toEqual(['Home'])
+  })
+
+  it('the user menu shows the email, switches language and signs out from the keyboard', async () => {
+    companies([{ id: ACME, name: 'Acme Films', role: 'owner' }])
+    setCompany(ACME)
+    vi.mocked(api.v1MeUpdate).mockResolvedValue(reply(200, { data: { ...ana, locale: 'es' } }))
+    vi.mocked(api.v1AuthLogout).mockResolvedValue(reply(204, undefined))
+    const { wrapper, router } = await mountShell()
+
+    const trigger = wrapper.get('[data-test="user-menu"]')
+    ;(trigger.element as HTMLElement).focus()
+    await trigger.trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    expect(document.querySelector('[role="menu"]')?.textContent).toContain('ana@example.test')
+    ;(document.querySelector('[data-test="menu-locale:es"]') as HTMLElement).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    )
+    await flushPromises()
+    expect(api.v1MeUpdate).toHaveBeenCalledWith({ locale: 'es' })
+    expect(wrapper.get('[data-test="nav-home"]').text()).toBe('Inicio')
+
+    await trigger.trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    ;(document.querySelector('[data-test="menu-signout"]') as HTMLElement).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    )
+    await flushPromises()
+    expect(api.v1AuthLogout).toHaveBeenCalledOnce()
+    expect(localStorage.getItem('prodmee.company')).toBeNull()
+    expect(router.currentRoute.value.name).toBe('login')
+  })
+
+  it('the phone drawer opens from the menu button, traps focus, closes on Escape and on navigation', async () => {
+    phone(true)
+    companies([{ id: ACME, name: 'Acme Films', role: 'owner' }])
+    const { wrapper, router } = await mountShell('/')
+
+    expect(wrapper.find('[data-test="sidebar"]').exists()).toBe(false)
+    const button = wrapper.get('[data-test="menu-button"]')
+    expect(button.attributes('aria-expanded')).toBe('false')
+    ;(button.element as HTMLElement).focus()
+    await button.trigger('click')
+    await flushPromises()
+
+    const drawer = () => document.querySelector('[data-test="drawer"]')
+    expect(drawer()).not.toBeNull()
+    expect(drawer()?.getAttribute('role')).toBe('dialog')
+    expect(drawer()?.contains(document.activeElement)).toBe(true)
+    expect(button.attributes('aria-expanded')).toBe('true')
+
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+    await flushPromises()
+    expect(drawer()).toBeNull()
+    await vi.waitFor(() => expect(document.activeElement).toBe(button.element))
+
+    await button.trigger('click')
+    await flushPromises()
+    await router.push('/members')
+    await flushPromises()
+    expect(drawer()).toBeNull()
+  })
+
+  it('the skip link moves focus to the main content', async () => {
+    companies([])
+    const { wrapper } = await mountShell('/')
+    const skip = wrapper.get('[data-test="skip-link"]')
+    expect(skip.text()).toBe('Skip to content')
+    await skip.trigger('click')
+    expect(document.activeElement?.id).toBe('content')
+  })
+
+  it('choosing a company in the sidebar stores it and updates the user row', async () => {
+    companies([
+      { id: ACME, name: 'Acme Films', role: 'owner' },
+      { id: '0192f0c8-0000-7000-8000-00000000000b', name: 'Beta Studio', role: 'external' },
+    ])
+    const { wrapper } = await mountShell('/')
+    await wrapper
+      .get('[data-test="company-switcher"]')
+      .setValue('0192f0c8-0000-7000-8000-00000000000b')
+    expect(localStorage.getItem('prodmee.company')).toBe('0192f0c8-0000-7000-8000-00000000000b')
+    expect(wrapper.get('[data-test="user-menu"]').text()).toContain('External')
+    expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
+      'Home',
+    ])
+  })
+})

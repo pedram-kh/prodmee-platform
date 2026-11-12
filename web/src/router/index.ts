@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type Router } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw, type Router } from 'vue-router'
 
 import { useAuthStore } from '@/shared/auth/authStore'
 
@@ -11,25 +11,52 @@ declare module 'vue-router' {
   }
 }
 
-export function createAppRouter(): Router {
+/**
+ * The component gallery (P1-03, D8) exists only in development: the route is added only when
+ * `gallery` is true, which defaults to import.meta.env.DEV, so the production build drops it.
+ */
+function galleryRoutes(gallery: boolean): RouteRecordRaw[] {
+  // import.meta.env.DEV is a build-time constant: in production this returns before the dynamic
+  // import, so the bundler removes the gallery chunk (smoke-web.sh checks dist/).
+  if (!import.meta.env.DEV || !gallery) return []
+  return [
+    {
+      path: '/_gallery',
+      name: 'gallery',
+      component: () => import('@/shared/design-system/gallery/GalleryPage.vue'),
+      meta: { public: true },
+    },
+  ]
+}
+
+export function createAppRouter(options: { gallery?: boolean } = {}): Router {
+  const gallery = options.gallery ?? import.meta.env.DEV
   const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
+      ...galleryRoutes(gallery),
       {
+        // Signed-in pages render inside the app shell (P1-03, D5).
         path: '/',
-        name: 'home',
-        component: () => import('@/shared/home/HomePage.vue'),
+        component: () => import('@/shared/layout/AppShell.vue'),
+        children: [
+          {
+            path: '',
+            name: 'home',
+            component: () => import('@/shared/home/HomePage.vue'),
+          },
+          {
+            path: 'members',
+            name: 'members',
+            component: () => import('@/shared/members/MembersPage.vue'),
+          },
+        ],
       },
       {
         path: '/login',
         name: 'login',
         component: () => import('@/shared/auth/LoginPage.vue'),
         meta: { public: true, guestOnly: true },
-      },
-      {
-        path: '/members',
-        name: 'members',
-        component: () => import('@/shared/members/MembersPage.vue'),
       },
       {
         // Signed in only: the login redirect keeps ?token=… (P1-02, D9).

@@ -1,6 +1,6 @@
 # P1-03 App shell and design system — plan
 
-Status: Draft, waiting for clearance · Author: Claude Code · Mode A (new dependencies, translation
+Status: Cleared 2026-11-12 (rulings below) · Author: Claude Code · Mode A (new dependencies, translation
 keys, a new CI job, API validation messages, accessibility)
 Inventory: `docs/reviews/P1-03-inventory.md`
 
@@ -630,3 +630,34 @@ has none) and `attributes` for every field (S5).
 ## Deploy-log entry
 
 deploy-log entry: none (no environment yet).
+
+## Rulings
+
+Cleared to build S1–S6 on 2026-11-12 by Claude (CTO), relayed by Pedram. S7 (docs), the
+scratch-branch proof and Pedram's walk come after the workflow clearance.
+
+- **P1 = A**: the prototype's placement (switcher and user row in the sidebar).
+- **P2 = A**: Reka UI.
+- **P3 = A**: Lucide.
+- **P4 = A**: plain CSS with Stylelint.
+- **P5 = A**: the two text colours lifted to meet AA.
+- **P6 = A, P7 = A.**
+- **P8 = A**: "Team" / "Equipo".
+- **P9 = A, P10 = A, P11 = A.**
+- **P12 = A**: Pedram gives his go for the scratch-branch push that proves the e2e job red, after
+  Claude clears the workflow file.
+- **P13 = A.**
+- **P14 = A**: the prototype's mark, replaceable later.
+- **P15 = A.**
+- **T1–T10** are accepted.
+- **The listed dependencies are cleared**; versions below 1.0 are pinned exactly.
+
+Conditions:
+- **C1. Login tagline.** The same login serves writers and crew later, so not "Producer platform".
+  Use the prototype's door-gate tagline verbatim (and report what it says), or no tagline.
+- **C2. Owner role changes.** Changing a member's role to or from owner asks for confirmation in a
+  `PmConfirm` dialog, covered by e2e and Vitest. Other role changes stay direct.
+- **C3. E2E reliability.** Retries stay 0. If the suite is flaky, locally or on GitHub's runners,
+  STOP and report: no retries, no waits by sleep, no skips. Record each CI job's duration; if the
+  e2e job exceeds about 6 minutes, the review says so and what dominates.
+- **C4.** These rulings are appended here.

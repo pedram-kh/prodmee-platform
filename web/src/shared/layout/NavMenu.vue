@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { House, Users } from '@lucide/vue'
+import { useI18n } from 'vue-i18n'
+
+import { PmIcon } from '@/shared/design-system'
+import { useCompanyStore } from '@/shared/company/companyStore'
+
+/*
+ * Main navigation: only features that exist (D5). Team is for owners, admins and members of the
+ * active company (externals do not see the member list, P1-02 P7).
+ */
+const { t } = useI18n()
+const company = useCompanyStore()
+const showTeam = computed(() => company.active !== null && company.active.role !== 'external')
+</script>
+
+<template>
+  <nav class="nav" :aria-label="t('shell.nav.label')">
+    <p class="nav__section" aria-hidden="true">{{ t('shell.nav.section') }}</p>
+    <ul class="nav__list">
+      <li>
+        <RouterLink
+          to="/"
+          class="nav__item"
+          exact-active-class="nav__item--active"
+          data-test="nav-home"
+        >
+          <PmIcon :icon="House" size="sm" />
+          <span>{{ t('shell.nav.home') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showTeam">
+        <RouterLink
+          to="/members"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-team"
+        >
+          <PmIcon :icon="Users" size="sm" />
+          <span>{{ t('shell.nav.team') }}</span>
+        </RouterLink>
+      </li>
+    </ul>
+  </nav>
+</template>
+
+<style scoped>
+.nav__section {
+  padding: var(--sp-5) var(--sp-5) var(--sp-2);
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+.nav__list {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0 var(--sp-3);
+  list-style: none;
+}
+.nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--r);
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  transition: background var(--t-fast);
+}
+.nav__item:hover {
+  background: var(--card);
+}
+.nav__item :deep(.pm-icon) {
+  color: var(--text2);
+}
+.nav__item--active {
+  border-color: var(--red-line);
+  background: var(--red-glow2);
+}
+.nav__item--active :deep(.pm-icon) {
+  color: var(--red-text);
+}
+</style>

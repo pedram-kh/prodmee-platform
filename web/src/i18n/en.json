@@ -52,7 +52,8 @@
     "greeting": "Hello, {name}",
     "signOut": "Sign out",
     "statusLink": "System status",
-    "membersLink": "Members"
+    "membersLink": "Members",
+    "title": "Home"
   },
   "roles": {
     "owner": "Owner",
@@ -88,7 +89,14 @@
     "actions": {
       "disable": "Disable",
       "enable": "Enable",
-      "confirmDisable": "{name} will lose access to this company at once. Continue?"
+      "confirmDisable": "{name} will lose access to this company at once. Continue?",
+      "confirmDisableTitle": "Disable {name}?",
+      "confirmOwnerToTitle": "Make {name} an owner?",
+      "confirmOwnerTo": "Owners can do everything in this company, including changing or disabling other owners.",
+      "makeOwner": "Make owner",
+      "confirmOwnerFromTitle": "Remove {name} as owner?",
+      "confirmOwnerFrom": "{name} will become {role} and lose the owner's rights.",
+      "changeRole": "Change role"
     },
     "invite": {
       "title": "Invite someone",
@@ -96,7 +104,8 @@
       "name": "Name",
       "role": "Role",
       "submit": "Send invitation",
-      "sent": "Invitation sent to {email}."
+      "sent": "Invitation sent to {email}.",
+      "open": "Invite"
     },
     "invitations": {
       "title": "Pending invitations",
@@ -107,7 +116,14 @@
       "inviterNotAllowed": "Inviter no longer allowed: resend it under your name, or revoke it.",
       "resend": "Resend",
       "revoke": "Revoke",
-      "invitedBy": "Invited by {name}"
+      "invitedBy": "Invited by {name}",
+      "columns": {
+        "email": "Email",
+        "role": "Role",
+        "expires": "Expires",
+        "invitedBy": "Invited by",
+        "actions": "Actions"
+      }
     }
   },
   "invitation": {
@@ -119,7 +135,8 @@
       "invalid": "This invitation link is not valid or has expired. Ask for a new one.",
       "wrongEmail": "This invitation was sent to a different email. Sign out and sign in with that email.",
       "memberDisabled": "Your membership in this company is disabled. Ask an owner or admin.",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "heading": "Invitation"
     }
   },
   "errors": {
@@ -132,5 +149,44 @@
     "forbidden": "You are not allowed to do this.",
     "invalid": "Check the fields and try again.",
     "generic": "Something went wrong. Please try again."
+  },
+  "ui": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "loading": "Loading…",
+    "dismiss": "Dismiss",
+    "required": "Required",
+    "notifications": "Notifications"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "nav": {
+      "label": "Main navigation",
+      "section": "View",
+      "home": "Home",
+      "team": "Team"
+    },
+    "doors": {
+      "label": "Doors",
+      "switchTo": "Switch to {door}",
+      "slate": "Slate",
+      "content": "Content",
+      "crew": "Crew"
+    },
+    "footer": {
+      "status": "System status"
+    },
+    "logo": "Prodmee"
+  },
+  "userMenu": {
+    "label": "Account menu",
+    "language": "Language",
+    "signOut": "Sign out"
+  },
+  "login": {
+    "tagline": "One platform · three doors"
   }
 }
