@@ -23,8 +23,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: NONE — no environment exists or is created; images are built and discarded in CI
 - Deploy obligation: none (no environment yet)
 - Commits: `32336e0` (feature), `327e687` (docs draft), `b17d4e1` (workflow review fix), the closing
-  docs commit · CI proof: RR0 https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726 (green), RR1 …/43134797316 (`image` red at the guard) ·
-  Chunk-branch CI run: after the push
+  docs commit, `774cb0f` (clearance) · CI proof: RR0 https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726 (green), RR1
+  …/43134797316 (`image` red at the guard) · Chunk-branch CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/43135985860 (green at `774cb0f`, image build
+  cold: caches are per branch)
 - Walk: none (no user-facing change; ruled by Claude 2026-11-12) · Phase 0 closed; active phase
   set to Phase 1
 - Review: docs/reviews/P0-03-review.md

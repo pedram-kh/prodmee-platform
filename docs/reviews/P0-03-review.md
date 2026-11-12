@@ -2,8 +2,9 @@
 
 Status: **Cleared** (2026-11-12; walk: `P0-03-walk.md`, no walk ruled) · Branch: `chunk/p0-03-image` · Commits:
 `32336e0` (feature), `327e687` (docs draft), `b17d4e1` (workflow review fix W1), and the closing docs
-commit · CI: proven on a deleted scratch branch (RR0 all green https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726; RR1 `image` red https://github.com/pedram-kh/prodmee-platform/actions/runs/43134797316). The chunk
-branch has no CI run of its own yet · Pushed: **no** (only the scratch branch, as P6 allows)
+commit · CI: proven on a deleted scratch branch (RR0 all green https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726; RR1 `image` red https://github.com/pedram-kh/prodmee-platform/actions/runs/43134797316). **Chunk
+branch CI: green on api, web, contract and image at `774cb0f`**: https://github.com/pedram-kh/prodmee-platform/actions/runs/43135985860 · Pushed after clearance
+(`chunk/p0-03-image`, then `main` by fast-forward after a green run at that exact commit, TD-008)
 
 PROD-DATA RISK: NONE — no environment exists or is created; images are built and discarded; locally,
 only the empty Compose stack was used.
@@ -489,8 +490,11 @@ exit=0
     - `HealthTimeoutTest` behaves the same as locally (C4).
     - The `image` job took 169 s cold (the build step 95 s), inside the 3–5 minute estimate.
     - The `type=gha` cache is exported and imported. RR1 reused the layers before its mutation.
-12. **Not yet shown: a fully warm build of unchanged code.** RR1 changed the `composer install` line,
-    which invalidates every later layer. The chunk branch's own push (after clearance) will show it.
+12. **The chunk branch's first run was also cold** (https://github.com/pedram-kh/prodmee-platform/actions/runs/43135985860): 0 cached layers, a 135 s build step,
+    `image` 218 s. GitHub Actions caches are scoped. A branch reads only caches written on itself or
+    on `main`. RR0's layers were written on the deleted scratch branch, and `main` had never run
+    `image`. Once `main` runs it, new branches start warm. The second push of this branch (the run-URL
+    commit) can reuse this branch's own cache, and is reported in the change log.
 13. **`.editorconfig`, `.gitattributes` and `.gitignore` are still in `/app`.** They are harmless
     text files; W1 targeted `.env.example` and `docker/`. They can join `.dockerignore` later if
     wanted.
