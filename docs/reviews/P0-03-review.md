@@ -1,6 +1,6 @@
 # P0-03 Production image, smoke-tested in CI — review
 
-Status: **Open — S1–S7 done; awaiting chunk clearance** · Branch: `chunk/p0-03-image` · Commits:
+Status: **Cleared** (2026-11-12; walk: `P0-03-walk.md`, no walk ruled) · Branch: `chunk/p0-03-image` · Commits:
 `32336e0` (feature), `327e687` (docs draft), `b17d4e1` (workflow review fix W1), and the closing docs
 commit · CI: proven on a deleted scratch branch (RR0 all green https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726; RR1 `image` red https://github.com/pedram-kh/prodmee-platform/actions/runs/43134797316). The chunk
 branch has no CI run of its own yet · Pushed: **no** (only the scratch branch, as P6 allows)

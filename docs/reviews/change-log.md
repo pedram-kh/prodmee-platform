@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P0-03 — Production image, smoke-tested in CI; staging moved to the end of phase 2 — Landed (not pushed)
+### P0-03 — Production image, smoke-tested in CI; staging moved to the end of phase 2 — Landed
 - Why: prove the production shape early without paying for an idle AWS environment (decision A13); the
   image would have to exist for staging anyway
 - What:
@@ -25,6 +25,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Commits: `32336e0` (feature), `327e687` (docs draft), `b17d4e1` (workflow review fix), the closing
   docs commit · CI proof: RR0 https://github.com/pedram-kh/prodmee-platform/actions/runs/43134410726 (green), RR1 …/43134797316 (`image` red at the guard) ·
   Chunk-branch CI run: after the push
+- Walk: none (no user-facing change; ruled by Claude 2026-11-12) · Phase 0 closed; active phase
+  set to Phase 1
 - Review: docs/reviews/P0-03-review.md
 
 ### P0-02 — CI gates, maintained S3 stand-in, generated API client — Landed

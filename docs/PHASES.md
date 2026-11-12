@@ -1,10 +1,12 @@
 # Phases
 
-Status: Draft v1 · 2026-11-11 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: Draft v1.1 · 2026-11-12 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The build is split into nine phases. Only the phase named in `ACTIVE-PHASE.md` is built; the others are
-reference. Each phase ends with something complete and usable on **staging**. Production is created in
-phase 8, when the old platform's data is imported and users move over.
+reference. Phases 0 and 1 end with something complete and **proven locally and in CI**. Phase 2 ends
+with the **Staging** chunk, which creates staging (decision A13); from then on each phase ends with
+something complete and usable on **staging**. Production is created in phase 8, when the old
+platform's data is imported and users move over.
 
 Order rule: each phase only depends on phases before it. Inside a phase, work is split into numbered
 chunks (`P<phase>-<nn>`, for example `P1-04`), each following the loop in `PROCESS.md`.

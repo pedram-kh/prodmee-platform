@@ -19,9 +19,9 @@ _Updated at every close by the docs commit. Keep this close and the previous one
 to `resumption-history.md`._
 
 ### Close — 2026-11-12 (P0-03)
-- Active phase: 0 — Setup (`ACTIVE-PHASE.md` set to Phase 1 when P0-03 lands)
-- HEAD: the P0-03 closing docs commit on `chunk/p0-03-image` (after `b17d4e1`). **Not pushed**;
-  `origin/main` is `d44ede5`.
+- Active phase: **1 — Foundation** (phase 0 closed 2026-11-12, `ACTIVE-PHASE.md`)
+- HEAD: `main` = `origin/main` at the `P0-03: CI run recorded` commit (fast-forwarded from
+  `chunk/p0-03-image` after a green run at that commit).
 - Done:
   - P0-03 S1–S7: the API boots without dev packages (the P0-02 defect is fixed); database and Redis
     timeouts; `/api/v1/live` (TD-003 closed); the production image and entrypoint; both smoke
@@ -30,8 +30,7 @@ to `resumption-history.md`._
     `P0-03-review.md`).
   - Decision A13: no AWS until the Staging chunk at the end of phase 2.
 - Open threads:
-  - Claude reviews P0-03, then the chunk branch is pushed and must run green, `main` fast-forwards
-    (TD-008), and the closing commit sets `ACTIVE-PHASE.md` to Phase 1.
+  - P0-03 closed: cleared (no walk ruled), chunk branch green, `main` fast-forwarded after green.
   - Before the Staging chunk: open the AWS account a few weeks ahead; SES approval takes days
     (`services.md`).
   - Earlier open questions: `03-DATA-MODEL.md` Q1–Q6, `MIGRATION-PLAN.md` M1–M6, error tracking
