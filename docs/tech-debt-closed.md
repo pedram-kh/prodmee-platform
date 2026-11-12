@@ -2,6 +2,24 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-003 — Shallow liveness route for the load balancer
+- Where: `api/routes/api.php`, P0-03 Terraform (ALB target group)
+- What we accepted: 2026-11-11, P0-01, condition C3. `/api/v1/health` checks Redis and storage and
+  answers 503 when either fails. If the load balancer used it, a Redis or storage blip would drain
+  every API task.
+- Risk: none while there is no environment. High if P0-03 points the ALB at `/api/v1/health`.
+- Mitigation today: no load balancer exists.
+- Triggered by: P0-03.
+- Resolution: add a liveness route that only proves the PHP process answers (for example by re-enabling
+  Laravel's `/up`, which P0-01 removed from the skeleton, or a `/api/v1/live`). Point the ALB at it and
+  keep `/api/v1/health` for monitoring.
+- Owner: Claude Code (P0-03)
+- Status: **closed 2026-11-12 (P0-03)**
+- Closing note (2026-11-12, P0-03 S3): `GET /api/v1/live` returns `200 {"data":{"status":"ok"}}`
+  and touches no dependency (`LiveTest`: still 200 with database, Redis and storage all broken;
+  break-revert BR6). The image smoke test checks it stays 200 with Redis down. The load balancer
+  path is set in Terraform at the Staging chunk.
+
 ### TD-001 — Hand-written health client
 - Where: `web/src/api/health.ts`
 - What we accepted: 2026-11-11, P0-01, ruling P7 = A. The health page needs one API call before the

@@ -8,12 +8,13 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 
 | ID | Title | Status | Trigger |
 |---|---|---|---|
-| TD-003 | No shallow liveness route for the load balancer | open | P0-03 |
 | TD-004 | Health endpoint hardening before staging | open | P0-03, before staging is public |
 | TD-005 | CORS allows every origin (Laravel default) | open | Phase 1, before auth |
 | TD-006 | Moderate npm advisories in web dev tooling | open | A non-breaking fix; review at P0-02 |
 | TD-007 | Real S3 bucket CORS rule not yet set or proven | open | P0-03 (Terraform, staging) |
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
+| TD-009 | No vulnerability scan of the API image | open | Staging chunk (end of phase 2), before the first deploy |
+| TD-010 | Trusted proxies / forwarded headers not configured | open | Staging chunk (end of phase 2), behind the load balancer |
 
 ## Entry template
 
@@ -33,20 +34,6 @@ Special kinds: **Recorded decision (not debt)** — written only to stop a futur
 a ritual that was skipped, named.
 
 ---
-
-### TD-003 — Shallow liveness route for the load balancer
-- Where: `api/routes/api.php`, P0-03 Terraform (ALB target group)
-- What we accepted: 2026-11-11, P0-01, condition C3. `/api/v1/health` checks Redis and storage and
-  answers 503 when either fails. If the load balancer used it, a Redis or storage blip would drain
-  every API task.
-- Risk: none while there is no environment. High if P0-03 points the ALB at `/api/v1/health`.
-- Mitigation today: no load balancer exists.
-- Triggered by: P0-03.
-- Resolution: add a liveness route that only proves the PHP process answers (for example by re-enabling
-  Laravel's `/up`, which P0-01 removed from the skeleton, or a `/api/v1/live`). Point the ALB at it and
-  keep `/api/v1/health` for monitoring.
-- Owner: Claude Code (P0-03)
-- Status: open
 
 ### TD-004 — Health endpoint hardening before staging
 - Where: `api/routes/api.php`, `api/app/Support/Health/DatabaseCheck.php`,
@@ -119,4 +106,33 @@ a ritual that was skipped, named.
 - Resolution: upgrade to GitHub Pro (or move to an organisation plan) and add a ruleset on `main`:
   require the `api`, `web` and `contract` checks, block force-push and deletion.
 - Owner: Pedram (setting), Claude Code (exact settings)
+- Status: open
+
+### TD-009 — No vulnerability scan of the API image
+- Where: `api/Dockerfile`, the CI job `image`
+- What we accepted: 2026-11-12, P0-03, condition C3. The production image is built and smoke-tested
+  in CI but never scanned for known vulnerabilities in its OS packages, PHP extensions or base image.
+  Nothing is deployed, so nothing vulnerable runs anywhere.
+- Risk: a vulnerable base image or package reaches staging unnoticed.
+- Mitigation today: base images are pinned by digest to current releases (FrankenPHP 1.13.5 / PHP
+  8.4.27, Debian trixie); `composer audit --no-dev` and `npm audit --omit=dev` gate the application
+  dependencies.
+- Triggered by: the Staging chunk (end of phase 2), before the first deploy.
+- Resolution: add an image scan step (for example Trivy or Grype, pinned) to the `image` job with a
+  severity threshold decided then. Also schedule base image bumps.
+- Owner: Claude Code
+- Status: open
+
+### TD-010 — Trusted proxies / forwarded headers not configured
+- Where: `api/bootstrap/app.php` (middleware), the Staging chunk's load balancer
+- What we accepted: 2026-11-12, P0-03, condition C3. With no load balancer, the app trusts no proxy.
+  Behind the ALB, Laravel would see the balancer's address as the client and `http` as the scheme
+  unless `X-Forwarded-*` from the balancer is trusted.
+- Risk on staging: wrong client IPs in logs and rate limits (TD-004), wrong scheme in generated URLs.
+  Trusting every proxy would let clients spoof their IP.
+- Mitigation today: no environment.
+- Triggered by: the Staging chunk (end of phase 2).
+- Resolution: trust only the VPC's balancer range for `X-Forwarded-For/-Proto/-Port`, with a test,
+  and prove it on staging (the logged client IP is the caller's).
+- Owner: Claude Code
 - Status: open

@@ -1,6 +1,6 @@
 # P0-03 Production image, smoke-tested in CI — plan
 
-Status: Proposed, awaiting clearance · 2026-11-12 · Author: Claude Code · Mode A (a new route, CI
+Status: Cleared for S1–S6 2026-11-12 (rulings below) · Author: Claude Code · Mode A (a new route, CI
 gates, a container image, new dependencies)
 Inventory: `docs/reviews/P0-03-inventory.md`
 
@@ -321,3 +321,35 @@ None. No user-facing strings change.
 ## Deploy-log entry
 
 deploy-log entry: none (no environment yet).
+
+## Rulings
+
+Cleared to build S1–S6 on 2026-11-12 by Claude (CTO), relayed by Pedram.
+
+- **P1 = A**: a role argument handled by the image's start-up script (`web`, `worker`, `migrate`,
+  `artisan …`).
+- **P2 = A**: `vite preview` serves the web build for the smoke test.
+- **P3 = A**: `GET /api/v1/live`, in the spec.
+- **P4 = A**: FrankenPHP on Debian trixie.
+- **P5 = A**: `scripts/smoke-image.sh --keep` for running the image locally.
+- **P6 = A**: CI proof on a scratch branch (green tip, then `image` red with dev packages), after
+  workflow clearance.
+- T1–T7 accepted.
+
+Conditions:
+- **C1.** Logging: the image defaults to `LOG_CHANNEL=stderr` (no log files inside the container).
+  A smoke check: after the Redis-down health request, `docker logs` contains the "Health check
+  failed" warning, and no host, password or exception message leaks into the HTTP response.
+- **C2.** The entrypoint refuses to start (exit 64) when `APP_ENV=production` and `APP_DEBUG` is
+  true. A smoke check and a break-revert for it.
+- **C3.** Tech-debt rows for the Staging chunk: (a) an image vulnerability scan before the first
+  deploy; (b) trusted proxies / forwarded headers behind the load balancer.
+- **C4.** `HealthTimeoutTest`: if it is flaky or behaves differently on GitHub's runners, STOP and
+  report. Do not loosen the assertion or skip it in CI without a ruling.
+- **C5.** Base image digests and the two Docker action SHAs: the lookups are shown verbatim in the
+  review, done on the build day (as P0-02 C1).
+- **C6.** The review's "Honest limits" records that P0-02 shipped a config that could not boot
+  without dev packages, and that no P0-02 gate covered it; the image job is the gate from now on.
+- **C7.** These rulings appended here. Done.
+- **Build instruction:** build S1–S6 on `chunk/p0-03-image`, each sub-step green. Commit, do NOT
+  push, and STOP for the workflow clearance. S7 (docs) and the CI proof (P6) come after clearance.
