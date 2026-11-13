@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P1-04 — Profiles and files — Landed (not pushed)
+### P1-04 — Profiles and files — Landed
 - Why: people need a profile and a photo, companies a logo; every later chunk that stores a file
   (scripts, decks, reels) builds on the same safe upload path
 - What:
@@ -38,9 +38,10 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   `incoming` lifecycle rule in Terraform (TD-007, TD-027), `VITE_STORAGE_ORIGIN` in the web build,
   and scheduling `files:prune` (TD-026, P1-05)
 - Commits: `0a66f5d` (inventory and plan), `79acbca` (rulings), `11b8e81` (S1), `cfb7800` (S2),
-  `ee2d073` (S3), `8b27816` (S4), `101920c` (S5), the docs commit · CI: not run yet (workflow
-  clearance first)
-- Walk: pending
+  `ee2d073` (S3), `8b27816` (S4), `101920c` (S5), `986e5cb` (docs), the walk-and-clearance commit,
+  the CI-run docs commit
+- Walk: passed 2026-11-13, W1–W8 (`P1-04-walk.md`); the CI workflow change cleared by Claude;
+  Claude cleared the push
 - Review: docs/reviews/P1-04-review.md
 
 ### P1-03 — App shell and design system — Landed

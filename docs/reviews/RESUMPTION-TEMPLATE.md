@@ -18,11 +18,10 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-13 (P1-04, built)
+### Close — 2026-11-13 (P1-04)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: the `P1-04: docs` commit on `chunk/p1-04-profiles-files`, **not pushed**; `origin/main` is
-  `d857294` (P1-03 landed). Waiting on workflow clearance (CI names `gd, exif`), then Claude's
-  review and Pedram's walk W1–W8 (`P1-04-review.md`).
+- HEAD: `P1-04: walk and clearance` on `chunk/p1-04-profiles-files`, cleared for push; `main`
+  fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
 - Done:
   - P1-04 S1–S7: the Platform files core (two tables, POST-policy uploads, confirm by magic bytes,
     WebP processing in the worker, window-stable signed URLs, `storage:cors`, `files:prune`,
@@ -30,7 +29,9 @@ to `resumption-history.md`._
     profiles (C1); field errors under fields; TD-025 closed.
   - Gate board 19/19; e2e 3× green; break-reverts BR1–BR19.
 - Open threads:
-  - Workflow clearance, then push the chunk branch and CI (all five jobs).
+  - Walk passed 2026-11-13, W1–W8 at `986e5cb` (`P1-04-walk.md`); the CI workflow change and the
+    push were cleared by Claude. First CI run with `gd`/`exif`, the image worker check and the
+    upload e2e against the SeaweedFS service.
   - Tech debt TD-026 to TD-031 (prune scheduling, `incoming` lifecycle, virus scanning, crop tool,
     the old platform's key defect as a recorded decision, a dev-only Team-page warning). TD-015 and
     TD-022 now trigger at P1-07.

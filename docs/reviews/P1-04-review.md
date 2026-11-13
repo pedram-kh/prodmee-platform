@@ -1,7 +1,9 @@
 # P1-04 Profiles and files — review
 
-Status: **Built, not pushed; workflow clearance needed before any push** (2026-11-13) · Branch:
-`chunk/p1-04-profiles-files` (from `main` `d857294` = `origin/main`)
+Status: **Cleared — walk passed** (2026-11-13; walk: `P1-04-walk.md`, W1–W8 OK at `986e5cb`; the
+CI workflow change cleared by Claude) · Branch: `chunk/p1-04-profiles-files` (from `main`
+`d857294`) · Pushed after clearance (`chunk/p1-04-profiles-files`, then `main` by fast-forward
+after a green run at that exact commit, TD-008)
 
 Commits:
 
@@ -14,7 +16,8 @@ Commits:
 | `ee2d073` | S3: company logo, member cards and profiles, prune tests |
 | `8b27816` | S4: web |
 | `101920c` | S5: end to end |
-| this commit | S6/S7: tech debt, docs, the review |
+| `986e5cb` | S6/S7: tech debt, docs, the review |
+| `P1-04: walk and clearance` | The walk record; then the CI-run docs commit |
 
 PROD-DATA RISK: NONE. No environment exists. The chunk adds six new empty tables (`user_files`,
 `company_files`, `profiles`, `profile_roles`, `profile_locations`, `profile_credits`) and one
@@ -229,8 +232,9 @@ BR1–BR19 all failed as expected; see `P1-04-break-reverts.md` for the table an
 
 ## CI
 
-**Not run.** `.github/workflows/ci.yml` changed: the three `setup-php` steps now name `gd, exif`.
-`actionlint` passes. As in P1-03, the workflow needs clearance before any push. The e2e build gets
+The workflow change (`.github/workflows/ci.yml`: the three `setup-php` steps now name `gd, exif`;
+`actionlint` passes) was cleared by Claude on 2026-11-13. The chunk-branch run is recorded by the
+CI-run docs commit. The e2e build gets
 `VITE_STORAGE_ORIGIN` from `playwright.config.ts` itself, so the workflow needs no new environment
 variable.
 
