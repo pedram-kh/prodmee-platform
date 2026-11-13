@@ -12,6 +12,11 @@ test('switch company', async ({ page }, info) => {
   await page.goto('/')
   await openSidebar(page)
   const switcher = page.getByTestId('company-switcher')
+  // TD-025 (P1-04): two companies, none chosen yet: the switcher and home say what to do.
+  await expect(switcher.locator('option:checked')).toHaveText(
+    es ? 'Elige una empresa' : 'Choose a company',
+  )
+  await expect(page.getByTestId('choose-company')).toBeVisible()
   const owner = es ? 'Propietario' : 'Owner'
   await expect(switcher.locator('option', { hasText: `Acme Films · ${owner}` })).toHaveCount(1)
   await expect(switcher.locator('option', { hasText: `Beta Studio · ${owner}` })).toHaveCount(1)

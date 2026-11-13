@@ -261,3 +261,28 @@ export async function signInByCode(page: Page, email: string, locale: string): P
 
 export const test = base
 export { expect }
+
+/**
+ * P1-04: the bytes of an image the page shows, fetched by the page itself (as the browser would,
+ * from storage), with the facts the upload pipeline promises: WebP, and no EXIF.
+ */
+export async function imageFacts(
+  page: Page,
+  img: Locator,
+): Promise<{ webp: boolean; exif: boolean; type: string }> {
+  const src = await img.getAttribute('src')
+  expect(src, 'image src').toBeTruthy()
+  return page.evaluate(async (url) => {
+    const response = await fetch(url)
+    const bytes = new Uint8Array(await response.arrayBuffer())
+    const ascii = Array.from(bytes, (b) => String.fromCharCode(b)).join('')
+    return {
+      webp: ascii.startsWith('RIFF') && ascii.slice(8, 12) === 'WEBP',
+      exif: ascii.includes('Exif') || ascii.includes('EXIF'),
+      type: response.headers.get('content-type') ?? '',
+    }
+  }, src!)
+}
+
+/** A generated API test fixture (api/tests/Fixtures/images, committed with its generator). */
+export const FIXTURES = new URL('../../api/tests/Fixtures/images/', import.meta.url).pathname

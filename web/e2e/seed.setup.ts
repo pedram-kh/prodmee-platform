@@ -16,6 +16,8 @@ test('seed a fresh database with one owner per project and two companies each', 
   // The e2e cache database holds the rate-limit counters: start each run from zero, so local
   // runs back to back stay under P1-01's per-IP code limit (the limit itself is unchanged).
   artisan('cache:clear')
+  // The files bucket's CORS rule: the e2e web origin only, POST and GET (P1-04, P12 = A).
+  artisan('storage:cors')
 
   const id = Date.now().toString(36)
   const run: Run = { id, owners: {} }

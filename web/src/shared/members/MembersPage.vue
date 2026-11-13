@@ -246,8 +246,12 @@ onMounted(async () => {
       :row-test="(m: MemberResource) => `member-${m.user.email}`"
     >
       <template #cell-name="{ row: m }">
-        <MemberCard :member="m" />
-        <span v-if="m.user.id === auth.user?.id" class="members__you">{{ t('members.you') }}</span>
+        <span class="members__who">
+          <MemberCard :member="m" />
+          <span v-if="m.user.id === auth.user?.id" class="members__you">{{
+            t('members.you')
+          }}</span>
+        </span>
       </template>
       <template #cell-email="{ row: m }">
         <span class="members__email">{{ m.user.email }}</span>
@@ -402,6 +406,11 @@ onMounted(async () => {
 .members {
   display: grid;
   gap: var(--sp-7);
+}
+.members__who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
 }
 .members__name {
   font-weight: var(--fw-semibold);

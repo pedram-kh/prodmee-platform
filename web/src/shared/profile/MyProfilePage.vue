@@ -251,7 +251,11 @@ async function removePhoto(): Promise<void> {
 
           <fieldset class="my-profile__list my-profile__wide">
             <legend class="my-profile__legend">{{ t('profile.fields.roles') }}</legend>
-            <div v-for="(_, i) in draft.roles" :key="`role-${i}`" class="my-profile__row">
+            <div
+              v-for="(_, i) in draft.roles"
+              :key="`role-${i}`"
+              class="my-profile__row my-profile__row--single"
+            >
               <PmField
                 :label="t('profile.fields.role', { n: i + 1 })"
                 :error="fields.error(`roles.${i}`)"
@@ -283,7 +287,11 @@ async function removePhoto(): Promise<void> {
 
           <fieldset class="my-profile__list my-profile__wide">
             <legend class="my-profile__legend">{{ t('profile.fields.locations') }}</legend>
-            <div v-for="(location, i) in draft.locations" :key="`loc-${i}`" class="my-profile__row">
+            <div
+              v-for="(location, i) in draft.locations"
+              :key="`loc-${i}`"
+              class="my-profile__row my-profile__row--location"
+            >
               <PmField
                 :label="t('profile.fields.country')"
                 :error="fields.error(`locations.${i}.country`)"
@@ -324,7 +332,11 @@ async function removePhoto(): Promise<void> {
 
           <fieldset class="my-profile__list my-profile__wide">
             <legend class="my-profile__legend">{{ t('profile.fields.languages') }}</legend>
-            <div v-for="(_, i) in draft.languages" :key="`lang-${i}`" class="my-profile__row">
+            <div
+              v-for="(_, i) in draft.languages"
+              :key="`lang-${i}`"
+              class="my-profile__row my-profile__row--single"
+            >
               <PmField
                 :label="t('profile.fields.language', { n: i + 1 })"
                 :error="fields.error(`languages.${i}`)"
@@ -430,7 +442,8 @@ async function removePhoto(): Promise<void> {
             >
               <PmInput
                 v-model="credit.year"
-                type="number"
+                inputmode="numeric"
+                maxlength="4"
                 :data-test="`profile-credit-year-${i}`"
               />
             </PmField>
@@ -513,7 +526,7 @@ async function removePhoto(): Promise<void> {
   gap: var(--sp-4);
   width: 100%;
 }
-.my-profile__row:has(> :nth-child(2):last-child) {
+.my-profile__row--single {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 .my-profile__row--credit {
@@ -533,12 +546,15 @@ async function removePhoto(): Promise<void> {
   .my-profile__grid {
     grid-template-columns: 1fr;
   }
+  /* Phones: wide fields take the whole row; the last field shares its row with the delete button. */
   .my-profile__row,
+  .my-profile__row--location,
   .my-profile__row--credit {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .my-profile__row--credit > :nth-child(3) {
-    grid-column: 1;
+  .my-profile__row--location > :first-child,
+  .my-profile__row--credit > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
   }
 }
 </style>

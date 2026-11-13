@@ -11,6 +11,8 @@ export const WEB_PORT = 5189
 export const WORKER_PORT = 8029
 export const MAILPIT = process.env.PRODMEE_E2E_MAILPIT ?? 'http://127.0.0.1:8030'
 export const WEB_URL = `http://127.0.0.1:${WEB_PORT}`
+// The S3 stand-in's origin: the browser posts uploads there and loads images from it (P1-04).
+export const STORAGE_ORIGIN = 'http://127.0.0.1:9020'
 export const API_DIR = fileURLToPath(new URL('../../api', import.meta.url))
 
 export const apiEnv: Record<string, string> = {
@@ -57,6 +59,6 @@ export const apiEnv: Record<string, string> = {
   AWS_SECRET_ACCESS_KEY: 'prodmee-local',
   AWS_DEFAULT_REGION: 'us-east-1',
   AWS_BUCKET: 'prodmee-test',
-  AWS_ENDPOINT: 'http://127.0.0.1:9020',
+  AWS_ENDPOINT: STORAGE_ORIGIN,
   AWS_USE_PATH_STYLE_ENDPOINT: 'true',
 }

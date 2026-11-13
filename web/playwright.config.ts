@@ -3,7 +3,7 @@
 // started on the suite's own ports. Retries stay 0 (C3): a flaky test fails and is investigated.
 import { defineConfig, devices } from '@playwright/test'
 
-import { API_DIR, API_PORT, WEB_PORT, WEB_URL, WORKER_PORT, apiEnv } from './e2e/env'
+import { API_DIR, API_PORT, STORAGE_ORIGIN, WEB_PORT, WEB_URL, WORKER_PORT, apiEnv } from './e2e/env'
 
 // Screenshot runs can swap the projects' languages so every page is captured in EN and ES at
 // both widths (PRODMEE_E2E_SWAP_LOCALES=1); normal runs use desktop EN and phone ES (P10 = A).
@@ -89,7 +89,8 @@ export default defineConfig({
     {
       name: 'web',
       command: webCommand,
-      env: { PRODMEE_API_PROXY: `http://127.0.0.1:${API_PORT}` },
+      // P1-04: the build's CSP allows the storage origin for uploads and images (P13 = A).
+      env: { PRODMEE_API_PROXY: `http://127.0.0.1:${API_PORT}`, VITE_STORAGE_ORIGIN: STORAGE_ORIGIN },
       url: WEB_URL,
       reuseExistingServer: false,
       timeout: 180_000,

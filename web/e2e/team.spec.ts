@@ -88,6 +88,20 @@ test('invite, accept in a second browser, change a role, disable', async ({
   // Owner: a role change to owner asks first (C2); cancelling changes nothing.
   await page.reload()
   const row = page.getByTestId(`member-${invitee}`)
+
+  // P1-04: each name opens a mini card (P14 = A), drawn on its own surface above the table.
+  const openCard = row.getByTestId('member-card-open')
+  await openCard.click()
+  const card = page.getByTestId('popover')
+  await expectOverlay(page, card, { name: 'member card', trigger: openCard })
+  await expect(card.getByTestId('member-card')).toContainText('Lucía Pérez')
+  await expectAccessible(page)
+  await shot(page, info, '17-member-card')
+  await card.getByTestId('member-card-view').click()
+  await expect(page).toHaveURL(/\/team\/[0-9a-f-]{36}$/)
+  await expect(page.getByTestId('profile-name')).toHaveText('Lucía Pérez')
+  await page.goBack()
+  await expect(row.getByTestId('role-select')).toBeVisible()
   await row.getByTestId('role-select').selectOption('owner')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText(
