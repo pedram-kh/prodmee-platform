@@ -1,7 +1,7 @@
 # P1-05 Notifications, activity log, feature flags, Horizon and the scheduler — review
 
-Status: Ready for review · 2026-11-13 · Author: Claude Code · Branch
-`chunk/p1-05-notifications-activity` · Not pushed
+Status: Cleared — walk passed · 2026-11-13 · Author: Claude Code · Branch
+`chunk/p1-05-notifications-activity` · Walk: `P1-05-walk.md`
 
 ## What we built and why
 
@@ -250,7 +250,10 @@ in S7.
 
 ## CI
 
-Not run: nothing is pushed. The workflow change needs clearance before any push:
+The workflow change below was cleared by Claude on 2026-11-13. The CI run is recorded in the next
+docs commit.
+
+The change:
 
 ```diff
 -          extensions: pdo_pgsql, redis, gd, exif

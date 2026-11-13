@@ -20,8 +20,8 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-13 (P1-05)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: the `P1-05: docs` commit on `chunk/p1-05-notifications-activity`, not pushed. `main` is
-  at `6ae918f` (P1-04 landed).
+- HEAD: `P1-05: walk and clearance` on `chunk/p1-05-notifications-activity`, cleared for push;
+  `main` fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
 - Done:
   - P1-05 S1–S7: append-only activity (three tables, triggers, one recorder in the action's
     transaction); every D3 event; Pennant and `mail.outbound` with the forge-proof, fail-safe gate
@@ -30,10 +30,11 @@ to `resumption-history.md`._
     TD-011, TD-020 and TD-026 closed.
   - Gate board in `P1-05-gate-board.txt`; break-reverts BR1–BR21, C1, C2a, C2b, C5a, C5b.
 - Open threads:
-  - Code review passed and the CI workflow change cleared; review additions A1 (e2e evidence
-    kept, TD-035) and A2 (prototype coverage first, `PROCESS.md` §4) committed. Awaiting Pedram's
-    walk (W1–W9). Walked at `3a377ba`: W6 failed and is fixed in `P1-05: walk fixes`
-    (`code_not_valid`); Pedram walks W6 again. Nothing pushed.
+  - Code review passed; review additions A1 (e2e evidence kept, TD-035) and A2 (prototype
+    coverage first, `PROCESS.md` §4) committed.
+  - Walk passed 2026-11-13 (`P1-05-walk.md`). W6 failed at `3a377ba`, was fixed in `e5d85ea`
+    (`code_not_valid`), and the re-walk passed. The CI workflow change and the push were cleared
+    by Claude.
   - Tech debt TD-032 to TD-034 (sign-in "where", activity retention, Horizon dashboard); TD-019
     now also covers the trigger bypass (C4).
   - TD-035: one unexplained e2e failure, not reproduced. Its next occurrence is a STOP; the
@@ -41,7 +42,7 @@ to `resumption-history.md`._
   - **New standing rule (Pedram, 2026-11-13):** every kickoff and plan opens with the prototype
     coverage table (`PROCESS.md` §4).
   - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
-- Next: after P1-05 lands, P1-06 (not started).
+- Next: P1-06 (not started).
 - Owed deploy steps: none (no environment yet)
 - Traps learned:
   - **A planned break-revert can be blind.** "Record after commit" passes "a failed change

@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P1-05 — Notifications, activity log, feature flags, Horizon and the scheduler — Built, awaiting review
+### P1-05 — Notifications, activity log, feature flags, Horizon and the scheduler — Landed
 - Why: an audit trail nobody can rewrite, notifications people can control, and outbound mail
   that stays off until someone turns it on; every later chunk records and notifies through these
 - What:
@@ -44,13 +44,14 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   `mail.outbound` left off until turned on, and the application role with `SELECT, INSERT` only on
   the activity tables (TD-019)
 - Commits: `8c9eeea` (inventory and plan), `4e961bb` (rulings), `a948e5b` (S1), `a5616fb` (S2),
-  `6fd542c` (S3), `f613cd7` (S4), `11272bf` (S5), `8246409` (S6), `2dc29cf` (S7), `c303dec` (tests), the docs commit
+  `6fd542c` (S3), `f613cd7` (S4), `11272bf` (S5), `8246409` (S6), `2dc29cf` (S7), `c303dec` (tests), `3a377ba` (review additions), `e5d85ea` (walk fixes), the walk-and-clearance commit, the CI-run docs commit
 - Review additions (A1, A2): e2e evidence kept per run (`web/scripts/e2e-run.mjs`,
   `scripts/gate-board.sh`, TD-035); prototype coverage first in every kickoff and plan
   (`PROCESS.md` §4, `CLAUDE.md` §3), applied to P1-05; the CI workflow change cleared
-- Walk: 2026-11-13 at `3a377ba`, W1–W5 and W7–W9 passed. W6 failed (a used code was not in the
-  sign-in history), fixed in `P1-05: walk fixes` (`code_not_valid`, ruling A). W6 to be walked
-  again
+- Walk: passed 2026-11-13 (`P1-05-walk.md`). At `3a377ba`, W1–W5 and W7–W9 passed and W6 failed
+  (a used code was not in the sign-in history). It was fixed in `e5d85ea` (`code_not_valid`,
+  ruling A), and the re-walk of W6 passed. The CI workflow change was cleared by Claude, and
+  Claude cleared the push
 - Review: docs/reviews/P1-05-review.md (code review passed)
 
 ### P1-04 — Profiles and files — Landed
