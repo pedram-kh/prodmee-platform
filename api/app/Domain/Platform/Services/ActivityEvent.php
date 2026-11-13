@@ -46,7 +46,7 @@ enum ActivityEvent: string
     public function properties(): array
     {
         return match ($this) {
-            self::SignInFailed => ['reason' => 'enum:wrong_code,expired,already_used'],
+            self::SignInFailed => ['reason' => 'enum:wrong_code,expired,already_used,code_not_valid'],
             self::AccountDisabled => ['tokens_revoked' => 'int'],
             self::CompanySettingsChanged => ['fields' => 'list:name,default_locale,default_currency'],
             self::CompanyLogoChanged => ['change' => 'enum:set,removed'],

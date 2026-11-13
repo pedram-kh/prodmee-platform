@@ -766,3 +766,7 @@ Conditions:
 
 Process: build on this branch, each sub-step green. The CI workflow change needs workflow clearance
 before any push. Nothing is pushed.
+
+**Walk ruling (2026-11-13, W6, option A):** a sign-in attempt that finds no live code is recorded
+as `auth.sign_in_failed` with reason `code_not_valid` when the account had a code issued in the
+last 10 minutes. With no recent code it stays unrecorded (inventory I1).

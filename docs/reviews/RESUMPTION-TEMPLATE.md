@@ -32,7 +32,8 @@ to `resumption-history.md`._
 - Open threads:
   - Code review passed and the CI workflow change cleared; review additions A1 (e2e evidence
     kept, TD-035) and A2 (prototype coverage first, `PROCESS.md` §4) committed. Awaiting Pedram's
-    walk (W1–W9). Nothing pushed.
+    walk (W1–W9). Walked at `3a377ba`: W6 failed and is fixed in `P1-05: walk fixes`
+    (`code_not_valid`); Pedram walks W6 again. Nothing pushed.
   - Tech debt TD-032 to TD-034 (sign-in "where", activity retention, Horizon dashboard); TD-019
     now also covers the trigger bypass (C4).
   - TD-035: one unexplained e2e failure, not reproduced. Its next occurrence is a STOP; the
@@ -57,6 +58,13 @@ to `resumption-history.md`._
     switch.
   - **`check-contract.sh` compares against the index.** Stage the regenerated spec and client
     before running it on uncommitted work.
+  - **What the user calls a failure is not what the code calls one.** A refused sign-in had
+    seven internal reasons, and only three were recorded. The walk's "wrong code" was a used one
+    (`no_code`), which no test entered. Test the paths a person takes: a code used twice, a sign-in
+    that fails after consuming its code. Check a suspected cause against the server log before
+    fixing it; the walk's suspected rollback did not exist.
+  - **Don't tell the user a retry will work without reading the code.** "A failed sign-in rolls
+    back" was a guess, it was wrong, and it led straight to the W6 failure.
   - **Keep the full e2e output.** Filtering a run to its summary loses the evidence of a failure.
     Write the whole log to a file and filter that file.
 

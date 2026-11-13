@@ -246,8 +246,17 @@ export async function secondPerson(browser: Browser, info: TestInfo): Promise<Br
   })
 }
 
-/** Signs in by email code through the UI (P1-01 flow), starting from the current page. */
-export async function signInByCode(page: Page, email: string, locale: string): Promise<void> {
+/**
+ * Signs in by email code through the UI (P1-01 flow), starting from the current page. With
+ * `wrongFirst`, a wrong code is entered and refused before the right one (walk W6). Returns the
+ * code used.
+ */
+export async function signInByCode(
+  page: Page,
+  email: string,
+  locale: string,
+  options: { wrongFirst?: boolean } = {},
+): Promise<string> {
   await expect(page.getByTestId('email-step')).toBeVisible()
   if (locale === 'es') await page.getByTestId('locale-es').click()
   const since = Date.now()
@@ -257,8 +266,19 @@ export async function signInByCode(page: Page, email: string, locale: string): P
   // The sign-in code mail by its subject (EN/ES): since P1-05 the same inbox also gets notification
   // mail (for example "You were added to Acme Films").
   const mail = await waitForMail(email, since, (s) => /sign-in code|código de acceso/i.test(s))
-  await page.getByTestId('code').fill(codeFrom(mail.text))
+  const code = codeFrom(mail.text)
+  if (options.wrongFirst) {
+    await page.getByTestId('code').fill(code === '000000' ? '111111' : '000000')
+    const refused = page.waitForResponse(
+      (r) => r.url().endsWith('/api/v1/auth/login') && r.request().method() === 'POST',
+    )
+    await page.getByTestId('sign-in').click()
+    expect((await refused).status()).toBe(422)
+    await expect(page.getByTestId('code-step')).toBeVisible()
+  }
+  await page.getByTestId('code').fill(code)
   await page.getByTestId('sign-in').click()
+  return code
 }
 
 export const test = base

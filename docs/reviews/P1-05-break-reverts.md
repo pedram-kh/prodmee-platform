@@ -1,6 +1,6 @@
 # P1-05 break-reverts
 
-Status: Complete (BR1–BR21, C1, C2a, C2b, C5a, C5b; local) · 2026-11-13 · Author: Claude Code ·
+Status: Complete (BR1–BR21, C1, C2a, C2b, C5a, C5b, W6a, W6b; local) · 2026-11-13 · Author: Claude Code ·
 Branch `chunk/p1-05-notifications-activity`
 
 Method (STANDARDS §4.1):
@@ -1237,4 +1237,110 @@ $ scripts/smoke-image.sh prodmee-api:br-c5
 FAIL  5d. a task ran more than once in a minute with two schedulers: {"202611131144":0,"202611131145":1,"202611131146":2}
 exit=1
 Restored; git diff --stat:
+```
+
+## W6a — A used code is recorded (walk fix): the old behaviour restored
+
+Found in Pedram's walk. The mutation puts back the old line, so a no-live-code attempt is always
+`no_code` and never recorded. Both the new API test and the e2e step must fail.
+
+```
+$ git diff -- api/app/Domain/Identity/Actions/AttemptLogin.php
+diff --git a/api/app/Domain/Identity/Actions/AttemptLogin.php b/api/app/Domain/Identity/Actions/AttemptLogin.php
+index 7c8f8b5..ac3f82c 100644
+--- a/api/app/Domain/Identity/Actions/AttemptLogin.php
++++ b/api/app/Domain/Identity/Actions/AttemptLogin.php
+@@ -41,7 +41,7 @@ public function __invoke(string $email, string $code): array
+             // consumed by a sign-in that then failed), the person sees a refused code: record it
+             // (walk W6, ruling of 2026-11-13). With no recent code nothing is recorded, so nobody
+             // can write to someone's history without first sending them a code (inventory I1).
+-            $this->fail($this->hadRecentCode($email) ? 'code_not_valid' : 'no_code', $email);
++            $this->fail('no_code', $email);
+         }
+ 
+         // Count the attempt and check the limit in ONE statement, before comparing the code.
+
+$ cd api && php vendor/bin/pest --colors=never tests/Feature/Activity/EventsTest.php
+  ✓ signing in records auth.signed_in; a wrong code records auth.sign_i… 0.46s  
+  ⨯ every refused sign-in leaves its record in the database after the 4… 0.05s  
+  ✓ the fifth wrong code records auth.locked                             0.06s  
+  ✓ signing out, disabling an account, creating a company each record t… 0.10s  
+  ✓ settings changes record the changed fields only; logo set and remov… 0.10s  
+  ✓ invite, resend, revoke and accept are recorded with the right actor  0.11s  
+  ✓ role changes record from and to; disable and enable are recorded     0.09s  
+  ✓ if the record cannot be written, the change itself rolls back (acti… 0.03s  
+  ✓ a refused change under the last-owner guard records nothing          0.06s  
+  ✓ a profile save records profile.visibility_changed only when visibil… 0.06s  
+   FAILED  Tests\Feature\Activity\EventsTest > every refused sign-in leaves…    
+  Failed asserting that two arrays are identical.
+  -    1 => Array &2 [
+  -        'reason' => 'code_not_valid',
+  -    ],
+  at tests/Feature/Activity/EventsTest.php:106
+  Tests:    1 failed, 9 passed (51 assertions)
+exit=
+
+$ cd web && npm run e2e -- notifications-activity --project=desktop
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (179ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (2.0s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.6s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (943ms)
+  ✘  5 [desktop] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity (13.2s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Locator:  getByTestId('sign-in-auth.sign_in_failed')
+    Expected: 2
+    Received: 1
+      - Expect "toHaveCount" getByTestId('sign-in-auth.sign_in_failed') with timeout 10000ms
+      - waiting for getByTestId('sign-in-auth.sign_in_failed')
+      100 |   const failed = theirs.getByTestId('sign-in-auth.sign_in_failed')
+    > 101 |   await expect(failed).toHaveCount(2)
+      102 |   await expect(failed.nth(0)).toContainText(es ? 'Código ya no válido' : 'Code no longer valid')
+      103 |   await expect(failed.nth(1)).toContainText(es ? 'Código incorrecto' : 'Wrong code')
+    test-results/runs/2026-11-13T17-28-03-374Z/artifacts/notifications-activity-not-7b67d-istory-and-company-activity-desktop/test-failed-2.png
+    test-results/runs/2026-11-13T17-28-03-374Z/artifacts/notifications-activity-not-7b67d-istory-and-company-activity-desktop/test-failed-1.png
+    Error Context: test-results/runs/2026-11-13T17-28-03-374Z/artifacts/notifications-activity-not-7b67d-istory-and-company-activity-desktop/error-context.md
+  1 failed
+  4 passed (24.1s)
+exit=1
+Restored: git checkout -- api/app/Domain/Identity/Actions/AttemptLogin.php; git diff --stat afterwards:
+```
+
+The Pest block's `exit=` is empty because the status was lost in the subshell. Its output reads
+`Tests: 1 failed, 9 passed`.
+
+## W6b — A failure's record survives the failure (the suspected cause)
+
+The mutation writes the failure record inside a transaction that the refusal then rolls back:
+the cause suspected in walk F1, which the code did not have. The new API test must fail.
+
+```
+$ git diff -- api/app/Domain/Identity/Actions/AttemptLogin.php
+diff --git a/api/app/Domain/Identity/Actions/AttemptLogin.php b/api/app/Domain/Identity/Actions/AttemptLogin.php
+index 7c8f8b5..18b0993 100644
+--- a/api/app/Domain/Identity/Actions/AttemptLogin.php
++++ b/api/app/Domain/Identity/Actions/AttemptLogin.php
+@@ -137,7 +137,10 @@ private function fail(string $reason, string $email): never
+         // Recorded only when a code was issued to an account (inventory I1, W6 ruling): an unknown
+         // email, a request with no recent code, or an already locked code leaves no activity row.
+         if (in_array($reason, ['wrong_code', 'expired', 'already_used', 'code_not_valid'], true)) {
+-            $this->recordForAccount($email, ActivityEvent::SignInFailed, ['reason' => $reason]);
++            DB::transaction(function () use ($email, $reason): void {
++                $this->recordForAccount($email, ActivityEvent::SignInFailed, ['reason' => $reason]);
++                throw new InvalidLoginCode($reason);
++            });
+         }
+ 
+         throw new InvalidLoginCode($reason);
+
+$ cd api && php vendor/bin/pest --colors=never tests/Feature/Activity/EventsTest.php --filter="every refused sign-in"
+  ⨯ every refused sign-in leaves its record in the database after the 4… 0.38s  
+   FAILED  Tests\Feature\Activity\EventsTest > every refused sign-in leaves…    
+  Failed asserting that two arrays are identical.
+  -    0 => Array &1 [
+  -        'reason' => 'wrong_code',
+  -    ],
+  at tests/Feature/Activity/EventsTest.php:99
+  Tests:    1 failed (3 assertions)
+exit=1
+Restored: git checkout -- api/app/Domain/Identity/Actions/AttemptLogin.php; git diff --stat afterwards:
 ```

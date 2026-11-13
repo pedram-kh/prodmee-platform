@@ -381,6 +381,67 @@ commit:
 - **A2 — prototype coverage first.** It is now a required part of "What we are building and why"
   (`PROCESS.md` §4, `CLAUDE.md` §3). It is applied to `P1-05-plan.md` and to this review (above).
 
+## Walk (2026-11-13, at `3a377ba`) and walk fixes
+
+Pedram's walk: W1–W5 and W7–W9 passed. **W6 failed:** after a wrong code was entered for an
+account, and the account then signed in, its Sign-in history showed only "Signed in".
+
+**Found in Pedram's walk, not by any test.**
+
+**Cause (F1).** The suspected cause was a failure record rolled back together with the failure.
+It is not the cause:
+- `AttemptLogin` runs no transaction at all.
+- The only D3 events that record a failure or refusal are `auth.sign_in_failed` and
+  `auth.locked`, and neither is written inside one. A refused invitation is logged, not a D3
+  event.
+- Reproduced in the browser against the dev server (sign out, request a code, wrong code, right
+  code, Sign-in history): a wrong 6-digit code **is** sent, refused (422), recorded
+  (`{"reason": "wrong_code"}`) and listed as "Wrong code".
+
+The server log of the walk shows what happened instead:
+- At 17:01–17:03 UTC, three sign-ins **consumed their code and then failed** with a 500. The
+  P1-05 tables were not migrated yet.
+- I then told Pedram the same code "should still be valid, because a failed sign-in rolls back".
+  **That was wrong:** the code had already been consumed.
+- The retries at 17:04:58 and 17:05:00 found no live code (reason `no_code`). Inventory I1 had
+  ruled that reason unrecorded, so that nobody could write to someone's history without a code
+  being issued. A new code was requested, and the sign-in at 17:05:36 was the only row.
+
+From the user's side that was a refused code, and the history did not show it.
+
+**Fix (F2), ruled 2026-11-13** (option A, recorded in the plan's Rulings):
+- An attempt with no live code is recorded as `auth.sign_in_failed {"reason": "code_not_valid"}`
+  ("Code no longer valid" / "Código ya no válido") **when the account had a code issued in the
+  last 10 minutes**, the code's lifetime.
+- With no recent code it stays unrecorded, so I1's protection holds: writing to someone's history
+  still requires sending them a code first (3 per 10 minutes).
+- A successful sign-in and its record are unchanged.
+- No transaction was added: a failure's record is a plain insert that the refusal cannot undo.
+
+**Test gap (F3).** `EventsTest` "signing in records auth.signed_in; a wrong code records
+auth.sign_in_failed for that account; an unknown email records nothing" passed, and was right
+about what it tested:
+- it asserted a `wrong_code` row after a 422;
+- it asserted no row for an unknown email, and (since review S7) for an account with no code.
+
+No test, API or e2e, entered a code that had been used, which was the walk's path. The e2e suite
+never entered a wrong code at all. Added:
+- **API:** `EventsTest` "every refused sign-in leaves its record in the database after the 422
+  (walk W6)". It reads `account_activity` directly after each response: wrong code, a used code
+  (`code_not_valid`), an expired code, and none after 10 minutes with no code.
+- **e2e:** the invitee enters a wrong code first (refused, 422), signs in, and then retries the
+  used code. The request is sent directly, because the page never offers a used code back and
+  another code request would pass the suite's per-IP code limit. Sign-in history must then list
+  "Code no longer valid" and "Wrong code".
+- **Break-reverts** (in `P1-05-break-reverts.md`):
+  - W6a, the old behaviour restored: both the API test and the e2e fail.
+  - W6b, the suspected cause (a failure's record written inside a transaction that the refusal
+    rolls back): the API test fails.
+
+Gate board after the walk fixes, run with `scripts/gate-board.sh` and the fixes staged: **19 of 19
+green**. Pest has 426 tests, Vitest 113, and e2e and e2e:dev each pass 14 of 14
+(`docs/reviews/P1-05-gate-board-walk.txt`).
+
 ## Deviations and honest limits
 
 1. **One e2e spec, not two.** The plan named `notifications.spec.ts` and `activity.spec.ts`. One
@@ -424,6 +485,8 @@ commit:
 - TD-034 a Horizon dashboard (the first incident that needs it).
 - TD-019 widened (C4).
 - TD-035 the unexplained e2e failure (its next occurrence: STOP and investigate).
+- After a sign-in that consumes its code and then fails on the server, the code is gone and the
+  person must request another (no transaction around sign-in; seen in the walk, harmless).
 
 ## Deploy-log entry
 

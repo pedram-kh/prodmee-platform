@@ -112,7 +112,8 @@ deletions, API-key changes, flag changes, Sícala tool runs.
 
 **As built (P1-05):**
 - **Tables:** `company_activity`, `account_activity` and `platform_activity` (the C-or-P rule). The
-  events so far are sign-ins and failures (for an existing account only), lockouts, sign-outs,
+  events so far are sign-ins and failures (an existing account with a code issued in the last
+  10 minutes: wrong, expired or no longer valid code), lockouts, sign-outs,
   disabled accounts, companies created, settings and logo changes, invitations, role and
   membership changes, profile visibility, and flag changes.
 - **Append-only below the application:** triggers refuse UPDATE, DELETE and TRUNCATE (SQLSTATE

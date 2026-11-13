@@ -85,6 +85,40 @@ test('signing in records auth.signed_in; a wrong code records auth.sign_in_faile
     ])->and(AccountActivity::query()->count())->toBe(2);
 });
 
+test('every refused sign-in leaves its record in the database after the 422 (walk W6)', function () {
+    $user = User::factory()->create(['email' => 'ana@example.test']);
+    // Read straight from the table after each response: a record written and then rolled back
+    // by the failure would not be here.
+    $failures = fn (): array => DB::table('account_activity')->where('user_id', $user->id)
+        ->where('event', 'auth.sign_in_failed')->orderBy('created_at')->orderBy('id')->pluck('properties')
+        ->map(fn ($p) => json_decode(is_string($p) ? $p : '{}', true))->all();
+
+    // A wrong code.
+    $code = eventsIssueCode('ana@example.test');
+    postJson('/api/v1/auth/login', ['email' => 'ana@example.test', 'code' => $code === '000000' ? '000001' : '000000'])->assertStatus(422);
+    expect($failures())->toBe([['reason' => 'wrong_code']]);
+
+    // The right code signs in; the same code again is no longer valid (W6: used, or consumed by a
+    // sign-in that then failed).
+    postJson('/api/v1/auth/login', ['email' => 'ana@example.test', 'code' => $code])->assertOk();
+    app('auth')->forgetGuards();
+    postJson('/api/v1/auth/login', ['email' => 'ana@example.test', 'code' => $code])->assertStatus(422);
+    expect($failures())->toBe([['reason' => 'wrong_code'], ['reason' => 'code_not_valid']]);
+
+    // An expired code.
+    $code = eventsIssueCode('ana@example.test');
+    travel(11)->minutes();
+    postJson('/api/v1/auth/login', ['email' => 'ana@example.test', 'code' => $code])->assertStatus(422);
+    expect(array_column($failures(), 'reason'))->toBe(['wrong_code', 'code_not_valid', 'expired']);
+
+    // Long after any code (no code issued in the last 10 minutes): refused, and nothing recorded,
+    // so nobody can write to someone's history without first sending them a code (I1).
+    travel(11)->minutes();
+    DB::table('login_codes')->where('email', 'ana@example.test')->update(['consumed_at' => now()]);
+    postJson('/api/v1/auth/login', ['email' => 'ana@example.test', 'code' => '123456'])->assertStatus(422);
+    expect($failures())->toHaveCount(3);
+});
+
 test('the fifth wrong code records auth.locked', function () {
     $user = User::factory()->create(['email' => 'ana@example.test']);
     $code = eventsIssueCode('ana@example.test');

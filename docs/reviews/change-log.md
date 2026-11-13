@@ -48,7 +48,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Review additions (A1, A2): e2e evidence kept per run (`web/scripts/e2e-run.mjs`,
   `scripts/gate-board.sh`, TD-035); prototype coverage first in every kickoff and plan
   (`PROCESS.md` §4, `CLAUDE.md` §3), applied to P1-05; the CI workflow change cleared
-- Walk: pending (W1–W9 in the review)
+- Walk: 2026-11-13 at `3a377ba`, W1–W5 and W7–W9 passed. W6 failed (a used code was not in the
+  sign-in history), fixed in `P1-05: walk fixes` (`code_not_valid`, ruling A). W6 to be walked
+  again
 - Review: docs/reviews/P1-05-review.md (code review passed)
 
 ### P1-04 — Profiles and files — Landed

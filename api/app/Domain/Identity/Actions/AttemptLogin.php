@@ -37,7 +37,11 @@ final class AttemptLogin
             ->first();
 
         if ($record === null) {
-            $this->fail('no_code', $email);
+            // No live code. If the account had a code issued within its lifetime (used, or
+            // consumed by a sign-in that then failed), the person sees a refused code: record it
+            // (walk W6, ruling of 2026-11-13). With no recent code nothing is recorded, so nobody
+            // can write to someone's history without first sending them a code (inventory I1).
+            $this->fail($this->hadRecentCode($email) ? 'code_not_valid' : 'no_code', $email);
         }
 
         // Count the attempt and check the limit in ONE statement, before comparing the code.
@@ -119,12 +123,20 @@ final class AttemptLogin
         }
     }
 
+    private function hadRecentCode(string $email): bool
+    {
+        return LoginCode::query()
+            ->where('email', $email)
+            ->where('created_at', '>=', now()->subMinutes(IssueLoginCode::TTL_MINUTES))
+            ->exists();
+    }
+
     private function fail(string $reason, string $email): never
     {
         Log::info('auth.login.failed', ['reason' => $reason, 'email_hmac' => Hmac::email($email)]);
-        // Recorded only when a code existed for an account (inventory I1): an unknown email, a
-        // request with no code, or an already locked code leaves no activity row.
-        if (in_array($reason, ['wrong_code', 'expired', 'already_used'], true)) {
+        // Recorded only when a code was issued to an account (inventory I1, W6 ruling): an unknown
+        // email, a request with no recent code, or an already locked code leaves no activity row.
+        if (in_array($reason, ['wrong_code', 'expired', 'already_used', 'code_not_valid'], true)) {
             $this->recordForAccount($email, ActivityEvent::SignInFailed, ['reason' => $reason]);
         }
 

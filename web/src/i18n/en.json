@@ -417,7 +417,8 @@
         "sign_in_failed": {
           "wrong_code": "Wrong code",
           "expired": "Code expired",
-          "already_used": "Code already used"
+          "already_used": "Code already used",
+          "code_not_valid": "Code no longer valid"
         }
       }
     }

@@ -65,7 +65,8 @@ test('notifications, notification settings, sign-in history and company activity
   const theirs = await second.newPage()
   const theirChecks = guard(theirs)
   await theirs.goto(link!)
-  await signInByCode(theirs, invitee, locale)
+  // W6: a wrong code first; the failed attempt must appear in their sign-in history.
+  const usedCode = await signInByCode(theirs, invitee, locale, { wrongFirst: true })
   await theirs.getByTestId('accept').click()
   await expect(theirs.getByTestId('home-company')).toContainText('Acme Films')
 
@@ -78,6 +79,14 @@ test('notifications, notification settings, sign-in history and company activity
     await expect(theirs.getByTestId('nav-team')).toHaveText('Equipo')
   }
 
+  // W6: the same code again after it was used (as after a sign-in that failed on the server). The
+  // page never offers a used code back, so the request the page would send is sent directly;
+  // asking for another code here would pass the per-IP code limit of the whole suite.
+  const reused = await theirs.request.post('/api/v1/auth/login', {
+    data: { email: invitee, code: usedCode },
+  })
+  expect(reused.status()).toBe(422)
+
   // A member sees no Activity link, and the page itself refuses (owners and admins only, P14).
   await expect(theirs.getByTestId('nav-team')).toBeVisible()
   await expect(theirs.getByTestId('nav-activity')).toHaveCount(0)
@@ -87,6 +96,11 @@ test('notifications, notification settings, sign-in history and company activity
   // Their sign-in history shows the sign-in they just made (when, not where: C3).
   await theirs.goto('/account/sign-ins')
   await expect(theirs.getByTestId('sign-in-auth.signed_in').first()).toBeVisible()
+  // Newest first: the used code, then the wrong code before the sign-in.
+  const failed = theirs.getByTestId('sign-in-auth.sign_in_failed')
+  await expect(failed).toHaveCount(2)
+  await expect(failed.nth(0)).toContainText(es ? 'Código ya no válido' : 'Code no longer valid')
+  await expect(failed.nth(1)).toContainText(es ? 'Código incorrecto' : 'Wrong code')
   await expectAccessible(theirs)
   await shot(theirs, info, '18-sign-ins')
 
