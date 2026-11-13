@@ -1,0 +1,22 @@
+<?php
+
+use App\Domain\Identity\Mail\LoginCodeMail;
+
+/*
+| Feature flags (P1-05, D7; docs/feature-flags.md is the register, enforced by FeatureFlagsTest).
+| Laravel Pennant, database store. `scope`: 'global' (one value for the platform) or 'company'.
+*/
+return [
+    'flags' => [
+        // Every outbound email except sign-in codes. Default (P5 = A): on only when APP_ENV=local
+        // (Mailpit); off in every other environment until `feature:set mail.outbound on`.
+        'mail.outbound' => ['scope' => 'global', 'default_on_in' => ['local']],
+    ],
+
+    // Mailables that are sent whatever mail.outbound says. Exempt only when the message carries
+    // the X-Prodmee-Mail header the mailable sets in code AND Laravel's record of the mailable
+    // class matches (C2). The header is removed from every message before it is sent.
+    'mail_exempt' => [
+        LoginCodeMail::class => 'login-code',
+    ],
+];
