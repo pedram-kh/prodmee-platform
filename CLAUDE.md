@@ -33,7 +33,11 @@ features from later phases, even if they look easy.
 - **Inventory:** answer Claude's questions read-only, citing `path:line`. List premises the inventory
   overturns. Do not propose code yet.
 - **Plan:** write `docs/reviews/<chunk>-plan.md`. It must open with **"What we are building and why"**
-  in plain language (`PROCESS.md` §4), then the PROD-DATA RISK line, sub-steps that are each
+  in plain language (`PROCESS.md` §4), and that section starts with **PROTOTYPE COVERAGE**: a table
+  of each feature or screen of the chunk as "In the prototype" (with the lines in the vJul23 file),
+  "Partly" (what matches, what differs, what is added) or "Not in the prototype" (what it is and
+  why it is needed). Pedram's standing rule since 2026-11-13; the review repeats the table as
+  built. Then the PROD-DATA RISK line, sub-steps that are each
   independently green, tests and break-reverts by name, new translation keys, plan questions P1…Pn,
   and the deploy-log entry draft. Then **stop** and wait for clearance.
 - **Build** sub-step by sub-step, keeping every gate green. If you find a data risk the plan did not
@@ -82,7 +86,7 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`; P1-05 adds Horizon, the scheduler, `feature:set` and the prune commands). The API runs on the host (PHP 8.4 + the `redis`, `pcntl` and `posix` extensions); Node 26
+Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`; P1-05 adds Horizon, the scheduler, `feature:set`, the prune commands and `scripts/gate-board.sh`). The API runs on the host (PHP 8.4 + the `redis`, `pcntl` and `posix` extensions); Node 26
 from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```
@@ -116,10 +120,12 @@ cd web && npm run api:generate          # regenerate web/src/api/generated/ (Orv
 cd web && npm run dev                   # web on 5180, proxies /api to 8010
 cd web && npm run build && npx vite preview --port 5180   # production build (with its CSP), same proxy
 scripts/check-contract.sh               # spec + client regenerated and unchanged (CI job `contract`)
+scripts/gate-board.sh > docs/reviews/<chunk>-gate-board.txt   # every gate; full logs in .gate-board/<time>/
 docker build -t prodmee-api:local api/  # the production API image (P0-03)
 scripts/smoke-image.sh prodmee-api:local [--keep]   # image smoke test (CI job `image`); --keep: web on 8011
 scripts/smoke-web.sh                    # production web build smoke test (CI job `image`)
 cd web && npm run e2e                   # Playwright end to end (needs docker compose up); CI job `e2e`
+                                        # every run keeps output.log, results.json and failure traces in web/test-results/runs/<time>/
 cd web && npm run e2e:dev               # the same suite against the Vite dev server (local only)
 ```
 
@@ -135,3 +141,5 @@ migrations are always an explicit step, never on boot. `main` moves only by fast
 - Write data in a migration
 - Mark something "passed" that you did not run
 - Summarize instead of showing: test output, counts and diffs go in files verbatim
+- Filter away which test failed: e2e output is kept whole (`test-results/runs/`), and an
+  unexplained failure is a STOP (tech debt TD-035)

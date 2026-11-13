@@ -30,11 +30,15 @@ to `resumption-history.md`._
     TD-011, TD-020 and TD-026 closed.
   - Gate board in `P1-05-gate-board.txt`; break-reverts BR1–BR21, C1, C2a, C2b, C5a, C5b.
 - Open threads:
-  - Awaiting Claude's review, the CI workflow clearance (`pcntl, posix` in three jobs) and
-    Pedram's walk (W1–W9). Nothing pushed.
+  - Code review passed and the CI workflow change cleared; review additions A1 (e2e evidence
+    kept, TD-035) and A2 (prototype coverage first, `PROCESS.md` §4) committed. Awaiting Pedram's
+    walk (W1–W9). Nothing pushed.
   - Tech debt TD-032 to TD-034 (sign-in "where", activity retention, Horizon dashboard); TD-019
     now also covers the trigger bypass (C4).
-  - One unexplained e2e failure in a screenshot run, not reproduced since (review deviation 10).
+  - TD-035: one unexplained e2e failure, not reproduced. Its next occurrence is a STOP; the
+    evidence is now in `web/test-results/runs/<time>/`.
+  - **New standing rule (Pedram, 2026-11-13):** every kickoff and plan opens with the prototype
+    coverage table (`PROCESS.md` §4).
   - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
 - Next: after P1-05 lands, P1-06 (not started).
 - Owed deploy steps: none (no environment yet)

@@ -60,3 +60,6 @@ override.tf.json
 *_override.tf.json
 .terraformrc
 terraform.rc
+
+# Full gate-board logs (scripts/gate-board.sh)
+.gate-board/

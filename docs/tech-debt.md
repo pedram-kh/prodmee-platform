@@ -33,6 +33,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-032 | Sign-in history shows when, not where | open | P1-07 (with TD-015) |
 | TD-033 | Activity is kept forever, in unpartitioned tables | open | 1 million rows in any activity table, or the phase 8 import |
 | TD-034 | No Horizon dashboard for operators | open | First production incident needing queue insight |
+| TD-035 | One unexplained e2e failure in P1-05 (1 of 14, cause lost) | open | Its next occurrence: STOP and investigate before anything else |
 
 ## Entry template
 
@@ -407,5 +408,26 @@ a ritual that was skipped, named.
 - Triggered by: the first production incident that needs queue insight.
 - Resolution: expose it behind platform-admin sign-in with TOTP, on an internal path, with tests
   that it answers 404 to everyone else.
+- Owner: Claude Code
+- Status: open
+
+### TD-035 — One unexplained e2e failure in P1-05 (1 of 14, cause lost)
+- Where: `web/e2e/` (the suite as of P1-05); the first EN/ES screenshot run on 2026-11-13
+- What we accepted: 2026-11-13, P1-05 review A1. In one run, 1 of 14 tests failed, and the run
+  took 1.3 min instead of about 47 s. The output was filtered to its summary line, and the next run
+  overwrote the trace, so the failing test, its message and its trace are lost. It is unexplained
+  and has not been reproduced. Two possible causes were ruled out: the concurrent Pest run uses
+  separate databases (`prodmee_test`, Redis 14 and 15), and none of the later runs failed (10 at
+  P1-05, all 14 of 14).
+- Risk: a real intermittent defect (in the app, the suite or the local services) may be hiding.
+- Mitigation today: retries stay 0, so it cannot pass silently in CI. Since review A1 every run
+  keeps its whole output, results and failure traces (`web/test-results/runs/<time>/`), and the
+  gate board never filters e2e output.
+- Triggered by: its next occurrence, locally or in CI. At that point STOP and investigate before
+  anything else: read that run's `output.log`, `results.json` and trace, and report before any
+  other work continues.
+- Resolution: the cause found and fixed, with a test or a recorded reason; or 20 consecutive
+  green runs after the evidence change with no recurrence, recorded here, if Claude agrees to close
+  it.
 - Owner: Claude Code
 - Status: open

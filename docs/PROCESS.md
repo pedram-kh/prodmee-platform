@@ -1,6 +1,6 @@
 # Process — how we work
 
-Status: v1 · 2026-11-11 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.1 · 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 This is the one manual for how work moves on the Prodmee platform. The numbered rules live in
 `STANDARDS.md`. Adapted from the Catalyst operating system, with its "do better" lessons applied.
@@ -70,12 +70,30 @@ technical detail:
 
 ```
 ## What we are building and why
+
+### Prototype coverage
+| Feature or screen | Coverage | Detail |
+|---|---|---|
+| <one row per feature or screen of the chunk> | In the prototype | <the lines in the vJul23 file> |
+| … | Partly | <what matches, what differs, what is added; with lines> |
+| … | Not in the prototype | <what it is, and why it is needed> |
+
 - What it does: <what the user will be able to do after this chunk>
 - How it works: <the technical approach, in plain words>
 - Why this way: <the reasons, including the main alternative considered and why it was rejected>
 - What it does not do yet: <deliberate limits, and which later chunk covers them>
 - Risk: <PROD-DATA RISK line, and anything else that could go wrong>
 ```
+
+**Prototype coverage comes first** (Pedram's standing rule, 2026-11-13). Every kickoff and every
+plan opens "What we are building and why" with the table above. It lists each feature or screen of
+the chunk as one of:
+- **In the prototype:** with its lines in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html`;
+- **Partly:** what matches, what differs and what is added, with the lines;
+- **Not in the prototype:** what it is and why it is needed.
+
+Back-end work with no screen (a queue, a table, a flag) is a row too, normally "Not in the
+prototype". The review repeats the table as built.
 
 Claude does not clear a plan whose explanation is missing, vague, or does not match the technical
 sections below it.

@@ -26,6 +26,11 @@ const webCommand = dev
   ? `npx vite --host 127.0.0.1 --port ${WEB_PORT} --strictPort`
   : `npm run build && npx vite preview --host 127.0.0.1 --port ${WEB_PORT} --strictPort`
 
+// Every run keeps its own evidence (P1-05 review A1): `npm run e2e` names the run's folder; a direct
+// `npx playwright test` gets one here. Workers inherit the variable, so all share one folder.
+process.env.PRODMEE_E2E_RUN_DIR ??= `test-results/runs/${new Date().toISOString().replace(/[:.]/g, '-')}`
+const runDir = process.env.PRODMEE_E2E_RUN_DIR
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
@@ -34,8 +39,14 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
-  outputDir: 'test-results',
+  // The list reporter always prints every test with its result; results.json keeps each error.
+  reporter: [
+    ['list'],
+    ['json', { outputFile: `${runDir}/results.json` }],
+    ...(process.env.CI ? [['html', { open: 'never' }] as const] : []),
+  ],
+  // Per run, so a later run never deletes an earlier run's traces.
+  outputDir: `${runDir}/artifacts`,
   use: {
     baseURL: WEB_URL,
     // The app marks elements for tests with data-test (as in the Vitest specs).

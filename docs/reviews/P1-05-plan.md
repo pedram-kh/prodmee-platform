@@ -6,6 +6,27 @@ Status: Plan, awaiting clearance · 2026-11-13 · Author: Claude Code · Branch
 
 ## What we are building and why
 
+### Prototype coverage
+
+Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23). The prototype has no notifications, activity or sign-in screens
+(inventory I6); the screens borrow its pieces. Added after clearance, for review A2 (Pedram's rule
+of 2026-11-13).
+
+| Feature or screen | Coverage | Detail |
+|---|---|---|
+| Unread count on a bell in the header bar | Partly | **Matches:** the red count pill (`nav-tag`) beside Messages in the sidebar, 1529 (and the EP door's 4747). **Differs:** it sits on a bell button in the header bar, not on a nav item, and shows "9+" above 9. **Added:** the bell itself; the prototype has none |
+| Notification panel (opened from the bell) | Partly | **Matches:** the message list's rows: a red unread dot (6010), grey text, the relative time on the right (`timeAgo`), 5994–6036. **Added:** the popover around them, "Mark all as read" and "View all" |
+| Notifications page | Partly | **Matches:** the same message-list rows, 5994–6036. **Added:** a page of its own with "Mark all as read" and "Load more"; rows are system events, not messages |
+| Notification settings (in the app / by email, per kind) | Not in the prototype | A settings table of five kinds × two channels. Needed so people choose which emails they get, before any real mail is sent. The prototype's only "notify" is a producer emailing cast and crew through `mailto:` (3766–3796), a different feature |
+| Notification emails, in the recipient's language | Not in the prototype | The prototype sends no mail of its own (it opens the user's mail client, 3770). Needed so people learn of a role change or an accepted invitation when they are not signed in |
+| Company activity page (filters, "Load more") | Partly | **Matches:** Settings → Usage's "Recent activity" table (time · what · who) and its empty state "Nothing recorded yet.", 4197–4218; the greenlight log's "**who** · what · when" lines, 6691–6694. **Differs:** it lists security and membership events, not AI calls. **Added:** filters by event and person, "Load more", owners and admins only |
+| "Activity" in the sidebar, for owners and admins | Partly | **Matches:** the nav items and their admin-only gating (Team shows only for admins, 1522–1523). **Added:** the Activity entry |
+| Sign-in history | Not in the prototype | The prototype has no sign-in at all. Needed so a person can see their own sign-ins, failed codes and lockouts (when, not where: TD-032) |
+| "Notification settings" and "Sign-in history" in the user menu | Partly | **Matches:** the user menu built in P1-03 from the sidebar's user row. **Added:** the two entries |
+| Append-only activity tables, recorded in each action's transaction | Not in the prototype | The prototype keeps its logs as arrays in browser state that anyone can change (`state.usage.log`, 4197; `gl.log`, 6691). Needed for an audit trail that cannot be rewritten (TD-011) |
+| `mail.outbound` flag, `feature:set` | Not in the prototype | Server-side. Needed so no environment sends real mail until someone turns it on (TD-020) |
+| Horizon queues, the scheduler role, the nightly prunes | Not in the prototype | Server-side; the prototype runs everything in the browser. Needed to send mail and process images off the request, and to clean up expired codes, tokens, uploads and notifications (TD-026) |
+
 - **What it does:**
   - **An audit record.** Every important action is written to an activity log that nobody can
     change afterwards, not even the application: who signed in (or failed to), who invited whom,

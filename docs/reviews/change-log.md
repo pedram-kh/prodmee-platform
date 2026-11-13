@@ -45,8 +45,11 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   the activity tables (TD-019)
 - Commits: `8c9eeea` (inventory and plan), `4e961bb` (rulings), `a948e5b` (S1), `a5616fb` (S2),
   `6fd542c` (S3), `f613cd7` (S4), `11272bf` (S5), `8246409` (S6), `2dc29cf` (S7), `c303dec` (tests), the docs commit
+- Review additions (A1, A2): e2e evidence kept per run (`web/scripts/e2e-run.mjs`,
+  `scripts/gate-board.sh`, TD-035); prototype coverage first in every kickoff and plan
+  (`PROCESS.md` §4, `CLAUDE.md` §3), applied to P1-05; the CI workflow change cleared
 - Walk: pending (W1–W9 in the review)
-- Review: docs/reviews/P1-05-review.md
+- Review: docs/reviews/P1-05-review.md (code review passed)
 
 ### P1-04 — Profiles and files — Landed
 - Why: people need a profile and a photo, companies a logo; every later chunk that stores a file

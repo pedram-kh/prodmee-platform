@@ -1,6 +1,6 @@
 # 07 — Testing
 
-Status: v1.2 · 2026-11-13 (P1-05: append-only, flags, queues, scheduler) · Owner: Claude (CTO)
+Status: v1.3 · 2026-11-13 (P1-05: append-only, flags, queues, scheduler; e2e evidence kept) · Owner: Claude (CTO)
 
 | Layer | Tool | What it covers |
 |---|---|---|
@@ -61,6 +61,15 @@ Status: v1.2 · 2026-11-13 (P1-05: append-only, flags, queues, scheduler) · Own
   is read from `Schedule` (frequency, `onOneServer`, `withoutOverlapping`). The image smoke test
   runs Horizon, the prunes in dry-run, and two scheduler containers that must run the heartbeat
   once per minute. The e2e worker runs `artisan horizon`, as production does.
+- **E2E evidence is never discarded (since P1-05, review A1).**
+  - `npm run e2e` (and `e2e:dev`) gives every run its own folder, `web/test-results/runs/<time>/`,
+    holding `output.log` (the whole list-reporter output), `results.json` (each test and its
+    error) and `artifacts/` (traces, screenshots and error context of failed tests). A later run
+    never deletes an earlier one, and CI uploads the folder.
+  - `scripts/gate-board.sh` prints the end-to-end gates' whole output into the board, any other
+    gate's whole output when it fails, and keeps every gate's full log in `.gate-board/<time>/`.
+  - No output filter may hide which test failed. An e2e failure nobody can explain is a STOP:
+    investigate before anything else (TD-035).
 - **Break-reverts** for security gates and load-bearing claims, logged verbatim (`STANDARDS.md` §4.1).
 - AI: a fake Anthropic client returns scripted tool calls; one opt-in smoke test (`--group=live-ai`)
   hits the real API and is never run in CI by default.

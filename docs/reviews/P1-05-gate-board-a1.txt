@@ -1,0 +1,2143 @@
+node v26.13.1, npm 11.20.0
+full logs: .gate-board/2026-11-13T12-47-43Z
+
+$ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+13b11f9
+exit=0
+
+$ cd api && composer test
+  Tests:    425 passed (2174 assertions)
+  Duration: 19.75s
+exit=0
+
+$ cd api && composer analyse
+ [OK] No errors                                                                 
+exit=0
+
+$ cd api && composer format:check
+{"tool":"pint","result":"passed"}
+exit=0
+
+$ cd api && composer audit --no-dev
+No security vulnerability advisories found.
+exit=0
+
+$ cd web && npm ci
+added 525 packages, and audited 526 packages in 5s
+exit=0
+
+$ cd web && npm run typecheck
+> vue-tsc --build
+exit=0
+
+$ cd web && npm run lint
+> eslint . && stylelint "**/*.{css,vue}"
+exit=0
+
+$ cd web && npm run format:check
+All matched files use Prettier code style!
+exit=0
+
+$ cd web && npm run test
+ Test Files  36 passed (36)
+      Tests  113 passed (113)
+exit=0
+
+$ cd web && npm run i18n:check
+> prodmee-web@0.0.0 i18n:check
+> node scripts/i18n-check.ts
+i18n:check passed: locales in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/src/i18n have identical keys and no empty values.
+exit=0
+
+$ cd web && npm audit --omit=dev
+found 0 vulnerabilities
+exit=0
+
+$ scripts/check-contract.sh
+Contract check passed: api/openapi and web/src/api/generated match the code.
+exit=0
+
+$ cd web && npm run e2e
+
+> prodmee-web@0.0.0 e2e
+> node scripts/e2e-preflight.mjs && node scripts/e2e-run.mjs
+
+[api] [Fri Nov 13 13:48:21 2026] PHP 8.4.27 Development Server (http://127.0.0.1:8019) started
+[api] [Fri Nov 13 13:48:21 2026] 127.0.0.1:50239 Accepted
+[api] [Fri Nov 13 13:48:21 2026] 127.0.0.1:50239 [200]: GET /api/v1/live
+[api] [Fri Nov 13 13:48:21 2026] 127.0.0.1:50239 Closing
+
+Running 14 tests using 1 worker
+
+  ✓   1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (176ms)
+  ✓   2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (2.0s)
+[api] [Fri Nov 13 13:48:28 2026] 127.0.0.1:50298 Accepted
+[api] [Fri Nov 13 13:48:28 2026] 127.0.0.1:50298 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:48:28 2026] 127.0.0.1:50298 Closing
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50305 Accepted
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50305 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50305 Closing
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50310 Accepted
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50311 Accepted
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50312 Accepted
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50310 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50310 Closing
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50311 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50311 Closing
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50312 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:29 2026] 127.0.0.1:50312 Closing
+  ✓   3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.6s)
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50323 Accepted
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50323 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50323 Closing
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50328 Accepted
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50328 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50328 Closing
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50333 Accepted
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50334 Accepted
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50335 Accepted
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50333 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50333 Closing
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50334 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50334 Closing
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50335 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:30 2026] 127.0.0.1:50335 Closing
+  ✓   4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (925ms)
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50343 Accepted
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50343 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50343 Closing
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50348 Accepted
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50349 Accepted
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50348 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50348 Closing
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50350 Accepted
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50349 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50349 Closing
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50350 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50350 Closing
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50354 Accepted
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50354 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50354 Closing
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50356 Accepted
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50356 [201]: POST /api/v1/company/logo/uploads
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50356 Closing
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50360 Accepted
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50360 [202]: POST /api/v1/company/logo/uploads/01a1d4f3-d20e-7382-8450-5832f6b59630/confirm
+[api] [Fri Nov 13 13:48:31 2026] 127.0.0.1:50360 Closing
+[api] [Fri Nov 13 13:48:32 2026] 127.0.0.1:50366 Accepted
+[api] [Fri Nov 13 13:48:32 2026] 127.0.0.1:50366 [200]: GET /api/v1/company/logo/uploads/01a1d4f3-d20e-7382-8450-5832f6b59630
+[api] [Fri Nov 13 13:48:32 2026] 127.0.0.1:50366 Closing
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50371 Accepted
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50371 [200]: GET /api/v1/company/logo/uploads/01a1d4f3-d20e-7382-8450-5832f6b59630
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50371 Closing
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50375 Accepted
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50375 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50375 Closing
+  ✓   5 [desktop] › e2e/company-settings.spec.ts:14:1 › company settings: upload a logo; it shows on the page and beside the switcher (2.9s)
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50381 Accepted
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50381 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50381 Closing
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50386 Accepted
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50387 Accepted
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50388 Accepted
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50386 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50386 Closing
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50387 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50387 Closing
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50388 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50388 Closing
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50393 Accepted
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50393 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50393 Closing
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50398 Accepted
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50399 Accepted
+[api] [Fri Nov 13 13:48:33 2026] 127.0.0.1:50400 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50398 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50398 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50399 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50399 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50400 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50400 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50402 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50403 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50402 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50402 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50403 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50403 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50408 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50408 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50408 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50411 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50411 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50411 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50414 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50414 [201]: POST /api/v1/company/invitations
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50414 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50420 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50420 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50420 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50423 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50423 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50423 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50426 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50426 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50426 Closing
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50435 Accepted
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50435 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:48:34 2026] 127.0.0.1:50435 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50439 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50439 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50439 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50442 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50442 [200]: POST /api/v1/invitations/lookup
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50442 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50444 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50444 [200]: POST /api/v1/invitations/accept
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50444 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50450 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50451 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50450 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50450 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50452 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50451 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50451 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50452 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50452 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50457 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50457 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50457 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50462 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50463 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50462 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50462 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50464 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50463 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50463 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50467 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50464 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50464 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50467 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50467 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50474 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50475 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50476 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50477 Accepted
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50474 [200]: GET /api/v1/me/sign-ins?limit=50
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50474 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50475 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50475 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50476 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50476 Closing
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50477 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:35 2026] 127.0.0.1:50477 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50484 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50484 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50484 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50489 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50490 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50491 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50489 [200]: GET /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50489 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50492 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50490 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50490 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50491 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50491 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50492 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50492 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50497 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50497 [200]: PUT /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50497 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50502 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50502 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50502 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50507 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50508 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50509 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50507 [200]: GET /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50507 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50510 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50508 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50508 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50509 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50509 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50510 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50510 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50519 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50519 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50519 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50524 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50525 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50526 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50524 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50524 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50525 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50525 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50526 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50526 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50528 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50529 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50528 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50528 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50529 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50529 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50534 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50534 [200]: GET /api/v1/me/notifications?limit=8
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50534 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50537 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50537 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50537 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50540 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50540 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50540 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50543 Accepted
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50543 [204]: POST /api/v1/me/notifications/read-all
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50543 Closing
+[api] [Fri Nov 13 13:48:36 2026] 127.0.0.1:50546 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50546 [200]: PATCH /api/v1/company/members/01a1d4f3-e35f-704d-9d21-4825ec90e200
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50546 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50549 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50549 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50549 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50552 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50552 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50552 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50555 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50555 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50555 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50559 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50559 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50559 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50564 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50565 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50566 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50567 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50564 [200]: GET /api/v1/me/notifications?limit=20
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50564 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50565 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50565 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50566 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50566 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50567 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50567 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50572 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50572 [204]: POST /api/v1/me/notifications/read-all
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50572 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50578 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50578 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50578 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50583 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50584 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50585 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50583 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50583 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50584 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50584 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50585 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50585 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50587 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50588 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50587 [200]: GET /api/v1/company/activity?limit=50
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50587 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50588 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50588 Closing
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50593 Accepted
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50593 [200]: GET /api/v1/company/activity?limit=50&event=member.role_changed
+[api] [Fri Nov 13 13:48:37 2026] 127.0.0.1:50593 Closing
+  ✓   6 [desktop] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity (4.2s)
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50599 Accepted
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50599 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50599 Closing
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50604 Accepted
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50605 Accepted
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50604 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50604 Closing
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50606 Accepted
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50605 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50605 Closing
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50608 Accepted
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50606 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50606 Closing
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50608 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50608 Closing
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50612 Accepted
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50612 [201]: POST /api/v1/me/profile/photo/uploads
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50612 Closing
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50616 Accepted
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50616 [202]: POST /api/v1/me/profile/photo/uploads/01a1d4f3-eeff-72da-8f1c-a82a217197ac/confirm
+[api] [Fri Nov 13 13:48:38 2026] 127.0.0.1:50616 Closing
+[api] [Fri Nov 13 13:48:39 2026] 127.0.0.1:50622 Accepted
+[api] [Fri Nov 13 13:48:39 2026] 127.0.0.1:50622 [200]: GET /api/v1/me/profile/photo/uploads/01a1d4f3-eeff-72da-8f1c-a82a217197ac
+[api] [Fri Nov 13 13:48:39 2026] 127.0.0.1:50622 Closing
+[api] [Fri Nov 13 13:48:40 2026] 127.0.0.1:50627 Accepted
+[api] [Fri Nov 13 13:48:40 2026] 127.0.0.1:50627 [422]: PUT /api/v1/me/profile
+[api] [Fri Nov 13 13:48:40 2026] 127.0.0.1:50627 Closing
+[api] [Fri Nov 13 13:48:40 2026] 127.0.0.1:50630 Accepted
+[api] [Fri Nov 13 13:48:40 2026] 127.0.0.1:50630 [200]: PUT /api/v1/me/profile
+[api] [Fri Nov 13 13:48:40 2026] 127.0.0.1:50630 Closing
+  ✓   7 [desktop] › e2e/profile.spec.ts:17:1 › profile: edit everything, upload a photo, see it on the profile and in the sidebar (2.9s)
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50636 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50636 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50636 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50641 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50642 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50641 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50641 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50643 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50642 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50642 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50643 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50643 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50649 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50649 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50649 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50654 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50654 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50654 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50655 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50656 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50655 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50655 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50658 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50656 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50656 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50659 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50658 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50658 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50659 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50659 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50664 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50664 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50664 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50667 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50667 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50667 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50673 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50673 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50673 Closing
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50678 Accepted
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50678 [200]: GET /api/v1/health
+[api] [Fri Nov 13 13:48:41 2026] 127.0.0.1:50678 Closing
+  ✓   8 [desktop] › e2e/switch-company.spec.ts:4:1 › switch company (1.0s)
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50686 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50686 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50686 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50691 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50692 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50691 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50691 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50693 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50692 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50692 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50693 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50693 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50699 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50699 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50699 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50704 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50705 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50706 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50704 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50704 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50705 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50705 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50706 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50706 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50708 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50708 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50708 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50712 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50712 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50712 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50714 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50714 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50714 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50717 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50717 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50717 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50720 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50720 [201]: POST /api/v1/company/invitations
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50720 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50726 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50726 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50726 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50729 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50729 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50729 Closing
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50732 Accepted
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50732 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:42 2026] 127.0.0.1:50732 Closing
+[api] [Fri Nov 13 13:48:43 2026] 127.0.0.1:50741 Accepted
+[api] [Fri Nov 13 13:48:43 2026] 127.0.0.1:50741 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:48:43 2026] 127.0.0.1:50741 Closing
+[api] [Fri Nov 13 13:48:44 2026] 127.0.0.1:50746 Accepted
+[api] [Fri Nov 13 13:48:44 2026] 127.0.0.1:50746 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:48:44 2026] 127.0.0.1:50746 Closing
+[api] [Fri Nov 13 13:48:44 2026] 127.0.0.1:50749 Accepted
+[api] [Fri Nov 13 13:48:44 2026] 127.0.0.1:50749 [200]: POST /api/v1/invitations/lookup
+[api] [Fri Nov 13 13:48:44 2026] 127.0.0.1:50749 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50751 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50751 [200]: POST /api/v1/invitations/accept
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50751 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50757 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50758 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50757 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50757 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50758 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50758 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50759 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50759 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50759 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50767 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50767 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50767 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50772 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50773 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50774 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50772 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50772 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50773 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50773 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50774 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50774 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50776 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50777 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50776 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50776 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50777 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50777 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50782 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50782 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50782 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50785 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50785 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50785 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50791 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50791 [200]: GET /api/v1/company/members/01a1d4f4-0880-72d9-90f9-54c43bc2bd58/profile
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50791 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50793 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50793 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50793 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50795 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50795 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50795 Closing
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50797 Accepted
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50797 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:45 2026] 127.0.0.1:50797 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50800 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50800 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50800 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50803 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50803 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50803 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50806 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50806 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50806 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50809 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50809 [200]: PATCH /api/v1/company/members/01a1d4f4-0880-72d9-90f9-54c43bc2bd58
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50809 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50814 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50814 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50814 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50817 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50817 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50817 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50820 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50820 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50820 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50823 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50823 [200]: POST /api/v1/company/members/01a1d4f4-0880-72d9-90f9-54c43bc2bd58/disable
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50823 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50828 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50828 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50828 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50831 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50831 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50831 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50834 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50834 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50834 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50837 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50837 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50837 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50842 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50843 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50842 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50842 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50844 Accepted
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50843 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50843 Closing
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50844 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:46 2026] 127.0.0.1:50844 Closing
+  ✓   9 [desktop] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (4.9s)
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50852 Accepted
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50852 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50852 Closing
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50857 Accepted
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50858 Accepted
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50857 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50857 Closing
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50859 Accepted
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50858 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50858 Closing
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50859 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50859 Closing
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50863 Accepted
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50863 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50863 Closing
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50865 Accepted
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50865 [201]: POST /api/v1/company/logo/uploads
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50865 Closing
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50869 Accepted
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50869 [202]: POST /api/v1/company/logo/uploads/01a1d4f4-115d-7287-b274-2da41ddefd1b/confirm
+[api] [Fri Nov 13 13:48:47 2026] 127.0.0.1:50869 Closing
+[api] [Fri Nov 13 13:48:48 2026] 127.0.0.1:50875 Accepted
+[api] [Fri Nov 13 13:48:48 2026] 127.0.0.1:50875 [200]: GET /api/v1/company/logo/uploads/01a1d4f4-115d-7287-b274-2da41ddefd1b
+[api] [Fri Nov 13 13:48:48 2026] 127.0.0.1:50875 Closing
+[api] [Fri Nov 13 13:48:48 2026] 127.0.0.1:50879 Accepted
+[api] [Fri Nov 13 13:48:48 2026] 127.0.0.1:50879 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:48 2026] 127.0.0.1:50879 Closing
+  ✓  10 [phone] › e2e/company-settings.spec.ts:14:1 › company settings: upload a logo; it shows on the page and beside the switcher (1.9s)
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50885 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50885 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50885 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50890 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50891 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50892 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50890 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50890 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50891 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50891 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50892 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50892 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50897 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50897 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50897 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50902 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50903 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50904 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50902 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50902 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50903 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50903 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50904 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50904 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50906 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50907 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50906 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50906 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50907 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50907 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50913 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50913 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50913 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50916 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50916 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50916 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50919 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50919 [201]: POST /api/v1/company/invitations
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50919 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50925 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50925 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50925 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50928 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50928 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50928 Closing
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50932 Accepted
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50932 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:49 2026] 127.0.0.1:50932 Closing
+[api] [Fri Nov 13 13:48:50 2026] 127.0.0.1:50942 Accepted
+[api] [Fri Nov 13 13:48:50 2026] 127.0.0.1:50942 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:48:50 2026] 127.0.0.1:50942 Closing
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50946 Accepted
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50946 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50946 Closing
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50949 Accepted
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50949 [200]: POST /api/v1/invitations/lookup
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50949 Closing
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50951 Accepted
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50951 [200]: POST /api/v1/invitations/accept
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50951 Closing
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50957 Accepted
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50958 Accepted
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50957 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50957 Closing
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50959 Accepted
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50958 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50958 Closing
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50959 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50959 Closing
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50963 Accepted
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50963 [200]: PATCH /api/v1/me
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50963 Closing
+[api] [Fri Nov 13 13:48:51 2026] 127.0.0.1:50967 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50967 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50967 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50972 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50973 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50972 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50972 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50973 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50973 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50974 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50977 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50974 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50974 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50977 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50977 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50984 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50985 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50986 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50984 [200]: GET /api/v1/me/sign-ins?limit=50
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50984 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50987 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50985 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50985 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50986 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50986 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50987 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50987 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50994 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50994 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50994 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50999 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51000 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51001 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50999 [200]: GET /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:50999 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51002 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51000 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51000 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51001 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51001 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51002 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51002 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51007 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51007 [200]: PUT /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51007 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51012 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51012 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51012 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51017 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51018 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51019 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51017 [200]: GET /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51017 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51020 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51018 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51018 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51019 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51019 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51020 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51020 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51029 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51029 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51029 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51034 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51035 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51034 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51034 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51036 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51035 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51035 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51038 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51036 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51036 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51039 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51038 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51038 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51039 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51039 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51044 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51044 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51044 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51047 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51047 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51047 Closing
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51050 Accepted
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51050 [200]: GET /api/v1/me/notifications?limit=8
+[api] [Fri Nov 13 13:48:52 2026] 127.0.0.1:51050 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51053 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51053 [204]: POST /api/v1/me/notifications/read-all
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51053 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51056 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51056 [200]: PATCH /api/v1/company/members/01a1d4f4-227c-71a7-8dfe-8937c3dd89de
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51056 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51059 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51059 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51059 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51062 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51062 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51062 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51065 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51065 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51065 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51069 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51069 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51069 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51074 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51075 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51076 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51077 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51074 [200]: GET /api/v1/me/notifications?limit=20
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51074 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51075 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51075 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51076 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51076 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51077 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51077 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51082 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51082 [204]: POST /api/v1/me/notifications/read-all
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51082 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51088 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51088 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51088 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51093 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51094 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51093 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51093 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51094 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51094 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51095 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51097 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51095 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51095 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51098 Accepted
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51097 [200]: GET /api/v1/company/activity?limit=50
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51097 Closing
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51098 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:48:53 2026] 127.0.0.1:51098 Closing
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51103 Accepted
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51103 [200]: GET /api/v1/company/activity?limit=50&event=member.role_changed
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51103 Closing
+  ✓  11 [phone] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity (5.5s)
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51109 Accepted
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51109 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51109 Closing
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51114 Accepted
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51115 Accepted
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51114 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51114 Closing
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51115 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51115 Closing
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51116 Accepted
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51118 Accepted
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51116 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51116 Closing
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51118 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:54 2026] 127.0.0.1:51118 Closing
+[api] [Fri Nov 13 13:48:55 2026] 127.0.0.1:51122 Accepted
+[api] [Fri Nov 13 13:48:55 2026] 127.0.0.1:51122 [201]: POST /api/v1/me/profile/photo/uploads
+[api] [Fri Nov 13 13:48:55 2026] 127.0.0.1:51122 Closing
+[api] [Fri Nov 13 13:48:55 2026] 127.0.0.1:51126 Accepted
+[api] [Fri Nov 13 13:48:55 2026] 127.0.0.1:51126 [202]: POST /api/v1/me/profile/photo/uploads/01a1d4f4-2f52-72eb-965f-8d138e22cc54/confirm
+[api] [Fri Nov 13 13:48:55 2026] 127.0.0.1:51126 Closing
+[api] [Fri Nov 13 13:48:56 2026] 127.0.0.1:51132 Accepted
+[api] [Fri Nov 13 13:48:56 2026] 127.0.0.1:51132 [200]: GET /api/v1/me/profile/photo/uploads/01a1d4f4-2f52-72eb-965f-8d138e22cc54
+[api] [Fri Nov 13 13:48:56 2026] 127.0.0.1:51132 Closing
+[api] [Fri Nov 13 13:48:57 2026] 127.0.0.1:51135 Accepted
+[api] [Fri Nov 13 13:48:57 2026] 127.0.0.1:51135 [200]: GET /api/v1/me/profile/photo/uploads/01a1d4f4-2f52-72eb-965f-8d138e22cc54
+[api] [Fri Nov 13 13:48:57 2026] 127.0.0.1:51135 Closing
+[api] [Fri Nov 13 13:48:58 2026] 127.0.0.1:51140 Accepted
+[api] [Fri Nov 13 13:48:58 2026] 127.0.0.1:51140 [200]: GET /api/v1/me/profile/photo/uploads/01a1d4f4-2f52-72eb-965f-8d138e22cc54
+[api] [Fri Nov 13 13:48:58 2026] 127.0.0.1:51140 Closing
+[api] [Fri Nov 13 13:48:58 2026] 127.0.0.1:51145 Accepted
+[api] [Fri Nov 13 13:48:58 2026] 127.0.0.1:51145 [422]: PUT /api/v1/me/profile
+[api] [Fri Nov 13 13:48:58 2026] 127.0.0.1:51145 Closing
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51148 Accepted
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51148 [200]: PUT /api/v1/me/profile
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51148 Closing
+  ✓  12 [phone] › e2e/profile.spec.ts:17:1 › profile: edit everything, upload a photo, see it on the profile and in the sidebar (5.0s)
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51155 Accepted
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51155 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51155 Closing
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51160 Accepted
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51161 Accepted
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51160 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51160 Closing
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51162 Accepted
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51161 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51161 Closing
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51162 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:48:59 2026] 127.0.0.1:51162 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51168 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51168 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51168 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51173 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51174 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51173 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51173 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51174 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51174 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51175 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51177 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51175 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51175 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51178 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51177 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51177 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51178 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51178 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51183 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51183 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51183 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51186 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51186 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51186 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51192 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51192 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51192 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51197 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51197 [200]: GET /api/v1/health
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51197 Closing
+  ✓  13 [phone] › e2e/switch-company.spec.ts:4:1 › switch company (1.1s)
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51205 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51205 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51205 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51210 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51211 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51210 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51210 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51211 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51211 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51212 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51212 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51212 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51218 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51218 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51218 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51223 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51224 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51223 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51223 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51224 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51224 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51225 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51227 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51225 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51225 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51228 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51227 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51227 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51228 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51228 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51233 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51233 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51233 Closing
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51236 Accepted
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51236 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:00 2026] 127.0.0.1:51236 Closing
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51239 Accepted
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51239 [201]: POST /api/v1/company/invitations
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51239 Closing
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51245 Accepted
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51245 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51245 Closing
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51248 Accepted
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51248 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51248 Closing
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51251 Accepted
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51251 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51251 Closing
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51260 Accepted
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51260 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:49:01 2026] 127.0.0.1:51260 Closing
+[api] [Fri Nov 13 13:49:02 2026] 127.0.0.1:51264 Accepted
+[api] [Fri Nov 13 13:49:02 2026] 127.0.0.1:51264 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:49:02 2026] 127.0.0.1:51264 Closing
+[api] [Fri Nov 13 13:49:02 2026] 127.0.0.1:51267 Accepted
+[api] [Fri Nov 13 13:49:02 2026] 127.0.0.1:51267 [200]: POST /api/v1/invitations/lookup
+[api] [Fri Nov 13 13:49:02 2026] 127.0.0.1:51267 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51269 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51269 [200]: POST /api/v1/invitations/accept
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51269 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51275 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51276 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51275 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51275 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51277 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51276 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51276 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51277 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51277 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51285 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51285 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51285 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51290 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51291 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51290 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51290 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51292 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51291 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51291 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51294 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51292 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51292 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51295 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51294 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51294 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51295 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51295 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51300 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51300 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51300 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51303 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51303 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51303 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51309 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51309 [200]: GET /api/v1/company/members/01a1d4f4-4e42-70f4-bb73-54bd745a7583/profile
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51309 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51311 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51311 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51311 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51313 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51313 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51313 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51315 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51315 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51315 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51318 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51318 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51318 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51321 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51321 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51321 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51324 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51324 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51324 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51327 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51327 [200]: PATCH /api/v1/company/members/01a1d4f4-4e42-70f4-bb73-54bd745a7583
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51327 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51332 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51332 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51332 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51335 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51335 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51335 Closing
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51338 Accepted
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51338 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:03 2026] 127.0.0.1:51338 Closing
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51341 Accepted
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51341 [200]: POST /api/v1/company/members/01a1d4f4-4e42-70f4-bb73-54bd745a7583/disable
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51341 Closing
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51346 Accepted
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51346 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51346 Closing
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51349 Accepted
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51349 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51349 Closing
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51352 Accepted
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51352 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51352 Closing
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51355 Accepted
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51355 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51355 Closing
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51360 Accepted
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51361 Accepted
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51360 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51360 Closing
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51361 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51361 Closing
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51362 Accepted
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51362 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:04 2026] 127.0.0.1:51362 Closing
+  ✓  14 [phone] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (4.2s)
+
+  14 passed (43.5s)
+
+e2e: exit 0; full output, results and failure traces in web/test-results/runs/2026-11-13T12-48-20-738Z
+exit=0
+
+$ cd web && npm run e2e:dev
+
+> prodmee-web@0.0.0 e2e:dev
+> PRODMEE_E2E_WEB=dev npm run e2e
+
+
+> prodmee-web@0.0.0 e2e
+> node scripts/e2e-preflight.mjs && node scripts/e2e-run.mjs
+
+[api] [Fri Nov 13 13:49:05 2026] PHP 8.4.27 Development Server (http://127.0.0.1:8019) started
+[api] [Fri Nov 13 13:49:05 2026] 127.0.0.1:51372 Accepted
+[api] [Fri Nov 13 13:49:05 2026] 127.0.0.1:51372 [200]: GET /api/v1/live
+[api] [Fri Nov 13 13:49:05 2026] 127.0.0.1:51372 Closing
+
+Running 14 tests using 1 worker
+
+  ✓   1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (164ms)
+  ✓   2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (2.0s)
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51425 Accepted
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51425 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51425 Closing
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51432 Accepted
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51432 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51432 Closing
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51437 Accepted
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51438 Accepted
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51439 Accepted
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51437 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51437 Closing
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51438 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51438 Closing
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51439 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:09 2026] 127.0.0.1:51439 Closing
+  ✓   3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (988ms)
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51450 Accepted
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51450 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51450 Closing
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51454 Accepted
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51454 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51454 Closing
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51459 Accepted
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51460 Accepted
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51461 Accepted
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51459 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51459 Closing
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51460 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51460 Closing
+  ✓   4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.1s)
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51461 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:10 2026] 127.0.0.1:51461 Closing
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51472 Accepted
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51472 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51472 Closing
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51475 Accepted
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51476 Accepted
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51477 Accepted
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51475 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51475 Closing
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51476 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51476 Closing
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51477 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51477 Closing
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51481 Accepted
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51481 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51481 Closing
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51483 Accepted
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51483 [201]: POST /api/v1/company/logo/uploads
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51483 Closing
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51487 Accepted
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51487 [202]: POST /api/v1/company/logo/uploads/01a1d4f4-6ecb-7268-b7f8-b6a1621273d8/confirm
+[api] [Fri Nov 13 13:49:11 2026] 127.0.0.1:51487 Closing
+[api] [Fri Nov 13 13:49:12 2026] 127.0.0.1:51494 Accepted
+[api] [Fri Nov 13 13:49:12 2026] 127.0.0.1:51494 [200]: GET /api/v1/company/logo/uploads/01a1d4f4-6ecb-7268-b7f8-b6a1621273d8
+[api] [Fri Nov 13 13:49:12 2026] 127.0.0.1:51494 Closing
+[api] [Fri Nov 13 13:49:13 2026] 127.0.0.1:51497 Accepted
+[api] [Fri Nov 13 13:49:13 2026] 127.0.0.1:51497 [200]: GET /api/v1/company/logo/uploads/01a1d4f4-6ecb-7268-b7f8-b6a1621273d8
+[api] [Fri Nov 13 13:49:13 2026] 127.0.0.1:51497 Closing
+[api] [Fri Nov 13 13:49:14 2026] 127.0.0.1:51502 Accepted
+[api] [Fri Nov 13 13:49:14 2026] 127.0.0.1:51502 [200]: GET /api/v1/company/logo/uploads/01a1d4f4-6ecb-7268-b7f8-b6a1621273d8
+[api] [Fri Nov 13 13:49:14 2026] 127.0.0.1:51502 Closing
+[api] [Fri Nov 13 13:49:14 2026] 127.0.0.1:51506 Accepted
+[api] [Fri Nov 13 13:49:14 2026] 127.0.0.1:51506 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:14 2026] 127.0.0.1:51506 Closing
+  ✓   5 [desktop] › e2e/company-settings.spec.ts:14:1 › company settings: upload a logo; it shows on the page and beside the switcher (4.1s)
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51515 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51515 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51515 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51518 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51519 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51520 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51518 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51518 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51519 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51519 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51520 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51520 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51528 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51528 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51528 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51531 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51532 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51533 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51531 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51531 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51532 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51532 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51533 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51533 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51535 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51536 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51535 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51535 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51536 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51536 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51541 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51541 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51541 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51544 Accepted
+[web] 1:49:15 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51544 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51544 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51547 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51547 [201]: POST /api/v1/company/invitations
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51547 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51553 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51553 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51553 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51556 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51556 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51556 Closing
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51559 Accepted
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51559 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:15 2026] 127.0.0.1:51559 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51569 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51569 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51569 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51573 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51573 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51573 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51576 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51576 [200]: POST /api/v1/invitations/lookup
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51576 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51578 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51578 [200]: POST /api/v1/invitations/accept
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51578 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51584 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51585 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51584 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51584 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51585 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51585 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51586 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51586 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51586 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51593 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51593 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51593 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51597 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51598 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51599 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51597 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51597 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51598 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51598 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51599 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51599 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51607 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51607 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51607 Closing
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51610 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51611 Accepted
+[api] [Fri Nov 13 13:49:17 2026] 127.0.0.1:51612 Accepted
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51610 [200]: GET /api/v1/me/sign-ins?limit=50
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51610 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51611 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51611 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51613 Accepted
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51612 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51612 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51613 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51613 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51621 Accepted
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51621 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51621 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51626 Accepted
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51627 Accepted
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51628 Accepted
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51629 Accepted
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51626 [200]: GET /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51626 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51627 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51627 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51628 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51628 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51629 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51629 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51634 Accepted
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51634 [200]: PUT /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51634 Closing
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51641 Accepted
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51641 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:18 2026] 127.0.0.1:51641 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51645 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51646 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51647 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51648 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51645 [200]: GET /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51645 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51646 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51646 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51647 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51647 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51648 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51648 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51659 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51659 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51659 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51663 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51664 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51665 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51663 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51663 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51664 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51664 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51665 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51665 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51667 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51668 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51667 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51667 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51668 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51668 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51673 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51673 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51673 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51676 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51676 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51676 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51679 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51679 [200]: GET /api/v1/me/notifications?limit=8
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51679 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51682 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51682 [204]: POST /api/v1/me/notifications/read-all
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51682 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51685 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51685 [200]: PATCH /api/v1/company/members/01a1d4f4-86a1-73d7-beba-cb668521882f
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51685 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51688 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51688 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51688 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51691 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51691 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51691 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51694 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51694 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51694 Closing
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51701 Accepted
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51701 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:19 2026] 127.0.0.1:51701 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51704 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51705 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51706 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51704 [200]: GET /api/v1/me/notifications?limit=20
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51704 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51705 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51705 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51707 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51706 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51706 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51707 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51707 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51712 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51712 [204]: POST /api/v1/me/notifications/read-all
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51712 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51721 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51721 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51721 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51723 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51724 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51725 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51723 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51723 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51724 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51724 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51727 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51725 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51725 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51728 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51727 [200]: GET /api/v1/company/activity?limit=50
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51727 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51728 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51728 Closing
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51734 Accepted
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51734 [200]: GET /api/v1/company/activity?limit=50&event=member.role_changed
+[api] [Fri Nov 13 13:49:20 2026] 127.0.0.1:51734 Closing
+  ✓   6 [desktop] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity (6.2s)
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51743 Accepted
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51743 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51743 Closing
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51746 Accepted
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51747 Accepted
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51748 Accepted
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51746 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51746 Closing
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51747 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51747 Closing
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51748 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51748 Closing
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51750 Accepted
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51750 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51750 Closing
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51754 Accepted
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51754 [201]: POST /api/v1/me/profile/photo/uploads
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51754 Closing
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51758 Accepted
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51758 [202]: POST /api/v1/me/profile/photo/uploads/01a1d4f4-97f7-7104-a15c-aaf66afb1a1a/confirm
+[api] [Fri Nov 13 13:49:21 2026] 127.0.0.1:51758 Closing
+[api] [Fri Nov 13 13:49:22 2026] 127.0.0.1:51764 Accepted
+[api] [Fri Nov 13 13:49:22 2026] 127.0.0.1:51764 [200]: GET /api/v1/me/profile/photo/uploads/01a1d4f4-97f7-7104-a15c-aaf66afb1a1a
+[api] [Fri Nov 13 13:49:22 2026] 127.0.0.1:51764 Closing
+[api] [Fri Nov 13 13:49:23 2026] 127.0.0.1:51767 Accepted
+[api] [Fri Nov 13 13:49:24 2026] 127.0.0.1:51767 [200]: GET /api/v1/me/profile/photo/uploads/01a1d4f4-97f7-7104-a15c-aaf66afb1a1a
+[api] [Fri Nov 13 13:49:24 2026] 127.0.0.1:51767 Closing
+[api] [Fri Nov 13 13:49:24 2026] 127.0.0.1:51772 Accepted
+[api] [Fri Nov 13 13:49:24 2026] 127.0.0.1:51772 [422]: PUT /api/v1/me/profile
+[api] [Fri Nov 13 13:49:24 2026] 127.0.0.1:51772 Closing
+[api] [Fri Nov 13 13:49:24 2026] 127.0.0.1:51775 Accepted
+[api] [Fri Nov 13 13:49:24 2026] 127.0.0.1:51775 [200]: PUT /api/v1/me/profile
+[api] [Fri Nov 13 13:49:24 2026] 127.0.0.1:51775 Closing
+  ✓   7 [desktop] › e2e/profile.spec.ts:17:1 › profile: edit everything, upload a photo, see it on the profile and in the sidebar (4.1s)
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51784 Accepted
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51784 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51784 Closing
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51787 Accepted
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51788 Accepted
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51789 Accepted
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51787 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51787 Closing
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51788 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51788 Closing
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51789 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:25 2026] 127.0.0.1:51789 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51798 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51798 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51798 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51802 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51803 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51804 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51802 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51802 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51803 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51803 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51806 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51804 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51804 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51807 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51806 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51806 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51807 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51807 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51812 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51812 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51812 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51815 Accepted
+[web] 1:49:26 PM [vite] (client) [console.warn] [Vue warn]: Unhandled error during execution of mounted hook 
+[web]   at <MembersPage onVnodeUnmounted=fn<onVnodeUnmounted> onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > 
+[web]   at <RouterView> 
+[web]   at <AppShell onVnodeUnmounted=fn<onVnodeUnmounted> onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > 
+[web]   at <RouterView> 
+[web]   at <App>
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51815 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51815 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51824 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51824 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51824 Closing
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51827 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51827 [200]: GET /api/v1/health
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51827 Closing
+  ✓   8 [desktop] › e2e/switch-company.spec.ts:4:1 › switch company (1.5s)
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51838 Accepted
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51838 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:26 2026] 127.0.0.1:51838 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51841 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51842 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51843 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51841 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51841 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51842 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51842 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51843 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51843 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51852 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51852 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51852 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51854 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51855 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51854 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51854 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51856 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51855 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51855 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51858 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51856 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51856 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51858 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51858 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51862 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51862 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51862 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51865 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51865 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51865 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51868 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51868 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51868 Closing
+[web] 1:49:27 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[web] 1:49:27 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51871 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51871 [201]: POST /api/v1/company/invitations
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51871 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51877 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51877 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51877 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51880 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51880 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51880 Closing
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51883 Accepted
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51883 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:27 2026] 127.0.0.1:51883 Closing
+[api] [Fri Nov 13 13:49:28 2026] 127.0.0.1:51893 Accepted
+[api] [Fri Nov 13 13:49:28 2026] 127.0.0.1:51893 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:49:28 2026] 127.0.0.1:51893 Closing
+[api] [Fri Nov 13 13:49:29 2026] 127.0.0.1:51897 Accepted
+[api] [Fri Nov 13 13:49:29 2026] 127.0.0.1:51897 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:49:29 2026] 127.0.0.1:51897 Closing
+[api] [Fri Nov 13 13:49:29 2026] 127.0.0.1:51900 Accepted
+[api] [Fri Nov 13 13:49:29 2026] 127.0.0.1:51900 [200]: POST /api/v1/invitations/lookup
+[api] [Fri Nov 13 13:49:29 2026] 127.0.0.1:51900 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51902 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51902 [200]: POST /api/v1/invitations/accept
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51902 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51908 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51909 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51908 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51908 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51910 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51909 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51909 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51910 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51910 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51920 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51920 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51920 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51923 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51924 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51925 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51923 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51923 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51924 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51924 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51927 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51925 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51925 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51928 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51927 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51927 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51928 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51928 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51934 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51934 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51934 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51937 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51937 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51937 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51941 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51941 [200]: GET /api/v1/company/members/01a1d4f4-b801-71e6-92dc-99e99f4e680c/profile
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51941 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51943 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51943 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51943 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51946 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51946 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51946 Closing
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51951 Accepted
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51951 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:30 2026] 127.0.0.1:51951 Closing
+[web] 1:49:30 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51954 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51954 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51954 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51957 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51957 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51957 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51960 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51960 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51960 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51963 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51963 [200]: PATCH /api/v1/company/members/01a1d4f4-b801-71e6-92dc-99e99f4e680c
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51963 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51968 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51968 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51968 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51971 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51971 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51971 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51974 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51974 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51974 Closing
+[web] 1:49:31 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51977 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51977 [200]: POST /api/v1/company/members/01a1d4f4-b801-71e6-92dc-99e99f4e680c/disable
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51977 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51982 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51982 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51982 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51985 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51985 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51985 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51988 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51988 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51988 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51993 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51993 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51993 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51996 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51997 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51998 Accepted
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51996 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51996 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51997 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51997 Closing
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51998 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:31 2026] 127.0.0.1:51998 Closing
+  ✓   9 [desktop] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (5.3s)
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52009 Accepted
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52009 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52009 Closing
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52012 Accepted
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52013 Accepted
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52014 Accepted
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52012 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52012 Closing
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52013 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52013 Closing
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52014 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52014 Closing
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52018 Accepted
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52018 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52018 Closing
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52020 Accepted
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52020 [201]: POST /api/v1/company/logo/uploads
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52020 Closing
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52024 Accepted
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52024 [202]: POST /api/v1/company/logo/uploads/01a1d4f4-c2b2-7029-b4f4-1c43c406daab/confirm
+[api] [Fri Nov 13 13:49:32 2026] 127.0.0.1:52024 Closing
+[api] [Fri Nov 13 13:49:33 2026] 127.0.0.1:52030 Accepted
+[api] [Fri Nov 13 13:49:33 2026] 127.0.0.1:52030 [200]: GET /api/v1/company/logo/uploads/01a1d4f4-c2b2-7029-b4f4-1c43c406daab
+[api] [Fri Nov 13 13:49:33 2026] 127.0.0.1:52030 Closing
+[api] [Fri Nov 13 13:49:34 2026] 127.0.0.1:52033 Accepted
+[api] [Fri Nov 13 13:49:34 2026] 127.0.0.1:52033 [200]: GET /api/v1/company/logo/uploads/01a1d4f4-c2b2-7029-b4f4-1c43c406daab
+[api] [Fri Nov 13 13:49:34 2026] 127.0.0.1:52033 Closing
+[api] [Fri Nov 13 13:49:35 2026] 127.0.0.1:52036 Accepted
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52036 [200]: GET /api/v1/company/logo/uploads/01a1d4f4-c2b2-7029-b4f4-1c43c406daab
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52036 Closing
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52040 Accepted
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52040 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52040 Closing
+  ✓  10 [phone] › e2e/company-settings.spec.ts:14:1 › company settings: upload a logo; it shows on the page and beside the switcher (4.1s)
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52049 Accepted
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52049 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52049 Closing
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52052 Accepted
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52053 Accepted
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52054 Accepted
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52052 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52052 Closing
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52053 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52053 Closing
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52054 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52054 Closing
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52062 Accepted
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52062 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:36 2026] 127.0.0.1:52062 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52065 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52066 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52067 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52065 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52065 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52066 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52066 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52067 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52067 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52069 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52070 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52069 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52069 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52070 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52070 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52075 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52075 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52075 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52078 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52078 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52078 Closing
+[web] 1:49:37 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52081 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52081 [201]: POST /api/v1/company/invitations
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52081 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52087 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52087 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52087 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52090 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52090 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52090 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52093 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52093 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52093 Closing
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52103 Accepted
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52103 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:49:37 2026] 127.0.0.1:52103 Closing
+[api] [Fri Nov 13 13:49:38 2026] 127.0.0.1:52107 Accepted
+[api] [Fri Nov 13 13:49:38 2026] 127.0.0.1:52107 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:49:38 2026] 127.0.0.1:52107 Closing
+[api] [Fri Nov 13 13:49:38 2026] 127.0.0.1:52110 Accepted
+[api] [Fri Nov 13 13:49:38 2026] 127.0.0.1:52110 [200]: POST /api/v1/invitations/lookup
+[api] [Fri Nov 13 13:49:38 2026] 127.0.0.1:52110 Closing
+[api] [Fri Nov 13 13:49:38 2026] 127.0.0.1:52112 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52112 [200]: POST /api/v1/invitations/accept
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52112 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52118 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52119 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52118 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52118 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52120 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52119 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52119 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52120 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52120 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52124 Accepted
+[web] 1:49:39 PM [vite] (client) [console.warn] [Vue warn]: Unhandled error during execution of component event handler 
+[web]   at <PmMenu items= [ { key: "locale:en", label: "English", icon: [Function], current: false }, { key: "locale:es", label: "Español", icon: undefined, current: true }, { key: "notifications", label: "Ajustes de notificaciones", icon: [Function], separatorBefore: true }, { key: "signins", label: "Historial de inicios de sesión", icon: [Function] }, { key: "signout", label: "Cerrar sesión", icon: [Function], separatorBefore: true } ] heading="notified-phone-mwez422h@example.test" onSelect=fn<onSelect> > 
+[web]   at <UserMenu> 
+[web]   at <SidebarContent> 
+[web]   at <Primitive ref=fn<forwardRef> as-child=false as=undefined  ... > 
+[web]   at <DismissableLayer tabindex="-1" onKeydown=fn<handleKeyDown> class="shell__drawer"  ... > 
+[web]   at <PrimitiveSlot tabindex="-1" onKeydown=fn<handleKeyDown> class="shell__drawer"  ... > 
+[web]   at <Primitive ref_key="currentRef" ref=Ref< { asChild: true, as: "div" } > tabindex="-1"  ... > 
+[web]   at <FocusScope as-child="" loop="" trapped=true  ... > 
+[web]   at <DialogContentImpl as=undefined forceMount=false trapFocus=false  ... > 
+[web]   at <DialogContentModal key=0 ref=fn<ref> present=true  ... > 
+[web]   at <Presence present=true force-mount=false class="shell__drawer"  ... > 
+[web]   at <DialogContent class="shell__drawer" data-test="drawer" aria-describedby=undefined > 
+[web]   at <Teleport disabled=false defer=false forceMount=false  ... > 
+[web]   at <DialogPortal> 
+[web]   at <DialogRoot key=1 open=true onUpdate:open=fn > 
+[web]   at <AppShell onVnodeUnmounted=fn<onVnodeUnmounted> onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > 
+[web]   at <RouterView> 
+[web]   at <App>
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52124 [200]: PATCH /api/v1/me
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52124 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52130 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52130 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52130 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52134 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52135 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52136 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52134 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52134 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52135 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52135 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52136 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52136 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52144 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52144 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52144 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52147 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52148 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52149 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52147 [200]: GET /api/v1/me/sign-ins?limit=50
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52147 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52150 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52148 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52148 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52149 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52149 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52150 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52150 Closing
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52158 Accepted
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52158 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:39 2026] 127.0.0.1:52158 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52161 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52162 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52163 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52161 [200]: GET /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52161 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52164 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52162 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52162 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52163 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52163 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52164 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52164 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52171 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52171 [200]: PUT /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52171 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52179 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52179 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52179 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52183 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52184 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52185 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52186 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52183 [200]: GET /api/v1/me/notification-preferences
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52183 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52184 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52184 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52185 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52185 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52186 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52186 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52197 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52197 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52197 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52201 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52202 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52203 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52201 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52201 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52202 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52202 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52203 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52203 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52205 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52206 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52205 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52205 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52206 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52206 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52211 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52211 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52211 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52214 Accepted
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52214 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52214 Closing
+[api] [Fri Nov 13 13:49:40 2026] 127.0.0.1:52217 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52217 [200]: GET /api/v1/me/notifications?limit=8
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52217 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52220 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52220 [204]: POST /api/v1/me/notifications/read-all
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52220 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52223 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52223 [200]: PATCH /api/v1/company/members/01a1d4f4-daba-70cd-80de-f66f84b61fd2
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52223 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52226 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52226 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52226 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52229 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52229 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52229 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52232 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52232 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52232 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52238 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52238 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52238 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52242 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52243 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52244 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52245 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52242 [200]: GET /api/v1/me/notifications?limit=20
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52242 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52243 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52243 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52244 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52244 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52245 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52245 Closing
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52250 Accepted
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52250 [204]: POST /api/v1/me/notifications/read-all
+[api] [Fri Nov 13 13:49:41 2026] 127.0.0.1:52250 Closing
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52257 Accepted
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52257 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52257 Closing
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52262 Accepted
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52263 Accepted
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52262 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52262 Closing
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52264 Accepted
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52263 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52263 Closing
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52266 Accepted
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52264 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52264 Closing
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52267 Accepted
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52266 [200]: GET /api/v1/company/activity?limit=50
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52266 Closing
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52267 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52267 Closing
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52272 Accepted
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52272 [200]: GET /api/v1/company/activity?limit=50&event=member.role_changed
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52272 Closing
+  ✓  11 [phone] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity (6.2s)
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52281 Accepted
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52281 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:42 2026] 127.0.0.1:52281 Closing
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52284 Accepted
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52285 Accepted
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52286 Accepted
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52284 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52284 Closing
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52285 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52285 Closing
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52288 Accepted
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52286 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52286 Closing
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52288 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52288 Closing
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52292 Accepted
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52292 [201]: POST /api/v1/me/profile/photo/uploads
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52292 Closing
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52296 Accepted
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52296 [202]: POST /api/v1/me/profile/photo/uploads/01a1d4f4-ec3d-7239-a90a-48ced532e208/confirm
+[api] [Fri Nov 13 13:49:43 2026] 127.0.0.1:52296 Closing
+[api] [Fri Nov 13 13:49:44 2026] 127.0.0.1:52302 Accepted
+[api] [Fri Nov 13 13:49:44 2026] 127.0.0.1:52302 [200]: GET /api/v1/me/profile/photo/uploads/01a1d4f4-ec3d-7239-a90a-48ced532e208
+[api] [Fri Nov 13 13:49:44 2026] 127.0.0.1:52302 Closing
+[api] [Fri Nov 13 13:49:45 2026] 127.0.0.1:52306 Accepted
+[api] [Fri Nov 13 13:49:45 2026] 127.0.0.1:52306 [422]: PUT /api/v1/me/profile
+[api] [Fri Nov 13 13:49:45 2026] 127.0.0.1:52306 Closing
+[api] [Fri Nov 13 13:49:45 2026] 127.0.0.1:52309 Accepted
+[api] [Fri Nov 13 13:49:45 2026] 127.0.0.1:52309 [200]: PUT /api/v1/me/profile
+[api] [Fri Nov 13 13:49:45 2026] 127.0.0.1:52309 Closing
+  ✓  12 [phone] › e2e/profile.spec.ts:17:1 › profile: edit everything, upload a photo, see it on the profile and in the sidebar (3.1s)
+[api] [Fri Nov 13 13:49:45 2026] 127.0.0.1:52319 Accepted
+[api] [Fri Nov 13 13:49:45 2026] 127.0.0.1:52319 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:45 2026] 127.0.0.1:52319 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52322 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52323 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52324 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52322 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52322 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52323 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52323 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52324 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52324 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52332 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52332 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52332 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52335 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52336 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52335 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52335 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52337 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52336 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52336 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52339 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52337 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52337 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52340 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52339 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52339 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52340 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52340 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52346 Accepted
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52346 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52346 Closing
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52349 Accepted
+[web] 1:49:46 PM [vite] (client) [console.warn] [Vue warn]: Unhandled error during execution of mounted hook 
+[web]   at <MembersPage onVnodeUnmounted=fn<onVnodeUnmounted> onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > 
+[web]   at <RouterView> 
+[web]   at <AppShell onVnodeUnmounted=fn<onVnodeUnmounted> onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > 
+[web]   at <RouterView> 
+[web]   at <App>
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52349 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:46 2026] 127.0.0.1:52349 Closing
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52357 Accepted
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52357 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52357 Closing
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52361 Accepted
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52361 [200]: GET /api/v1/health
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52361 Closing
+  ✓  13 [phone] › e2e/switch-company.spec.ts:4:1 › switch company (1.6s)
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52372 Accepted
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52372 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52372 Closing
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52375 Accepted
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52376 Accepted
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52375 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52375 Closing
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52377 Accepted
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52376 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52376 Closing
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52377 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52377 Closing
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52384 Accepted
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52384 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:47 2026] 127.0.0.1:52384 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52389 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52390 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52391 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52389 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52389 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52390 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52390 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52391 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52391 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52393 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52394 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52393 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52393 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52394 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52394 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52399 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52399 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52399 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52402 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52402 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52402 Closing
+[web] 1:49:48 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[web] 1:49:48 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52405 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52405 [201]: POST /api/v1/company/invitations
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52405 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52411 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52411 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52411 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52414 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52414 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52414 Closing
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52417 Accepted
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52417 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:48 2026] 127.0.0.1:52417 Closing
+[api] [Fri Nov 13 13:49:50 2026] 127.0.0.1:52428 Accepted
+[api] [Fri Nov 13 13:49:50 2026] 127.0.0.1:52428 [202]: POST /api/v1/auth/login-code
+[api] [Fri Nov 13 13:49:50 2026] 127.0.0.1:52428 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52432 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52432 [200]: POST /api/v1/auth/login
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52432 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52435 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52435 [200]: POST /api/v1/invitations/lookup
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52435 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52437 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52437 [200]: POST /api/v1/invitations/accept
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52437 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52443 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52444 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52443 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52443 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52445 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52444 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52444 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52445 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52445 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52455 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52455 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52455 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52458 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52459 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52460 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52458 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52458 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52459 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52459 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52460 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52460 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52462 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52463 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52462 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52462 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52463 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52463 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52469 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52469 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52469 Closing
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52472 Accepted
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52472 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:51 2026] 127.0.0.1:52472 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52477 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52477 [200]: GET /api/v1/company/members/01a1d4f5-0ad7-7249-a6e0-c9964274fed4/profile
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52477 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52479 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52479 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52479 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52482 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52482 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52482 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52485 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52485 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52485 Closing
+[web] 1:49:52 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52488 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52488 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52488 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52491 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52491 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52491 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52494 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52494 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52494 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52497 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52497 [200]: PATCH /api/v1/company/members/01a1d4f5-0ad7-7249-a6e0-c9964274fed4
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52497 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52502 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52502 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52502 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52505 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52505 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52505 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52508 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52508 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52508 Closing
+[web] 1:49:52 PM [vite] (client) [console.warn] Warning: Missing `Description` or `aria-describedby="undefined"` for DialogContent.
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52511 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52511 [200]: POST /api/v1/company/members/01a1d4f5-0ad7-7249-a6e0-c9964274fed4/disable
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52511 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52516 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52516 [200]: GET /api/v1/company
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52516 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52519 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52519 [200]: GET /api/v1/company/members?limit=100
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52519 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52522 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52522 [200]: GET /api/v1/company/invitations?limit=100
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52522 Closing
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52526 Accepted
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52526 [200]: GET /api/v1/me
+[api] [Fri Nov 13 13:49:52 2026] 127.0.0.1:52526 Closing
+[api] [Fri Nov 13 13:49:53 2026] 127.0.0.1:52531 Accepted
+[api] [Fri Nov 13 13:49:53 2026] 127.0.0.1:52532 Accepted
+[api] [Fri Nov 13 13:49:53 2026] 127.0.0.1:52531 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 13 13:49:53 2026] 127.0.0.1:52531 Closing
+[api] [Fri Nov 13 13:49:53 2026] 127.0.0.1:52532 [200]: GET /api/v1/me/profile
+[api] [Fri Nov 13 13:49:53 2026] 127.0.0.1:52532 Closing
+[api] [Fri Nov 13 13:49:53 2026] 127.0.0.1:52533 Accepted
+[api] [Fri Nov 13 13:49:53 2026] 127.0.0.1:52533 [200]: GET /api/v1/me/notifications/unread-count
+[api] [Fri Nov 13 13:49:53 2026] 127.0.0.1:52533 Closing
+  ✓  14 [phone] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (6.0s)
+
+  14 passed (48.2s)
+
+e2e: exit 0; full output, results and failure traces in web/test-results/runs/2026-11-13T12-49-04-982Z-dev
+exit=0
+
+$ scripts/smoke-web.sh
+== npm run build
+PASS  build: 63 files in dist/
+PASS  CSP meta tag present and strict: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+PASS  referrer policy: no-referrer
+PASS  no component gallery in the production build
+PASS  no remote URL in dist/index.html or dist/assets/*.css; 13 self-hosted font files
+PASS  storage origin: only in img-src and connect-src when set; absent when unset
+PASS  GET / -> 200, contains <div id="app">
+PASS  GET /assets/index-B8CdnuFX.js -> 200
+PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
+== Web smoke test passed.
+exit=0
+
+$ docker build -t prodmee-api:local api/
+#25 naming to docker.io/library/prodmee-api:local done
+exit=0
+
+$ scripts/smoke-image.sh prodmee-api:local
+== Image: prodmee-api:local
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1c. missing WEB_URL refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: WEB_URL
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  2. migrate:  INFO Nothing to migrate. 
+PASS  3. GET /api/v1/live -> 200 {"data":{"status":"ok"}}
+PASS  3. GET /api/v1/health -> HTTP/1.1 200 OK {"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}
+PASS  3. no X-Powered-By and no Server header
+PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated","message":"Sign in to continue."}}
+PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
+PASS  4. no host, password or exception message in the response
+PASS  4. GET /api/v1/live with Redis down -> 200
+PASS  4. docker logs: [2026-11-13 12:50:03] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  5. worker running Horizon after 5 s:  INFO Horizon is running. 
+PASS  5b. worker processed an image (images supervisor): The worker processed an image: 80×40 JPEG (EXIF orientation 6) → 40×40 WebP.
+PASS  5c. the four prune commands run in --dry-run; schedule:list names them and the heartbeat
+PASS  5d. two scheduler containers, one run per minute: {"202611131249":0,"202611131250":0,"202611131251":1}
+PASS  6. gd (JPEG, PNG, WebP), exif, pcntl and posix loaded: {"gd":true,"webp":true,"jpeg":true,"png":true,"exif":true,"pcntl":true,"posix":true}
+PASS  6. runs as uid 10001
+PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
+PASS  6. no dev packages in vendor/
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+== Image smoke test passed.
+exit=0
+
+$ docker run --rm -v "$PWD":/repo --workdir /repo rhysd/actionlint:1.7.12 -color=false && echo actionlint-ok
+actionlint-ok
+exit=0
+
