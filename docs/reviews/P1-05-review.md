@@ -250,8 +250,29 @@ in S7.
 
 ## CI
 
-The workflow change below was cleared by Claude on 2026-11-13. The CI run is recorded in the next
-docs commit.
+The workflow change below was cleared by Claude on 2026-11-13.
+
+`chunk/p1-05-notifications-activity` pushed at `ff80d1e` (`P1-05: walk and clearance`): https://github.com/pedram-kh/prodmee-platform/actions/runs/43475678665,
+**all five jobs green on the first run**. It was the first CI run with Horizon as the e2e worker,
+the scheduler smoke checks and the `pcntl`/`posix` extensions.
+- api: 1 m 41 s (Pest 426 passed)
+- web: 1 m 33 s
+- contract: 1 m 03 s
+- e2e: 3 m 20 s (14 passed in 1.6 m; no failure, so TD-035 did not recur)
+- image: 4 m 05 s
+
+The image log shows:
+- `PASS  5. worker running Horizon after 5 s`;
+- `PASS  5b. worker processed an image (images supervisor)`;
+- `PASS  5c. the four prune commands run in --dry-run`;
+- `PASS  5d. two scheduler containers, one run per minute: {"…1745":0,"…1746":0,"…1747":1}`;
+- `PASS  6. gd (JPEG, PNG, WebP), exif, pcntl and posix loaded`.
+
+The e2e job's worker output is not in the log, because Playwright keeps its web servers' output
+to itself. Every sign-in in the suite needs a code from the `critical` queue, which only Horizon
+serves, and all 14 tests passed. The e2e job also printed "Failed to save" for the Composer cache:
+another job had already saved that key, so this is harmless.
+
 
 The change:
 

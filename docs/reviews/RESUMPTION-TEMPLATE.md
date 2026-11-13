@@ -35,6 +35,8 @@ to `resumption-history.md`._
   - Walk passed 2026-11-13 (`P1-05-walk.md`). W6 failed at `3a377ba`, was fixed in `e5d85ea`
     (`code_not_valid`), and the re-walk passed. The CI workflow change and the push were cleared
     by Claude.
+  - First CI run with Horizon as the e2e worker, the scheduler smoke checks and `pcntl`/`posix`:
+    green at `ff80d1e`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43475678665.
   - Tech debt TD-032 to TD-034 (sign-in "where", activity retention, Horizon dashboard); TD-019
     now also covers the trigger bypass (C4).
   - TD-035: one unexplained e2e failure, not reproduced. Its next occurrence is a STOP; the

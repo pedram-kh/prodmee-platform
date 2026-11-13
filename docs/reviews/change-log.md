@@ -44,7 +44,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   `mail.outbound` left off until turned on, and the application role with `SELECT, INSERT` only on
   the activity tables (TD-019)
 - Commits: `8c9eeea` (inventory and plan), `4e961bb` (rulings), `a948e5b` (S1), `a5616fb` (S2),
-  `6fd542c` (S3), `f613cd7` (S4), `11272bf` (S5), `8246409` (S6), `2dc29cf` (S7), `c303dec` (tests), `3a377ba` (review additions), `e5d85ea` (walk fixes), the walk-and-clearance commit, the CI-run docs commit
+  `6fd542c` (S3), `f613cd7` (S4), `11272bf` (S5), `8246409` (S6), `2dc29cf` (S7), `c303dec` (tests), `3a377ba` (review additions), `e5d85ea` (walk fixes), `ff80d1e` (walk and clearance), the CI-run docs commit · Chunk-branch CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/43475678665 (all five jobs green at `ff80d1e`)
 - Review additions (A1, A2): e2e evidence kept per run (`web/scripts/e2e-run.mjs`,
   `scripts/gate-board.sh`, TD-035); prototype coverage first in every kickoff and plan
   (`PROCESS.md` §4, `CLAUDE.md` §3), applied to P1-05; the CI workflow change cleared
