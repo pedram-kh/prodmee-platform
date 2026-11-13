@@ -254,7 +254,9 @@ export async function signInByCode(page: Page, email: string, locale: string): P
   await page.getByTestId('email').fill(email)
   await page.getByTestId('send-code').click()
   await expect(page.getByTestId('code-step')).toBeVisible()
-  const mail = await waitForMail(email, since, (s) => !/invit/i.test(s))
+  // The sign-in code mail by its subject (EN/ES): since P1-05 the same inbox also gets notification
+  // mail (for example "You were added to Acme Films").
+  const mail = await waitForMail(email, since, (s) => /sign-in code|código de acceso/i.test(s))
   await page.getByTestId('code').fill(codeFrom(mail.text))
   await page.getByTestId('sign-in').click()
 }

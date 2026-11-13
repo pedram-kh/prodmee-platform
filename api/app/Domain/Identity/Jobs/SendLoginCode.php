@@ -18,7 +18,12 @@ final class SendLoginCode implements ShouldQueue
 
     public int $tries = 3;
 
-    public function __construct(public readonly string $email) {}
+    // Sign-in codes have their own lane (P1-05, P11 = A).
+    /** Sign-in codes have their own lane, so they never wait behind images (P1-05, P11 = A). */
+    public function __construct(public readonly string $email)
+    {
+        $this->onQueue('critical');
+    }
 
     public function handle(IssueLoginCode $issue): void
     {

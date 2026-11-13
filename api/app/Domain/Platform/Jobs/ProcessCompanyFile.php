@@ -17,7 +17,11 @@ final class ProcessCompanyFile implements RunsInCompany, ShouldQueue
 
     public int $tries = 3;
 
-    public function __construct(public readonly string $company, public readonly string $fileId) {}
+    public function __construct(public readonly string $company, public readonly string $fileId)
+    {
+        // Image processing has its own lane, one at a time (P1-05, P11 = A).
+        $this->onQueue('images');
+    }
 
     public function companyId(): string
     {

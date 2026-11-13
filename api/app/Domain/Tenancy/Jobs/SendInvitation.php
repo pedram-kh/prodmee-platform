@@ -25,7 +25,10 @@ final class SendInvitation implements RunsInCompany, ShouldQueue
 
     public int $tries = 3;
 
-    public function __construct(public readonly string $company, public readonly string $invitationId) {}
+    public function __construct(public readonly string $company, public readonly string $invitationId)
+    {
+        $this->onQueue('default');
+    }
 
     public function companyId(): string
     {

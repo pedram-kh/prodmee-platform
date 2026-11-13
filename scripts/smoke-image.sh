@@ -183,14 +183,21 @@ log_line=$(echo "$logs" | grep 'Health check failed' | grep '"check":"redis"' | 
 pass "4. docker logs: $(echo "$log_line" | cut -c1-160)"
 docker rm -f "${prefix}-redis-down" >/dev/null
 
-# 5. Worker role starts and keeps running.
+# 5. Worker role runs Horizon (P1-05, D8) and keeps running.
 docker run -d --name "${prefix}-worker" "${args[@]}" "$image" worker >/dev/null
 sleep 5
 [ "$(docker inspect -f '{{.State.Running}}' "${prefix}-worker")" = "true" ] || {
     docker logs "${prefix}-worker" >&2
     fail "5. worker stopped within 5 s"
 }
-pass "5. worker running after 5 s"
+status=""
+for _ in $(seq 1 20); do
+    status=$(docker run --rm "${args[@]}" "$image" artisan horizon:status 2>&1 || true)
+    [[ "$status" == *"running"* ]] && break
+    sleep 1
+done
+[[ "$status" == *"running"* ]] || { docker logs "${prefix}-worker" >&2; fail "5. Horizon is not running: $status"; }
+pass "5. worker running Horizon after 5 s: $(echo "$status" | tr -s ' ' | tail -1)"
 
 # 5b. The worker processes an image end to end (P1-04 C3): files:check-worker queues a JPEG with an
 # EXIF orientation; the running worker decodes it with GD and writes a WebP variant to storage.
@@ -198,13 +205,41 @@ out=$(docker run --rm "${args[@]}" "$image" artisan files:check-worker --timeout
     docker logs "${prefix}-worker" >&2
     fail "5b. the worker did not process an image: $out"
 }
-pass "5b. worker processed an image: ${out}"
+pass "5b. worker processed an image (images supervisor): ${out}"
 docker rm -f "${prefix}-worker" >/dev/null
 
+# 5c. Every scheduled command runs in the image in --dry-run (P1-05, C5), and the schedule names them.
+for cmd in "files:prune" "auth:prune" "notifications:prune" "jobs:prune-failed"; do
+    out=$(docker run --rm "${args[@]}" "$image" artisan $cmd --dry-run 2>&1) || fail "5c. $cmd --dry-run failed: $out"
+    [[ "$out" == *"Dry run"* ]] || fail "5c. $cmd --dry-run did not say so: $out"
+done
+list=$(docker run --rm "${args[@]}" "$image" artisan schedule:list 2>&1) || fail "5c. schedule:list failed: $list"
+for cmd in "scheduler:heartbeat" "files:prune" "auth:prune" "notifications:prune" "jobs:prune-failed"; do
+    [[ "$list" == *"$cmd"* ]] || fail "5c. the schedule does not name $cmd: $list"
+done
+pass "5c. the four prune commands run in --dry-run; schedule:list names them and the heartbeat"
+
+# 5d. Two scheduler containers run a task once, not twice (C5): both run schedule:work; the heartbeat
+# (every minute, onOneServer) counts its runs per minute in Redis. Wait past a minute boundary.
+docker run -d --name "${prefix}-scheduler-1" "${args[@]}" "$image" scheduler >/dev/null
+docker run -d --name "${prefix}-scheduler-2" "${args[@]}" "$image" scheduler >/dev/null
+sleep $((60 - $(date +%S | sed 's/^0//') + 15))
+for n in 1 2; do
+    [ "$(docker inspect -f '{{.State.Running}}' "${prefix}-scheduler-$n")" = "true" ] || {
+        docker logs "${prefix}-scheduler-$n" >&2
+        fail "5d. scheduler $n stopped"
+    }
+done
+beats=$(docker run --rm "${args[@]}" "$image" artisan scheduler:heartbeat --show=3 2>&1 | tail -1)
+[[ "$beats" =~ :1[,}] ]] || fail "5d. no heartbeat in the last 3 minutes: $beats"
+[[ ! "$beats" =~ :[2-9] ]] || fail "5d. a task ran more than once in a minute with two schedulers: $beats"
+pass "5d. two scheduler containers, one run per minute: $beats"
+docker rm -f "${prefix}-scheduler-1" "${prefix}-scheduler-2" >/dev/null
+
 # 6. Image facts: non-root, no inherited HEALTHCHECK, no dev packages, no log files inside.
-exts=$(docker run --rm --entrypoint php "$image" -r 'echo json_encode(["gd" => extension_loaded("gd"), "webp" => function_exists("gd_info") && (gd_info()["WebP Support"] ?? false), "jpeg" => function_exists("gd_info") && (gd_info()["JPEG Support"] ?? false), "png" => function_exists("gd_info") && (gd_info()["PNG Support"] ?? false), "exif" => extension_loaded("exif")]);')
-[ "$exts" = '{"gd":true,"webp":true,"jpeg":true,"png":true,"exif":true}' ] || fail "6. image extensions: $exts"
-pass "6. gd (JPEG, PNG, WebP) and exif loaded: $exts"
+exts=$(docker run --rm --entrypoint php "$image" -r 'echo json_encode(["gd" => extension_loaded("gd"), "webp" => function_exists("gd_info") && (gd_info()["WebP Support"] ?? false), "jpeg" => function_exists("gd_info") && (gd_info()["JPEG Support"] ?? false), "png" => function_exists("gd_info") && (gd_info()["PNG Support"] ?? false), "exif" => extension_loaded("exif"), "pcntl" => extension_loaded("pcntl"), "posix" => extension_loaded("posix")]);')
+[ "$exts" = '{"gd":true,"webp":true,"jpeg":true,"png":true,"exif":true,"pcntl":true,"posix":true}' ] || fail "6. image extensions: $exts"
+pass "6. gd (JPEG, PNG, WebP), exif, pcntl and posix loaded: $exts"
 
 uid=$(docker run --rm --entrypoint id "$image" -u)
 [ "$uid" != 0 ] || fail "6. the image runs as root"

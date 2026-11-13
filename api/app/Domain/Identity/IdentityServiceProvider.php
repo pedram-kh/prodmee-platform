@@ -4,6 +4,7 @@ namespace App\Domain\Identity;
 
 use App\Domain\Identity\Console\CreateUserCommand;
 use App\Domain\Identity\Console\DisableUserCommand;
+use App\Domain\Identity\Console\PruneAuthCommand;
 use App\Domain\Identity\Models\PersonalAccessToken;
 use App\Domain\Identity\Models\Profile;
 use App\Domain\Identity\Models\User;
@@ -43,7 +44,7 @@ class IdentityServiceProvider extends ServiceProvider
         $files->referencedBy(Profiles::PHOTO, fn (array $fileIds) => $this->app->make(Profiles::class)->photosInUse($fileIds));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateUserCommand::class, DisableUserCommand::class]);
+            $this->commands([CreateUserCommand::class, DisableUserCommand::class, PruneAuthCommand::class]);
         }
     }
 

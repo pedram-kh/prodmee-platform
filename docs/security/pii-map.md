@@ -31,6 +31,7 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | invitations.invited_by, accepted_at, last_sent_at, send_count | Who invited whom, and when it was sent and accepted (audit) | No | Inviter kept as id (set null if the account is deleted) | 1 |
 | company_user.user_id, job_title | Membership of a company, and the person's job title there | Yes (own memberships) | Membership disabled; job title cleared | 1 |
 | companies.created_by | Who created the company | No | Set null when the account is deleted | 1 |
+| failed_jobs.payload, exception | A failed job's payload: a failed sign-in-code job holds an email (P1-05) | No | Deleted 7 days after failing (`jobs:prune-failed`) | 1 |
 | (queue) `SendInvitation` job payload | Company and invitation ids only; no email, no token (the token is generated inside the job) | No | Not stored | 1 |
 | user_files.* | A person's uploaded files (the profile photo: owner, uploader, sizes, image dimensions, storage key) | Yes (the image) | Objects removed (`files:prune` after soft delete); rows kept as purged | 1 |
 | company_files.uploaded_by | Who uploaded a company file (the logo) | No (the company's record) | Set null when the account is deleted | 1 |

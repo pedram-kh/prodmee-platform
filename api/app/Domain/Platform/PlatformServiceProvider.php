@@ -4,8 +4,10 @@ namespace App\Domain\Platform;
 
 use App\Domain\Platform\Console\CheckWorkerCommand;
 use App\Domain\Platform\Console\FeatureSetCommand;
+use App\Domain\Platform\Console\PruneFailedJobsCommand;
 use App\Domain\Platform\Console\PruneFilesCommand;
 use App\Domain\Platform\Console\PruneNotificationsCommand;
+use App\Domain\Platform\Console\SchedulerHeartbeatCommand;
 use App\Domain\Platform\Console\StorageCorsCommand;
 use App\Domain\Platform\Services\FileCollections;
 use App\Domain\Platform\Services\Flags;
@@ -39,7 +41,7 @@ class PlatformServiceProvider extends ServiceProvider
         Event::listen(MessageSending::class, [OutboundMailGate::class, 'handle']);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([StorageCorsCommand::class, PruneFilesCommand::class, CheckWorkerCommand::class, FeatureSetCommand::class, PruneNotificationsCommand::class]);
+            $this->commands([StorageCorsCommand::class, PruneFilesCommand::class, CheckWorkerCommand::class, FeatureSetCommand::class, PruneNotificationsCommand::class, PruneFailedJobsCommand::class, SchedulerHeartbeatCommand::class]);
         }
     }
 }

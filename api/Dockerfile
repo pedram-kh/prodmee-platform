@@ -27,8 +27,11 @@ COPY . .
 # stage to its own paths below; it must not also sit in /app (P0-03 workflow review, W1).
 RUN rm -rf docker
 # post-autoload-dump runs `artisan package:discover`, which boots the application: a config file
-# that needs a dev package fails the build here (P0-03, S1).
-RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction
+# that needs a dev package fails the build here (P0-03, S1). Horizon requires ext-pcntl and
+# ext-posix (P1-05): this Composer stage lacks them, the runtime stage has them; smoke-image.sh
+# check 6 asserts they are loaded there and check 5 that Horizon runs.
+RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction \
+        --ignore-platform-req=ext-pcntl --ignore-platform-req=ext-posix
 
 # Dev-package guard: the image must never contain require-dev packages (Pest, Larastan, Scramble…).
 RUN php -r '$i = require "vendor/composer/installed.php"; \

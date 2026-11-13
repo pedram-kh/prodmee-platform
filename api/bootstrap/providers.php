@@ -4,10 +4,12 @@ use App\Domain\Identity\IdentityServiceProvider;
 use App\Domain\Platform\PlatformServiceProvider;
 use App\Domain\Tenancy\TenancyServiceProvider;
 use App\Providers\AppServiceProvider;
+use App\Providers\HorizonServiceProvider;
 
 return [
-    AppServiceProvider::class,
-    PlatformServiceProvider::class,
     IdentityServiceProvider::class,
+    PlatformServiceProvider::class,
     TenancyServiceProvider::class,
+    AppServiceProvider::class,
+    HorizonServiceProvider::class,
 ];

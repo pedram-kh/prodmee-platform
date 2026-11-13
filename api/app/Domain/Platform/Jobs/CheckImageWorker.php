@@ -20,7 +20,11 @@ final class CheckImageWorker implements ShouldQueue
 
     public int $tries = 1;
 
-    public function __construct(public readonly string $prefix) {}
+    public function __construct(public readonly string $prefix)
+    {
+        // Image processing has its own lane, one at a time (P1-05, P11 = A).
+        $this->onQueue('images');
+    }
 
     public function handle(ObjectStore $store, ImageProcessor $images, FileCollections $collections): void
     {

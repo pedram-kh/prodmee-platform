@@ -51,9 +51,17 @@ case "$role" in
         exec frankenphp run --config /etc/frankenphp/Caddyfile
         ;;
     worker)
+        # Horizon (P1-05, D8): supervisors critical, default and images (config/horizon.php).
         check_settings
         php artisan optimize --no-interaction
-        exec php artisan queue:work redis --sleep=1 --tries=3 --no-interaction
+        exec php artisan horizon --no-interaction
+        ;;
+    scheduler)
+        # The scheduler (P1-05, D9): runs routes/console.php every minute; each task on one
+        # server only, so a second scheduler container never runs a task twice (C5).
+        check_settings
+        php artisan optimize --no-interaction
+        exec php artisan schedule:work --no-interaction
         ;;
     migrate)
         check_settings
@@ -63,7 +71,7 @@ case "$role" in
         exec php artisan "$@"
         ;;
     *)
-        echo "usage: prodmee-entrypoint web | worker | migrate | artisan <command>" >&2
+        echo "usage: prodmee-entrypoint web | worker | scheduler | migrate | artisan <command>" >&2
         exit 64
         ;;
 esac
