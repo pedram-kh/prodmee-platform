@@ -18,6 +18,7 @@ use function Pest\Laravel\patchJson;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\putJson;
 use function Pest\Laravel\travel;
+use function Pest\Laravel\withoutExceptionHandling;
 
 /*
 | Every D3 event is recorded once, with the right actor and properties (P1-05 S2). Activity rows are
@@ -74,6 +75,9 @@ test('signing in records auth.signed_in; a wrong code records auth.sign_in_faile
     postJson('/api/v1/auth/login', ['email' => 'ana@example.test', 'code' => $code === '000000' ? '000001' : '000000'])->assertStatus(422);
     postJson('/api/v1/auth/login', ['email' => 'ana@example.test', 'code' => $code])->assertOk();
     postJson('/api/v1/auth/login', ['email' => 'nobody@example.test', 'code' => '123456'])->assertStatus(422);
+    // An existing account with no live code: refused, and nothing recorded (inventory I1).
+    User::factory()->create(['email' => 'nocode@example.test']);
+    postJson('/api/v1/auth/login', ['email' => 'nocode@example.test', 'code' => '123456'])->assertStatus(422);
 
     expect(accountRows($user))->toBe([
         ['event' => 'auth.sign_in_failed', 'actor_id' => null, 'properties' => ['reason' => 'wrong_code']],
@@ -87,6 +91,9 @@ test('the fifth wrong code records auth.locked', function () {
     foreach (range(1, 5) as $i) {
         postJson('/api/v1/auth/login', ['email' => 'ana@example.test', 'code' => $code === '000000' ? '000001' : '000000'])->assertStatus(422);
     }
+
+    // A sixth try on the locked code is refused and records nothing more.
+    postJson('/api/v1/auth/login', ['email' => 'ana@example.test', 'code' => $code])->assertStatus(422);
 
     $events = array_column(accountRows($user), 'event');
     expect(array_count_values($events))->toBe(['auth.sign_in_failed' => 5, 'auth.locked' => 1]);
@@ -182,7 +189,7 @@ test('if the record cannot be written, the change itself rolls back (activity is
     // afterwards). The function is the append-only one, so the error is SQLSTATE 42501.
     DB::unprepared('CREATE TRIGGER test_refuse_insert BEFORE INSERT ON company_activity FOR EACH ROW EXECUTE FUNCTION prodmee_refuse_change()');
 
-    $this->withoutExceptionHandling();
+    withoutExceptionHandling();
     expect(fn () => patchJson("/api/v1/company/members/{$id}", ['role' => 'admin'], actingInCompany($owner, $company)))
         ->toThrow(QueryException::class);
     expect(membershipOf($company, $member)->fresh()?->role->value)->toBe('member');

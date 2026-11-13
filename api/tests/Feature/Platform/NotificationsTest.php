@@ -72,6 +72,17 @@ test('a role change, disable and enable notify the member, never the actor', fun
         ->and(typesOf($admin))->toBe([]);
 });
 
+test('the notifier itself never notifies the person who acted, even when they are the recipient', function () {
+    Queue::fake();
+    $company = makeCompany();
+    $owner = memberOf($company, 'owner');
+
+    DB::transaction(fn () => app(Notifications::class)->notify(NotificationType::RoleChanged, $owner->id, $owner->id, $company->id, ['role' => 'admin']));
+
+    expect(Notification::query()->count())->toBe(0);
+    Queue::assertNotPushed(SendNotificationMail::class);
+});
+
 test('company:create notifies the new owner', function () {
     Mail::fake();
     $owner = User::factory()->create(['email' => 'owner@example.test']);

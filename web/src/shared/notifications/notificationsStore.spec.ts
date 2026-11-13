@@ -61,4 +61,19 @@ describe('useNotificationsStore (polling)', () => {
     await vi.advanceTimersByTimeAsync(ERROR_POLL_MS - POLL_MS * 3)
     expect(api.v1MeNotificationsUnread).toHaveBeenCalledTimes(5)
   })
+
+  it('an answer that arrives after the page was hidden schedules nothing', async () => {
+    let answer: (value: never) => void = () => {}
+    vi.mocked(api.v1MeNotificationsUnread).mockImplementation(
+      () => new Promise((resolve) => (answer = resolve)),
+    )
+    const store = useNotificationsStore()
+    store.start()
+    expect(api.v1MeNotificationsUnread).toHaveBeenCalledTimes(1)
+    setVisibility('hidden')
+    answer(reply(200, 3))
+    await vi.advanceTimersByTimeAsync(POLL_MS * 10)
+    expect(store.unread).toBe(3)
+    expect(api.v1MeNotificationsUnread).toHaveBeenCalledTimes(1)
+  })
 })
