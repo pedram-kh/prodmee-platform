@@ -34,7 +34,8 @@ to `resumption-history.md`._
     scratch branches deleted.
 - Open threads:
   - Walk passed 2026-11-13 (`P1-03-walk.md`): the first walk failed W3 (F5, fixed in `ee7062c`);
-    the re-walk passed W3 and W7. Claude cleared the push.
+    the re-walk passed W3 and W7. Claude cleared the push. Chunk-branch CI green at `f94761c`:
+    https://github.com/pedram-kh/prodmee-platform/actions/runs/43335654023.
   - Tech debt TD-023 (e2e Chromium only), TD-024 (EP and Crew styles), TD-025 (the switcher's
     "—": a "Choose a company" prompt, trigger P1-04); TD-011, TD-012 to
     TD-017, TD-019 to TD-022 unchanged.

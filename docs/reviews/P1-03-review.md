@@ -1,7 +1,8 @@
 # P1-03 App shell and design system — review
 
 Status: **Cleared — walk passed** (2026-11-13; walk: `P1-03-walk.md`; first walk at `9a09887` found
-F5 in W3, re-walk at `ee7062c` passed W3 and W7) · Branch: `chunk/p1-03-shell` · Pushed after
+F5 in W3, re-walk at `ee7062c` passed W3 and W7) · Branch: `chunk/p1-03-shell` · **Chunk branch CI: all five jobs green at `f94761c`**:
+https://github.com/pedram-kh/prodmee-platform/actions/runs/43335654023 · Pushed after
 clearance (`chunk/p1-03-shell`, then `main` by fast-forward after a green run at that exact commit,
 TD-008) · Commits:
 - `a515a83` inventory and plan;
@@ -379,6 +380,18 @@ Both scratch branches and the temporary local branch are deleted.
 - 52 screenshots in `docs/reviews/P1-03-screenshots/`, `{desktop,phone}-{en,es}-NN-*.png` (13 per
   profile, including `13-user-menu` since the walk fixes), taken with `PRODMEE_E2E_SHOTS`. The ES-desktop and EN-phone sets come from the swapped
   run. Six `prototype-*.png` files sit beside them for comparison.
+
+## CI at the chunk tip (after clearance)
+
+`chunk/p1-03-shell` pushed at `f94761c` (`P1-03: walk and clearance`): https://github.com/pedram-kh/prodmee-platform/actions/runs/43335654023, **all five jobs
+green**.
+- api 1 m 21 s
+- contract 1 m 37 s
+- web 1 m 39 s
+- image 2 m 22 s
+- e2e 2 m 50 s
+
+`main` fast-forwards to the chunk tip after a green run at that exact commit (TD-008).
 
 ## For Pedram's walk
 

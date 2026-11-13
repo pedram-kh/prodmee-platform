@@ -33,8 +33,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Deploy obligation: none
 - Commits: `a515a83` (inventory and plan), `49f71a4` (feature, S1–S6), `5e34a0c` (review fixes
   F1–F4), `1041479` (dialog tests strengthened, BR4/BR5), `e25b9f9` (e2e environment fix), `9a09887` (docs),
-  `ee7062c` (walk fixes F5–F7: the user menu had no surface), the walk-and-clearance commit, the
-  CI-run docs commit · CI proof on deleted scratch branches: baseline green
+  `ee7062c` (walk fixes F5–F7: the user menu had no surface), `f94761c` (walk and clearance), the
+  CI-run docs commit · Chunk-branch CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/43335654023 (all five jobs green at `f94761c`) · CI proof on deleted scratch branches: baseline green
   https://github.com/pedram-kh/prodmee-platform/actions/runs/43326186350, BR3 red
   https://github.com/pedram-kh/prodmee-platform/actions/runs/43326671095 (the first baseline,
   https://github.com/pedram-kh/prodmee-platform/actions/runs/43303386520, was red: the trap below)
