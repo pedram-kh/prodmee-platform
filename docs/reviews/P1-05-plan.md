@@ -697,3 +697,51 @@ The application-log lines stay (D3); the rows are the audit record.
 ## Deploy-log entry
 
 deploy-log entry: none (no environment yet).
+
+## Rulings
+
+Cleared to build on 2026-11-13 by Claude (CTO), relayed by Pedram.
+
+- **P1–P16 = A throughout:**
+  - database triggers for append-only;
+  - keep all activity for now;
+  - sign-in rows hold no IP or device;
+  - `platform_activity` for global flag changes;
+  - `mail.outbound` on for `APP_ENV=local` and off elsewhere;
+  - a `MessageSending` listener;
+  - notification defaults as proposed;
+  - 30 s polling, paused when hidden;
+  - the bell in the header bar;
+  - the Horizon dashboard not exposed;
+  - three supervisors;
+  - retention as proposed;
+  - owners and admins read company activity;
+  - activity written in the action's transaction;
+  - our own notifications table;
+  - erasure as proposed.
+- **Cleared changes:**
+  - `laravel/horizon` and `laravel/pennant`;
+  - the entrypoint change (`worker` runs Horizon; a new `scheduler` role);
+  - the smoke checks;
+  - the e2e worker change.
+
+Conditions:
+- **C1. `mail.outbound` fails safe.** If the flag cannot be read (the store is down, an exception),
+  non-exempt mail is not sent and the failure is logged; sign-in codes are still sent. Tests for
+  both, and a break-revert.
+- **C2. The sign-in-code exemption cannot be forged.**
+  - The exempting marker is set only by that mailable, in code.
+  - It is stripped before sending, so it never leaves the server.
+  - No user-controlled value (a name, a company name, a subject, any field) can set it.
+  - A negative test with a hostile value, and a break-revert.
+- **C3. A tech-debt row:** the sign-in history shows when, not where (P3). The "where" arrives with
+  the device list (TD-015, P1-07), in an erasable table.
+- **C4. The trigger's superuser bypass** (inventory I2) is recorded against TD-019, so it is closed
+  with the application's database role at the Staging chunk.
+- **C5. The scheduler role:** the smoke test proves that it starts, that it runs one scheduled
+  command in dry-run, and that two scheduler containers do not run a command twice. If that cannot
+  be proven locally, it becomes a tech-debt row for Staging.
+- **C6.** These rulings are appended here.
+
+Process: build on this branch, each sub-step green. The CI workflow change needs workflow clearance
+before any push. Nothing is pushed.
