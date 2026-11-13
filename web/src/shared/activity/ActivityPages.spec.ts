@@ -55,6 +55,27 @@ describe('CompanyActivityPage', () => {
     expect(api.v1CompanyActivity).not.toHaveBeenCalled()
   })
 
+  it('loads once the companies arrive after the page mounted (a direct page load)', async () => {
+    vi.mocked(api.v1MeCompanies).mockResolvedValue(
+      reply(200, { data: [{ id: ACME, name: 'Acme', role: 'owner', logo: null }] }),
+    )
+    vi.mocked(api.v1CompanyMembersIndex).mockResolvedValue(
+      reply(200, { data: [], meta: { nextCursor: null } }),
+    )
+    vi.mocked(api.v1CompanyActivity).mockResolvedValue(
+      reply(200, { data: [], meta: { nextCursor: null } }),
+    )
+    setCompany(ACME)
+    const wrapper = mountUi(CompanyActivityPage)
+    await flushPromises()
+    expect(api.v1CompanyActivity).not.toHaveBeenCalled()
+    await useCompanyStore().load()
+    await flushPromises()
+    expect(api.v1CompanyActivity).toHaveBeenCalledTimes(1)
+    expect(api.v1CompanyMembersIndex).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('[data-test="activity-forbidden"]').exists()).toBe(false)
+  })
+
   it('shows sentences, filters by event and person, and loads more', async () => {
     await asRole('admin')
     vi.mocked(api.v1CompanyMembersIndex).mockResolvedValue(

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { History } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
@@ -60,14 +60,23 @@ async function load(more = false): Promise<void> {
   loaded.value = true
 }
 
-onMounted(async () => {
-  await load()
-  if (!manages.value) return
+async function loadPeople(): Promise<void> {
   const members = await v1CompanyMembersIndex({ limit: 100 })
   if (members.status === 200) {
     people.value = members.data.data.map((m) => ({ value: m.user.id, label: m.user.name }))
   }
-})
+}
+
+// On a direct page load the companies arrive after the page mounts: load once the role is known.
+watch(
+  manages,
+  (allowed) => {
+    if (!allowed) return
+    void load()
+    void loadPeople()
+  },
+  { immediate: true },
+)
 watch([event, actor], () => void load())
 watch(
   () => company.activeId,

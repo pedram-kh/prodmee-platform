@@ -6,7 +6,9 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Models\AccountActivity;
 use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Tenancy\Models\Company;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\PendingCommand;
 
@@ -169,6 +171,21 @@ test('role changes record from and to; disable and enable are recorded', functio
         ['member.disabled', $owner->id, 'membership', []],
         ['member.enabled', $owner->id, 'membership', []],
     ]);
+});
+
+test('if the record cannot be written, the change itself rolls back (activity is in the action\'s transaction)', function () {
+    $company = makeCompany();
+    $owner = memberOf($company, 'owner');
+    $member = memberOf($company, 'member');
+    $id = membershipOf($company, $member)->id;
+    // Make every company_activity insert fail, inside this test's own transaction (rolled back
+    // afterwards). The function is the append-only one, so the error is SQLSTATE 42501.
+    DB::unprepared('CREATE TRIGGER test_refuse_insert BEFORE INSERT ON company_activity FOR EACH ROW EXECUTE FUNCTION prodmee_refuse_change()');
+
+    $this->withoutExceptionHandling();
+    expect(fn () => patchJson("/api/v1/company/members/{$id}", ['role' => 'admin'], actingInCompany($owner, $company)))
+        ->toThrow(QueryException::class);
+    expect(membershipOf($company, $member)->fresh()?->role->value)->toBe('member');
 });
 
 test('a refused change under the last-owner guard records nothing', function () {
