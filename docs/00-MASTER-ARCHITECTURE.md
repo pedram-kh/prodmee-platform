@@ -1,6 +1,6 @@
 # 00 — Master Architecture
 
-Status: Draft v1 · 2026-11-11 · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.1 · 2026-11-13 (§11 files as built in P1-04) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 This document is the technical foundation for the new Prodmee platform. It describes the system
 we are building to its final shape (the vJul23 prototype), even though we build it one phase at a
@@ -222,15 +222,27 @@ seconds or calling an external service in bulk goes to a queue. The UI shows job
 
 ## 11. Files
 
-- One `files` table, attachable to any owner (project, story, greenlight quadrant, post, message,
-  application) with a `collection` (cover, script, bible, budget, deck, dailies, ...) and a
-  `visibility`.
-- Upload: the API issues a presigned PUT; the browser uploads directly to S3; the API records the file.
-- Download: short-lived presigned GET URLs, generated per request after a policy check.
+- Two tables, one implementation (P1-04, P1 = A): `company_files` (company-owned, fail-closed scope)
+  and `user_files` (owned by a person). Each file belongs to a `collection` (profile photo, company
+  logo; later cover, script, bible, budget, deck, dailies, ...) that fixes its allowed types, size,
+  pixel limits and variants (`config/prodmee/files.php`).
+- Upload (P1-04, P2 = A): the API issues a **presigned POST policy** bound to a server-built key, the
+  declared type and a size range (a presigned PUT signs only the host and enforces neither). The
+  browser posts the file straight to S3. The API then **confirms** it: the object exists, its size
+  is within the limit, and its first bytes are the declared format. Images are processed in the
+  worker (below); the file becomes `ready` and the owning domain attaches it.
+- Download: short-lived presigned GET URLs, generated after a policy check, with the response type
+  and disposition forced. Image URLs are signed from the start of a 5-minute window (valid 15
+  minutes), so the browser can cache them (P6 = A).
+- Images (P1-04, P3 = A): the worker checks the header's pixel and side limits before decoding,
+  applies the EXIF orientation, writes 512px and 128px WebP variants with GD, and deletes the
+  original. Nothing of the uploaded file is served.
 - Processing (PDF text, page images, cover cropping) runs in the worker, which has Poppler installed.
   This replaces the prototype's in-browser PDF.js work.
-- Uploaded files are scanned by type and size limits per collection; S3 keys never contain user input
-  beyond a slug.
+- Uploaded files are checked by type and size limits per collection; S3 keys never contain user
+  input. Virus scanning arrives with the first document collection (TD-028).
+- Clean-up: `files:prune` removes the objects of expired uploads and of soft-deleted files after
+  their retention period, never a referenced file (P1-04 C2; scheduling TD-026).
 
 ## 12. Notifications and activity
 

@@ -2,6 +2,24 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-025 — Company switcher shows "—" instead of a "Choose a company" prompt
+- Where: `web/src/shared/company/CompanySwitcher.vue` (and the home page's company card)
+- What we accepted: 2026-11-13, P1-03 walk. With several companies and none chosen yet, the
+  switcher's empty option reads "—" and home shows no company card until one is picked (P1-02
+  behaviour, unchanged in P1-03).
+- Risk: a user with several companies may not see that they must choose one first.
+- Mitigation today: the switcher is the first control in the sidebar and lists every company with
+  its role.
+- Triggered by: P1-04.
+- Resolution: a translated "Choose a company" placeholder in the switcher and a matching prompt on
+  home, with Vitest and e2e coverage.
+- Owner: Claude Code
+- Status: **closed 2026-11-13 (P1-04)**
+- Closing note (2026-11-13, P1-04 S4, D9): with several companies and none chosen, the switcher's
+  placeholder reads "Choose a company" / "Elige una empresa", and home shows a prompt to choose one.
+  `AppShell.spec.ts` ("with several companies and none chosen, the switcher asks to choose one")
+  and the e2e `switch company` test check both, in EN and ES.
+
 ### TD-018 — API validation `fields` messages are English for every locale
 - Where: `api/lang/` (only `errors.php` and `auth.php` are translated)
 - What we accepted: 2026-11-12, P1-01. Error codes and `message` follow `Accept-Language` (en, es).

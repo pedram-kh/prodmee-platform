@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1 · 2026-11-11 · Owner: Claude (CTO)
+Status: v1.1 · 2026-11-13 (P1-04: uploads, images, profiles) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -72,8 +72,23 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
 - In transit: HTTPS everywhere (ACM), HSTS. At rest: RDS and S3 encryption, S3 buckets private.
 - Secrets in Secrets Manager; company API keys encrypted with Laravel encryption, write-only in the UI
   (last 4 shown).
-- Uploads: allowed types and size limits per collection, content type checked server-side, keys never
-  built from raw user input.
+- Uploads (since P1-04):
+  - per collection: allowed types (JPEG, PNG, WebP; no SVG), a byte limit (photo 8 MB, logo 2 MB),
+    40 MP and 8,000 px a side; 20 upload requests per user per hour;
+  - the browser posts to storage with a **POST policy** bound to the server-built key, the declared
+    type and the size range; the API then checks the object exists, its size, and its magic bytes
+    (the stored Content-Type is only the uploader's claim);
+  - images are decoded and re-encoded by the worker (EXIF, GPS and anything appended are dropped);
+    the original is deleted;
+  - keys never contain client input; the browser never sees a key, only signed URLs;
+  - image URLs are presigned GETs with a forced `image/webp`, `inline`; valid 15 minutes, stable
+    within 5-minute windows; never logged; pages send no referrer;
+  - a file the viewer may not see answers 404; company files are behind the company scope;
+  - the bucket's CORS rule allows the web origins only (`storage:cors`; staging TD-007), and the
+    CSP adds the storage origin to `img-src` and `connect-src` only (`VITE_STORAGE_ORIGIN`).
+- Profiles (since P1-04): `public` is visible to anyone signed in; `private` (the default) only to
+  the owner and, through the company route, to members of a company both are active in (externals
+  excluded). Links must be https; headline and bio are rendered as text.
 - Web app: Content Security Policy, no inline scripts, `X-Frame-Options: DENY`, no secrets in the bundle.
   Since P1-01 the production build carries `default-src 'self'; script-src 'self'; style-src 'self';
   img-src 'self' data:; font-src 'self'; connect-src 'self' [API origin]; base-uri 'self';

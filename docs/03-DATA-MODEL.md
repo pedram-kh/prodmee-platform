@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1 · 2026-11-11 · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.1 · 2026-11-13 (P1-04: profiles and files as built; the C-or-P rule) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -42,6 +42,16 @@ Notation below: `→ table` is a foreign key. `?` means nullable. Indexes are li
 | `profile_credits` | U | profile_id, title, role, year?, source (`manual`, `imdb`), verified boolean, position | |
 | `notification_preferences` | U | user_id, event_type, in_app boolean, email boolean | |
 
+**As built in P1-04** (rulings P7–P10 = A):
+- `profiles`: no row until the person saves (or a photo becomes ready); `visibility` defaults to
+  `private`, and `connections` is refused by validation until phase 5 (the column allows it).
+  `languages` (at most 6, ISO 639-1) and `skills` (at most 20) are `text[]` with check constraints.
+  `links` keys: `imdb`, `linkedin`, `instagram`, `facebook`, `vimeo`, `website` (https; the known
+  networks on their own host). `photo_file_id` → `user_files`.
+- `profile_roles` (at most 5), `profile_locations` (at most 3, ISO 3166-1 alpha-2 country) and
+  `profile_credits` (at most 50; `source` always `manual`, `verified` always false) are replaced
+  whole on save. No `notification_preferences` yet (P1-05).
+
 ## 3. Tenancy (phase 1)
 
 | Table | Scope | Columns | Notes |
@@ -61,18 +71,41 @@ Notation below: `→ table` is a foreign key. `?` means nullable. Indexes are li
 - `company_user.status = invited` is allowed but unused: the membership row is created at
   acceptance; pending state lives in `invitations`.
 - No cascades: foreign keys to `companies` and `users` restrict deletion.
+- P1-04: `companies.logo_file_id` → `company_files` (set only when a logo is ready).
 
 ## 4. Platform (phase 1)
 
 | Table | Scope | Columns | Notes |
 |---|---|---|---|
 | `files` | C or P | company_id?, owner_type, owner_id, collection, name, label?, mime_type, size_bytes, s3_key, checksum?, visibility (`private`, `company`, `public`, `gated`), is_current boolean, version integer, uploaded_by, processed_at?, meta jsonb (page_count, duration, dimensions) | One table for every file. `company_id` null for platform-owned files (story docs, profile photos, crew showreels) |
-| `notifications` | U | user_id, company_id?, type, data jsonb, read_at?, emailed_at? | Laravel database notifications |
+| `notifications` | U | user_id, company_id?, type, data jsonb, read_at?, emailed_at? | Laravel database notifications. The company a notification concerns becomes a named reference (for example `about_company_id`) or a value in `data`, never `company_id` (rule below) |
 | `activity_log` | C or P | company_id?, actor_id?, subject_type, subject_id, event, properties jsonb, created_at | Append-only; no updates or deletes |
 | `usage_events` | C or P | company_id?, user_id?, feature (`sicala`, `autofill`, `breakdown`, `image`), model, input_tokens, output_tokens, cache_read_tokens, cost_minor, currency, subject_type?, subject_id?, created_at | Indexed (company_id, created_at) |
 | `ai_model_prices` | P | model, input_per_mtok_minor, output_per_mtok_minor, cache_read_per_mtok_minor, currency, valid_from | Cost per model, history kept |
 | `features` | P | Pennant standard | Feature flags |
 | `legacy_id_map` | P | source_table, legacy_id, new_table, new_id, imported_at, unique(source_table, legacy_id) | Import only |
+
+**The C-or-P rule (P1-04, P1 = A; `docs/security/tenancy.md` contract 8).** A row is owned by a
+company (scope C: `company_id` not null, `BelongsToCompany`) or by a person (scope U: `user_id` not
+null), never optionally both. A domain that needs both gets two tables sharing one implementation:
+- `files` → **`company_files`** (C) and **`user_files`** (U), built in P1-04.
+- `activity_log` → `company_activity` (C) and `account_activity` (U), in P1-05.
+- `usage_events` → `company_usage_events` (C) and `user_usage_events` (U), in P1-06.
+- `ai_conversations` → company-door conversations (C) and personal ones (U), in P1-06.
+- `checklist_templates` → platform defaults (P) and a company's own copies (C), in phase 2.
+- `notifications` is U only (above).
+
+A column that refers to a company without owning the row is named for its role (`as_company_id`,
+`about_company_id`) and never scopes.
+
+**As built in P1-04: `user_files` and `company_files`** share these columns: `id`, the owner
+(`user_id` or `company_id`), `collection` (`profile_photo`, `company_logo`), `status` (`pending`,
+`processing`, `ready`, `rejected`), `rejection_reason?`, `declared_type`, `declared_bytes`, `s3_key`
+(server-built: `<user|company>-files/<owner>/<file>`; no client input), `mime_type?` (detected),
+`size_bytes?`, `meta` (width, height, variants), `uploaded_by?`, `processed_at?`, `purged_at?`
+(`files:prune` removed the objects), `deleted_at?`. Not built yet: `owner_type`/`owner_id`, `name`,
+`label`, `checksum`, `visibility`, `is_current`, `version`; they arrive with the first document
+collection (phase 2).
 
 ## 5. Sícala (phase 1 core)
 

@@ -82,7 +82,7 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
+Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
 from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```
@@ -98,6 +98,9 @@ cd api && php artisan queue:work        # queue worker: sign-in codes are mailed
 cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=es] [--dry-run]
 cd api && php artisan user:disable --email= [--dry-run]   # disable an account, revoke its tokens
 cd api && php artisan company:create --name= --owner-email= [--dry-run]   # a company and its first owner (account must exist)
+cd api && php artisan storage:cors [--dry-run]   # files bucket CORS: the web origins only (run once locally)
+cd api && php artisan files:prune [--dry-run] [--limit=500]   # remove objects of expired uploads and deleted files
+cd api && php artisan files:check-worker   # a running worker processes one image end to end
 # Mailpit (local mail): http://localhost:8030
 cd web && nvm use && npm ci             # install; never `npm install` unless changing dependencies
 cd web && npm run typecheck && npm run lint && npm run format:check && npm run test

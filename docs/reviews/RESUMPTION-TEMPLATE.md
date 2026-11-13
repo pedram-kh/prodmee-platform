@@ -18,7 +18,44 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-13 (P1-03)
+### Close — 2026-11-13 (P1-04, built)
+- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
+- HEAD: the `P1-04: docs` commit on `chunk/p1-04-profiles-files`, **not pushed**; `origin/main` is
+  `d857294` (P1-03 landed). Waiting on workflow clearance (CI names `gd, exif`), then Claude's
+  review and Pedram's walk W1–W8 (`P1-04-review.md`).
+- Done:
+  - P1-04 S1–S7: the Platform files core (two tables, POST-policy uploads, confirm by magic bytes,
+    WebP processing in the worker, window-stable signed URLs, `storage:cors`, `files:prune`,
+    `files:check-worker`); profiles; company logo and settings; member cards and colleague
+    profiles (C1); field errors under fields; TD-025 closed.
+  - Gate board 19/19; e2e 3× green; break-reverts BR1–BR19.
+- Open threads:
+  - Workflow clearance, then push the chunk branch and CI (all five jobs).
+  - Tech debt TD-026 to TD-031 (prune scheduling, `incoming` lifecycle, virus scanning, crop tool,
+    the old platform's key defect as a recorded decision, a dev-only Team-page warning). TD-015 and
+    TD-022 now trigger at P1-07.
+  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
+- Next: after P1-04 lands, P1-05 (not started).
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A presigned PUT signs only the host.** It enforces neither the declared size nor the type, and
+    `temporaryUploadUrl` is that call. Use a POST policy, and confirm by magic bytes: the stored
+    `Content-Type` is only the uploader's claim.
+  - **A command object can be reused within one process** (tests, a scheduler): reset its state at
+    the start of `handle()` (found by `PruneFilesTest`).
+  - **Quiet writes stay forbidden outside the listed files** (tenancy contract 7): `saveQuietly` in a
+    new command is caught by the arch test, so use `save()`.
+  - **The domain-boundary arch test reads namespaces.** Anything another domain needs (resources,
+    exceptions, DTOs) lives under `Services/`.
+  - **jsdom has no file URL for `import.meta.url`:** resolve from `process.cwd()` in specs.
+  - **Test parsers can silently skip rows:** the pii-map pattern ignored any column with a digit.
+    When a check passes too easily, read its parser.
+  - **The P1-03 F5 lesson applied before the defect:** `PmPopover` is unscoped from the start, and
+    BR15 proves `expectOverlay` would catch it.
+  - **Never run `migrate:fresh` (or any destructive command) without the test environment file:**
+    without `PRODMEE_ENVIRONMENT_FILE` it reaches the developer's database.
+
+### Previous close — 2026-11-13 (P1-03)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
 - HEAD: `P1-03: walk and clearance` on `chunk/p1-03-shell`, cleared for push; `main`
   fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
@@ -67,40 +104,3 @@ to `resumption-history.md`._
   - Vue's slot fallback leaves an empty text node, so `:empty` never matches; compute emptiness.
   - Run Larastan as `composer analyse`; the contract check compares with the git index (stage
     regenerated files); in zsh an unquoted `$var` is not word-split.
-
-### Previous close — 2026-11-12 (P1-02)
-- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-02: walk and clearance` on `chunk/p1-02-companies`, cleared for push; `main`
-  fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
-- Done:
-  - P1-02 S1–S8: companies, memberships and roles, invitations (C1 inviter re-check, C2
-    no-referrer), switcher, members and accept pages, `company:create`, `WEB_URL`.
-  - Fail-closed tenancy (`App\Support\Tenancy`) with tenancy.md setters S1–S4 and rows X9–X11
-    enforced by arch tests.
-  - Break-reverts BR1–BR27. End-to-end runs EN/ES on desktop and phone (three browser profiles).
-  - Claude's review F1 fixed: `CompanyBuilder` guards every write path of a company-owned model.
-- Open threads:
-  - Claude's review (F1 fixed in `9234ca3`); Pedram's walk passed W1–W6 (`P1-02-walk.md`); push
-    cleared 2026-11-12. Chunk-branch CI green at `f3b92e3`: https://github.com/pedram-kh/prodmee-platform/actions/runs/43281801411.
-  - **C4:** the two-connection lock test (`tests/Feature/Concurrency/OwnerLockTest.php`) passed on
-    GitHub (1.39 s). If it ever turns flaky, stop and report; never loosen it.
-  - Tech debt TD-011 (widened) and TD-019 to TD-022 (RLS, `mail.outbound`, `user:disable` and the
-    last owner, leaving a company); TD-012 to TD-018 from P1-01.
-  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
-- Next: P1-03 — app shell and design system.
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - Run Larastan as `composer analyse`; without `--memory-limit` it can die silently.
-  - `php artisan serve` passes only allowlisted environment variables, so the server reads
-    `api/.env`.
-  - Scramble's export crashes without a reachable database; its warnings break `--stdout` JSON
-    (annotate resources whose resource is not a model with `@property-read`).
-  - Limits and single-use rules are enforced inside SQL and tested by changing the database under the
-    code (P1-01 F1); a guard across rows needs a lock, proven with a second connection.
-  - Within one test the auth guard keeps the first request's user: `signedInHeaders()` forgets it.
-  - Pest helper functions belong in `tests/Helpers.php`; a helper defined in another test file makes
-    a test pass only by load order. Run each test file alone before trusting it.
-  - The contract check compares with the git index: stage regenerated files (all of `api/openapi`).
-  - In zsh an unquoted `$var` is not word-split.
-  - A model hook is not a wall — check every write path, not only save() (review F1: bulk inserts,
-    builder updates and quiet saves skipped `BelongsToCompany`'s hooks).

@@ -61,6 +61,12 @@ old S3 bucket ──(server-side copy)──────────> new S3 buc
   cost decimals → minor units.
 - S3: objects are copied with server-side copy into the new bucket's key layout; the old bucket is
   never modified. Checksums compared after copy.
+- **Old file keys are not trusted (P1-04 inventory I1, TD-030).** The old platform stored whatever
+  key the browser sent (`project_files.s3_key`, `projects.cover_key`). Before copying, the import
+  validates each stored key against its own project's prefix (`projects/{old project id}/{slot}/`)
+  and that the object exists. A key that fails is not copied: it is listed in the reconciliation
+  report (§4) with its row, for Pedram to decide. New keys are always built by the server
+  (`company-files/<company>/<file>/…`); no old key is reused.
 
 ## 4. Reconciliation report
 

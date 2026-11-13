@@ -18,16 +18,21 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-012 | Web token in localStorage; cookie mode not revisited | open | The production domain is decided (MIGRATION-PLAN M4) |
 | TD-013 | Content-Security-Policy is a meta tag, not a header | open | Staging chunk (end of phase 2) |
 | TD-014 | Anyone who knows an email can burn its sign-in attempts | open | First report of abuse, or before open sign-up |
-| TD-015 | No per-device token list or revocation in the UI | open | Profile screens (P1-04 or later) |
+| TD-015 | No per-device token list or revocation in the UI | open | P1-07 (moved by P1-04 D9) |
 | TD-016 | Sanctum writes `last_used_at` on every authenticated request | open | Staging chunk: measure under load |
 | TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
 | TD-019 | No Postgres row-level security under the tenancy scope | open | Staging chunk (database roles), before phase 8 data |
 | TD-020 | No `mail.outbound` flag: invitation mail sends whenever a worker runs | open | P1-05 (Pennant) |
 | TD-021 | Disabling an owner's account does not check the last-owner rule | open | Platform-admin console (X7) |
-| TD-022 | A member cannot leave a company on their own | open | Profile and account screens (P1-04 or later) |
+| TD-022 | A member cannot leave a company on their own | open | P1-07 (moved by P1-04 D9) |
 | TD-023 | End-to-end tests run in Chromium only | open | Staging chunk (real devices) |
 | TD-024 | EP and Crew prototype styles not inventoried beyond the shared tokens | open | Phases 6 and 7 |
-| TD-025 | Company switcher shows "—" instead of a "Choose a company" prompt | open | P1-04 |
+| TD-026 | `files:prune` is not scheduled | open | P1-05 (Horizon and the scheduler) |
+| TD-027 | No bucket lifecycle rule for abandoned `*/incoming` uploads | open | Staging chunk (Terraform, with TD-007) |
+| TD-028 | No virus scanning of uploads | open | The first document collection (phase 2) |
+| TD-029 | No crop tool for photos (centre-cropped) | open | User feedback |
+| TD-030 | Old platform: the browser chooses the S3 key (Recorded decision, not debt) | decision | Ends at the phase 8 cutover |
+| TD-031 | Dev-only "mounted hook" warning when leaving the Team page mid-load | open | The next change to `MembersPage` |
 
 ## Entry template
 
@@ -206,7 +211,8 @@ a ritual that was skipped, named.
 - Risk: a user cannot end a session on a lost device without an admin.
 - Mitigation today: tokens expire after 30 days. An admin can disable and re-enable the account (the
   re-enable command arrives with the admin screens).
-- Triggered by: the profile screens (P1-04 or later).
+- Triggered by: P1-07 (admin and account screens). Moved from "P1-04 or later" by P1-04 D9
+  (2026-11-13).
 - Resolution: list the user's tokens (name, created, last used) with "sign out" per device and
   "sign out everywhere".
 - Owner: Claude Code
@@ -285,7 +291,8 @@ a ritual that was skipped, named.
   disable them.
 - Risk: a person stays listed in a company they no longer work with until someone acts.
 - Mitigation today: owners and admins can disable anyone they manage, at once (D8).
-- Triggered by: the profile and account screens (P1-04 or later).
+- Triggered by: P1-07 (admin and account screens). Moved from "P1-04 or later" by P1-04 D9
+  (2026-11-13).
 - Resolution: a "leave company" action on the account screen, going through `OwnerGuard` (the last
   active owner cannot leave).
 - Owner: Claude Code
@@ -313,16 +320,88 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-025 — Company switcher shows "—" instead of a "Choose a company" prompt
-- Where: `web/src/shared/company/CompanySwitcher.vue` (and the home page's company card)
-- What we accepted: 2026-11-13, P1-03 walk. With several companies and none chosen yet, the
-  switcher's empty option reads "—" and home shows no company card until one is picked (P1-02
-  behaviour, unchanged in P1-03).
-- Risk: a user with several companies may not see that they must choose one first.
-- Mitigation today: the switcher is the first control in the sidebar and lists every company with
-  its role.
-- Triggered by: P1-04.
-- Resolution: a translated "Choose a company" placeholder in the switcher and a matching prompt on
-  home, with Vitest and e2e coverage.
+### TD-026 — `files:prune` is not scheduled
+- Where: `api/app/Domain/Platform/Console/PruneFilesCommand.php` (P1-04 C2)
+- What we accepted: 2026-11-13, P1-04 ruling C2. The command exists, with `--dry-run` and
+  `--limit`, and is tested; nothing runs it on a schedule yet.
+- Risk: storage keeps the objects of abandoned uploads and replaced photos and logos (no personal
+  data is exposed: the bucket is private and the rows are soft-deleted).
+- Mitigation today: no environment exists; an operator can run it by hand.
+- Triggered by: P1-05 (Horizon and the scheduler).
+- Resolution: schedule it daily with `--limit`, log the counts, and add it to the deploy runbook.
 - Owner: Claude Code
 - Status: open
+
+### TD-027 — No bucket lifecycle rule for abandoned `*/incoming` uploads
+- Where: the files bucket (Terraform, Staging chunk); keys `user-files/*/*/incoming`,
+  `company-files/*/*/incoming`
+- What we accepted: 2026-11-13, P1-04 (plan T1). An upload that is asked for and never confirmed
+  leaves its `incoming` object until `files:prune` removes it (after 24 hours).
+- Risk: unconfirmed uploads cost storage until pruned.
+- Mitigation today: the POST policy caps each upload at the collection's size (8 MB or 2 MB) and
+  20 requests per user per hour.
+- Triggered by: the Staging chunk, with TD-007 (the bucket's CORS rule).
+- Resolution: a lifecycle rule expiring `incoming` objects after 1 day, proven on staging.
+- Owner: Claude Code
+- Status: open
+
+### TD-028 — No virus scanning of uploads
+- Where: `api/app/Domain/Platform` (upload confirm and processing)
+- What we accepted: 2026-11-13, P1-04 (D12). Only images are uploadable, and every image is
+  decoded and re-encoded by the worker: nothing of the original file is served.
+- Risk: none for images today; documents (phase 2) will be served as uploaded.
+- Mitigation today: no document collection exists.
+- Triggered by: the first document collection (phase 2: scripts, budgets, decks).
+- Resolution: scan before a document becomes `ready` (a scanning service or ClamAV in the worker),
+  as a step of the same confirm-then-process flow.
+- Owner: Claude Code
+- Status: open
+
+### TD-029 — No crop tool for photos (centre-cropped)
+- Where: `ImageProcessor` (`cover` variants), `PmImageUpload`
+- What we accepted: 2026-11-13, P1-04 (plan, "What it does not do yet"). A profile photo is
+  centre-cropped to a square; the original is deleted (P5 = A).
+- Risk: a photo with the face off-centre is cropped badly; the person must re-upload.
+- Mitigation today: the preview shows the result at once.
+- Triggered by: user feedback.
+- Resolution: a crop step in the browser before upload (coordinates sent with the request and
+  applied by the worker).
+- Owner: Claude Code
+- Status: open
+
+### TD-030 — Old platform: the browser chooses the S3 key (Recorded decision, not debt)
+- Where: the old platform, `content.prodmee/prodmee-slate-api`:
+  `app/Http/Controllers/FileController.php:48-82` (`store` saves the `key` the request sends, never
+  compared with the presigned one), `:84-96` (`destroy` deletes that key from S3),
+  `app/Http/Resources/FileResource.php:26-33` (signs a download URL for it), and the Sícala
+  attachment path (`AiController.php:33, 112`; `Services/Sicala.php:291`). Found by the P1-04
+  inventory (I1).
+- What the defect is: any user allowed to update one project can register another project's file
+  key (or another user's chat attachment) on it, then download it through a signed URL or delete
+  it from the bucket; a writer can pull any bucket object into a project through Sícala.
+- Who can exploit it: signed-in users of the old platform with update rights on at least one
+  project (internal team members and assigned externals). Not anonymous visitors.
+- Why it is accepted: Pedram's decision (2026-11-13) is not to fix it. The old platform is retired
+  at the phase 8 cutover; its users are a small known group; the old repository is read-only for
+  this build.
+- It ends at the cutover. The new platform builds keys on the server and binds the confirm step to
+  them (P1-04). `MIGRATION-PLAN.md` §3 requires the import to validate every old key against its
+  project's prefix before copying.
+- Owner: Pedram (decision)
+- Status: recorded decision (not debt)
+
+### TD-031 — Dev-only "mounted hook" warning when leaving the Team page mid-load
+- Where: `web/src/shared/members/MembersPage.vue` (P1-02 code)
+- What we accepted: 2026-11-13, P1-04 (plan T8 not done). In the Vite dev server only, Vue logs
+  "Unhandled error during execution of mounted hook" when the page is left while its first load is
+  still in flight. The error itself is never visible: it happens while the page unloads, and a
+  probe could not capture its message, so no fix was guessed.
+- Risk: none seen by users; the production build logs nothing (the e2e guard fails on any console
+  error and passes).
+- Mitigation today: none needed.
+- Triggered by: the next change to `MembersPage`.
+- Resolution: capture the error (for example a dev-only error handler that logs the stack) and
+  handle that case in the page's load.
+- Owner: Claude Code
+- Status: open
+

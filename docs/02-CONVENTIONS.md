@@ -1,6 +1,6 @@
 # 02 — Conventions
 
-Status: v1 · 2026-11-11 · Owner: Claude (CTO)
+Status: v1.1 · 2026-11-13 (P1-04: popover, uploads, field errors) · Owner: Claude (CTO)
 
 ## Repository and git
 
@@ -68,6 +68,15 @@ src/
   actions in `PmPageHeader`. Pages outside the shell (login, accept, status) use `CenteredPage`.
 - **Fonts** are self-hosted (`@fontsource-variable/*`) and never inlined as data URIs.
 - **Gallery:** `/_gallery` in development only, absent from the build (`smoke-web.sh`).
+- **Since P1-04:**
+  - `PmPopover`, `PmImageUpload`, `PmChipsInput`, and `PmAvatar` with a photo.
+  - **Anything Reka positions** (menu, popover) styles its content **unscoped** and uses the
+    `--z-dropdown` layer: Vue puts the scope attribute on Reka's wrapper, not on the content (P1-03
+    F5). `expectOverlay` checks every open overlay in e2e.
+  - **Uploads** go through `src/api/storage.ts` (XHR, for progress) and `useImageUpload`.
+  - **Forms show the server's own field messages** under their fields (`useFieldErrors`).
+  - **Country and language names** come from `Intl.DisplayNames`; the codes are fixed lists that
+    match the API's (`codes.spec.ts`).
 - **Tests:** every component spec ends with an axe check (`src/test/axe.ts`); colour contrast is
   checked by `tokens.spec.ts` and by Playwright.
 

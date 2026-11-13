@@ -4,6 +4,45 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P1-04 — Profiles and files — Landed (not pushed)
+- Why: people need a profile and a photo, companies a logo; every later chunk that stores a file
+  (scripts, decks, reels) builds on the same safe upload path
+- What:
+  - Platform files core: `user_files` (U) and `company_files` (C), one implementation. Uploads go
+    straight to storage through a presigned POST policy (key, type and size bound), are confirmed
+    by magic bytes, and images are re-encoded to WebP in the worker (EXIF dropped, original
+    deleted). Image URLs are short-lived and stable per 5-minute window.
+  - `storage:cors`, `files:prune` (C2) and `files:check-worker` (C3).
+  - Profiles: the whole document saved at once; visibility public/private (connections in phase 5);
+    photo upload; colleagues see each other through the company route, externals excluded (C1).
+  - Company logo and settings for owners and admins; member cards on the Team list; logo beside
+    the switcher.
+  - Server field messages under the fields (D9); "Choose a company" (TD-025 closed).
+- Touched:
+  - `api/app/Domain/Platform` (new), Identity (profiles), Tenancy (logo, member cards and
+    profiles), seven migrations, `config/prodmee/{files,locales}.php`, `api/Dockerfile` (`gd exif`),
+    lang, tests, image fixtures with their generator;
+  - `web/` (components, profile and settings pages, the storage upload, i18n, `vite.config.ts`
+    CSP, e2e);
+  - `scripts/smoke-{image,web}.sh`, `.github/workflows/ci.yml` (`gd, exif`; awaiting workflow
+    clearance);
+  - docs (00 §11, 02, 03, 05, 07, tenancy v1.3, pii-map v1.3, MIGRATION-PLAN §3, CLAUDE.md §7,
+    tech debt).
+
+  Migrations: `create_user_files_table`, `create_company_files_table`, `create_profiles_table`,
+  `create_profile_roles_table`, `create_profile_locations_table`, `create_profile_credits_table`,
+  `add_logo_file_id_to_companies_table` (structure only) · Flag: none
+- PROD-DATA RISK: NONE — no environment exists; new empty tables and one nullable column; no
+  migration writes a row
+- Deploy obligation: none now. At the Staging chunk: the bucket CORS rule with POST and the
+  `incoming` lifecycle rule in Terraform (TD-007, TD-027), `VITE_STORAGE_ORIGIN` in the web build,
+  and scheduling `files:prune` (TD-026, P1-05)
+- Commits: `0a66f5d` (inventory and plan), `79acbca` (rulings), `11b8e81` (S1), `cfb7800` (S2),
+  `ee2d073` (S3), `8b27816` (S4), `101920c` (S5), the docs commit · CI: not run yet (workflow
+  clearance first)
+- Walk: pending
+- Review: docs/reviews/P1-04-review.md
+
 ### P1-03 — App shell and design system — Landed
 - Why: every later screen needs one look, one shell and one accessible set of components; the
   prototype is the target

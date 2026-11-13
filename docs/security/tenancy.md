@@ -1,6 +1,6 @@
 # Tenancy contract
 
-Status: v1.2 · 2026-11-12 (P1-02: X9–X11, setters, Files column; review F1: write paths) · Owner: Claude (CTO)
+Status: v1.3 · 2026-11-13 (P1-04: contract 8, company files, prune under S3, X10 logo) · Owner: Claude (CTO)
 
 ## Contract
 
@@ -31,6 +31,18 @@ Status: v1.2 · 2026-11-12 (P1-02: X9–X11, setters, Files column; review F1: w
    `deleteQuietly`, `forceCreateQuietly`, `restoreQuietly`, `withoutEvents`,
    `unsetEventDispatcher`, `setEventDispatcher`, `flushEventListeners`, `toBase`, `getQuery`,
    `newQueryWithoutScopes`) appear in `app/` only in the files listed under "Write paths" below.
+
+8. **No optional company** (P1-04, P1 = A). A row is owned by a company (`company_id` not null) or by
+   a person, never optionally both: a domain that needs both gets two tables sharing one
+   implementation (`company_files` and `user_files`; the rule for later tables is in
+   `03-DATA-MODEL.md` §4). A reference to a company that does not own the row is named for its role
+   (`as_company_id`, `about_company_id`) and never scopes.
+
+   Company files: `CompanyFile` uses `BelongsToCompany`; its processing job declares its company
+   (`RunsInCompany`); another company's upload or file answers 404
+   (`api/tests/Feature/Tenancy/CompanyFilesTest.php`). Colleagues' profiles are read through the
+   company route under the member-list rule, so externals are refused (C1,
+   `MemberProfileTest.php`); no cross-tenant read is involved.
 
 **Enforced by** `api/tests/Feature/Tenancy/TenancyArchTest.php`. It reads the **Files** columns of
 both tables below. A file not listed there may not call `withoutGlobalScope(s)`, raw SQL that names a
