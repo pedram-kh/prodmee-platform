@@ -41,7 +41,7 @@ class TenancyServiceProvider extends ServiceProvider
 
         // The company logo (P1-04): set when an upload is ready; never pruned while in use (C2).
         $files = $this->app->make(Files::class);
-        $files->onReady(CompanyLogo::COLLECTION, fn (string $fileId, string $companyId) => $this->app->make(CompanyLogo::class)->ready($fileId, $companyId));
+        $files->onReady(CompanyLogo::COLLECTION, fn (string $fileId, string $companyId, ?string $uploadedBy) => $this->app->make(CompanyLogo::class)->ready($fileId, $companyId, $uploadedBy));
         $files->referencedBy(CompanyLogo::COLLECTION, fn (array $fileIds) => $this->app->make(CompanyLogo::class)->inUse($fileIds));
 
         if ($this->app->runningInConsole()) {

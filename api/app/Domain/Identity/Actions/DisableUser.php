@@ -4,6 +4,8 @@ namespace App\Domain\Identity\Actions;
 
 use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Identity\Models\User;
+use App\Domain\Platform\Services\Activity;
+use App\Domain\Platform\Services\ActivityEvent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -13,14 +15,18 @@ use Illuminate\Support\Facades\Log;
  */
 final class DisableUser
 {
+    public function __construct(private readonly Activity $activity) {}
+
     public function __invoke(User $user): int
     {
         $revoked = DB::transaction(function () use ($user): int {
             $user->forceFill(['status' => UserStatus::Disabled])->save();
 
             $deleted = $user->tokens()->delete();
+            $revoked = is_int($deleted) ? $deleted : 0;
+            $this->activity->account(ActivityEvent::AccountDisabled, $user->id, null, ['tokens_revoked' => $revoked]);
 
-            return is_int($deleted) ? $deleted : 0;
+            return $revoked;
         });
 
         Log::info('auth.user.disabled', ['user_id' => $user->id, 'tokens_revoked' => $revoked]);

@@ -61,7 +61,7 @@ final class ProcessUpload
             'processed_at' => now(),
         ])->save();
 
-        $this->collections->ready($file->collection, $file->id, FileRows::ownerId($file));
+        $this->collections->ready($file->collection, $file->id, FileRows::ownerId($file), $file->uploaded_by);
     }
 
     private function reject(UserFile|CompanyFile $file, RejectionReason $reason): void

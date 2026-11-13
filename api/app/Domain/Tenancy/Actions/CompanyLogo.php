@@ -2,6 +2,8 @@
 
 namespace App\Domain\Tenancy\Actions;
 
+use App\Domain\Platform\Services\Activity;
+use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Platform\Services\Files;
 use App\Domain\Platform\Services\ImageUrls;
 use App\Domain\Tenancy\Models\Company;
@@ -15,16 +17,17 @@ final class CompanyLogo
 {
     public const COLLECTION = 'company_logo';
 
-    public function __construct(private readonly Files $files) {}
+    public function __construct(private readonly Files $files, private readonly Activity $activity) {}
 
     /** Registered with Files: runs in the processing job, inside the logo's company. */
-    public function ready(string $fileId, string $companyId): void
+    public function ready(string $fileId, string $companyId, ?string $uploadedBy = null): void
     {
-        $previous = DB::transaction(function () use ($fileId, $companyId): ?string {
+        $previous = DB::transaction(function () use ($fileId, $companyId, $uploadedBy): ?string {
             $company = Company::query()->lockForUpdate()->findOrFail($companyId);
             $previous = $company->logo_file_id;
             $company->logo_file_id = $fileId;
             $company->save();
+            $this->activity->company(ActivityEvent::CompanyLogoChanged, $uploadedBy, 'company', $companyId, ['change' => 'set']);
 
             return $previous;
         });
@@ -33,14 +36,17 @@ final class CompanyLogo
         }
     }
 
-    public function remove(Company $company): void
+    public function remove(Company $company, ?string $actorId = null): void
     {
         $previous = $company->logo_file_id;
         if ($previous === null) {
             return;
         }
-        $company->logo_file_id = null;
-        $company->save();
+        DB::transaction(function () use ($company, $actorId): void {
+            $company->logo_file_id = null;
+            $company->save();
+            $this->activity->company(ActivityEvent::CompanyLogoChanged, $actorId, 'company', $company->id, ['change' => 'removed']);
+        });
         $this->files->remove(self::COLLECTION, $previous);
     }
 

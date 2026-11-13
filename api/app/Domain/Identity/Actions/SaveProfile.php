@@ -6,6 +6,8 @@ use App\Domain\Identity\Models\Profile;
 use App\Domain\Identity\Models\ProfileCredit;
 use App\Domain\Identity\Models\ProfileLocation;
 use App\Domain\Identity\Models\ProfileRole;
+use App\Domain\Platform\Services\Activity;
+use App\Domain\Platform\Services\ActivityEvent;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -16,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class SaveProfile
 {
+    public function __construct(private readonly Activity $activity) {}
+
     /**
      * @param  array{displayName: string, headline: string|null, bio: string|null, availability: string|null, visibility: string, languages: list<string>, skills: list<string>, links: array<string, string|null>, roles: list<string>, locations: list<array{country: string, city: string|null}>, credits: list<array{title: string, role: string, year: int|null}>}  $data
      */
@@ -23,6 +27,11 @@ final class SaveProfile
     {
         DB::transaction(function () use ($userId, $data): void {
             $profile = Profile::query()->where('user_id', $userId)->lockForUpdate()->first() ?? new Profile(['user_id' => $userId]);
+            // Before the first save the profile is private (P8 = A).
+            $before = $profile->exists ? $profile->visibility->value : 'private';
+            if ($before !== $data['visibility']) {
+                $this->activity->account(ActivityEvent::ProfileVisibilityChanged, $userId, $userId, ['from' => $before, 'to' => $data['visibility']]);
+            }
             $profile->fill([
                 'display_name' => $data['displayName'],
                 'headline' => $data['headline'],

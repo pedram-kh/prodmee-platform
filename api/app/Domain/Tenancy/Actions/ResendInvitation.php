@@ -2,10 +2,13 @@
 
 namespace App\Domain\Tenancy\Actions;
 
+use App\Domain\Platform\Services\Activity;
+use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Tenancy\Exceptions\InvitationClosed;
 use App\Domain\Tenancy\Jobs\SendInvitation;
 use App\Domain\Tenancy\Models\Invitation;
 use App\Support\Tenancy\CurrentCompany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -25,10 +28,13 @@ final class ResendInvitation
         $this->limits->ensureMayResend($invitation);
         $this->limits->ensureCompanyMaySend($companyId);
 
-        $invitation->token_hash = null;
-        $invitation->invited_by = $actorId;
-        $invitation->expires_at = now()->addDays(Invitation::TTL_DAYS);
-        $invitation->save();
+        DB::transaction(function () use ($invitation, $actorId): void {
+            $invitation->token_hash = null;
+            $invitation->invited_by = $actorId;
+            $invitation->expires_at = now()->addDays(Invitation::TTL_DAYS);
+            $invitation->save();
+            app(Activity::class)->company(ActivityEvent::InvitationResent, $actorId, 'invitation', $invitation->id, ['role' => $invitation->role->value]);
+        });
 
         $this->limits->countSend($companyId);
         SendInvitation::dispatch($companyId, $invitation->id)->afterCommit();

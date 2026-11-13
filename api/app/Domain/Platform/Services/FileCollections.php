@@ -12,7 +12,7 @@ use InvalidArgumentException;
  */
 final class FileCollections
 {
-    /** @var array<string, Closure(string, string): void> collection => fn(fileId, ownerId) */
+    /** @var array<string, Closure(string, string, string|null): void> collection => fn(fileId, ownerId, uploadedBy) */
     private array $readyHandlers = [];
 
     /** @var array<string, Closure(list<string>): list<string>> collection => fn(fileIds): referenced ids */
@@ -52,7 +52,7 @@ final class FileCollections
         return $names;
     }
 
-    /** @param  Closure(string, string): void  $handler */
+    /** @param  Closure(string, string, string|null): void  $handler */
     public function onReady(string $collection, Closure $handler): void
     {
         $this->readyHandlers[$collection] = $handler;
@@ -64,9 +64,9 @@ final class FileCollections
         $this->referenceChecks[$collection] = $check;
     }
 
-    public function ready(string $collection, string $fileId, string $ownerId): void
+    public function ready(string $collection, string $fileId, string $ownerId, ?string $uploadedBy = null): void
     {
-        ($this->readyHandlers[$collection] ?? throw new InvalidArgumentException("No ready handler for [$collection]."))($fileId, $ownerId);
+        ($this->readyHandlers[$collection] ?? throw new InvalidArgumentException("No ready handler for [$collection]."))($fileId, $ownerId, $uploadedBy);
     }
 
     /**

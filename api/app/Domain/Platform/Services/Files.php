@@ -100,7 +100,7 @@ final class Files
         FileRows::query($this->collections->get($collection))->whereKey($fileId)->where('collection', $collection)->first()?->delete();
     }
 
-    /** @param  Closure(string, string): void  $handler  fn(fileId, ownerId), called when a file becomes ready */
+    /** @param  Closure(string, string, string|null): void  $handler  fn(fileId, ownerId, uploadedBy), called when a file becomes ready */
     public function onReady(string $collection, Closure $handler): void
     {
         $this->collections->onReady($collection, $handler);

@@ -3,6 +3,8 @@
 namespace App\Domain\Tenancy\Console;
 
 use App\Domain\Identity\Services\Accounts;
+use App\Domain\Platform\Services\Activity;
+use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Tenancy\Enums\CompanyRole;
 use App\Domain\Tenancy\Enums\MembershipStatus;
 use App\Domain\Tenancy\Models\Company;
@@ -80,6 +82,7 @@ final class CreateCompanyCommand extends Command
                     'status' => MembershipStatus::Active,
                 ]);
                 CompanySettings::query()->create([]);
+                app(Activity::class)->company(ActivityEvent::CompanyCreated, null, 'user', $owner->id);
             });
 
             return $company;

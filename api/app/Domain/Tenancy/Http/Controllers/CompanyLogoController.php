@@ -68,11 +68,11 @@ final class CompanyLogoController extends Controller
     /**
      * Remove the company's logo.
      */
-    public function destroy(CompanyLogo $logo): Response
+    public function destroy(Request $request, CompanyLogo $logo): Response
     {
         $company = $this->company();
         Gate::authorize('update', $company);
-        $logo->remove($company);
+        $logo->remove($company, self::actor($request));
 
         return response()->noContent();
     }

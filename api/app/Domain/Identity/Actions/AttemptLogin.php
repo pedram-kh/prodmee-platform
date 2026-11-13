@@ -6,6 +6,8 @@ use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Identity\Exceptions\InvalidLoginCode;
 use App\Domain\Identity\Models\LoginCode;
 use App\Domain\Identity\Models\User;
+use App\Domain\Platform\Services\Activity;
+use App\Domain\Platform\Services\ActivityEvent;
 use App\Support\Security\Hmac;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -17,6 +19,8 @@ use Laravel\Sanctum\NewAccessToken;
  */
 final class AttemptLogin
 {
+    public function __construct(private readonly Activity $activity) {}
+
     public const MAX_ATTEMPTS = 5;
 
     public const TOKEN_DAYS = 30;
@@ -52,6 +56,7 @@ final class AttemptLogin
         if (! hash_equals($record->code_hash, $expected)) {
             if ($attempts === self::MAX_ATTEMPTS) {
                 Log::warning('auth.login.locked', ['email_hmac' => Hmac::email($email)]);
+                $this->recordForAccount($email, ActivityEvent::Locked, []);
             }
             $this->fail('wrong_code', $email);
         }
@@ -82,6 +87,7 @@ final class AttemptLogin
         $token = $user->createToken('web', ['*'], now()->addDays(self::TOKEN_DAYS));
 
         Log::info('auth.login.succeeded', ['user_id' => $user->id, 'token_id' => $token->accessToken->getKey()]);
+        $this->activity->account(ActivityEvent::SignedIn, $user->id, $user->id);
 
         return [$user, $token];
     }
@@ -104,9 +110,23 @@ final class AttemptLogin
         return (int) $row->attempts;
     }
 
+    /** @param  array<string, mixed>  $properties */
+    private function recordForAccount(string $email, ActivityEvent $event, array $properties): void
+    {
+        $userId = User::query()->where('email', $email)->value('id');
+        if (is_string($userId)) {
+            $this->activity->account($event, $userId, null, $properties);
+        }
+    }
+
     private function fail(string $reason, string $email): never
     {
         Log::info('auth.login.failed', ['reason' => $reason, 'email_hmac' => Hmac::email($email)]);
+        // Recorded only when a code existed for an account (inventory I1): an unknown email, a
+        // request with no code, or an already locked code leaves no activity row.
+        if (in_array($reason, ['wrong_code', 'expired', 'already_used'], true)) {
+            $this->recordForAccount($email, ActivityEvent::SignInFailed, ['reason' => $reason]);
+        }
 
         throw new InvalidLoginCode($reason);
     }

@@ -5,7 +5,9 @@ namespace App\Domain\Tenancy\Http\Controllers;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Identity\Services\Http\ProfileResource;
 use App\Domain\Identity\Services\Profiles;
-use App\Domain\Tenancy\Actions\OwnerGuard;
+use App\Domain\Tenancy\Actions\ChangeMemberRole;
+use App\Domain\Tenancy\Actions\DisableMember;
+use App\Domain\Tenancy\Actions\EnableMember;
 use App\Domain\Tenancy\Enums\MembershipStatus;
 use App\Domain\Tenancy\Exceptions\LastOwner;
 use App\Domain\Tenancy\Http\Requests\ListRequest;
@@ -18,7 +20,6 @@ use App\Support\Api\Attributes\ApiErrors;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -26,7 +27,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class MembersController extends Controller
 {
-    public function __construct(private readonly Accounts $accounts, private readonly OwnerGuard $guard, private readonly Profiles $profiles) {}
+    public function __construct(private readonly Accounts $accounts, private readonly Profiles $profiles) {}
 
     /**
      * List the members, oldest first (owners, admins and members; not externals).
@@ -68,49 +69,33 @@ final class MembersController extends Controller
      * Change a member's role. Only owners grant or change the owner role.
      */
     #[ApiErrors(LastOwner::class)]
-    public function update(UpdateMemberRequest $request, Membership $member): MemberResource
+    public function update(UpdateMemberRequest $request, Membership $member, ChangeMemberRole $change): MemberResource
     {
         $to = $request->role();
         Gate::authorize('changeRole', [$member, $to]);
 
-        $from = $member->role;
-        $updated = $this->guard->change($member->id, function (Membership $m) use ($to): void {
-            $m->role = $to;
-        });
-        Log::info('company.member.role_changed', $this->logContext($request, $updated) + ['from' => $from->value, 'to' => $to->value]);
-
-        return $this->resource($updated);
+        return $this->resource($change($member, $to, self::actorId($request)));
     }
 
     /**
      * Disable a member: they lose access to this company at once. Their account is unchanged.
      */
     #[ApiErrors(LastOwner::class)]
-    public function disable(Request $request, Membership $member): MemberResource
+    public function disable(Request $request, Membership $member, DisableMember $disable): MemberResource
     {
         Gate::authorize('disable', $member);
 
-        $updated = $this->guard->change($member->id, function (Membership $m): void {
-            $m->status = MembershipStatus::Disabled;
-        });
-        Log::info('company.member.disabled', $this->logContext($request, $updated));
-
-        return $this->resource($updated);
+        return $this->resource($disable($member, self::actorId($request)));
     }
 
     /**
      * Enable a disabled member again.
      */
-    public function enable(Request $request, Membership $member): MemberResource
+    public function enable(Request $request, Membership $member, EnableMember $enable): MemberResource
     {
         Gate::authorize('enable', $member);
 
-        $updated = $this->guard->change($member->id, function (Membership $m): void {
-            $m->status = MembershipStatus::Active;
-        });
-        Log::info('company.member.enabled', $this->logContext($request, $updated));
-
-        return $this->resource($updated);
+        return $this->resource($enable($member, self::actorId($request)));
     }
 
     private function resource(Membership $membership): MemberResource
@@ -120,13 +105,11 @@ final class MembersController extends Controller
         return new MemberResource(new MemberView($membership, $this->accounts->findById($membership->user_id), $card));
     }
 
-    /** @return array<string, mixed> */
-    private function logContext(Request $request, Membership $membership): array
+    private static function actorId(Request $request): string
     {
-        return [
-            'company_id' => $membership->company_id,
-            'membership_id' => $membership->id,
-            'actor_id' => $request->user()?->getAuthIdentifier(),
-        ];
+        $id = $request->user()?->getAuthIdentifier();
+        assert(is_string($id));
+
+        return $id;
     }
 }

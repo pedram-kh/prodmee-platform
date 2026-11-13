@@ -3,6 +3,8 @@
 namespace App\Domain\Tenancy\Actions;
 
 use App\Domain\Identity\Services\Accounts;
+use App\Domain\Platform\Services\Activity;
+use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Tenancy\Enums\CompanyRole;
 use App\Domain\Tenancy\Enums\MembershipStatus;
 use App\Domain\Tenancy\Exceptions\AlreadyMember;
@@ -55,12 +57,15 @@ final class CreateInvitation
             $this->accounts->findOrInvite($email, $name, is_string($locale) ? $locale : 'en');
 
             try {
-                return Invitation::query()->create([
+                $invitation = Invitation::query()->create([
                     'email' => mb_strtolower(trim($email)),
                     'role' => $role,
                     'invited_by' => $actorId,
                     'expires_at' => now()->addDays(Invitation::TTL_DAYS),
                 ]);
+                app(Activity::class)->company(ActivityEvent::InvitationCreated, $actorId, 'invitation', $invitation->id, ['role' => $role->value]);
+
+                return $invitation;
             } catch (UniqueConstraintViolationException) {
                 // Another admin invited the same email at the same moment (one live invitation).
                 throw new InvitationPending;
