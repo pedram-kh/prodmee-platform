@@ -31,7 +31,10 @@ return [
     'link_host' => 'El campo :attribute debe ser un enlace https de :host.',
     'present' => 'El campo :attribute debe estar presente.',
     'boolean' => 'El campo :attribute debe ser verdadero o falso.',
+    'uuid' => 'El campo :attribute debe ser un UUID válido.',
     'attributes' => [
+        'event' => 'evento',
+        'actor' => 'persona',
         'preferences' => 'preferencias',
         'preferences.*' => 'preferencia',
         'preferences.*.type' => 'tipo de notificación',

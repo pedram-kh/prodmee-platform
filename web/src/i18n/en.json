@@ -171,7 +171,8 @@
       "home": "Home",
       "team": "Team",
       "myProfile": "My profile",
-      "settings": "Settings"
+      "settings": "Settings",
+      "activity": "Activity"
     },
     "doors": {
       "label": "Doors",
@@ -188,7 +189,9 @@
   "userMenu": {
     "label": "Account menu",
     "language": "Language",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "notificationSettings": "Notification settings",
+    "signIns": "Sign-in history"
   },
   "login": {
     "tagline": "One platform · three doors"
@@ -305,5 +308,118 @@
   },
   "popover": {
     "close": "Close"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "viewAll": "View all",
+    "empty": "You're all caught up.",
+    "unread": "Unread",
+    "someone": "Someone",
+    "types": {
+      "invitation_accepted": "{actor} accepted your invitation to {company}",
+      "role_changed": "Your role in {company} is now {role}",
+      "membership_disabled": "Your access to {company} was disabled",
+      "membership_enabled": "Your access to {company} was enabled again",
+      "added_to_company": "You were added to {company} as {role}"
+    },
+    "unreadLabel": "Notifications, unread:"
+  },
+  "preferences": {
+    "title": "Notification settings",
+    "save": "Save",
+    "saved": "Settings saved",
+    "type": "Notification",
+    "inApp": "In the app",
+    "email": "By email",
+    "types": {
+      "invitation_accepted": "Someone accepts your invitation",
+      "role_changed": "Your role changes",
+      "membership_disabled": "Your access to a company is disabled",
+      "membership_enabled": "Your access to a company is enabled again",
+      "added_to_company": "You are added to a company"
+    }
+  },
+  "activity": {
+    "title": "Activity",
+    "loadMore": "Load more",
+    "empty": "Nothing recorded yet.",
+    "system": "The system",
+    "someone": "someone",
+    "on": "on",
+    "off": "off",
+    "filters": {
+      "event": "Event",
+      "person": "Person",
+      "all": "All"
+    },
+    "fields": {
+      "name": "name",
+      "default_locale": "default language",
+      "default_currency": "default currency"
+    },
+    "logo": {
+      "set": "set a new logo",
+      "removed": "removed the logo"
+    },
+    "events": {
+      "company": {
+        "created": "{subject} created the company as its owner",
+        "settings_changed": "{actor} changed the company's {fields}",
+        "logo_changed": "{actor} {change}"
+      },
+      "invitation": {
+        "created": "{actor} invited {subject} as {role}",
+        "resent": "{actor} resent the invitation to {subject}",
+        "revoked": "{actor} revoked the invitation to {subject}",
+        "accepted": "{actor} accepted the invitation as {role}"
+      },
+      "member": {
+        "role_changed": "{actor} changed {subject}'s role from {from} to {to}",
+        "disabled": "{actor} disabled {subject}",
+        "enabled": "{actor} enabled {subject} again"
+      },
+      "flag": {
+        "changed": "{actor} turned {flag} {state}"
+      }
+    },
+    "eventNames": {
+      "company": {
+        "created": "Company created",
+        "settings_changed": "Settings changed",
+        "logo_changed": "Logo changed"
+      },
+      "invitation": {
+        "created": "Invitation sent",
+        "resent": "Invitation resent",
+        "revoked": "Invitation revoked",
+        "accepted": "Invitation accepted"
+      },
+      "member": {
+        "role_changed": "Role changed",
+        "disabled": "Member disabled",
+        "enabled": "Member enabled"
+      },
+      "flag": {
+        "changed": "Feature changed"
+      }
+    }
+  },
+  "signIns": {
+    "title": "Sign-in history",
+    "note": "When you signed in and out, and failed attempts on your account. Only the time is recorded, not where.",
+    "empty": "No sign-ins recorded yet.",
+    "events": {
+      "auth": {
+        "signed_in": "Signed in",
+        "signed_out": "Signed out",
+        "locked": "Locked after too many wrong codes",
+        "sign_in_failed": {
+          "wrong_code": "Wrong code",
+          "expired": "Code expired",
+          "already_used": "Code already used"
+        }
+      }
+    }
   }
 }

@@ -25,6 +25,12 @@ final class CompanyPolicy
         return $this->actorRoleIn($company)?->manages() === true;
     }
 
+    /** Company activity (P1-05, D4, P13 = A): owners and admins. */
+    public function viewActivity(Authenticatable $user, Company $company): bool
+    {
+        return $this->actorRoleIn($company)?->manages() === true;
+    }
+
     private function actorRoleIn(Company $company): ?CompanyRole
     {
         $role = $this->current->role();

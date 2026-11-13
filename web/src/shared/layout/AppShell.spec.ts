@@ -16,6 +16,7 @@ import DoorSwitcher from './DoorSwitcher.vue'
 vi.mock('@/api/generated/prodmee', () => ({
   v1MeCompanies: vi.fn(),
   v1MeProfileShow: vi.fn(),
+  v1MeNotificationsUnread: vi.fn(),
   v1MeUpdate: vi.fn(),
   v1AuthLogout: vi.fn(),
 }))
@@ -99,6 +100,7 @@ beforeEach(() => {
   useAuthStore().user = { ...ana }
   vi.clearAllMocks()
   myProfile()
+  vi.mocked(api.v1MeNotificationsUnread).mockResolvedValue(reply(200, { data: { unread: 0 } }))
   phone(false)
 })
 
@@ -129,10 +131,11 @@ describe('AppShell', () => {
     expect(wrapper.get('[data-test="company-switcher"]').text()).toContain('Acme Films · Owner')
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Ana García')
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Owner')
-    // P1-04: My profile for everyone; Settings for owners and admins.
+    // P1-04: My profile for everyone; Settings for owners and admins. P1-05: Activity too.
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
       'Team',
+      'Activity',
       'My profile',
       'Settings',
     ])

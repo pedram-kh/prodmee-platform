@@ -5,6 +5,8 @@ namespace App\Domain\Platform\Http\Controllers;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Platform\Http\Requests\ListRequest;
 use App\Domain\Platform\Http\Requests\UpdateNotificationPreferencesRequest;
+use App\Domain\Platform\Http\Resources\NotificationPreferenceResource;
+use App\Domain\Platform\Http\Resources\NotificationPreferenceView;
 use App\Domain\Platform\Http\Resources\NotificationResource;
 use App\Domain\Platform\Http\Resources\NotificationView;
 use App\Domain\Platform\Models\Notification;
@@ -81,31 +83,31 @@ final class NotificationsController extends Controller
     /**
      * Your preferences for every notification type: in the app and by email.
      */
-    public function preferences(Request $request, Notifications $notifications): JsonResponse
+    public function preferences(Request $request, Notifications $notifications): AnonymousResourceCollection
     {
-        return response()->json(['data' => self::preferenceList($notifications->preferencesFor(self::me($request)))]);
+        return NotificationPreferenceResource::collection(self::preferenceList($notifications->preferencesFor(self::me($request))));
     }
 
     /**
      * Change your preferences for one or more types.
      */
-    public function updatePreferences(UpdateNotificationPreferencesRequest $request, Notifications $notifications): JsonResponse
+    public function updatePreferences(UpdateNotificationPreferencesRequest $request, Notifications $notifications): AnonymousResourceCollection
     {
         $me = self::me($request);
         $notifications->savePreferences($me, $request->preferences());
 
-        return response()->json(['data' => self::preferenceList($notifications->preferencesFor($me))]);
+        return NotificationPreferenceResource::collection(self::preferenceList($notifications->preferencesFor($me)));
     }
 
     /**
      * @param  array<string, array{in_app: bool, email: bool}>  $preferences
-     * @return list<array{type: string, inApp: bool, email: bool}>
+     * @return list<NotificationPreferenceView>
      */
     private static function preferenceList(array $preferences): array
     {
         $out = [];
         foreach ($preferences as $type => $choice) {
-            $out[] = ['type' => $type, 'inApp' => $choice['in_app'], 'email' => $choice['email']];
+            $out[] = new NotificationPreferenceView($type, $choice['in_app'], $choice['email']);
         }
 
         return $out;

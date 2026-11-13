@@ -171,7 +171,8 @@
       "home": "Inicio",
       "team": "Equipo",
       "myProfile": "Mi perfil",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "activity": "Actividad"
     },
     "doors": {
       "label": "Puertas",
@@ -188,7 +189,9 @@
   "userMenu": {
     "label": "Menú de la cuenta",
     "language": "Idioma",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "notificationSettings": "Ajustes de notificaciones",
+    "signIns": "Historial de inicios de sesión"
   },
   "login": {
     "tagline": "Una plataforma · tres puertas"
@@ -305,5 +308,118 @@
   },
   "popover": {
     "close": "Cerrar"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "markAllRead": "Marcar todo como leído",
+    "viewAll": "Ver todas",
+    "empty": "No tienes notificaciones pendientes.",
+    "unread": "Sin leer",
+    "someone": "Alguien",
+    "types": {
+      "invitation_accepted": "{actor} aceptó tu invitación a {company}",
+      "role_changed": "Tu rol en {company} ahora es {role}",
+      "membership_disabled": "Se desactivó tu acceso a {company}",
+      "membership_enabled": "Se reactivó tu acceso a {company}",
+      "added_to_company": "Te añadieron a {company} como {role}"
+    },
+    "unreadLabel": "Notificaciones sin leer:"
+  },
+  "preferences": {
+    "title": "Ajustes de notificaciones",
+    "save": "Guardar",
+    "saved": "Ajustes guardados",
+    "type": "Notificación",
+    "inApp": "En la aplicación",
+    "email": "Por correo",
+    "types": {
+      "invitation_accepted": "Alguien acepta tu invitación",
+      "role_changed": "Cambia tu rol",
+      "membership_disabled": "Se desactiva tu acceso a una empresa",
+      "membership_enabled": "Se reactiva tu acceso a una empresa",
+      "added_to_company": "Te añaden a una empresa"
+    }
+  },
+  "activity": {
+    "title": "Actividad",
+    "loadMore": "Cargar más",
+    "empty": "Aún no hay actividad.",
+    "system": "El sistema",
+    "someone": "alguien",
+    "on": "activado",
+    "off": "desactivado",
+    "filters": {
+      "event": "Evento",
+      "person": "Persona",
+      "all": "Todos"
+    },
+    "fields": {
+      "name": "nombre",
+      "default_locale": "idioma predeterminado",
+      "default_currency": "moneda predeterminada"
+    },
+    "logo": {
+      "set": "puso un logo nuevo",
+      "removed": "quitó el logo"
+    },
+    "events": {
+      "company": {
+        "created": "{subject} creó la empresa como propietario",
+        "settings_changed": "{actor} cambió {fields} de la empresa",
+        "logo_changed": "{actor} {change}"
+      },
+      "invitation": {
+        "created": "{actor} invitó a {subject} como {role}",
+        "resent": "{actor} reenvió la invitación a {subject}",
+        "revoked": "{actor} revocó la invitación a {subject}",
+        "accepted": "{actor} aceptó la invitación como {role}"
+      },
+      "member": {
+        "role_changed": "{actor} cambió el rol de {subject} de {from} a {to}",
+        "disabled": "{actor} desactivó a {subject}",
+        "enabled": "{actor} reactivó a {subject}"
+      },
+      "flag": {
+        "changed": "{actor} puso {flag} en {state}"
+      }
+    },
+    "eventNames": {
+      "company": {
+        "created": "Empresa creada",
+        "settings_changed": "Ajustes cambiados",
+        "logo_changed": "Logo cambiado"
+      },
+      "invitation": {
+        "created": "Invitación enviada",
+        "resent": "Invitación reenviada",
+        "revoked": "Invitación revocada",
+        "accepted": "Invitación aceptada"
+      },
+      "member": {
+        "role_changed": "Rol cambiado",
+        "disabled": "Miembro desactivado",
+        "enabled": "Miembro reactivado"
+      },
+      "flag": {
+        "changed": "Función cambiada"
+      }
+    }
+  },
+  "signIns": {
+    "title": "Historial de inicios de sesión",
+    "note": "Cuándo iniciaste y cerraste sesión, y los intentos fallidos en tu cuenta. Solo se guarda la hora, no el lugar.",
+    "empty": "Aún no hay inicios de sesión registrados.",
+    "events": {
+      "auth": {
+        "signed_in": "Inicio de sesión",
+        "signed_out": "Cierre de sesión",
+        "locked": "Bloqueado por demasiados códigos incorrectos",
+        "sign_in_failed": {
+          "wrong_code": "Código incorrecto",
+          "expired": "Código caducado",
+          "already_used": "Código ya usado"
+        }
+      }
+    }
   }
 }

@@ -5,8 +5,10 @@ use App\Domain\Identity\Http\Controllers\LogoutController;
 use App\Domain\Identity\Http\Controllers\MeController;
 use App\Domain\Identity\Http\Controllers\ProfileController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
+use App\Domain\Identity\Http\Controllers\SignInsController;
 use App\Domain\Platform\Http\Controllers\NotificationsController;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
+use App\Domain\Tenancy\Http\Controllers\CompanyActivityController;
 use App\Domain\Tenancy\Http\Controllers\CompanyController;
 use App\Domain\Tenancy\Http\Controllers\CompanyLogoController;
 use App\Domain\Tenancy\Http\Controllers\InvitationsController;
@@ -49,6 +51,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/me/profile/photo', [ProfileController::class, 'removePhoto'])->name('v1.me.profile.photo.destroy');
     Route::get('/profiles/{user}', [ProfileController::class, 'showUser'])->whereUuid('user')->name('v1.profiles.show');
 
+    // Your sign-in history (P1-05, D4).
+    Route::get('/me/sign-ins', SignInsController::class)->name('v1.me.sign_ins');
+
     // Notifications (P1-05, D5, D6): always your own.
     Route::get('/me/notifications', [NotificationsController::class, 'index'])->name('v1.me.notifications.index');
     Route::get('/me/notifications/unread-count', [NotificationsController::class, 'unreadCount'])->name('v1.me.notifications.unread');
@@ -64,6 +69,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('company')->prefix('company')->name('v1.company.')->group(function () {
         Route::get('/', [CompanyController::class, 'show'])->name('show');
         Route::patch('/', [CompanyController::class, 'update'])->name('update');
+
+        // Company activity (P1-05, D4): owners and admins.
+        Route::get('/activity', CompanyActivityController::class)->name('activity');
 
         // The company logo (P1-04): owners and admins; uploaded straight to storage.
         Route::post('/logo/uploads', [CompanyLogoController::class, 'store'])->name('logo.uploads.store');

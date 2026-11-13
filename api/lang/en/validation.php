@@ -32,7 +32,10 @@ return [
     'link_host' => 'The :attribute must be an https link on :host.',
     'present' => 'The :attribute field must be present.',
     'boolean' => 'The :attribute field must be true or false.',
+    'uuid' => 'The :attribute field must be a valid UUID.',
     'attributes' => [
+        'event' => 'event',
+        'actor' => 'person',
         'preferences' => 'preferences',
         'preferences.*' => 'preference',
         'preferences.*.type' => 'notification type',

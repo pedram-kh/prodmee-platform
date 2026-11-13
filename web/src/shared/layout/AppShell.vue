@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, provide, ref, watch } from 'vue'
+import { onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { Menu, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
@@ -8,6 +8,8 @@ import { RouterView, useRoute } from 'vue-router'
 import { PmButton } from '@/shared/design-system'
 import { pageHeaderTargetKey } from '@/shared/design-system/page-header'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import NotificationBell from '@/shared/notifications/NotificationBell.vue'
+import { useNotificationsStore } from '@/shared/notifications/notificationsStore'
 import { useProfileStore } from '@/shared/profile/profileStore'
 import SidebarContent from './SidebarContent.vue'
 import { useIsPhone } from './useIsPhone'
@@ -24,6 +26,7 @@ const { t } = useI18n()
 const route = useRoute()
 const company = useCompanyStore()
 const profile = useProfileStore()
+const notifications = useNotificationsStore()
 const isPhone = useIsPhone()
 const drawerOpen = ref(false)
 const main = ref<HTMLElement | null>(null)
@@ -41,7 +44,11 @@ onMounted(() => {
   void company.load()
   // Your photo in the sidebar user row (P1-04, D8).
   void profile.load()
+  // The unread count, polled while the tab is visible (P1-05, P8 = A).
+  notifications.start()
 })
+
+onUnmounted(() => notifications.stop())
 
 function skipToContent(): void {
   main.value?.focus()
@@ -91,6 +98,8 @@ function skipToContent(): void {
           @click="drawerOpen = true"
         />
         <div :id="HEADER_ID" class="shell__header-slot" />
+        <!-- The bell, on every width (P1-05, P9 = A). -->
+        <NotificationBell />
       </header>
       <main id="content" ref="main" class="shell__content" tabindex="-1">
         <RouterView />

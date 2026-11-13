@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { House, Settings, UserRound, Users } from '@lucide/vue'
+import { History, House, Settings, UserRound, Users } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import { PmIcon } from '@/shared/design-system'
@@ -43,6 +43,17 @@ const showSettings = computed(
         >
           <PmIcon :icon="Users" size="sm" />
           <span>{{ t('shell.nav.team') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showSettings">
+        <RouterLink
+          to="/company/activity"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-activity"
+        >
+          <PmIcon :icon="History" size="sm" />
+          <span>{{ t('shell.nav.activity') }}</span>
         </RouterLink>
       </li>
       <li>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ChevronRight, Languages, LogOut } from '@lucide/vue'
+import { Bell, ChevronRight, KeyRound, Languages, LogOut } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -28,6 +28,14 @@ const items = computed<MenuItem[]>(() => [
     icon: i === 0 ? Languages : undefined,
     current: locale.value === code,
   })),
+  // P1-05 (D10): notification settings and your sign-in history.
+  {
+    key: 'notifications',
+    label: t('userMenu.notificationSettings'),
+    icon: Bell,
+    separatorBefore: true,
+  },
+  { key: 'signins', label: t('userMenu.signIns'), icon: KeyRound },
   { key: 'signout', label: t('userMenu.signOut'), icon: LogOut, separatorBefore: true },
 ])
 
@@ -36,6 +44,14 @@ async function onSelect(key: string): Promise<void> {
     const next = key.slice('locale:'.length) as AppLocale
     locale.value = next
     await auth.updateMe({ locale: next })
+    return
+  }
+  if (key === 'notifications') {
+    await router.push({ name: 'notification-settings' })
+    return
+  }
+  if (key === 'signins') {
+    await router.push({ name: 'sign-ins' })
     return
   }
   if (key === 'signout') {

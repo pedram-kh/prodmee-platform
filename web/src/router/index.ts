@@ -66,6 +66,27 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             name: 'member-profile',
             component: () => import('@/shared/profile/ProfilePage.vue'),
           },
+          // Notifications and activity (P1-05, D10).
+          {
+            path: 'notifications',
+            name: 'notifications',
+            component: () => import('@/shared/notifications/NotificationsPage.vue'),
+          },
+          {
+            path: 'settings/notifications',
+            name: 'notification-settings',
+            component: () => import('@/shared/notifications/NotificationPreferencesPage.vue'),
+          },
+          {
+            path: 'company/activity',
+            name: 'company-activity',
+            component: () => import('@/shared/activity/CompanyActivityPage.vue'),
+          },
+          {
+            path: 'account/sign-ins',
+            name: 'sign-ins',
+            component: () => import('@/shared/activity/SignInsPage.vue'),
+          },
           {
             path: 'company/settings',
             name: 'company-settings',

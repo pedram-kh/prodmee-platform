@@ -6,6 +6,41 @@
  * OpenAPI spec version: 0.1.0
  */
 import { apiFetch } from '../http'
+/**
+ * @nullable
+ */
+export type ActivityEntryResourceActor = {
+  /** @nullable */
+  id: string | null
+  /** @nullable */
+  name: string | null
+} | null
+
+/**
+ * @nullable
+ */
+export type ActivityEntryResourceSubject = {
+  /** @nullable */
+  type: string | null
+  /** @nullable */
+  id: string | null
+  /** @nullable */
+  label: string | null
+} | null
+
+export type ActivityEntryResourceProperties = { [key: string]: unknown }
+
+export interface ActivityEntryResource {
+  id: string
+  event: string
+  createdAt: string
+  /** @nullable */
+  actor: ActivityEntryResourceActor
+  /** @nullable */
+  subject: ActivityEntryResourceSubject
+  properties: ActivityEntryResourceProperties
+}
+
 export type CompanyLogoUploadRequestContentType =
   (typeof CompanyLogoUploadRequestContentType)[keyof typeof CompanyLogoUploadRequestContentType]
 
@@ -179,6 +214,12 @@ export interface MemberResource {
   jobTitle: string | null
   /** @nullable */
   profile: MemberResourceProfile
+}
+
+export interface NotificationPreferenceResource {
+  type: string
+  inApp: boolean
+  email: boolean
 }
 
 /**
@@ -1309,6 +1350,67 @@ export type V1CompanyUpdate403 = {
   error: V1CompanyUpdate403Error
 }
 
+export type V1CompanyActivityParams = {
+  event?: V1CompanyActivityEvent
+  actor?: string
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1CompanyActivityEvent =
+  (typeof V1CompanyActivityEvent)[keyof typeof V1CompanyActivityEvent]
+
+export const V1CompanyActivityEvent = {
+  companycreated: 'company.created',
+  companysettings_changed: 'company.settings_changed',
+  companylogo_changed: 'company.logo_changed',
+  invitationcreated: 'invitation.created',
+  invitationresent: 'invitation.resent',
+  invitationrevoked: 'invitation.revoked',
+  invitationaccepted: 'invitation.accepted',
+  memberrole_changed: 'member.role_changed',
+  memberdisabled: 'member.disabled',
+  memberenabled: 'member.enabled',
+  flagchanged: 'flag.changed',
+} as const
+
+export type V1CompanyActivity200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1CompanyActivity200 = {
+  data: ActivityEntryResource[]
+  meta: V1CompanyActivity200Meta
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyActivity403ErrorCode =
+  (typeof V1CompanyActivity403ErrorCode)[keyof typeof V1CompanyActivity403ErrorCode]
+
+export const V1CompanyActivity403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyActivity403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyActivity403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyActivity403 = {
+  error: V1CompanyActivity403Error
+}
+
 export type V1CompanyLogoUploadsStore201 = {
   data: UploadTicketResource
 }
@@ -2152,24 +2254,12 @@ export type V1MeNotificationsUnread200 = {
   data: V1MeNotificationsUnread200Data
 }
 
-export type V1MeNotificationPreferencesShow200DataItem = {
-  type: string
-  inApp: string
-  email: string
-}
-
 export type V1MeNotificationPreferencesShow200 = {
-  data: V1MeNotificationPreferencesShow200DataItem[]
-}
-
-export type V1MeNotificationPreferencesUpdate200DataItem = {
-  type: string
-  inApp: string
-  email: string
+  data: NotificationPreferenceResource[]
 }
 
 export type V1MeNotificationPreferencesUpdate200 = {
-  data: V1MeNotificationPreferencesUpdate200DataItem[]
+  data: NotificationPreferenceResource[]
 }
 
 export type V1MeProfileShow200 = {
@@ -2330,6 +2420,26 @@ export type V1AuthLoginCode429Error = {
 
 export type V1AuthLoginCode429 = {
   error: V1AuthLoginCode429Error
+}
+
+export type V1MeSignInsParams = {
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1MeSignIns200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1MeSignIns200 = {
+  data: unknown[]
+  meta: V1MeSignIns200Meta
 }
 
 export type v1InvitationsLookupResponse200 = {
@@ -2600,6 +2710,72 @@ export const v1CompanyUpdate = async (
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(updateCompanyRequest),
+  })
+}
+
+export type v1CompanyActivityResponse200 = {
+  data: V1CompanyActivity200
+  status: 200
+}
+
+export type v1CompanyActivityResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyActivityResponse403 = {
+  data: V1CompanyActivity403
+  status: 403
+}
+
+export type v1CompanyActivityResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1CompanyActivityResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyActivityResponseSuccess = v1CompanyActivityResponse200 & {
+  headers: Headers
+}
+export type v1CompanyActivityResponseError = (
+  | v1CompanyActivityResponse401
+  | v1CompanyActivityResponse403
+  | v1CompanyActivityResponse404
+  | v1CompanyActivityResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanyActivityResponse =
+  v1CompanyActivityResponseSuccess | v1CompanyActivityResponseError
+
+export const getV1CompanyActivityUrl = (params?: V1CompanyActivityParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/company/activity?${stringifiedParams}`
+    : `/api/v1/company/activity`
+}
+
+export const v1CompanyActivity = async (
+  params?: V1CompanyActivityParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyActivityResponse> => {
+  return apiFetch<v1CompanyActivityResponse>(getV1CompanyActivityUrl(params), {
+    ...options,
+    method: 'GET',
   })
 }
 
@@ -4391,5 +4567,55 @@ export const v1AuthLoginCode = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(requestLoginCodeRequest),
+  })
+}
+
+export type v1MeSignInsResponse200 = {
+  data: V1MeSignIns200
+  status: 200
+}
+
+export type v1MeSignInsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSignInsResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeSignInsResponseSuccess = v1MeSignInsResponse200 & {
+  headers: Headers
+}
+export type v1MeSignInsResponseError = (v1MeSignInsResponse401 | v1MeSignInsResponse422) & {
+  headers: Headers
+}
+
+export type v1MeSignInsResponse = v1MeSignInsResponseSuccess | v1MeSignInsResponseError
+
+export const getV1MeSignInsUrl = (params?: V1MeSignInsParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/me/sign-ins?${stringifiedParams}`
+    : `/api/v1/me/sign-ins`
+}
+
+export const v1MeSignIns = async (
+  params?: V1MeSignInsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSignInsResponse> => {
+  return apiFetch<v1MeSignInsResponse>(getV1MeSignInsUrl(params), {
+    ...options,
+    method: 'GET',
   })
 }
