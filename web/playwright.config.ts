@@ -11,6 +11,13 @@ const swap = process.env.PRODMEE_E2E_SWAP_LOCALES === '1'
 const desktopLocale = swap ? 'es' : 'en'
 const phoneLocale = swap ? 'en' : 'es'
 
+// The suite runs against the production build by default. PRODMEE_E2E_WEB=dev runs the same tests
+// against the Vite dev server instead (F7: the two serve styles differently, so both are walked).
+const dev = process.env.PRODMEE_E2E_WEB === 'dev'
+const webCommand = dev
+  ? `npx vite --host 127.0.0.1 --port ${WEB_PORT} --strictPort`
+  : `npm run build && npx vite preview --host 127.0.0.1 --port ${WEB_PORT} --strictPort`
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
@@ -81,7 +88,7 @@ export default defineConfig({
     },
     {
       name: 'web',
-      command: `npm run build && npx vite preview --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
+      command: webCommand,
       env: { PRODMEE_API_PROXY: `http://127.0.0.1:${API_PORT}` },
       url: WEB_URL,
       reuseExistingServer: false,

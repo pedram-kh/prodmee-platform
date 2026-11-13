@@ -4,6 +4,7 @@ import {
   expect,
   expectAccessible,
   expectOneRowHeader,
+  expectOverlay,
   guard,
   openSidebar,
   readRun,
@@ -51,10 +52,16 @@ test('invite, accept in a second browser, change a role, disable', async ({
   await page.getByTestId('invite-email').fill(invitee)
   await page.getByTestId('invite-name').fill('Lucía Pérez')
   await page.getByTestId('invite-role').selectOption('member')
+  // F6: the dialog is opaque and above the page it covers.
+  await expectOverlay(page, page.getByRole('dialog'), {
+    name: 'invite dialog',
+    covers: [page.locator('main')], // behind a modal the page is aria-hidden
+  })
   await expectAccessible(page)
   await shot(page, info, '05-invite-dialog')
   await page.getByTestId('invite-submit').click()
   await expect(page.getByTestId('toast')).toContainText(invitee)
+  await expectOverlay(page, page.getByTestId('toast'), { name: 'toast' })
   await expect(page.getByTestId(`invitation-${invitee}`)).toBeVisible()
   await shot(page, info, '06-invited')
 
@@ -86,6 +93,7 @@ test('invite, accept in a second browser, change a role, disable', async ({
   await expect(dialog).toContainText(
     es ? '¿Hacer propietario a Lucía Pérez?' : 'Make Lucía Pérez an owner?',
   )
+  await expectOverlay(page, dialog, { name: 'confirm dialog' })
   await expectAccessible(page)
   await shot(page, info, '09-confirm-owner')
   await page.getByTestId('confirm-cancel').click()

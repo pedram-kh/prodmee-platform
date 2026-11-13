@@ -1,6 +1,6 @@
 # P1-03 break-reverts
 
-Status: Complete (local BR1–BR14, BR16–BR18; CI BR15) · 2026-11-12 · Author: Claude Code ·
+Status: Complete (local BR1–BR14, BR16–BR22; CI BR15) · 2026-11-12 · Author: Claude Code ·
 Branch `chunk/p1-03-shell`
 
 Method (STANDARDS §4.1):
@@ -34,6 +34,10 @@ Method (STANDARDS §4.1):
 | BR16 | F4: Cancel has the first focus | `initial-focus` removed from `PmConfirm` | `PmConfirm resolves…` (focus check) | **Failed as expected** |
 | BR17 | The e2e API reads no `api/.env` | one `AWS_*` value removed from `web/e2e/env.ts` | e2e `switch company` (desktop and phone): `503 /api/v1/health`, exactly as the first CI run | **Failed as expected** |
 | BR18 | The empty environment file is really used | `PRODMEE_ENVIRONMENT_FILE` removed too | the seed proof test: the environment file was `api/.env` | **Failed as expected** |
+| BR19 | F5: the menu's styles reach the menu | `PmMenu` styles `scoped` again (the walk's defect) | e2e `switch company`, desktop and phone: `user menu background is opaque (rgba(0, 0, 0, 0))` | **Failed as expected** |
+| BR20 | F6: the menu has an opaque surface | `background` removed from `.pm-menu` | the same assertion, desktop and phone | **Failed as expected** |
+| BR21 | F5: a menu opened in the phone drawer is above it | `--z-dropdown` back to 1100 | e2e phone: `user menu is on top at every point` (10 points hit the nav beneath) | **Failed as expected** |
+| BR22 | F6: the menu does not lie over its trigger | `side-offset` 6 → −40 | e2e desktop and phone: `user menu does not cover its trigger` | **Failed as expected** |
 
 ## Notes
 
@@ -501,5 +505,166 @@ exit=0
 
 $ git diff --stat -- web && git status --short -- web | grep -v "^[AM]  " || true
 exit=0
+
+```
+
+## Log (verbatim): BR19–BR22 (walk fixes, run on the staged walk-fix tree)
+
+```text
+=== BR19: F5: the menu styles reach the menu (scoped again, the original defect)
+--- mutation: src/shared/design-system/PmMenu.vue
+diff --git a/web/src/shared/design-system/PmMenu.vue b/web/src/shared/design-system/PmMenu.vue
+index 9e2ca4c..1e172d5 100644
+--- a/web/src/shared/design-system/PmMenu.vue
++++ b/web/src/shared/design-system/PmMenu.vue
+@@ -58,7 +58,7 @@ const emit = defineEmits<{ select: [key: string] }>()
+   attribute on that wrapper, not on the element that carries .pm-menu, so scoped rules never matched
+   and the open menu had no surface or layer. The pm-menu class names are unique to this component.
+ -->
+-<style>
++<style scoped>
+ .pm-menu {
+   z-index: var(--z-dropdown);
+   min-width: var(--sidebar-w);
+$ npm run e2e
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (153ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (1.5s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.5s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.4s)
+  ✘  5 [desktop] › e2e/switch-company.spec.ts:4:1 › switch company (470ms)
+  ✓  6 [desktop] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (3.9s)
+  ✘  7 [phone] › e2e/switch-company.spec.ts:4:1 › switch company (549ms)
+  ✓  8 [phone] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (4.5s)
+    Error: user menu background is opaque (rgba(0, 0, 0, 0))
+    Expected: 1
+    Received: 0
+    test-results/switch-company-switch-company-desktop/test-failed-1.png
+    Error: user menu background is opaque (rgba(0, 0, 0, 0))
+    Expected: 1
+    Received: 0
+    test-results/switch-company-switch-company-phone/test-failed-1.png
+  2 failed
+  6 passed (18.8s)
+e2e exit=non-zero (failed)
+$ git diff --stat (after restore)
+
+=== BR20: F6: the menu has an opaque surface (background removed)
+--- mutation: src/shared/design-system/PmMenu.vue
+diff --git a/web/src/shared/design-system/PmMenu.vue b/web/src/shared/design-system/PmMenu.vue
+index 9e2ca4c..09b86a0 100644
+--- a/web/src/shared/design-system/PmMenu.vue
++++ b/web/src/shared/design-system/PmMenu.vue
+@@ -65,7 +65,6 @@ const emit = defineEmits<{ select: [key: string] }>()
+   padding: var(--sp-2);
+   border: var(--hairline) solid var(--border2);
+   border-radius: var(--r-md);
+-  background: var(--card2);
+   box-shadow: var(--shadow-pop);
+ }
+ .pm-menu__heading {
+$ npm run e2e
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (153ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (1.5s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.5s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.4s)
+  ✘  5 [desktop] › e2e/switch-company.spec.ts:4:1 › switch company (470ms)
+  ✓  6 [desktop] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (3.9s)
+  ✘  7 [phone] › e2e/switch-company.spec.ts:4:1 › switch company (551ms)
+  ✓  8 [phone] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (4.3s)
+    Error: user menu background is opaque (rgba(0, 0, 0, 0))
+    Expected: 1
+    Received: 0
+    test-results/switch-company-switch-company-desktop/test-failed-1.png
+    Error: user menu background is opaque (rgba(0, 0, 0, 0))
+    Expected: 1
+    Received: 0
+    test-results/switch-company-switch-company-phone/test-failed-1.png
+  2 failed
+  6 passed (18.6s)
+e2e exit=non-zero (failed)
+$ git diff --stat (after restore)
+
+=== BR21: F5: a menu opened in the phone drawer is above it (dropdown layer back to 1100)
+--- mutation: src/shared/design-system/tokens.css
+diff --git a/web/src/shared/design-system/tokens.css b/web/src/shared/design-system/tokens.css
+index fe1ceee..374d784 100644
+--- a/web/src/shared/design-system/tokens.css
++++ b/web/src/shared/design-system/tokens.css
+@@ -116,7 +116,7 @@
+   --z-drawer: 1200;
+   --z-menu-button: 1300;
+   --z-dialog: 1400;
+-  --z-dropdown: 1500;
++  --z-dropdown: 1100;
+   --z-toast: 2000;
+ 
+   /* Motion */
+$ npm run e2e
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (152ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (1.5s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.5s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.4s)
+  ✓  5 [desktop] › e2e/switch-company.spec.ts:4:1 › switch company (954ms)
+  ✓  6 [desktop] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (3.9s)
+  ✘  7 [phone] › e2e/switch-company.spec.ts:4:1 › switch company (549ms)
+  ✓  8 [phone] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (3.9s)
+    Error: user menu is on top at every point
+    - Expected  -  1
+    + Received  + 12
+    - Array []
+    + Array [
+    +   "25,200 → P.nav__section",
+    +   "25,266 → SPAN.sb__fill",
+    +   "25,331 → SPAN.sb__fill",
+    +   "124,200 → P.nav__section",
+    +   "124,266 → SPAN.sb__fill",
+    +   "124,331 → SPAN.sb__fill",
+    +   "223,200 → P.nav__section",
+    +   "223,266 → SPAN.sb__fill",
+    +   "223,331 → SPAN.sb__fill",
+    +   "128,230 → A.router-link-active nav__item--active nav__item",
+    + ]
+    test-results/switch-company-switch-company-phone/test-failed-1.png
+  1 failed
+  7 passed (18.4s)
+e2e exit=non-zero (failed)
+$ git diff --stat (after restore)
+
+=== BR22: F6: the menu does not lie over its trigger (offset pulled up over the user row)
+--- mutation: src/shared/design-system/PmMenu.vue
+diff --git a/web/src/shared/design-system/PmMenu.vue b/web/src/shared/design-system/PmMenu.vue
+index 9e2ca4c..c8e62d1 100644
+--- a/web/src/shared/design-system/PmMenu.vue
++++ b/web/src/shared/design-system/PmMenu.vue
+@@ -34,7 +34,7 @@ const emit = defineEmits<{ select: [key: string] }>()
+       <slot name="trigger" />
+     </DropdownMenuTrigger>
+     <DropdownMenuPortal>
+-      <DropdownMenuContent class="pm-menu" :align="align ?? 'start'" :side-offset="6">
++      <DropdownMenuContent class="pm-menu" :align="align ?? 'start'" :side-offset="-40">
+         <DropdownMenuLabel v-if="heading" class="pm-menu__heading">{{ heading }}</DropdownMenuLabel>
+         <template v-for="item in items" :key="item.key">
+           <DropdownMenuSeparator v-if="item.separatorBefore" class="pm-menu__separator" />
+$ npm run e2e
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (152ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (1.5s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.5s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.4s)
+  ✘  5 [desktop] › e2e/switch-company.spec.ts:4:1 › switch company (470ms)
+  ✓  6 [desktop] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (3.9s)
+  ✘  7 [phone] › e2e/switch-company.spec.ts:4:1 › switch company (550ms)
+  ✓  8 [phone] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (4.5s)
+    Error: user menu does not cover its trigger
+    Expected: false
+    Received: true
+    test-results/switch-company-switch-company-desktop/test-failed-1.png
+    Error: user menu does not cover its trigger
+    Expected: false
+    Received: true
+    test-results/switch-company-switch-company-phone/test-failed-1.png
+  2 failed
+  6 passed (18.8s)
+e2e exit=non-zero (failed)
+$ git diff --stat (after restore)
 
 ```

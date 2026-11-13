@@ -106,13 +106,17 @@
   --shadow-dialog: 0 18px 50px rgb(0 0 0 / 45%);
   --shadow-btn: 0 4px 14px rgb(0 0 0 / 35%);
 
-  /* Layers (prototype ladder) */
+  /*
+   * Layers (the prototype ladder, except the dropdown). Menus are teleported to <body>, so a menu
+   * opened from the phone drawer or a dialog must sit above both (F5): 1100 drew it under the
+   * drawer.
+   */
   --z-sticky: 10;
-  --z-dropdown: 1100;
   --z-backdrop: 1150;
   --z-drawer: 1200;
   --z-menu-button: 1300;
   --z-dialog: 1400;
+  --z-dropdown: 1500;
   --z-toast: 2000;
 
   /* Motion */

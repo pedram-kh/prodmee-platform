@@ -1,6 +1,6 @@
 node v26.13.1, npm 11.20.0
 $ git rev-parse --short HEAD && git status --short | grep -v '^[AM]  ' | head; true
-1041479
+9a09887
 exit=0
 
 $ cd api && composer test
@@ -57,7 +57,11 @@ Contract check passed: api/openapi and web/src/api/generated match the code.
 exit=0
 
 $ cd web && npm run e2e
-  8 passed (20.4s)
+  8 passed (18.5s)
+exit=0
+
+$ cd web && npm run e2e:dev
+  8 passed (19.0s)
 exit=0
 
 $ scripts/smoke-web.sh
@@ -67,12 +71,12 @@ PASS  referrer policy: no-referrer
 PASS  no component gallery in the production build
 PASS  no remote URL in dist/index.html or dist/assets/*.css; 13 self-hosted font files
 PASS  GET / -> 200, contains <div id="app">
-PASS  GET /assets/index-WpKkcXLd.js -> 200
+PASS  GET /assets/index-CK8eQ3ge.js -> 200
 PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
 exit=0
 
 $ docker build -t prodmee-api:local api/
-#25 DONE 1.9s
+#25 DONE 0.0s
 exit=0
 
 $ scripts/smoke-image.sh prodmee-api:local
@@ -87,7 +91,7 @@ PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated
 PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
 PASS  4. no host, password or exception message in the response
 PASS  4. GET /api/v1/live with Redis down -> 200
-PASS  4. docker logs: [2026-11-12 23:06:31] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  4. docker logs: [2026-11-13 00:01:58] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
 PASS  5. worker running after 5 s
 PASS  6. runs as uid 10001
 PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})

@@ -82,7 +82,7 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e`). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
+Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
 from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```
@@ -110,6 +110,7 @@ docker build -t prodmee-api:local api/  # the production API image (P0-03)
 scripts/smoke-image.sh prodmee-api:local [--keep]   # image smoke test (CI job `image`); --keep: web on 8011
 scripts/smoke-web.sh                    # production web build smoke test (CI job `image`)
 cd web && npm run e2e                   # Playwright end to end (needs docker compose up); CI job `e2e`
+cd web && npm run e2e:dev               # the same suite against the Vite dev server (local only)
 ```
 
 CI (`.github/workflows/ci.yml`) runs the jobs `api`, `web`, `contract`, `image` and `e2e` on every push and

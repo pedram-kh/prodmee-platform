@@ -20,8 +20,8 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-13 (P1-03)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: the `P1-03: docs` commit on `chunk/p1-03-shell`, **not pushed**; `origin/main` is
-  `83298b9`. Awaiting Claude's review and Pedram's walk.
+- HEAD: the `P1-03: walk fixes` commit on `chunk/p1-03-shell`, **not pushed**; `origin/main` is
+  `83298b9`. Pedram's first walk found F5 (fixed with F6, F7); awaiting the re-walk.
 - Done:
   - P1-03 S1–S7: tokens, fonts and lint rules; 21 `Pm*` components and the dev-only gallery; the
     app shell and phone drawer; pages restyled; EN/ES validation messages (TD-018 closed);
@@ -31,7 +31,7 @@ to `resumption-history.md`._
   - Break-reverts BR1–BR18; CI proof (P12): baseline all five jobs green, BR3 makes `e2e` red;
     scratch branches deleted.
 - Open threads:
-  - Claude's review of the chunk, then Pedram's walk W1–W6 (`P1-03-review.md`); push after both.
+  - Pedram's re-walk W1–W7 (`P1-03-review.md`), then Claude's clearance; push after both.
   - Tech debt TD-023 (e2e Chromium only) and TD-024 (EP and Crew styles); TD-011, TD-012 to
     TD-017, TD-019 to TD-022 unchanged.
   - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
@@ -42,6 +42,12 @@ to `resumption-history.md`._
     runs passed locally only because Laravel filled unset settings from `api/.env`; CI had no such
     file and failed. Test runners point `PRODMEE_ENVIRONMENT_FILE` at `tests/environment.empty`, and
     the e2e seed asserts it.
+  - **A screenshot only shows what was opened.** No test or screenshot ever opened the user menu,
+    and jsdom applies no component CSS, so a menu with no surface passed every gate (F5). Every
+    overlay is now opened in e2e and checked with `expectOverlay`; walk the dev server too.
+  - Scoped styles do not reach a Reka popper's content: Vue puts the scope attribute on Reka's
+    positioning wrapper. Teleported layers also need a z-index above every other layer they can
+    open from (the phone drawer).
   - A break-revert that passes means the test is weaker than its claim (BR4: Reka loops Tab even
     when not modal; BR5: jsdom closes a dialog on Escape regardless). Prove keyboard behaviour in a
     real browser.

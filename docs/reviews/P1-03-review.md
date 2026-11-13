@@ -1,13 +1,14 @@
 # P1-03 App shell and design system — review
 
-Status: **Built, not pushed** (2026-11-13) · Branch: `chunk/p1-03-shell` (6 commits plus this docs
-commit ahead of `origin/main` `83298b9`) · Commits:
+Status: **Walk fixes built, not pushed; re-walk pending** (2026-11-13) · Branch:
+`chunk/p1-03-shell` (8 commits ahead of `origin/main` `83298b9`) · Commits:
 - `a515a83` inventory and plan;
 - `49f71a4` feature, S1–S6;
 - `5e34a0c` review fixes F1–F4;
 - `1041479` dialog tests strengthened (BR4, BR5);
 - `e25b9f9` e2e environment fix;
-- the docs commit (S7).
+- `9a09887` docs (S7);
+- the walk-fixes commit, `P1-03: walk fixes` (F5–F7).
 
 **CI proof (P12), on deleted scratch branches:**
 - baseline at `e25b9f9`, all five jobs green:
@@ -106,13 +107,14 @@ throwaway `prodmee_test`, `prodmee_smoke` and `prodmee_e2e` databases only.
 
 ## Gate board (final, verbatim)
 
-Run on the tree committed as `e25b9f9` (staged at the time, hence `1041479` on the first line), with
-Node 26. File: `docs/reviews/P1-03-gate-board.txt`.
+Run on the walk-fix tree (staged at the time, hence `9a09887` on the first line), with Node 26. It
+now runs the e2e suite twice: against the production build (`npm run e2e`) and against the Vite dev
+server (`npm run e2e:dev`). File: `docs/reviews/P1-03-gate-board.txt`.
 
 ```text
 node v26.13.1, npm 11.20.0
 $ git rev-parse --short HEAD && git status --short | grep -v '^[AM]  ' | head; true
-1041479
+9a09887
 exit=0
 
 $ cd api && composer test
@@ -169,7 +171,11 @@ Contract check passed: api/openapi and web/src/api/generated match the code.
 exit=0
 
 $ cd web && npm run e2e
-  8 passed (20.4s)
+  8 passed (18.5s)
+exit=0
+
+$ cd web && npm run e2e:dev
+  8 passed (19.0s)
 exit=0
 
 $ scripts/smoke-web.sh
@@ -179,12 +185,12 @@ PASS  referrer policy: no-referrer
 PASS  no component gallery in the production build
 PASS  no remote URL in dist/index.html or dist/assets/*.css; 13 self-hosted font files
 PASS  GET / -> 200, contains <div id="app">
-PASS  GET /assets/index-WpKkcXLd.js -> 200
+PASS  GET /assets/index-CK8eQ3ge.js -> 200
 PASS  GET /some/deep/link -> 200 index.html (SPA fallback)
 exit=0
 
 $ docker build -t prodmee-api:local api/
-#25 DONE 1.9s
+#25 DONE 0.0s
 exit=0
 
 $ scripts/smoke-image.sh prodmee-api:local
@@ -199,7 +205,7 @@ PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated
 PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
 PASS  4. no host, password or exception message in the response
 PASS  4. GET /api/v1/live with Redis down -> 200
-PASS  4. docker logs: [2026-11-12 23:06:31] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  4. docker logs: [2026-11-13 00:01:58] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
 PASS  5. worker running after 5 s
 PASS  6. runs as uid 10001
 PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
@@ -211,16 +217,99 @@ exit=0
 $ docker run --rm -v /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform:/repo --workdir /repo rhysd/actionlint:1.7.12 -color=false && echo actionlint-ok
 actionlint-ok
 exit=0
-
 ```
 
 ## Break-reverts
 
-BR1–BR18, every one failing as expected: `P1-03-break-reverts.md` (summary table, verbatim logs).
+BR1–BR22, every one failing as expected: `P1-03-break-reverts.md` (summary table, verbatim logs).
 - BR4 and BR5 first passed. The tests were strengthened in `1041479`, and BR5's check moved to
   Playwright.
 - BR15 is the CI proof.
 - BR17 and BR18 prove the e2e environment fix.
+- BR19–BR22 prove the walk fixes: the menu's styles reach it, it has a surface, it sits above the
+  phone drawer, and it stays clear of its trigger.
+
+## Walk fixes (Pedram's first walk, 2026-11-13)
+
+### F5 — the user menu had no surface
+
+- **Symptom (Pedram, dev server):** the account menu's items (email, English, Español, Sign out)
+  were drawn with no background over the Home and Team nav items.
+- **Reproduced in the production build too,** before any change: an e2e probe opened the menu and
+  read the computed styles. The menu element (`.pm-menu`) had background `rgba(0, 0, 0, 0)` and
+  z-index `auto`. So it was not a dev-server difference.
+- **Cause:** `PmMenu` styled its content with `<style scoped>`. Reka's `DropdownMenuContent` renders
+  its own positioning wrapper (`data-reka-popper-content-wrapper`) around the element that receives
+  the `pm-menu` class. Vue puts the component's scope attribute (`data-v-…`) on that wrapper, the
+  child component's root, and not on the inner element. So `.pm-menu[data-v-…]` matched nothing:
+  no background, border, shadow or layer. The items, rendered from `PmMenu`'s own template, kept
+  their scoped styles, which is why the text still looked styled.
+- **A second defect found by the new check:** on phones the menu opens from the drawer, but
+  `--z-dropdown` (1100) was below `--z-drawer` (1200). The menu, teleported to `<body>`, was drawn
+  under the drawer. `--z-dropdown` is now 1500, above the drawer and dialogs and below toasts. The
+  other layers keep the prototype's values.
+- **Fix:** `PmMenu`'s styles are not scoped (with a comment saying why); its class names are unique
+  to it. Plus the layer change above.
+- **Every overlay checked the same way**, in the dev server and the production build, desktop and
+  phone:
+
+| Overlay | Teleported? | How it is styled | Result |
+|---|---|---|---|
+| `PmMenu` (user menu) | yes, inside Reka's popper wrapper | was scoped (broken); now unscoped | fixed; checked |
+| `PmDialog` (invite) | yes; `DialogContent` is itself the element | scoped; the scope attribute lands on it | was fine; checked |
+| `PmConfirm` (owner change, disable) | through `PmDialog` | as above | was fine; checked |
+| `PmToaster` (toast) | no; fixed position in the app | scoped plain elements | was fine; checked |
+| Phone drawer (`AppShell`) | yes; `DialogContent` is the element | scoped | was fine; checked |
+
+  No other Reka popper (popover, tooltip, select) is used.
+
+### F6 — the test gap
+
+- **`expectOverlay(page, overlay, { name, trigger?, covers? })`** in `web/e2e/support.ts` checks
+  three things:
+  1. **Opaque:** the overlay's computed background has alpha 1.
+  2. **On top:** at a 3×3 grid of points inside it (clipped to the viewport), and at the middle of
+     its overlap with each `covers` element, `document.elementFromPoint` returns an element inside
+     the overlay. Each `covers` element must actually overlap it.
+  3. **Clear of its trigger:** its box does not intersect the trigger's box.
+- **Where it runs:**
+  - the user menu (trigger: the user row; covers: Home), desktop and phone, in `switch-company.spec.ts`;
+  - the phone drawer;
+  - the invite dialog (covers the main content);
+  - the confirm dialog;
+  - the toast, in `team.spec.ts`.
+- **The suite also runs against the dev server:** `npm run e2e:dev` (`PRODMEE_E2E_WEB=dev` in
+  `playwright.config.ts`), and the gate board runs both.
+- **Break-reverts:**
+  - BR19 brings back the walk's defect;
+  - BR20 removes the menu's background;
+  - BR21 brings back the old layer;
+  - BR22 pulls the menu over its trigger.
+
+  Each fails the new assertion.
+- **Screenshots:** a screenshot of each open overlay is in `P1-03-screenshots/`:
+  - `*-13-user-menu.png` (new; on phone, the menu over the drawer);
+  - `*-05-invite-dialog.png`;
+  - `*-06-invited.png` (toast);
+  - `*-09-confirm-owner.png`;
+  - `phone-*-02-home-sidebar.png` (drawer).
+
+### F7 — why the earlier screenshots and e2e runs did not show it
+
+- **Which build:**
+  - Every e2e run and every screenshot used the **production build** (`npm run build && vite
+    preview`).
+  - Pedram walked the **dev server** (`npm run dev`), which serves CSS differently: `<style>` tags
+    injected by JavaScript, not an extracted file.
+- **The difference did not matter here.** The defect was identical in both builds (proved above).
+- **The real reason is that nothing ever opened the user menu:**
+  - no e2e step, screenshot or axe check opened it;
+  - the language switch in e2e used the login page's buttons, not the menu;
+  - the `PmMenu` Vitest spec runs in jsdom, which applies no component CSS, so it proves roles and
+    keyboard behaviour but not appearance;
+  - the menu in the dev-only gallery was never opened and looked at.
+- **Axe would not catch it either:** it checks contrast, not whether one layer is drawn over
+  another.
 
 ## CI proof (P12)
 
@@ -284,8 +373,8 @@ Both scratch branches and the temporary local branch are deleted.
 
 - 8 tests: seed (2), setup (2), and `switch company` plus `invite, accept in a second browser,
   change a role, disable` on desktop and phone.
-- 48 screenshots in `docs/reviews/P1-03-screenshots/`, `{desktop,phone}-{en,es}-NN-*.png` (12 per
-  profile), taken with `PRODMEE_E2E_SHOTS`. The ES-desktop and EN-phone sets come from the swapped
+- 52 screenshots in `docs/reviews/P1-03-screenshots/`, `{desktop,phone}-{en,es}-NN-*.png` (13 per
+  profile, including `13-user-menu` since the walk fixes), taken with `PRODMEE_E2E_SHOTS`. The ES-desktop and EN-phone sets come from the swapped
   run. Six `prototype-*.png` files sit beside them for comparison.
 
 ## For Pedram's walk
@@ -328,6 +417,7 @@ The walk (with the companies you created in the P1-02 walk; a second one makes t
 | W4 | Team → **Invite** (press Escape once, then open it again) and invite any email as Member | Escape closes the dialog and focus returns to Invite; the toast confirms, and the invitation is listed |
 | W5 | On a member's row choose **Owner**, then Cancel; choose **Admin**; then **Disable** | Owner asks first and Cancel keeps the role; Admin applies directly; the disable confirmation opens with **Cancel** focused |
 | W6 | Dev tools, 375px wide: Team, then ☰ | The header stays on one row; rows stack with labels and no empty "Actions" label on your own row; ☰ opens the drawer, Escape closes it |
+| W7 (F5) | Click your name, at desktop width and then at 375px inside the ☰ drawer | The menu opens below your name on its own dark card with a border and shadow, fully covering the nav behind it; nothing shows through. Do the same with the invite dialog, a confirm dialog and a toast |
 
 Optional:
 - The gallery at <http://localhost:5180/_gallery>, in development only.
@@ -336,6 +426,10 @@ Optional:
 
 ```bash
 cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && npm run e2e
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && npm run e2e:dev
 ```
 
 ## Deviations and honest limits
@@ -373,6 +467,21 @@ cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && npm run e2e
     here.
 14. **The P1-03 TD-018 entry** moved to `tech-debt-closed.md`, with a closing note.
 15. **EP and Crew prototype styles are not inventoried** (TD-024); they arrive with their phases.
+16. **The user menu shipped to the walk with no surface (F5),** and on phones it opened under the
+    drawer. The gates, the e2e runs and 48 screenshots were all green, because none of them opened
+    the menu (F7). Pedram's walk found it, not a test. Fixed, with an assertion that fails on it
+    (BR19–BR22).
+17. **The dev-server run is local only.** CI's `e2e` job still runs the production build. Adding a
+    second CI run would change the workflow, which needs clearance; the gate board runs both.
+18. **`expectOverlay` samples points; it does not compare pixels.** A partly transparent child
+    inside an opaque overlay, or an overlay drawn over content outside the sampled points, would
+    not be caught. The screenshots of each open overlay are there for a human to look at.
+19. **Observed, not changed (P1-02 behaviour):**
+    - In the dev server, Vue logs "Unhandled error during execution of mounted hook" for
+      `MembersPage` when a test navigates away while its first load is still in flight. Nothing is
+      shown to the user, and the production build logs nothing.
+    - With two companies and none chosen, the switcher shows "—" and Home has no company card until
+      one is picked.
 
 ## Deferred (with triggers)
 
@@ -389,6 +498,9 @@ for test runners only, and production never sets it.
 
 ## Spot-checks performed
 
+- The F5 cause read from computed styles in the production build, before and after the fix
+  (background `rgba(0, 0, 0, 0)` → `rgb(35, 42, 57)`, z-index `auto` → `1100`, then `1500` after the
+  layer fix).
 - `environmentFilePath()` through tinker, with and without the variable (above).
 - The regenerated OpenAPI spec is unchanged after the `composer openapi` fix (`check-contract.sh`).
 - `git status` was clean apart from the docs before this commit; no `.env` file is tracked

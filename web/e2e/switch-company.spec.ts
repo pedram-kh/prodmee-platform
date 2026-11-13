@@ -1,5 +1,5 @@
 // D10: switch company (test 29). X-Company follows the switcher; Team shows that company.
-import { expect, expectAccessible, guard, openSidebar, shot, test } from './support'
+import { expect, expectAccessible, expectOverlay, guard, openSidebar, shot, test } from './support'
 
 test('switch company', async ({ page }, info) => {
   const es = String(info.project.metadata.locale) === 'es'
@@ -17,6 +17,24 @@ test('switch company', async ({ page }, info) => {
   await expect(switcher.locator('option', { hasText: `Beta Studio · ${owner}` })).toHaveCount(1)
   await expectAccessible(page)
   await shot(page, info, '02-home-sidebar')
+  if (info.project.name === 'phone') {
+    // F6: the drawer is opaque and above the page, and clear of the ☰ that opened it.
+    await expectOverlay(page, page.getByTestId('drawer'), { name: 'drawer' })
+  }
+
+  // F5/F6: the user menu opens on its own surface, above the nav it covers, below its trigger.
+  const userRow = page.getByTestId('user-menu')
+  await userRow.click()
+  const menu = page.getByRole('menu')
+  await expectOverlay(page, menu, {
+    name: 'user menu',
+    trigger: userRow,
+    covers: [page.getByTestId('nav-home')],
+  })
+  await expectAccessible(page)
+  await shot(page, info, '13-user-menu')
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
 
   const beta = await switcher.locator('option', { hasText: 'Beta Studio' }).getAttribute('value')
   await switcher.selectOption(beta!)

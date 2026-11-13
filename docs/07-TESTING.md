@@ -19,7 +19,11 @@ Status: v1 · 2026-11-11 · Owner: Claude (CTO)
 ## Rules
 
 - **End to end (since P1-03):**
-  - `docker compose up -d --wait`, then `cd web && npm run e2e`.
+  - `docker compose up -d --wait`, then `cd web && npm run e2e` (production build) and
+    `npm run e2e:dev` (the Vite dev server, which serves CSS differently).
+  - Every open overlay (menu, dialog, toast, drawer) is checked with `expectOverlay`: an opaque
+    background, on top at every sampled point, and clear of its trigger (P1-03 F6). jsdom applies
+    no component CSS, so only a real browser can prove how an overlay is drawn.
   - It starts the API (`php -S`, port 8019), a queue worker and the **production** web build (with
     its CSP) on 5189.
   - It seeds a fresh `prodmee_e2e` through `user:create` and `company:create`.

@@ -53,7 +53,12 @@ const emit = defineEmits<{ select: [key: string] }>()
   </DropdownMenuRoot>
 </template>
 
-<style scoped>
+<!--
+  Not scoped (F5). Reka wraps the content in its own positioning element, and Vue puts the scope
+  attribute on that wrapper, not on the element that carries .pm-menu, so scoped rules never matched
+  and the open menu had no surface or layer. The pm-menu class names are unique to this component.
+-->
+<style>
 .pm-menu {
   z-index: var(--z-dropdown);
   min-width: var(--sidebar-w);

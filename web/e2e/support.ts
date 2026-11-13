@@ -8,6 +8,7 @@ import {
   test as base,
   type Browser,
   type BrowserContext,
+  type Locator,
   type Page,
   type TestInfo,
 } from '@playwright/test'
@@ -162,6 +163,69 @@ export async function expectOneRowHeader(page: Page): Promise<void> {
   const lineHeight = await title.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
   expect(titleBox!.height).toBeLessThan(lineHeight * 1.5)
   expect(action!.x + action!.width).toBeLessThanOrEqual((page.viewportSize()?.width ?? 375) + 0.5)
+}
+
+/**
+ * F6: an open overlay (menu, dialog, toast, drawer) is drawn on an opaque surface, sits above
+ * everything it covers, and does not lie over its trigger.
+ * - Opaque: the overlay's computed background has alpha 1.
+ * - On top: at a grid of points inside the overlay (clipped to the viewport), and at the middle
+ *   of each `covers` element's overlap with it, the topmost element belongs to the overlay.
+ * - Clear of the trigger: the overlay's box does not intersect the trigger's box.
+ */
+export async function expectOverlay(
+  page: Page,
+  overlay: Locator,
+  options: { name: string; trigger?: Locator; covers?: Locator[] },
+): Promise<void> {
+  await expect(overlay, `${options.name} is open`).toBeVisible()
+  const extra: { x: number; y: number }[] = []
+  const box = (await overlay.boundingBox())!
+  for (const covered of options.covers ?? []) {
+    const c = await covered.boundingBox()
+    if (!c) continue
+    const left = Math.max(box.x, c.x)
+    const right = Math.min(box.x + box.width, c.x + c.width)
+    const top = Math.max(box.y, c.y)
+    const bottom = Math.min(box.y + box.height, c.y + c.height)
+    expect(right > left && bottom > top, `${options.name} covers the element it should`).toBe(true)
+    extra.push({ x: (left + right) / 2, y: (top + bottom) / 2 })
+  }
+  const result = await overlay.evaluate((el, points) => {
+    const r = el.getBoundingClientRect()
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const grid = [0.1, 0.5, 0.9].flatMap((fx) => [0.1, 0.5, 0.9].map((fy) => [fx, fy]))
+    const all = [
+      ...grid.map(([fx, fy]) => ({ x: r.left + r.width * fx!, y: r.top + r.height * fy! })),
+      ...points,
+    ].map((p) => ({ x: Math.min(Math.max(p.x, 1), vw - 1), y: Math.min(Math.max(p.y, 1), vh - 1) }))
+    const beneath = all
+      .filter((p) => {
+        const hit = document.elementFromPoint(p.x, p.y)
+        return !hit || !el.contains(hit)
+      })
+      .map((p) => {
+        const hit = document.elementFromPoint(p.x, p.y)
+        return `${Math.round(p.x)},${Math.round(p.y)} → ${hit ? `${hit.tagName}.${hit.className}` : 'nothing'}`
+      })
+    return { background: getComputedStyle(el).backgroundColor, beneath }
+  }, extra)
+  const parts = /rgba?\(([^)]+)\)/
+    .exec(result.background)?.[1]
+    ?.split(/[\s,/]+/)
+    .filter(Boolean)
+  const alpha = parts && parts.length > 3 ? Number(parts[3]!.replace('%', '')) : parts ? 1 : 0
+  expect(alpha, `${options.name} background is opaque (${result.background})`).toBe(1)
+  expect(result.beneath, `${options.name} is on top at every point`).toEqual([])
+  if (options.trigger) {
+    const t = (await options.trigger.boundingBox())!
+    const overlapX = Math.min(box.x + box.width, t.x + t.width) - Math.max(box.x, t.x)
+    const overlapY = Math.min(box.y + box.height, t.y + t.height) - Math.max(box.y, t.y)
+    expect(overlapX > 0.5 && overlapY > 0.5, `${options.name} does not cover its trigger`).toBe(
+      false,
+    )
+  }
 }
 
 /**
