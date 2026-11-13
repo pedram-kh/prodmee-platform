@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router'
 import { PmAvatar, PmIcon, PmMenu, type MenuItem } from '@/shared/design-system'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import { useProfileStore } from '@/shared/profile/profileStore'
 import { SUPPORTED_LOCALES, type AppLocale } from '@/i18n'
 
 /*
@@ -16,6 +17,7 @@ import { SUPPORTED_LOCALES, type AppLocale } from '@/i18n'
 const { t, locale } = useI18n()
 const auth = useAuthStore()
 const company = useCompanyStore()
+const profile = useProfileStore()
 const router = useRouter()
 
 const name = computed(() => auth.user?.name ?? '')
@@ -39,6 +41,7 @@ async function onSelect(key: string): Promise<void> {
   if (key === 'signout') {
     await auth.logout()
     company.reset()
+    profile.reset()
     await router.replace({ name: 'login' })
   }
 }
@@ -50,7 +53,7 @@ async function onSelect(key: string): Promise<void> {
       <!-- The accessible name keeps the visible text (WCAG 2.5.3, label in name). -->
       <button type="button" class="user" data-test="user-menu">
         <span class="visually-hidden">{{ t('userMenu.label') }}:</span>
-        <PmAvatar :name="name" size="sm" />
+        <PmAvatar :name="name" :src="profile.photo?.sm" size="sm" />
         <span class="user__text">
           <span class="user__name">{{ name }}</span>
           <span v-if="company.active" class="user__role">{{

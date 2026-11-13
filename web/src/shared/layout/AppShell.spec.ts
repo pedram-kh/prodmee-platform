@@ -15,6 +15,7 @@ import DoorSwitcher from './DoorSwitcher.vue'
 
 vi.mock('@/api/generated/prodmee', () => ({
   v1MeCompanies: vi.fn(),
+  v1MeProfileShow: vi.fn(),
   v1MeUpdate: vi.fn(),
   v1AuthLogout: vi.fn(),
 }))
@@ -33,7 +34,14 @@ function reply<T>(status: number, data: unknown): T {
 }
 
 function companies(list: { id: string; name: string; role: string }[]) {
-  vi.mocked(api.v1MeCompanies).mockResolvedValue(reply(200, { data: list }))
+  vi.mocked(api.v1MeCompanies).mockResolvedValue(
+    reply(200, { data: list.map((c) => ({ logo: null, ...c })) }),
+  )
+}
+
+/** Your own profile, loaded by the shell for the sidebar photo (P1-04). */
+function myProfile(photo: { sm: string; lg: string } | null = null) {
+  vi.mocked(api.v1MeProfileShow).mockResolvedValue(reply(200, { data: { photo } }))
 }
 
 function phone(on: boolean) {
@@ -90,6 +98,7 @@ beforeEach(() => {
   setToken('uuid|prodmee_t')
   useAuthStore().user = { ...ana }
   vi.clearAllMocks()
+  myProfile()
   phone(false)
 })
 
@@ -111,18 +120,26 @@ describe('DoorSwitcher', () => {
 })
 
 describe('AppShell', () => {
-  it('shows the logo, the company switcher, the user and only Home and Team, with no door switch', async () => {
+  it('shows the logo, the company switcher, the user and only the nav that exists, with no door switch', async () => {
     companies([{ id: ACME, name: 'Acme Films', role: 'owner' }])
+    myProfile({ sm: 'http://files.test/sm.webp', lg: 'http://files.test/lg.webp' })
     const { wrapper } = await mountShell()
 
     expect(wrapper.get('img').attributes('alt')).toBe('Prodmee')
     expect(wrapper.get('[data-test="company-switcher"]').text()).toContain('Acme Films · Owner')
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Ana García')
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Owner')
+    // P1-04: My profile for everyone; Settings for owners and admins.
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
       'Team',
+      'My profile',
+      'Settings',
     ])
+    // P1-04: your photo in the user row.
+    expect(
+      wrapper.get('[data-test="user-menu"] [data-test="avatar-photo"]').attributes('src'),
+    ).toBe('http://files.test/sm.webp')
     expect(wrapper.get('[data-test="nav-team"]').attributes('aria-current')).toBe('page')
     expect(wrapper.find('[data-test="door-switcher"]').exists()).toBe(false)
     // The page header renders in the shell's header bar.
@@ -135,7 +152,7 @@ describe('AppShell', () => {
     const external = await mountShell('/')
     expect(
       external.wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text()),
-    ).toEqual(['Home'])
+    ).toEqual(['Home', 'My profile'])
     external.wrapper.unmount()
 
     setActivePinia(createPinia())
@@ -145,7 +162,7 @@ describe('AppShell', () => {
     expect(none.wrapper.find('[data-test="company-switcher"]').exists()).toBe(false)
     expect(
       none.wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text()),
-    ).toEqual(['Home'])
+    ).toEqual(['Home', 'My profile'])
   })
 
   it('the user menu shows the email, switches language and signs out from the keyboard', async () => {
@@ -232,6 +249,20 @@ describe('AppShell', () => {
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('External')
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
+      'My profile',
     ])
+  })
+
+  it('with several companies and none chosen, the switcher asks to choose one (TD-025)', async () => {
+    companies([
+      { id: ACME, name: 'Acme Films', role: 'owner' },
+      { id: '0192f0c8-0000-7000-8000-00000000000b', name: 'Beta Studio', role: 'member' },
+    ])
+    const { wrapper } = await mountShell('/')
+    const select = wrapper.get('[data-test="company-switcher"]')
+    expect((select.element as HTMLSelectElement).selectedOptions[0]?.textContent).toBe(
+      'Choose a company',
+    )
+    expect(select.text()).not.toContain('—')
   })
 })

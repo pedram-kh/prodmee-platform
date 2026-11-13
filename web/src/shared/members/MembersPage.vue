@@ -36,6 +36,7 @@ import {
   type SelectOption,
 } from '@/shared/design-system'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import MemberCard from './MemberCard.vue'
 
 type Role = CreateInvitationRequestRole
 const ALL_ROLES: Role[] = ['owner', 'admin', 'member', 'external']
@@ -245,7 +246,7 @@ onMounted(async () => {
       :row-test="(m: MemberResource) => `member-${m.user.email}`"
     >
       <template #cell-name="{ row: m }">
-        <span class="members__name">{{ m.user.name }}</span>
+        <MemberCard :member="m" />
         <span v-if="m.user.id === auth.user?.id" class="members__you">{{ t('members.you') }}</span>
       </template>
       <template #cell-email="{ row: m }">

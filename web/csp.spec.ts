@@ -22,4 +22,14 @@ describe('the production Content-Security-Policy (P1-01, C1)', () => {
     expect(policy).toContain("connect-src 'self' https://api.example.test")
     expect(policy).toContain("script-src 'self';")
   })
+
+  it('adds the storage origin to img-src and connect-src only (P1-04, P13 = A)', () => {
+    const policy = contentSecurityPolicy('', 'https://files.example.test')
+    const directives = policy.split('; ')
+
+    expect(directives).toContain("img-src 'self' data: https://files.example.test")
+    expect(directives).toContain("connect-src 'self' https://files.example.test")
+    expect(directives.filter((d) => d.includes('files.example.test'))).toHaveLength(2)
+    expect(contentSecurityPolicy()).toContain("img-src 'self' data:;")
+  })
 })

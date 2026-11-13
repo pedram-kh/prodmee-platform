@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { House, Users } from '@lucide/vue'
+import { House, Settings, UserRound, Users } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import { PmIcon } from '@/shared/design-system'
@@ -13,6 +13,10 @@ import { useCompanyStore } from '@/shared/company/companyStore'
 const { t } = useI18n()
 const company = useCompanyStore()
 const showTeam = computed(() => company.active !== null && company.active.role !== 'external')
+// Company settings: owners and admins of the active company (P1-04, P15 = A).
+const showSettings = computed(
+  () => company.active?.role === 'owner' || company.active?.role === 'admin',
+)
 </script>
 
 <template>
@@ -39,6 +43,28 @@ const showTeam = computed(() => company.active !== null && company.active.role !
         >
           <PmIcon :icon="Users" size="sm" />
           <span>{{ t('shell.nav.team') }}</span>
+        </RouterLink>
+      </li>
+      <li>
+        <RouterLink
+          to="/profile"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-profile"
+        >
+          <PmIcon :icon="UserRound" size="sm" />
+          <span>{{ t('shell.nav.myProfile') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showSettings">
+        <RouterLink
+          to="/company/settings"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-settings"
+        >
+          <PmIcon :icon="Settings" size="sm" />
+          <span>{{ t('shell.nav.settings') }}</span>
         </RouterLink>
       </li>
     </ul>

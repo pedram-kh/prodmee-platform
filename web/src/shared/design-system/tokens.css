@@ -137,6 +137,13 @@
   --avatar-sm: 24px;
   --avatar-md: 30px;
   --avatar-lg: 40px;
+  /* P1-04: the profile photo, the mini card, upload progress, the company logo. */
+  --avatar-xl: 88px;
+  --popover-w: 320px;
+  --progress-h: 6px;
+  --logo-tile-w: 120px;
+  --logo-tile-h: 72px;
+  --logo-mark: 22px;
   --dialog-w: 640px;
   --dialog-w-sm: 440px;
   --login-w: 380px;

@@ -53,7 +53,8 @@
     "signOut": "Cerrar sesión",
     "statusLink": "Estado del sistema",
     "membersLink": "Miembros",
-    "title": "Inicio"
+    "title": "Inicio",
+    "chooseCompany": "Elige una empresa en la barra lateral para empezar."
   },
   "roles": {
     "owner": "Propietario",
@@ -69,7 +70,8 @@
       "title": "Todavía no perteneces a ninguna empresa",
       "body": "Pide a un propietario o administrador que te invite y abre el enlace del correo."
     },
-    "lost": "Ya no tienes acceso a esa empresa."
+    "lost": "Ya no tienes acceso a esa empresa.",
+    "choose": "Elige una empresa"
   },
   "members": {
     "title": "Miembros",
@@ -167,7 +169,9 @@
       "label": "Navegación principal",
       "section": "Vista",
       "home": "Inicio",
-      "team": "Equipo"
+      "team": "Equipo",
+      "myProfile": "Mi perfil",
+      "settings": "Ajustes"
     },
     "doors": {
       "label": "Puertas",
@@ -188,5 +192,118 @@
   },
   "login": {
     "tagline": "Una plataforma · tres puertas"
+  },
+  "profile": {
+    "kicker": "Perfil de Prodmee",
+    "title": "Mi perfil",
+    "subtitle": "Tu carta de presentación en la red de Prodmee.",
+    "edit": "Editar perfil",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "saved": "Perfil guardado",
+    "sections": {
+      "details": "Edita tus datos",
+      "links": "Enlaces sociales y profesionales",
+      "credits": "Créditos destacados",
+      "skills": "Especialidades",
+      "about": "Sobre mí"
+    },
+    "fields": {
+      "photo": "Foto de perfil",
+      "displayName": "Nombre completo",
+      "headline": "Titular",
+      "bio": "Sobre mí",
+      "availability": "Disponibilidad",
+      "availabilityPlaceholder": "p. ej. Disponible para coproducciones",
+      "roles": "Roles (hasta 5; el primero es el principal)",
+      "role": "Rol {n}",
+      "locations": "Dónde estás (país y ciudad, hasta 3)",
+      "country": "País",
+      "city": "Ciudad",
+      "languages": "Idiomas (hasta 6)",
+      "language": "Idioma {n}",
+      "skills": "Especialidades",
+      "skillsPlaceholder": "p. ej. Coproducción",
+      "credits": "Créditos",
+      "creditTitle": "Título",
+      "creditRole": "Rol",
+      "creditYear": "Año",
+      "visibility": "Quién puede ver tu perfil",
+      "links": {
+        "imdb": "URL de IMDb",
+        "linkedin": "URL de LinkedIn",
+        "instagram": "URL de Instagram",
+        "facebook": "URL de Facebook",
+        "vimeo": "URL de Vimeo",
+        "website": "Sitio web"
+      }
+    },
+    "choose": "Elige…",
+    "visibility": {
+      "public": "Cualquier persona con sesión en Prodmee",
+      "private": "Solo tú y las personas de tus empresas"
+    },
+    "add": {
+      "role": "Añadir rol",
+      "location": "Añadir ubicación",
+      "language": "Añadir idioma",
+      "credit": "Añadir crédito"
+    },
+    "remove": {
+      "role": "Quitar el rol {n}",
+      "location": "Quitar la ubicación {n}",
+      "language": "Quitar el idioma {n}",
+      "credit": "Quitar el crédito {n}"
+    },
+    "primaryHint": "El primer rol es el principal; se muestra en tu tarjeta.",
+    "empty": {
+      "credits": "Aún no hay créditos.",
+      "skills": "Aún no hay especialidades."
+    },
+    "creditsCount": "{n} crédito | {n} créditos",
+    "view": "Ver perfil",
+    "notFound": "Este perfil no está disponible.",
+    "cardLabel": "Perfil de {name}"
+  },
+  "photo": {
+    "upload": "Subir foto",
+    "replace": "Cambiar foto",
+    "remove": "Quitar foto",
+    "hint": "JPEG, PNG o WebP, hasta {size}"
+  },
+  "upload": {
+    "progress": "Subiendo… {percent} %",
+    "processing": "Procesando…",
+    "cancel": "Cancelar subida",
+    "errors": {
+      "type": "Este tipo de archivo no está permitido.",
+      "size": "El archivo supera {size}.",
+      "rejected": "No se pudo usar la imagen. Prueba con otra.",
+      "failed": "La subida falló. Inténtalo de nuevo.",
+      "timeout": "El procesamiento está tardando demasiado. Inténtalo de nuevo en un momento.",
+      "rateLimited": "Demasiadas subidas. Espera un poco e inténtalo de nuevo."
+    }
+  },
+  "companySettings": {
+    "title": "Ajustes de la empresa",
+    "name": "Nombre",
+    "locale": "Idioma predeterminado",
+    "currency": "Moneda predeterminada",
+    "logo": "Logo",
+    "save": "Guardar ajustes",
+    "saved": "Ajustes guardados"
+  },
+  "logo": {
+    "upload": "Subir logo",
+    "replace": "Cambiar logo",
+    "remove": "Quitar logo",
+    "hint": "JPEG, PNG o WebP, hasta {size}"
+  },
+  "chips": {
+    "add": "Añadir",
+    "remove": "Quitar {item}"
+  },
+  "popover": {
+    "close": "Cerrar"
   }
 }

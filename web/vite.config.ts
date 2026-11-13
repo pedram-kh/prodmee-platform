@@ -10,15 +10,20 @@ import vue from '@vitejs/plugin-vue'
  *
  * connect-src is 'self' (the API is reached at /api on the same origin) plus VITE_API_ORIGIN when
  * the API is served from a separate origin.
+ *
+ * P1-04 (P13 = A): VITE_STORAGE_ORIGIN, the files bucket's origin, is added to connect-src (the
+ * browser posts uploads there) and img-src (photos and logos are signed links to it), and nowhere
+ * else. Unset, the policy is exactly as before.
  */
-export function contentSecurityPolicy(apiOrigin = ''): string {
-  const connect = ["'self'", apiOrigin].filter((source) => source !== '').join(' ')
+export function contentSecurityPolicy(apiOrigin = '', storageOrigin = ''): string {
+  const connect = ["'self'", apiOrigin, storageOrigin].filter((source) => source !== '').join(' ')
+  const img = ["'self'", 'data:', storageOrigin].filter((source) => source !== '').join(' ')
 
   return [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
-    "img-src 'self' data:",
+    `img-src ${img}`,
     "font-src 'self'",
     `connect-src ${connect}`,
     "base-uri 'self'",
@@ -27,7 +32,7 @@ export function contentSecurityPolicy(apiOrigin = ''): string {
   ].join('; ')
 }
 
-function cspMetaTag(apiOrigin: string): Plugin {
+function cspMetaTag(apiOrigin: string, storageOrigin: string): Plugin {
   return {
     name: 'prodmee-csp-meta',
     apply: 'build',
@@ -38,7 +43,7 @@ function cspMetaTag(apiOrigin: string): Plugin {
           tag: 'meta',
           attrs: {
             'http-equiv': 'Content-Security-Policy',
-            content: contentSecurityPolicy(apiOrigin),
+            content: contentSecurityPolicy(apiOrigin, storageOrigin),
           },
           injectTo: 'head-prepend',
         },
@@ -55,7 +60,7 @@ export default defineConfig(({ mode }) => {
   const apiProxy = process.env.PRODMEE_API_PROXY ?? 'http://127.0.0.1:8010'
 
   return {
-    plugins: [vue(), cspMetaTag(env.VITE_API_ORIGIN ?? '')],
+    plugins: [vue(), cspMetaTag(env.VITE_API_ORIGIN ?? '', env.VITE_STORAGE_ORIGIN ?? '')],
     build: {
       // Never inline fonts as data: URIs: the CSP allows fonts from 'self' only (P1-03; found by
       // the e2e CSP guard). Other small assets keep Vite's default inlining.

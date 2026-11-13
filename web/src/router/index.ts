@@ -50,6 +50,27 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             name: 'members',
             component: () => import('@/shared/members/MembersPage.vue'),
           },
+          // Profiles and company settings (P1-04, D8).
+          {
+            path: 'profile',
+            name: 'my-profile',
+            component: () => import('@/shared/profile/MyProfilePage.vue'),
+          },
+          {
+            path: 'people/:userId',
+            name: 'person',
+            component: () => import('@/shared/profile/ProfilePage.vue'),
+          },
+          {
+            path: 'team/:memberId',
+            name: 'member-profile',
+            component: () => import('@/shared/profile/ProfilePage.vue'),
+          },
+          {
+            path: 'company/settings',
+            name: 'company-settings',
+            component: () => import('@/shared/settings/CompanySettingsPage.vue'),
+          },
         ],
       },
       {

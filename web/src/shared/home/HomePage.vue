@@ -30,6 +30,13 @@ const company = useCompanyStore()
       </p>
     </PmCard>
 
+    <PmNotice
+      v-if="company.loaded && company.companies.length > 1 && !company.activeId"
+      tone="info"
+      data-test="choose-company"
+    >
+      {{ t('home.chooseCompany') }}
+    </PmNotice>
     <PmCard v-if="company.loaded && company.companies.length === 0" data-test="no-company">
       <PmEmptyState :title="t('company.none.title')" :text="t('company.none.body')" :icon="Inbox" />
     </PmCard>

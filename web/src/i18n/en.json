@@ -53,7 +53,8 @@
     "signOut": "Sign out",
     "statusLink": "System status",
     "membersLink": "Members",
-    "title": "Home"
+    "title": "Home",
+    "chooseCompany": "Choose a company in the sidebar to start."
   },
   "roles": {
     "owner": "Owner",
@@ -69,7 +70,8 @@
       "title": "You are not in a company yet",
       "body": "Ask an owner or admin to invite you, then open the link in the email."
     },
-    "lost": "You no longer have access to that company."
+    "lost": "You no longer have access to that company.",
+    "choose": "Choose a company"
   },
   "members": {
     "title": "Members",
@@ -167,7 +169,9 @@
       "label": "Main navigation",
       "section": "View",
       "home": "Home",
-      "team": "Team"
+      "team": "Team",
+      "myProfile": "My profile",
+      "settings": "Settings"
     },
     "doors": {
       "label": "Doors",
@@ -188,5 +192,118 @@
   },
   "login": {
     "tagline": "One platform · three doors"
+  },
+  "profile": {
+    "kicker": "Prodmee profile",
+    "title": "My profile",
+    "subtitle": "Your calling card across the Prodmee network.",
+    "edit": "Edit profile",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "saved": "Profile saved",
+    "sections": {
+      "details": "Edit your details",
+      "links": "Social and professional links",
+      "credits": "Selected credits",
+      "skills": "Specialties",
+      "about": "About"
+    },
+    "fields": {
+      "photo": "Profile photo",
+      "displayName": "Full name",
+      "headline": "Headline",
+      "bio": "About",
+      "availability": "Availability",
+      "availabilityPlaceholder": "e.g. Available for co-productions",
+      "roles": "Roles (up to 5 — the first is your main one)",
+      "role": "Role {n}",
+      "locations": "Where you're based (country and city, up to 3)",
+      "country": "Country",
+      "city": "City",
+      "languages": "Languages (up to 6)",
+      "language": "Language {n}",
+      "skills": "Specialties",
+      "skillsPlaceholder": "e.g. Co-production",
+      "credits": "Credits",
+      "creditTitle": "Title",
+      "creditRole": "Role",
+      "creditYear": "Year",
+      "visibility": "Who can see your profile",
+      "links": {
+        "imdb": "IMDb URL",
+        "linkedin": "LinkedIn URL",
+        "instagram": "Instagram URL",
+        "facebook": "Facebook URL",
+        "vimeo": "Vimeo URL",
+        "website": "Website"
+      }
+    },
+    "choose": "Choose…",
+    "visibility": {
+      "public": "Anyone signed in to Prodmee",
+      "private": "Only you and people in your companies"
+    },
+    "add": {
+      "role": "Add role",
+      "location": "Add location",
+      "language": "Add language",
+      "credit": "Add credit"
+    },
+    "remove": {
+      "role": "Remove role {n}",
+      "location": "Remove location {n}",
+      "language": "Remove language {n}",
+      "credit": "Remove credit {n}"
+    },
+    "primaryHint": "The first role is your main one; it is shown on your card.",
+    "empty": {
+      "credits": "No credits yet.",
+      "skills": "No specialties yet."
+    },
+    "creditsCount": "{n} credit | {n} credits",
+    "view": "View profile",
+    "notFound": "This profile is not available.",
+    "cardLabel": "Profile of {name}"
+  },
+  "photo": {
+    "upload": "Upload photo",
+    "replace": "Replace photo",
+    "remove": "Remove photo",
+    "hint": "JPEG, PNG or WebP, up to {size}"
+  },
+  "upload": {
+    "progress": "Uploading… {percent}%",
+    "processing": "Processing…",
+    "cancel": "Cancel upload",
+    "errors": {
+      "type": "This file type is not allowed.",
+      "size": "The file is larger than {size}.",
+      "rejected": "The image could not be used. Try another one.",
+      "failed": "The upload failed. Try again.",
+      "timeout": "Processing is taking too long. Try again in a moment.",
+      "rateLimited": "Too many uploads. Please wait and try again."
+    }
+  },
+  "companySettings": {
+    "title": "Company settings",
+    "name": "Name",
+    "locale": "Default language",
+    "currency": "Default currency",
+    "logo": "Logo",
+    "save": "Save settings",
+    "saved": "Settings saved"
+  },
+  "logo": {
+    "upload": "Upload logo",
+    "replace": "Replace logo",
+    "remove": "Remove logo",
+    "hint": "JPEG, PNG or WebP, up to {size}"
+  },
+  "chips": {
+    "add": "Add",
+    "remove": "Remove {item}"
+  },
+  "popover": {
+    "close": "Close"
   }
 }

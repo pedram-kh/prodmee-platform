@@ -140,6 +140,47 @@ describe('MembersPage', () => {
     await expectNoA11yViolations(document.body)
   })
 
+  it('each name opens a mini profile card with the photo and a link to the profile (P1-04)', async () => {
+    setup('member')
+    vi.mocked(api.v1CompanyMembersIndex).mockResolvedValue(
+      reply(200, {
+        data: [
+          {
+            ...member('u-own', 'Olga', 'owner'),
+            profile: {
+              displayName: 'Olga Ruiz',
+              headline: 'Producer, Madrid',
+              primaryRole: 'Producer',
+              locations: [{ country: 'ES', city: 'Madrid' }],
+              languages: ['es', 'en'],
+              creditCount: 3,
+              availability: 'From August',
+              photo: { sm: 'http://files.test/sm.webp', lg: 'http://files.test/lg.webp' },
+            },
+          },
+        ],
+        meta: { nextCursor: null },
+      }),
+    )
+    const wrapper = await mountMembers()
+    const open = wrapper.get('[data-test="member-card-open"]')
+    expect(open.get('[data-test="avatar-photo"]').attributes('src')).toBe(
+      'http://files.test/sm.webp',
+    )
+
+    await open.trigger('click')
+    await flushPromises()
+    const card = document.querySelector('[data-test="member-card"]')
+    expect(card?.textContent).toContain('Olga Ruiz')
+    expect(card?.textContent).toContain('Producer, Madrid')
+    expect(card?.textContent).toContain('Madrid · Spanish, English · 3 credits')
+    expect(card?.textContent).toContain('From August')
+    expect(card?.querySelector('[data-test="member-card-view"]')?.getAttribute('href')).toBe(
+      '/team/m-u-own',
+    )
+    await expectNoA11yViolations(document.body)
+  })
+
   it('offers the owner role to an owner', async () => {
     setup('owner')
     const wrapper = await mountMembers()

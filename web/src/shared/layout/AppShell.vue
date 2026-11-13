@@ -8,6 +8,7 @@ import { RouterView, useRoute } from 'vue-router'
 import { PmButton } from '@/shared/design-system'
 import { pageHeaderTargetKey } from '@/shared/design-system/page-header'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import { useProfileStore } from '@/shared/profile/profileStore'
 import SidebarContent from './SidebarContent.vue'
 import { useIsPhone } from './useIsPhone'
 
@@ -22,6 +23,7 @@ provide(pageHeaderTargetKey, HEADER_ID)
 const { t } = useI18n()
 const route = useRoute()
 const company = useCompanyStore()
+const profile = useProfileStore()
 const isPhone = useIsPhone()
 const drawerOpen = ref(false)
 const main = ref<HTMLElement | null>(null)
@@ -37,6 +39,8 @@ watch(isPhone, (phone) => {
 
 onMounted(() => {
   void company.load()
+  // Your photo in the sidebar user row (P1-04, D8).
+  void profile.load()
 })
 
 function skipToContent(): void {
