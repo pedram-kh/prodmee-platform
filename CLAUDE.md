@@ -1,6 +1,6 @@
 # CLAUDE.md — instructions for Claude Code
 
-Read this first, every session. Dated 2026-11-11 (§7 updated in P0-01); re-read and re-dated at every
+Read this first, every session. Dated 2026-11-11 (§7 updated in P0-01 and since); re-read and re-dated at every
 phase boundary.
 
 You are the **builder** on the Prodmee platform. Pedram decides. Claude (in the Prodmee Project) is the
@@ -82,7 +82,7 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`). The API runs on the host (PHP 8.4 + `redis` extension); Node 26
+Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`; P1-05 adds Horizon, the scheduler, `feature:set` and the prune commands). The API runs on the host (PHP 8.4 + the `redis`, `pcntl` and `posix` extensions); Node 26
 from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```
@@ -94,7 +94,14 @@ cd api && composer format               # Pint (writes); `composer format:check`
 cd api && composer openapi              # regenerate api/openapi/openapi.json (Scramble)
 cd api && php artisan migrate           # local dev database (api/.env, created by Pedram)
 cd api && php artisan serve --port=8010 # API on the host (needs api/.env, created by Pedram)
-cd api && php artisan queue:work        # queue worker: sign-in codes are mailed from the queue
+cd api && php artisan horizon           # queue worker (Horizon: critical, default, images); sign-in codes are mailed from the queue
+cd api && php artisan schedule:work     # the scheduler (prunes nightly, heartbeat every minute)
+cd api && php artisan schedule:list     # what runs when
+cd api && php artisan feature:set mail.outbound on|off [--company=] [--dry-run]   # a registered flag (docs/feature-flags.md)
+cd api && php artisan auth:prune [--dry-run] [--limit=5000]            # expired sign-in codes and tokens
+cd api && php artisan notifications:prune [--dry-run] [--limit=5000]   # read after 90 days, unread after 365
+cd api && php artisan jobs:prune-failed [--dry-run] [--limit=5000]     # failed jobs after 7 days
+cd api && php artisan scheduler:heartbeat --show=5   # scheduler runs in the last 5 minutes
 cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=es] [--dry-run]
 cd api && php artisan user:disable --email= [--dry-run]   # disable an account, revoke its tokens
 cd api && php artisan company:create --name= --owner-email= [--dry-run]   # a company and its first owner (account must exist)
@@ -117,7 +124,7 @@ cd web && npm run e2e:dev               # the same suite against the Vite dev se
 ```
 
 CI (`.github/workflows/ci.yml`) runs the jobs `api`, `web`, `contract`, `image` and `e2e` on every push and
-on pull requests to `main`. The image runs as `web` (default), `worker`, `migrate` or `artisan …`;
+on pull requests to `main`. The image runs as `web` (default), `worker` (Horizon), `scheduler` (`schedule:work`), `migrate` or `artisan …`;
 migrations are always an explicit step, never on boot. `main` moves only by fast-forward after a green run at that exact commit
 (`docs/tech-debt.md` TD-008). Test runners never read `api/.env` (`PRODMEE_ENVIRONMENT_FILE`, 07-TESTING).
 

@@ -1,0 +1,106 @@
+node v26.13.1, npm 11.20.0
+$ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+c303dec
+AM docs/reviews/P1-05-gate-board.txt
+exit=0
+
+$ cd api && composer test
+  Tests:    425 passed (2174 assertions)
+  Duration: 20.22s
+exit=0
+
+$ cd api && composer analyse
+ [OK] No errors                                                                 
+exit=0
+
+$ cd api && composer format:check
+{"tool":"pint","result":"passed"}
+exit=0
+
+$ cd api && composer audit --no-dev
+No security vulnerability advisories found.
+exit=0
+
+$ cd web && npm ci
+added 525 packages, and audited 526 packages in 4s
+exit=0
+
+$ cd web && npm run typecheck
+> vue-tsc --build
+exit=0
+
+$ cd web && npm run lint
+> eslint . && stylelint "**/*.{css,vue}"
+exit=0
+
+$ cd web && npm run format:check
+All matched files use Prettier code style!
+exit=0
+
+$ cd web && npm run test
+ Test Files  36 passed (36)
+      Tests  113 passed (113)
+exit=0
+
+$ cd web && npm run i18n:check
+> prodmee-web@0.0.0 i18n:check
+> node scripts/i18n-check.ts
+i18n:check passed: locales in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/src/i18n have identical keys and no empty values.
+exit=0
+
+$ cd web && npm audit --omit=dev
+found 0 vulnerabilities
+exit=0
+
+$ scripts/check-contract.sh
+Contract check passed: api/openapi and web/src/api/generated match the code.
+exit=0
+
+$ cd web && npm run e2e
+  14 passed (43.9s)
+exit=0
+
+$ cd web && npm run e2e:dev
+  14 passed (51.2s)
+exit=0
+
+$ scripts/smoke-web.sh
+== Web smoke test passed.
+exit=0
+
+$ docker build -t prodmee-api:local api/
+#25 naming to docker.io/library/prodmee-api:local done
+exit=0
+
+$ scripts/smoke-image.sh prodmee-api:local
+# (rerun alone with every PASS line; the board's first filter dropped 5b, 5d and 6)
+== Image: prodmee-api:local
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1c. missing WEB_URL refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: WEB_URL
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  2. migrate:  INFO Nothing to migrate. 
+PASS  3. GET /api/v1/live -> 200 {"data":{"status":"ok"}}
+PASS  3. GET /api/v1/health -> HTTP/1.1 200 OK {"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}
+PASS  3. no X-Powered-By and no Server header
+PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated","message":"Sign in to continue."}}
+PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
+PASS  4. no host, password or exception message in the response
+PASS  4. GET /api/v1/live with Redis down -> 200
+PASS  4. docker logs: [2026-11-13 11:58:36] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  5. worker running Horizon after 5 s:  INFO Horizon is running. 
+PASS  5b. worker processed an image (images supervisor): The worker processed an image: 80×40 JPEG (EXIF orientation 6) → 40×40 WebP.
+PASS  5c. the four prune commands run in --dry-run; schedule:list names them and the heartbeat
+PASS  5d. two scheduler containers, one run per minute: {"202611131157":0,"202611131158":1,"202611131159":1}
+PASS  6. gd (JPEG, PNG, WebP), exif, pcntl and posix loaded: {"gd":true,"webp":true,"jpeg":true,"png":true,"exif":true,"pcntl":true,"posix":true}
+PASS  6. runs as uid 10001
+PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
+PASS  6. no dev packages in vendor/
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+== Image smoke test passed.
+exit=0
+
+$ docker run --rm -v "$PWD":/repo --workdir /repo rhysd/actionlint:1.7.12 -color=false && echo actionlint-ok
+actionlint-ok
+exit=0
+

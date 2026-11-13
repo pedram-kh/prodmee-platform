@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1.1 · 2026-11-13 (P1-04: profiles and files as built; the C-or-P rule) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.2 · 2026-11-13 (P1-05: activity, notifications and flags as built) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -106,6 +106,32 @@ A column that refers to a company without owning the row is named for its role (
 (`files:prune` removed the objects), `deleted_at?`. Not built yet: `owner_type`/`owner_id`, `name`,
 `label`, `checksum`, `visibility`, `is_current`, `version`; they arrive with the first document
 collection (phase 2).
+
+**As built in P1-05: activity.** Three append-only tables, one recorder
+(`Platform\Services\Activity`, called inside the action's transaction):
+- `company_activity` (C): `id`, `company_id`, `actor_id?` (null for the system), `event`,
+  `subject_type?`, `subject_id?`, `properties` jsonb, `created_at`. Indexes (company_id,
+  created_at), (company_id, event), (company_id, actor_id).
+- `account_activity` (U): `id`, `user_id`, `actor_id?`, `event`, `properties`, `created_at`;
+  sign-ins and account events. Index (user_id, created_at).
+- `platform_activity` (P): `id`, `actor_id?`, `event`, `subject_type?`, `subject_id?`, `properties`,
+  `created_at`; global flag changes. Index (created_at).
+
+No `updated_at`; foreign keys have no `ON DELETE` action. Triggers refuse UPDATE and DELETE (per
+row) and TRUNCATE (per statement) with SQLSTATE 42501, and the models refuse them before any SQL.
+`properties` hold only what the event's schema in `ActivityEvent` allows (ids, enums, counts,
+booleans, field names): never a name, an email or free text. Names are resolved when read.
+Retention: kept for now (TD-033).
+
+**As built in P1-05: notifications.**
+- `notifications` (U): `id`, `user_id`, `about_company_id?`, `actor_id?`, `type`, `data` jsonb,
+  `read_at?`, `emailed_at?`, `created_at`. Our own table, not Laravel's database notifications.
+  Index (user_id, created_at) and a partial index on unread rows. Pruned: read after 90 days,
+  unread after 365.
+- `notification_preferences` (U): `id`, `user_id`, `type`, `in_app`, `email`, timestamps;
+  unique (user_id, type). No row means the type's default (`config/prodmee/notifications.php`).
+- `features` (P): Pennant's standard table; the flags are listed in `docs/feature-flags.md`.
+- `failed_jobs`: Laravel's standard table (pruned after 7 days).
 
 ## 5. Sícala (phase 1 core)
 

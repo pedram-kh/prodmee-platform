@@ -1,6 +1,6 @@
 # 07 — Testing
 
-Status: v1.1 · 2026-11-13 (P1-04: images, uploads) · Owner: Claude (CTO)
+Status: v1.2 · 2026-11-13 (P1-05: append-only, flags, queues, scheduler) · Owner: Claude (CTO)
 
 | Layer | Tool | What it covers |
 |---|---|---|
@@ -49,6 +49,18 @@ Status: v1.1 · 2026-11-13 (P1-04: images, uploads) · Owner: Claude (CTO)
   HTML named `.png`, a broken JPEG, a 9,000 px side and a 100 MP bomb), never unexplained
   binaries. The e2e suite uploads a real photo and logo through the browser, and checks that the
   served image is WebP without EXIF.
+- **Append-only and flags (since P1-05):**
+  - The database's refusals are tested with raw SQL as the test role (UPDATE, DELETE and TRUNCATE
+    on each activity table: SQLSTATE 42501), inside savepoints.
+  - A test that needs empty tables uses `migrate:fresh` on the test database, never a cascading
+    TRUNCATE (the triggers refuse it). Never point it at the development database.
+  - Mail is tested at the `MessageSending` gate with the real mailer to the `array` transport, so
+    the test sees the message that would leave the server (headers included).
+  - Flag reads that fail are simulated by making Pennant throw (C1).
+- **Queues and the scheduler (since P1-05):** jobs are asserted on their queue names. The schedule
+  is read from `Schedule` (frequency, `onOneServer`, `withoutOverlapping`). The image smoke test
+  runs Horizon, the prunes in dry-run, and two scheduler containers that must run the heartbeat
+  once per minute. The e2e worker runs `artisan horizon`, as production does.
 - **Break-reverts** for security gates and load-bearing claims, logged verbatim (`STANDARDS.md` §4.1).
 - AI: a fake Anthropic client returns scripted tool calls; one opt-in smoke test (`--group=live-ai`)
   hits the real API and is never run in CI by default.

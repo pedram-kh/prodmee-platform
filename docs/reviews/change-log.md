@@ -4,6 +4,50 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P1-05 — Notifications, activity log, feature flags, Horizon and the scheduler — Built, awaiting review
+- Why: an audit trail nobody can rewrite, notifications people can control, and outbound mail
+  that stays off until someone turns it on; every later chunk records and notifies through these
+- What:
+  - Activity: `company_activity`, `account_activity`, `platform_activity`. The database refuses
+    UPDATE, DELETE and TRUNCATE (triggers). One recorder writes inside the action's transaction,
+    with a property schema per event (no names or emails). Owners and admins read company
+    activity; everyone reads their own sign-in history.
+  - Notifications: our own table and per-type preferences (in-app, email); mail in the
+    recipient's language; the bell polls every 30 s while visible; notifications and settings
+    pages.
+  - Pennant and `mail.outbound`: on only for `APP_ENV=local`. A `MessageSending` gate exempts
+    sign-in codes only and cannot be forged (C2). It fails safe (C1). `feature:set` changes it.
+  - Horizon (`critical`, `default`, `images`), `failed_jobs`; the image's `worker` runs Horizon
+    and a new `scheduler` role runs `schedule:work`. Nightly `files:prune`, `auth:prune`,
+    `notifications:prune` and `jobs:prune-failed`, on one server; `scheduler:heartbeat` proves two
+    schedulers run a command once (C5).
+  - TD-011, TD-020 and TD-026 closed; TD-032 to TD-034 opened; TD-015 and TD-019 widened.
+- Touched:
+  - `api/app/Domain/Platform` (activity, flags, notifications, commands), Identity (sign-ins,
+    logout, `auth:prune`), Tenancy (member actions, activity read), `app/Support/Mail`,
+    `app/Providers/HorizonServiceProvider.php`, `config/{horizon,pennant}.php`,
+    `config/prodmee/{flags,notifications}.php`, `routes/console.php`, eight migrations, lang,
+    tests;
+  - `api/docker/entrypoint.sh`, `api/Dockerfile`, `scripts/smoke-image.sh`;
+  - `web/` (bell, notifications, settings, activity and sign-in pages, i18n, e2e and its worker);
+  - `.github/workflows/ci.yml` (`pcntl, posix`; awaiting workflow clearance);
+  - docs (00 §10 §12, 03 §4, 05, 07, tenancy v1.4, pii-map v1.4, feature-flags v1.1, CLAUDE.md
+    §7, tech debt).
+
+  Migrations: `create_company_activity_table`, `create_account_activity_table`,
+  `create_platform_activity_table`, `create_activity_append_only_triggers`,
+  `create_features_table`, `create_notifications_table`, `create_notification_preferences_table`,
+  `create_failed_jobs_table` (structure only) · Flag: `mail.outbound`
+- PROD-DATA RISK: NONE — no environment exists; new empty tables and triggers; no migration
+  writes a row
+- Deploy obligation: none now. At the Staging chunk: the `worker` and `scheduler` roles,
+  `mail.outbound` left off until turned on, and the application role with `SELECT, INSERT` only on
+  the activity tables (TD-019)
+- Commits: `8c9eeea` (inventory and plan), `4e961bb` (rulings), `a948e5b` (S1), `a5616fb` (S2),
+  `6fd542c` (S3), `f613cd7` (S4), `11272bf` (S5), `8246409` (S6), `2dc29cf` (S7), `c303dec` (tests), the docs commit
+- Walk: pending (W1–W9 in the review)
+- Review: docs/reviews/P1-05-review.md
+
 ### P1-04 — Profiles and files — Landed
 - Why: people need a profile and a photo, companies a logo; every later chunk that stores a file
   (scripts, decks, reels) builds on the same safe upload path

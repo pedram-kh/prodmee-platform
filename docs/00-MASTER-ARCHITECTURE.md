@@ -1,6 +1,6 @@
 # 00 — Master Architecture
 
-Status: Draft v1.1 · 2026-11-13 (§11 files as built in P1-04) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.2 · 2026-11-13 (§10 and §12 as built in P1-05) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 This document is the technical foundation for the new Prodmee platform. It describes the system
 we are building to its final shape (the vJul23 prototype), even though we build it one phase at a
@@ -220,6 +220,20 @@ Queued: script text extraction and chunked AI breakdowns, PDF cover generation, 
 email sending, notification fan-out, usage aggregation, the legacy import. Anything over about two
 seconds or calling an external service in bulk goes to a queue. The UI shows job progress.
 
+As built (P1-05):
+- **Horizon** runs the queues in the image's `worker` role, with three supervisors:
+  - `critical`: sign-in codes;
+  - `default`: invitations and notification mail;
+  - `images`: image processing, one process, 256 MB, 80 s timeout.
+
+  Every timeout stays below the Redis `retry_after` (90 s). Failed jobs go to `failed_jobs`. The
+  dashboard is not exposed (its routes are removed; TD-034).
+- **The scheduler** is its own role (`scheduler`, `schedule:work`). Every scheduled command runs on
+  one server and without overlap:
+  - `files:prune` 03:10, `auth:prune` 03:20, `notifications:prune` 03:30, `jobs:prune-failed` 03:40;
+  - `scheduler:heartbeat` every minute, which proves a command runs once with two schedulers.
+- **Flags:** a worker reads flags fresh for every job (`Queue::before` flushes Pennant's cache).
+
 ## 11. Files
 
 - Two tables, one implementation (P1-04, P1 = A): `company_files` (company-owned, fail-closed scope)
@@ -248,8 +262,17 @@ seconds or calling an external service in bulk goes to a queue. The UI shows job
 
 - `notifications`: one row per recipient per event (offer received, vote needed, access requested,
   application received, message). Shown in the app; email delivery per user preference and behind flags.
-- `activity_log`: an append-only audit of important actions (who changed a stage, who voted, who
-  granted access, who accepted a deal). Greenlight and deal histories read from it.
+  As built (P1-05):
+  - written after the action commits, never to the person who acted;
+  - in-app and email are chosen per type (`notification_preferences`), and email is sent from the
+    `default` queue in the recipient's language;
+  - the web bell polls the unread count every 30 s while the page is visible.
+- Activity: an append-only audit of important actions (who changed a stage, who voted, who
+  granted access, who accepted a deal). Greenlight and deal histories read from it. As built
+  (P1-05) it is split by the C-or-P rule into `company_activity`, `account_activity` and
+  `platform_activity`. The database refuses changes (triggers), and one recorder writes rows inside
+  the action's transaction. Owners and admins read company activity; each person reads their own
+  sign-in history.
 - The social feed is separate (`posts`) and is user content, but system announcements such as
   "Greenlit" are posts authored by the company.
 

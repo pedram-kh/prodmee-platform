@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1 · 2026-11-11
+Status: v1 · 2026-11-13 (P1-05)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -14,7 +14,6 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
 | TD-009 | No vulnerability scan of the API image | open | Staging chunk (end of phase 2), before the first deploy |
 | TD-010 | Trusted proxies / forwarded headers not configured | open | Staging chunk (end of phase 2), behind the load balancer |
-| TD-011 | Login and company events in the application log, not the activity log | open | P1-05 (activity log) |
 | TD-012 | Web token in localStorage; cookie mode not revisited | open | The production domain is decided (MIGRATION-PLAN M4) |
 | TD-013 | Content-Security-Policy is a meta tag, not a header | open | Staging chunk (end of phase 2) |
 | TD-014 | Anyone who knows an email can burn its sign-in attempts | open | First report of abuse, or before open sign-up |
@@ -22,17 +21,18 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-016 | Sanctum writes `last_used_at` on every authenticated request | open | Staging chunk: measure under load |
 | TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
 | TD-019 | No Postgres row-level security under the tenancy scope | open | Staging chunk (database roles), before phase 8 data |
-| TD-020 | No `mail.outbound` flag: invitation mail sends whenever a worker runs | open | P1-05 (Pennant) |
 | TD-021 | Disabling an owner's account does not check the last-owner rule | open | Platform-admin console (X7) |
 | TD-022 | A member cannot leave a company on their own | open | P1-07 (moved by P1-04 D9) |
 | TD-023 | End-to-end tests run in Chromium only | open | Staging chunk (real devices) |
 | TD-024 | EP and Crew prototype styles not inventoried beyond the shared tokens | open | Phases 6 and 7 |
-| TD-026 | `files:prune` is not scheduled | open | P1-05 (Horizon and the scheduler) |
 | TD-027 | No bucket lifecycle rule for abandoned `*/incoming` uploads | open | Staging chunk (Terraform, with TD-007) |
 | TD-028 | No virus scanning of uploads | open | The first document collection (phase 2) |
 | TD-029 | No crop tool for photos (centre-cropped) | open | User feedback |
 | TD-030 | Old platform: the browser chooses the S3 key (Recorded decision, not debt) | decision | Ends at the phase 8 cutover |
 | TD-031 | Dev-only "mounted hook" warning when leaving the Team page mid-load | open | The next change to `MembersPage` |
+| TD-032 | Sign-in history shows when, not where | open | P1-07 (with TD-015) |
+| TD-033 | Activity is kept forever, in unpartitioned tables | open | 1 million rows in any activity table, or the phase 8 import |
+| TD-034 | No Horizon dashboard for operators | open | First production incident needing queue insight |
 
 ## Entry template
 
@@ -142,24 +142,6 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-011 — Login and company events in the application log, not the activity log
-- Where: `api/app/Domain/Identity/Actions/{IssueLoginCode,AttemptLogin,DisableUser}.php`,
-  `LogoutController`
-- What we accepted: 2026-11-12, P1-01, D15. `auth.code.requested`, `auth.code.ignored`,
-  `auth.login.succeeded`, `auth.login.failed`, `auth.login.locked`, `auth.logout` and
-  `auth.user.disabled` go to the application log (stderr in the image), with `user_id` or
-  `email_hmac`, never the code or the raw email.
-- Risk: no queryable audit trail of sign-ins until P1-05; logs rotate.
-- Mitigation today: structured log lines with stable event names, easy to move.
-- Triggered by: P1-05 (activity log).
-- Widened 2026-11-12, P1-02 (D12): company events go to the same log with ids and `email_hmac`
-  only: `company.created`, `company.updated`, `company.access.denied`, `company.member.role_changed`,
-  `company.member.disabled`, `company.member.enabled`, `company.invitation.created`, `.sent`,
-  `.resent`, `.revoked`, `.accepted`, `.accept_refused`, `.mail.skipped`.
-- Resolution: record the same events in `activity_log` (05-SECURITY "Audit"); keep the log lines.
-- Owner: Claude Code (P1-05)
-- Status: open
-
 ### TD-012 — Web token in localStorage; cookie mode not revisited
 - Where: `web/src/api/session.ts`
 - What we accepted: 2026-11-12, P1-01, ruling P2 = A. The bearer token lives in `localStorage`. A
@@ -217,6 +199,8 @@ a ritual that was skipped, named.
   "sign out everywhere".
 - Owner: Claude Code
 - Status: open
+- Widened 2026-11-13, P1-05 ruling C3: the sign-in history shows when, not where (TD-032). The
+  device list brings the "where" (device and approximate place) in its own erasable table.
 
 ### TD-016 — Sanctum writes `last_used_at` on every authenticated request
 - Where: Sanctum's guard (`vendor/laravel/sanctum/src/Guard.php`)
@@ -258,19 +242,13 @@ a ritual that was skipped, named.
   role, a migration role, grants), and in any case before the phase-8 import brings real data.
 - Resolution: `ENABLE` and `FORCE ROW LEVEL SECURITY` with a `company_id = current_setting(...)`
   policy, set per transaction; tests run as the non-owner role; allowlist rows get SQL bypasses.
+- Widened 2026-11-13, P1-05 ruling C4 (inventory I2): the activity tables' append-only triggers
+  can be bypassed by a database superuser (`SET session_replication_role = replica`) or by the
+  table owner (`ALTER TABLE … DISABLE TRIGGER`, `DROP TRIGGER`). Locally the `prodmee` role is
+  both. The same database roles close it: the application role is neither superuser nor table
+  owner, and is granted only `SELECT, INSERT` on `company_activity`, `account_activity` and
+  `platform_activity`. The Staging chunk proves it with a test run as that role.
 - Owner: Claude Code (Staging chunk)
-- Status: open
-
-### TD-020 — No `mail.outbound` flag: invitation mail sends whenever a worker runs
-- Where: `api/app/Domain/Tenancy/Jobs/SendInvitation.php` (and P1-01's `SendLoginCode`)
-- What we accepted: 2026-11-12, P1-02, D12. Pennant arrives in P1-05; locally all mail goes to
-  Mailpit.
-- Risk: none while no environment exists. On staging, mail would go to real addresses as soon as a
-  mail driver is configured.
-- Mitigation today: no environment; `MAIL_MAILER` points at Mailpit locally.
-- Triggered by: P1-05 (Pennant), and before any environment gets a real mail driver.
-- Resolution: a `mail.outbound` flag, default off (STANDARDS §2.7), checked by every mail job.
-- Owner: Claude Code (P1-05)
 - Status: open
 
 ### TD-021 — Disabling an owner's account does not check the last-owner rule
@@ -317,18 +295,6 @@ a ritual that was skipped, named.
 - Mitigation today: the tokens and components are shared; nothing of those doors is built.
 - Triggered by: phases 6 (Executive Producer) and 7 (Crew).
 - Resolution: inventory those apps' styles against the design system at the start of each phase.
-- Owner: Claude Code
-- Status: open
-
-### TD-026 — `files:prune` is not scheduled
-- Where: `api/app/Domain/Platform/Console/PruneFilesCommand.php` (P1-04 C2)
-- What we accepted: 2026-11-13, P1-04 ruling C2. The command exists, with `--dry-run` and
-  `--limit`, and is tested; nothing runs it on a schedule yet.
-- Risk: storage keeps the objects of abandoned uploads and replaced photos and logos (no personal
-  data is exposed: the bucket is private and the rows are soft-deleted).
-- Mitigation today: no environment exists; an operator can run it by hand.
-- Triggered by: P1-05 (Horizon and the scheduler).
-- Resolution: schedule it daily with `--limit`, log the counts, and add it to the deploy runbook.
 - Owner: Claude Code
 - Status: open
 
@@ -405,3 +371,41 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
+### TD-032 — Sign-in history shows when, not where
+- Where: `web/src/shared/activity/SignInsPage.vue`, `account_activity` (P1-05)
+- What we accepted: 2026-11-13, P1-05 P3 = A and ruling C3. Sign-in rows hold no IP address, user
+  agent or device: the activity tables are append-only and cannot be erased row by row, so they
+  hold no personal data beyond the account id.
+- Risk: a user who sees an unexpected sign-in cannot tell from where or on what device it happened.
+- Mitigation today: every sign-in, failed code, lockout and sign-out is listed with its time; the
+  sign-in code goes only to the account's email.
+- Triggered by: P1-07 (the device list, TD-015).
+- Resolution: the device list stores device and approximate place per token, in its own erasable
+  table (registered in `pii-map.md`), and the history links each sign-in to it.
+- Owner: Claude Code
+- Status: open
+
+### TD-033 — Activity is kept forever, in unpartitioned tables
+- Where: `company_activity`, `account_activity`, `platform_activity` (P1-05)
+- What we accepted: 2026-11-13, P1-05 P2 = A (keep all activity for now).
+- Risk: the tables grow without bound; reads stay fast through the (company_id or user_id,
+  created_at) indexes, but backups and any later retention grow with them.
+- Mitigation today: rows are small (ids and a short jsonb); reads are cursor-paged on indexes.
+- Triggered by: one million rows in any activity table, or the phase 8 import.
+- Resolution: a retention rule per table decided with Pedram, and monthly range partitions on
+  `created_at` so old months are detached, not deleted (the triggers refuse DELETE by design).
+- Owner: Claude Code
+- Status: open
+
+### TD-034 — No Horizon dashboard for operators
+- Where: `api/app/Providers/HorizonServiceProvider.php` (P1-05 P10 = A)
+- What we accepted: 2026-11-13, P1-05. The dashboard's routes are removed after boot and
+  `Horizon::auth` refuses everyone, in every environment; queue state is read with
+  `php artisan horizon:status` and the logs.
+- Risk: during an incident an operator has no visual view of queues, failed jobs and throughput.
+- Mitigation today: no environment yet; `failed_jobs` keeps failed jobs for 7 days.
+- Triggered by: the first production incident that needs queue insight.
+- Resolution: expose it behind platform-admin sign-in with TOTP, on an internal path, with tests
+  that it answers 404 to everyone else.
+- Owner: Claude Code
+- Status: open

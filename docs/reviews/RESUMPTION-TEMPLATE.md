@@ -18,7 +18,45 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-13 (P1-04)
+### Close — 2026-11-13 (P1-05)
+- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
+- HEAD: the `P1-05: docs` commit on `chunk/p1-05-notifications-activity`, not pushed. `main` is
+  at `6ae918f` (P1-04 landed).
+- Done:
+  - P1-05 S1–S7: append-only activity (three tables, triggers, one recorder in the action's
+    transaction); every D3 event; Pennant and `mail.outbound` with the forge-proof, fail-safe gate
+    (C1, C2); notifications with preferences, mail and the bell; activity and sign-in pages;
+    Horizon with three supervisors; the `scheduler` image role and nightly prunes (C5); e2e;
+    TD-011, TD-020 and TD-026 closed.
+  - Gate board in `P1-05-gate-board.txt`; break-reverts BR1–BR21, C1, C2a, C2b, C5a, C5b.
+- Open threads:
+  - Awaiting Claude's review, the CI workflow clearance (`pcntl, posix` in three jobs) and
+    Pedram's walk (W1–W9). Nothing pushed.
+  - Tech debt TD-032 to TD-034 (sign-in "where", activity retention, Horizon dashboard); TD-019
+    now also covers the trigger bypass (C4).
+  - One unexplained e2e failure in a screenshot run, not reproduced since (review deviation 10).
+  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
+- Next: after P1-05 lands, P1-06 (not started).
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A planned break-revert can be blind.** "Record after commit" passes "a failed change
+    records nothing", because a rollback also drops after-commit callbacks. Test the other side:
+    the change commits, and the record fails.
+  - **A survivor is a missing test.** Three mutations survived the first run. Each needed a case
+    the flows never produce: an account with no code, the actor as the recipient, an answer after
+    the page was hidden.
+  - **Two locks can hide each other.** `withoutOverlapping` shares its lock across servers, so the
+    containers did not notice `onOneServer` missing. Pin each guard with its own test.
+  - **A page that checks the role at mount** decides before the companies arrive on a direct
+    load. Watch the role (`immediate`), and let e2e load pages directly.
+  - **Invited accounts start in the company's language.** Spanish screenshots need the invitee to
+    switch.
+  - **`check-contract.sh` compares against the index.** Stage the regenerated spec and client
+    before running it on uncommitted work.
+  - **Keep the full e2e output.** Filtering a run to its summary loses the evidence of a failure.
+    Write the whole log to a file and filter that file.
+
+### Previous close — 2026-11-13 (P1-04)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
 - HEAD: `P1-04: walk and clearance` on `chunk/p1-04-profiles-files`, cleared for push; `main`
   fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
@@ -55,53 +93,3 @@ to `resumption-history.md`._
     BR15 proves `expectOverlay` would catch it.
   - **Never run `migrate:fresh` (or any destructive command) without the test environment file:**
     without `PRODMEE_ENVIRONMENT_FILE` it reaches the developer's database.
-
-### Previous close — 2026-11-13 (P1-03)
-- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-03: walk and clearance` on `chunk/p1-03-shell`, cleared for push; `main`
-  fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
-- Done:
-  - P1-03 S1–S7: tokens, fonts and lint rules; 21 `Pm*` components and the dev-only gallery; the
-    app shell and phone drawer; pages restyled; EN/ES validation messages (TD-018 closed);
-    Playwright suite and CI job `e2e`.
-  - Claude's workflow review F1–F4 fixed (`5e34a0c`); the CI baseline found the e2e API borrowing
-    `api/.env`, fixed structurally (`e25b9f9`).
-  - Walk fixes F5–F7 (`ee7062c`): the user menu's surface and layer, the `expectOverlay` e2e check,
-    `npm run e2e:dev`.
-  - Break-reverts BR1–BR22; CI proof (P12): baseline all five jobs green, BR3 makes `e2e` red;
-    scratch branches deleted.
-- Open threads:
-  - Walk passed 2026-11-13 (`P1-03-walk.md`): the first walk failed W3 (F5, fixed in `ee7062c`);
-    the re-walk passed W3 and W7. Claude cleared the push. Chunk-branch CI green at `f94761c`:
-    https://github.com/pedram-kh/prodmee-platform/actions/runs/43335654023.
-  - Tech debt TD-023 (e2e Chromium only), TD-024 (EP and Crew styles), TD-025 (the switcher's
-    "—": a "Choose a company" prompt, trigger P1-04); TD-011, TD-012 to
-    TD-017, TD-019 to TD-022 unchanged.
-  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
-- Next: P1-04 (not started).
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - **A green local run proves nothing about an environment it silently borrowed.** The first e2e
-    runs passed locally only because Laravel filled unset settings from `api/.env`; CI had no such
-    file and failed. Test runners point `PRODMEE_ENVIRONMENT_FILE` at `tests/environment.empty`, and
-    the e2e seed asserts it.
-  - **A screenshot only shows what was opened.** No test or screenshot ever opened the user menu,
-    and jsdom applies no component CSS, so a menu with no surface passed every gate (F5). Every
-    overlay is now opened in e2e and checked with `expectOverlay`; walk the dev server too.
-  - Scoped styles do not reach a Reka popper's content: Vue puts the scope attribute on Reka's
-    positioning wrapper. Teleported layers also need a z-index above every other layer they can
-    open from (the phone drawer).
-  - A break-revert that passes means the test is weaker than its claim (BR4: Reka loops Tab even
-    when not modal; BR5: jsdom closes a dialog on Escape regardless). Prove keyboard behaviour in a
-    real browser.
-  - Prettier reformats files, so scripted string replacements miss; read the file and use exact
-    edits.
-  - Playwright `browser.newContext()` inherits the project's `storageState`; pass an empty one for
-    a second person. `testIdAttribute` must match `data-test`.
-  - Vite inlines small fonts as `data:` URIs, which the CSP blocks; `assetsInlineLimit` refuses
-    fonts and `smoke-web.sh` checks.
-  - A static page title is ready before the data: wait for the page's own API response, not the
-    heading.
-  - Vue's slot fallback leaves an empty text node, so `:empty` never matches; compute emptiness.
-  - Run Larastan as `composer analyse`; the contract check compares with the git index (stage
-    regenerated files); in zsh an unquoted `$var` is not word-split.

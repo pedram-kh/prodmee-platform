@@ -1,6 +1,6 @@
 # Tenancy contract
 
-Status: v1.3 · 2026-11-13 (P1-04: contract 8, company files, prune under S3, X10 logo) · Owner: Claude (CTO)
+Status: v1.4 · 2026-11-13 (P1-05: activity and notifications under contract 8; feature:set under S3) · Owner: Claude (CTO)
 
 ## Contract
 
@@ -37,6 +37,17 @@ Status: v1.3 · 2026-11-13 (P1-04: contract 8, company files, prune under S3, X1
    implementation (`company_files` and `user_files`; the rule for later tables is in
    `03-DATA-MODEL.md` §4). A reference to a company that does not own the row is named for its role
    (`as_company_id`, `about_company_id`) and never scopes.
+
+   **As built in P1-05:**
+   - `company_activity` is scope C (`BelongsToCompany`, fail-closed). Every row is written by
+     `Platform\Services\Activity` inside the current company: a request's (S1), a command's
+     `runAs` (S3) or the accept action's (S4).
+   - `account_activity`, `notifications` and `notification_preferences` are scope U (`user_id`).
+     A notification names the company it is about in `about_company_id`, which never scopes. A
+     person's notifications are read by `user_id` only, with no current company.
+   - `platform_activity` and `features` are scope P.
+   - No new cross-tenant read. Notification text resolves company names by id from `companies`, a
+     platform table, through `Tenancy\Services\Companies::names`.
 
    Company files: `CompanyFile` uses `BelongsToCompany`; its processing job declares its company
    (`RunsInCompany`); another company's upload or file answers 404

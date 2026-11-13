@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1.1 · 2026-11-13 (P1-04: uploads, images, profiles) · Owner: Claude (CTO)
+Status: v1.2 · 2026-11-13 (P1-05: activity, flags, mail gate) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -27,8 +27,9 @@ Status: v1.1 · 2026-11-13 (P1-04: uploads, images, profiles) · Owner: Claude (
 - **Web token storage:** `localStorage` (P1-01 P2 = A), protected by the Content-Security-Policy
   below and the 30-day lifetime. Cookie mode is revisited when the domain is decided (TD-012).
 - **Login events** are logged with `user_id` or `email_hmac`, never the code or the raw email: code
-  requested or ignored, login succeeded, failed or locked, logout, account disabled. They move to
-  the activity log in P1-05 (TD-011).
+  requested or ignored, login succeeded, failed or locked, logout, account disabled. Since P1-05
+  they are also recorded in `account_activity` (below), and each person sees their own sign-in
+  history (when, not where: TD-032).
 - Known limit: someone who knows an email can burn its attempts (TD-014).
 - Platform admins use the same login plus a second factor (TOTP), added in phase 1.
 
@@ -108,6 +109,33 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
 `activity_log` records: logins, membership and role changes, invitations, access grants, share and
 showcase changes, stage moves, greenlight votes and decisions, offers and deal decisions, file
 deletions, API-key changes, flag changes, Sícala tool runs.
+
+**As built (P1-05):**
+- **Tables:** `company_activity`, `account_activity` and `platform_activity` (the C-or-P rule). The
+  events so far are sign-ins and failures (for an existing account only), lockouts, sign-outs,
+  disabled accounts, companies created, settings and logo changes, invitations, role and
+  membership changes, profile visibility, and flag changes.
+- **Append-only below the application:** triggers refuse UPDATE, DELETE and TRUNCATE (SQLSTATE
+  42501), and the models refuse them before any SQL.
+  - **The one bypass:** a superuser (`session_replication_role = replica`) or the table owner
+    (disable or drop the trigger). It is closed by the application database role at the Staging
+    chunk (TD-019, ruling C4).
+- **In the transaction:** each row is written in the same transaction as the change, so a change
+  that rolls back leaves no record and a committed one always has one.
+- **No personal data in rows:** `properties` hold only what the event's schema allows (ids, codes,
+  counts, field names). Names and emails are resolved when read.
+- **Who reads:** owners and admins read their company's activity; each person reads their own
+  sign-in history.
+
+**Outbound mail gate (P1-05):**
+- The global flag `mail.outbound` is on only for `APP_ENV=local`. While it is off, a
+  `MessageSending` listener stops every message except the sign-in code.
+- **The exemption** needs both the mailable's class (`LoginCodeMail`, set by Laravel) and a marker
+  header that only that class sets in code. The marker is stripped from every message before
+  sending, so it never leaves the server. No user-supplied value can set either (C2).
+- **Fails safe:** if the flag cannot be read, non-exempt mail is not sent and the failure is logged
+  (C1).
+- Suppressed mail is logged with an HMAC of the recipients, never the address.
 
 ## Personal data
 
