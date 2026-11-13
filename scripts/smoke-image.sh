@@ -191,9 +191,21 @@ sleep 5
     fail "5. worker stopped within 5 s"
 }
 pass "5. worker running after 5 s"
+
+# 5b. The worker processes an image end to end (P1-04 C3): files:check-worker queues a JPEG with an
+# EXIF orientation; the running worker decodes it with GD and writes a WebP variant to storage.
+out=$(docker run --rm "${args[@]}" "$image" artisan files:check-worker --timeout=30 2>&1) || {
+    docker logs "${prefix}-worker" >&2
+    fail "5b. the worker did not process an image: $out"
+}
+pass "5b. worker processed an image: ${out}"
 docker rm -f "${prefix}-worker" >/dev/null
 
 # 6. Image facts: non-root, no inherited HEALTHCHECK, no dev packages, no log files inside.
+exts=$(docker run --rm --entrypoint php "$image" -r 'echo json_encode(["gd" => extension_loaded("gd"), "webp" => function_exists("gd_info") && (gd_info()["WebP Support"] ?? false), "jpeg" => function_exists("gd_info") && (gd_info()["JPEG Support"] ?? false), "png" => function_exists("gd_info") && (gd_info()["PNG Support"] ?? false), "exif" => extension_loaded("exif")]);')
+[ "$exts" = '{"gd":true,"webp":true,"jpeg":true,"png":true,"exif":true}' ] || fail "6. image extensions: $exts"
+pass "6. gd (JPEG, PNG, WebP) and exif loaded: $exts"
+
 uid=$(docker run --rm --entrypoint id "$image" -u)
 [ "$uid" != 0 ] || fail "6. the image runs as root"
 pass "6. runs as uid $uid"

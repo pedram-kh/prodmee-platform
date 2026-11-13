@@ -16,7 +16,7 @@ function registeredColumns(): array
     $registered = [];
 
     foreach (explode("\n", $markdown) as $line) {
-        if (! preg_match('/^\|\s*([a-z_]+)\.([a-z_*]+)((?:\s*,\s*[a-z_]+)*)\s*\|/', $line, $m)) {
+        if (! preg_match('/^\|\s*([a-z0-9_]+)\.([a-z0-9_*]+)((?:\s*,\s*[a-z0-9_]+)*)\s*\|/', $line, $m)) {
             continue;
         }
         $table = $m[1];

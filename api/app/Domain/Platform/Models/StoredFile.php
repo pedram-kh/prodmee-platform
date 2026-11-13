@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Domain\Platform\Models;
+
+use App\Domain\Platform\Enums\FileStatus;
+use App\Domain\Platform\Enums\RejectionReason;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * What user_files and company_files share (P1-04, P1 = A: two tables, one implementation).
+ * Object keys are built by the server only: <s3_key>/incoming while uploading, then
+ * <s3_key>/<variant>.webp. No part of a key comes from the client (D4).
+ */
+trait StoredFile
+{
+    use HasUuids, SoftDeletes;
+
+    public function initializeStoredFile(): void
+    {
+        $this->mergeCasts([
+            'status' => FileStatus::class,
+            'rejection_reason' => RejectionReason::class,
+            'declared_bytes' => 'integer',
+            'size_bytes' => 'integer',
+            'meta' => 'array',
+            'processed_at' => 'datetime',
+            'purged_at' => 'datetime',
+        ]);
+        $this->mergeFillable(['collection', 'declared_type', 'declared_bytes', 's3_key', 'uploaded_by']);
+    }
+
+    public function incomingKey(): string
+    {
+        return $this->s3_key.'/incoming';
+    }
+
+    public function variantKey(string $variant): string
+    {
+        return $this->s3_key.'/'.$variant.'.webp';
+    }
+
+    /** @return list<string> */
+    public function variants(): array
+    {
+        $variants = $this->meta['variants'] ?? [];
+
+        return is_array($variants) ? array_values(array_filter($variants, 'is_string')) : [];
+    }
+
+    /** @return list<string> every key this file may have written */
+    public function objectKeys(): array
+    {
+        return [$this->incomingKey(), ...array_map(fn (string $v) => $this->variantKey($v), $this->variants())];
+    }
+}

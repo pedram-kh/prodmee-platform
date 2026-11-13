@@ -17,4 +17,9 @@ return [
     'invitation_closed' => 'Esta invitación ya fue aceptada o revocada.',
     'invitation_not_found' => 'Este enlace de invitación no es válido o ha caducado.',
     'invitation_email_mismatch' => 'Esta invitación se envió a otro correo. Inicia sesión con ese correo para aceptarla.',
+    'upload_not_found' => 'No se ha encontrado esta subida.',
+    'upload_not_pending' => 'Esta subida ya se confirmó o se rechazó.',
+    'upload_missing' => 'El archivo no terminó de subirse. Inténtalo de nuevo.',
+    'upload_too_large' => 'El archivo supera el tamaño permitido.',
+    'upload_wrong_type' => 'Este archivo no es una imagen JPEG, PNG o WebP.',
 ];

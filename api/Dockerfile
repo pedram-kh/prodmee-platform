@@ -50,7 +50,7 @@ ENV APP_ENV=production \
     LOG_CHANNEL=stderr \
     LOG_LEVEL=info
 
-RUN install-php-extensions pdo_pgsql redis opcache intl pcntl \
+RUN install-php-extensions pdo_pgsql redis opcache intl pcntl gd exif \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin app \
     # The app listens on 8080 and needs no capability to bind a low port.

@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Domain\Platform\Console;
+
+use App\Domain\Platform\Enums\FileStatus;
+use App\Domain\Platform\Models\CompanyFile;
+use App\Domain\Platform\Models\UserFile;
+use App\Domain\Platform\Services\FileCollections;
+use App\Domain\Platform\Storage\ObjectStore;
+use App\Domain\Tenancy\Services\Companies;
+use App\Support\Tenancy\CurrentCompany;
+use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
+use Throwable;
+
+/**
+ * Removes the stored objects of files nobody needs any more (P1-04 C2 addendum): pending uploads
+ * never confirmed and rejected uploads after 24 hours, soft-deleted files (replaced or removed
+ * photos and logos) after 30 days. Rows are kept and marked purged_at. A file still referenced (a
+ * profile's photo, a company's logo) is never touched. Company files are handled inside each
+ * company in turn (setter S3); no cross-tenant read.
+ */
+final class PruneFilesCommand extends Command
+{
+    protected $signature = 'files:prune {--dry-run : Count only; change nothing} {--limit=500 : At most this many files in this run}';
+
+    protected $description = 'Remove the stored objects of expired uploads and deleted files';
+
+    /** @var array<string, array<string, int>> table => counts */
+    private array $counts = [];
+
+    private int $left = 0;
+
+    public function handle(ObjectStore $store, FileCollections $collections, Companies $companies, CurrentCompany $current): int
+    {
+        $dry = (bool) $this->option('dry-run');
+        $this->left = max(0, (int) $this->option('limit'));
+
+        $this->prune('user_files', UserFile::query()->withTrashed(), $store, $collections, $dry);
+        foreach ($companies->ids() as $companyId) {
+            if ($this->left === 0) {
+                break;
+            }
+            $current->runAs($companyId, fn () => $this->prune('company_files', CompanyFile::query()->withTrashed(), $store, $collections, $dry));
+        }
+
+        $this->line($dry ? 'Dry run: nothing changed.' : 'Done.');
+        foreach (['user_files', 'company_files'] as $table) {
+            $c = $this->counts[$table] ?? [];
+            $this->line(sprintf(
+                '%s: candidates=%d referenced_skipped=%d %s=%d failed=%d',
+                $table,
+                $c['candidates'] ?? 0,
+                $c['referenced'] ?? 0,
+                $dry ? 'would_remove' : 'removed',
+                $c['removed'] ?? 0,
+                $c['failed'] ?? 0,
+            ));
+        }
+
+        return self::SUCCESS;
+    }
+
+    /** @param  Builder<UserFile>|Builder<CompanyFile>  $query */
+    private function prune(string $table, Builder $query, ObjectStore $store, FileCollections $collections, bool $dry): void
+    {
+        if ($this->left === 0) {
+            return;
+        }
+        /** @var array{pending_hours: int, rejected_hours: int, deleted_days: int} $retention */
+        $retention = config('prodmee.files.retention');
+        $pendingBefore = now()->subHours($retention['pending_hours']);
+        $rejectedBefore = now()->subHours($retention['rejected_hours']);
+        $deletedBefore = now()->subDays($retention['deleted_days']);
+
+        $candidates = $query->whereNull('purged_at')
+            ->where(fn (Builder $q) => $q
+                ->where(fn (Builder $q) => $q->where('status', FileStatus::Pending->value)->where('created_at', '<', $pendingBefore))
+                ->orWhere(fn (Builder $q) => $q->where('status', FileStatus::Rejected->value)->where('updated_at', '<', $rejectedBefore))
+                ->orWhere(fn (Builder $q) => $q->whereNotNull('deleted_at')->where('deleted_at', '<', $deletedBefore)))
+            ->orderBy('created_at')->orderBy('id')
+            ->limit($this->left)
+            ->get();
+
+        $this->add($table, 'candidates', $candidates->count());
+        $this->left -= $candidates->count();
+
+        foreach ($candidates->groupBy('collection') as $collection => $files) {
+            /** @var list<string> $ids */
+            $ids = array_values($files->pluck('id')->all());
+            $referenced = $collections->referenced((string) $collection, $ids);
+            foreach ($files as $file) {
+                if (in_array($file->id, $referenced, true)) {
+                    $this->add($table, 'referenced', 1);
+
+                    continue;
+                }
+                if ($dry) {
+                    $this->add($table, 'removed', 1);
+
+                    continue;
+                }
+                try {
+                    foreach ($file->objectKeys() as $key) {
+                        $store->delete($key);
+                    }
+                    $file->forceFill(['purged_at' => now()])->save();
+                    $this->add($table, 'removed', 1);
+                } catch (Throwable) {
+                    $this->add($table, 'failed', 1);
+                }
+            }
+        }
+    }
+
+    private function add(string $table, string $key, int $n): void
+    {
+        $this->counts[$table][$key] = ($this->counts[$table][$key] ?? 0) + $n;
+    }
+}

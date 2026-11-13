@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Domain\Platform\Actions;
+
+use App\Domain\Platform\Models\CompanyFile;
+use App\Domain\Platform\Models\UserFile;
+use App\Domain\Platform\Services\FileCollection;
+use App\Domain\Platform\Services\UploadTicket;
+use App\Domain\Platform\Storage\ObjectStore;
+use App\Support\Tenancy\CurrentCompany;
+use Illuminate\Support\Str;
+
+/**
+ * Step 1 of an upload (P1-04, D4, P2 = A): a pending row and a signed POST form bound to a key the
+ * server builds, the declared type and at most the declared size. The type and size were validated
+ * against the collection by the form request.
+ */
+final class RequestUpload
+{
+    public function __construct(
+        private readonly ObjectStore $store,
+        private readonly UploadLimits $limits,
+        private readonly CurrentCompany $current,
+    ) {}
+
+    public function __invoke(FileCollection $collection, string $type, int $bytes, string $actorId): UploadTicket
+    {
+        $this->limits->hit($collection->name, $actorId);
+
+        $id = (string) Str::uuid7();
+        $attributes = [
+            'collection' => $collection->name,
+            'declared_type' => $type,
+            'declared_bytes' => $bytes,
+            'uploaded_by' => $actorId,
+        ];
+        if ($collection->ownedByCompany()) {
+            $companyId = $this->current->require();
+            $file = new CompanyFile($attributes + ['s3_key' => 'company-files/'.$companyId.'/'.$id]);
+        } else {
+            $file = new UserFile($attributes + ['user_id' => $actorId, 's3_key' => 'user-files/'.$actorId.'/'.$id]);
+        }
+        $file->id = $id;
+        $file->save();
+
+        $ttl = config('prodmee.files.upload_ttl_seconds');
+        assert(is_int($ttl));
+        $form = $this->store->uploadForm($file->incomingKey(), $type, $bytes, $ttl);
+
+        return new UploadTicket($file->id, $form['url'], $form['fields'], $bytes, now()->addSeconds($ttl)->toIso8601String());
+    }
+}

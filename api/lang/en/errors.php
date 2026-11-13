@@ -17,4 +17,9 @@ return [
     'invitation_closed' => 'This invitation was already accepted or revoked.',
     'invitation_not_found' => 'This invitation link is not valid or has expired.',
     'invitation_email_mismatch' => 'This invitation was sent to a different email. Sign in with that email to accept it.',
+    'upload_not_found' => 'This upload was not found.',
+    'upload_not_pending' => 'This upload was already confirmed or refused.',
+    'upload_missing' => 'The file did not finish uploading. Try again.',
+    'upload_too_large' => 'The file is larger than allowed.',
+    'upload_wrong_type' => 'This file is not a JPEG, PNG or WebP image.',
 ];

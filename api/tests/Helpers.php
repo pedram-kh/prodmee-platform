@@ -6,6 +6,7 @@
 */
 
 use App\Domain\Identity\Models\User;
+use App\Domain\Platform\Storage\ObjectStore;
 use App\Domain\Tenancy\Mail\InvitationMail;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
@@ -105,4 +106,46 @@ function roleOf(Company $company, User $user): string
 function statusOf(Company $company, User $user): string
 {
     return membershipOf($company, $user)->status->value;
+}
+
+/* Files (P1-04). */
+
+/** A generated fixture image (tests/Fixtures/images/generate.php). */
+function fixtureImage(string $name): string
+{
+    $bytes = file_get_contents(__DIR__.'/Fixtures/images/'.$name);
+    assert(is_string($bytes));
+
+    return $bytes;
+}
+
+/**
+ * Posts a signed upload form to storage as a browser does: the form fields first, the file last.
+ *
+ * @param  array<string, string>  $fields
+ */
+function postUploadForm(string $url, array $fields, string $bytes, string $type = 'application/octet-stream'): int
+{
+    $data = $fields;
+    $data['file'] = new CURLStringFile($bytes, 'upload', $type);
+    $curl = curl_init($url);
+    curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $data, CURLOPT_RETURNTRANSFER => true]);
+    curl_exec($curl);
+
+    return (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+}
+
+/** Deletes every object under these prefixes in the test bucket. */
+function clearStoragePrefixes(string ...$prefixes): void
+{
+    $store = app(ObjectStore::class);
+    foreach ($prefixes as $prefix) {
+        $listed = $store->client()->listObjectsV2(['Bucket' => $store->bucket(), 'Prefix' => $prefix]);
+        $contents = $listed['Contents'] ?? [];
+        foreach (is_array($contents) ? $contents : [] as $object) {
+            if (is_array($object) && is_string($object['Key'] ?? null)) {
+                $store->delete($object['Key']);
+            }
+        }
+    }
 }

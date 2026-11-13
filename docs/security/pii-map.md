@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v1.2 · 2026-11-12 (P1-02: companies, memberships, invitations) · Owner: Claude (CTO)
+Status: v1.3 · 2026-11-13 (P1-04: files, profiles) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -30,6 +30,8 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | company_user.user_id, job_title | Membership of a company, and the person's job title there | Yes (own memberships) | Membership disabled; job title cleared | 1 |
 | companies.created_by | Who created the company | No | Set null when the account is deleted | 1 |
 | (queue) `SendInvitation` job payload | Company and invitation ids only; no email, no token (the token is generated inside the job) | No | Not stored | 1 |
+| user_files.* | A person's uploaded files (the profile photo: owner, uploader, sizes, image dimensions, storage key) | Yes (the image) | Objects removed (`files:prune` after soft delete); rows kept as purged | 1 |
+| company_files.uploaded_by | Who uploaded a company file (the logo) | No (the company's record) | Set null when the account is deleted | 1 |
 | activity_log.actor_id, properties | Actions | Yes (own) | Actor kept as id, properties scrubbed of names | 1 |
 | ai_messages.content | Chat content | Yes | Conversations deleted | 1 |
 | project_comments.author_name, body | Comments | Yes (own) | Author "Deleted user"; body kept (company record) | 2 |
@@ -58,3 +60,4 @@ must be added to one of the two tables.
 | companies.id, name, slug, status, created_at, updated_at | A company's identifier, name, URL key, status and row timestamps (company data, not a person's) |
 | company_user.id, company_id, role, status, created_at, updated_at | Identifier, company, access role and state, row timestamps |
 | invitations.id, company_id, role, token_hash, expires_at, revoked_at, created_at, updated_at | Identifier, company, offered role, SHA-256 of the link token, validity, row timestamps |
+| company_files.id, company_id, collection, status, rejection_reason, declared_type, declared_bytes, s3_key, mime_type, size_bytes, meta, processed_at, purged_at, deleted_at, created_at, updated_at | A company's file (its logo): identifier, company, kind, processing state, sizes, server-built storage key, image dimensions, row timestamps |
