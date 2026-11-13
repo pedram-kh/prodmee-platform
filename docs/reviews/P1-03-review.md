@@ -1,14 +1,17 @@
 # P1-03 App shell and design system — review
 
-Status: **Walk fixes built, not pushed; re-walk pending** (2026-11-13) · Branch:
-`chunk/p1-03-shell` (8 commits ahead of `origin/main` `83298b9`) · Commits:
+Status: **Cleared — walk passed** (2026-11-13; walk: `P1-03-walk.md`; first walk at `9a09887` found
+F5 in W3, re-walk at `ee7062c` passed W3 and W7) · Branch: `chunk/p1-03-shell` · Pushed after
+clearance (`chunk/p1-03-shell`, then `main` by fast-forward after a green run at that exact commit,
+TD-008) · Commits:
 - `a515a83` inventory and plan;
 - `49f71a4` feature, S1–S6;
 - `5e34a0c` review fixes F1–F4;
 - `1041479` dialog tests strengthened (BR4, BR5);
 - `e25b9f9` e2e environment fix;
 - `9a09887` docs (S7);
-- the walk-fixes commit, `P1-03: walk fixes` (F5–F7).
+- `ee7062c` walk fixes (F5–F7);
+- `P1-03: walk and clearance`, then the CI-run docs commit.
 
 **CI proof (P12), on deleted scratch branches:**
 - baseline at `e25b9f9`, all five jobs green:
@@ -481,14 +484,15 @@ cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && npm run e2e:dev
       `MembersPage` when a test navigates away while its first load is still in flight. Nothing is
       shown to the user, and the production build logs nothing.
     - With two companies and none chosen, the switcher shows "—" and Home has no company card until
-      one is picked.
+      one is picked (TD-025, trigger P1-04).
 
 ## Deferred (with triggers)
 
 | Item | Where | Trigger |
 |---|---|---|
-| Firefox and WebKit in the e2e suite | TD-023 | Before the first external users, or a browser-specific bug |
-| EP (Content) and Crew styles | TD-024 | Phases 4 and 7 |
+| Firefox and WebKit in the e2e suite | TD-023 | The Staging chunk, or the first engine-specific bug |
+| EP and Crew styles | TD-024 | Phases 6 and 7 |
+| A "Choose a company" prompt in the switcher | TD-025 | P1-04 |
 | Phase-2 building blocks (kanban, filter bar, progress, chips) | inventory I3 | The chunks that use them |
 
 ## Deploy-log entry

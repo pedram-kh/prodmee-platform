@@ -20,19 +20,23 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-13 (P1-03)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: the `P1-03: walk fixes` commit on `chunk/p1-03-shell`, **not pushed**; `origin/main` is
-  `83298b9`. Pedram's first walk found F5 (fixed with F6, F7); awaiting the re-walk.
+- HEAD: `P1-03: walk and clearance` on `chunk/p1-03-shell`, cleared for push; `main`
+  fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
 - Done:
   - P1-03 S1–S7: tokens, fonts and lint rules; 21 `Pm*` components and the dev-only gallery; the
     app shell and phone drawer; pages restyled; EN/ES validation messages (TD-018 closed);
     Playwright suite and CI job `e2e`.
   - Claude's workflow review F1–F4 fixed (`5e34a0c`); the CI baseline found the e2e API borrowing
     `api/.env`, fixed structurally (`e25b9f9`).
-  - Break-reverts BR1–BR18; CI proof (P12): baseline all five jobs green, BR3 makes `e2e` red;
+  - Walk fixes F5–F7 (`ee7062c`): the user menu's surface and layer, the `expectOverlay` e2e check,
+    `npm run e2e:dev`.
+  - Break-reverts BR1–BR22; CI proof (P12): baseline all five jobs green, BR3 makes `e2e` red;
     scratch branches deleted.
 - Open threads:
-  - Pedram's re-walk W1–W7 (`P1-03-review.md`), then Claude's clearance; push after both.
-  - Tech debt TD-023 (e2e Chromium only) and TD-024 (EP and Crew styles); TD-011, TD-012 to
+  - Walk passed 2026-11-13 (`P1-03-walk.md`): the first walk failed W3 (F5, fixed in `ee7062c`);
+    the re-walk passed W3 and W7. Claude cleared the push.
+  - Tech debt TD-023 (e2e Chromium only), TD-024 (EP and Crew styles), TD-025 (the switcher's
+    "—": a "Choose a company" prompt, trigger P1-04); TD-011, TD-012 to
     TD-017, TD-019 to TD-022 unchanged.
   - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
 - Next: P1-04 (not started).

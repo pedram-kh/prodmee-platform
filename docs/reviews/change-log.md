@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P1-03 — App shell and design system — Landed (not pushed)
+### P1-03 — App shell and design system — Landed
 - Why: every later screen needs one look, one shell and one accessible set of components; the
   prototype is the target
 - What:
@@ -33,11 +33,13 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Deploy obligation: none
 - Commits: `a515a83` (inventory and plan), `49f71a4` (feature, S1–S6), `5e34a0c` (review fixes
   F1–F4), `1041479` (dialog tests strengthened, BR4/BR5), `e25b9f9` (e2e environment fix), `9a09887` (docs),
-  the walk-fixes commit (F5–F7: the user menu had no surface) · CI proof on deleted scratch branches: baseline green
+  `ee7062c` (walk fixes F5–F7: the user menu had no surface), the walk-and-clearance commit, the
+  CI-run docs commit · CI proof on deleted scratch branches: baseline green
   https://github.com/pedram-kh/prodmee-platform/actions/runs/43326186350, BR3 red
   https://github.com/pedram-kh/prodmee-platform/actions/runs/43326671095 (the first baseline,
   https://github.com/pedram-kh/prodmee-platform/actions/runs/43303386520, was red: the trap below)
-- Walk: first walk found F5 (user menu drawn without a surface); fixed, re-walk pending
+- Walk: passed 2026-11-13 (`P1-03-walk.md`): the first walk at `9a09887` failed W3 (F5); the re-walk
+  at `ee7062c` passed W3 and W7; Claude cleared the push. Tech debt: TD-023, TD-024, TD-025
 - Review: docs/reviews/P1-03-review.md
 
 ### P1-02 — Companies, roles, invitations, switcher, fail-closed tenancy — Landed

@@ -27,6 +27,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-022 | A member cannot leave a company on their own | open | Profile and account screens (P1-04 or later) |
 | TD-023 | End-to-end tests run in Chromium only | open | Staging chunk (real devices) |
 | TD-024 | EP and Crew prototype styles not inventoried beyond the shared tokens | open | Phases 6 and 7 |
+| TD-025 | Company switcher shows "—" instead of a "Choose a company" prompt | open | P1-04 |
 
 ## Entry template
 
@@ -312,3 +313,16 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
+### TD-025 — Company switcher shows "—" instead of a "Choose a company" prompt
+- Where: `web/src/shared/company/CompanySwitcher.vue` (and the home page's company card)
+- What we accepted: 2026-11-13, P1-03 walk. With several companies and none chosen yet, the
+  switcher's empty option reads "—" and home shows no company card until one is picked (P1-02
+  behaviour, unchanged in P1-03).
+- Risk: a user with several companies may not see that they must choose one first.
+- Mitigation today: the switcher is the first control in the sidebar and lists every company with
+  its role.
+- Triggered by: P1-04.
+- Resolution: a translated "Choose a company" placeholder in the switcher and a matching prompt on
+  home, with Vitest and e2e coverage.
+- Owner: Claude Code
+- Status: open
