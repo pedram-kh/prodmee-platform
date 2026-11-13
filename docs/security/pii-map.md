@@ -17,9 +17,11 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | users.email | Email | Yes | Replaced with `deleted+<id>@invalid` | 1 |
 | users.name | Name | Yes | "Deleted user" | 1 |
 | users.last_login_at, email_verified_at | Account activity | Yes | Cleared | 1 |
-| profiles.display_name, headline, bio | Profile text | Yes | Cleared | 1 |
+| profiles.display_name, headline, bio, availability_note | Profile text | Yes | Cleared | 1 |
+| profiles.user_id, visibility | Whose profile it is, and who may see it | Yes | Row deleted | 1 |
 | profiles.photo_file_id | Photo | Yes (file) | File deleted | 1 |
 | profiles.links, languages, skills | Profile data | Yes | Cleared | 1 |
+| profile_roles.* | Roles the person works in | Yes | Rows deleted | 1 |
 | profile_locations.* | City, country | Yes | Rows deleted | 1 |
 | profile_credits.* | Work history | Yes | Rows deleted | 1 |
 | login_codes.email, code_hash, attempts, expires_at, consumed_at | Email and a short-lived sign-in code (HMAC only) | No | Rows deleted | 1 |
@@ -60,4 +62,5 @@ must be added to one of the two tables.
 | companies.id, name, slug, status, created_at, updated_at | A company's identifier, name, URL key, status and row timestamps (company data, not a person's) |
 | company_user.id, company_id, role, status, created_at, updated_at | Identifier, company, access role and state, row timestamps |
 | invitations.id, company_id, role, token_hash, expires_at, revoked_at, created_at, updated_at | Identifier, company, offered role, SHA-256 of the link token, validity, row timestamps |
+| profiles.id, created_at, updated_at | Identifier and row timestamps |
 | company_files.id, company_id, collection, status, rejection_reason, declared_type, declared_bytes, s3_key, mime_type, size_bytes, meta, processed_at, purged_at, deleted_at, created_at, updated_at | A company's file (its logo): identifier, company, kind, processing state, sizes, server-built storage key, image dimensions, row timestamps |

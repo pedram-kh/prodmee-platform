@@ -1,13 +1,13 @@
 <?php
 
 use App\Domain\Identity\Models\User;
-use App\Domain\Platform\Exceptions\UploadMissing;
-use App\Domain\Platform\Exceptions\UploadNotFound;
-use App\Domain\Platform\Exceptions\UploadNotPending;
-use App\Domain\Platform\Exceptions\UploadTooLarge;
-use App\Domain\Platform\Exceptions\UploadWrongType;
 use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Models\UserFile;
+use App\Domain\Platform\Services\Exceptions\UploadMissing;
+use App\Domain\Platform\Services\Exceptions\UploadNotFound;
+use App\Domain\Platform\Services\Exceptions\UploadNotPending;
+use App\Domain\Platform\Services\Exceptions\UploadTooLarge;
+use App\Domain\Platform\Services\Exceptions\UploadWrongType;
 use App\Domain\Platform\Services\Files;
 use App\Domain\Platform\Services\UploadTicket;
 use App\Domain\Platform\Storage\ObjectStore;

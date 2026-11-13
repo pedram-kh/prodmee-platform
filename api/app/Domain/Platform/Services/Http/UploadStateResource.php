@@ -9,6 +9,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * An upload's status: pending, processing, ready (with image URLs) or rejected (with a reason:
  * missing, too_large, wrong_type, undecodable, too_many_pixels).
+ *
+ * @property-read UploadState $resource
  */
 final class UploadStateResource extends JsonResource
 {
@@ -21,7 +23,6 @@ final class UploadStateResource extends JsonResource
     public function toArray(Request $request): array
     {
         $state = $this->resource;
-        assert($state instanceof UploadState);
 
         return [
             'id' => $state->id,

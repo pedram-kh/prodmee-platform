@@ -2,6 +2,7 @@
 
 use App\Domain\Identity\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Mail;
 
@@ -67,7 +68,10 @@ test('every rule used by a form request has an English and a Spanish message, an
         foreach ($rules as $field => $fieldRules) {
             $field = (string) $field;
             foreach (['en', 'es'] as $locale) {
-                if (! Lang::hasForLocale("validation.attributes.$field", $locale)) {
+                // Attribute names are looked up flattened, as the validator does (Arr::dot), so
+                // nested fields such as credits.*.year are found.
+                $attributes = Lang::get('validation.attributes', [], $locale);
+                if (! is_array($attributes) || ! array_key_exists($field, Arr::dot($attributes))) {
                     $missing[] = "$class: attribute '$field' ($locale)";
                 }
             }
@@ -76,7 +80,7 @@ test('every rule used by a form request has an English and a Spanish message, an
                     continue;
                 }
                 $name = explode(':', $rule, 2)[0];
-                if ($name === 'sometimes') {
+                if ($name === 'sometimes' || $name === 'nullable') {
                     continue; // has no message
                 }
                 foreach (['en', 'es'] as $locale) {

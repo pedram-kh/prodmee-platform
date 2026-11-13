@@ -8,6 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * A signed upload form: post `fields` and then the file (as `file`, last) to `url`.
+ *
+ * @property-read UploadTicket $resource
  */
 final class UploadTicketResource extends JsonResource
 {
@@ -20,7 +22,6 @@ final class UploadTicketResource extends JsonResource
     public function toArray(Request $request): array
     {
         $ticket = $this->resource;
-        assert($ticket instanceof UploadTicket);
 
         return [
             'id' => $ticket->id,

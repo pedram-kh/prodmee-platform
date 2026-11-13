@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Platform\Exceptions;
+namespace App\Domain\Platform\Services\Exceptions;
 
 use App\Support\Api\ApiError;
 

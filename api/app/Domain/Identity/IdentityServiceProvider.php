@@ -5,10 +5,15 @@ namespace App\Domain\Identity;
 use App\Domain\Identity\Console\CreateUserCommand;
 use App\Domain\Identity\Console\DisableUserCommand;
 use App\Domain\Identity\Models\PersonalAccessToken;
+use App\Domain\Identity\Models\Profile;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Policies\ProfilePolicy;
+use App\Domain\Identity\Services\Profiles;
+use App\Domain\Platform\Services\Files;
 use App\Support\Security\Hmac;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
@@ -30,6 +35,12 @@ class IdentityServiceProvider extends ServiceProvider
         );
 
         $this->registerRateLimiters();
+
+        // Profiles (P1-04): the policy, and what happens when a photo is ready or pruned (C2).
+        Gate::policy(Profile::class, ProfilePolicy::class);
+        $files = $this->app->make(Files::class);
+        $files->onReady(Profiles::PHOTO, fn (string $fileId, string $userId) => $this->app->make(Profiles::class)->photoReady($fileId, $userId));
+        $files->referencedBy(Profiles::PHOTO, fn (array $fileIds) => $this->app->make(Profiles::class)->photosInUse($fileIds));
 
         if ($this->app->runningInConsole()) {
             $this->commands([CreateUserCommand::class, DisableUserCommand::class]);

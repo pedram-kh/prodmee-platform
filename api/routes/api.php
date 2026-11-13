@@ -3,6 +3,7 @@
 use App\Domain\Identity\Http\Controllers\LoginController;
 use App\Domain\Identity\Http\Controllers\LogoutController;
 use App\Domain\Identity\Http\Controllers\MeController;
+use App\Domain\Identity\Http\Controllers\ProfileController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
 use App\Domain\Tenancy\Http\Controllers\CompanyController;
@@ -36,6 +37,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', LogoutController::class)->name('v1.auth.logout');
     Route::get('/me', [MeController::class, 'show'])->name('v1.me.show');
     Route::patch('/me', [MeController::class, 'update'])->name('v1.me.update');
+
+    // Profiles (P1-04): yours, your photo (uploaded straight to storage), and others' if visible.
+    Route::get('/me/profile', [ProfileController::class, 'show'])->name('v1.me.profile.show');
+    Route::put('/me/profile', [ProfileController::class, 'update'])->name('v1.me.profile.update');
+    Route::post('/me/profile/photo/uploads', [ProfileController::class, 'requestPhotoUpload'])->name('v1.me.profile.photo.uploads.store');
+    Route::post('/me/profile/photo/uploads/{upload}/confirm', [ProfileController::class, 'confirmPhotoUpload'])->whereUuid('upload')->name('v1.me.profile.photo.uploads.confirm');
+    Route::get('/me/profile/photo/uploads/{upload}', [ProfileController::class, 'photoUpload'])->whereUuid('upload')->name('v1.me.profile.photo.uploads.show');
+    Route::delete('/me/profile/photo', [ProfileController::class, 'removePhoto'])->name('v1.me.profile.photo.destroy');
+    Route::get('/profiles/{user}', [ProfileController::class, 'showUser'])->whereUuid('user')->name('v1.profiles.show');
 
     // Companies (P1-02). The switcher reads across companies (tenancy.md X10).
     Route::get('/me/companies', MyCompaniesController::class)->name('v1.me.companies');

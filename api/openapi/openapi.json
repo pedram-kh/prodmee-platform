@@ -1990,6 +1990,449 @@
                 }
             }
         },
+        "/me/profile": {
+            "get": {
+                "operationId": "v1.me.profile.show",
+                "summary": "Your profile. Before you first save it, it is built from your account (`saved` is false)",
+                "tags": [
+                    "Profile"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ProfileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProfileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.me.profile.update",
+                "summary": "Save your whole profile: roles, locations and credits are replaced by the lists sent",
+                "tags": [
+                    "Profile"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateProfileRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ProfileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProfileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/me/profile/photo/uploads": {
+            "post": {
+                "operationId": "v1.me.profile.photo.uploads.store",
+                "summary": "Ask to upload a new photo. Post `fields` and then the file to `url`, then confirm",
+                "tags": [
+                    "Profile"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfilePhotoUploadRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`UploadTicketResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UploadTicketResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "429": {
+                        "description": "Too many requests (see Retry-After)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "rate_limited"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/profile/photo/uploads/{upload}/confirm": {
+            "post": {
+                "operationId": "v1.me.profile.photo.uploads.confirm",
+                "summary": "Confirm that the photo reached storage. It is checked, then processed; poll until `ready`",
+                "tags": [
+                    "Profile"
+                ],
+                "parameters": [
+                    {
+                        "name": "upload",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "`UploadStateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UploadStateResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "description": "No such upload of yours",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "upload_not_found"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The upload was already confirmed or refused",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "upload_not_pending"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The file did not reach storage; or The stored file is larger than allowed; or The file is not the declared image type",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "upload_missing",
+                                                        "upload_too_large",
+                                                        "upload_wrong_type"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/profile/photo/uploads/{upload}": {
+            "get": {
+                "operationId": "v1.me.profile.photo.uploads.show",
+                "summary": "Where your photo upload stands: pending, processing, ready or rejected",
+                "tags": [
+                    "Profile"
+                ],
+                "parameters": [
+                    {
+                        "name": "upload",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`UploadStateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UploadStateResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "description": "No such upload of yours",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "upload_not_found"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/profile/photo": {
+            "delete": {
+                "operationId": "v1.me.profile.photo.destroy",
+                "summary": "Remove your photo",
+                "tags": [
+                    "Profile"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/profiles/{user}": {
+            "get": {
+                "operationId": "v1.profiles.show",
+                "summary": "Another person's profile: visible if it is yours or public. Otherwise 404",
+                "tags": [
+                    "Profile"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ProfileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProfileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/auth/login-code": {
             "post": {
                 "operationId": "v1.auth.login-code",
@@ -2309,6 +2752,221 @@
                 ],
                 "title": "MemberResource"
             },
+            "ProfilePhotoUploadRequest": {
+                "type": "object",
+                "description": "Asking to upload a profile photo: JPEG, PNG or WebP, up to 8 MB (D6, P4 = A).",
+                "properties": {
+                    "contentType": {
+                        "type": "string",
+                        "enum": [
+                            "image/jpeg",
+                            "image/png",
+                            "image/webp"
+                        ]
+                    },
+                    "sizeBytes": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8388608
+                    }
+                },
+                "required": [
+                    "contentType",
+                    "sizeBytes"
+                ],
+                "title": "ProfilePhotoUploadRequest"
+            },
+            "ProfileResource": {
+                "type": "object",
+                "properties": {
+                    "userId": {
+                        "type": "string"
+                    },
+                    "saved": {
+                        "type": "boolean"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "headline": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "bio": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "availability": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "visibility": {
+                        "type": "string"
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "skills": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "links": {
+                        "type": "object",
+                        "properties": {
+                            "imdb": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "linkedin": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "instagram": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "facebook": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "vimeo": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "website": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "imdb",
+                            "linkedin",
+                            "instagram",
+                            "facebook",
+                            "vimeo",
+                            "website"
+                        ]
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "locations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "country": {
+                                    "type": "string"
+                                },
+                                "city": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "country",
+                                "city"
+                            ]
+                        }
+                    },
+                    "credits": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string"
+                                },
+                                "role": {
+                                    "type": "string"
+                                },
+                                "year": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "source": {
+                                    "type": "string"
+                                },
+                                "verified": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "title",
+                                "role",
+                                "year",
+                                "source",
+                                "verified"
+                            ]
+                        }
+                    },
+                    "photo": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "sm": {
+                                "type": "string"
+                            },
+                            "lg": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "sm",
+                            "lg"
+                        ]
+                    }
+                },
+                "required": [
+                    "userId",
+                    "saved",
+                    "displayName",
+                    "headline",
+                    "bio",
+                    "availability",
+                    "visibility",
+                    "languages",
+                    "skills",
+                    "links",
+                    "roles",
+                    "locations",
+                    "credits",
+                    "photo"
+                ],
+                "title": "ProfileResource"
+            },
             "RequestLoginCodeRequest": {
                 "type": "object",
                 "properties": {
@@ -2403,6 +3061,693 @@
                     "role"
                 ],
                 "title": "UpdateMemberRequest"
+            },
+            "UpdateProfileRequest": {
+                "type": "object",
+                "description": "The whole profile (P9 = A) with its limits (P10 = A). Credits take title, role and year only:\n`source` and `verified` are refused (D2). `connections` is refused until phase 5 (P7 = A).",
+                "properties": {
+                    "displayName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                    },
+                    "headline": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "bio": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000
+                    },
+                    "availability": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 160
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "public",
+                            "private"
+                        ]
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "aa",
+                                "ab",
+                                "ae",
+                                "af",
+                                "ak",
+                                "am",
+                                "an",
+                                "ar",
+                                "as",
+                                "av",
+                                "ay",
+                                "az",
+                                "ba",
+                                "be",
+                                "bg",
+                                "bi",
+                                "bm",
+                                "bn",
+                                "bo",
+                                "br",
+                                "bs",
+                                "ca",
+                                "ce",
+                                "ch",
+                                "co",
+                                "cr",
+                                "cs",
+                                "cu",
+                                "cv",
+                                "cy",
+                                "da",
+                                "de",
+                                "dv",
+                                "dz",
+                                "ee",
+                                "el",
+                                "en",
+                                "eo",
+                                "es",
+                                "et",
+                                "eu",
+                                "fa",
+                                "ff",
+                                "fi",
+                                "fj",
+                                "fo",
+                                "fr",
+                                "fy",
+                                "ga",
+                                "gd",
+                                "gl",
+                                "gn",
+                                "gu",
+                                "gv",
+                                "ha",
+                                "he",
+                                "hi",
+                                "ho",
+                                "hr",
+                                "ht",
+                                "hu",
+                                "hy",
+                                "hz",
+                                "ia",
+                                "id",
+                                "ie",
+                                "ig",
+                                "ii",
+                                "ik",
+                                "io",
+                                "is",
+                                "it",
+                                "iu",
+                                "ja",
+                                "jv",
+                                "ka",
+                                "kg",
+                                "ki",
+                                "kj",
+                                "kk",
+                                "kl",
+                                "km",
+                                "kn",
+                                "ko",
+                                "kr",
+                                "ks",
+                                "ku",
+                                "kv",
+                                "kw",
+                                "ky",
+                                "la",
+                                "lb",
+                                "lg",
+                                "li",
+                                "ln",
+                                "lo",
+                                "lt",
+                                "lu",
+                                "lv",
+                                "mg",
+                                "mh",
+                                "mi",
+                                "mk",
+                                "ml",
+                                "mn",
+                                "mr",
+                                "ms",
+                                "mt",
+                                "my",
+                                "na",
+                                "nb",
+                                "nd",
+                                "ne",
+                                "ng",
+                                "nl",
+                                "nn",
+                                "no",
+                                "nr",
+                                "nv",
+                                "ny",
+                                "oc",
+                                "oj",
+                                "om",
+                                "or",
+                                "os",
+                                "pa",
+                                "pi",
+                                "pl",
+                                "ps",
+                                "pt",
+                                "qu",
+                                "rm",
+                                "rn",
+                                "ro",
+                                "ru",
+                                "rw",
+                                "sa",
+                                "sc",
+                                "sd",
+                                "se",
+                                "sg",
+                                "sh",
+                                "si",
+                                "sk",
+                                "sl",
+                                "sm",
+                                "sn",
+                                "so",
+                                "sq",
+                                "sr",
+                                "ss",
+                                "st",
+                                "su",
+                                "sv",
+                                "sw",
+                                "ta",
+                                "te",
+                                "tg",
+                                "th",
+                                "ti",
+                                "tk",
+                                "tl",
+                                "tn",
+                                "to",
+                                "tr",
+                                "ts",
+                                "tt",
+                                "tw",
+                                "ty",
+                                "ug",
+                                "uk",
+                                "ur",
+                                "uz",
+                                "ve",
+                                "vi",
+                                "vo",
+                                "wa",
+                                "wo",
+                                "xh",
+                                "yi",
+                                "yo",
+                                "za",
+                                "zh",
+                                "zu"
+                            ]
+                        },
+                        "maxItems": 6,
+                        "uniqueItems": true
+                    },
+                    "skills": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                        },
+                        "maxItems": 20,
+                        "uniqueItems": true
+                    },
+                    "links": {
+                        "type": "object",
+                        "properties": {
+                            "imdb": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            },
+                            "linkedin": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            },
+                            "instagram": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            },
+                            "facebook": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            },
+                            "vimeo": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            },
+                            "website": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            }
+                        }
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                        },
+                        "maxItems": 5
+                    },
+                    "locations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "country": {
+                                    "type": "string",
+                                    "enum": [
+                                        "AD",
+                                        "AE",
+                                        "AF",
+                                        "AG",
+                                        "AI",
+                                        "AL",
+                                        "AM",
+                                        "AO",
+                                        "AQ",
+                                        "AR",
+                                        "AS",
+                                        "AT",
+                                        "AU",
+                                        "AW",
+                                        "AX",
+                                        "AZ",
+                                        "BA",
+                                        "BB",
+                                        "BD",
+                                        "BE",
+                                        "BF",
+                                        "BG",
+                                        "BH",
+                                        "BI",
+                                        "BJ",
+                                        "BL",
+                                        "BM",
+                                        "BN",
+                                        "BO",
+                                        "BQ",
+                                        "BR",
+                                        "BS",
+                                        "BT",
+                                        "BV",
+                                        "BW",
+                                        "BY",
+                                        "BZ",
+                                        "CA",
+                                        "CC",
+                                        "CD",
+                                        "CF",
+                                        "CG",
+                                        "CH",
+                                        "CI",
+                                        "CK",
+                                        "CL",
+                                        "CM",
+                                        "CN",
+                                        "CO",
+                                        "CR",
+                                        "CU",
+                                        "CV",
+                                        "CW",
+                                        "CX",
+                                        "CY",
+                                        "CZ",
+                                        "DE",
+                                        "DJ",
+                                        "DK",
+                                        "DM",
+                                        "DO",
+                                        "DZ",
+                                        "EC",
+                                        "EE",
+                                        "EG",
+                                        "EH",
+                                        "ER",
+                                        "ES",
+                                        "ET",
+                                        "FI",
+                                        "FJ",
+                                        "FK",
+                                        "FM",
+                                        "FO",
+                                        "FR",
+                                        "GA",
+                                        "GB",
+                                        "GD",
+                                        "GE",
+                                        "GF",
+                                        "GG",
+                                        "GH",
+                                        "GI",
+                                        "GL",
+                                        "GM",
+                                        "GN",
+                                        "GP",
+                                        "GQ",
+                                        "GR",
+                                        "GS",
+                                        "GT",
+                                        "GU",
+                                        "GW",
+                                        "GY",
+                                        "HK",
+                                        "HM",
+                                        "HN",
+                                        "HR",
+                                        "HT",
+                                        "HU",
+                                        "ID",
+                                        "IE",
+                                        "IL",
+                                        "IM",
+                                        "IN",
+                                        "IO",
+                                        "IQ",
+                                        "IR",
+                                        "IS",
+                                        "IT",
+                                        "JE",
+                                        "JM",
+                                        "JO",
+                                        "JP",
+                                        "KE",
+                                        "KG",
+                                        "KH",
+                                        "KI",
+                                        "KM",
+                                        "KN",
+                                        "KP",
+                                        "KR",
+                                        "KW",
+                                        "KY",
+                                        "KZ",
+                                        "LA",
+                                        "LB",
+                                        "LC",
+                                        "LI",
+                                        "LK",
+                                        "LR",
+                                        "LS",
+                                        "LT",
+                                        "LU",
+                                        "LV",
+                                        "LY",
+                                        "MA",
+                                        "MC",
+                                        "MD",
+                                        "ME",
+                                        "MF",
+                                        "MG",
+                                        "MH",
+                                        "MK",
+                                        "ML",
+                                        "MM",
+                                        "MN",
+                                        "MO",
+                                        "MP",
+                                        "MQ",
+                                        "MR",
+                                        "MS",
+                                        "MT",
+                                        "MU",
+                                        "MV",
+                                        "MW",
+                                        "MX",
+                                        "MY",
+                                        "MZ",
+                                        "NA",
+                                        "NC",
+                                        "NE",
+                                        "NF",
+                                        "NG",
+                                        "NI",
+                                        "NL",
+                                        "NO",
+                                        "NP",
+                                        "NR",
+                                        "NU",
+                                        "NZ",
+                                        "OM",
+                                        "PA",
+                                        "PE",
+                                        "PF",
+                                        "PG",
+                                        "PH",
+                                        "PK",
+                                        "PL",
+                                        "PM",
+                                        "PN",
+                                        "PR",
+                                        "PS",
+                                        "PT",
+                                        "PW",
+                                        "PY",
+                                        "QA",
+                                        "RE",
+                                        "RO",
+                                        "RS",
+                                        "RU",
+                                        "RW",
+                                        "SA",
+                                        "SB",
+                                        "SC",
+                                        "SD",
+                                        "SE",
+                                        "SG",
+                                        "SH",
+                                        "SI",
+                                        "SJ",
+                                        "SK",
+                                        "SL",
+                                        "SM",
+                                        "SN",
+                                        "SO",
+                                        "SR",
+                                        "SS",
+                                        "ST",
+                                        "SV",
+                                        "SX",
+                                        "SY",
+                                        "SZ",
+                                        "TC",
+                                        "TD",
+                                        "TF",
+                                        "TG",
+                                        "TH",
+                                        "TJ",
+                                        "TK",
+                                        "TL",
+                                        "TM",
+                                        "TN",
+                                        "TO",
+                                        "TR",
+                                        "TT",
+                                        "TV",
+                                        "TW",
+                                        "TZ",
+                                        "UA",
+                                        "UG",
+                                        "UM",
+                                        "US",
+                                        "UY",
+                                        "UZ",
+                                        "VA",
+                                        "VC",
+                                        "VE",
+                                        "VG",
+                                        "VI",
+                                        "VN",
+                                        "VU",
+                                        "WF",
+                                        "WS",
+                                        "YE",
+                                        "YT",
+                                        "ZA",
+                                        "ZM",
+                                        "ZW"
+                                    ]
+                                },
+                                "city": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 80
+                                }
+                            },
+                            "required": [
+                                "country"
+                            ]
+                        },
+                        "maxItems": 3
+                    },
+                    "credits": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 150
+                                },
+                                "role": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 80
+                                },
+                                "year": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 1900,
+                                    "maximum": 2031
+                                }
+                            },
+                            "required": [
+                                "title",
+                                "role"
+                            ]
+                        },
+                        "maxItems": 50
+                    }
+                },
+                "required": [
+                    "displayName",
+                    "visibility",
+                    "languages",
+                    "skills",
+                    "links",
+                    "roles",
+                    "locations",
+                    "credits"
+                ],
+                "title": "UpdateProfileRequest"
+            },
+            "UploadStateResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "image": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "sm": {
+                                "type": "string"
+                            },
+                            "lg": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "sm",
+                            "lg"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "reason",
+                    "image"
+                ],
+                "title": "UploadStateResource"
+            },
+            "UploadTicketResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    },
+                    "maxBytes": {
+                        "type": "integer"
+                    },
+                    "expiresAt": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "url",
+                    "fields",
+                    "maxBytes",
+                    "expiresAt"
+                ],
+                "title": "UploadTicketResource"
             },
             "UserResource": {
                 "type": "object",
@@ -2505,6 +3850,41 @@
                                             "description": "Stable machine-readable error code.",
                                             "enum": [
                                                 "unauthenticated"
+                                            ]
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Human-readable message in the request language."
+                                        }
+                                    },
+                                    "required": [
+                                        "code",
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "error"
+                            ]
+                        }
+                    }
+                }
+            },
+            "NotFoundHttpException": {
+                "description": "Not found, or not visible",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "description": "Stable machine-readable error code.",
+                                            "enum": [
+                                                "not_found"
                                             ]
                                         },
                                         "message": {

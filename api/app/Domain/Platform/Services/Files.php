@@ -6,9 +6,9 @@ use App\Domain\Platform\Actions\ConfirmUpload;
 use App\Domain\Platform\Actions\FileRows;
 use App\Domain\Platform\Actions\RequestUpload;
 use App\Domain\Platform\Enums\FileStatus;
-use App\Domain\Platform\Exceptions\UploadNotFound;
 use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Models\UserFile;
+use App\Domain\Platform\Services\Exceptions\UploadNotFound;
 use App\Domain\Platform\Storage\ObjectStore;
 use Closure;
 

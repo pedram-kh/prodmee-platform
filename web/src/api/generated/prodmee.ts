@@ -116,6 +116,86 @@ export interface MemberResource {
   jobTitle: string | null
 }
 
+export type ProfilePhotoUploadRequestContentType =
+  (typeof ProfilePhotoUploadRequestContentType)[keyof typeof ProfilePhotoUploadRequestContentType]
+
+export const ProfilePhotoUploadRequestContentType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const
+
+/**
+ * Asking to upload a profile photo: JPEG, PNG or WebP, up to 8 MB (D6, P4 = A).
+ */
+export interface ProfilePhotoUploadRequest {
+  contentType: ProfilePhotoUploadRequestContentType
+  /**
+   * @minimum 1
+   * @maximum 8388608
+   */
+  sizeBytes: number
+}
+
+export type ProfileResourceLinks = {
+  /** @nullable */
+  imdb: string | null
+  /** @nullable */
+  linkedin: string | null
+  /** @nullable */
+  instagram: string | null
+  /** @nullable */
+  facebook: string | null
+  /** @nullable */
+  vimeo: string | null
+  /** @nullable */
+  website: string | null
+}
+
+export type ProfileResourceLocationsItem = {
+  country: string
+  /** @nullable */
+  city: string | null
+}
+
+export type ProfileResourceCreditsItem = {
+  title: string
+  role: string
+  /** @nullable */
+  year: number | null
+  source: string
+  verified: boolean
+}
+
+/**
+ * @nullable
+ */
+export type ProfileResourcePhoto = {
+  sm: string
+  lg: string
+} | null
+
+export interface ProfileResource {
+  userId: string
+  saved: boolean
+  displayName: string
+  /** @nullable */
+  headline: string | null
+  /** @nullable */
+  bio: string | null
+  /** @nullable */
+  availability: string | null
+  visibility: string
+  languages: string[]
+  skills: string[]
+  links: ProfileResourceLinks
+  roles: string[]
+  locations: ProfileResourceLocationsItem[]
+  credits: ProfileResourceCreditsItem[]
+  /** @nullable */
+  photo: ProfileResourcePhoto
+}
+
 export interface RequestLoginCodeRequest {
   /** @maxLength 254 */
   email: string
@@ -190,6 +270,594 @@ export interface UpdateMemberRequest {
   role: UpdateMemberRequestRole
 }
 
+export type UpdateProfileRequestVisibility =
+  (typeof UpdateProfileRequestVisibility)[keyof typeof UpdateProfileRequestVisibility]
+
+export const UpdateProfileRequestVisibility = {
+  public: 'public',
+  private: 'private',
+} as const
+
+export type UpdateProfileRequestLanguagesItem =
+  (typeof UpdateProfileRequestLanguagesItem)[keyof typeof UpdateProfileRequestLanguagesItem]
+
+export const UpdateProfileRequestLanguagesItem = {
+  aa: 'aa',
+  ab: 'ab',
+  ae: 'ae',
+  af: 'af',
+  ak: 'ak',
+  am: 'am',
+  an: 'an',
+  ar: 'ar',
+  as: 'as',
+  av: 'av',
+  ay: 'ay',
+  az: 'az',
+  ba: 'ba',
+  be: 'be',
+  bg: 'bg',
+  bi: 'bi',
+  bm: 'bm',
+  bn: 'bn',
+  bo: 'bo',
+  br: 'br',
+  bs: 'bs',
+  ca: 'ca',
+  ce: 'ce',
+  ch: 'ch',
+  co: 'co',
+  cr: 'cr',
+  cs: 'cs',
+  cu: 'cu',
+  cv: 'cv',
+  cy: 'cy',
+  da: 'da',
+  de: 'de',
+  dv: 'dv',
+  dz: 'dz',
+  ee: 'ee',
+  el: 'el',
+  en: 'en',
+  eo: 'eo',
+  es: 'es',
+  et: 'et',
+  eu: 'eu',
+  fa: 'fa',
+  ff: 'ff',
+  fi: 'fi',
+  fj: 'fj',
+  fo: 'fo',
+  fr: 'fr',
+  fy: 'fy',
+  ga: 'ga',
+  gd: 'gd',
+  gl: 'gl',
+  gn: 'gn',
+  gu: 'gu',
+  gv: 'gv',
+  ha: 'ha',
+  he: 'he',
+  hi: 'hi',
+  ho: 'ho',
+  hr: 'hr',
+  ht: 'ht',
+  hu: 'hu',
+  hy: 'hy',
+  hz: 'hz',
+  ia: 'ia',
+  id: 'id',
+  ie: 'ie',
+  ig: 'ig',
+  ii: 'ii',
+  ik: 'ik',
+  io: 'io',
+  is: 'is',
+  it: 'it',
+  iu: 'iu',
+  ja: 'ja',
+  jv: 'jv',
+  ka: 'ka',
+  kg: 'kg',
+  ki: 'ki',
+  kj: 'kj',
+  kk: 'kk',
+  kl: 'kl',
+  km: 'km',
+  kn: 'kn',
+  ko: 'ko',
+  kr: 'kr',
+  ks: 'ks',
+  ku: 'ku',
+  kv: 'kv',
+  kw: 'kw',
+  ky: 'ky',
+  la: 'la',
+  lb: 'lb',
+  lg: 'lg',
+  li: 'li',
+  ln: 'ln',
+  lo: 'lo',
+  lt: 'lt',
+  lu: 'lu',
+  lv: 'lv',
+  mg: 'mg',
+  mh: 'mh',
+  mi: 'mi',
+  mk: 'mk',
+  ml: 'ml',
+  mn: 'mn',
+  mr: 'mr',
+  ms: 'ms',
+  mt: 'mt',
+  my: 'my',
+  na: 'na',
+  nb: 'nb',
+  nd: 'nd',
+  ne: 'ne',
+  ng: 'ng',
+  nl: 'nl',
+  nn: 'nn',
+  no: 'no',
+  nr: 'nr',
+  nv: 'nv',
+  ny: 'ny',
+  oc: 'oc',
+  oj: 'oj',
+  om: 'om',
+  or: 'or',
+  os: 'os',
+  pa: 'pa',
+  pi: 'pi',
+  pl: 'pl',
+  ps: 'ps',
+  pt: 'pt',
+  qu: 'qu',
+  rm: 'rm',
+  rn: 'rn',
+  ro: 'ro',
+  ru: 'ru',
+  rw: 'rw',
+  sa: 'sa',
+  sc: 'sc',
+  sd: 'sd',
+  se: 'se',
+  sg: 'sg',
+  sh: 'sh',
+  si: 'si',
+  sk: 'sk',
+  sl: 'sl',
+  sm: 'sm',
+  sn: 'sn',
+  so: 'so',
+  sq: 'sq',
+  sr: 'sr',
+  ss: 'ss',
+  st: 'st',
+  su: 'su',
+  sv: 'sv',
+  sw: 'sw',
+  ta: 'ta',
+  te: 'te',
+  tg: 'tg',
+  th: 'th',
+  ti: 'ti',
+  tk: 'tk',
+  tl: 'tl',
+  tn: 'tn',
+  to: 'to',
+  tr: 'tr',
+  ts: 'ts',
+  tt: 'tt',
+  tw: 'tw',
+  ty: 'ty',
+  ug: 'ug',
+  uk: 'uk',
+  ur: 'ur',
+  uz: 'uz',
+  ve: 've',
+  vi: 'vi',
+  vo: 'vo',
+  wa: 'wa',
+  wo: 'wo',
+  xh: 'xh',
+  yi: 'yi',
+  yo: 'yo',
+  za: 'za',
+  zh: 'zh',
+  zu: 'zu',
+} as const
+
+export type UpdateProfileRequestLinks = {
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  imdb?: string | null
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  linkedin?: string | null
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  instagram?: string | null
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  facebook?: string | null
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  vimeo?: string | null
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  website?: string | null
+}
+
+export type UpdateProfileRequestLocationsItemCountry =
+  (typeof UpdateProfileRequestLocationsItemCountry)[keyof typeof UpdateProfileRequestLocationsItemCountry]
+
+export const UpdateProfileRequestLocationsItemCountry = {
+  AD: 'AD',
+  AE: 'AE',
+  AF: 'AF',
+  AG: 'AG',
+  AI: 'AI',
+  AL: 'AL',
+  AM: 'AM',
+  AO: 'AO',
+  AQ: 'AQ',
+  AR: 'AR',
+  AS: 'AS',
+  AT: 'AT',
+  AU: 'AU',
+  AW: 'AW',
+  AX: 'AX',
+  AZ: 'AZ',
+  BA: 'BA',
+  BB: 'BB',
+  BD: 'BD',
+  BE: 'BE',
+  BF: 'BF',
+  BG: 'BG',
+  BH: 'BH',
+  BI: 'BI',
+  BJ: 'BJ',
+  BL: 'BL',
+  BM: 'BM',
+  BN: 'BN',
+  BO: 'BO',
+  BQ: 'BQ',
+  BR: 'BR',
+  BS: 'BS',
+  BT: 'BT',
+  BV: 'BV',
+  BW: 'BW',
+  BY: 'BY',
+  BZ: 'BZ',
+  CA: 'CA',
+  CC: 'CC',
+  CD: 'CD',
+  CF: 'CF',
+  CG: 'CG',
+  CH: 'CH',
+  CI: 'CI',
+  CK: 'CK',
+  CL: 'CL',
+  CM: 'CM',
+  CN: 'CN',
+  CO: 'CO',
+  CR: 'CR',
+  CU: 'CU',
+  CV: 'CV',
+  CW: 'CW',
+  CX: 'CX',
+  CY: 'CY',
+  CZ: 'CZ',
+  DE: 'DE',
+  DJ: 'DJ',
+  DK: 'DK',
+  DM: 'DM',
+  DO: 'DO',
+  DZ: 'DZ',
+  EC: 'EC',
+  EE: 'EE',
+  EG: 'EG',
+  EH: 'EH',
+  ER: 'ER',
+  ES: 'ES',
+  ET: 'ET',
+  FI: 'FI',
+  FJ: 'FJ',
+  FK: 'FK',
+  FM: 'FM',
+  FO: 'FO',
+  FR: 'FR',
+  GA: 'GA',
+  GB: 'GB',
+  GD: 'GD',
+  GE: 'GE',
+  GF: 'GF',
+  GG: 'GG',
+  GH: 'GH',
+  GI: 'GI',
+  GL: 'GL',
+  GM: 'GM',
+  GN: 'GN',
+  GP: 'GP',
+  GQ: 'GQ',
+  GR: 'GR',
+  GS: 'GS',
+  GT: 'GT',
+  GU: 'GU',
+  GW: 'GW',
+  GY: 'GY',
+  HK: 'HK',
+  HM: 'HM',
+  HN: 'HN',
+  HR: 'HR',
+  HT: 'HT',
+  HU: 'HU',
+  ID: 'ID',
+  IE: 'IE',
+  IL: 'IL',
+  IM: 'IM',
+  IN: 'IN',
+  IO: 'IO',
+  IQ: 'IQ',
+  IR: 'IR',
+  IS: 'IS',
+  IT: 'IT',
+  JE: 'JE',
+  JM: 'JM',
+  JO: 'JO',
+  JP: 'JP',
+  KE: 'KE',
+  KG: 'KG',
+  KH: 'KH',
+  KI: 'KI',
+  KM: 'KM',
+  KN: 'KN',
+  KP: 'KP',
+  KR: 'KR',
+  KW: 'KW',
+  KY: 'KY',
+  KZ: 'KZ',
+  LA: 'LA',
+  LB: 'LB',
+  LC: 'LC',
+  LI: 'LI',
+  LK: 'LK',
+  LR: 'LR',
+  LS: 'LS',
+  LT: 'LT',
+  LU: 'LU',
+  LV: 'LV',
+  LY: 'LY',
+  MA: 'MA',
+  MC: 'MC',
+  MD: 'MD',
+  ME: 'ME',
+  MF: 'MF',
+  MG: 'MG',
+  MH: 'MH',
+  MK: 'MK',
+  ML: 'ML',
+  MM: 'MM',
+  MN: 'MN',
+  MO: 'MO',
+  MP: 'MP',
+  MQ: 'MQ',
+  MR: 'MR',
+  MS: 'MS',
+  MT: 'MT',
+  MU: 'MU',
+  MV: 'MV',
+  MW: 'MW',
+  MX: 'MX',
+  MY: 'MY',
+  MZ: 'MZ',
+  NA: 'NA',
+  NC: 'NC',
+  NE: 'NE',
+  NF: 'NF',
+  NG: 'NG',
+  NI: 'NI',
+  NL: 'NL',
+  NO: 'NO',
+  NP: 'NP',
+  NR: 'NR',
+  NU: 'NU',
+  NZ: 'NZ',
+  OM: 'OM',
+  PA: 'PA',
+  PE: 'PE',
+  PF: 'PF',
+  PG: 'PG',
+  PH: 'PH',
+  PK: 'PK',
+  PL: 'PL',
+  PM: 'PM',
+  PN: 'PN',
+  PR: 'PR',
+  PS: 'PS',
+  PT: 'PT',
+  PW: 'PW',
+  PY: 'PY',
+  QA: 'QA',
+  RE: 'RE',
+  RO: 'RO',
+  RS: 'RS',
+  RU: 'RU',
+  RW: 'RW',
+  SA: 'SA',
+  SB: 'SB',
+  SC: 'SC',
+  SD: 'SD',
+  SE: 'SE',
+  SG: 'SG',
+  SH: 'SH',
+  SI: 'SI',
+  SJ: 'SJ',
+  SK: 'SK',
+  SL: 'SL',
+  SM: 'SM',
+  SN: 'SN',
+  SO: 'SO',
+  SR: 'SR',
+  SS: 'SS',
+  ST: 'ST',
+  SV: 'SV',
+  SX: 'SX',
+  SY: 'SY',
+  SZ: 'SZ',
+  TC: 'TC',
+  TD: 'TD',
+  TF: 'TF',
+  TG: 'TG',
+  TH: 'TH',
+  TJ: 'TJ',
+  TK: 'TK',
+  TL: 'TL',
+  TM: 'TM',
+  TN: 'TN',
+  TO: 'TO',
+  TR: 'TR',
+  TT: 'TT',
+  TV: 'TV',
+  TW: 'TW',
+  TZ: 'TZ',
+  UA: 'UA',
+  UG: 'UG',
+  UM: 'UM',
+  US: 'US',
+  UY: 'UY',
+  UZ: 'UZ',
+  VA: 'VA',
+  VC: 'VC',
+  VE: 'VE',
+  VG: 'VG',
+  VI: 'VI',
+  VN: 'VN',
+  VU: 'VU',
+  WF: 'WF',
+  WS: 'WS',
+  YE: 'YE',
+  YT: 'YT',
+  ZA: 'ZA',
+  ZM: 'ZM',
+  ZW: 'ZW',
+} as const
+
+export type UpdateProfileRequestLocationsItem = {
+  country: UpdateProfileRequestLocationsItemCountry
+  /**
+   * @maxLength 80
+   * @nullable
+   */
+  city?: string | null
+}
+
+export type UpdateProfileRequestCreditsItem = {
+  /**
+   * @minLength 1
+   * @maxLength 150
+   */
+  title: string
+  /**
+   * @minLength 1
+   * @maxLength 80
+   */
+  role: string
+  /**
+   * @minimum 1900
+   * @maximum 2031
+   * @nullable
+   */
+  year?: number | null
+}
+
+/**
+ * The whole profile (P9 = A) with its limits (P10 = A). Credits take title, role and year only:
+ * `source` and `verified` are refused (D2). `connections` is refused until phase 5 (P7 = A).
+ */
+export interface UpdateProfileRequest {
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  displayName: string
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  headline?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  bio?: string | null
+  /**
+   * @maxLength 160
+   * @nullable
+   */
+  availability?: string | null
+  visibility: UpdateProfileRequestVisibility
+  /** @maxItems 6 */
+  languages: UpdateProfileRequestLanguagesItem[]
+  /**
+   * @maxItems 20
+   * @items.minLength 1
+   * @items.maxLength 40
+   */
+  skills: string[]
+  links: UpdateProfileRequestLinks
+  /**
+   * @maxItems 5
+   * @items.minLength 1
+   * @items.maxLength 60
+   */
+  roles: string[]
+  /** @maxItems 3 */
+  locations: UpdateProfileRequestLocationsItem[]
+  /** @maxItems 50 */
+  credits: UpdateProfileRequestCreditsItem[]
+}
+
+/**
+ * @nullable
+ */
+export type UploadStateResourceImage = {
+  sm: string
+  lg: string
+} | null
+
+export interface UploadStateResource {
+  id: string
+  status: string
+  /** @nullable */
+  reason: string | null
+  /** @nullable */
+  image: UploadStateResourceImage
+}
+
+export type UploadTicketResourceFields = { [key: string]: string }
+
+export interface UploadTicketResource {
+  id: string
+  url: string
+  fields: UploadTicketResourceFields
+  maxBytes: number
+  expiresAt: string
+}
+
 export type UserResourceLocale = (typeof UserResourceLocale)[keyof typeof UserResourceLocale]
 
 export const UserResourceLocale = {
@@ -262,6 +930,27 @@ export type AuthenticationExceptionResponseError = {
 
 export type AuthenticationExceptionResponse = {
   error: AuthenticationExceptionResponseError
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type NotFoundHttpExceptionResponseErrorCode =
+  (typeof NotFoundHttpExceptionResponseErrorCode)[keyof typeof NotFoundHttpExceptionResponseErrorCode]
+
+export const NotFoundHttpExceptionResponseErrorCode = {
+  not_found: 'not_found',
+} as const
+
+export type NotFoundHttpExceptionResponseError = {
+  /** Stable machine-readable error code. */
+  code: NotFoundHttpExceptionResponseErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type NotFoundHttpExceptionResponse = {
+  error: NotFoundHttpExceptionResponseError
 }
 
 /**
@@ -1065,6 +1754,137 @@ export type V1MeCompanies200DataItem = {
 
 export type V1MeCompanies200 = {
   data: V1MeCompanies200DataItem[]
+}
+
+export type V1MeProfileShow200 = {
+  data: ProfileResource
+}
+
+export type V1MeProfileUpdate200 = {
+  data: ProfileResource
+}
+
+export type V1MeProfilePhotoUploadsStore201 = {
+  data: UploadTicketResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeProfilePhotoUploadsStore429ErrorCode =
+  (typeof V1MeProfilePhotoUploadsStore429ErrorCode)[keyof typeof V1MeProfilePhotoUploadsStore429ErrorCode]
+
+export const V1MeProfilePhotoUploadsStore429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1MeProfilePhotoUploadsStore429Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeProfilePhotoUploadsStore429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeProfilePhotoUploadsStore429 = {
+  error: V1MeProfilePhotoUploadsStore429Error
+}
+
+export type V1MeProfilePhotoUploadsConfirm202 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeProfilePhotoUploadsConfirm404ErrorCode =
+  (typeof V1MeProfilePhotoUploadsConfirm404ErrorCode)[keyof typeof V1MeProfilePhotoUploadsConfirm404ErrorCode]
+
+export const V1MeProfilePhotoUploadsConfirm404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1MeProfilePhotoUploadsConfirm404Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeProfilePhotoUploadsConfirm404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeProfilePhotoUploadsConfirm404 = {
+  error: V1MeProfilePhotoUploadsConfirm404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeProfilePhotoUploadsConfirm409ErrorCode =
+  (typeof V1MeProfilePhotoUploadsConfirm409ErrorCode)[keyof typeof V1MeProfilePhotoUploadsConfirm409ErrorCode]
+
+export const V1MeProfilePhotoUploadsConfirm409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+} as const
+
+export type V1MeProfilePhotoUploadsConfirm409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeProfilePhotoUploadsConfirm409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeProfilePhotoUploadsConfirm409 = {
+  error: V1MeProfilePhotoUploadsConfirm409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeProfilePhotoUploadsConfirm422ErrorCode =
+  (typeof V1MeProfilePhotoUploadsConfirm422ErrorCode)[keyof typeof V1MeProfilePhotoUploadsConfirm422ErrorCode]
+
+export const V1MeProfilePhotoUploadsConfirm422ErrorCode = {
+  upload_missing: 'upload_missing',
+  upload_too_large: 'upload_too_large',
+  upload_wrong_type: 'upload_wrong_type',
+} as const
+
+export type V1MeProfilePhotoUploadsConfirm422Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeProfilePhotoUploadsConfirm422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeProfilePhotoUploadsConfirm422 = {
+  error: V1MeProfilePhotoUploadsConfirm422Error
+}
+
+export type V1MeProfilePhotoUploadsShow200 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeProfilePhotoUploadsShow404ErrorCode =
+  (typeof V1MeProfilePhotoUploadsShow404ErrorCode)[keyof typeof V1MeProfilePhotoUploadsShow404ErrorCode]
+
+export const V1MeProfilePhotoUploadsShow404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1MeProfilePhotoUploadsShow404Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeProfilePhotoUploadsShow404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeProfilePhotoUploadsShow404 = {
+  error: V1MeProfilePhotoUploadsShow404Error
+}
+
+export type V1ProfilesShow200 = {
+  data: ProfileResource
 }
 
 export type V1AuthLoginCode202Data = {
@@ -2165,6 +2985,363 @@ export const v1MeCompanies = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1MeCompaniesResponse> => {
   return apiFetch<v1MeCompaniesResponse>(getV1MeCompaniesUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeProfileShowResponse200 = {
+  data: V1MeProfileShow200
+  status: 200
+}
+
+export type v1MeProfileShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeProfileShowResponseSuccess = v1MeProfileShowResponse200 & {
+  headers: Headers
+}
+export type v1MeProfileShowResponseError = v1MeProfileShowResponse401 & {
+  headers: Headers
+}
+
+export type v1MeProfileShowResponse = v1MeProfileShowResponseSuccess | v1MeProfileShowResponseError
+
+export const getV1MeProfileShowUrl = () => {
+  return `/api/v1/me/profile`
+}
+
+/**
+ * @summary Your profile. Before you first save it, it is built from your account (`saved` is false)
+ */
+export const v1MeProfileShow = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeProfileShowResponse> => {
+  return apiFetch<v1MeProfileShowResponse>(getV1MeProfileShowUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeProfileUpdateResponse200 = {
+  data: V1MeProfileUpdate200
+  status: 200
+}
+
+export type v1MeProfileUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeProfileUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeProfileUpdateResponseSuccess = v1MeProfileUpdateResponse200 & {
+  headers: Headers
+}
+export type v1MeProfileUpdateResponseError = (
+  v1MeProfileUpdateResponse401 | v1MeProfileUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeProfileUpdateResponse =
+  v1MeProfileUpdateResponseSuccess | v1MeProfileUpdateResponseError
+
+export const getV1MeProfileUpdateUrl = () => {
+  return `/api/v1/me/profile`
+}
+
+/**
+ * @summary Save your whole profile: roles, locations and credits are replaced by the lists sent
+ */
+export const v1MeProfileUpdate = async (
+  updateProfileRequest: UpdateProfileRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeProfileUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeProfileUpdateResponse>(getV1MeProfileUpdateUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateProfileRequest),
+  })
+}
+
+export type v1MeProfilePhotoUploadsStoreResponse201 = {
+  data: V1MeProfilePhotoUploadsStore201
+  status: 201
+}
+
+export type v1MeProfilePhotoUploadsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeProfilePhotoUploadsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeProfilePhotoUploadsStoreResponse429 = {
+  data: V1MeProfilePhotoUploadsStore429
+  status: 429
+}
+
+export type v1MeProfilePhotoUploadsStoreResponseSuccess =
+  v1MeProfilePhotoUploadsStoreResponse201 & {
+    headers: Headers
+  }
+export type v1MeProfilePhotoUploadsStoreResponseError = (
+  | v1MeProfilePhotoUploadsStoreResponse401
+  | v1MeProfilePhotoUploadsStoreResponse422
+  | v1MeProfilePhotoUploadsStoreResponse429
+) & {
+  headers: Headers
+}
+
+export type v1MeProfilePhotoUploadsStoreResponse =
+  v1MeProfilePhotoUploadsStoreResponseSuccess | v1MeProfilePhotoUploadsStoreResponseError
+
+export const getV1MeProfilePhotoUploadsStoreUrl = () => {
+  return `/api/v1/me/profile/photo/uploads`
+}
+
+/**
+ * @summary Ask to upload a new photo. Post `fields` and then the file to `url`, then confirm
+ */
+export const v1MeProfilePhotoUploadsStore = async (
+  profilePhotoUploadRequest: ProfilePhotoUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeProfilePhotoUploadsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeProfilePhotoUploadsStoreResponse>(getV1MeProfilePhotoUploadsStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(profilePhotoUploadRequest),
+  })
+}
+
+export type v1MeProfilePhotoUploadsConfirmResponse202 = {
+  data: V1MeProfilePhotoUploadsConfirm202
+  status: 202
+}
+
+export type v1MeProfilePhotoUploadsConfirmResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeProfilePhotoUploadsConfirmResponse404 = {
+  data: V1MeProfilePhotoUploadsConfirm404
+  status: 404
+}
+
+export type v1MeProfilePhotoUploadsConfirmResponse409 = {
+  data: V1MeProfilePhotoUploadsConfirm409
+  status: 409
+}
+
+export type v1MeProfilePhotoUploadsConfirmResponse422 = {
+  data: V1MeProfilePhotoUploadsConfirm422
+  status: 422
+}
+
+export type v1MeProfilePhotoUploadsConfirmResponseSuccess =
+  v1MeProfilePhotoUploadsConfirmResponse202 & {
+    headers: Headers
+  }
+export type v1MeProfilePhotoUploadsConfirmResponseError = (
+  | v1MeProfilePhotoUploadsConfirmResponse401
+  | v1MeProfilePhotoUploadsConfirmResponse404
+  | v1MeProfilePhotoUploadsConfirmResponse409
+  | v1MeProfilePhotoUploadsConfirmResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeProfilePhotoUploadsConfirmResponse =
+  v1MeProfilePhotoUploadsConfirmResponseSuccess | v1MeProfilePhotoUploadsConfirmResponseError
+
+export const getV1MeProfilePhotoUploadsConfirmUrl = (upload: string) => {
+  return `/api/v1/me/profile/photo/uploads/${upload}/confirm`
+}
+
+/**
+ * @summary Confirm that the photo reached storage. It is checked, then processed; poll until `ready`
+ */
+export const v1MeProfilePhotoUploadsConfirm = async (
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeProfilePhotoUploadsConfirmResponse> => {
+  return apiFetch<v1MeProfilePhotoUploadsConfirmResponse>(
+    getV1MeProfilePhotoUploadsConfirmUrl(upload),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
+export type v1MeProfilePhotoUploadsShowResponse200 = {
+  data: V1MeProfilePhotoUploadsShow200
+  status: 200
+}
+
+export type v1MeProfilePhotoUploadsShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeProfilePhotoUploadsShowResponse404 = {
+  data: V1MeProfilePhotoUploadsShow404
+  status: 404
+}
+
+export type v1MeProfilePhotoUploadsShowResponseSuccess = v1MeProfilePhotoUploadsShowResponse200 & {
+  headers: Headers
+}
+export type v1MeProfilePhotoUploadsShowResponseError = (
+  v1MeProfilePhotoUploadsShowResponse401 | v1MeProfilePhotoUploadsShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1MeProfilePhotoUploadsShowResponse =
+  v1MeProfilePhotoUploadsShowResponseSuccess | v1MeProfilePhotoUploadsShowResponseError
+
+export const getV1MeProfilePhotoUploadsShowUrl = (upload: string) => {
+  return `/api/v1/me/profile/photo/uploads/${upload}`
+}
+
+/**
+ * @summary Where your photo upload stands: pending, processing, ready or rejected
+ */
+export const v1MeProfilePhotoUploadsShow = async (
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeProfilePhotoUploadsShowResponse> => {
+  return apiFetch<v1MeProfilePhotoUploadsShowResponse>(getV1MeProfilePhotoUploadsShowUrl(upload), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeProfilePhotoDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1MeProfilePhotoDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeProfilePhotoDestroyResponseSuccess = v1MeProfilePhotoDestroyResponse204 & {
+  headers: Headers
+}
+export type v1MeProfilePhotoDestroyResponseError = v1MeProfilePhotoDestroyResponse401 & {
+  headers: Headers
+}
+
+export type v1MeProfilePhotoDestroyResponse =
+  v1MeProfilePhotoDestroyResponseSuccess | v1MeProfilePhotoDestroyResponseError
+
+export const getV1MeProfilePhotoDestroyUrl = () => {
+  return `/api/v1/me/profile/photo`
+}
+
+/**
+ * @summary Remove your photo
+ */
+export const v1MeProfilePhotoDestroy = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeProfilePhotoDestroyResponse> => {
+  return apiFetch<v1MeProfilePhotoDestroyResponse>(getV1MeProfilePhotoDestroyUrl(), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1ProfilesShowResponse200 = {
+  data: V1ProfilesShow200
+  status: 200
+}
+
+export type v1ProfilesShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProfilesShowResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ProfilesShowResponseSuccess = v1ProfilesShowResponse200 & {
+  headers: Headers
+}
+export type v1ProfilesShowResponseError = (
+  v1ProfilesShowResponse401 | v1ProfilesShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProfilesShowResponse = v1ProfilesShowResponseSuccess | v1ProfilesShowResponseError
+
+export const getV1ProfilesShowUrl = (user: string) => {
+  return `/api/v1/profiles/${user}`
+}
+
+/**
+ * @summary Another person's profile: visible if it is yours or public. Otherwise 404
+ */
+export const v1ProfilesShow = async (
+  user: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProfilesShowResponse> => {
+  return apiFetch<v1ProfilesShowResponse>(getV1ProfilesShowUrl(user), {
     ...options,
     method: 'GET',
   })
