@@ -23,4 +23,21 @@ final class Companies
 
         return $ids;
     }
+
+    /**
+     * Company names by id (a platform table: no company scope involved).
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    public function names(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        /** @var array<string, string> $names */
+        $names = Company::query()->whereIn('id', array_values(array_unique($ids)))->pluck('name', 'id')->all();
+
+        return $names;
+    }
 }

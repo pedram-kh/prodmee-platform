@@ -181,6 +181,40 @@ export interface MemberResource {
   profile: MemberResourceProfile
 }
 
+/**
+ * @nullable
+ */
+export type NotificationResourceActor = {
+  /** @nullable */
+  id: string | null
+  /** @nullable */
+  name: string | null
+} | null
+
+/**
+ * @nullable
+ */
+export type NotificationResourceCompany = {
+  /** @nullable */
+  id: string | null
+  /** @nullable */
+  name: string | null
+} | null
+
+export type NotificationResourceData = { [key: string]: unknown }
+
+export interface NotificationResource {
+  id: string
+  type: string
+  read: boolean
+  createdAt: string
+  /** @nullable */
+  actor: NotificationResourceActor
+  /** @nullable */
+  company: NotificationResourceCompany
+  data: NotificationResourceData
+}
+
 export type ProfilePhotoUploadRequestContentType =
   (typeof ProfilePhotoUploadRequestContentType)[keyof typeof ProfilePhotoUploadRequestContentType]
 
@@ -333,6 +367,31 @@ export const UpdateMemberRequestRole = {
 
 export interface UpdateMemberRequest {
   role: UpdateMemberRequestRole
+}
+
+export type UpdateNotificationPreferencesRequestPreferencesItemType =
+  (typeof UpdateNotificationPreferencesRequestPreferencesItemType)[keyof typeof UpdateNotificationPreferencesRequestPreferencesItemType]
+
+export const UpdateNotificationPreferencesRequestPreferencesItemType = {
+  invitation_accepted: 'invitation_accepted',
+  role_changed: 'role_changed',
+  membership_disabled: 'membership_disabled',
+  membership_enabled: 'membership_enabled',
+  added_to_company: 'added_to_company',
+} as const
+
+export type UpdateNotificationPreferencesRequestPreferencesItem = {
+  type: UpdateNotificationPreferencesRequestPreferencesItemType
+  inApp: boolean
+  email: boolean
+}
+
+/**
+ * Notification preferences: per type, in the app and by email (P1-05, D6).
+ */
+export interface UpdateNotificationPreferencesRequest {
+  /** @minItems 1 */
+  preferences: UpdateNotificationPreferencesRequestPreferencesItem[]
 }
 
 export type UpdateProfileRequestVisibility =
@@ -2064,6 +2123,55 @@ export type V1MeCompanies200 = {
   data: V1MeCompanies200DataItem[]
 }
 
+export type V1MeNotificationsIndexParams = {
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1MeNotificationsIndex200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1MeNotificationsIndex200 = {
+  data: NotificationResource[]
+  meta: V1MeNotificationsIndex200Meta
+}
+
+export type V1MeNotificationsUnread200Data = {
+  /** @minimum 0 */
+  unread: number
+}
+
+export type V1MeNotificationsUnread200 = {
+  data: V1MeNotificationsUnread200Data
+}
+
+export type V1MeNotificationPreferencesShow200DataItem = {
+  type: string
+  inApp: string
+  email: string
+}
+
+export type V1MeNotificationPreferencesShow200 = {
+  data: V1MeNotificationPreferencesShow200DataItem[]
+}
+
+export type V1MeNotificationPreferencesUpdate200DataItem = {
+  type: string
+  inApp: string
+  email: string
+}
+
+export type V1MeNotificationPreferencesUpdate200 = {
+  data: V1MeNotificationPreferencesUpdate200DataItem[]
+}
+
 export type V1MeProfileShow200 = {
   data: ProfileResource
 }
@@ -3584,6 +3692,288 @@ export const v1MeCompanies = async (
     ...options,
     method: 'GET',
   })
+}
+
+export type v1MeNotificationsIndexResponse200 = {
+  data: V1MeNotificationsIndex200
+  status: 200
+}
+
+export type v1MeNotificationsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeNotificationsIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeNotificationsIndexResponseSuccess = v1MeNotificationsIndexResponse200 & {
+  headers: Headers
+}
+export type v1MeNotificationsIndexResponseError = (
+  v1MeNotificationsIndexResponse401 | v1MeNotificationsIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeNotificationsIndexResponse =
+  v1MeNotificationsIndexResponseSuccess | v1MeNotificationsIndexResponseError
+
+export const getV1MeNotificationsIndexUrl = (params?: V1MeNotificationsIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/me/notifications?${stringifiedParams}`
+    : `/api/v1/me/notifications`
+}
+
+/**
+ * @summary Your notifications, newest first
+ */
+export const v1MeNotificationsIndex = async (
+  params?: V1MeNotificationsIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeNotificationsIndexResponse> => {
+  return apiFetch<v1MeNotificationsIndexResponse>(getV1MeNotificationsIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeNotificationsUnreadResponse200 = {
+  data: V1MeNotificationsUnread200
+  status: 200
+}
+
+export type v1MeNotificationsUnreadResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeNotificationsUnreadResponseSuccess = v1MeNotificationsUnreadResponse200 & {
+  headers: Headers
+}
+export type v1MeNotificationsUnreadResponseError = v1MeNotificationsUnreadResponse401 & {
+  headers: Headers
+}
+
+export type v1MeNotificationsUnreadResponse =
+  v1MeNotificationsUnreadResponseSuccess | v1MeNotificationsUnreadResponseError
+
+export const getV1MeNotificationsUnreadUrl = () => {
+  return `/api/v1/me/notifications/unread-count`
+}
+
+/**
+ * @summary How many of your notifications are unread
+ */
+export const v1MeNotificationsUnread = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeNotificationsUnreadResponse> => {
+  return apiFetch<v1MeNotificationsUnreadResponse>(getV1MeNotificationsUnreadUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeNotificationsReadAllResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1MeNotificationsReadAllResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeNotificationsReadAllResponseSuccess = v1MeNotificationsReadAllResponse204 & {
+  headers: Headers
+}
+export type v1MeNotificationsReadAllResponseError = v1MeNotificationsReadAllResponse401 & {
+  headers: Headers
+}
+
+export type v1MeNotificationsReadAllResponse =
+  v1MeNotificationsReadAllResponseSuccess | v1MeNotificationsReadAllResponseError
+
+export const getV1MeNotificationsReadAllUrl = () => {
+  return `/api/v1/me/notifications/read-all`
+}
+
+/**
+ * @summary Mark all your notifications as read
+ */
+export const v1MeNotificationsReadAll = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeNotificationsReadAllResponse> => {
+  return apiFetch<v1MeNotificationsReadAllResponse>(getV1MeNotificationsReadAllUrl(), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1MeNotificationsReadResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1MeNotificationsReadResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeNotificationsReadResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1MeNotificationsReadResponseSuccess = v1MeNotificationsReadResponse204 & {
+  headers: Headers
+}
+export type v1MeNotificationsReadResponseError = (
+  v1MeNotificationsReadResponse401 | v1MeNotificationsReadResponse404
+) & {
+  headers: Headers
+}
+
+export type v1MeNotificationsReadResponse =
+  v1MeNotificationsReadResponseSuccess | v1MeNotificationsReadResponseError
+
+export const getV1MeNotificationsReadUrl = (notification: string) => {
+  return `/api/v1/me/notifications/${notification}/read`
+}
+
+/**
+ * @summary Mark one of your notifications as read
+ */
+export const v1MeNotificationsRead = async (
+  notification: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeNotificationsReadResponse> => {
+  return apiFetch<v1MeNotificationsReadResponse>(getV1MeNotificationsReadUrl(notification), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1MeNotificationPreferencesShowResponse200 = {
+  data: V1MeNotificationPreferencesShow200
+  status: 200
+}
+
+export type v1MeNotificationPreferencesShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeNotificationPreferencesShowResponseSuccess =
+  v1MeNotificationPreferencesShowResponse200 & {
+    headers: Headers
+  }
+export type v1MeNotificationPreferencesShowResponseError =
+  v1MeNotificationPreferencesShowResponse401 & {
+    headers: Headers
+  }
+
+export type v1MeNotificationPreferencesShowResponse =
+  v1MeNotificationPreferencesShowResponseSuccess | v1MeNotificationPreferencesShowResponseError
+
+export const getV1MeNotificationPreferencesShowUrl = () => {
+  return `/api/v1/me/notification-preferences`
+}
+
+/**
+ * @summary Your preferences for every notification type: in the app and by email
+ */
+export const v1MeNotificationPreferencesShow = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeNotificationPreferencesShowResponse> => {
+  return apiFetch<v1MeNotificationPreferencesShowResponse>(
+    getV1MeNotificationPreferencesShowUrl(),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1MeNotificationPreferencesUpdateResponse200 = {
+  data: V1MeNotificationPreferencesUpdate200
+  status: 200
+}
+
+export type v1MeNotificationPreferencesUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeNotificationPreferencesUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeNotificationPreferencesUpdateResponseSuccess =
+  v1MeNotificationPreferencesUpdateResponse200 & {
+    headers: Headers
+  }
+export type v1MeNotificationPreferencesUpdateResponseError = (
+  v1MeNotificationPreferencesUpdateResponse401 | v1MeNotificationPreferencesUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeNotificationPreferencesUpdateResponse =
+  v1MeNotificationPreferencesUpdateResponseSuccess | v1MeNotificationPreferencesUpdateResponseError
+
+export const getV1MeNotificationPreferencesUpdateUrl = () => {
+  return `/api/v1/me/notification-preferences`
+}
+
+/**
+ * @summary Change your preferences for one or more types
+ */
+export const v1MeNotificationPreferencesUpdate = async (
+  updateNotificationPreferencesRequest: UpdateNotificationPreferencesRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeNotificationPreferencesUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeNotificationPreferencesUpdateResponse>(
+    getV1MeNotificationPreferencesUpdateUrl(),
+    {
+      ...options,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(updateNotificationPreferencesRequest),
+    },
+  )
 }
 
 export type v1MeProfileShowResponse200 = {

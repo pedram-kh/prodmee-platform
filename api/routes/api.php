@@ -5,6 +5,7 @@ use App\Domain\Identity\Http\Controllers\LogoutController;
 use App\Domain\Identity\Http\Controllers\MeController;
 use App\Domain\Identity\Http\Controllers\ProfileController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
+use App\Domain\Platform\Http\Controllers\NotificationsController;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
 use App\Domain\Tenancy\Http\Controllers\CompanyController;
 use App\Domain\Tenancy\Http\Controllers\CompanyLogoController;
@@ -47,6 +48,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me/profile/photo/uploads/{upload}', [ProfileController::class, 'photoUpload'])->whereUuid('upload')->name('v1.me.profile.photo.uploads.show');
     Route::delete('/me/profile/photo', [ProfileController::class, 'removePhoto'])->name('v1.me.profile.photo.destroy');
     Route::get('/profiles/{user}', [ProfileController::class, 'showUser'])->whereUuid('user')->name('v1.profiles.show');
+
+    // Notifications (P1-05, D5, D6): always your own.
+    Route::get('/me/notifications', [NotificationsController::class, 'index'])->name('v1.me.notifications.index');
+    Route::get('/me/notifications/unread-count', [NotificationsController::class, 'unreadCount'])->name('v1.me.notifications.unread');
+    Route::post('/me/notifications/read-all', [NotificationsController::class, 'readAll'])->name('v1.me.notifications.read_all');
+    Route::post('/me/notifications/{notification}/read', [NotificationsController::class, 'read'])->whereUuid('notification')->name('v1.me.notifications.read');
+    Route::get('/me/notification-preferences', [NotificationsController::class, 'preferences'])->name('v1.me.notification_preferences.show');
+    Route::put('/me/notification-preferences', [NotificationsController::class, 'updatePreferences'])->name('v1.me.notification_preferences.update');
 
     // Companies (P1-02). The switcher reads across companies (tenancy.md X10).
     Route::get('/me/companies', MyCompaniesController::class)->name('v1.me.companies');

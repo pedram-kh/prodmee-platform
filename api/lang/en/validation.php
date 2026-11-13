@@ -31,7 +31,13 @@ return [
     'distinct' => 'The :attribute field has a duplicate value.',
     'link_host' => 'The :attribute must be an https link on :host.',
     'present' => 'The :attribute field must be present.',
+    'boolean' => 'The :attribute field must be true or false.',
     'attributes' => [
+        'preferences' => 'preferences',
+        'preferences.*' => 'preference',
+        'preferences.*.type' => 'notification type',
+        'preferences.*.inApp' => 'in-app setting',
+        'preferences.*.email' => 'email setting',
         'displayName' => 'full name',
         'headline' => 'headline',
         'bio' => 'about',

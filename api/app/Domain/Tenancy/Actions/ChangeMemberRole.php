@@ -4,6 +4,8 @@ namespace App\Domain\Tenancy\Actions;
 
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
+use App\Domain\Platform\Services\Notifications;
+use App\Domain\Platform\Services\NotificationType;
 use App\Domain\Tenancy\Enums\CompanyRole;
 use App\Domain\Tenancy\Models\Membership;
 use Illuminate\Support\Facades\Log;
@@ -14,7 +16,7 @@ use Illuminate\Support\Facades\Log;
  */
 final class ChangeMemberRole
 {
-    public function __construct(private readonly OwnerGuard $guard, private readonly Activity $activity) {}
+    public function __construct(private readonly OwnerGuard $guard, private readonly Activity $activity, private readonly Notifications $notifications) {}
 
     public function __invoke(Membership $member, CompanyRole $to, string $actorId): Membership
     {
@@ -24,6 +26,8 @@ final class ChangeMemberRole
             $m->role = $to;
             $this->activity->company(ActivityEvent::MemberRoleChanged, $actorId, 'membership', $m->id, ['from' => $from->value, 'to' => $to->value]);
         });
+        // After commit; never the actor (P1-05, D5).
+        $this->notifications->notify(NotificationType::RoleChanged, $updated->user_id, $actorId, $updated->company_id, ['role' => $to->value]);
         Log::info('company.member.role_changed', ['company_id' => $updated->company_id, 'membership_id' => $updated->id, 'actor_id' => $actorId] + ['from' => $from?->value, 'to' => $to->value]);
 
         return $updated;

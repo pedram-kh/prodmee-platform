@@ -1,0 +1,20 @@
+<?php
+
+/*
+| Notification types and their defaults (P1-05, D5, D6, P7 = A): in-app on for every type; email
+| on except invitation_accepted. Retention for notifications:prune (P12 = A).
+*/
+return [
+    'types' => [
+        'invitation_accepted' => ['in_app' => true, 'email' => false],
+        'role_changed' => ['in_app' => true, 'email' => true],
+        'membership_disabled' => ['in_app' => true, 'email' => true],
+        'membership_enabled' => ['in_app' => true, 'email' => true],
+        'added_to_company' => ['in_app' => true, 'email' => true],
+    ],
+
+    'retention' => [
+        'read_days' => 90,
+        'unread_days' => 365,
+    ],
+];

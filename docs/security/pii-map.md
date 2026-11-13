@@ -37,6 +37,8 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | account_activity.user_id, actor_id | A person's own security events (sign-ins, sign-outs, account and profile events): ids only, no IP or device (P1-05 P3) | Yes (own rows) | Kept: append-only, ids and codes only; the account row is anonymised | 1 |
 | company_activity.actor_id, subject_id | Who did what to whom in a company (ids) | Yes (own actions) | Kept as ids (append-only); names are resolved at read time | 1 |
 | platform_activity.actor_id, subject_id | Who changed a platform setting (ids) | No | Kept as ids (append-only) | 1 |
+| notifications.* | A person's notifications: who acted, which company, what changed (ids and codes), read and emailed times | Yes | Deleted | 1 |
+| notification_preferences.* | A person's notification choices | Yes | Deleted | 1 |
 | ai_messages.content | Chat content | Yes | Conversations deleted | 1 |
 | project_comments.author_name, body | Comments | Yes (own) | Author "Deleted user"; body kept (company record) | 2 |
 | distribution_contacts.name, email | Third-party contacts | Company export | Company decides | 2 |

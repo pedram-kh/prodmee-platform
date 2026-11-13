@@ -6,6 +6,8 @@ use App\Domain\Identity\Services\AccountRef;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
+use App\Domain\Platform\Services\Notifications;
+use App\Domain\Platform\Services\NotificationType;
 use App\Domain\Tenancy\Enums\CompanyStatus;
 use App\Domain\Tenancy\Enums\MembershipStatus;
 use App\Domain\Tenancy\Exceptions\InvitationEmailMismatch;
@@ -88,6 +90,9 @@ final class AcceptInvitation
             }
 
             app(Activity::class)->company(ActivityEvent::InvitationAccepted, $userId, 'invitation', $invitation->id, ['role' => $invitation->role->value]);
+            if ($invitation->invited_by !== null) {
+                app(Notifications::class)->notify(NotificationType::InvitationAccepted, $invitation->invited_by, $userId, $invitation->company_id, ['role' => $invitation->role->value]);
+            }
             Log::info('company.invitation.accepted', [
                 'company_id' => $invitation->company_id,
                 'invitation_id' => $invitation->id,

@@ -5,6 +5,8 @@ namespace App\Domain\Tenancy\Console;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
+use App\Domain\Platform\Services\Notifications;
+use App\Domain\Platform\Services\NotificationType;
 use App\Domain\Tenancy\Enums\CompanyRole;
 use App\Domain\Tenancy\Enums\MembershipStatus;
 use App\Domain\Tenancy\Models\Company;
@@ -75,7 +77,7 @@ final class CreateCompanyCommand extends Command
         $company = DB::transaction(function () use ($name, $slug, $owner, $current): Company {
             $company = Company::query()->create(['name' => $name, 'slug' => $slug, 'created_by' => $owner->id]);
 
-            $current->runAs($company->id, function () use ($owner): void {
+            $current->runAs($company->id, function () use ($owner, $company): void {
                 Membership::query()->create([
                     'user_id' => $owner->id,
                     'role' => CompanyRole::Owner,
@@ -83,6 +85,7 @@ final class CreateCompanyCommand extends Command
                 ]);
                 CompanySettings::query()->create([]);
                 app(Activity::class)->company(ActivityEvent::CompanyCreated, null, 'user', $owner->id);
+                app(Notifications::class)->notify(NotificationType::AddedToCompany, $owner->id, null, $company->id, ['role' => 'owner']);
             });
 
             return $company;
