@@ -7,6 +7,7 @@ use App\Domain\Identity\Http\Controllers\ProfileController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
 use App\Domain\Tenancy\Http\Controllers\CompanyController;
+use App\Domain\Tenancy\Http\Controllers\CompanyLogoController;
 use App\Domain\Tenancy\Http\Controllers\InvitationsController;
 use App\Domain\Tenancy\Http\Controllers\MembersController;
 use App\Domain\Tenancy\Http\Controllers\MyCompaniesController;
@@ -55,9 +56,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [CompanyController::class, 'show'])->name('show');
         Route::patch('/', [CompanyController::class, 'update'])->name('update');
 
+        // The company logo (P1-04): owners and admins; uploaded straight to storage.
+        Route::post('/logo/uploads', [CompanyLogoController::class, 'store'])->name('logo.uploads.store');
+        Route::post('/logo/uploads/{upload}/confirm', [CompanyLogoController::class, 'confirm'])->whereUuid('upload')->name('logo.uploads.confirm');
+        Route::get('/logo/uploads/{upload}', [CompanyLogoController::class, 'show'])->whereUuid('upload')->name('logo.uploads.show');
+        Route::delete('/logo', [CompanyLogoController::class, 'destroy'])->name('logo.destroy');
+
         Route::get('/members', [MembersController::class, 'index'])->name('members.index');
         Route::patch('/members/{member}', [MembersController::class, 'update'])->whereUuid('member')->name('members.update');
         Route::post('/members/{member}/disable', [MembersController::class, 'disable'])->whereUuid('member')->name('members.disable');
+        Route::get('/members/{member}/profile', [MembersController::class, 'profile'])->whereUuid('member')->name('members.profile');
         Route::post('/members/{member}/enable', [MembersController::class, 'enable'])->whereUuid('member')->name('members.enable');
 
         Route::get('/invitations', [InvitationsController::class, 'index'])->name('invitations.index');

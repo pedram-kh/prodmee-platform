@@ -29,6 +29,17 @@ test('the members list is visible to owner, admin and member, oldest first, with
         'role' => 'owner',
         'status' => 'active',
         'jobTitle' => null,
+        // P1-04: the member's card; with no saved profile it is built from the account name.
+        'profile' => [
+            'displayName' => 'Ana',
+            'headline' => null,
+            'primaryRole' => null,
+            'locations' => [],
+            'languages' => [],
+            'creditCount' => 0,
+            'availability' => null,
+            'photo' => null,
+        ],
     ]);
     expect($response->json('meta'))->toBe(['nextCursor' => null]);
 })->with(['owner', 'admin', 'member']);

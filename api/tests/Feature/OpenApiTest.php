@@ -154,7 +154,8 @@ test('company routes require the bearer token and X-Company, and document compan
             }
         }
     }
-    expect($companyOperations)->toBe(10);
+    // P1-02: 10; P1-04: + 4 logo routes and the member profile.
+    expect($companyOperations)->toBe(15);
 });
 
 test('routes without X-Company do not declare the company scheme', function () {

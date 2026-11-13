@@ -59,7 +59,7 @@ must be added to one of the two tables.
 | users.id, platform_role, status, locale, created_at, updated_at | Identifier, access flags, UI preference, row timestamps |
 | login_codes.id, created_at, updated_at | Identifier and row timestamps |
 | personal_access_tokens.id, tokenable_type, token, abilities, expires_at, created_at, updated_at | Identifier, owner type, SHA-256 of the token secret, scopes, expiry, row timestamps |
-| companies.id, name, slug, status, created_at, updated_at | A company's identifier, name, URL key, status and row timestamps (company data, not a person's) |
+| companies.id, name, slug, status, logo_file_id, created_at, updated_at | A company's identifier, name, URL key, status and row timestamps (company data, not a person's) |
 | company_user.id, company_id, role, status, created_at, updated_at | Identifier, company, access role and state, row timestamps |
 | invitations.id, company_id, role, token_hash, expires_at, revoked_at, created_at, updated_at | Identifier, company, offered role, SHA-256 of the link token, validity, row timestamps |
 | profiles.id, created_at, updated_at | Identifier and row timestamps |

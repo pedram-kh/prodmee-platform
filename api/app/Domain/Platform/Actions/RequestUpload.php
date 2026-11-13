@@ -36,9 +36,9 @@ final class RequestUpload
         ];
         if ($collection->ownedByCompany()) {
             $companyId = $this->current->require();
-            $file = new CompanyFile($attributes + ['s3_key' => 'company-files/'.$companyId.'/'.$id]);
+            $file = new CompanyFile($attributes + ['s3_key' => CompanyFile::baseKey('company', $companyId, $id)]);
         } else {
-            $file = new UserFile($attributes + ['user_id' => $actorId, 's3_key' => 'user-files/'.$actorId.'/'.$id]);
+            $file = new UserFile($attributes + ['user_id' => $actorId, 's3_key' => UserFile::baseKey('user', $actorId, $id)]);
         }
         $file->id = $id;
         $file->save();

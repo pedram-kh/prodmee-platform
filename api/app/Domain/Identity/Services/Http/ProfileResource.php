@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Identity\Http\Resources;
+namespace App\Domain\Identity\Services\Http;
 
 use App\Domain\Identity\Services\ProfileDocument;
 use Illuminate\Http\Request;

@@ -2,6 +2,8 @@
 
 namespace App\Domain\Tenancy;
 
+use App\Domain\Platform\Services\Files;
+use App\Domain\Tenancy\Actions\CompanyLogo;
 use App\Domain\Tenancy\Console\CreateCompanyCommand;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\Invitation;
@@ -36,6 +38,11 @@ class TenancyServiceProvider extends ServiceProvider
         Gate::policy(Company::class, CompanyPolicy::class);
         Gate::policy(Membership::class, MembershipPolicy::class);
         Gate::policy(Invitation::class, InvitationPolicy::class);
+
+        // The company logo (P1-04): set when an upload is ready; never pruned while in use (C2).
+        $files = $this->app->make(Files::class);
+        $files->onReady(CompanyLogo::COLLECTION, fn (string $fileId, string $companyId) => $this->app->make(CompanyLogo::class)->ready($fileId, $companyId));
+        $files->referencedBy(CompanyLogo::COLLECTION, fn (array $fileIds) => $this->app->make(CompanyLogo::class)->inUse($fileIds));
 
         if ($this->app->runningInConsole()) {
             $this->commands([CreateCompanyCommand::class]);

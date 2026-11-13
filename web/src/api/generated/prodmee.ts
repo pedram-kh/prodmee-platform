@@ -6,12 +6,43 @@
  * OpenAPI spec version: 0.1.0
  */
 import { apiFetch } from '../http'
+export type CompanyLogoUploadRequestContentType =
+  (typeof CompanyLogoUploadRequestContentType)[keyof typeof CompanyLogoUploadRequestContentType]
+
+export const CompanyLogoUploadRequestContentType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const
+
+/**
+ * Asking to upload a company logo: JPEG, PNG or WebP, up to 2 MB (D6, P4 = A).
+ */
+export interface CompanyLogoUploadRequest {
+  contentType: CompanyLogoUploadRequestContentType
+  /**
+   * @minimum 1
+   * @maximum 2097152
+   */
+  sizeBytes: number
+}
+
+/**
+ * @nullable
+ */
+export type CompanyResourceLogo = {
+  sm: string
+  lg: string
+} | null
+
 export interface CompanyResource {
   id: string
   name: string
   defaultLocale: string
   defaultCurrency: string
   myRole: string
+  /** @nullable */
+  logo: CompanyResourceLogo
 }
 
 export type CreateInvitationRequestRole =
@@ -107,6 +138,38 @@ export const MemberResourceStatus = {
   disabled: 'disabled',
 } as const
 
+export type MemberResourceProfileLocationsItem = {
+  country: string
+  /** @nullable */
+  city: string | null
+}
+
+/**
+ * @nullable
+ */
+export type MemberResourceProfilePhoto = {
+  sm: string
+  lg: string
+} | null
+
+/**
+ * @nullable
+ */
+export type MemberResourceProfile = {
+  displayName: string
+  /** @nullable */
+  headline: string | null
+  /** @nullable */
+  primaryRole: string | null
+  locations: MemberResourceProfileLocationsItem[]
+  languages: string[]
+  creditCount: number
+  /** @nullable */
+  availability: string | null
+  /** @nullable */
+  photo: MemberResourceProfilePhoto
+} | null
+
 export interface MemberResource {
   id: string
   user: MemberResourceUser
@@ -114,6 +177,8 @@ export interface MemberResource {
   status: MemberResourceStatus
   /** @nullable */
   jobTitle: string | null
+  /** @nullable */
+  profile: MemberResourceProfile
 }
 
 export type ProfilePhotoUploadRequestContentType =
@@ -1185,6 +1250,213 @@ export type V1CompanyUpdate403 = {
   error: V1CompanyUpdate403Error
 }
 
+export type V1CompanyLogoUploadsStore201 = {
+  data: UploadTicketResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLogoUploadsStore403ErrorCode =
+  (typeof V1CompanyLogoUploadsStore403ErrorCode)[keyof typeof V1CompanyLogoUploadsStore403ErrorCode]
+
+export const V1CompanyLogoUploadsStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyLogoUploadsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLogoUploadsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLogoUploadsStore403 = {
+  error: V1CompanyLogoUploadsStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLogoUploadsStore429ErrorCode =
+  (typeof V1CompanyLogoUploadsStore429ErrorCode)[keyof typeof V1CompanyLogoUploadsStore429ErrorCode]
+
+export const V1CompanyLogoUploadsStore429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1CompanyLogoUploadsStore429Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLogoUploadsStore429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLogoUploadsStore429 = {
+  error: V1CompanyLogoUploadsStore429Error
+}
+
+export type V1CompanyLogoUploadsConfirm202 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLogoUploadsConfirm403ErrorCode =
+  (typeof V1CompanyLogoUploadsConfirm403ErrorCode)[keyof typeof V1CompanyLogoUploadsConfirm403ErrorCode]
+
+export const V1CompanyLogoUploadsConfirm403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyLogoUploadsConfirm403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLogoUploadsConfirm403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLogoUploadsConfirm403 = {
+  error: V1CompanyLogoUploadsConfirm403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLogoUploadsConfirm404ErrorCode =
+  (typeof V1CompanyLogoUploadsConfirm404ErrorCode)[keyof typeof V1CompanyLogoUploadsConfirm404ErrorCode]
+
+export const V1CompanyLogoUploadsConfirm404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1CompanyLogoUploadsConfirm404Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLogoUploadsConfirm404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLogoUploadsConfirm404 = {
+  error: V1CompanyLogoUploadsConfirm404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLogoUploadsConfirm409ErrorCode =
+  (typeof V1CompanyLogoUploadsConfirm409ErrorCode)[keyof typeof V1CompanyLogoUploadsConfirm409ErrorCode]
+
+export const V1CompanyLogoUploadsConfirm409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+} as const
+
+export type V1CompanyLogoUploadsConfirm409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLogoUploadsConfirm409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLogoUploadsConfirm409 = {
+  error: V1CompanyLogoUploadsConfirm409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLogoUploadsConfirm422ErrorCode =
+  (typeof V1CompanyLogoUploadsConfirm422ErrorCode)[keyof typeof V1CompanyLogoUploadsConfirm422ErrorCode]
+
+export const V1CompanyLogoUploadsConfirm422ErrorCode = {
+  upload_missing: 'upload_missing',
+  upload_too_large: 'upload_too_large',
+  upload_wrong_type: 'upload_wrong_type',
+} as const
+
+export type V1CompanyLogoUploadsConfirm422Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLogoUploadsConfirm422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLogoUploadsConfirm422 = {
+  error: V1CompanyLogoUploadsConfirm422Error
+}
+
+export type V1CompanyLogoUploadsShow200 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLogoUploadsShow403ErrorCode =
+  (typeof V1CompanyLogoUploadsShow403ErrorCode)[keyof typeof V1CompanyLogoUploadsShow403ErrorCode]
+
+export const V1CompanyLogoUploadsShow403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyLogoUploadsShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLogoUploadsShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLogoUploadsShow403 = {
+  error: V1CompanyLogoUploadsShow403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLogoUploadsShow404ErrorCode =
+  (typeof V1CompanyLogoUploadsShow404ErrorCode)[keyof typeof V1CompanyLogoUploadsShow404ErrorCode]
+
+export const V1CompanyLogoUploadsShow404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1CompanyLogoUploadsShow404Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLogoUploadsShow404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLogoUploadsShow404 = {
+  error: V1CompanyLogoUploadsShow404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLogoDestroy403ErrorCode =
+  (typeof V1CompanyLogoDestroy403ErrorCode)[keyof typeof V1CompanyLogoDestroy403ErrorCode]
+
+export const V1CompanyLogoDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyLogoDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLogoDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLogoDestroy403 = {
+  error: V1CompanyLogoDestroy403Error
+}
+
 export type V1Health200DataStatus =
   (typeof V1Health200DataStatus)[keyof typeof V1Health200DataStatus]
 
@@ -1720,6 +1992,32 @@ export type V1CompanyMembersDisable409 = {
   error: V1CompanyMembersDisable409Error
 }
 
+export type V1CompanyMembersProfile200 = {
+  data: ProfileResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyMembersProfile403ErrorCode =
+  (typeof V1CompanyMembersProfile403ErrorCode)[keyof typeof V1CompanyMembersProfile403ErrorCode]
+
+export const V1CompanyMembersProfile403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyMembersProfile403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyMembersProfile403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyMembersProfile403 = {
+  error: V1CompanyMembersProfile403Error
+}
+
 export type V1CompanyMembersEnable200 = {
   data: MemberResource
 }
@@ -1746,10 +2044,20 @@ export type V1CompanyMembersEnable403 = {
   error: V1CompanyMembersEnable403Error
 }
 
+/**
+ * @nullable
+ */
+export type V1MeCompanies200DataItemLogo = {
+  sm: string
+  lg: string
+} | null
+
 export type V1MeCompanies200DataItem = {
   id: string
   name: string
   role: string
+  /** @nullable */
+  logo: V1MeCompanies200DataItemLogo
 }
 
 export type V1MeCompanies200 = {
@@ -2184,6 +2492,241 @@ export const v1CompanyUpdate = async (
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(updateCompanyRequest),
+  })
+}
+
+export type v1CompanyLogoUploadsStoreResponse201 = {
+  data: V1CompanyLogoUploadsStore201
+  status: 201
+}
+
+export type v1CompanyLogoUploadsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyLogoUploadsStoreResponse403 = {
+  data: V1CompanyLogoUploadsStore403
+  status: 403
+}
+
+export type v1CompanyLogoUploadsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyLogoUploadsStoreResponse429 = {
+  data: V1CompanyLogoUploadsStore429
+  status: 429
+}
+
+export type v1CompanyLogoUploadsStoreResponseSuccess = v1CompanyLogoUploadsStoreResponse201 & {
+  headers: Headers
+}
+export type v1CompanyLogoUploadsStoreResponseError = (
+  | v1CompanyLogoUploadsStoreResponse401
+  | v1CompanyLogoUploadsStoreResponse403
+  | v1CompanyLogoUploadsStoreResponse422
+  | v1CompanyLogoUploadsStoreResponse429
+) & {
+  headers: Headers
+}
+
+export type v1CompanyLogoUploadsStoreResponse =
+  v1CompanyLogoUploadsStoreResponseSuccess | v1CompanyLogoUploadsStoreResponseError
+
+export const getV1CompanyLogoUploadsStoreUrl = () => {
+  return `/api/v1/company/logo/uploads`
+}
+
+/**
+ * @summary Ask to upload a new logo. Post `fields` and then the file to `url`, then confirm
+ */
+export const v1CompanyLogoUploadsStore = async (
+  companyLogoUploadRequest: CompanyLogoUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyLogoUploadsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanyLogoUploadsStoreResponse>(getV1CompanyLogoUploadsStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(companyLogoUploadRequest),
+  })
+}
+
+export type v1CompanyLogoUploadsConfirmResponse202 = {
+  data: V1CompanyLogoUploadsConfirm202
+  status: 202
+}
+
+export type v1CompanyLogoUploadsConfirmResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyLogoUploadsConfirmResponse403 = {
+  data: V1CompanyLogoUploadsConfirm403
+  status: 403
+}
+
+export type v1CompanyLogoUploadsConfirmResponse404 = {
+  data: V1CompanyLogoUploadsConfirm404
+  status: 404
+}
+
+export type v1CompanyLogoUploadsConfirmResponse409 = {
+  data: V1CompanyLogoUploadsConfirm409
+  status: 409
+}
+
+export type v1CompanyLogoUploadsConfirmResponse422 = {
+  data: V1CompanyLogoUploadsConfirm422
+  status: 422
+}
+
+export type v1CompanyLogoUploadsConfirmResponseSuccess = v1CompanyLogoUploadsConfirmResponse202 & {
+  headers: Headers
+}
+export type v1CompanyLogoUploadsConfirmResponseError = (
+  | v1CompanyLogoUploadsConfirmResponse401
+  | v1CompanyLogoUploadsConfirmResponse403
+  | v1CompanyLogoUploadsConfirmResponse404
+  | v1CompanyLogoUploadsConfirmResponse409
+  | v1CompanyLogoUploadsConfirmResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanyLogoUploadsConfirmResponse =
+  v1CompanyLogoUploadsConfirmResponseSuccess | v1CompanyLogoUploadsConfirmResponseError
+
+export const getV1CompanyLogoUploadsConfirmUrl = (upload: string) => {
+  return `/api/v1/company/logo/uploads/${upload}/confirm`
+}
+
+/**
+ * @summary Confirm that the logo reached storage. It is checked, then processed; poll until `ready`
+ */
+export const v1CompanyLogoUploadsConfirm = async (
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyLogoUploadsConfirmResponse> => {
+  return apiFetch<v1CompanyLogoUploadsConfirmResponse>(getV1CompanyLogoUploadsConfirmUrl(upload), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1CompanyLogoUploadsShowResponse200 = {
+  data: V1CompanyLogoUploadsShow200
+  status: 200
+}
+
+export type v1CompanyLogoUploadsShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyLogoUploadsShowResponse403 = {
+  data: V1CompanyLogoUploadsShow403
+  status: 403
+}
+
+export type v1CompanyLogoUploadsShowResponse404 = {
+  data: V1CompanyLogoUploadsShow404
+  status: 404
+}
+
+export type v1CompanyLogoUploadsShowResponseSuccess = v1CompanyLogoUploadsShowResponse200 & {
+  headers: Headers
+}
+export type v1CompanyLogoUploadsShowResponseError = (
+  | v1CompanyLogoUploadsShowResponse401
+  | v1CompanyLogoUploadsShowResponse403
+  | v1CompanyLogoUploadsShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1CompanyLogoUploadsShowResponse =
+  v1CompanyLogoUploadsShowResponseSuccess | v1CompanyLogoUploadsShowResponseError
+
+export const getV1CompanyLogoUploadsShowUrl = (upload: string) => {
+  return `/api/v1/company/logo/uploads/${upload}`
+}
+
+/**
+ * @summary Where your logo upload stands: pending, processing, ready or rejected
+ */
+export const v1CompanyLogoUploadsShow = async (
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyLogoUploadsShowResponse> => {
+  return apiFetch<v1CompanyLogoUploadsShowResponse>(getV1CompanyLogoUploadsShowUrl(upload), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanyLogoDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1CompanyLogoDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyLogoDestroyResponse403 = {
+  data: V1CompanyLogoDestroy403
+  status: 403
+}
+
+export type v1CompanyLogoDestroyResponseSuccess = v1CompanyLogoDestroyResponse204 & {
+  headers: Headers
+}
+export type v1CompanyLogoDestroyResponseError = (
+  v1CompanyLogoDestroyResponse401 | v1CompanyLogoDestroyResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanyLogoDestroyResponse =
+  v1CompanyLogoDestroyResponseSuccess | v1CompanyLogoDestroyResponseError
+
+export const getV1CompanyLogoDestroyUrl = () => {
+  return `/api/v1/company/logo`
+}
+
+/**
+ * @summary Remove the company's logo
+ */
+export const v1CompanyLogoDestroy = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyLogoDestroyResponse> => {
+  return apiFetch<v1CompanyLogoDestroyResponse>(getV1CompanyLogoDestroyUrl(), {
+    ...options,
+    method: 'DELETE',
   })
 }
 
@@ -2904,6 +3447,59 @@ export const v1CompanyMembersDisable = async (
   return apiFetch<v1CompanyMembersDisableResponse>(getV1CompanyMembersDisableUrl(member), {
     ...options,
     method: 'POST',
+  })
+}
+
+export type v1CompanyMembersProfileResponse200 = {
+  data: V1CompanyMembersProfile200
+  status: 200
+}
+
+export type v1CompanyMembersProfileResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyMembersProfileResponse403 = {
+  data: V1CompanyMembersProfile403
+  status: 403
+}
+
+export type v1CompanyMembersProfileResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1CompanyMembersProfileResponseSuccess = v1CompanyMembersProfileResponse200 & {
+  headers: Headers
+}
+export type v1CompanyMembersProfileResponseError = (
+  | v1CompanyMembersProfileResponse401
+  | v1CompanyMembersProfileResponse403
+  | v1CompanyMembersProfileResponse404
+) & {
+  headers: Headers
+}
+
+export type v1CompanyMembersProfileResponse =
+  v1CompanyMembersProfileResponseSuccess | v1CompanyMembersProfileResponseError
+
+export const getV1CompanyMembersProfileUrl = (member: string) => {
+  return `/api/v1/company/members/${member}/profile`
+}
+
+/**
+ * @summary A member's whole profile, whatever its visibility: colleagues see each other inside the
+company (P1-04 P7 = A). Same rule as the member list, so externals are refused (C1). A member
+who is disabled, or of another company, answers 404
+ */
+export const v1CompanyMembersProfile = async (
+  member: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyMembersProfileResponse> => {
+  return apiFetch<v1CompanyMembersProfileResponse>(getV1CompanyMembersProfileUrl(member), {
+    ...options,
+    method: 'GET',
   })
 }
 

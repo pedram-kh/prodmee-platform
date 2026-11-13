@@ -30,6 +30,12 @@ trait StoredFile
         $this->mergeFillable(['collection', 'declared_type', 'declared_bytes', 's3_key', 'uploaded_by']);
     }
 
+    /** The base key of a file: '<user|company>-files/<owner id>/<file id>'. Server-built only. */
+    public static function baseKey(string $owner, string $ownerId, string $fileId): string
+    {
+        return ($owner === 'company' ? 'company-files/' : 'user-files/').$ownerId.'/'.$fileId;
+    }
+
     public function incomingKey(): string
     {
         return $this->s3_key.'/incoming';

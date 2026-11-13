@@ -22,8 +22,8 @@ test('me/companies lists active memberships in active companies only, without X-
     getJson('/api/v1/me/companies', signedInHeaders($user))
         ->assertOk()
         ->assertExactJson(['data' => [
-            ['id' => $alpha->id, 'name' => 'alpha studio', 'role' => 'owner'],
-            ['id' => $beta->id, 'name' => 'Beta Films', 'role' => 'member'],
+            ['id' => $alpha->id, 'name' => 'alpha studio', 'role' => 'owner', 'logo' => null],
+            ['id' => $beta->id, 'name' => 'Beta Films', 'role' => 'member', 'logo' => null],
         ]]);
 });
 
@@ -36,7 +36,7 @@ test('me/companies omits a disabled membership and a suspended company', functio
 
     getJson('/api/v1/me/companies', signedInHeaders($user))
         ->assertOk()
-        ->assertExactJson(['data' => [['id' => $kept->id, 'name' => 'Kept', 'role' => 'member']]]);
+        ->assertExactJson(['data' => [['id' => $kept->id, 'name' => 'Kept', 'role' => 'member', 'logo' => null]]]);
 });
 
 test('me/companies needs a token', function () {
@@ -55,6 +55,7 @@ test('every member can see the company, its settings and their own role', functi
             'defaultLocale' => 'en',
             'defaultCurrency' => 'EUR',
             'myRole' => $role,
+            'logo' => null,
         ]]);
 })->with(['owner', 'admin', 'member', 'external']);
 

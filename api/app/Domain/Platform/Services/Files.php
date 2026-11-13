@@ -84,6 +84,16 @@ final class Files
         return $urls;
     }
 
+    /**
+     * URLs of a file its owner references only once it is ready (a company's logo_file_id), signed
+     * from the key convention without reading the file row: lists that span companies (the
+     * switcher, X10) never read company_files.
+     */
+    public function imageUrlsOfReadyFile(string $collection, string $ownerId, string $fileId): ImageUrls
+    {
+        return $this->urlsForKey(UserFile::baseKey($this->collections->get($collection)->owner, $ownerId, $fileId));
+    }
+
     /** Soft-deletes a file (STANDARDS §2.5); files:prune removes its objects later (C2). */
     public function remove(string $collection, string $fileId): void
     {
@@ -114,11 +124,16 @@ final class Files
 
     private function urlsFor(UserFile|CompanyFile $file): ImageUrls
     {
+        return $this->urlsForKey($file->s3_key);
+    }
+
+    private function urlsForKey(string $baseKey): ImageUrls
+    {
         $window = config('prodmee.files.url_window_seconds');
         $ttl = config('prodmee.files.url_ttl_seconds');
         assert(is_int($window) && is_int($ttl));
         $start = intdiv(now()->getTimestamp(), $window) * $window;
-        $url = fn (string $variant) => $this->store->signedGet($file->variantKey($variant), 'image/webp', 'inline', $start, $ttl);
+        $url = fn (string $variant) => $this->store->signedGet($baseKey.'/'.$variant.'.webp', 'image/webp', 'inline', $start, $ttl);
 
         return new ImageUrls($url('sm'), $url('lg'));
     }

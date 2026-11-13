@@ -34,6 +34,8 @@ final class PruneFilesCommand extends Command
     public function handle(ObjectStore $store, FileCollections $collections, Companies $companies, CurrentCompany $current): int
     {
         $dry = (bool) $this->option('dry-run');
+        // A command object can be reused within one process (tests, a scheduler): start clean.
+        $this->counts = [];
         $this->left = max(0, (int) $this->option('limit'));
 
         $this->prune('user_files', UserFile::query()->withTrashed(), $store, $collections, $dry);

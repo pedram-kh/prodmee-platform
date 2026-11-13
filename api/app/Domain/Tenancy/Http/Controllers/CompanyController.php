@@ -2,6 +2,7 @@
 
 namespace App\Domain\Tenancy\Http\Controllers;
 
+use App\Domain\Tenancy\Actions\CompanyLogo;
 use App\Domain\Tenancy\Http\Requests\UpdateCompanyRequest;
 use App\Domain\Tenancy\Http\Resources\CompanyResource;
 use App\Domain\Tenancy\Models\Company;
@@ -70,6 +71,6 @@ final class CompanyController extends Controller
 
     private function resource(Company $company): CompanyResource
     {
-        return new CompanyResource($company, $this->settings(), (string) $this->current->role());
+        return new CompanyResource($company, $this->settings(), (string) $this->current->role(), app(CompanyLogo::class)->urls($company));
     }
 }

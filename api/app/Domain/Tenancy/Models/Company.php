@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $slug
  * @property CompanyStatus $status
  * @property string|null $created_by
+ * @property string|null $logo_file_id
  */
 class Company extends Model
 {
