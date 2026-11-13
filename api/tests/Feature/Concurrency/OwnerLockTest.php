@@ -12,7 +12,10 @@ use function Pest\Laravel\withoutExceptionHandling;
 | The last-owner guard serialises owner-affecting changes per company with a row lock on the
 | company (P1-02, inventory P-10, P8 = A). A single connection cannot show that, so this file uses
 | two real connections and committed rows: it does NOT run inside RefreshDatabase's transaction.
-| It truncates the tables it uses before and after each test.
+| It rebuilds the schema (migrate:fresh) before and after each test. Since P1-05 it cannot
+| truncate: the activity tables refuse TRUNCATE (append-only triggers), and a truncate cascading
+| from users or companies reaches them. Dropping and recreating tables is DDL, which the triggers
+| do not govern; nothing here uses the superuser bypass.
 |
 | Connection 2 holds the company row lock in an open transaction, standing for another guarded
 | change in flight. Connection 1's guarded demotion must wait on that lock: with lock_timeout = 1s
@@ -22,7 +25,7 @@ use function Pest\Laravel\withoutExceptionHandling;
 
 function truncateForLockTest(): void
 {
-    DB::statement('truncate table invitations, company_settings, company_user, companies, personal_access_tokens, login_codes, users cascade');
+    artisan('migrate:fresh', ['--force' => true]);
 }
 
 beforeEach(function () {

@@ -100,7 +100,8 @@ test('every model on a company table uses BelongsToCompany, and every model usin
     $models = [];
     foreach (glob($root.'/app/Domain/*/Models/*.php') ?: [] as $path) {
         $class = 'App\\'.str_replace(['/', '.php'], ['\\', ''], substr($path, strlen($root.'/app/')));
-        if (class_exists($class) && is_subclass_of($class, Model::class)) {
+        // Abstract bases (for example ActivityRecord, P1-05) have no table of their own.
+        if (class_exists($class) && is_subclass_of($class, Model::class) && ! (new ReflectionClass($class))->isAbstract()) {
             $models[] = $class;
         }
     }

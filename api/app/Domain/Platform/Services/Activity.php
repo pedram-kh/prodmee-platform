@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Domain\Platform\Services;
+
+use App\Domain\Platform\Models\AccountActivity;
+use App\Domain\Platform\Models\ActivityRecord;
+use App\Domain\Platform\Models\CompanyActivity;
+use App\Domain\Platform\Models\PlatformActivity;
+use InvalidArgumentException;
+
+/**
+ * The one activity recorder (P1-05, D2). Called from actions, inside the action's transaction
+ * (P14 = A): a committed change has its row, a rolled-back one has none. Controllers never call
+ * it. Properties are checked against the event's rules (ActivityEvent::properties).
+ */
+final class Activity
+{
+    /**
+     * In the current company (BelongsToCompany fills company_id; none set throws).
+     *
+     * @param  array<string, mixed>  $properties
+     */
+    public function company(ActivityEvent $event, ?string $actorId, ?string $subjectType = null, ?string $subjectId = null, array $properties = []): void
+    {
+        $this->write(new CompanyActivity, 'company', $event, $actorId, $properties, ['subject_type' => $subjectType, 'subject_id' => $subjectId]);
+    }
+
+    /** @param  array<string, mixed>  $properties */
+    public function account(ActivityEvent $event, string $userId, ?string $actorId, array $properties = []): void
+    {
+        $this->write(new AccountActivity, 'account', $event, $actorId, $properties, ['user_id' => $userId]);
+    }
+
+    /** @param  array<string, mixed>  $properties */
+    public function platform(ActivityEvent $event, ?string $actorId, ?string $subjectType = null, ?string $subjectId = null, array $properties = []): void
+    {
+        $this->write(new PlatformActivity, 'platform', $event, $actorId, $properties, ['subject_type' => $subjectType, 'subject_id' => $subjectId]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $properties
+     * @param  array<string, string|null>  $columns
+     */
+    private function write(ActivityRecord $row, string $table, ActivityEvent $event, ?string $actorId, array $properties, array $columns): void
+    {
+        if (! in_array($table, $event->tables(), true)) {
+            throw new InvalidArgumentException("Event {$event->value} is not recorded in {$table}_activity.");
+        }
+        $row->forceFill($columns + [
+            'actor_id' => $actorId,
+            'event' => $event->value,
+            'properties' => self::checked($event, $properties),
+        ]);
+        $row->save();
+    }
+
+    /**
+     * @param  array<string, mixed>  $properties
+     * @return array<string, mixed>
+     */
+    public static function checked(ActivityEvent $event, array $properties): array
+    {
+        $rules = $event->properties();
+        foreach ($properties as $key => $value) {
+            $rule = $rules[$key] ?? throw new InvalidArgumentException("{$event->value} has no property '{$key}'.");
+            [$kind, $allowed] = array_pad(explode(':', $rule, 2), 2, '');
+            $values = explode(',', $allowed);
+            $ok = match ($kind) {
+                'enum' => is_string($value) && in_array($value, $values, true),
+                'list' => is_array($value) && array_is_list($value) && self::allIn($value, $values),
+                'int' => is_int($value),
+                'bool' => is_bool($value),
+                default => false,
+            };
+            if (! $ok) {
+                throw new InvalidArgumentException("{$event->value}.{$key} must be {$rule}.");
+            }
+        }
+
+        return $properties;
+    }
+
+    /**
+     * @param  list<mixed>  $items
+     * @param  list<string>  $allowed
+     */
+    private static function allIn(array $items, array $allowed): bool
+    {
+        foreach ($items as $item) {
+            if (! is_string($item) || ! in_array($item, $allowed, true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
