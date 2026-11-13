@@ -39,7 +39,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   and scheduling `files:prune` (TD-026, P1-05)
 - Commits: `0a66f5d` (inventory and plan), `79acbca` (rulings), `11b8e81` (S1), `cfb7800` (S2),
   `ee2d073` (S3), `8b27816` (S4), `101920c` (S5), `986e5cb` (docs), the walk-and-clearance commit,
-  the CI-run docs commit
+  the CI-run docs commit · Chunk-branch CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/43352544865 (all five jobs green at `36b6e81`)
 - Walk: passed 2026-11-13, W1–W8 (`P1-04-walk.md`); the CI workflow change cleared by Claude;
   Claude cleared the push
 - Review: docs/reviews/P1-04-review.md

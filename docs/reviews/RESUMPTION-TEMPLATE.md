@@ -31,7 +31,7 @@ to `resumption-history.md`._
 - Open threads:
   - Walk passed 2026-11-13, W1–W8 at `986e5cb` (`P1-04-walk.md`); the CI workflow change and the
     push were cleared by Claude. First CI run with `gd`/`exif`, the image worker check and the
-    upload e2e against the SeaweedFS service.
+    upload e2e against the SeaweedFS service: green at `36b6e81`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43352544865.
   - Tech debt TD-026 to TD-031 (prune scheduling, `incoming` lifecycle, virus scanning, crop tool,
     the old platform's key defect as a recorded decision, a dev-only Team-page warning). TD-015 and
     TD-022 now trigger at P1-07.

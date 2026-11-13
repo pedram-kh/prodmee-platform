@@ -2,7 +2,7 @@
 
 Status: **Cleared — walk passed** (2026-11-13; walk: `P1-04-walk.md`, W1–W8 OK at `986e5cb`; the
 CI workflow change cleared by Claude) · Branch: `chunk/p1-04-profiles-files` (from `main`
-`d857294`) · Pushed after clearance (`chunk/p1-04-profiles-files`, then `main` by fast-forward
+`d857294`) · **Chunk branch CI: all five jobs green at `36b6e81`**: https://github.com/pedram-kh/prodmee-platform/actions/runs/43352544865 · Pushed after clearance (`chunk/p1-04-profiles-files`, then `main` by fast-forward
 after a green run at that exact commit, TD-008)
 
 Commits:
@@ -233,8 +233,21 @@ BR1–BR19 all failed as expected; see `P1-04-break-reverts.md` for the table an
 ## CI
 
 The workflow change (`.github/workflows/ci.yml`: the three `setup-php` steps now name `gd, exif`;
-`actionlint` passes) was cleared by Claude on 2026-11-13. The chunk-branch run is recorded by the
-CI-run docs commit. The e2e build gets
+`actionlint` passes) was cleared by Claude on 2026-11-13.
+
+`chunk/p1-04-profiles-files` pushed at `36b6e81` (`P1-04: walk and clearance`): https://github.com/pedram-kh/prodmee-platform/actions/runs/43352544865,
+**all five jobs green**. This was the first CI run with `gd`/`exif`, the image worker check and the
+upload e2e against the SeaweedFS service.
+- api: 1 m 23 s
+- web: 1 m 04 s
+- contract: 1 m 04 s
+- e2e: 2 m 27 s (12 passed in 53.6 s)
+- image: 4 m 31 s
+
+The log shows `PASS  5b. worker processed an image … → 40×40 WebP`, `PASS  6. gd (JPEG, PNG, WebP)
+and exif loaded` and `PASS  storage origin: only in img-src and connect-src when set`.
+
+`main` fast-forwards to the chunk tip after a green run at that exact commit (TD-008). The e2e build gets
 `VITE_STORAGE_ORIGIN` from `playwright.config.ts` itself, so the workflow needs no new environment
 variable.
 
