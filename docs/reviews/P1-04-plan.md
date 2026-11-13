@@ -709,3 +709,93 @@ every new field. Upload rejection reasons are error codes in the envelope (`uplo
 ## Deploy-log entry
 
 deploy-log entry: none (no environment yet).
+
+## Addendum — C2: pruning stored objects (2026-11-13)
+
+`php artisan files:prune [--dry-run] [--limit=N]` (Platform) removes the **stored objects** of
+files that are no longer needed:
+- it sets `purged_at` on the row;
+- it never deletes a row: rows stay as the record of what was uploaded (STANDARDS §2.5).
+
+It is a data change, so it is a command with a dry run and a count summary (STANDARDS §2.3).
+
+| Case | Condition | Retention before its objects are removed |
+|---|---|---|
+| Pending, never confirmed | `status = pending` | 24 hours after `created_at` (the policy expires after 5 minutes) |
+| Rejected | `status = rejected` | 24 hours after `updated_at` (the job already deleted `incoming`; prune removes any leftover) |
+| Replaced photo or logo | soft-deleted when the new one became ready | 30 days after `deleted_at` |
+| Removed photo or logo, or any other soft-deleted file | `deleted_at` set | 30 days after `deleted_at` |
+
+Rules:
+- **A file still referenced is never removed,** whatever its state:
+  - `profiles.photo_file_id` for user files;
+  - `companies.logo_file_id` for company files.
+
+  Each collection's owning domain answers "is this file referenced?" through its `Services`.
+- **Company files are pruned company by company.** The command lists company ids through
+  `Tenancy\Services`. It runs each company inside `CurrentCompany::runAs($id)`, setter S3: the
+  command names its company explicitly, and `tenancy.md` lists the file. So no cross-tenant read is
+  added.
+- **Limits:** `--limit` caps the number of rows handled in one run (default 500). The summary counts
+  candidates, referenced and skipped, removed and failed, per table and per case.
+- **Dry run:** it reports the same counts and changes nothing: no object deleted, no row updated.
+- **Schema:** `purged_at?` is added to both file tables in S1 (in the same new migrations).
+- **Scheduling it** (daily) is tech debt, trigger P1-05 (Horizon and the scheduler).
+
+Tests (added to "Tests (by name)"):
+- 44 `files:prune --dry-run changes nothing` (objects and rows unchanged; counts reported)
+- 45 `files:prune removes objects past retention and sets purged_at, and never touches a referenced
+  file` (a soft-deleted file still referenced by a profile or a company is kept)
+- 46 `files:prune respects --limit and leaves files inside their retention period alone`
+- 47 `files:prune runs company files inside each company only`
+
+Break-revert: BR18, drop the "still referenced" check, which fails 45.
+
+## Rulings
+
+Cleared to build on 2026-11-13 by Claude (CTO), relayed by Pedram.
+
+- **P1–P16 = A throughout:**
+  - two file tables;
+  - a presigned POST policy;
+  - GD in the worker, WebP at 512 and 128;
+  - photo 8 MB, logo 2 MB;
+  - the original deleted;
+  - presigned GETs in 5-minute windows;
+  - visibility as proposed, default `private`;
+  - one PUT for the profile;
+  - six link keys, at most 6 languages;
+  - the logo on Settings and beside the switcher;
+  - the `storage:cors` command;
+  - `VITE_STORAGE_ORIGIN`;
+  - a popover mini card;
+  - company settings for owners and admins;
+  - 20 upload requests per user per hour.
+- **Cleared dependencies:** the `gd` and `exif` extensions, `VITE_STORAGE_ORIGIN`, and the CI
+  workflow change.
+- **Confirmed by Pedram:** photos on the Team list and in the sidebar, as an addition to the
+  prototype.
+
+Conditions:
+- **C1. Private profiles and externals.** "Members of a company you are both active in" follows the
+  member-list rule (`MembershipPolicy::viewAny`). An external does not see other members' private
+  profiles or photos through the company route.
+  - Negative tests, "eligible in every way but one": same company, active, but external.
+  - A break-revert (BR19).
+- **C2. Clean-up.** The `files:prune [--dry-run] [--limit]` command, with the retention periods in
+  the addendum above.
+  - A tech-debt row for scheduling it (trigger P1-05).
+  - Tests: the dry run changes nothing; a referenced file is never removed.
+- **C3.** `smoke-image.sh` asserts that `gd` (with WebP support) and `exif` are loaded in the image,
+  and that the worker role can process one image end to end.
+- **C4. The old-platform finding** is recorded:
+  - in the review, as an inventory finding;
+  - in `MIGRATION-PLAN.md`, as a note for the import: stored file keys from the old platform must
+    be validated against their project's prefix before being copied.
+- **C5.** These rulings are appended here.
+- **C6. The old platform is not fixed** (Pedram, 2026-11-13); it is retired at the phase 8 cutover.
+  `tech-debt.md` records it as a "Recorded decision (not debt)": what the defect is, who can exploit
+  it, why it is accepted, and that it ends at cutover. The old repository is not touched.
+
+Process: build S1–S7 on this branch, each sub-step green. The CI workflow changes need workflow
+clearance before any push, as in P1-03. Nothing is pushed.
