@@ -326,6 +326,10 @@ application refuses.
 This section, the break-reverts in `P1-06-break-reverts.md`, the dev database evidence, and the F1
 trap in the resumption notes.
 
+## CI
+
+First CI run of the chunk branch: all five jobs green (`api`, `web`, `contract`, `image`, `e2e`) at `5a6a4c9`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43623155266.
+
 ## Walk fixes (W1–W5)
 
 Pedram's walk with a real key failed at W2: every message ended in "Something went wrong in

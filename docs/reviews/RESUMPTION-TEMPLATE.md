@@ -20,9 +20,9 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-14 (P1-06)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-06: walk and clearance` on `chunk/p1-06-sicala`, not pushed. The walk passed. The
-  paging added after the walk-fix review (`b373381`) awaits Claude's clearance; then push, CI,
-  and fast-forward `main`. `main` is at `8443042` (P1-05).
+- HEAD: `P1-06: CI run recorded` on `chunk/p1-06-sicala`; `main` fast-forwards to it after a
+  green run at that exact commit (TD-008). The walk passed, and Claude cleared every commit.
+  First chunk-branch CI: green at `5a6a4c9`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43623155266.
 - Done:
   - P1-06 S1–S7: Sícala core. Our provider layer over `anthropic-ai/sdk` with a scripted fake;
     conversations with history, rename, delete and titles (C7); four tools (C6); proposals bound

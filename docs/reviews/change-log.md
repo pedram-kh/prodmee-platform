@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P1-06 — Sícala core, with usage, cost and caps — Walk passed; awaiting push clearance
+### P1-06 — Sícala core, with usage, cost and caps — Landed
 - Why: the assistant every later chunk adds abilities to; it reads and proposes, a person confirms,
   and every call is priced and capped
 - What:
@@ -41,8 +41,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   (TD-037)
 - Commits: `db3cef1` (inventory and plan), `38f0447` (S1), `5c9556c` (S2), `d51b7ae` (S3),
   `733d61f` (S4), `ab1618b` (S5), `326693a` (S6), `7752e4a` (cost display), `e243b95` (docs),
-  `030d4e6` (review fixes), `462901e` (walk fixes), `b373381` (Recent activity paged), the walk
-  and clearance commit
+  `030d4e6` (review fixes), `462901e` (walk fixes), `b373381` (Recent activity paged), `4639cb1`
+  (e2e fix), `047555a` (walk and clearance), `5a6a4c9` (walk record), the CI-run docs commit ·
+  Chunk-branch CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/43623155266 (all five jobs green at `5a6a4c9`)
 - Review fixes:
   - F1: the test-database guard (`TestDatabases`, STANDARDS §2.10, CLAUDE.md §8). The dev
     database checked against the branch (`P1-06-dev-database.txt`).
