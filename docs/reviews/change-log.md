@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P1-07 — Admin screens, platform-admin second factor, account security — Cleared
+### P1-07 — Admin screens, platform-admin second factor, account security — Landed
 - Why: Prodmee's staff need to operate the platform (companies, accounts, usage, flags) without
   seeing inside customers' companies, behind a second factor; everyone needs to see and end their
   sign-ins and to leave a company. Closes phase 1.
@@ -45,8 +45,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   section's admin tab on detail pages; F7 `PmSwitch` for every on/off setting, and the Flags tab
   lists every company; F8 answered (the second factor is asked on entering the admin area, D5)
 - Commits: `0d944a5` (inventory and plan), `4cd7460` (S1), `10ca89d` (S2), `7206b31` (S3),
-  `537d511` (S4), `fc92d9f` (S5), `6b10035` (S6), `382c335` (docs), `6deb61a` (walk fixes), the
-  walk-and-clearance commit
+  `537d511` (S4), `fc92d9f` (S5), `6b10035` (S6), `382c335` (docs), `6deb61a` (walk fixes),
+  `858ff2b` (walk and clearance; CI green, https://github.com/pedram-kh/prodmee-platform/actions/runs/43654302667), the phase 1 close commit
+- Phase 1 closed 2026-11-15 (P1-01 to P1-07); `ACTIVE-PHASE.md` moves to phase 2 — Slate
 - Walk: passed (`P1-07-walk.md`): W1–W13 at `382c335`, F1–F7 re-walked at `6deb61a`; live-ai at
   `382c335`, 4 passed (US$0.00133). Claude reviewed `6deb61a` and cleared the push
 - Tech debt: closed TD-015, TD-021, TD-022, TD-032, TD-038, TD-044; opened TD-045 to TD-052;

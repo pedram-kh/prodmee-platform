@@ -18,14 +18,12 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-14 (P1-07)
-- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`). **P1-07 closes phase 1**
-  once it lands: then `ACTIVE-PHASE.md` moves to phase 2 at the phase boundary (re-read and re-date
-  CLAUDE.md).
-- HEAD: `P1-07: walk and clearance` on `chunk/p1-07-admin`. The walk passed (W1–W13 at `382c335`;
-  F1–F7 re-walked at `6deb61a`), live-ai passed (4 tests, US$0.00133), and Claude cleared the push.
-  Next: push, CI green, close phase 1 in the docs commit, fast-forward `main`. `main` is at
-  `52d851e` (P1-06) until then.
+### Close — 2026-11-15 (P1-07; phase 1 closed)
+- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`, changed 2026-11-15). Phase 1 — Foundation is
+  closed (P1-01 to P1-07). Re-read and re-date CLAUDE.md at the start of phase 2.
+- HEAD: `P1-07: close phase 1` on `chunk/p1-07-admin`, `main` fast-forwarded to it. CI was green at
+  `858ff2b` (https://github.com/pedram-kh/prodmee-platform/actions/runs/43654302667) and is
+  re-checked at the close commit and on `main`.
 - Done:
   - P1-07 S1–S7: the platform admin's second factor (own RFC 6238; pass on the token, 12 h,
     step-up 15 min; enrolment by an operator; lockout and replay in SQL; recovery codes); the
@@ -42,7 +40,8 @@ to `resumption-history.md`._
   - TD-052 (the console's first page is empty right after the code is accepted): Pedram deferred
     it to P2-01.
   - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
-- Next: after P1-07 lands, the phase 1 close and phase 2 (Slate).
+- Next: phase 2 (Slate), not started; its first chunk (P2-01) waits for Claude and Pedram. TD-052
+  is triggered by P2-01.
 - Owed deploy steps: none (no environment yet)
 - Traps learned:
   - **An answer for a scope no longer chosen.** A store that loads per scope (personal or company)

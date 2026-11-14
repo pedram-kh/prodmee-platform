@@ -1,6 +1,6 @@
 # P1-07 Admin screens, platform-admin second factor, account security — review
 
-Status: Cleared — walk passed (2026-11-15; walk fixes F1–F8 in `6deb61a`, `P1-07-walk.md`) · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-07-admin` · Not
+Status: Cleared — walk passed; landed, closes phase 1 (2026-11-15; walk fixes F1–F8 in `6deb61a`, `P1-07-walk.md`) · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-07-admin` · Not
 pushed · Closes phase 1
 
 ## What we built and why
@@ -112,7 +112,12 @@ No environment variable, no image change, no CI change, no new flag, no PHP pack
 - **C3:** the table below.
 - **C5:** the rulings are appended to the plan.
 
-## Phase 1 exit (C3)
+## Phase 1 exit (C3) — final
+
+**Final, 2026-11-15:** phase 1 is closed. The table and the audit below are the state at P1-07's
+landing. The walk passed and CI was green at `858ff2b` ([run 43654302667](https://github.com/pedram-kh/prodmee-platform/actions/runs/43654302667)), all five jobs
+(api, web, contract, image, e2e).
+
 
 | Exit criterion (PHASES.md) | Proven by | Break-reverts |
 |---|---|---|
@@ -361,6 +366,11 @@ everywhere.
 ```bash
 cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && read -s "KEY?Anthropic key: " && echo && ANTHROPIC_API_KEY_LIVE=$KEY php vendor/bin/pest --group=live-ai; unset KEY
 ```
+
+## CI
+
+- `858ff2b` (`P1-07: walk and clearance`) on `chunk/p1-07-admin`: [run 43654302667](https://github.com/pedram-kh/prodmee-platform/actions/runs/43654302667), all five
+  jobs green (api, web, contract, image, e2e).
 
 ## Deploy-log entry
 
