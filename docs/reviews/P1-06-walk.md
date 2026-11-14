@@ -52,7 +52,9 @@ accepts any request. The review's "Walk fixes (W1–W5)" section has why, and wh
 - **Usage by model.** Calls, tokens and cost per model for the month, beside by person and by
   feature. Committed in `462901e`; Pedram looked at it and said it was fine.
 - **Recent activity paged.** A cursor-paged `GET /sicala/usage/calls` with "Load more". Committed
-  in `b373381`, after Claude's review of the walk fixes.
+  in `b373381`, after Claude's review of the walk fixes. Pedram checked it: with 19 calls, the
+  first page held them all and "Load more" was correctly hidden; after more messages it appeared
+  and worked.
 
 ## Opt-in live run
 
