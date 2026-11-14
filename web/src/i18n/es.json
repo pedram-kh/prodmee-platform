@@ -356,7 +356,9 @@
     "fields": {
       "name": "nombre",
       "default_locale": "idioma predeterminado",
-      "default_currency": "moneda predeterminada"
+      "default_currency": "moneda predeterminada",
+      "ai_model": "modelo de IA",
+      "ai_monthly_cap": "presupuesto mensual de IA"
     },
     "logo": {
       "set": "puso un logo nuevo",
@@ -366,7 +368,9 @@
       "company": {
         "created": "{subject} creó la empresa como propietario",
         "settings_changed": "{actor} cambió {fields} de la empresa",
-        "logo_changed": "{actor} {change}"
+        "logo_changed": "{actor} {change}",
+        "ai_key_set": "{actor} configuró la clave de IA propia de la empresa",
+        "ai_key_removed": "{actor} quitó la clave de IA propia de la empresa"
       },
       "invitation": {
         "created": "{actor} invitó a {subject} como {role}",
@@ -381,13 +385,22 @@
       },
       "flag": {
         "changed": "{actor} puso {flag} en {state}"
+      },
+      "sicala": {
+        "tool_proposed": "Sícala propuso para {actor}: {tool}",
+        "tool_confirmed": "{actor} confirmó: {tool}",
+        "tool_executed": "Sícala hizo para {actor}: {tool}",
+        "tool_rejected": "No se hizo para {actor}: {tool} ({reason})",
+        "tool_failed": "Sícala no pudo hacer para {actor}: {tool} ({reason})"
       }
     },
     "eventNames": {
       "company": {
         "created": "Empresa creada",
         "settings_changed": "Ajustes cambiados",
-        "logo_changed": "Logo cambiado"
+        "logo_changed": "Logo cambiado",
+        "ai_key_set": "Clave de IA configurada",
+        "ai_key_removed": "Clave de IA quitada"
       },
       "invitation": {
         "created": "Invitación enviada",
@@ -402,7 +415,28 @@
       },
       "flag": {
         "changed": "Función cambiada"
+      },
+      "sicala": {
+        "tool_proposed": "Propuesta de Sícala",
+        "tool_confirmed": "Cambio de Sícala confirmado",
+        "tool_executed": "Cambio de Sícala hecho",
+        "tool_rejected": "Cambio de Sícala no hecho",
+        "tool_failed": "Cambio de Sícala fallido"
       }
+    },
+    "tools": {
+      "get_my_profile": "leer su perfil",
+      "list_team_members": "consultar el equipo",
+      "update_my_profile": "actualizar su perfil",
+      "invite_member": "invitar a un miembro"
+    },
+    "reasons": {
+      "person": "rechazado",
+      "superseded": "sin confirmar",
+      "expired": "caducado",
+      "policy": "no permitido",
+      "invalid": "datos no válidos",
+      "error": "rechazado por el sistema"
     }
   },
   "signIns": {

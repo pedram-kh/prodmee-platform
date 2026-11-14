@@ -10,6 +10,8 @@ use App\Domain\Identity\Models\Profile;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Policies\ProfilePolicy;
 use App\Domain\Identity\Services\Profiles;
+use App\Domain\Identity\Sicala\Tools\GetMyProfile;
+use App\Domain\Identity\Sicala\Tools\UpdateMyProfile;
 use App\Domain\Platform\Services\Files;
 use App\Support\Security\Hmac;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -24,6 +26,12 @@ use Laravel\Sanctum\Sanctum;
  */
 class IdentityServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // Sícala tools this domain owns (P1-06, D3, C6).
+        $this->app->tag([GetMyProfile::class, UpdateMyProfile::class], 'sicala.tools');
+    }
+
     public function boot(): void
     {
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);

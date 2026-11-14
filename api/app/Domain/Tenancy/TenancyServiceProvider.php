@@ -11,6 +11,8 @@ use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Policies\CompanyPolicy;
 use App\Domain\Tenancy\Policies\InvitationPolicy;
 use App\Domain\Tenancy\Policies\MembershipPolicy;
+use App\Domain\Tenancy\Sicala\Tools\InviteMember;
+use App\Domain\Tenancy\Sicala\Tools\ListTeamMembers;
 use App\Support\Tenancy\CurrentCompany;
 use App\Support\Tenancy\WithCompany;
 use Illuminate\Support\Facades\Bus;
@@ -27,6 +29,8 @@ class TenancyServiceProvider extends ServiceProvider
     {
         // Scoped: forgotten by the queue worker before every job (inventory I2).
         $this->app->scoped(CurrentCompany::class);
+        // Sícala tools this domain owns (P1-06, D3, C6).
+        $this->app->tag([ListTeamMembers::class, InviteMember::class], 'sicala.tools');
     }
 
     public function boot(): void

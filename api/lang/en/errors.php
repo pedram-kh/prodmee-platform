@@ -22,4 +22,15 @@ return [
     'upload_missing' => 'The file did not finish uploading. Try again.',
     'upload_too_large' => 'The file is larger than allowed.',
     'upload_wrong_type' => 'This file is not a JPEG, PNG or WebP image.',
+    // Sícala (P1-06).
+    'sicala_proposal_closed' => 'This change was already decided, or is no longer valid.',
+    'sicala_busy' => 'Sícala is still answering. Wait for it to finish.',
+    'sicala_cap_reached' => 'This month\'s Sícala budget is used up. It resets on the 1st.',
+    'sicala_disabled' => 'Sícala is turned off for this company.',
+    'sicala_not_configured' => 'Sícala is not set up yet: no AI key is configured.',
+    'sicala_refused' => 'Sícala could not answer that. Try asking differently.',
+    'sicala_provider_unavailable' => 'Sícala is not available right now. Try again in a moment.',
+    'sicala_rate_limited' => 'The AI service is busy. Try again in a moment.',
+    'sicala_key_invalid' => 'The AI key was refused. An owner can check it in Settings → Sícala.',
+    'sicala_error' => 'Something went wrong in Sícala. Try again.',
 ];

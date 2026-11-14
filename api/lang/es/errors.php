@@ -22,4 +22,15 @@ return [
     'upload_missing' => 'El archivo no terminó de subirse. Inténtalo de nuevo.',
     'upload_too_large' => 'El archivo supera el tamaño permitido.',
     'upload_wrong_type' => 'Este archivo no es una imagen JPEG, PNG o WebP.',
+    // Sícala (P1-06).
+    'sicala_proposal_closed' => 'Este cambio ya se decidió o ya no es válido.',
+    'sicala_busy' => 'Sícala todavía está respondiendo. Espera a que termine.',
+    'sicala_cap_reached' => 'El presupuesto de Sícala de este mes se ha agotado. Se renueva el día 1.',
+    'sicala_disabled' => 'Sícala está desactivada en esta empresa.',
+    'sicala_not_configured' => 'Sícala aún no está configurada: no hay una clave de IA.',
+    'sicala_refused' => 'Sícala no pudo responder a eso. Prueba a preguntarlo de otra forma.',
+    'sicala_provider_unavailable' => 'Sícala no está disponible ahora. Inténtalo de nuevo en un momento.',
+    'sicala_rate_limited' => 'El servicio de IA está ocupado. Inténtalo de nuevo en un momento.',
+    'sicala_key_invalid' => 'La clave de IA fue rechazada. Un propietario puede revisarla en Ajustes → Sícala.',
+    'sicala_error' => 'Algo salió mal en Sícala. Inténtalo de nuevo.',
 ];

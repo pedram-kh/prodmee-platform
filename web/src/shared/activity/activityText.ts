@@ -15,6 +15,13 @@ export const COMPANY_EVENTS = [
   'member.disabled',
   'member.enabled',
   'flag.changed',
+  'company.ai_key_set',
+  'company.ai_key_removed',
+  'sicala.tool_proposed',
+  'sicala.tool_confirmed',
+  'sicala.tool_executed',
+  'sicala.tool_rejected',
+  'sicala.tool_failed',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
@@ -34,5 +41,7 @@ export function activityText(e: ActivityEntryResource, t: T): string {
     change: typeof p['change'] === 'string' ? t(`activity.logo.${p['change']}`) : '',
     flag: typeof p['flag'] === 'string' ? p['flag'] : '',
     state: p['to'] === true ? t('activity.on') : t('activity.off'),
+    tool: typeof p['tool'] === 'string' ? t(`activity.tools.${p['tool']}`) : '',
+    reason: typeof p['reason'] === 'string' ? t(`activity.reasons.${p['reason']}`) : '',
   })
 }

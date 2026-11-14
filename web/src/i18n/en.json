@@ -356,7 +356,9 @@
     "fields": {
       "name": "name",
       "default_locale": "default language",
-      "default_currency": "default currency"
+      "default_currency": "default currency",
+      "ai_model": "AI model",
+      "ai_monthly_cap": "monthly AI budget"
     },
     "logo": {
       "set": "set a new logo",
@@ -366,7 +368,9 @@
       "company": {
         "created": "{subject} created the company as its owner",
         "settings_changed": "{actor} changed the company's {fields}",
-        "logo_changed": "{actor} {change}"
+        "logo_changed": "{actor} {change}",
+        "ai_key_set": "{actor} set the company's own AI key",
+        "ai_key_removed": "{actor} removed the company's own AI key"
       },
       "invitation": {
         "created": "{actor} invited {subject} as {role}",
@@ -381,13 +385,22 @@
       },
       "flag": {
         "changed": "{actor} turned {flag} {state}"
+      },
+      "sicala": {
+        "tool_proposed": "Sícala proposed for {actor}: {tool}",
+        "tool_confirmed": "{actor} confirmed: {tool}",
+        "tool_executed": "Sícala did for {actor}: {tool}",
+        "tool_rejected": "Not done for {actor}: {tool} ({reason})",
+        "tool_failed": "Sícala could not do for {actor}: {tool} ({reason})"
       }
     },
     "eventNames": {
       "company": {
         "created": "Company created",
         "settings_changed": "Settings changed",
-        "logo_changed": "Logo changed"
+        "logo_changed": "Logo changed",
+        "ai_key_set": "AI key set",
+        "ai_key_removed": "AI key removed"
       },
       "invitation": {
         "created": "Invitation sent",
@@ -402,7 +415,28 @@
       },
       "flag": {
         "changed": "Feature changed"
+      },
+      "sicala": {
+        "tool_proposed": "Sícala proposed",
+        "tool_confirmed": "Sícala change confirmed",
+        "tool_executed": "Sícala change done",
+        "tool_rejected": "Sícala change not done",
+        "tool_failed": "Sícala change failed"
       }
+    },
+    "tools": {
+      "get_my_profile": "read their profile",
+      "list_team_members": "looked up the team",
+      "update_my_profile": "update their profile",
+      "invite_member": "invite a member"
+    },
+    "reasons": {
+      "person": "rejected",
+      "superseded": "not confirmed",
+      "expired": "expired",
+      "policy": "not allowed",
+      "invalid": "invalid details",
+      "error": "refused"
     }
   },
   "signIns": {

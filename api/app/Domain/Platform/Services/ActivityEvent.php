@@ -28,8 +28,17 @@ enum ActivityEvent: string
     case MemberEnabled = 'member.enabled';
     case ProfileVisibilityChanged = 'profile.visibility_changed';
     case FlagChanged = 'flag.changed';
+    case CompanyAiKeySet = 'company.ai_key_set';
+    case CompanyAiKeyRemoved = 'company.ai_key_removed';
+    case SicalaToolProposed = 'sicala.tool_proposed';
+    case SicalaToolConfirmed = 'sicala.tool_confirmed';
+    case SicalaToolExecuted = 'sicala.tool_executed';
+    case SicalaToolRejected = 'sicala.tool_rejected';
+    case SicalaToolFailed = 'sicala.tool_failed';
 
     private const ROLES = 'enum:owner,admin,member,external';
+
+    private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member';
 
     /** @return list<'company'|'account'|'platform'> */
     public function tables(): array
@@ -38,6 +47,8 @@ enum ActivityEvent: string
             self::SignedIn, self::SignInFailed, self::Locked, self::SignedOut, self::AccountDisabled,
             self::ProfileVisibilityChanged => ['account'],
             self::FlagChanged => ['company', 'platform'],
+            // A tool run is recorded where its conversation lives: a company's or the person's own (P1-06 D4).
+            self::SicalaToolProposed, self::SicalaToolConfirmed, self::SicalaToolExecuted, self::SicalaToolRejected, self::SicalaToolFailed => ['company', 'account'],
             default => ['company'],
         };
     }
@@ -48,12 +59,15 @@ enum ActivityEvent: string
         return match ($this) {
             self::SignInFailed => ['reason' => 'enum:wrong_code,expired,already_used,code_not_valid'],
             self::AccountDisabled => ['tokens_revoked' => 'int'],
-            self::CompanySettingsChanged => ['fields' => 'list:name,default_locale,default_currency'],
+            self::CompanySettingsChanged => ['fields' => 'list:name,default_locale,default_currency,ai_model,ai_monthly_cap'],
             self::CompanyLogoChanged => ['change' => 'enum:set,removed'],
             self::InvitationCreated, self::InvitationResent, self::InvitationRevoked, self::InvitationAccepted => ['role' => self::ROLES],
             self::MemberRoleChanged => ['from' => self::ROLES, 'to' => self::ROLES],
             self::ProfileVisibilityChanged => ['from' => 'enum:public,connections,private', 'to' => 'enum:public,connections,private'],
-            self::FlagChanged => ['flag' => 'enum:mail.outbound', 'from' => 'bool', 'to' => 'bool'],
+            self::FlagChanged => ['flag' => 'enum:mail.outbound,sicala.enabled', 'from' => 'bool', 'to' => 'bool'],
+            // Tool names and statuses only: never an argument value or conversation text (C3).
+            self::SicalaToolProposed, self::SicalaToolConfirmed, self::SicalaToolExecuted => ['tool' => self::TOOLS],
+            self::SicalaToolRejected, self::SicalaToolFailed => ['tool' => self::TOOLS, 'reason' => 'enum:superseded,expired,policy,invalid,error,person'],
             default => [],
         };
     }

@@ -7,6 +7,7 @@
 
 use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Storage\ObjectStore;
+use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Tenancy\Mail\InvitationMail;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
@@ -164,4 +165,33 @@ function appSources(): array
     ksort($sources);
 
     return $sources;
+}
+
+/**
+ * Run as a member of a company, as SetCurrentCompany would for a request (P1-06: Sícala's tools
+ * check the same policies as the routes, which read the member's role).
+ *
+ * @template T
+ *
+ * @param  Closure(): T  $callback
+ * @return T
+ */
+function asMemberOf(Company $company, User $user, Closure $callback): mixed
+{
+    $membership = membershipOf($company, $user);
+    $current = app(CurrentCompany::class);
+    $current->enterAsMember($company->id, $membership->id, $membership->role->value);
+    try {
+        return $callback();
+    } finally {
+        $current->clear();
+    }
+}
+
+/** A Sícala tool context for a person, in a company (with their role) or personal. */
+function toolContext(User $user, ?Company $company = null): ToolContext
+{
+    $role = $company === null ? null : membershipOf($company, $user)->role->value;
+
+    return new ToolContext($user, $user->id, $company?->id, $role);
 }

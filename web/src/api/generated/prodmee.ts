@@ -1377,6 +1377,13 @@ export const V1CompanyActivityEvent = {
   memberdisabled: 'member.disabled',
   memberenabled: 'member.enabled',
   flagchanged: 'flag.changed',
+  companyai_key_set: 'company.ai_key_set',
+  companyai_key_removed: 'company.ai_key_removed',
+  sicalatool_proposed: 'sicala.tool_proposed',
+  sicalatool_confirmed: 'sicala.tool_confirmed',
+  sicalatool_executed: 'sicala.tool_executed',
+  sicalatool_rejected: 'sicala.tool_rejected',
+  sicalatool_failed: 'sicala.tool_failed',
 } as const
 
 export type V1CompanyActivity200Meta = {

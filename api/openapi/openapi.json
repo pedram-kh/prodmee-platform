@@ -538,7 +538,14 @@
                                 "member.role_changed",
                                 "member.disabled",
                                 "member.enabled",
-                                "flag.changed"
+                                "flag.changed",
+                                "company.ai_key_set",
+                                "company.ai_key_removed",
+                                "sicala.tool_proposed",
+                                "sicala.tool_confirmed",
+                                "sicala.tool_executed",
+                                "sicala.tool_rejected",
+                                "sicala.tool_failed"
                             ]
                         }
                     },
