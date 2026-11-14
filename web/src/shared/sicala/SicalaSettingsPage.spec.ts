@@ -93,6 +93,9 @@ describe('SicalaSettingsPage', () => {
     expect(wrapper.find('[data-test="sicala-key-input"]').exists()).toBe(true)
     expect(wrapper.get('[data-test="sicala-budget"]').text()).toBe('$12.40 of $50.00')
     expect(wrapper.get('[data-test="sicala-calls"]').text()).toBe('3')
+    // Under a cent: four decimals, not "$0.00".
+    expect(wrapper.text()).toContain('$0.0000')
+    expect(wrapper.text()).not.toContain('$0.00 ')
 
     vi.mocked(api.v1CompanyUpdate).mockResolvedValue(reply(200, { data: {} }))
     await wrapper.get('[data-test="sicala-model"]').setValue('claude-opus-5-5')

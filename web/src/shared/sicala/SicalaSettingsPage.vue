@@ -73,10 +73,16 @@ const models = computed<SelectOption[]>(() => [
     .map((m) => ({ value: m, label: MODEL_LABELS[m] ?? m })),
 ])
 
-const money = (micros: number) =>
-  new Intl.NumberFormat(locale.value, { style: 'currency', currency: 'USD' }).format(
-    micros / 1_000_000,
-  )
+// A Sícala call costs fractions of a cent: amounts under a cent show four decimals, not "$0.00".
+const money = (micros: number) => {
+  const digits = micros > 0 && micros < 10_000 ? 4 : 2
+  return new Intl.NumberFormat(locale.value, {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(micros / 1_000_000)
+}
 const tokens = (n: number) => new Intl.NumberFormat(locale.value).format(n)
 const isThisMonth = computed(() => month.value === new Date().toISOString().slice(0, 7))
 const monthLabel = computed(() =>
