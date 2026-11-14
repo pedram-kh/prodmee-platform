@@ -41,6 +41,12 @@ export interface ActivityEntryResource {
   properties: ActivityEntryResourceProperties
 }
 
+export interface CannotDisableSelf {
+  errorCode: string
+  status: number
+  messageKey: string
+}
+
 export type CompanyLogoUploadRequestContentType =
   (typeof CompanyLogoUploadRequestContentType)[keyof typeof CompanyLogoUploadRequestContentType]
 
@@ -153,6 +159,37 @@ export interface ConversationResource {
   createdAt: string
 }
 
+/**
+ * @nullable
+ */
+export type CreateCompanyRequestLocale =
+  (typeof CreateCompanyRequestLocale)[keyof typeof CreateCompanyRequestLocale] | null
+
+export const CreateCompanyRequestLocale = {
+  en: 'en',
+  es: 'es',
+} as const
+
+/**
+ * A new company and its first owner (P1-07, D4; P11 = A: a new owner gets an invited account).
+ */
+export interface CreateCompanyRequest {
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  name: string
+  /** @maxLength 254 */
+  ownerEmail: string
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  ownerName?: string | null
+  /** @nullable */
+  locale?: CreateCompanyRequestLocale
+}
+
 export type CreateInvitationRequestRole =
   (typeof CreateInvitationRequestRole)[keyof typeof CreateInvitationRequestRole]
 
@@ -214,6 +251,18 @@ export interface InvitationResource {
 export interface InvitationTokenRequest {
   /** @maxLength 200 */
   token: string
+}
+
+export interface LastOwnerOfCompanies {
+  errorCode: string
+  status: number
+  messageKey: string
+}
+
+export interface LastPlatformAdmin {
+  errorCode: string
+  status: number
+  messageKey: string
 }
 
 export interface LoginRequest {
@@ -471,6 +520,15 @@ export interface SetApiKeyRequest {
   key: string
 }
 
+/**
+ * Turn a registered flag on or off, globally or for one company (P1-07, D4).
+ */
+export interface SwitchFlagRequest {
+  value: boolean
+  /** @nullable */
+  companyId?: string | null
+}
+
 export type UpdateCompanyRequestDefaultLocale =
   (typeof UpdateCompanyRequestDefaultLocale)[keyof typeof UpdateCompanyRequestDefaultLocale]
 
@@ -577,6 +635,9 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   membership_enabled: 'membership_enabled',
   added_to_company: 'added_to_company',
   sicala_usage_warning: 'sicala_usage_warning',
+  company_suspended: 'company_suspended',
+  company_reactivated: 'company_reactivated',
+  member_left: 'member_left',
 } as const
 
 export type UpdateNotificationPreferencesRequestPreferencesItem = {
@@ -1454,6 +1515,141 @@ export type V1InvitationsAccept409Error = {
 
 export type V1InvitationsAccept409 = {
   error: V1InvitationsAccept409Error
+}
+
+export type V1AdminCompaniesIndexParams = {
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  query?: string | null
+  /**
+   * @maxLength 64
+   * @nullable
+   */
+  event?: string | null
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1AdminCompaniesIndex200DataItemOwnersItem = {
+  id: string
+  name: string
+  email: string
+}
+
+export type V1AdminCompaniesIndex200DataItem = {
+  id: string
+  name: string
+  slug: string
+  status: string
+  createdAt: string
+  members: number
+  owners: V1AdminCompaniesIndex200DataItemOwnersItem[]
+}
+
+export type V1AdminCompaniesIndex200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1AdminCompaniesIndex200 = {
+  data: V1AdminCompaniesIndex200DataItem[]
+  meta: V1AdminCompaniesIndex200Meta
+}
+
+export type V1AdminCompaniesShow200DataOwnersItem = {
+  id: string
+  name: string
+  email: string
+}
+
+export type V1AdminCompaniesShow200DataUsageTotals = {
+  calls: number
+  inputTokens: number
+  outputTokens: number
+  cacheReadTokens: number
+  cacheWriteTokens: number
+  costMicros: number
+  platformCostMicros: number
+}
+
+export type V1AdminCompaniesShow200DataUsageByModelItem = {
+  model: string
+  calls: number
+  costMicros: number
+}
+
+export type V1AdminCompaniesShow200DataUsage = {
+  month: string
+  totals: V1AdminCompaniesShow200DataUsageTotals
+  byModel: V1AdminCompaniesShow200DataUsageByModelItem[]
+}
+
+export type V1AdminCompaniesShow200DataFlagsItem = {
+  flag: string
+  value: boolean
+}
+
+export type V1AdminCompaniesShow200Data = {
+  id: string
+  name: string
+  slug: string
+  status: string
+  createdAt: string
+  members: number
+  owners: V1AdminCompaniesShow200DataOwnersItem[]
+  usage: V1AdminCompaniesShow200DataUsage
+  flags: V1AdminCompaniesShow200DataFlagsItem[]
+}
+
+export type V1AdminCompaniesShow200 = {
+  data: V1AdminCompaniesShow200Data
+}
+
+export type V1AdminCompaniesSuspend200DataOwnersItem = {
+  id: string
+  name: string
+  email: string
+}
+
+export type V1AdminCompaniesSuspend200Data = {
+  id: string
+  name: string
+  slug: string
+  status: string
+  createdAt: string
+  members: number
+  owners: V1AdminCompaniesSuspend200DataOwnersItem[]
+}
+
+export type V1AdminCompaniesSuspend200 = {
+  data: V1AdminCompaniesSuspend200Data
+}
+
+export type V1AdminCompaniesReactivate200DataOwnersItem = {
+  id: string
+  name: string
+  email: string
+}
+
+export type V1AdminCompaniesReactivate200Data = {
+  id: string
+  name: string
+  slug: string
+  status: string
+  createdAt: string
+  members: number
+  owners: V1AdminCompaniesReactivate200DataOwnersItem[]
+}
+
+export type V1AdminCompaniesReactivate200 = {
+  data: V1AdminCompaniesReactivate200Data
 }
 
 export type V1CompanyShow200 = {
@@ -2737,6 +2933,37 @@ export type V1CompanySicalaToolRunsReject503Error = {
 
 export type V1CompanySicalaToolRunsReject503 = {
   error: V1CompanySicalaToolRunsReject503Error
+}
+
+export type V1AdminFlagsIndex200DataItemOverridesItem = {
+  companyId: string
+  /** @nullable */
+  companyName: string | null
+  value: boolean
+}
+
+export type V1AdminFlagsIndex200DataItem = {
+  flag: string
+  scope: string
+  /** @nullable */
+  globalValue: boolean | null
+  overrides: V1AdminFlagsIndex200DataItemOverridesItem[]
+}
+
+export type V1AdminFlagsIndex200 = {
+  data: V1AdminFlagsIndex200DataItem[]
+}
+
+export type V1AdminFlagsUpdate200Data = {
+  flag: string
+  /** @nullable */
+  companyId: string | null
+  from: boolean
+  to: boolean
+}
+
+export type V1AdminFlagsUpdate200 = {
+  data: V1AdminFlagsUpdate200Data
 }
 
 export type V1Health200DataStatus =
@@ -4080,6 +4307,174 @@ export type V1CompanySicalaUsageCalls403 = {
   error: V1CompanySicalaUsageCalls403Error
 }
 
+export type V1AdminUsageParams = {
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month?: string
+}
+
+export type V1AdminUsage200DataTotals = {
+  calls: number
+  inputTokens: number
+  outputTokens: number
+  cacheReadTokens: number
+  cacheWriteTokens: number
+  costMicros: number
+  platformCostMicros: number
+}
+
+export type V1AdminUsage200DataRowsItem = {
+  companyId: string
+  /** @nullable */
+  companyName: string | null
+  model: string
+  calls: number
+  inputTokens: number
+  outputTokens: number
+  cacheReadTokens: number
+  cacheWriteTokens: number
+  costMicros: number
+  platformCostMicros: number
+}
+
+export type V1AdminUsage200Data = {
+  month: string
+  totals: V1AdminUsage200DataTotals
+  rows: V1AdminUsage200DataRowsItem[]
+}
+
+export type V1AdminUsage200 = {
+  data: V1AdminUsage200Data
+}
+
+export type V1AdminUsersIndexParams = {
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  query?: string | null
+  /**
+   * @maxLength 64
+   * @nullable
+   */
+  event?: string | null
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1AdminUsersIndex200DataItem = {
+  id: string
+  name: string
+  email: string
+  status: string
+  platformAdmin: boolean
+  companies: number
+  createdAt: string
+}
+
+export type V1AdminUsersIndex200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1AdminUsersIndex200 = {
+  data: V1AdminUsersIndex200DataItem[]
+  meta: V1AdminUsersIndex200Meta
+}
+
+export type V1AdminUsersShow200DataMembershipsItem = {
+  companyId: string
+  name: string
+  companyStatus: string
+  role: string
+  status: string
+}
+
+export type V1AdminUsersShow200Data = {
+  id: string
+  name: string
+  email: string
+  status: string
+  platformAdmin: boolean
+  createdAt: string
+  memberships: V1AdminUsersShow200DataMembershipsItem[]
+}
+
+export type V1AdminUsersShow200 = {
+  data: V1AdminUsersShow200Data
+}
+
+export type V1AdminUsersDisable200 =
+  | {
+      data: {
+        id: string
+        name: string
+        email: string
+        status: string
+        platformAdmin: boolean
+        createdAt: string
+        memberships: {
+          companyId: string
+          name: string
+          companyStatus: string
+          role: string
+          status: string
+        }[]
+      }
+    }
+  | CannotDisableSelf
+  | LastPlatformAdmin
+  | LastOwnerOfCompanies
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AdminUsersDisable409ErrorCode =
+  (typeof V1AdminUsersDisable409ErrorCode)[keyof typeof V1AdminUsersDisable409ErrorCode]
+
+export const V1AdminUsersDisable409ErrorCode = {
+  cannot_disable_self: 'cannot_disable_self',
+  last_platform_admin: 'last_platform_admin',
+  last_owner: 'last_owner',
+} as const
+
+export type V1AdminUsersDisable409Error = {
+  /** Stable machine-readable error code. */
+  code: V1AdminUsersDisable409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AdminUsersDisable409 = {
+  error: V1AdminUsersDisable409Error
+}
+
+export type V1AdminUsersEnable200DataMembershipsItem = {
+  companyId: string
+  name: string
+  companyStatus: string
+  role: string
+  status: string
+}
+
+export type V1AdminUsersEnable200Data = {
+  id: string
+  name: string
+  email: string
+  status: string
+  platformAdmin: boolean
+  createdAt: string
+  memberships: V1AdminUsersEnable200DataMembershipsItem[]
+}
+
+export type V1AdminUsersEnable200 = {
+  data: V1AdminUsersEnable200Data
+}
+
 export type v1InvitationsLookupResponse200 = {
   data: V1InvitationsLookup200
   status: 200
@@ -4239,6 +4634,246 @@ export const v1InvitationsAccept = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(invitationTokenRequest),
+  })
+}
+
+export type v1AdminCompaniesIndexResponse200 = {
+  data: V1AdminCompaniesIndex200
+  status: 200
+}
+
+export type v1AdminCompaniesIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminCompaniesIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AdminCompaniesIndexResponseSuccess = v1AdminCompaniesIndexResponse200 & {
+  headers: Headers
+}
+export type v1AdminCompaniesIndexResponseError = (
+  v1AdminCompaniesIndexResponse401 | v1AdminCompaniesIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1AdminCompaniesIndexResponse =
+  v1AdminCompaniesIndexResponseSuccess | v1AdminCompaniesIndexResponseError
+
+export const getV1AdminCompaniesIndexUrl = (params?: V1AdminCompaniesIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/companies?${stringifiedParams}`
+    : `/api/v1/admin/companies`
+}
+
+/**
+ * @summary Companies, newest first; `query` searches name and slug
+ */
+export const v1AdminCompaniesIndex = async (
+  params?: V1AdminCompaniesIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminCompaniesIndexResponse> => {
+  return apiFetch<v1AdminCompaniesIndexResponse>(getV1AdminCompaniesIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1AdminCompaniesStoreResponse200 = {
+  data: 201
+  status: 200
+}
+
+export type v1AdminCompaniesStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminCompaniesStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AdminCompaniesStoreResponseSuccess = v1AdminCompaniesStoreResponse200 & {
+  headers: Headers
+}
+export type v1AdminCompaniesStoreResponseError = (
+  v1AdminCompaniesStoreResponse401 | v1AdminCompaniesStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1AdminCompaniesStoreResponse =
+  v1AdminCompaniesStoreResponseSuccess | v1AdminCompaniesStoreResponseError
+
+export const getV1AdminCompaniesStoreUrl = () => {
+  return `/api/v1/admin/companies`
+}
+
+/**
+ * @summary Create a company with its first owner. A new owner gets an invited account and the "added to
+ * a company" email; they sign in with an email code. Needs a fresh second factor
+ */
+export const v1AdminCompaniesStore = async (
+  createCompanyRequest: CreateCompanyRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminCompaniesStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AdminCompaniesStoreResponse>(getV1AdminCompaniesStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createCompanyRequest),
+  })
+}
+
+export type v1AdminCompaniesShowResponse200 = {
+  data: V1AdminCompaniesShow200
+  status: 200
+}
+
+export type v1AdminCompaniesShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminCompaniesShowResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1AdminCompaniesShowResponseSuccess = v1AdminCompaniesShowResponse200 & {
+  headers: Headers
+}
+export type v1AdminCompaniesShowResponseError = (
+  v1AdminCompaniesShowResponse401 | v1AdminCompaniesShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1AdminCompaniesShowResponse =
+  v1AdminCompaniesShowResponseSuccess | v1AdminCompaniesShowResponseError
+
+export const getV1AdminCompaniesShowUrl = (company: string) => {
+  return `/api/v1/admin/companies/${company}`
+}
+
+/**
+ * @summary One company: owners, members, this month's Sícala usage by model, and its flag values
+ */
+export const v1AdminCompaniesShow = async (
+  company: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminCompaniesShowResponse> => {
+  return apiFetch<v1AdminCompaniesShowResponse>(getV1AdminCompaniesShowUrl(company), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1AdminCompaniesSuspendResponse200 = {
+  data: V1AdminCompaniesSuspend200
+  status: 200
+}
+
+export type v1AdminCompaniesSuspendResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminCompaniesSuspendResponseSuccess = v1AdminCompaniesSuspendResponse200 & {
+  headers: Headers
+}
+export type v1AdminCompaniesSuspendResponseError = v1AdminCompaniesSuspendResponse401 & {
+  headers: Headers
+}
+
+export type v1AdminCompaniesSuspendResponse =
+  v1AdminCompaniesSuspendResponseSuccess | v1AdminCompaniesSuspendResponseError
+
+export const getV1AdminCompaniesSuspendUrl = (company: string) => {
+  return `/api/v1/admin/companies/${company}/suspend`
+}
+
+/**
+ * @summary Suspend a company: its members are refused on their next request; its owners are told. Needs a fresh second factor
+ */
+export const v1AdminCompaniesSuspend = async (
+  company: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminCompaniesSuspendResponse> => {
+  return apiFetch<v1AdminCompaniesSuspendResponse>(getV1AdminCompaniesSuspendUrl(company), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1AdminCompaniesReactivateResponse200 = {
+  data: V1AdminCompaniesReactivate200
+  status: 200
+}
+
+export type v1AdminCompaniesReactivateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminCompaniesReactivateResponseSuccess = v1AdminCompaniesReactivateResponse200 & {
+  headers: Headers
+}
+export type v1AdminCompaniesReactivateResponseError = v1AdminCompaniesReactivateResponse401 & {
+  headers: Headers
+}
+
+export type v1AdminCompaniesReactivateResponse =
+  v1AdminCompaniesReactivateResponseSuccess | v1AdminCompaniesReactivateResponseError
+
+export const getV1AdminCompaniesReactivateUrl = (company: string) => {
+  return `/api/v1/admin/companies/${company}/reactivate`
+}
+
+/**
+ * @summary Reactivate a suspended company; its owners are told. Needs a fresh second factor
+ */
+export const v1AdminCompaniesReactivate = async (
+  company: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminCompaniesReactivateResponse> => {
+  return apiFetch<v1AdminCompaniesReactivateResponse>(getV1AdminCompaniesReactivateUrl(company), {
+    ...options,
+    method: 'POST',
   })
 }
 
@@ -5800,6 +6435,111 @@ export const v1CompanySicalaToolRunsReject = async (
   return apiFetch<v1CompanySicalaToolRunsRejectResponse>(getV1CompanySicalaToolRunsRejectUrl(run), {
     ...options,
     method: 'POST',
+  })
+}
+
+export type v1AdminFlagsIndexResponse200 = {
+  data: V1AdminFlagsIndex200
+  status: 200
+}
+
+export type v1AdminFlagsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminFlagsIndexResponseSuccess = v1AdminFlagsIndexResponse200 & {
+  headers: Headers
+}
+export type v1AdminFlagsIndexResponseError = v1AdminFlagsIndexResponse401 & {
+  headers: Headers
+}
+
+export type v1AdminFlagsIndexResponse =
+  v1AdminFlagsIndexResponseSuccess | v1AdminFlagsIndexResponseError
+
+export const getV1AdminFlagsIndexUrl = () => {
+  return `/api/v1/admin/flags`
+}
+
+export const v1AdminFlagsIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminFlagsIndexResponse> => {
+  return apiFetch<v1AdminFlagsIndexResponse>(getV1AdminFlagsIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1AdminFlagsUpdateResponse200 = {
+  data: V1AdminFlagsUpdate200
+  status: 200
+}
+
+export type v1AdminFlagsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminFlagsUpdateResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1AdminFlagsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AdminFlagsUpdateResponseSuccess = v1AdminFlagsUpdateResponse200 & {
+  headers: Headers
+}
+export type v1AdminFlagsUpdateResponseError = (
+  v1AdminFlagsUpdateResponse401 | v1AdminFlagsUpdateResponse404 | v1AdminFlagsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1AdminFlagsUpdateResponse =
+  v1AdminFlagsUpdateResponseSuccess | v1AdminFlagsUpdateResponseError
+
+export const getV1AdminFlagsUpdateUrl = (flag: string) => {
+  return `/api/v1/admin/flags/${flag}`
+}
+
+/**
+ * @summary Turn a flag on or off (globally, or for one company with `companyId`); answers with the value
+before and the value read back after. Needs a fresh second factor
+ */
+export const v1AdminFlagsUpdate = async (
+  flag: string,
+  switchFlagRequest: SwitchFlagRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminFlagsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AdminFlagsUpdateResponse>(getV1AdminFlagsUpdateUrl(flag), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(switchFlagRequest),
   })
 }
 
@@ -8005,5 +8745,248 @@ export const v1CompanySicalaUsageCalls = async (
   return apiFetch<v1CompanySicalaUsageCallsResponse>(getV1CompanySicalaUsageCallsUrl(params), {
     ...options,
     method: 'GET',
+  })
+}
+
+export type v1AdminUsageResponse200 = {
+  data: V1AdminUsage200
+  status: 200
+}
+
+export type v1AdminUsageResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminUsageResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AdminUsageResponseSuccess = v1AdminUsageResponse200 & {
+  headers: Headers
+}
+export type v1AdminUsageResponseError = (v1AdminUsageResponse401 | v1AdminUsageResponse422) & {
+  headers: Headers
+}
+
+export type v1AdminUsageResponse = v1AdminUsageResponseSuccess | v1AdminUsageResponseError
+
+export const getV1AdminUsageUrl = (params?: V1AdminUsageParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/usage?${stringifiedParams}`
+    : `/api/v1/admin/usage`
+}
+
+export const v1AdminUsage = async (
+  params?: V1AdminUsageParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminUsageResponse> => {
+  return apiFetch<v1AdminUsageResponse>(getV1AdminUsageUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1AdminUsersIndexResponse200 = {
+  data: V1AdminUsersIndex200
+  status: 200
+}
+
+export type v1AdminUsersIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminUsersIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AdminUsersIndexResponseSuccess = v1AdminUsersIndexResponse200 & {
+  headers: Headers
+}
+export type v1AdminUsersIndexResponseError = (
+  v1AdminUsersIndexResponse401 | v1AdminUsersIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1AdminUsersIndexResponse =
+  v1AdminUsersIndexResponseSuccess | v1AdminUsersIndexResponseError
+
+export const getV1AdminUsersIndexUrl = (params?: V1AdminUsersIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/users?${stringifiedParams}`
+    : `/api/v1/admin/users`
+}
+
+/**
+ * @summary Accounts, newest first; `query` searches name and email
+ */
+export const v1AdminUsersIndex = async (
+  params?: V1AdminUsersIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminUsersIndexResponse> => {
+  return apiFetch<v1AdminUsersIndexResponse>(getV1AdminUsersIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1AdminUsersShowResponse200 = {
+  data: V1AdminUsersShow200
+  status: 200
+}
+
+export type v1AdminUsersShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminUsersShowResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1AdminUsersShowResponseSuccess = v1AdminUsersShowResponse200 & {
+  headers: Headers
+}
+export type v1AdminUsersShowResponseError = (
+  v1AdminUsersShowResponse401 | v1AdminUsersShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1AdminUsersShowResponse =
+  v1AdminUsersShowResponseSuccess | v1AdminUsersShowResponseError
+
+export const getV1AdminUsersShowUrl = (user: string) => {
+  return `/api/v1/admin/users/${user}`
+}
+
+/**
+ * @summary One account and its companies (owned first)
+ */
+export const v1AdminUsersShow = async (
+  user: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminUsersShowResponse> => {
+  return apiFetch<v1AdminUsersShowResponse>(getV1AdminUsersShowUrl(user), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1AdminUsersDisableResponse200 = {
+  data: V1AdminUsersDisable200
+  status: 200
+}
+
+export type v1AdminUsersDisableResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminUsersDisableResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1AdminUsersDisableResponse409 = {
+  data: V1AdminUsersDisable409
+  status: 409
+}
+
+export type v1AdminUsersDisableResponseSuccess = v1AdminUsersDisableResponse200 & {
+  headers: Headers
+}
+export type v1AdminUsersDisableResponseError = (
+  v1AdminUsersDisableResponse401 | v1AdminUsersDisableResponse404 | v1AdminUsersDisableResponse409
+) & {
+  headers: Headers
+}
+
+export type v1AdminUsersDisableResponse =
+  v1AdminUsersDisableResponseSuccess | v1AdminUsersDisableResponseError
+
+export const getV1AdminUsersDisableUrl = (user: string) => {
+  return `/api/v1/admin/users/${user}/disable`
+}
+
+/**
+ * @summary Disable an account and sign it out everywhere. Needs a fresh second factor
+ */
+export const v1AdminUsersDisable = async (
+  user: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminUsersDisableResponse> => {
+  return apiFetch<v1AdminUsersDisableResponse>(getV1AdminUsersDisableUrl(user), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1AdminUsersEnableResponse200 = {
+  data: V1AdminUsersEnable200
+  status: 200
+}
+
+export type v1AdminUsersEnableResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminUsersEnableResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1AdminUsersEnableResponseSuccess = v1AdminUsersEnableResponse200 & {
+  headers: Headers
+}
+export type v1AdminUsersEnableResponseError = (
+  v1AdminUsersEnableResponse401 | v1AdminUsersEnableResponse404
+) & {
+  headers: Headers
+}
+
+export type v1AdminUsersEnableResponse =
+  v1AdminUsersEnableResponseSuccess | v1AdminUsersEnableResponseError
+
+export const getV1AdminUsersEnableUrl = (user: string) => {
+  return `/api/v1/admin/users/${user}/enable`
+}
+
+/**
+ * @summary Enable a disabled account again; it signs in with an email code. Needs a fresh second factor
+ */
+export const v1AdminUsersEnable = async (
+  user: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminUsersEnableResponse> => {
+  return apiFetch<v1AdminUsersEnableResponse>(getV1AdminUsersEnableUrl(user), {
+    ...options,
+    method: 'POST',
   })
 }

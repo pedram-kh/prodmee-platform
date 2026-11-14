@@ -5,6 +5,7 @@ namespace App\Domain\Identity\Console;
 use App\Domain\Identity\Actions\DisableUser;
 use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Identity\Models\User;
+use App\Domain\Tenancy\Services\AdminCompanies;
 use Illuminate\Console\Command;
 
 /**
@@ -18,7 +19,7 @@ final class DisableUserCommand extends Command
 
     protected $description = 'Disable an account and revoke all its sign-in tokens';
 
-    public function handle(DisableUser $disable): int
+    public function handle(DisableUser $disable, AdminCompanies $companies): int
     {
         $email = User::normaliseEmail((string) $this->option('email'));
         $user = User::query()->where('email', $email)->first();
@@ -30,6 +31,14 @@ final class DisableUserCommand extends Command
         }
 
         $tokens = $user->tokens()->count();
+
+        // The last-owner rule (TD-021): a company must keep an owner.
+        $lastOwnerOf = $companies->lastOwnerOf($user->id);
+        if ($lastOwnerOf !== []) {
+            $this->error("{$email} is the last active owner of: ".implode(', ', array_column($lastOwnerOf, 'name')).'. Make someone else an owner first. Nothing was changed.');
+
+            return self::FAILURE;
+        }
 
         if ($this->option('dry-run')) {
             $this->info("Dry run: {$email} would be disabled and {$tokens} token(s) revoked (nothing written).");

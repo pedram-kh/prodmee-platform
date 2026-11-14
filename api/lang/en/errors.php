@@ -40,4 +40,7 @@ return [
     'second_factor_locked' => 'Too many wrong codes. Try again in 15 minutes.',
     'enrolment_closed' => 'Setting up a second factor is closed. Ask an operator to open it.',
     'second_factor_enrolled' => 'Your second factor is already set up.',
+    'cannot_disable_self' => 'You cannot disable your own account.',
+    'last_platform_admin' => 'This is the last active platform admin. Make another admin first.',
+    'last_owner_account' => 'This account is the last owner of a company. Make someone else an owner there first.',
 ];

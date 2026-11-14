@@ -40,4 +40,7 @@ return [
     'second_factor_locked' => 'Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos.',
     'enrolment_closed' => 'La configuración del segundo factor está cerrada. Pide a un operador que la abra.',
     'second_factor_enrolled' => 'Tu segundo factor ya está configurado.',
+    'cannot_disable_self' => 'No puedes desactivar tu propia cuenta.',
+    'last_platform_admin' => 'Es el último administrador de plataforma activo. Crea otro administrador primero.',
+    'last_owner_account' => 'Esta cuenta es la última propietaria de una empresa. Haz propietario a otra persona allí primero.',
 ];

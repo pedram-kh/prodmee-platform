@@ -25,6 +25,7 @@ return [
     'prohibited' => 'The :attribute field is prohibited.',
     'regex' => 'The :attribute field format is invalid.',
     'required' => 'The :attribute field is required.',
+    'flag_scope' => 'The company is required for a company flag, and not allowed for a global one.',
     'required_without' => 'The :attribute field is required when :values is not given.',
     'string' => 'The :attribute field must be a string.',
 
@@ -35,6 +36,10 @@ return [
     'boolean' => 'The :attribute field must be true or false.',
     'uuid' => 'The :attribute field must be a valid UUID.',
     'attributes' => [
+        'companyId' => 'company',
+        'ownerEmail' => 'owner\'s email',
+        'ownerName' => 'owner\'s name',
+        'value' => 'value',
         'query' => 'search',
         'recoveryCode' => 'recovery code',
         'title' => 'title',

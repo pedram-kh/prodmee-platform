@@ -2,14 +2,11 @@
 
 namespace App\Domain\Platform\Console;
 
+use App\Domain\Platform\Actions\SwitchFlag;
 use App\Domain\Platform\Services\Activity;
-use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Platform\Services\Flags;
 use App\Domain\Tenancy\Services\Companies;
-use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Turn a feature flag on or off, with a read-back (P1-05, D7; the admin screen is P1-07). Records
@@ -22,7 +19,7 @@ final class FeatureSetCommand extends Command
 
     protected $description = 'Turn a registered feature flag on or off and read it back';
 
-    public function handle(Flags $flags, Activity $activity, Companies $companies, CurrentCompany $current): int
+    public function handle(Flags $flags, Companies $companies, SwitchFlag $switch): int
     {
         $flag = (string) $this->argument('flag');
         $state = (string) $this->argument('state');
@@ -62,16 +59,7 @@ final class FeatureSetCommand extends Command
             return self::SUCCESS;
         }
 
-        $readBack = DB::transaction(function () use ($flags, $activity, $current, $flag, $to, $from, $company): bool {
-            $readBack = $flags->set($flag, $to, $company);
-            $properties = ['flag' => $flag, 'from' => $from, 'to' => $readBack];
-            $company === null
-                ? $activity->platform(ActivityEvent::FlagChanged, null, 'flag', null, $properties)
-                : $current->runAs($company, fn () => $activity->company(ActivityEvent::FlagChanged, null, 'flag', null, $properties));
-
-            return $readBack;
-        });
-        Log::info('flag.changed', ['flag' => $flag, 'company_id' => $company, 'from' => $from, 'to' => $readBack]);
+        $readBack = $switch($flag, $to, $company)['to'];
 
         if ($readBack !== $to) {
             $this->error("Read-back failed: {$flag} {$where} is ".($readBack ? 'on' : 'off').'.');

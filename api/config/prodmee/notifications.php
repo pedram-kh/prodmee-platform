@@ -12,6 +12,9 @@ return [
         'membership_enabled' => ['in_app' => true, 'email' => true],
         'added_to_company' => ['in_app' => true, 'email' => true],
         'sicala_usage_warning' => ['in_app' => true, 'email' => true],
+        'company_suspended' => ['in_app' => true, 'email' => true],
+        'company_reactivated' => ['in_app' => true, 'email' => true],
+        'member_left' => ['in_app' => true, 'email' => false],
     ],
 
     'retention' => [

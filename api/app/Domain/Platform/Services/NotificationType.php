@@ -12,6 +12,11 @@ enum NotificationType: string
     case AddedToCompany = 'added_to_company';
     // P1-06 (P4 = A): a company's Sícala spend reached 80% of its monthly cap.
     case SicalaUsageWarning = 'sicala_usage_warning';
+    // P1-07 (P9 = A): owners are told when Prodmee suspends or reactivates their company (they
+    // cannot open its activity while it is suspended), and when a member leaves (TD-022).
+    case CompanySuspended = 'company_suspended';
+    case CompanyReactivated = 'company_reactivated';
+    case MemberLeft = 'member_left';
 
     /** @return array<string, list<string>> data key => allowed values */
     public function data(): array

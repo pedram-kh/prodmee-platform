@@ -1,7 +1,11 @@
 <?php
 
+use App\Domain\Admin\Http\Controllers\CompaniesController as AdminCompaniesController;
+use App\Domain\Admin\Http\Controllers\FlagsController as AdminFlagsController;
 use App\Domain\Admin\Http\Controllers\PlatformActivityController;
 use App\Domain\Admin\Http\Controllers\SecondFactorController;
+use App\Domain\Admin\Http\Controllers\UsageController as AdminUsageController;
+use App\Domain\Admin\Http\Controllers\UsersController as AdminUsersController;
 use App\Domain\Identity\Http\Controllers\LoginController;
 use App\Domain\Identity\Http\Controllers\LogoutController;
 use App\Domain\Identity\Http\Controllers\MeController;
@@ -146,5 +150,21 @@ Route::middleware(['auth:sanctum', 'platform.admin'])->prefix('admin')->group(fu
 
     Route::middleware('second.factor')->group(function () {
         Route::get('/activity', PlatformActivityController::class)->name('v1.admin.activity');
+        Route::get('/companies', [AdminCompaniesController::class, 'index'])->name('v1.admin.companies.index');
+        Route::get('/companies/{company}', [AdminCompaniesController::class, 'show'])->whereUuid('company')->name('v1.admin.companies.show');
+        Route::get('/users', [AdminUsersController::class, 'index'])->name('v1.admin.users.index');
+        Route::get('/users/{user}', [AdminUsersController::class, 'show'])->whereUuid('user')->name('v1.admin.users.show');
+        Route::get('/usage', AdminUsageController::class)->name('v1.admin.usage');
+        Route::get('/flags', [AdminFlagsController::class, 'index'])->name('v1.admin.flags.index');
+
+        // Sensitive: a code entered in the last 15 minutes (P3 = A).
+        Route::middleware('second.factor:fresh')->group(function () {
+            Route::post('/companies', [AdminCompaniesController::class, 'store'])->name('v1.admin.companies.store');
+            Route::post('/companies/{company}/suspend', [AdminCompaniesController::class, 'suspend'])->whereUuid('company')->name('v1.admin.companies.suspend');
+            Route::post('/companies/{company}/reactivate', [AdminCompaniesController::class, 'reactivate'])->whereUuid('company')->name('v1.admin.companies.reactivate');
+            Route::post('/users/{user}/disable', [AdminUsersController::class, 'disable'])->whereUuid('user')->name('v1.admin.users.disable');
+            Route::post('/users/{user}/enable', [AdminUsersController::class, 'enable'])->whereUuid('user')->name('v1.admin.users.enable');
+            Route::put('/flags/{flag}', [AdminFlagsController::class, 'update'])->where('flag', '[a-z0-9_.]+')->name('v1.admin.flags.update');
+        });
     });
 });

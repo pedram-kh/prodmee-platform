@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Services;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Laravel\Pennant\Feature;
 use Throwable;
@@ -46,6 +47,39 @@ final class Flags
         Feature::flushCache();
 
         return $this->active($flag, $companyId);
+    }
+
+    /**
+     * Every registered flag for the admin console (P1-07, D4): its scope, the global value (global
+     * flags), and the companies that have their own value (company flags). Read from Pennant's
+     * `features` table, a platform table; a company override is a row whose scope names the
+     * company.
+     *
+     * @return list<array{flag: string, scope: string, globalValue: bool|null, overrides: list<array{companyId: string, value: bool}>}>
+     */
+    public function overview(?string $companyId = null): array
+    {
+        $out = [];
+        foreach (self::registered() as $flag => $definition) {
+            $overrides = [];
+            if ($definition['scope'] === 'company') {
+                $rows = DB::table('features')->where('name', $flag)->where('scope', 'like', 'company:%')
+                    ->when($companyId !== null, fn ($q) => $q->where('scope', 'company:'.$companyId))
+                    ->get(['scope', 'value']);
+                foreach ($rows as $row) {
+                    $scope = is_string($row->scope ?? null) ? $row->scope : '';
+                    $overrides[] = ['companyId' => substr($scope, strlen('company:')), 'value' => json_decode(is_string($row->value ?? null) ? $row->value : 'false') === true];
+                }
+            }
+            $out[] = [
+                'flag' => $flag,
+                'scope' => $definition['scope'],
+                'globalValue' => $definition['scope'] === 'global' ? $this->active($flag) : null,
+                'overrides' => $overrides,
+            ];
+        }
+
+        return $out;
     }
 
     public static function scope(?string $companyId): ?string

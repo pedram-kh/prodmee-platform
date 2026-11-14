@@ -24,6 +24,7 @@ return [
     'prohibited' => 'El campo :attribute no está permitido.',
     'regex' => 'El formato del campo :attribute no es válido.',
     'required' => 'El campo :attribute es obligatorio.',
+    'flag_scope' => 'La empresa es obligatoria para un indicador de empresa y no se permite en uno global.',
     'required_without' => 'El campo :attribute es obligatorio cuando no se indica :values.',
     'string' => 'El campo :attribute debe ser texto.',
 
@@ -34,6 +35,10 @@ return [
     'boolean' => 'El campo :attribute debe ser verdadero o falso.',
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
     'attributes' => [
+        'companyId' => 'empresa',
+        'ownerEmail' => 'email del propietario',
+        'ownerName' => 'nombre del propietario',
+        'value' => 'valor',
         'query' => 'búsqueda',
         'recoveryCode' => 'código de recuperación',
         'title' => 'título',
