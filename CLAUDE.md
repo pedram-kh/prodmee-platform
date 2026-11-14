@@ -146,3 +146,7 @@ migrations are always an explicit step, never on boot. `main` moves only by fast
 - Summarize instead of showing: test output, counts and diffs go in files verbatim
 - Filter away which test failed: e2e output is kept whole (`test-results/runs/`), and an
   unexplained failure is a STOP (tech debt TD-035)
+- Run an artisan command without `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty` and the test
+  database settings, or point a destructive command at a database that is not a test database.
+  `--env=testing` is not the test environment: without the file, Laravel loads `api/.env`. The
+  application now refuses both (STANDARDS §2.10, `TestDatabases`); the rule stands anyway

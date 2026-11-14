@@ -8,19 +8,62 @@
 
 import { getCompany, getRequestLocale, getToken, notifyUnauthorized, clearToken } from './session'
 
-export type SicalaEventName =
-  | 'message.start'
-  | 'text.delta'
-  | 'tool.status'
-  | 'tool.proposal'
-  | 'tool.result'
-  | 'conversation.title'
-  | 'error'
-  | 'message.end'
+// The events the API streams and their exact fields: the contract in
+// contracts/sicala-stream-events.json (P1-06 review fix F2). sicalaStream.spec.ts checks this table
+// against that file, and the API's StreamContractTest checks the server against it, so a new or
+// changed event fails one side until all three agree. The parser accepts nothing else.
+type FieldType = 'string' | 'string|null' | 'object<string>'
+
+export const SICALA_STREAM_EVENTS = {
+  'message.start': { conversationId: 'string', messageId: 'string|null' },
+  'text.delta': { text: 'string' },
+  'tool.status': { runId: 'string', tool: 'string', status: 'string' },
+  'tool.proposal': { runId: 'string', tool: 'string', summary: 'object<string>' },
+  'tool.result': {
+    runId: 'string',
+    tool: 'string',
+    status: 'string',
+    reason: 'string|null',
+    error: 'string|null',
+  },
+  'conversation.title': { conversationId: 'string', title: 'string' },
+  error: { code: 'string' },
+  'message.end': { status: 'string' },
+} as const satisfies Record<string, Record<string, FieldType>>
+
+export type SicalaEventName = keyof typeof SICALA_STREAM_EVENTS
 
 export interface SicalaEvent {
-  event: SicalaEventName | string
+  event: SicalaEventName
   data: Record<string, unknown>
+}
+
+const has = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key)
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function ofType(value: unknown, type: FieldType): boolean {
+  switch (type) {
+    case 'string':
+      return typeof value === 'string'
+    case 'string|null':
+      return typeof value === 'string' || value === null
+    case 'object<string>':
+      return isObject(value) && Object.values(value).every((v) => typeof v === 'string')
+  }
+}
+
+/** Whether an event is in the contract with exactly its fields, each of its type. */
+export function conforms(name: string, data: unknown): data is Record<string, unknown> {
+  if (!has(SICALA_STREAM_EVENTS, name) || !isObject(data)) return false
+  const fields: Record<string, FieldType> = SICALA_STREAM_EVENTS[name as SicalaEventName]
+  const sent = Object.keys(data)
+  return (
+    sent.length === Object.keys(fields).length &&
+    sent.every((key) => has(fields, key) && ofType(data[key], fields[key]!))
+  )
 }
 
 export interface StreamOutcome {
@@ -43,16 +86,15 @@ export function parseSse(buffer: string): { events: SicalaEvent[]; rest: string 
       else if (line.startsWith('data: ')) data.push(line.slice(6))
     }
     if (name === null) continue
-    let parsed: unknown = {}
+    let parsed: unknown = null
     try {
-      parsed = data.length ? JSON.parse(data.join('\n')) : {}
+      parsed = data.length ? JSON.parse(data.join('\n')) : null
     } catch {
-      parsed = {}
+      parsed = null
     }
-    events.push({
-      event: name,
-      data: parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {},
-    })
+    // Only an event of the contract, with exactly its fields: anything else is dropped.
+    if (!conforms(name, parsed)) continue
+    events.push({ event: name as SicalaEventName, data: parsed })
   }
   return { events, rest }
 }

@@ -20,8 +20,8 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-14 (P1-06)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-06: docs` on `chunk/p1-06-sicala`, not pushed; awaiting Claude's review and Pedram's
-  walk. `main` is at `8443042` (P1-05).
+- HEAD: `P1-06: review fixes` on `chunk/p1-06-sicala`, not pushed. Code review accepted with
+  F1–F3, now built; next is Pedram's walk. `main` is at `8443042` (P1-05).
 - Done:
   - P1-06 S1–S7: Sícala core. Our provider layer over `anthropic-ai/sdk` with a scripted fake;
     conversations with history, rename, delete and titles (C7); four tools (C6); proposals bound
@@ -30,20 +30,36 @@ to `resumption-history.md`._
     `sicala.enabled` flag, the company key; no content in logs or activity (C3).
   - Gate board in `P1-06-gate-board.txt`; break-reverts in `P1-06-break-reverts.md`; e2e 16/16
     (×3, dev, screenshots); screenshots 24–28.
+  - Review fixes:
+    - F1: `TestDatabases`. The testing environment boots only against `prodmee_test`,
+      `prodmee_smoke` and `prodmee_e2e`. The four destructive commands refuse every other
+      database, everywhere (STANDARDS §2.10, CLAUDE.md §8).
+    - F1(d): the dev database matches the branch (`P1-06-dev-database.txt`).
+    - F2: the shared stream contract `contracts/sicala-stream-events.json`, checked by the API
+      and the web (TD-043).
 - Open threads:
   - Pedram's walk W1–W12 (`P1-06-review.md`), with his own `ANTHROPIC_API_KEY` in `api/.env`.
   - Deviations in the review: no refusal fallback (TD-041), tools not `strict`, the panel is
     modal on desktop, SSE shapes not in OpenAPI, export and erasure not built (TD-042).
   - The S1 `migrate --env=testing` that reached the dev database (four empty tables, two nullable
-    columns); reported in the review.
-  - Tech debt TD-036 to TD-042; TD-030 widened (P13).
+    columns): its schema equals the branch's, so the walk's `migrate` runs only the six
+    conversation tables. `migrate:fresh` on the dev database is now refused.
+  - Tech debt TD-036 to TD-043; TD-030 widened (P13).
   - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
 - Next: after P1-06 lands, P1-07 (not started).
 - Owed deploy steps: none (no environment yet)
 - Traps learned:
-  - **`--env=testing` is not the test environment.** Without `PRODMEE_ENVIRONMENT_FILE` an
-    artisan command loads `api/.env` and its database. Every artisan command runs with the test
-    environment file.
+  - **`--env=testing` is not the test environment (F1, the second incident).** Without
+    `PRODMEE_ENVIRONMENT_FILE` an artisan command loads `api/.env` and its database. A habit
+    failed twice, so the application now refuses: `APP_ENV=testing` boots only against a test
+    database, and `migrate:fresh`, `migrate:refresh`, `migrate:reset` and `db:wipe` refuse any
+    other database everywhere (`TestDatabases`). Laravel fires `CommandStarting` only outside
+    unit tests, so a console guard alone misses `Artisan::call`; test each layer through its
+    wiring. Test such guards against a database that does not exist, so a missing guard cannot
+    drop anything.
+  - **A contract outside the OpenAPI spec needs both sides pinned to one file.** The SSE events
+    had types on the web and tests on the API, but nothing tied them together; a shared fixture
+    does (F2).
   - **A streamed body runs after the middleware has finished.** Anything the middleware set
     (the current company) is gone; re-enter it inside the stream, through a listed setter.
   - **`report($e)` writes a query exception's bindings.** Log the class and code, never the

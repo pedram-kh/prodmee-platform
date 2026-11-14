@@ -48,6 +48,13 @@ from Catalyst say so.
   Manager; fingerprint `APP_KEY` before and after every deploy. (Catalyst AH-067)
 - **§2.9 New tables get grants.** Every deploy with new tables checks the application's database role
   can use them. (Catalyst)
+- **§2.10 Only test databases are wiped, and tests use only test databases.** The test databases
+  are `prodmee_test`, `prodmee_smoke` and `prodmee_e2e`. With `APP_ENV=testing` the application
+  refuses to boot against any other database. `migrate:fresh`, `migrate:refresh`, `migrate:reset`
+  and `db:wipe` refuse any other database in every environment, including the developer's. The list
+  is a constant in `app/Support/Database/TestDatabases.php`, not configuration. Enforced by
+  `TestDatabaseGuardTest`. (P1-06 review F1, after an artisan command run with `--env=testing`
+  reached the developer's database a second time)
 
 ## §3 Tenancy and access
 

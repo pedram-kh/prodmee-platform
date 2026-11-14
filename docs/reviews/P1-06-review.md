@@ -1,6 +1,6 @@
 # P1-06 Sícala core, with usage, cost and caps — review
 
-Status: Ready for review · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-06-sicala` · Not
+Status: Code review accepted with fixes F1–F3, fixes built · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-06-sicala` · Not
 pushed
 
 ## What we built and why
@@ -45,7 +45,8 @@ Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23
 | S5 | `ab1618b` | The web panel and Settings → Sícala |
 | S6 | `326693a` | e2e, the live test, three fixes found by e2e |
 | Review fix | `7752e4a` | Costs under a cent show four decimals (BR20) |
-| Docs | (this commit) | Review, break-reverts, gate board, screenshots, docs, tech debt |
+| Docs | `e243b95` | Review, break-reverts, gate board, screenshots, docs, tech debt |
+| Review fixes | (this commit) | F1 the test-database guard; F2 the shared stream contract; F3 this record |
 
 **Changes for clearance, all cleared in the plan's rulings:**
 - the Composer package `anthropic-ai/sdk` `^1.8` (1.8.0);
@@ -124,8 +125,36 @@ overwritten.
 
 ## Gate board (final, verbatim)
 
-`P1-06-gate-board.txt`: the full output, kept verbatim, run on the final tree (staged), with full
-logs in `.gate-board/2026-11-14T12-45-55Z`. All 19 gates exit 0:
+After the review fixes, on the staged tree that is the `P1-06: review fixes` commit:
+`P1-06-gate-board.txt` (full output, verbatim), full logs in `.gate-board/2026-11-14T13-19-05Z`.
+All 19 gates exit 0:
+
+```
+exit=0  $ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+exit=0  $ cd api && composer test            Tests:    499 passed (2773 assertions)
+exit=0  $ cd api && composer analyse         [OK] No errors (Larastan, level max)
+exit=0  $ cd api && composer format:check
+exit=0  $ cd api && composer audit --no-dev
+exit=0  $ cd web && npm ci
+exit=0  $ cd web && npm run typecheck
+exit=0  $ cd web && npm run lint
+exit=0  $ cd web && npm run format:check
+exit=0  $ cd web && npm run test             Test Files  40 passed (40) · Tests  129 passed (129)
+exit=0  $ cd web && npm run i18n:check
+exit=0  $ cd web && npm audit --omit=dev
+exit=0  $ scripts/check-contract.sh          Contract check passed
+exit=0  $ cd web && npm run e2e              16 passed (52.0s)
+exit=0  $ cd web && npm run e2e:dev          16 passed (57.3s)
+exit=0  $ scripts/smoke-web.sh               Web smoke test passed
+exit=0  $ docker build -t prodmee-api:local api/
+exit=0  $ scripts/smoke-image.sh prodmee-api:local   Image smoke test passed
+exit=0  $ docker run … rhysd/actionlint:1.7.12   actionlint-ok
+```
+
+`composer test` went from 479 to 499: the 17 `TestDatabaseGuardTest` cases and the 3
+`StreamContractTest` cases. The web suite went from 126 to 129: the 3 contract specs.
+
+Before the review fixes, at `e243b95`: `.gate-board/2026-11-14T12-45-55Z`, all 19 gates exit 0:
 
 ```
 exit=0  $ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
@@ -154,15 +183,20 @@ it needs Pedram's key.
 
 ## Break-reverts
 
-All 23 cases fail as expected (`P1-06-break-reverts.md`).
+All 32 cases fail as expected (`P1-06-break-reverts.md`): the 23 built with the chunk, and the nine
+for the review fixes (F1a–F1e, F2a–F2d).
 
-Two first attempts survived, and neither showed a gap:
+Three first attempts survived, and none showed a gap in the code:
 - **C1a:** `confirm()` reloads the run from the database, so request input could not reach it
   that way. It is a second guard.
 - **BR18:** scoping the panel's styles does not break it, because the scope attribute does reach
   this panel's root.
 
-Both were redone against the claim itself and now fail.
+- **F1c:** the in-process test called the prohibit helper itself, so removing it from
+  `AppServiceProvider::boot()` went unseen. That was a gap in the test, not in the guard. The test
+  now boots the provider.
+
+All three were redone against the claim itself and now fail.
 
 ## End to end and screenshots
 
@@ -198,6 +232,95 @@ Both were redone against the claim itself and now fail.
 5. **Scramble** inferred the transcript as `unknown[]` and `''`. It is now typed through view
    classes (`TranscriptItemView`, `TranscriptRunView`), as P1-05 did for activity.
 
+## Code review fixes (F1–F3)
+
+The code review accepted the chunk with two required fixes.
+
+### F1. The test databases are guarded by structure
+
+This was the second time an artisan command run with `--env=testing` reached Pedram's dev
+database. `--env` only names the environment: without `PRODMEE_ENVIRONMENT_FILE`, Laravel still
+loads `api/.env` and its database. Being careful is no longer what protects the database; the
+application refuses.
+
+- **(a)** With `APP_ENV=testing` the application refuses to boot unless the default connection's
+  database is `prodmee_test`, `prodmee_smoke` or `prodmee_e2e`.
+  - The check is `TestDatabases::assertTestingDatabase`, called first in
+    `AppServiceProvider::register()`, before any query can run.
+  - It reads `DB_URL` the way Laravel will at connect time.
+  - The error names the database, for example: `Refusing to boot: APP_ENV is "testing" but the
+    database is "prodmee", which is not a test database (prodmee_test, prodmee_smoke,
+    prodmee_e2e).`
+- **(b)** `migrate:fresh`, `migrate:refresh`, `migrate:reset` and `db:wipe` run only against those
+  databases, in every environment (local, production, testing). There are two layers, because
+  Laravel fires `CommandStarting` only outside unit tests:
+  - every `artisan` process: a listener reads the connection the command will use (its
+    `--database` option or the default) and throws `Refusing to run <command>: the database is
+    "…"`;
+  - in-process calls (`Artisan::call`): each command's own `prohibit()` switch, set at boot from
+    the default connection.
+  - The list is a constant in `app/Support/Database/TestDatabases.php`, not configuration: no
+    environment variable can widen it.
+- **(c)** `TestDatabaseGuardTest` has 17 cases. Most start a real `php artisan` against
+  `prodmee_guard_probe`, a database that does not exist, so a missing guard fails to connect (a
+  different message) and can drop nothing. The cases cover:
+  - the incident itself (`migrate --env=testing`);
+  - `DB_URL`;
+  - all three allowed databases;
+  - each destructive command in `local` and `production`;
+  - the `--database` option;
+  - the listener's pass-through;
+  - the in-process switch through `AppServiceProvider::boot()`.
+
+  Break-reverts F1a–F1e. The rule is in `CLAUDE.md` §8, `STANDARDS.md` §2.10 and 07-TESTING.
+- **What changes for Pedram:** `php artisan migrate:fresh` (and the other three) on the dev
+  database `prodmee` is now refused. Recreating the dev database is a deliberate act outside
+  artisan (`dropdb`/`createdb`, then `migrate`).
+- **(d) What the incident created in the dev database**, read-only (SELECTs and `pg_dump
+  --schema-only`), verbatim in `P1-06-dev-database.txt`:
+  - The command (11:47:36Z) applied the five S1 migrations, `2026_11_14_100001` to `100005`,
+    batch 5. A check right after it found the four new tables in `prodmee` only (0 in
+    `prodmee_test` and `prodmee_e2e`).
+  - What exists there now:
+    - the tables `ai_model_prices`, `company_api_keys`, `company_usage_events` and
+      `user_usage_events`, all with 0 rows;
+    - the columns `company_settings.ai_model` and `ai_monthly_cap_micros`, null on every row.
+  - **The schema dump of those five tables is identical, line for line, to `prodmee_test`'s**,
+    which the suite builds from this branch's migrations. The S1 migration files have not changed
+    since (one commit, `38f0447`).
+  - The branch migrations missing from the dev database are exactly the six `2026_11_14_2000xx`
+    conversation, message and tool-run tables. No migration is in the dev table that is not on
+    the branch. **So the walk's `php artisan migrate` is a no-op for the five S1 migrations and
+    runs only those six.**
+
+### F2. The streaming events are a shared contract
+
+- `contracts/sicala-stream-events.json` lists all eight events and their exact fields: `string`,
+  `string|null` or `object<string>`, with an example of each.
+- **API:** `StreamContractTest` drives the real routes through every event: a read tool, a
+  proposal, a confirm and a provider failure. It decodes each event with JSON objects kept as
+  objects and checks:
+  - no event outside the contract;
+  - no field missing or added;
+  - every value of its type;
+  - every event of the contract sent at least once.
+
+  It also checks the fixture's own examples and the checker itself.
+- **Web:** `sicalaStream.ts` now holds the table `SICALA_STREAM_EVENTS`, the source of the
+  `SicalaEventName` type. The parser accepts only an event of the contract with exactly its fields,
+  and drops anything else. `sicalaStream.spec.ts` checks that:
+  - the table equals the fixture;
+  - every example parses exactly as sent;
+  - an unknown, extended, incomplete or mistyped event is dropped.
+- **A new or changed event fails one side until all three agree** (break-reverts F2a–F2d;
+  F2d changes the fixture alone and fails both sides).
+- **A formal schema is deferred:** TD-043. 04-API-DESIGN and 07-TESTING point at the fixture.
+
+### F3. This record
+
+This section, the break-reverts in `P1-06-break-reverts.md`, the dev database evidence, and the F1
+trap in the resumption notes.
+
 ## Deviations and honest limits
 
 1. **No server-side refusal fallback** (the plan had it on; TD-041). When it acts, part of a reply
@@ -208,9 +331,9 @@ Both were redone against the claim itself and now fail.
    rules anyway.
 3. **The panel is a modal dialog on desktop too** (the plan said non-modal). Focus stays in the
    panel while it is open; Escape and ✕ close it.
-4. **The SSE event shapes are not in the OpenAPI spec.** The plan had a `SicalaStreamEvent`
-   schema. They are typed in `web/src/api/sicalaStream.ts` and covered by its spec and the API's
-   stream tests.
+4. **The SSE events are not in the OpenAPI spec** (the plan had a `SicalaStreamEvent` schema).
+   Since review fix F2 they are a shared contract checked from both sides; a formal schema is
+   TD-043.
 5. **Export and erasure are stated, not built** (TD-042). The platform has no export or erasure
    command yet; the rules are in `pii-map.md`.
 6. **Personal usage has no screen yet** (TD-038, P1-07); the person's own cap still applies.
@@ -221,8 +344,8 @@ Both were redone against the claim itself and now fail.
    run without the test environment file, applied the S1 migrations to Pedram's local dev
    database: four new empty tables and two nullable columns, no rows. These are the migrations the
    walk applies anyway, so nothing was rolled back. Laravel also loaded `api/.env` for that command
-   and one `route:list` (I did not open the file). Since then every artisan command runs with the
-   test environment file.
+   and one `route:list` (I did not open the file). Review fix F1(d) confirms the dev database
+   matches this branch exactly, and F1 makes a repeat impossible.
 10. **The floating orb** sits over the bottom-right corner of long pages, as a floating button does
     (see the Settings → Sícala screenshot); it moves out of the way when the panel opens.
 11. **Costs under a cent** were first shown as $0.00. They now show four decimals (BR20).
@@ -238,11 +361,13 @@ Both were redone against the claim itself and now fail.
 - TD-040: re-evaluate `laravel/ai` (C4).
 - TD-041: no refusal fallback.
 - TD-042: export and erasure.
+- TD-043: the stream events have no formal schema (review fix F2).
 - TD-030 widened (P13).
 
 ## For Pedram's walk
 
-Setup (Docker running). The migrations add the Sícala tables and write no rows:
+Setup (Docker running). The migrations add the Sícala tables and write no rows; on your dev
+database they run only the six conversation tables (F1(d)):
 
 ```bash
 cd ~/Desktop/PROJECT/Gullio/prodmee-platform && git switch chunk/p1-06-sicala

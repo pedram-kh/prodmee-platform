@@ -1,0 +1,145 @@
+P1-06 review fix F1(d): what the S1 incident created in Pedram's dev database (prodmee),
+compared with what this branch's migrations create. Read-only: psql SELECTs and pg_dump --schema-only.
+Run 2026-11-14T13:11:57Z at e243b95 (+ uncommitted review fixes).
+
+The incident (session transcript, 2026-11-14T11:47:36Z): 'php artisan migrate --env=testing --database=pgsql'
+without PRODMEE_ENVIRONMENT_FILE. Its last lines:
+  2026_11_14_100004_create_company_usage_events_table ............ 7.66ms DONE
+  2026_11_14_100005_create_user_usage_events_table ............... 5.97ms DONE
+The check run right after it (11:47:43Z), tables found per database:
+  prodmee: 4 / prodmee_test: 0 / prodmee_e2e: 0
+
+$ psql -d prodmee: select id, migration, batch from migrations where migration like '2026_11_14%'
+23|2026_11_14_100001_add_ai_columns_to_company_settings_table|5
+24|2026_11_14_100002_create_ai_model_prices_table|5
+25|2026_11_14_100003_create_company_api_keys_table|5
+26|2026_11_14_100004_create_company_usage_events_table|5
+27|2026_11_14_100005_create_user_usage_events_table|5
+
+$ psql -d prodmee: row counts
+ai_model_prices|0
+company_api_keys|0
+company_usage_events|0
+user_usage_events|0
+company_settings rows with ai_model or ai_monthly_cap_micros set|0
+
+$ pg_dump --schema-only -t ai_model_prices -t company_api_keys -t company_usage_events -t user_usage_events -t company_settings
+  for prodmee (dev) and prodmee_test (rebuilt from this branch by the suite); diff:
+  (no differences: 104 lines each)
+
+$ branch migrations not in the dev migrations table (what the walk's php artisan migrate will run):
+2026_11_14_200001_create_company_ai_conversations_table
+2026_11_14_200002_create_user_ai_conversations_table
+2026_11_14_200003_create_company_ai_messages_table
+2026_11_14_200004_create_user_ai_messages_table
+2026_11_14_200005_create_company_ai_tool_runs_table
+2026_11_14_200006_create_user_ai_tool_runs_table
+
+$ migrations in the dev table but not on the branch:
+(none)
+
+The schema dumped for prodmee (identical for prodmee_test):
+CREATE TABLE public.ai_model_prices (
+    id uuid NOT NULL,
+    model character varying(64) NOT NULL,
+    currency character varying(3) NOT NULL,
+    input_per_mtok_micros bigint NOT NULL,
+    output_per_mtok_micros bigint NOT NULL,
+    cache_read_per_mtok_micros bigint NOT NULL,
+    cache_write_5m_per_mtok_micros bigint NOT NULL,
+    cache_write_1h_per_mtok_micros bigint NOT NULL,
+    long_prompt_threshold integer,
+    long_input_per_mtok_micros bigint,
+    long_output_per_mtok_micros bigint,
+    long_cache_read_per_mtok_micros bigint,
+    long_cache_write_5m_per_mtok_micros bigint,
+    long_cache_write_1h_per_mtok_micros bigint,
+    valid_from timestamp(0) without time zone NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+CREATE TABLE public.company_api_keys (
+    id uuid NOT NULL,
+    company_id uuid NOT NULL,
+    provider character varying(32) NOT NULL,
+    key_encrypted text NOT NULL,
+    last4 character varying(4) NOT NULL,
+    created_by uuid NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+CREATE TABLE public.company_settings (
+    id uuid NOT NULL,
+    company_id uuid NOT NULL,
+    default_locale character varying(5) DEFAULT 'en'::character varying NOT NULL,
+    default_currency character(3) DEFAULT 'EUR'::bpchar NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    ai_model character varying(64),
+    ai_monthly_cap_micros bigint,
+    CONSTRAINT company_settings_currency_check CHECK ((default_currency ~ '^[A-Z]{3}$'::text)),
+    CONSTRAINT company_settings_locale_check CHECK (((default_locale)::text = ANY ((ARRAY['en'::character varying, 'es'::character varying, 'pt'::character varying, 'fr'::character varying])::text[])))
+);
+CREATE TABLE public.company_usage_events (
+    id uuid NOT NULL,
+    company_id uuid NOT NULL,
+    user_id uuid,
+    feature character varying(32) NOT NULL,
+    model character varying(64) NOT NULL,
+    conversation_id uuid,
+    key_source character varying(16) NOT NULL,
+    input_tokens integer DEFAULT 0 NOT NULL,
+    output_tokens integer DEFAULT 0 NOT NULL,
+    cache_read_tokens integer DEFAULT 0 NOT NULL,
+    cache_write_5m_tokens integer DEFAULT 0 NOT NULL,
+    cache_write_1h_tokens integer DEFAULT 0 NOT NULL,
+    cost_micros bigint NOT NULL,
+    currency character varying(3) NOT NULL,
+    created_at timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+CREATE TABLE public.user_usage_events (
+    id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    feature character varying(32) NOT NULL,
+    model character varying(64) NOT NULL,
+    conversation_id uuid,
+    key_source character varying(16) NOT NULL,
+    input_tokens integer DEFAULT 0 NOT NULL,
+    output_tokens integer DEFAULT 0 NOT NULL,
+    cache_read_tokens integer DEFAULT 0 NOT NULL,
+    cache_write_5m_tokens integer DEFAULT 0 NOT NULL,
+    cache_write_1h_tokens integer DEFAULT 0 NOT NULL,
+    cost_micros bigint NOT NULL,
+    currency character varying(3) NOT NULL,
+    created_at timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+ALTER TABLE ONLY public.ai_model_prices
+    ADD CONSTRAINT ai_model_prices_model_valid_from_unique UNIQUE (model, valid_from);
+ALTER TABLE ONLY public.ai_model_prices
+    ADD CONSTRAINT ai_model_prices_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.company_api_keys
+    ADD CONSTRAINT company_api_keys_company_id_provider_unique UNIQUE (company_id, provider);
+ALTER TABLE ONLY public.company_api_keys
+    ADD CONSTRAINT company_api_keys_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.company_settings
+    ADD CONSTRAINT company_settings_company_id_unique UNIQUE (company_id);
+ALTER TABLE ONLY public.company_settings
+    ADD CONSTRAINT company_settings_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.company_usage_events
+    ADD CONSTRAINT company_usage_events_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.user_usage_events
+    ADD CONSTRAINT user_usage_events_pkey PRIMARY KEY (id);
+CREATE INDEX company_usage_events_company_id_created_at_index ON public.company_usage_events USING btree (company_id, created_at);
+CREATE INDEX user_usage_events_user_id_created_at_index ON public.user_usage_events USING btree (user_id, created_at);
+ALTER TABLE ONLY public.company_api_keys
+    ADD CONSTRAINT company_api_keys_company_id_foreign FOREIGN KEY (company_id) REFERENCES public.companies(id);
+ALTER TABLE ONLY public.company_api_keys
+    ADD CONSTRAINT company_api_keys_created_by_foreign FOREIGN KEY (created_by) REFERENCES public.users(id);
+ALTER TABLE ONLY public.company_settings
+    ADD CONSTRAINT company_settings_company_id_foreign FOREIGN KEY (company_id) REFERENCES public.companies(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.company_usage_events
+    ADD CONSTRAINT company_usage_events_company_id_foreign FOREIGN KEY (company_id) REFERENCES public.companies(id);
+ALTER TABLE ONLY public.company_usage_events
+    ADD CONSTRAINT company_usage_events_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);
+ALTER TABLE ONLY public.user_usage_events
+    ADD CONSTRAINT user_usage_events_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);

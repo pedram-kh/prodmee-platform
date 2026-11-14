@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Support\Database\TestDatabases;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Dedoc\Scramble\Support\Generator\Server;
+use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Contracts\Config\Repository;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -15,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // F1 (P1-06 review): the testing environment boots only against a test database. Here,
+        // during registration, no query has run yet (no provider queries while registering).
+        TestDatabases::assertTestingDatabase($this->app->environment(), $this->config());
+
         // Scramble is a dev dependency: it generates the committed OpenAPI spec and is not
         // installed in production builds (P0-02, D4).
         if (class_exists(Scramble::class)) {
@@ -28,6 +36,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // F1 (P1-06 review): migrate:fresh, migrate:refresh, migrate:reset and db:wipe only against
+        // a test database, in every environment (TestDatabases explains the two layers).
+        TestDatabases::prohibitDestructiveCommands($this->config());
+        Event::listen(CommandStarting::class, fn (CommandStarting $event) => TestDatabases::guardCommand($event, $this->config()));
+
         if (class_exists(Scramble::class)) {
             // A relative server URL, so the spec does not depend on APP_URL and is identical
             // locally and in CI (the contract check compares it byte for byte).
@@ -40,5 +53,10 @@ class AppServiceProvider extends ServiceProvider
                 $openApi->components->addSecurityScheme('company', $company);
             });
         }
+    }
+
+    private function config(): Repository
+    {
+        return $this->app->make(Repository::class);
     }
 }

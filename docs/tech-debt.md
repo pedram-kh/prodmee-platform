@@ -41,6 +41,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-040 | `laravel/ai` not used; re-evaluate at its next major version | open | `laravel/ai` 2.0, or before writing a second provider |
 | TD-041 | No server-side refusal fallback: a refused request is not retried on another model | open | The first refusals seen in production usage |
 | TD-042 | No account export or erasure command yet; Sícala's rules are stated in pii-map | open | The account export and erasure work (PHASES.md "account export and erasure working") |
+| TD-043 | Sícala's streamed events are a shared JSON contract, not a formal schema in the OpenAPI spec | open | A second streaming endpoint, or a client generated from a schema for streams |
 
 ## Entry template
 
@@ -538,3 +539,16 @@ a ritual that was skipped, named.
 - Resolution: implement export and erasure for every domain, Sícala included, with tests.
 - Owner: Claude Code
 - Status: open
+
+### TD-043 — Sícala's stream events have no formal schema
+- Where: `contracts/sicala-stream-events.json`, `web/src/api/sicalaStream.ts`,
+  `api/tests/Feature/Sicala/StreamContractTest.php`
+- What we accepted: 2026-11-14, P1-06 review F2. The OpenAPI spec cannot describe a
+  `text/event-stream`, so the eight events are one shared JSON fixture: an API test proves the
+  server sends exactly those events and fields, and a web test proves the client accepts exactly
+  those. The web types are hand-written against it, not generated.
+- Risk: low. A change fails one side until the fixture and both sides agree; but the types are not
+  generated and the fixture knows three field types only.
+- Mitigation today: the parser drops any event that is not in the contract or not of its shape.
+- Triggered by: a second streaming endpoint, or a decision to generate stream types (for example
+  from AsyncAPI or a JSON Schema per event).

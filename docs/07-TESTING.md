@@ -37,6 +37,14 @@ Status: v1.4 · 2026-11-14 (P1-06: Sícala's scripted model and the live test) �
 - **No runner borrows a developer's `.env`:** Pest, e2e and `composer openapi` use the empty
   environment file; only the developer's own `php artisan serve`, `queue:work` and commands read
   `api/.env`.
+- **The test databases are guarded by structure** (STANDARDS §2.10, P1-06 review F1): with
+  `APP_ENV=testing` the application refuses to boot against any database but `prodmee_test`,
+  `prodmee_smoke` and `prodmee_e2e`. `migrate:fresh`, `migrate:refresh`, `migrate:reset` and
+  `db:wipe` refuse every other database, in every environment. `TestDatabaseGuardTest` runs real
+  `artisan` processes against a database that does not exist, so a missing guard fails to connect
+  and cannot drop anything.
+- **Contracts outside the OpenAPI spec** are shared fixtures checked from both sides: Sícala's
+  stream events (`contracts/sicala-stream-events.json`; `StreamContractTest`, `sicalaStream.spec.ts`).
 
 - Tests on Postgres everywhere (`STANDARDS.md` §4.2). Factories create a company and user context by
   default; a helper `actingInCompany($user, $company)` sets the tenant.

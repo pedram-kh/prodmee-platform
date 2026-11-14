@@ -1,7 +1,19 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { setCompany, setToken } from './session'
-import { parseSse, streamSicala, type SicalaEvent } from './sicalaStream'
+import { parseSse, SICALA_STREAM_EVENTS, streamSicala, type SicalaEvent } from './sicalaStream'
+
+// The shared contract of the streamed events (P1-06 review fix F2), the same file the API's
+// StreamContractTest reads. Resolved from the working directory (web/): jsdom has no file URL.
+interface StreamContract {
+  events: Record<string, { fields: Record<string, string>; example: Record<string, unknown> }>
+}
+const contract = JSON.parse(
+  readFileSync(resolve(process.cwd(), '../contracts/sicala-stream-events.json'), 'utf8'),
+) as StreamContract
+const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
 
 function streamOf(chunks: string[]): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder()
@@ -16,6 +28,34 @@ function streamOf(chunks: string[]): ReadableStream<Uint8Array> {
 afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.clear()
+})
+
+describe('the stream contract (contracts/sicala-stream-events.json)', () => {
+  it('the client knows exactly the events and fields of the contract', () => {
+    const fields = Object.fromEntries(
+      Object.entries(contract.events).map(([name, spec]) => [name, spec.fields]),
+    )
+    expect(SICALA_STREAM_EVENTS).toEqual(fields)
+  })
+
+  it('parses every event of the contract, exactly as sent', () => {
+    for (const [event, spec] of Object.entries(contract.events)) {
+      expect(parseSse(sse(event, spec.example)).events).toEqual([{ event, data: spec.example }])
+    }
+  })
+
+  it('drops an event that is not in the contract, or not of its shape', () => {
+    const example = contract.events['tool.proposal']!.example
+    const dropped = [
+      sse('tool.started', { runId: 'r' }), // not in the contract
+      sse('tool.proposal', { ...example, extra: 'x' }), // a field added
+      sse('tool.proposal', { runId: 'r', tool: 't' }), // a field missing
+      sse('tool.proposal', { ...example, summary: ['a'] }), // a field of another type
+      sse('message.end', null), // no object
+      'event: message.end\ndata: {not json\n\n',
+    ]
+    expect(parseSse(dropped.join('')).events).toEqual([])
+  })
 })
 
 describe('sicalaStream', () => {
@@ -35,7 +75,7 @@ describe('sicalaStream', () => {
       .mockResolvedValue(
         new Response(
           streamOf([
-            'event: message.start\ndata: {"messageId":"m"}\n\nevent: text.del',
+            'event: message.start\ndata: {"conversationId":"c","messageId":"m"}\n\nevent: text.del',
             'ta\ndata: {"text":"Hel"}\n\n: ping\n\n',
             'event: text.delta\ndata: {"text":"lo"}\n\nevent: message.end\ndata: {"status":"idle"}\n\n',
           ]),

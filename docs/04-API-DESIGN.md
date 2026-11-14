@@ -53,7 +53,9 @@ company), personal ones under `/me/sicala`; both have the same routes:
 - `GET` and `POST /sicala/conversations`; `GET`, `PATCH` (rename) and `DELETE /sicala/conversations/{id}`;
 - `POST /sicala/conversations/{id}/messages` `{text, screen?}`: a `text/event-stream` of
   `message.start`, `text.delta`, `tool.status`, `tool.proposal`, `conversation.title`, `error`
-  and `message.end` events, with `: ping` keep-alives;
+  and `message.end` events, with `: ping` keep-alives. The exact fields of every event are the
+  shared contract `contracts/sicala-stream-events.json`, checked on both sides (P1-06 review F2,
+  TD-043);
 - `POST /sicala/tool-runs/{id}/confirm` and `/reject`: the same stream, starting with
   `tool.result`. Confirm reads nothing from the request (C1);
 - `GET /sicala/usage?month=YYYY-MM`;

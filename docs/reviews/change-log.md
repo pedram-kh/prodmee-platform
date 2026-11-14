@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P1-06 — Sícala core, with usage, cost and caps — Ready for review
+### P1-06 — Sícala core, with usage, cost and caps — Code review accepted, review fixes built
 - Why: the assistant every later chunk adds abilities to; it reads and proposes, a person confirms,
   and every call is priced and capped
 - What:
@@ -40,7 +40,13 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   `sicala:prices` after migrating, and a load balancer that does not buffer `text/event-stream`
   (TD-037)
 - Commits: `db3cef1` (inventory and plan), `38f0447` (S1), `5c9556c` (S2), `d51b7ae` (S3),
-  `733d61f` (S4), `ab1618b` (S5), `326693a` (S6), `7752e4a` (cost display), the docs commit
+  `733d61f` (S4), `ab1618b` (S5), `326693a` (S6), `7752e4a` (cost display), `e243b95` (docs),
+  the review-fixes commit
+- Review fixes:
+  - F1: the test-database guard (`TestDatabases`, STANDARDS §2.10, CLAUDE.md §8). The dev
+    database checked against the branch (`P1-06-dev-database.txt`).
+  - F2: the shared stream contract (`contracts/sicala-stream-events.json`, TD-043).
+  - F3: recorded in the review.
 - Review: docs/reviews/P1-06-review.md
 
 ### P1-05 — Notifications, activity log, feature flags, Horizon and the scheduler — Landed

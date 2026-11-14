@@ -1,6 +1,6 @@
 # P1-06 break-reverts
 
-Status: Complete (BR1–BR20, C1a, C1b, C2, C3, C6; local) · 2026-11-14 · Author: Claude Code ·
+Status: Complete (BR1–BR20, C1a, C1b, C2, C3, C6, review fixes F1a–F1e, F2a–F2d; local) · 2026-11-14 · Author: Claude Code ·
 Branch `chunk/p1-06-sicala`
 
 Method (STANDARDS §4.1):
@@ -42,6 +42,15 @@ Method (STANDARDS §4.1):
 | BR18 | The panel is drawn on its own opaque surface | the panel's background made transparent | e2e `sicala` (desktop): `expectOverlay` "background is opaque (rgba(0, 0, 0, 0))" (first mutation survived: see below) | **Failed as expected** |
 | BR19 | Settings → Sícala loads on a direct page load (found by e2e) | the role watch not immediate | SicalaSettingsPage.spec | **Failed as expected** |
 | BR20 | Costs under a cent are shown, not "$0.00" (found in review) | always two decimals | SicalaSettingsPage.spec | **Failed as expected** |
+| F1a | APP_ENV=testing boots only against a test database (review F1a) | the boot check removed | TestDatabaseGuardTest | **Failed as expected** |
+| F1b | Every artisan process refuses a destructive command on another database (F1b) | the CommandStarting listener removed | TestDatabaseGuardTest | **Failed as expected** |
+| F1c | In-process calls are prohibited too (F1b) | the boot-time prohibit() removed | TestDatabaseGuardTest | **Failed as expected** (second attempt; see below) |
+| F1d | The `--database` option is read (F1b) | the listener checks the default connection only | TestDatabaseGuardTest | **Failed as expected** |
+| F1e | `DB_URL` is read as Laravel reads it (F1a) | the URL not parsed | TestDatabaseGuardTest | **Failed as expected** |
+| F2a | The server sends exactly the contract's fields (F2) | a field added to `message.end` | StreamContractTest | **Failed as expected** |
+| F2b | The server sends every event of the contract (F2) | `conversation.title` not sent | StreamContractTest | **Failed as expected** |
+| F2c | The client accepts exactly the contract (F2) | a field added on the web side only | sicalaStream.spec | **Failed as expected** |
+| F2d | A changed contract fails both sides (F2) | a field added in the fixture only | StreamContractTest and sicalaStream.spec | **Failed as expected** (both) |
 
 ## Two first attempts that survived, and why
 
@@ -1071,3 +1080,440 @@ AssertionError: expected 'SícalaModelPlatform default (Claude S…' to contain 
 ```
 
 Restored from a copy; `npx vitest run src/shared/sicala` afterwards: `Tests  9 passed (9)`
+
+---
+
+# Review fixes F1 and F2 (2026-11-14)
+
+Run by a short script (not committed): each mutation is applied to the file after a backup
+copy is taken, the named test runs, and the file is restored from the copy (`git status` afterwards shows only the
+review fixes themselves). The F1 cases point every command at `prodmee_guard_probe`, a database
+that does not exist, so a missing guard fails to connect and cannot drop anything. The output below
+is the failing lines of each run, verbatim (passing lines kept where they show what still holds).
+
+**F1c survived its first run.** The in-process test called `TestDatabases::prohibitDestructiveCommands()`
+itself, so removing that call from `AppServiceProvider::boot()` changed nothing it saw. The test now
+boots the provider again against the probe connection, and the mutation fails it (below). Same
+lesson as C1a: mutate the wiring the claim depends on, and test through it.
+
+## F1a — (a) the testing environment boots only against a test database
+
+Mutation in `api/app/Providers/AppServiceProvider.php`:
+
+```diff
+@@ -21,7 +21,6 @@
+     {
+         // F1 (P1-06 review): the testing environment boots only against a test database. Here,
+         // during registration, no query has run yet (no provider queries while registering).
+-        TestDatabases::assertTestingDatabase($this->app->environment(), $this->config());
+ 
+         // Scramble is a dev dependency: it generates the committed OpenAPI spec and is not
+         // installed in production builds (P0-02, D4).
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/TestDatabaseGuardTest.php
+   FAIL  Tests\Feature\TestDatabaseGuardTest
+  ⨯ APP_ENV=testing refuses to boot against a database that is not a te… 0.22s  
+  ⨯ the incident itself: artisan migrate --env=testing against a develo… 0.17s  
+  ⨯ a database URL is read as Laravel reads it: DB_URL naming another d… 0.17s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_tes… 0.14s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_smo… 0.13s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_e2e… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ the --database option is checked, not only the default connection    0.13s  
+  ✓ the listener lets a destructive command through on a test database and ignores other commands
+  ✓ in-process calls are prohibited when the default connection is not…  0.02s  
+   FAILED  Tests\Feature\TestDatabaseGuardTest > APP_ENV=testing refuses to…    
+  ➜  48▕     expect($result->exitCode())->not->toBe(0)
+     50▕         ->toContain('Refusing to boot: APP_ENV is "testing" but the database is "prodmee_guard_probe"')
+     51▕         // The refusal comes before any connection: Postgres would have said the database does not exist.
+     52▕         ->and(said($result))->not->toContain('does not exist');
+   FAILED  Tests\Feature\TestDatabaseGuardTest > the incident itself: `artis…   
+  ➜  59▕     expect($result->exitCode())->not->toBe(0)
+     60▕         ->and(said($result))->toContain('Refusing to boot')
+     61▕         ->and(said($result))->not->toContain('does not exist');
+   FAILED  Tests\Feature\TestDatabaseGuardTest > a database URL is read as L…   
+  ➜  71▕     expect($result->exitCode())->not->toBe(0)
+  Tests:    3 failed, 14 passed (46 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## F1b — (b) every artisan process: the CommandStarting listener refuses a destructive command
+
+Mutation in `api/app/Providers/AppServiceProvider.php`:
+
+```diff
+@@ -39,7 +39,6 @@
+         // F1 (P1-06 review): migrate:fresh, migrate:refresh, migrate:reset and db:wipe only against
+         // a test database, in every environment (TestDatabases explains the two layers).
+         TestDatabases::prohibitDestructiveCommands($this->config());
+-        Event::listen(CommandStarting::class, fn (CommandStarting $event) => TestDatabases::guardCommand($event, $this->config()));
+ 
+         if (class_exists(Scramble::class)) {
+             // A relative server URL, so the spec does not depend on APP_URL and is identical
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/TestDatabaseGuardTest.php
+   FAIL  Tests\Feature\TestDatabaseGuardTest
+  ✓ APP_ENV=testing refuses to boot against a database that is not a te… 0.15s  
+  ✓ the incident itself: artisan migrate --env=testing against a develo… 0.11s  
+  ✓ a database URL is read as Laravel reads it: DB_URL naming another d… 0.11s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_tes… 0.13s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_smo… 0.13s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_e2e… 0.13s  
+  ⨯ a destructive command is refused against a database that is not a t… 0.13s  
+  ⨯ a destructive command is refused against a database that is not a t… 0.13s  
+  ⨯ a destructive command is refused against a database that is not a t… 0.13s  
+  ⨯ a destructive command is refused against a database that is not a t… 0.13s  
+  ⨯ a destructive command is refused against a database that is not a t… 0.13s  
+  ⨯ a destructive command is refused against a database that is not a t… 0.13s  
+  ⨯ a destructive command is refused against a database that is not a t… 0.13s  
+  ⨯ a destructive command is refused against a database that is not a t… 0.13s  
+  ⨯ the --database option is checked, not only the default connection    0.14s  
+  ✓ the listener lets a destructive command through on a test database and ignores other commands
+  ✓ in-process calls are prohibited when the default connection is not…  0.02s  
+   FAILED  Tests\Feature\TestDatabaseGuardTest > a destructive command is re…   
+  Expected:  WARN This command is prohibited from running in this environment. 
+  To contain: Refusing to run migrate:fresh: the database is "prodmee_guard_probe"
+     86▕     expect($result->exitCode())->not->toBe(0)
+  ➜  88▕         ->toContain("Refusing to run {$command}: the database is \"prodmee_guard_probe\"")
+     89▕         ->and(said($result))->not->toContain('does not exist');
+   FAILED  Tests\Feature\TestDatabaseGuardTest > a destructive command is re…   
+  Expected:  WARN This command is prohibited from running in this environment. 
+  To contain: Refusing to run migrate:fresh: the database is "prodmee_guard_probe"
+     86▕     expect($result->exitCode())->not->toBe(0)
+  ➜  88▕         ->toContain("Refusing to run {$command}: the database is \"prodmee_guard_probe\"")
+     89▕         ->and(said($result))->not->toContain('does not exist');
+   FAILED  Tests\Feature\TestDatabaseGuardTest > a destructive command is re…   
+  Expected:  WARN This command is prohibited from running in this environment. 
+  To contain: Refusing to run migrate:refresh: the database is "prodmee_guard_probe"
+     86▕     expect($result->exitCode())->not->toBe(0)
+  ➜  88▕         ->toContain("Refusing to run {$command}: the database is \"prodmee_guard_probe\"")
+     89▕         ->and(said($result))->not->toContain('does not exist');
+   FAILED  Tests\Feature\TestDatabaseGuardTest > a destructive command is re…   
+  Expected:  WARN This command is prohibited from running in this environment. 
+  To contain: Refusing to run migrate:refresh: the database is "prodmee_guard_probe"
+     86▕     expect($result->exitCode())->not->toBe(0)
+exit=1
+```
+
+Restored from the backup copy.
+
+## F1c — (b) in-process calls: each command's prohibit() switch
+
+Mutation in `api/app/Providers/AppServiceProvider.php`:
+
+```diff
+@@ -38,7 +38,6 @@
+     {
+         // F1 (P1-06 review): migrate:fresh, migrate:refresh, migrate:reset and db:wipe only against
+         // a test database, in every environment (TestDatabases explains the two layers).
+-        TestDatabases::prohibitDestructiveCommands($this->config());
+         Event::listen(CommandStarting::class, fn (CommandStarting $event) => TestDatabases::guardCommand($event, $this->config()));
+ 
+         if (class_exists(Scramble::class)) {
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/TestDatabaseGuardTest.php
+   FAIL  Tests\Feature\TestDatabaseGuardTest
+  ✓ APP_ENV=testing refuses to boot against a database that is not a te… 0.15s  
+  ✓ the incident itself: artisan migrate --env=testing against a develo… 0.11s  
+  ✓ a database URL is read as Laravel reads it: DB_URL naming another d… 0.11s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_tes… 0.13s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_smo… 0.14s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_e2e… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ the --database option is checked, not only the default connection    0.13s  
+  ✓ the listener lets a destructive command through on a test database and ignores other commands
+  ⨯ in-process calls are prohibited when the default connection is not…  0.32s  
+   FAILED  Tests\Feature\TestDatabaseGuardTest > in-process calls are prohib…   
+  Failed asserting that 0 is identical to 1.
+  ➜ 136▕             expect($code)->toBe(1)
+    137▕                 ->and(Artisan::output())->toContain('This command is prohibited from running in this environment.');
+  Tests:    1 failed, 16 passed (43 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## F1d — (b) the --database option is read, not only the default connection
+
+Mutation in `api/app/Support/Database/TestDatabases.php`:
+
+```diff
+@@ -89,7 +89,7 @@
+         }
+         $option = $event->input->hasOption('database') ? $event->input->getOption('database') : null;
+         $connection = is_string($option) && $option !== '' ? $option : null;
+-        $database = self::databaseOf($config, $connection);
++        $database = self::databaseOf($config);
+         if (! self::isAllowed($database)) {
+             throw new RuntimeException(sprintf(
+                 'Refusing to run %s: the database is "%s", which is not a test database (%s). '
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/TestDatabaseGuardTest.php
+   FAIL  Tests\Feature\TestDatabaseGuardTest
+  ✓ APP_ENV=testing refuses to boot against a database that is not a te… 0.15s  
+  ✓ the incident itself: artisan migrate --env=testing against a develo… 0.11s  
+  ✓ a database URL is read as Laravel reads it: DB_URL naming another d… 0.11s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_tes… 0.13s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_smo… 0.13s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_e2e… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ⨯ the --database option is checked, not only the default connection    0.14s  
+  ⨯ the listener lets a destructive command through on a test database and ignores other commands
+  ✓ in-process calls are prohibited when the default connection is not…  0.02s  
+   FAILED  Tests\Feature\TestDatabaseGuardTest > the --database option is ch…   
+  Expected:  InvalidArgumentException Database connection [prodmee_probe_connection] not configured. at vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php:226 222▕ 223▕ $config = $this->dynamicConnectionConfigurations[$name] ?? Arr::get($connections, $name); 224▕ 225▕ if (is_null($config)) { ➜ 226▕ throw new InvalidArgumentException("Database connection [{$name}] not configured."); 227▕ } 228▕ 229▕ return (new ConfigurationUrlParser) 230▕ ->parseConfiguration($config); +18 vendor frames  19 artisan:16 Illuminate\Foundation\Application::handleCommand(Object(Symfony\Component\Console\Input\ArgvInput)) 
+  To contain: Refusing to run db:wipe: the database is "(none)"
+     96▕     expect($result->exitCode())->not->toBe(0)
+  ➜  97▕         ->and(said($result))->toContain('Refusing to run db:wipe: the database is "(none)"');
+   FAILED  Tests\Feature\TestDatabaseGuardTest > the listener lets a destruc…   
+  ➜ 112▕     ))->toThrow(RuntimeException::class, 'Refusing to run migrate:reset');
+  Tests:    2 failed, 15 passed (50 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## F1e — (a) DB_URL is read as Laravel reads it
+
+Mutation in `api/app/Support/Database/TestDatabases.php`:
+
+```diff
+@@ -58,7 +58,7 @@
+             return null;
+         }
+         $named = array_filter($settings, is_string(...), ARRAY_FILTER_USE_KEY);
+-        $parsed = (new ConfigurationUrlParser)->parseConfiguration($named);
++        $parsed = $named;
+         $database = $parsed['database'] ?? null;
+ 
+         return is_string($database) && $database !== '' ? $database : null;
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/TestDatabaseGuardTest.php
+   FAIL  Tests\Feature\TestDatabaseGuardTest
+  ✓ APP_ENV=testing refuses to boot against a database that is not a te… 0.15s  
+  ✓ the incident itself: artisan migrate --env=testing against a develo… 0.11s  
+  ⨯ a database URL is read as Laravel reads it: DB_URL naming another d… 0.16s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_tes… 0.13s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_smo… 0.13s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_e2e… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.13s  
+  ✓ the --database option is checked, not only the default connection    0.13s  
+  ✓ the listener lets a destructive command through on a test database and ignores other commands
+  ✓ in-process calls are prohibited when the default connection is not…  0.02s  
+   FAILED  Tests\Feature\TestDatabaseGuardTest > a database URL is read as L…   
+  ➜  71▕     expect($result->exitCode())->not->toBe(0)
+  Tests:    1 failed, 16 passed (50 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## F2a — the server sends exactly the contract: a field added to message.end
+
+Mutation in `api/app/Domain/Sicala/Conversations/TurnRunner.php`:
+
+```diff
+@@ -149,7 +149,7 @@
+             $out->event('error', ['code' => 'sicala_error']);
+         } finally {
+             $conversation->save();
+-            $out->event('message.end', ['status' => $conversation->status->value]);
++            $out->event('message.end', ['status' => $conversation->status->value, 'at' => now()->toIso8601String()]);
+         }
+     }
+ 
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/Sicala/StreamContractTest.php
+   FAIL  Tests\Feature\Sicala\StreamContractTest
+  ✓ the contract file is well formed: every example matches its own fie… 0.37s  
+  ⨯ the server streams exactly the events and fields of the shared cont… 0.20s  
+  ✓ the checker itself catches an added, a missing and a mistyped field… 0.01s  
+   FAILED  Tests\Feature\Sicala\StreamContractTest > the server streams exac…   
+  Failed asserting that two arrays are identical.
+  +    0 => 'message.end: field at is not in the contract',
+  +    1 => 'message.end: field at is not in the contract',
+  +    2 => 'message.end: field at is not in the contract',
+  +    3 => 'message.end: field at is not in the contract',
+  ➜ 146▕     expect($problems)->toBe([])
+    148▕         ->and(array_values(array_diff(array_keys($contract), array_keys($seen))))->toBe([]);
+  Tests:    1 failed, 2 passed (19 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## F2b — the server sends every event of the contract: conversation.title no longer sent
+
+Mutation in `api/app/Domain/Sicala/Conversations/TitleWriter.php`:
+
+```diff
+@@ -71,7 +71,7 @@
+         $conversation->title = $title !== null && $title !== '' ? $title : self::clean($question);
+         $conversation->title_source = $title !== null && $title !== '' ? 'generated' : 'fallback';
+         $conversation->save();
+-        $out->event('conversation.title', ['conversationId' => $conversation->id, 'title' => $conversation->title]);
++        if (false) $out->event('conversation.title', ['conversationId' => $conversation->id, 'title' => $conversation->title]);
+     }
+ 
+     public static function clean(string $text): string
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/Sicala/StreamContractTest.php
+   FAIL  Tests\Feature\Sicala\StreamContractTest
+  ✓ the contract file is well formed: every example matches its own fie… 0.35s  
+  ⨯ the server streams exactly the events and fields of the shared cont… 0.19s  
+  ✓ the checker itself catches an added, a missing and a mistyped field… 0.01s  
+   FAILED  Tests\Feature\Sicala\StreamContractTest > the server streams exac…   
+  Failed asserting that two arrays are identical.
+  +    0 => 'conversation.title',
+    146▕     expect($problems)->toBe([])
+  ➜ 148▕         ->and(array_values(array_diff(array_keys($contract), array_keys($seen))))->toBe([]);
+  Tests:    1 failed, 2 passed (20 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## F2c — the client knows exactly the contract: a field added on the web side only
+
+Mutation in `web/src/api/sicalaStream.ts`:
+
+```diff
+@@ -28,7 +28,7 @@
+   },
+   'conversation.title': { conversationId: 'string', title: 'string' },
+   error: { code: 'string' },
+-  'message.end': { status: 'string' },
++  'message.end': { status: 'string', at: 'string' },
+ } as const satisfies Record<string, Record<string, FieldType>>
+ 
+ export type SicalaEventName = keyof typeof SICALA_STREAM_EVENTS
+```
+
+```
+$ cd web && npx vitest run src/api/sicalaStream.spec.ts
+     × the client knows exactly the events and fields of the contract 4ms
+     × parses every event of the contract, exactly as sent 1ms
+     × posts with the token and company, and delivers events across chunk boundaries 1ms
+      Tests  3 failed | 3 passed (6)
+ FAIL  src/api/sicalaStream.spec.ts > the stream contract (contracts/sicala-stream-events.json) > the client knows exactly the events and fields of the contract
+AssertionError: expected { 'message.start': { …(2) }, …(7) } to deeply equal { 'message.start': { …(2) }, …(7) }
+- Expected
++ Received
++     "at": "string",
+ FAIL  src/api/sicalaStream.spec.ts > the stream contract (contracts/sicala-stream-events.json) > parses every event of the contract, exactly as sent
+AssertionError: expected [] to deeply equal [ { event: 'message.end', …(1) } ]
+- Expected
++ Received
+- [
+-   {
+-     "data": {
+-       "status": "idle",
+-     },
+-     "event": "message.end",
+-   },
+- ]
++ []
+ FAIL  src/api/sicalaStream.spec.ts > sicalaStream > posts with the token and company, and delivers events across chunk boundaries
+AssertionError: expected [ 'message.start', 'text.delta', …(1) ] to deeply equal [ 'message.start', 'text.delta', …(2) ]
+- Expected
++ Received
+-   "message.end",
+     89|     expect(outcome.status).toBe(200)
+exit=1
+```
+
+Restored from the backup copy.
+
+## F2d — a changed contract fails both sides until both are updated: tool.status gains a field in the fixture
+
+Mutation in `contracts/sicala-stream-events.json`:
+
+```diff
+@@ -10,7 +10,7 @@
+       "example": { "text": "Here is your team" }
+     },
+     "tool.status": {
+-      "fields": { "runId": "string", "tool": "string", "status": "string" },
++      "fields": { "runId": "string", "tool": "string", "status": "string", "label": "string" },
+       "example": { "runId": "019a8f2e-0000-7000-8000-000000000003", "tool": "list_team_members", "status": "executed" }
+     },
+     "tool.proposal": {
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/Sicala/StreamContractTest.php
+   FAIL  Tests\Feature\Sicala\StreamContractTest
+  ⨯ the contract file is well formed: every example matches its own fie… 0.37s  
+  ⨯ the server streams exactly the events and fields of the shared cont… 0.19s  
+  ✓ the checker itself catches an added, a missing and a mistyped field… 0.01s  
+   FAILED  Tests\Feature\Sicala\StreamContractTest > the contract file is we…   
+  Failed asserting that two arrays are identical.
+  +    0 => 'tool.status: field label is missing',
+    101▕     expect(array_keys($contract))->toBe(['message.start', 'text.delta', 'tool.status', 'tool.proposal', 'tool.result', 'conversation.title', 'error', 'message.end']);
+  ➜ 104▕         expect(contractProblems($contract, $event, $example))->toBe([]);
+   FAILED  Tests\Feature\Sicala\StreamContractTest > the server streams exac…   
+  Failed asserting that two arrays are identical.
+  +    0 => 'tool.status: field label is missing',
+  ➜ 146▕     expect($problems)->toBe([])
+    148▕         ->and(array_values(array_diff(array_keys($contract), array_keys($seen))))->toBe([]);
+  Tests:    2 failed, 1 passed (14 assertions)
+exit=1
+```
+
+```
+$ cd web && npx vitest run src/api/sicalaStream.spec.ts
+     × the client knows exactly the events and fields of the contract 4ms
+      Tests  1 failed | 5 passed (6)
+ FAIL  src/api/sicalaStream.spec.ts > the stream contract (contracts/sicala-stream-events.json) > the client knows exactly the events and fields of the contract
+AssertionError: expected { 'message.start': { …(2) }, …(7) } to deeply equal { 'message.start': { …(2) }, …(7) }
+- Expected
++ Received
+-     "label": "string",
+exit=1
+```
+
+Restored from the backup copy.
