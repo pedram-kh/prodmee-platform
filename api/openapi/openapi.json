@@ -666,6 +666,254 @@
                 ]
             }
         },
+        "/company/sicala/key": {
+            "get": {
+                "operationId": "v1.company.sicala.key.show",
+                "summary": "Whether the company has its own key, and its last four characters (owners and admins)",
+                "tags": [
+                    "CompanyKey"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "set": {
+                                                    "type": "boolean"
+                                                },
+                                                "last4": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "updatedAt": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "set",
+                                                "last4",
+                                                "updatedAt"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "put": {
+                "operationId": "v1.company.sicala.key.update",
+                "summary": "Set or replace the company's own Anthropic key (owners only). Its usage no longer counts\ntoward the platform cap",
+                "tags": [
+                    "CompanyKey"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetApiKeyRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "last4": {
+                                                    "type": "string"
+                                                },
+                                                "updatedAt": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "last4",
+                                                "updatedAt"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "v1.company.sicala.key.destroy",
+                "summary": "Remove the company's own key; the platform key is used again (owners only)",
+                "tags": [
+                    "CompanyKey"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
         "/company/logo/uploads": {
             "post": {
                 "operationId": "v1.company.logo.uploads.store",
@@ -5781,6 +6029,479 @@
                     }
                 ]
             }
+        },
+        "/me/sicala/usage": {
+            "get": {
+                "operationId": "v1.me.sicala.usage",
+                "summary": "A month of S\u00edcala usage: totals, by person, by feature and the most recent calls, with the cap",
+                "tags": [
+                    "Usage"
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "month": {
+                                                    "type": "string"
+                                                },
+                                                "capMicros": {
+                                                    "type": "integer"
+                                                },
+                                                "spentMicros": {
+                                                    "type": "integer"
+                                                },
+                                                "percent": {
+                                                    "type": "integer"
+                                                },
+                                                "totals": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "calls": {
+                                                            "type": "integer"
+                                                        },
+                                                        "inputTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "outputTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cacheReadTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cacheWriteTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "costMicros": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "calls",
+                                                        "inputTokens",
+                                                        "outputTokens",
+                                                        "cacheReadTokens",
+                                                        "cacheWriteTokens",
+                                                        "costMicros"
+                                                    ]
+                                                },
+                                                "byPerson": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "userId": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "userId",
+                                                            "name",
+                                                            "calls",
+                                                            "costMicros"
+                                                        ]
+                                                    }
+                                                },
+                                                "byFeature": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "feature": {
+                                                                "type": "string"
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "feature",
+                                                            "calls",
+                                                            "costMicros"
+                                                        ]
+                                                    }
+                                                },
+                                                "recent": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "createdAt": {
+                                                                "type": "string"
+                                                            },
+                                                            "feature": {
+                                                                "type": "string"
+                                                            },
+                                                            "model": {
+                                                                "type": "string"
+                                                            },
+                                                            "userId": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "keySource": {
+                                                                "type": "string"
+                                                            },
+                                                            "inputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "outputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "createdAt",
+                                                            "feature",
+                                                            "model",
+                                                            "userId",
+                                                            "name",
+                                                            "keySource",
+                                                            "inputTokens",
+                                                            "outputTokens",
+                                                            "costMicros"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "month",
+                                                "capMicros",
+                                                "spentMicros",
+                                                "percent",
+                                                "totals",
+                                                "byPerson",
+                                                "byFeature",
+                                                "recent"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/company/sicala/usage": {
+            "get": {
+                "operationId": "v1.company.sicala.usage",
+                "summary": "A month of S\u00edcala usage: totals, by person, by feature and the most recent calls, with the cap",
+                "tags": [
+                    "Usage"
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "month": {
+                                                    "type": "string"
+                                                },
+                                                "capMicros": {
+                                                    "type": "integer"
+                                                },
+                                                "spentMicros": {
+                                                    "type": "integer"
+                                                },
+                                                "percent": {
+                                                    "type": "integer"
+                                                },
+                                                "totals": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "calls": {
+                                                            "type": "integer"
+                                                        },
+                                                        "inputTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "outputTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cacheReadTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cacheWriteTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "costMicros": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "calls",
+                                                        "inputTokens",
+                                                        "outputTokens",
+                                                        "cacheReadTokens",
+                                                        "cacheWriteTokens",
+                                                        "costMicros"
+                                                    ]
+                                                },
+                                                "byPerson": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "userId": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "userId",
+                                                            "name",
+                                                            "calls",
+                                                            "costMicros"
+                                                        ]
+                                                    }
+                                                },
+                                                "byFeature": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "feature": {
+                                                                "type": "string"
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "feature",
+                                                            "calls",
+                                                            "costMicros"
+                                                        ]
+                                                    }
+                                                },
+                                                "recent": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "createdAt": {
+                                                                "type": "string"
+                                                            },
+                                                            "feature": {
+                                                                "type": "string"
+                                                            },
+                                                            "model": {
+                                                                "type": "string"
+                                                            },
+                                                            "userId": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "keySource": {
+                                                                "type": "string"
+                                                            },
+                                                            "inputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "outputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "createdAt",
+                                                            "feature",
+                                                            "model",
+                                                            "userId",
+                                                            "name",
+                                                            "keySource",
+                                                            "inputTokens",
+                                                            "outputTokens",
+                                                            "costMicros"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "month",
+                                                "capMicros",
+                                                "spentMicros",
+                                                "percent",
+                                                "totals",
+                                                "byPerson",
+                                                "byFeature",
+                                                "recent"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -6741,6 +7462,22 @@
                     "text"
                 ],
                 "title": "SendMessageRequest"
+            },
+            "SetApiKeyRequest": {
+                "type": "object",
+                "description": "A company's own Anthropic key (P1-06, D10): write-only.",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "pattern": "^sk-ant-[A-Za-z0-9_-]+$",
+                        "minLength": 20,
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "key"
+                ],
+                "title": "SetApiKeyRequest"
             },
             "UpdateCompanyRequest": {
                 "type": "object",

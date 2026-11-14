@@ -7,8 +7,10 @@ use App\Domain\Identity\Http\Controllers\ProfileController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
 use App\Domain\Identity\Http\Controllers\SignInsController;
 use App\Domain\Platform\Http\Controllers\NotificationsController;
+use App\Domain\Sicala\Http\Controllers\CompanyKeyController;
 use App\Domain\Sicala\Http\Controllers\ConversationsController;
 use App\Domain\Sicala\Http\Controllers\StatusController;
+use App\Domain\Sicala\Http\Controllers\UsageController;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
 use App\Domain\Tenancy\Http\Controllers\CompanyActivityController;
 use App\Domain\Tenancy\Http\Controllers\CompanyController;
@@ -67,6 +69,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/sicala/conversations/{conversation}/messages', [ConversationsController::class, 'send'])->middleware('throttle:sicala')->name('sicala.conversations.messages');
         Route::post('/sicala/tool-runs/{run}/confirm', [ConversationsController::class, 'confirm'])->middleware('throttle:sicala')->name('sicala.tool_runs.confirm');
         Route::post('/sicala/tool-runs/{run}/reject', [ConversationsController::class, 'reject'])->middleware('throttle:sicala')->name('sicala.tool_runs.reject');
+        Route::get('/sicala/usage', UsageController::class)->name('sicala.usage');
     });
 
     // Notifications (P1-05, D5, D6): always your own.
@@ -95,6 +98,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/sicala/conversations/{conversation}/messages', [ConversationsController::class, 'send'])->middleware('throttle:sicala')->name('sicala.conversations.messages');
         Route::post('/sicala/tool-runs/{run}/confirm', [ConversationsController::class, 'confirm'])->middleware('throttle:sicala')->name('sicala.tool_runs.confirm');
         Route::post('/sicala/tool-runs/{run}/reject', [ConversationsController::class, 'reject'])->middleware('throttle:sicala')->name('sicala.tool_runs.reject');
+        Route::get('/sicala/usage', UsageController::class)->name('sicala.usage');
+        Route::get('/sicala/key', [CompanyKeyController::class, 'show'])->name('sicala.key.show');
+        Route::put('/sicala/key', [CompanyKeyController::class, 'update'])->name('sicala.key.update');
+        Route::delete('/sicala/key', [CompanyKeyController::class, 'destroy'])->name('sicala.key.destroy');
 
         // Company activity (P1-05, D4): owners and admins.
         Route::get('/activity', CompanyActivityController::class)->name('activity');

@@ -41,6 +41,7 @@ test('the schedule runs the prune commands daily and the heartbeat every minute,
         'auth:prune' => ['20 3 * * *', true, true],
         'notifications:prune' => ['30 3 * * *', true, true],
         'jobs:prune-failed' => ['40 3 * * *', true, true],
+        'sicala:prune --limit=500' => ['50 3 * * *', true, true],
     ]);
 });
 

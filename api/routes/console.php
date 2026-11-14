@@ -13,3 +13,4 @@ Schedule::command('files:prune --limit=5000')->dailyAt('03:10')->onOneServer()->
 Schedule::command('auth:prune')->dailyAt('03:20')->onOneServer()->withoutOverlapping();
 Schedule::command('notifications:prune')->dailyAt('03:30')->onOneServer()->withoutOverlapping();
 Schedule::command('jobs:prune-failed')->dailyAt('03:40')->onOneServer()->withoutOverlapping();
+Schedule::command('sicala:prune --limit=500')->dailyAt('03:50')->onOneServer()->withoutOverlapping();

@@ -3,6 +3,7 @@
 namespace App\Domain\Sicala;
 
 use App\Domain\Sicala\Console\PricesCommand;
+use App\Domain\Sicala\Console\PruneConversationsCommand;
 use App\Domain\Sicala\Provider\AnthropicProvider;
 use App\Domain\Sicala\Provider\FakeProvider;
 use App\Domain\Sicala\Provider\ModelProvider;
@@ -49,7 +50,7 @@ final class SicalaServiceProvider extends ServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PricesCommand::class]);
+            $this->commands([PricesCommand::class, PruneConversationsCommand::class]);
         }
     }
 }

@@ -437,6 +437,18 @@ export interface SendMessageRequest {
   screen?: string | null
 }
 
+/**
+ * A company's own Anthropic key (P1-06, D10): write-only.
+ */
+export interface SetApiKeyRequest {
+  /**
+   * @minLength 20
+   * @maxLength 300
+   * @pattern ^sk-ant-[A-Za-z0-9_-]+$
+   */
+  key: string
+}
+
 export type UpdateCompanyRequestDefaultLocale =
   (typeof UpdateCompanyRequestDefaultLocale)[keyof typeof UpdateCompanyRequestDefaultLocale]
 
@@ -1540,6 +1552,91 @@ export type V1CompanyActivity403Error = {
 
 export type V1CompanyActivity403 = {
   error: V1CompanyActivity403Error
+}
+
+export type V1CompanySicalaKeyShow200Data = {
+  set: boolean
+  /** @nullable */
+  last4: string | null
+  /** @nullable */
+  updatedAt: string | null
+}
+
+export type V1CompanySicalaKeyShow200 = {
+  data: V1CompanySicalaKeyShow200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaKeyShow403ErrorCode =
+  (typeof V1CompanySicalaKeyShow403ErrorCode)[keyof typeof V1CompanySicalaKeyShow403ErrorCode]
+
+export const V1CompanySicalaKeyShow403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaKeyShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaKeyShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaKeyShow403 = {
+  error: V1CompanySicalaKeyShow403Error
+}
+
+export type V1CompanySicalaKeyUpdate200Data = {
+  last4: string
+  updatedAt: string
+}
+
+export type V1CompanySicalaKeyUpdate200 = {
+  data: V1CompanySicalaKeyUpdate200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaKeyUpdate403ErrorCode =
+  (typeof V1CompanySicalaKeyUpdate403ErrorCode)[keyof typeof V1CompanySicalaKeyUpdate403ErrorCode]
+
+export const V1CompanySicalaKeyUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaKeyUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaKeyUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaKeyUpdate403 = {
+  error: V1CompanySicalaKeyUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaKeyDestroy403ErrorCode =
+  (typeof V1CompanySicalaKeyDestroy403ErrorCode)[keyof typeof V1CompanySicalaKeyDestroy403ErrorCode]
+
+export const V1CompanySicalaKeyDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaKeyDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaKeyDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaKeyDestroy403 = {
+  error: V1CompanySicalaKeyDestroy403Error
 }
 
 export type V1CompanyLogoUploadsStore201 = {
@@ -3498,6 +3595,149 @@ export type V1CompanySicalaStatus403 = {
   error: V1CompanySicalaStatus403Error
 }
 
+export type V1MeSicalaUsageParams = {
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month?: string
+}
+
+export type V1MeSicalaUsage200DataTotals = {
+  calls: number
+  inputTokens: number
+  outputTokens: number
+  cacheReadTokens: number
+  cacheWriteTokens: number
+  costMicros: number
+}
+
+export type V1MeSicalaUsage200DataByPersonItem = {
+  /** @nullable */
+  userId: string | null
+  /** @nullable */
+  name: string | null
+  calls: number
+  costMicros: number
+}
+
+export type V1MeSicalaUsage200DataByFeatureItem = {
+  feature: string
+  calls: number
+  costMicros: number
+}
+
+export type V1MeSicalaUsage200DataRecentItem = {
+  createdAt: string
+  feature: string
+  model: string
+  /** @nullable */
+  userId: string | null
+  /** @nullable */
+  name: string | null
+  keySource: string
+  inputTokens: number
+  outputTokens: number
+  costMicros: number
+}
+
+export type V1MeSicalaUsage200Data = {
+  month: string
+  capMicros: number
+  spentMicros: number
+  percent: number
+  totals: V1MeSicalaUsage200DataTotals
+  byPerson: V1MeSicalaUsage200DataByPersonItem[]
+  byFeature: V1MeSicalaUsage200DataByFeatureItem[]
+  recent: V1MeSicalaUsage200DataRecentItem[]
+}
+
+export type V1MeSicalaUsage200 = {
+  data: V1MeSicalaUsage200Data
+}
+
+export type V1MeSicalaUsage403 = {
+  /** Error overview. */
+  message: string
+}
+
+export type V1CompanySicalaUsageParams = {
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month?: string
+}
+
+export type V1CompanySicalaUsage200DataTotals = {
+  calls: number
+  inputTokens: number
+  outputTokens: number
+  cacheReadTokens: number
+  cacheWriteTokens: number
+  costMicros: number
+}
+
+export type V1CompanySicalaUsage200DataByPersonItem = {
+  /** @nullable */
+  userId: string | null
+  /** @nullable */
+  name: string | null
+  calls: number
+  costMicros: number
+}
+
+export type V1CompanySicalaUsage200DataByFeatureItem = {
+  feature: string
+  calls: number
+  costMicros: number
+}
+
+export type V1CompanySicalaUsage200DataRecentItem = {
+  createdAt: string
+  feature: string
+  model: string
+  /** @nullable */
+  userId: string | null
+  /** @nullable */
+  name: string | null
+  keySource: string
+  inputTokens: number
+  outputTokens: number
+  costMicros: number
+}
+
+export type V1CompanySicalaUsage200Data = {
+  month: string
+  capMicros: number
+  spentMicros: number
+  percent: number
+  totals: V1CompanySicalaUsage200DataTotals
+  byPerson: V1CompanySicalaUsage200DataByPersonItem[]
+  byFeature: V1CompanySicalaUsage200DataByFeatureItem[]
+  recent: V1CompanySicalaUsage200DataRecentItem[]
+}
+
+export type V1CompanySicalaUsage200 = {
+  data: V1CompanySicalaUsage200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaUsage403ErrorCode =
+  (typeof V1CompanySicalaUsage403ErrorCode)[keyof typeof V1CompanySicalaUsage403ErrorCode]
+
+export const V1CompanySicalaUsage403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaUsage403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaUsage403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaUsage403 = {
+  error: V1CompanySicalaUsage403Error
+}
+
 export type v1InvitationsLookupResponse200 = {
   data: V1InvitationsLookup200
   status: 200
@@ -3832,6 +4072,165 @@ export const v1CompanyActivity = async (
   return apiFetch<v1CompanyActivityResponse>(getV1CompanyActivityUrl(params), {
     ...options,
     method: 'GET',
+  })
+}
+
+export type v1CompanySicalaKeyShowResponse200 = {
+  data: V1CompanySicalaKeyShow200
+  status: 200
+}
+
+export type v1CompanySicalaKeyShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaKeyShowResponse403 = {
+  data: V1CompanySicalaKeyShow403
+  status: 403
+}
+
+export type v1CompanySicalaKeyShowResponseSuccess = v1CompanySicalaKeyShowResponse200 & {
+  headers: Headers
+}
+export type v1CompanySicalaKeyShowResponseError = (
+  v1CompanySicalaKeyShowResponse401 | v1CompanySicalaKeyShowResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaKeyShowResponse =
+  v1CompanySicalaKeyShowResponseSuccess | v1CompanySicalaKeyShowResponseError
+
+export const getV1CompanySicalaKeyShowUrl = () => {
+  return `/api/v1/company/sicala/key`
+}
+
+/**
+ * @summary Whether the company has its own key, and its last four characters (owners and admins)
+ */
+export const v1CompanySicalaKeyShow = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaKeyShowResponse> => {
+  return apiFetch<v1CompanySicalaKeyShowResponse>(getV1CompanySicalaKeyShowUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanySicalaKeyUpdateResponse200 = {
+  data: V1CompanySicalaKeyUpdate200
+  status: 200
+}
+
+export type v1CompanySicalaKeyUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaKeyUpdateResponse403 = {
+  data: V1CompanySicalaKeyUpdate403
+  status: 403
+}
+
+export type v1CompanySicalaKeyUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanySicalaKeyUpdateResponseSuccess = v1CompanySicalaKeyUpdateResponse200 & {
+  headers: Headers
+}
+export type v1CompanySicalaKeyUpdateResponseError = (
+  | v1CompanySicalaKeyUpdateResponse401
+  | v1CompanySicalaKeyUpdateResponse403
+  | v1CompanySicalaKeyUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaKeyUpdateResponse =
+  v1CompanySicalaKeyUpdateResponseSuccess | v1CompanySicalaKeyUpdateResponseError
+
+export const getV1CompanySicalaKeyUpdateUrl = () => {
+  return `/api/v1/company/sicala/key`
+}
+
+/**
+ * @summary Set or replace the company's own Anthropic key (owners only). Its usage no longer counts
+toward the platform cap
+ */
+export const v1CompanySicalaKeyUpdate = async (
+  setApiKeyRequest: SetApiKeyRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaKeyUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanySicalaKeyUpdateResponse>(getV1CompanySicalaKeyUpdateUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(setApiKeyRequest),
+  })
+}
+
+export type v1CompanySicalaKeyDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1CompanySicalaKeyDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaKeyDestroyResponse403 = {
+  data: V1CompanySicalaKeyDestroy403
+  status: 403
+}
+
+export type v1CompanySicalaKeyDestroyResponseSuccess = v1CompanySicalaKeyDestroyResponse204 & {
+  headers: Headers
+}
+export type v1CompanySicalaKeyDestroyResponseError = (
+  v1CompanySicalaKeyDestroyResponse401 | v1CompanySicalaKeyDestroyResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaKeyDestroyResponse =
+  v1CompanySicalaKeyDestroyResponseSuccess | v1CompanySicalaKeyDestroyResponseError
+
+export const getV1CompanySicalaKeyDestroyUrl = () => {
+  return `/api/v1/company/sicala/key`
+}
+
+/**
+ * @summary Remove the company's own key; the platform key is used again (owners only)
+ */
+export const v1CompanySicalaKeyDestroy = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaKeyDestroyResponse> => {
+  return apiFetch<v1CompanySicalaKeyDestroyResponse>(getV1CompanySicalaKeyDestroyUrl(), {
+    ...options,
+    method: 'DELETE',
   })
 }
 
@@ -6742,6 +7141,129 @@ export const v1CompanySicalaStatus = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1CompanySicalaStatusResponse> => {
   return apiFetch<v1CompanySicalaStatusResponse>(getV1CompanySicalaStatusUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeSicalaUsageResponse200 = {
+  data: V1MeSicalaUsage200
+  status: 200
+}
+
+export type v1MeSicalaUsageResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaUsageResponse403 = {
+  data: V1MeSicalaUsage403
+  status: 403
+}
+
+export type v1MeSicalaUsageResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeSicalaUsageResponseSuccess = v1MeSicalaUsageResponse200 & {
+  headers: Headers
+}
+export type v1MeSicalaUsageResponseError = (
+  v1MeSicalaUsageResponse401 | v1MeSicalaUsageResponse403 | v1MeSicalaUsageResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeSicalaUsageResponse = v1MeSicalaUsageResponseSuccess | v1MeSicalaUsageResponseError
+
+export const getV1MeSicalaUsageUrl = (params?: V1MeSicalaUsageParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/me/sicala/usage?${stringifiedParams}`
+    : `/api/v1/me/sicala/usage`
+}
+
+/**
+ * @summary A month of Sícala usage: totals, by person, by feature and the most recent calls, with the cap
+ */
+export const v1MeSicalaUsage = async (
+  params?: V1MeSicalaUsageParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaUsageResponse> => {
+  return apiFetch<v1MeSicalaUsageResponse>(getV1MeSicalaUsageUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanySicalaUsageResponse200 = {
+  data: V1CompanySicalaUsage200
+  status: 200
+}
+
+export type v1CompanySicalaUsageResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaUsageResponse403 = {
+  data: V1CompanySicalaUsage403
+  status: 403
+}
+
+export type v1CompanySicalaUsageResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanySicalaUsageResponseSuccess = v1CompanySicalaUsageResponse200 & {
+  headers: Headers
+}
+export type v1CompanySicalaUsageResponseError = (
+  | v1CompanySicalaUsageResponse401
+  | v1CompanySicalaUsageResponse403
+  | v1CompanySicalaUsageResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaUsageResponse =
+  v1CompanySicalaUsageResponseSuccess | v1CompanySicalaUsageResponseError
+
+export const getV1CompanySicalaUsageUrl = (params?: V1CompanySicalaUsageParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/company/sicala/usage?${stringifiedParams}`
+    : `/api/v1/company/sicala/usage`
+}
+
+/**
+ * @summary A month of Sícala usage: totals, by person, by feature and the most recent calls, with the cap
+ */
+export const v1CompanySicalaUsage = async (
+  params?: V1CompanySicalaUsageParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaUsageResponse> => {
+  return apiFetch<v1CompanySicalaUsageResponse>(getV1CompanySicalaUsageUrl(params), {
     ...options,
     method: 'GET',
   })
