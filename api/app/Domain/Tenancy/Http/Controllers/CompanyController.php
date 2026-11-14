@@ -2,6 +2,7 @@
 
 namespace App\Domain\Tenancy\Http\Controllers;
 
+use App\Domain\Platform\Services\Flags;
 use App\Domain\Tenancy\Actions\CompanyLogo;
 use App\Domain\Tenancy\Actions\UpdateCompany;
 use App\Domain\Tenancy\Http\Requests\UpdateCompanyRequest;
@@ -48,6 +49,15 @@ final class CompanyController extends Controller
         if ($request->has('defaultCurrency')) {
             $changes['default_currency'] = $request->string('defaultCurrency')->toString();
         }
+        if ($request->has('aiModel')) {
+            $changes['ai_model'] = $request->filled('aiModel') ? $request->string('aiModel')->toString() : null;
+        }
+        if ($request->has('aiMonthlyCapUsd')) {
+            $changes['ai_monthly_cap_micros'] = $request->filled('aiMonthlyCapUsd') ? $request->integer('aiMonthlyCapUsd') * 1_000_000 : null;
+        }
+        if ($request->has('sicalaEnabled')) {
+            $changes['sicala_enabled'] = $request->boolean('sicalaEnabled');
+        }
         $actorId = $request->user()?->getAuthIdentifier();
         assert(is_string($actorId));
 
@@ -66,6 +76,6 @@ final class CompanyController extends Controller
 
     private function resource(Company $company): CompanyResource
     {
-        return new CompanyResource($company, $this->settings(), (string) $this->current->role(), app(CompanyLogo::class)->urls($company));
+        return new CompanyResource($company, $this->settings(), (string) $this->current->role(), app(CompanyLogo::class)->urls($company), app(Flags::class)->active('sicala.enabled', $company->id));
     }
 }

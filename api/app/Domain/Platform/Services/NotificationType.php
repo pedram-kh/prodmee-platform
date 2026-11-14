@@ -10,6 +10,8 @@ enum NotificationType: string
     case MembershipDisabled = 'membership_disabled';
     case MembershipEnabled = 'membership_enabled';
     case AddedToCompany = 'added_to_company';
+    // P1-06 (P4 = A): a company's Sícala spend reached 80% of its monthly cap.
+    case SicalaUsageWarning = 'sicala_usage_warning';
 
     /** @return array<string, list<string>> data key => allowed values */
     public function data(): array

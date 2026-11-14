@@ -11,6 +11,9 @@ return [
         // Every outbound email except sign-in codes. Default (P5 = A): on only when APP_ENV=local
         // (Mailpit); off in every other environment until `feature:set mail.outbound on`.
         'mail.outbound' => ['scope' => 'global', 'default_on_in' => ['local']],
+        // Sícala per company (P1-06, D11): on by default in every environment. Off: the panel is hidden
+        // and the API answers sicala_disabled. Owners and admins switch it in Settings → Sícala.
+        'sicala.enabled' => ['scope' => 'company', 'default_on_in' => ['*']],
     ],
 
     // Mailables that are sent whatever mail.outbound says. Exempt only when the message carries

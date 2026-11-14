@@ -11,6 +11,7 @@ return [
         'membership_disabled' => ['in_app' => true, 'email' => true],
         'membership_enabled' => ['in_app' => true, 'email' => true],
         'added_to_company' => ['in_app' => true, 'email' => true],
+        'sicala_usage_warning' => ['in_app' => true, 'email' => true],
     ],
 
     'retention' => [

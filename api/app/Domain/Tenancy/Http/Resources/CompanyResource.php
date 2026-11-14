@@ -13,12 +13,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class CompanyResource extends JsonResource
 {
-    public function __construct(Company $company, private readonly CompanySettings $settings, private readonly string $myRole, private readonly ?ImageUrls $logo = null)
+    public function __construct(Company $company, private readonly CompanySettings $settings, private readonly string $myRole, private readonly ?ImageUrls $logo = null, private readonly bool $sicalaEnabled = true)
     {
         parent::__construct($company);
     }
 
-    /** @return array{id: string, name: string, defaultLocale: string, defaultCurrency: string, myRole: string, logo: array{sm: string, lg: string}|null} */
+    /** @return array{id: string, name: string, defaultLocale: string, defaultCurrency: string, myRole: string, logo: array{sm: string, lg: string}|null, aiModel: string|null, aiMonthlyCapUsd: int|null, sicalaEnabled: bool} */
     public function toArray(Request $request): array
     {
         $company = $this->resource;
@@ -31,6 +31,10 @@ final class CompanyResource extends JsonResource
             'defaultCurrency' => $this->settings->default_currency,
             'myRole' => $this->myRole,
             'logo' => $this->logo?->toArray(),
+            // Sícala settings (P1-06): null means the platform default.
+            'aiModel' => $this->settings->ai_model,
+            'aiMonthlyCapUsd' => $this->settings->ai_monthly_cap_micros === null ? null : intdiv($this->settings->ai_monthly_cap_micros, 1_000_000),
+            'sicalaEnabled' => $this->sicalaEnabled,
         ];
     }
 }

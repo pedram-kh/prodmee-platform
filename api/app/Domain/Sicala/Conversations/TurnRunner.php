@@ -1,0 +1,302 @@
+<?php
+
+namespace App\Domain\Sicala\Conversations;
+
+use App\Domain\Platform\Services\Flags;
+use App\Domain\Sicala\Enums\ConversationStatus;
+use App\Domain\Sicala\Enums\MessageRole;
+use App\Domain\Sicala\Enums\ToolRunStatus;
+use App\Domain\Sicala\Exceptions\CapReached;
+use App\Domain\Sicala\Exceptions\NotConfigured;
+use App\Domain\Sicala\Exceptions\SicalaBusy;
+use App\Domain\Sicala\Exceptions\SicalaDisabled;
+use App\Domain\Sicala\Models\Conversation;
+use App\Domain\Sicala\Models\Message;
+use App\Domain\Sicala\Models\ToolRun;
+use App\Domain\Sicala\Provider\ModelProvider;
+use App\Domain\Sicala\Provider\ProviderFailed;
+use App\Domain\Sicala\Provider\ProviderRequest;
+use App\Domain\Sicala\Provider\ProviderResult;
+use App\Domain\Sicala\Services\ToolContext;
+use App\Domain\Sicala\Services\ToolRegistry;
+use App\Domain\Sicala\Services\ToolRisk;
+use App\Domain\Sicala\Stream\Emitter;
+use App\Domain\Sicala\Support\ApiKey;
+use App\Domain\Sicala\Support\Scope;
+use App\Domain\Sicala\Usage\Budget;
+use App\Domain\Sicala\Usage\KeyResolver;
+use App\Domain\Sicala\Usage\UsageRecorder;
+use App\Domain\Sicala\Usage\UsageWatcher;
+use App\Domain\Tenancy\Services\Companies;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+/**
+ * One Sícala turn (P1-06, D3, D4, D6, D8): the person's message, then rounds of model calls and tool
+ * calls until the model is done, a change is proposed, or a limit is reached.
+ *
+ * - The history sent is the server's own (I6 T4), plus a server-built context message (C6).
+ * - Read tools run at once; a write tool is only proposed and ends the turn (D4). The model may
+ *   propose one change at a time; a second write in the same reply fails with
+ *   `one_change_at_a_time`.
+ * - Each assistant message is stored when its call finishes, and its usage row is written then, so a
+ *   dropped connection never loses either (D8, D9).
+ * - The cap is checked before every call (D9). At most 6 rounds per turn (P12).
+ * - Logs carry ids and token counts only (C3).
+ */
+final class TurnRunner
+{
+    public function __construct(
+        private readonly ModelProvider $provider,
+        private readonly Conversations $conversations,
+        private readonly ToolRuns $runs,
+        private readonly ToolExecutor $executor,
+        private readonly ToolRegistry $tools,
+        private readonly ContextBuilder $context,
+        private readonly KeyResolver $keys,
+        private readonly Budget $budget,
+        private readonly UsageRecorder $usage,
+        private readonly UsageWatcher $watcher,
+        private readonly TitleWriter $titles,
+        private readonly Flags $flags,
+    ) {}
+
+    /**
+     * Everything checked before a stream starts, as ordinary HTTP errors: the company's flag, a key,
+     * the cap, and the conversation's lock (one turn at a time).
+     *
+     * @param  list<ConversationStatus>  $from  the states the turn may start from
+     */
+    public function prepare(Scope $scope, Conversation $conversation, array $from): ApiKey
+    {
+        $this->ensureEnabled($scope);
+        $key = $this->keys->for($scope) ?? throw new NotConfigured;
+        if ($this->budget->reached($scope, $key->source)) {
+            throw new CapReached;
+        }
+        // The lock: a conditional update, so two sends cannot both start. A turn stuck in
+        // `responding` for 5 minutes (a crashed worker) no longer blocks the conversation.
+        $claimed = $conversation->newQuery()->whereKey($conversation->id)
+            ->where(fn ($q) => $q->whereIn('status', array_map(fn (ConversationStatus $s) => $s->value, $from))
+                ->orWhere(fn ($q) => $q->where('status', ConversationStatus::Responding->value)->where('updated_at', '<', now()->subMinutes(5))))
+            ->update(['status' => ConversationStatus::Responding->value, 'updated_at' => now()]);
+        if ($claimed !== 1) {
+            throw new SicalaBusy;
+        }
+        $conversation->refresh();
+
+        return $key;
+    }
+
+    public function ensureEnabled(Scope $scope): void
+    {
+        if ($scope->companyId !== null && ! $this->flags->active('sicala.enabled', $scope->companyId)) {
+            throw new SicalaDisabled;
+        }
+    }
+
+    /** Releases the lock without running a turn (a refused confirm, for example). */
+    public function release(Conversation $conversation, ConversationStatus $to): void
+    {
+        $conversation->status = $to;
+        $conversation->save();
+    }
+
+    public function send(Scope $scope, ToolContext $context, Conversation $conversation, string $text, ?string $screen, ApiKey $key, Emitter $out): void
+    {
+        $this->guarded($conversation, $out, function () use ($scope, $context, $conversation, $text, $screen, $key, $out): void {
+            // Open proposals end when the person moves on; their tool calls still need results, in
+            // the same message as the new text, results first.
+            $closed = $this->runs->supersede($scope, $conversation);
+            $content = $closed === [] ? [] : $this->resultsFor($conversation, $closed[0]->message_id);
+            $content[] = ['type' => 'text', 'text' => $text];
+            $message = $this->conversations->addMessage($conversation, MessageRole::User, $content);
+            $this->conversations->addMessage($conversation, MessageRole::Context, $this->context->blocks($scope, $screen));
+            $out->event('message.start', ['conversationId' => $conversation->id, 'messageId' => $message->id]);
+
+            $this->loop($scope, $context, $conversation, $key, $out);
+        });
+    }
+
+    /** After a proposal was confirmed or rejected: its result goes to the model, which goes on. */
+    public function resume(Scope $scope, ToolContext $context, Conversation $conversation, ToolRun $decided, ApiKey $key, Emitter $out): void
+    {
+        $this->guarded($conversation, $out, function () use ($scope, $context, $conversation, $decided, $key, $out): void {
+            $out->event('tool.result', [
+                'runId' => $decided->id,
+                'tool' => $decided->tool,
+                'status' => $decided->status->value,
+                'reason' => $decided->reason,
+                'error' => $decided->error_code,
+            ]);
+            $this->conversations->addMessage($conversation, MessageRole::ToolResults, $this->resultsFor($conversation, $decided->message_id));
+            $out->event('message.start', ['conversationId' => $conversation->id, 'messageId' => null]);
+
+            $this->loop($scope, $context, $conversation, $key, $out);
+        });
+    }
+
+    /** @param  callable(): void  $turn */
+    private function guarded(Conversation $conversation, Emitter $out, callable $turn): void
+    {
+        $conversation->status = ConversationStatus::Idle;
+        try {
+            $turn();
+        } catch (Throwable $e) {
+            report($e);
+            $out->event('error', ['code' => 'sicala_error']);
+        } finally {
+            $conversation->save();
+            $out->event('message.end', ['status' => $conversation->status->value]);
+        }
+    }
+
+    private function loop(Scope $scope, ToolContext $context, Conversation $conversation, ApiKey $key, Emitter $out): void
+    {
+        $model = $this->model($scope);
+        $rounds = config('prodmee.sicala.max_tool_rounds');
+        $rounds = is_int($rounds) ? $rounds : 6;
+
+        for ($round = 1; $round <= $rounds; $round++) {
+            if ($this->budget->reached($scope, $key->source)) {
+                $out->event('error', ['code' => 'sicala_cap_reached']);
+
+                return;
+            }
+            $result = $this->call($scope, $context, $conversation, $key, $model, $out);
+            if ($result === null) {
+                return;
+            }
+            $assistant = $this->conversations->addMessage($conversation, MessageRole::Assistant, $result->content, $result->model, $result->stopReason);
+            $this->usage->record($scope, 'sicala', $result->model, $conversation->id, $key->source, $result->usage);
+            $this->watcher->after($scope, $key->source);
+            Log::info('sicala.turn.call', ['conversation_id' => $conversation->id, 'model' => $result->model, 'round' => $round,
+                'input_tokens' => $result->usage->inputTokens, 'output_tokens' => $result->usage->outputTokens]);
+
+            $uses = $result->toolUses();
+            if ($uses === []) {
+                $this->titles->writeIfMissing($scope, $conversation, $key, $out);
+
+                return;
+            }
+
+            $proposed = false;
+            foreach ($uses as $use) {
+                $proposed = $this->handleToolUse($scope, $context, $conversation, $assistant, $use, $proposed, $out) || $proposed;
+            }
+            if ($proposed) {
+                $conversation->status = ConversationStatus::AwaitingConfirmation;
+
+                return;
+            }
+            $this->conversations->addMessage($conversation, MessageRole::ToolResults, $this->resultsFor($conversation, $assistant->id));
+        }
+        $out->event('error', ['code' => 'sicala_too_many_steps']);
+    }
+
+    private function call(Scope $scope, ToolContext $context, Conversation $conversation, ApiKey $key, string $model, Emitter $out): ?ProviderResult
+    {
+        $window = config('prodmee.sicala.history_messages');
+        $maxTokens = config('prodmee.sicala.max_tokens');
+        $effort = config('prodmee.sicala.effort');
+        $request = new ProviderRequest(
+            model: $model,
+            key: $key,
+            system: SystemPrompt::TEXT,
+            messages: $this->conversations->history($conversation, is_int($window) ? $window : 40),
+            tools: $this->tools->definitions($context),
+            maxTokens: is_int($maxTokens) ? $maxTokens : 4096,
+            effort: is_string($effort) ? $effort : null,
+        );
+        try {
+            $stream = $this->provider->stream($request);
+            foreach ($stream as $piece) {
+                if ($piece === '') {
+                    $out->tick();
+                } else {
+                    $out->event('text.delta', ['text' => $piece]);
+                }
+            }
+
+            return $stream->getReturn();
+        } catch (ProviderFailed $e) {
+            Log::warning('sicala.provider.failed', ['conversation_id' => $conversation->id, 'reason' => $e->reason]);
+            $out->event('error', ['code' => match ($e->reason) {
+                'key_invalid' => 'sicala_key_invalid',
+                'rate_limited' => 'sicala_rate_limited',
+                'refused' => 'sicala_refused',
+                'unavailable' => 'sicala_provider_unavailable',
+                default => 'sicala_error',
+            }]);
+
+            return null;
+        }
+    }
+
+    /**
+     * One tool call from the model. Returns whether it became the turn's proposal.
+     *
+     * @param  array{id: string, name: string, input: array<string, mixed>}  $use
+     */
+    private function handleToolUse(Scope $scope, ToolContext $context, Conversation $conversation, Message $assistant, array $use, bool $alreadyProposed, Emitter $out): bool
+    {
+        $check = $this->executor->check($use['name'], $use['input'], $context);
+        if (! $check['ok']) {
+            $run = $this->runs->record($scope, $conversation, $assistant, $use['id'], mb_substr($use['name'], 0, 48), 'read', $use['input'], ToolRunStatus::Failed, $check['reason'], null, $check['error']);
+            $out->event('tool.status', ['runId' => $run->id, 'tool' => $run->tool, 'status' => 'failed']);
+
+            return false;
+        }
+        $tool = $check['tool'];
+        if ($tool->risk() === ToolRisk::Write) {
+            if ($alreadyProposed) {
+                $run = $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'write', $check['arguments'], ToolRunStatus::Failed, 'error', null, 'one_change_at_a_time');
+                $out->event('tool.status', ['runId' => $run->id, 'tool' => $run->tool, 'status' => 'failed']);
+
+                return false;
+            }
+            $run = $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'write', $check['arguments'], ToolRunStatus::Proposed);
+            $out->event('tool.proposal', ['runId' => $run->id, 'tool' => $tool->name(), 'summary' => $tool->summary($check['arguments'], $context)]);
+
+            return true;
+        }
+        $outcome = $this->executor->run($tool, $check['arguments'], $context);
+        $run = $outcome['ok']
+            ? $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'read', $check['arguments'], ToolRunStatus::Executed, null, $outcome['result'])
+            : $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'read', $check['arguments'], ToolRunStatus::Failed, $outcome['reason'], null, $outcome['error']);
+        $out->event('tool.status', ['runId' => $run->id, 'tool' => $run->tool, 'status' => $run->status->value]);
+
+        return false;
+    }
+
+    /**
+     * The results of every tool call of one assistant message, as tool_result blocks (the model
+     * needs a result for each call before it can go on).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function resultsFor(Conversation $conversation, string $messageId): array
+    {
+        $class = $conversation::toolRunClass();
+        $blocks = [];
+        foreach ($class::query()->where('message_id', $messageId)->orderBy('created_at')->orderBy('id')->get() as $run) {
+            $blocks[] = ToolRuns::resultBlock($run);
+        }
+
+        return $blocks;
+    }
+
+    /** The company's model, or the platform default (P2 = B). */
+    public function model(Scope $scope): string
+    {
+        $default = config('prodmee.sicala.default_model');
+        $default = is_string($default) ? $default : 'claude-sonnet-5-5';
+        if (! $scope->isCompany()) {
+            return $default;
+        }
+        $chosen = app(Companies::class)->aiSettings()['model'];
+        $offered = config('prodmee.sicala.models');
+
+        return is_string($chosen) && is_array($offered) && array_key_exists($chosen, $offered) ? $chosen : $default;
+    }
+}

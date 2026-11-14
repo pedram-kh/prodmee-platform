@@ -7,13 +7,18 @@
 
 use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Storage\ObjectStore;
+use App\Domain\Sicala\Models\Message;
+use App\Domain\Sicala\Provider\FakeProvider;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Tenancy\Mail\InvitationMail;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
 use App\Domain\Tenancy\Models\Membership;
 use App\Support\Tenancy\CurrentCompany;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * @template T
@@ -194,4 +199,121 @@ function toolContext(User $user, ?Company $company = null): ToolContext
     $role = $company === null ? null : membershipOf($company, $user)->role->value;
 
     return new ToolContext($user, $user->id, $company?->id, $role);
+}
+
+/**
+ * P1-06: Sícala ready to answer in a test: prices loaded, a platform key set (never a real one),
+ * and the scripted model returned so the test can queue replies and read what was sent.
+ */
+function sicalaReady(): FakeProvider
+{
+    Artisan::call('sicala:prices');
+    config(['services.anthropic.key' => 'sk-ant-test-platform-key-0000']);
+
+    // In tests the model provider is this scripted fake (SicalaServiceProvider).
+    return app(FakeProvider::class);
+}
+
+/**
+ * The events of a Sícala stream, in order (comments such as `: ping` are skipped).
+ *
+ *
+ * @param  TestResponse<Response>  $response
+ * @return list<array{event: string, data: array<string, mixed>}>
+ */
+function sseEvents(TestResponse $response): array
+{
+    $events = [];
+    foreach (preg_split('/\n\n/', $response->streamedContent()) ?: [] as $chunk) {
+        $event = null;
+        $data = [];
+        foreach (explode("\n", trim($chunk)) as $line) {
+            if (str_starts_with($line, 'event: ')) {
+                $event = substr($line, 7);
+            } elseif (str_starts_with($line, 'data: ')) {
+                $decoded = json_decode(substr($line, 6), true);
+                $data = is_array($decoded) ? $decoded : [];
+            }
+        }
+        if ($event !== null) {
+            /** @var array<string, mixed> $data */
+            $events[] = ['event' => $event, 'data' => $data];
+        }
+    }
+
+    return $events;
+}
+
+/**
+ * The event names of a Sícala stream.
+ *
+ * @param  TestResponse<Response>  $response
+ * @return list<string>
+ */
+function sseNames(TestResponse $response): array
+{
+    return array_map(fn (array $e) => $e['event'], sseEvents($response));
+}
+
+/**
+ * A new Sícala conversation through the API; returns its id.
+ *
+ * @param  array<string, string>  $headers
+ */
+function sicalaConversation(array $headers, string $base = '/api/v1/me/sicala'): string
+{
+    $id = Pest\Laravel\postJson($base.'/conversations', [], $headers)->assertCreated()->json('data.id');
+    assert(is_string($id));
+
+    return $id;
+}
+
+/** The run id of the proposal on a Sícala stream. *
+ * @param  TestResponse<Response>  $stream
+ */
+function proposalRunId(TestResponse $stream): string
+{
+    foreach (sseEvents($stream) as $event) {
+        if ($event['event'] === 'tool.proposal' && is_string($event['data']['runId'] ?? null)) {
+            return $event['data']['runId'];
+        }
+    }
+    throw new RuntimeException('no tool.proposal on the stream');
+}
+
+/**
+ * The data of the first event with this name.
+ *
+ * @param  TestResponse<Response>  $stream
+ * @return array<string, mixed>
+ */
+function sseEvent(TestResponse $stream, string $name): array
+{
+    foreach (sseEvents($stream) as $event) {
+        if ($event['event'] === $name) {
+            return $event['data'];
+        }
+    }
+
+    return [];
+}
+
+/**
+ * The roles of a conversation's stored messages, in order.
+ *
+ * @return list<string>
+ */
+function messageRoles(string $modelClass, string $conversationId): array
+{
+    /** @var class-string<Message> $modelClass */
+    return array_values(array_map(
+        fn (Message $m): string => $m->role->value,
+        $modelClass::query()->where('conversation_id', $conversationId)->orderBy('created_at')->orderBy('id')->get()->all(),
+    ));
+}
+
+/** A value as text: strings as they are, anything else as JSON (for asserting on mixed data). */
+function textOf(mixed $value): string
+{
+    return is_string($value) ? $value : (string) json_encode($value, JSON_UNESCAPED_UNICODE);
 }

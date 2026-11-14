@@ -46,7 +46,9 @@ function drain(Generator $stream): array
 {
     $text = [];
     foreach ($stream as $piece) {
-        $text[] = $piece;
+        if ($piece !== '') {
+            $text[] = $piece;
+        }
     }
 
     return [$text, $stream->getReturn()];

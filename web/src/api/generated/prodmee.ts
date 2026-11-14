@@ -78,6 +78,73 @@ export interface CompanyResource {
   myRole: string
   /** @nullable */
   logo: CompanyResourceLogo
+  /**
+   * Sícala settings (P1-06): null means the platform default.
+   * @nullable
+   */
+  aiModel: string | null
+  /** @nullable */
+  aiMonthlyCapUsd: number | null
+  sicalaEnabled: string
+}
+
+export type ConversationDetailResourceStatus =
+  (typeof ConversationDetailResourceStatus)[keyof typeof ConversationDetailResourceStatus]
+
+export const ConversationDetailResourceStatus = {
+  idle: 'idle',
+  responding: 'responding',
+  awaiting_confirmation: 'awaiting_confirmation',
+} as const
+
+export type ConversationDetailResourceItemsItemRole =
+  (typeof ConversationDetailResourceItemsItemRole)[keyof typeof ConversationDetailResourceItemsItemRole]
+
+export const ConversationDetailResourceItemsItemRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const
+
+export type ConversationDetailResourceItemsItem = {
+  id: string
+  role: ConversationDetailResourceItemsItemRole
+  text: ''
+  createdAt: string
+  toolRuns: unknown[]
+}
+
+export interface ConversationDetailResource {
+  id: string
+  /** @nullable */
+  title: string | null
+  /** @nullable */
+  titleSource: string | null
+  status: ConversationDetailResourceStatus
+  /** @nullable */
+  lastMessageAt: string | null
+  createdAt: string
+  items: ConversationDetailResourceItemsItem[]
+}
+
+export type ConversationResourceStatus =
+  (typeof ConversationResourceStatus)[keyof typeof ConversationResourceStatus]
+
+export const ConversationResourceStatus = {
+  idle: 'idle',
+  responding: 'responding',
+  awaiting_confirmation: 'awaiting_confirmation',
+} as const
+
+export interface ConversationResource {
+  id: string
+  /** @nullable */
+  title: string | null
+  /** @nullable */
+  titleSource: string | null
+  status: ConversationResourceStatus
+  /** @nullable */
+  lastMessageAt: string | null
+  createdAt: string
 }
 
 export type CreateInvitationRequestRole =
@@ -336,9 +403,38 @@ export interface ProfileResource {
   photo: ProfileResourcePhoto
 }
 
+/**
+ * Rename a conversation (P1-06, C7).
+ */
+export interface RenameConversationRequest {
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  title: string
+}
+
 export interface RequestLoginCodeRequest {
   /** @maxLength 254 */
   email: string
+}
+
+/**
+ * A message to Sícala (P1-06): the person's text and, optionally, the screen they are on (a route
+ * name). Nothing else: the history comes from the server (I6 T4).
+ */
+export interface SendMessageRequest {
+  /**
+   * @minLength 1
+   * @maxLength 8000
+   */
+  text: string
+  /**
+   * @maxLength 64
+   * @nullable
+   * @pattern ^[a-z0-9._-]+$
+   */
+  screen?: string | null
 }
 
 export type UpdateCompanyRequestDefaultLocale =
@@ -364,6 +460,20 @@ export const UpdateCompanyRequestDefaultCurrency = {
   BRL: 'BRL',
 } as const
 
+/**
+ * Sícala (P1-06, D9-D11): the model (null = the platform default), the monthly cap in
+ * whole US dollars (null = the default $50; 0 turns paid use off), and the on/off switch.
+ * @nullable
+ */
+export type UpdateCompanyRequestAiModel =
+  (typeof UpdateCompanyRequestAiModel)[keyof typeof UpdateCompanyRequestAiModel] | null
+
+export const UpdateCompanyRequestAiModel = {
+  'claude-sonnet-5-5': 'claude-sonnet-5-5',
+  'claude-opus-5-5': 'claude-opus-5-5',
+  'claude-haiku-5-5': 'claude-haiku-5-5',
+} as const
+
 export interface UpdateCompanyRequest {
   /**
    * @minLength 1
@@ -372,6 +482,19 @@ export interface UpdateCompanyRequest {
   name?: string
   defaultLocale?: UpdateCompanyRequestDefaultLocale
   defaultCurrency?: UpdateCompanyRequestDefaultCurrency
+  /**
+   * Sícala (P1-06, D9-D11): the model (null = the platform default), the monthly cap in
+   * whole US dollars (null = the default $50; 0 turns paid use off), and the on/off switch.
+   * @nullable
+   */
+  aiModel?: UpdateCompanyRequestAiModel
+  /**
+   * @minimum 0
+   * @maximum 100000
+   * @nullable
+   */
+  aiMonthlyCapUsd?: number | null
+  sicalaEnabled?: boolean
 }
 
 export type UpdateMeRequestLocale =
@@ -419,6 +542,7 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   membership_disabled: 'membership_disabled',
   membership_enabled: 'membership_enabled',
   added_to_company: 'added_to_company',
+  sicala_usage_warning: 'sicala_usage_warning',
 } as const
 
 export type UpdateNotificationPreferencesRequestPreferencesItem = {
@@ -1625,6 +1749,874 @@ export type V1CompanyLogoDestroy403 = {
   error: V1CompanyLogoDestroy403Error
 }
 
+export type V1MeSicalaConversationsIndex200 = {
+  data: ConversationResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaConversationsIndex403ErrorCode =
+  (typeof V1MeSicalaConversationsIndex403ErrorCode)[keyof typeof V1MeSicalaConversationsIndex403ErrorCode]
+
+export const V1MeSicalaConversationsIndex403ErrorCode = {
+  sicala_disabled: 'sicala_disabled',
+} as const
+
+export type V1MeSicalaConversationsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaConversationsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaConversationsIndex403 = {
+  error: V1MeSicalaConversationsIndex403Error
+}
+
+export type V1MeSicalaConversationsStore201 = {
+  data: ConversationResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaConversationsStore403ErrorCode =
+  (typeof V1MeSicalaConversationsStore403ErrorCode)[keyof typeof V1MeSicalaConversationsStore403ErrorCode]
+
+export const V1MeSicalaConversationsStore403ErrorCode = {
+  sicala_disabled: 'sicala_disabled',
+} as const
+
+export type V1MeSicalaConversationsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaConversationsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaConversationsStore403 = {
+  error: V1MeSicalaConversationsStore403Error
+}
+
+export type V1MeSicalaConversationsShow200 = {
+  data: ConversationDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaConversationsShow403ErrorCode =
+  (typeof V1MeSicalaConversationsShow403ErrorCode)[keyof typeof V1MeSicalaConversationsShow403ErrorCode]
+
+export const V1MeSicalaConversationsShow403ErrorCode = {
+  sicala_disabled: 'sicala_disabled',
+} as const
+
+export type V1MeSicalaConversationsShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaConversationsShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaConversationsShow403 = {
+  error: V1MeSicalaConversationsShow403Error
+}
+
+export type V1MeSicalaConversationsUpdate200 = {
+  data: ConversationResource
+}
+
+export type V1MeSicalaConversationsMessages200 = { [key: string]: unknown }
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaConversationsMessages403ErrorCode =
+  (typeof V1MeSicalaConversationsMessages403ErrorCode)[keyof typeof V1MeSicalaConversationsMessages403ErrorCode]
+
+export const V1MeSicalaConversationsMessages403ErrorCode = {
+  sicala_disabled: 'sicala_disabled',
+} as const
+
+export type V1MeSicalaConversationsMessages403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaConversationsMessages403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaConversationsMessages403 = {
+  error: V1MeSicalaConversationsMessages403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaConversationsMessages409ErrorCode =
+  (typeof V1MeSicalaConversationsMessages409ErrorCode)[keyof typeof V1MeSicalaConversationsMessages409ErrorCode]
+
+export const V1MeSicalaConversationsMessages409ErrorCode = {
+  sicala_busy: 'sicala_busy',
+} as const
+
+export type V1MeSicalaConversationsMessages409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaConversationsMessages409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaConversationsMessages409 = {
+  error: V1MeSicalaConversationsMessages409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaConversationsMessages422ErrorCode =
+  (typeof V1MeSicalaConversationsMessages422ErrorCode)[keyof typeof V1MeSicalaConversationsMessages422ErrorCode]
+
+export const V1MeSicalaConversationsMessages422ErrorCode = {
+  validation_failed: 'validation_failed',
+  sicala_cap_reached: 'sicala_cap_reached',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1MeSicalaConversationsMessages422ErrorFields = { [key: string]: string[] }
+
+export type V1MeSicalaConversationsMessages422Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaConversationsMessages422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1MeSicalaConversationsMessages422ErrorFields
+}
+
+export type V1MeSicalaConversationsMessages422 = {
+  error: V1MeSicalaConversationsMessages422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaConversationsMessages429ErrorCode =
+  (typeof V1MeSicalaConversationsMessages429ErrorCode)[keyof typeof V1MeSicalaConversationsMessages429ErrorCode]
+
+export const V1MeSicalaConversationsMessages429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1MeSicalaConversationsMessages429Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaConversationsMessages429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaConversationsMessages429 = {
+  error: V1MeSicalaConversationsMessages429Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaConversationsMessages503ErrorCode =
+  (typeof V1MeSicalaConversationsMessages503ErrorCode)[keyof typeof V1MeSicalaConversationsMessages503ErrorCode]
+
+export const V1MeSicalaConversationsMessages503ErrorCode = {
+  sicala_not_configured: 'sicala_not_configured',
+} as const
+
+export type V1MeSicalaConversationsMessages503Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaConversationsMessages503ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaConversationsMessages503 = {
+  error: V1MeSicalaConversationsMessages503Error
+}
+
+export type V1MeSicalaToolRunsConfirm200 = { [key: string]: unknown }
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsConfirm403ErrorCode =
+  (typeof V1MeSicalaToolRunsConfirm403ErrorCode)[keyof typeof V1MeSicalaToolRunsConfirm403ErrorCode]
+
+export const V1MeSicalaToolRunsConfirm403ErrorCode = {
+  sicala_disabled: 'sicala_disabled',
+} as const
+
+export type V1MeSicalaToolRunsConfirm403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsConfirm403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsConfirm403 = {
+  error: V1MeSicalaToolRunsConfirm403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsConfirm409ErrorCode =
+  (typeof V1MeSicalaToolRunsConfirm409ErrorCode)[keyof typeof V1MeSicalaToolRunsConfirm409ErrorCode]
+
+export const V1MeSicalaToolRunsConfirm409ErrorCode = {
+  sicala_busy: 'sicala_busy',
+  sicala_proposal_closed: 'sicala_proposal_closed',
+} as const
+
+export type V1MeSicalaToolRunsConfirm409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsConfirm409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsConfirm409 = {
+  error: V1MeSicalaToolRunsConfirm409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsConfirm422ErrorCode =
+  (typeof V1MeSicalaToolRunsConfirm422ErrorCode)[keyof typeof V1MeSicalaToolRunsConfirm422ErrorCode]
+
+export const V1MeSicalaToolRunsConfirm422ErrorCode = {
+  sicala_cap_reached: 'sicala_cap_reached',
+} as const
+
+export type V1MeSicalaToolRunsConfirm422Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsConfirm422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsConfirm422 = {
+  error: V1MeSicalaToolRunsConfirm422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsConfirm429ErrorCode =
+  (typeof V1MeSicalaToolRunsConfirm429ErrorCode)[keyof typeof V1MeSicalaToolRunsConfirm429ErrorCode]
+
+export const V1MeSicalaToolRunsConfirm429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1MeSicalaToolRunsConfirm429Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsConfirm429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsConfirm429 = {
+  error: V1MeSicalaToolRunsConfirm429Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsConfirm503ErrorCode =
+  (typeof V1MeSicalaToolRunsConfirm503ErrorCode)[keyof typeof V1MeSicalaToolRunsConfirm503ErrorCode]
+
+export const V1MeSicalaToolRunsConfirm503ErrorCode = {
+  sicala_not_configured: 'sicala_not_configured',
+} as const
+
+export type V1MeSicalaToolRunsConfirm503Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsConfirm503ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsConfirm503 = {
+  error: V1MeSicalaToolRunsConfirm503Error
+}
+
+export type V1MeSicalaToolRunsReject200 = { [key: string]: unknown }
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsReject403ErrorCode =
+  (typeof V1MeSicalaToolRunsReject403ErrorCode)[keyof typeof V1MeSicalaToolRunsReject403ErrorCode]
+
+export const V1MeSicalaToolRunsReject403ErrorCode = {
+  sicala_disabled: 'sicala_disabled',
+} as const
+
+export type V1MeSicalaToolRunsReject403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsReject403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsReject403 = {
+  error: V1MeSicalaToolRunsReject403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsReject409ErrorCode =
+  (typeof V1MeSicalaToolRunsReject409ErrorCode)[keyof typeof V1MeSicalaToolRunsReject409ErrorCode]
+
+export const V1MeSicalaToolRunsReject409ErrorCode = {
+  sicala_busy: 'sicala_busy',
+  sicala_proposal_closed: 'sicala_proposal_closed',
+} as const
+
+export type V1MeSicalaToolRunsReject409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsReject409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsReject409 = {
+  error: V1MeSicalaToolRunsReject409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsReject422ErrorCode =
+  (typeof V1MeSicalaToolRunsReject422ErrorCode)[keyof typeof V1MeSicalaToolRunsReject422ErrorCode]
+
+export const V1MeSicalaToolRunsReject422ErrorCode = {
+  sicala_cap_reached: 'sicala_cap_reached',
+} as const
+
+export type V1MeSicalaToolRunsReject422Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsReject422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsReject422 = {
+  error: V1MeSicalaToolRunsReject422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsReject429ErrorCode =
+  (typeof V1MeSicalaToolRunsReject429ErrorCode)[keyof typeof V1MeSicalaToolRunsReject429ErrorCode]
+
+export const V1MeSicalaToolRunsReject429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1MeSicalaToolRunsReject429Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsReject429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsReject429 = {
+  error: V1MeSicalaToolRunsReject429Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeSicalaToolRunsReject503ErrorCode =
+  (typeof V1MeSicalaToolRunsReject503ErrorCode)[keyof typeof V1MeSicalaToolRunsReject503ErrorCode]
+
+export const V1MeSicalaToolRunsReject503ErrorCode = {
+  sicala_not_configured: 'sicala_not_configured',
+} as const
+
+export type V1MeSicalaToolRunsReject503Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeSicalaToolRunsReject503ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeSicalaToolRunsReject503 = {
+  error: V1MeSicalaToolRunsReject503Error
+}
+
+export type V1CompanySicalaConversationsIndex200 = {
+  data: ConversationResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsIndex403ErrorCode =
+  (typeof V1CompanySicalaConversationsIndex403ErrorCode)[keyof typeof V1CompanySicalaConversationsIndex403ErrorCode]
+
+export const V1CompanySicalaConversationsIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaConversationsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaConversationsIndex403 = {
+  error: V1CompanySicalaConversationsIndex403Error
+}
+
+export type V1CompanySicalaConversationsStore201 = {
+  data: ConversationResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsStore403ErrorCode =
+  (typeof V1CompanySicalaConversationsStore403ErrorCode)[keyof typeof V1CompanySicalaConversationsStore403ErrorCode]
+
+export const V1CompanySicalaConversationsStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaConversationsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaConversationsStore403 = {
+  error: V1CompanySicalaConversationsStore403Error
+}
+
+export type V1CompanySicalaConversationsShow200 = {
+  data: ConversationDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsShow403ErrorCode =
+  (typeof V1CompanySicalaConversationsShow403ErrorCode)[keyof typeof V1CompanySicalaConversationsShow403ErrorCode]
+
+export const V1CompanySicalaConversationsShow403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaConversationsShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaConversationsShow403 = {
+  error: V1CompanySicalaConversationsShow403Error
+}
+
+export type V1CompanySicalaConversationsUpdate200 = {
+  data: ConversationResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsUpdate403ErrorCode =
+  (typeof V1CompanySicalaConversationsUpdate403ErrorCode)[keyof typeof V1CompanySicalaConversationsUpdate403ErrorCode]
+
+export const V1CompanySicalaConversationsUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaConversationsUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaConversationsUpdate403 = {
+  error: V1CompanySicalaConversationsUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsDestroy403ErrorCode =
+  (typeof V1CompanySicalaConversationsDestroy403ErrorCode)[keyof typeof V1CompanySicalaConversationsDestroy403ErrorCode]
+
+export const V1CompanySicalaConversationsDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaConversationsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaConversationsDestroy403 = {
+  error: V1CompanySicalaConversationsDestroy403Error
+}
+
+export type V1CompanySicalaConversationsMessages200 = { [key: string]: unknown }
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsMessages403ErrorCode =
+  (typeof V1CompanySicalaConversationsMessages403ErrorCode)[keyof typeof V1CompanySicalaConversationsMessages403ErrorCode]
+
+export const V1CompanySicalaConversationsMessages403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaConversationsMessages403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsMessages403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaConversationsMessages403 = {
+  error: V1CompanySicalaConversationsMessages403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsMessages409ErrorCode =
+  (typeof V1CompanySicalaConversationsMessages409ErrorCode)[keyof typeof V1CompanySicalaConversationsMessages409ErrorCode]
+
+export const V1CompanySicalaConversationsMessages409ErrorCode = {
+  sicala_busy: 'sicala_busy',
+} as const
+
+export type V1CompanySicalaConversationsMessages409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsMessages409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaConversationsMessages409 = {
+  error: V1CompanySicalaConversationsMessages409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsMessages422ErrorCode =
+  (typeof V1CompanySicalaConversationsMessages422ErrorCode)[keyof typeof V1CompanySicalaConversationsMessages422ErrorCode]
+
+export const V1CompanySicalaConversationsMessages422ErrorCode = {
+  validation_failed: 'validation_failed',
+  sicala_cap_reached: 'sicala_cap_reached',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1CompanySicalaConversationsMessages422ErrorFields = { [key: string]: string[] }
+
+export type V1CompanySicalaConversationsMessages422Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsMessages422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1CompanySicalaConversationsMessages422ErrorFields
+}
+
+export type V1CompanySicalaConversationsMessages422 = {
+  error: V1CompanySicalaConversationsMessages422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsMessages429ErrorCode =
+  (typeof V1CompanySicalaConversationsMessages429ErrorCode)[keyof typeof V1CompanySicalaConversationsMessages429ErrorCode]
+
+export const V1CompanySicalaConversationsMessages429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1CompanySicalaConversationsMessages429Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsMessages429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaConversationsMessages429 = {
+  error: V1CompanySicalaConversationsMessages429Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaConversationsMessages503ErrorCode =
+  (typeof V1CompanySicalaConversationsMessages503ErrorCode)[keyof typeof V1CompanySicalaConversationsMessages503ErrorCode]
+
+export const V1CompanySicalaConversationsMessages503ErrorCode = {
+  sicala_not_configured: 'sicala_not_configured',
+} as const
+
+export type V1CompanySicalaConversationsMessages503Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaConversationsMessages503ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaConversationsMessages503 = {
+  error: V1CompanySicalaConversationsMessages503Error
+}
+
+export type V1CompanySicalaToolRunsConfirm200 = { [key: string]: unknown }
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsConfirm403ErrorCode =
+  (typeof V1CompanySicalaToolRunsConfirm403ErrorCode)[keyof typeof V1CompanySicalaToolRunsConfirm403ErrorCode]
+
+export const V1CompanySicalaToolRunsConfirm403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaToolRunsConfirm403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsConfirm403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsConfirm403 = {
+  error: V1CompanySicalaToolRunsConfirm403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsConfirm409ErrorCode =
+  (typeof V1CompanySicalaToolRunsConfirm409ErrorCode)[keyof typeof V1CompanySicalaToolRunsConfirm409ErrorCode]
+
+export const V1CompanySicalaToolRunsConfirm409ErrorCode = {
+  sicala_busy: 'sicala_busy',
+  sicala_proposal_closed: 'sicala_proposal_closed',
+} as const
+
+export type V1CompanySicalaToolRunsConfirm409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsConfirm409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsConfirm409 = {
+  error: V1CompanySicalaToolRunsConfirm409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsConfirm422ErrorCode =
+  (typeof V1CompanySicalaToolRunsConfirm422ErrorCode)[keyof typeof V1CompanySicalaToolRunsConfirm422ErrorCode]
+
+export const V1CompanySicalaToolRunsConfirm422ErrorCode = {
+  sicala_cap_reached: 'sicala_cap_reached',
+} as const
+
+export type V1CompanySicalaToolRunsConfirm422Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsConfirm422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsConfirm422 = {
+  error: V1CompanySicalaToolRunsConfirm422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsConfirm429ErrorCode =
+  (typeof V1CompanySicalaToolRunsConfirm429ErrorCode)[keyof typeof V1CompanySicalaToolRunsConfirm429ErrorCode]
+
+export const V1CompanySicalaToolRunsConfirm429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1CompanySicalaToolRunsConfirm429Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsConfirm429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsConfirm429 = {
+  error: V1CompanySicalaToolRunsConfirm429Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsConfirm503ErrorCode =
+  (typeof V1CompanySicalaToolRunsConfirm503ErrorCode)[keyof typeof V1CompanySicalaToolRunsConfirm503ErrorCode]
+
+export const V1CompanySicalaToolRunsConfirm503ErrorCode = {
+  sicala_not_configured: 'sicala_not_configured',
+} as const
+
+export type V1CompanySicalaToolRunsConfirm503Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsConfirm503ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsConfirm503 = {
+  error: V1CompanySicalaToolRunsConfirm503Error
+}
+
+export type V1CompanySicalaToolRunsReject200 = { [key: string]: unknown }
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsReject403ErrorCode =
+  (typeof V1CompanySicalaToolRunsReject403ErrorCode)[keyof typeof V1CompanySicalaToolRunsReject403ErrorCode]
+
+export const V1CompanySicalaToolRunsReject403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaToolRunsReject403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsReject403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsReject403 = {
+  error: V1CompanySicalaToolRunsReject403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsReject409ErrorCode =
+  (typeof V1CompanySicalaToolRunsReject409ErrorCode)[keyof typeof V1CompanySicalaToolRunsReject409ErrorCode]
+
+export const V1CompanySicalaToolRunsReject409ErrorCode = {
+  sicala_busy: 'sicala_busy',
+  sicala_proposal_closed: 'sicala_proposal_closed',
+} as const
+
+export type V1CompanySicalaToolRunsReject409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsReject409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsReject409 = {
+  error: V1CompanySicalaToolRunsReject409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsReject422ErrorCode =
+  (typeof V1CompanySicalaToolRunsReject422ErrorCode)[keyof typeof V1CompanySicalaToolRunsReject422ErrorCode]
+
+export const V1CompanySicalaToolRunsReject422ErrorCode = {
+  sicala_cap_reached: 'sicala_cap_reached',
+} as const
+
+export type V1CompanySicalaToolRunsReject422Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsReject422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsReject422 = {
+  error: V1CompanySicalaToolRunsReject422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsReject429ErrorCode =
+  (typeof V1CompanySicalaToolRunsReject429ErrorCode)[keyof typeof V1CompanySicalaToolRunsReject429ErrorCode]
+
+export const V1CompanySicalaToolRunsReject429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1CompanySicalaToolRunsReject429Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsReject429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsReject429 = {
+  error: V1CompanySicalaToolRunsReject429Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaToolRunsReject503ErrorCode =
+  (typeof V1CompanySicalaToolRunsReject503ErrorCode)[keyof typeof V1CompanySicalaToolRunsReject503ErrorCode]
+
+export const V1CompanySicalaToolRunsReject503ErrorCode = {
+  sicala_not_configured: 'sicala_not_configured',
+} as const
+
+export type V1CompanySicalaToolRunsReject503Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaToolRunsReject503ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaToolRunsReject503 = {
+  error: V1CompanySicalaToolRunsReject503Error
+}
+
 export type V1Health200DataStatus =
   (typeof V1Health200DataStatus)[keyof typeof V1Health200DataStatus]
 
@@ -2449,6 +3441,63 @@ export type V1MeSignIns200 = {
   meta: V1MeSignIns200Meta
 }
 
+export type V1MeSicalaStatus200Data = {
+  enabled: boolean
+  configured: boolean
+  /** @nullable */
+  keySource: string | null
+  model: string
+  capMicros: number
+  spentMicros: number
+  percent: number
+  warning: boolean
+  reached: boolean
+  resetsOn: string
+}
+
+export type V1MeSicalaStatus200 = {
+  data: V1MeSicalaStatus200Data
+}
+
+export type V1CompanySicalaStatus200Data = {
+  enabled: boolean
+  configured: boolean
+  /** @nullable */
+  keySource: string | null
+  model: string
+  capMicros: number
+  spentMicros: number
+  percent: number
+  warning: boolean
+  reached: boolean
+  resetsOn: string
+}
+
+export type V1CompanySicalaStatus200 = {
+  data: V1CompanySicalaStatus200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaStatus403ErrorCode =
+  (typeof V1CompanySicalaStatus403ErrorCode)[keyof typeof V1CompanySicalaStatus403ErrorCode]
+
+export const V1CompanySicalaStatus403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaStatus403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaStatus403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaStatus403 = {
+  error: V1CompanySicalaStatus403Error
+}
+
 export type v1InvitationsLookupResponse200 = {
   data: V1InvitationsLookup200
   status: 200
@@ -3018,6 +4067,998 @@ export const v1CompanyLogoDestroy = async (
   return apiFetch<v1CompanyLogoDestroyResponse>(getV1CompanyLogoDestroyUrl(), {
     ...options,
     method: 'DELETE',
+  })
+}
+
+export type v1MeSicalaConversationsIndexResponse200 = {
+  data: V1MeSicalaConversationsIndex200
+  status: 200
+}
+
+export type v1MeSicalaConversationsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaConversationsIndexResponse403 = {
+  data: V1MeSicalaConversationsIndex403
+  status: 403
+}
+
+export type v1MeSicalaConversationsIndexResponseSuccess =
+  v1MeSicalaConversationsIndexResponse200 & {
+    headers: Headers
+  }
+export type v1MeSicalaConversationsIndexResponseError = (
+  v1MeSicalaConversationsIndexResponse401 | v1MeSicalaConversationsIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1MeSicalaConversationsIndexResponse =
+  v1MeSicalaConversationsIndexResponseSuccess | v1MeSicalaConversationsIndexResponseError
+
+export const getV1MeSicalaConversationsIndexUrl = () => {
+  return `/api/v1/me/sicala/conversations`
+}
+
+/**
+ * @summary Your conversations, most recent first
+ */
+export const v1MeSicalaConversationsIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaConversationsIndexResponse> => {
+  return apiFetch<v1MeSicalaConversationsIndexResponse>(getV1MeSicalaConversationsIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeSicalaConversationsStoreResponse201 = {
+  data: V1MeSicalaConversationsStore201
+  status: 201
+}
+
+export type v1MeSicalaConversationsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaConversationsStoreResponse403 = {
+  data: V1MeSicalaConversationsStore403
+  status: 403
+}
+
+export type v1MeSicalaConversationsStoreResponseSuccess =
+  v1MeSicalaConversationsStoreResponse201 & {
+    headers: Headers
+  }
+export type v1MeSicalaConversationsStoreResponseError = (
+  v1MeSicalaConversationsStoreResponse401 | v1MeSicalaConversationsStoreResponse403
+) & {
+  headers: Headers
+}
+
+export type v1MeSicalaConversationsStoreResponse =
+  v1MeSicalaConversationsStoreResponseSuccess | v1MeSicalaConversationsStoreResponseError
+
+export const getV1MeSicalaConversationsStoreUrl = () => {
+  return `/api/v1/me/sicala/conversations`
+}
+
+/**
+ * @summary Start a conversation
+ */
+export const v1MeSicalaConversationsStore = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaConversationsStoreResponse> => {
+  return apiFetch<v1MeSicalaConversationsStoreResponse>(getV1MeSicalaConversationsStoreUrl(), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1MeSicalaConversationsShowResponse200 = {
+  data: V1MeSicalaConversationsShow200
+  status: 200
+}
+
+export type v1MeSicalaConversationsShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaConversationsShowResponse403 = {
+  data: V1MeSicalaConversationsShow403
+  status: 403
+}
+
+export type v1MeSicalaConversationsShowResponseSuccess = v1MeSicalaConversationsShowResponse200 & {
+  headers: Headers
+}
+export type v1MeSicalaConversationsShowResponseError = (
+  v1MeSicalaConversationsShowResponse401 | v1MeSicalaConversationsShowResponse403
+) & {
+  headers: Headers
+}
+
+export type v1MeSicalaConversationsShowResponse =
+  v1MeSicalaConversationsShowResponseSuccess | v1MeSicalaConversationsShowResponseError
+
+export const getV1MeSicalaConversationsShowUrl = (conversation: string) => {
+  return `/api/v1/me/sicala/conversations/${conversation}`
+}
+
+/**
+ * @summary A conversation with its messages and tool runs
+ */
+export const v1MeSicalaConversationsShow = async (
+  conversation: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaConversationsShowResponse> => {
+  return apiFetch<v1MeSicalaConversationsShowResponse>(
+    getV1MeSicalaConversationsShowUrl(conversation),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1MeSicalaConversationsUpdateResponse200 = {
+  data: V1MeSicalaConversationsUpdate200
+  status: 200
+}
+
+export type v1MeSicalaConversationsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaConversationsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeSicalaConversationsUpdateResponseSuccess =
+  v1MeSicalaConversationsUpdateResponse200 & {
+    headers: Headers
+  }
+export type v1MeSicalaConversationsUpdateResponseError = (
+  v1MeSicalaConversationsUpdateResponse401 | v1MeSicalaConversationsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeSicalaConversationsUpdateResponse =
+  v1MeSicalaConversationsUpdateResponseSuccess | v1MeSicalaConversationsUpdateResponseError
+
+export const getV1MeSicalaConversationsUpdateUrl = (conversation: string) => {
+  return `/api/v1/me/sicala/conversations/${conversation}`
+}
+
+/**
+ * @summary Rename a conversation
+ */
+export const v1MeSicalaConversationsUpdate = async (
+  conversation: string,
+  renameConversationRequest: RenameConversationRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaConversationsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeSicalaConversationsUpdateResponse>(
+    getV1MeSicalaConversationsUpdateUrl(conversation),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(renameConversationRequest),
+    },
+  )
+}
+
+export type v1MeSicalaConversationsDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1MeSicalaConversationsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaConversationsDestroyResponseSuccess =
+  v1MeSicalaConversationsDestroyResponse204 & {
+    headers: Headers
+  }
+export type v1MeSicalaConversationsDestroyResponseError =
+  v1MeSicalaConversationsDestroyResponse401 & {
+    headers: Headers
+  }
+
+export type v1MeSicalaConversationsDestroyResponse =
+  v1MeSicalaConversationsDestroyResponseSuccess | v1MeSicalaConversationsDestroyResponseError
+
+export const getV1MeSicalaConversationsDestroyUrl = (conversation: string) => {
+  return `/api/v1/me/sicala/conversations/${conversation}`
+}
+
+/**
+ * @summary Delete a conversation (removed for good after 30 days)
+ */
+export const v1MeSicalaConversationsDestroy = async (
+  conversation: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaConversationsDestroyResponse> => {
+  return apiFetch<v1MeSicalaConversationsDestroyResponse>(
+    getV1MeSicalaConversationsDestroyUrl(conversation),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
+export type v1MeSicalaConversationsMessagesResponse200 = {
+  data: V1MeSicalaConversationsMessages200
+  status: 200
+}
+
+export type v1MeSicalaConversationsMessagesResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaConversationsMessagesResponse403 = {
+  data: V1MeSicalaConversationsMessages403
+  status: 403
+}
+
+export type v1MeSicalaConversationsMessagesResponse409 = {
+  data: V1MeSicalaConversationsMessages409
+  status: 409
+}
+
+export type v1MeSicalaConversationsMessagesResponse422 = {
+  data: V1MeSicalaConversationsMessages422
+  status: 422
+}
+
+export type v1MeSicalaConversationsMessagesResponse429 = {
+  data: V1MeSicalaConversationsMessages429
+  status: 429
+}
+
+export type v1MeSicalaConversationsMessagesResponse503 = {
+  data: V1MeSicalaConversationsMessages503
+  status: 503
+}
+
+export type v1MeSicalaConversationsMessagesResponseSuccess =
+  v1MeSicalaConversationsMessagesResponse200 & {
+    headers: Headers
+  }
+export type v1MeSicalaConversationsMessagesResponseError = (
+  | v1MeSicalaConversationsMessagesResponse401
+  | v1MeSicalaConversationsMessagesResponse403
+  | v1MeSicalaConversationsMessagesResponse409
+  | v1MeSicalaConversationsMessagesResponse422
+  | v1MeSicalaConversationsMessagesResponse429
+  | v1MeSicalaConversationsMessagesResponse503
+) & {
+  headers: Headers
+}
+
+export type v1MeSicalaConversationsMessagesResponse =
+  v1MeSicalaConversationsMessagesResponseSuccess | v1MeSicalaConversationsMessagesResponseError
+
+export const getV1MeSicalaConversationsMessagesUrl = (conversation: string) => {
+  return `/api/v1/me/sicala/conversations/${conversation}/messages`
+}
+
+/**
+ * @summary Send a message. The answer is a text/event-stream: message.start, text.delta, tool.status,
+tool.proposal, conversation.title, error and message.end events, with `: ping` keep-alives
+ */
+export const v1MeSicalaConversationsMessages = async (
+  conversation: string,
+  sendMessageRequest: SendMessageRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaConversationsMessagesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeSicalaConversationsMessagesResponse>(
+    getV1MeSicalaConversationsMessagesUrl(conversation),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(sendMessageRequest),
+    },
+  )
+}
+
+export type v1MeSicalaToolRunsConfirmResponse200 = {
+  data: V1MeSicalaToolRunsConfirm200
+  status: 200
+}
+
+export type v1MeSicalaToolRunsConfirmResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaToolRunsConfirmResponse403 = {
+  data: V1MeSicalaToolRunsConfirm403
+  status: 403
+}
+
+export type v1MeSicalaToolRunsConfirmResponse409 = {
+  data: V1MeSicalaToolRunsConfirm409
+  status: 409
+}
+
+export type v1MeSicalaToolRunsConfirmResponse422 = {
+  data: V1MeSicalaToolRunsConfirm422
+  status: 422
+}
+
+export type v1MeSicalaToolRunsConfirmResponse429 = {
+  data: V1MeSicalaToolRunsConfirm429
+  status: 429
+}
+
+export type v1MeSicalaToolRunsConfirmResponse503 = {
+  data: V1MeSicalaToolRunsConfirm503
+  status: 503
+}
+
+export type v1MeSicalaToolRunsConfirmResponseSuccess = v1MeSicalaToolRunsConfirmResponse200 & {
+  headers: Headers
+}
+export type v1MeSicalaToolRunsConfirmResponseError = (
+  | v1MeSicalaToolRunsConfirmResponse401
+  | v1MeSicalaToolRunsConfirmResponse403
+  | v1MeSicalaToolRunsConfirmResponse409
+  | v1MeSicalaToolRunsConfirmResponse422
+  | v1MeSicalaToolRunsConfirmResponse429
+  | v1MeSicalaToolRunsConfirmResponse503
+) & {
+  headers: Headers
+}
+
+export type v1MeSicalaToolRunsConfirmResponse =
+  v1MeSicalaToolRunsConfirmResponseSuccess | v1MeSicalaToolRunsConfirmResponseError
+
+export const getV1MeSicalaToolRunsConfirmUrl = (run: string) => {
+  return `/api/v1/me/sicala/tool-runs/${run}/confirm`
+}
+
+/**
+ * @summary Confirm a proposed change. It runs exactly as proposed (no input is read from this request),
+after its policy and validation are checked again; Sícala then continues on the stream
+ */
+export const v1MeSicalaToolRunsConfirm = async (
+  run: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaToolRunsConfirmResponse> => {
+  return apiFetch<v1MeSicalaToolRunsConfirmResponse>(getV1MeSicalaToolRunsConfirmUrl(run), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1MeSicalaToolRunsRejectResponse200 = {
+  data: V1MeSicalaToolRunsReject200
+  status: 200
+}
+
+export type v1MeSicalaToolRunsRejectResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaToolRunsRejectResponse403 = {
+  data: V1MeSicalaToolRunsReject403
+  status: 403
+}
+
+export type v1MeSicalaToolRunsRejectResponse409 = {
+  data: V1MeSicalaToolRunsReject409
+  status: 409
+}
+
+export type v1MeSicalaToolRunsRejectResponse422 = {
+  data: V1MeSicalaToolRunsReject422
+  status: 422
+}
+
+export type v1MeSicalaToolRunsRejectResponse429 = {
+  data: V1MeSicalaToolRunsReject429
+  status: 429
+}
+
+export type v1MeSicalaToolRunsRejectResponse503 = {
+  data: V1MeSicalaToolRunsReject503
+  status: 503
+}
+
+export type v1MeSicalaToolRunsRejectResponseSuccess = v1MeSicalaToolRunsRejectResponse200 & {
+  headers: Headers
+}
+export type v1MeSicalaToolRunsRejectResponseError = (
+  | v1MeSicalaToolRunsRejectResponse401
+  | v1MeSicalaToolRunsRejectResponse403
+  | v1MeSicalaToolRunsRejectResponse409
+  | v1MeSicalaToolRunsRejectResponse422
+  | v1MeSicalaToolRunsRejectResponse429
+  | v1MeSicalaToolRunsRejectResponse503
+) & {
+  headers: Headers
+}
+
+export type v1MeSicalaToolRunsRejectResponse =
+  v1MeSicalaToolRunsRejectResponseSuccess | v1MeSicalaToolRunsRejectResponseError
+
+export const getV1MeSicalaToolRunsRejectUrl = (run: string) => {
+  return `/api/v1/me/sicala/tool-runs/${run}/reject`
+}
+
+/**
+ * @summary Reject a proposed change: nothing changes, and Sícala is told so on the stream
+ */
+export const v1MeSicalaToolRunsReject = async (
+  run: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaToolRunsRejectResponse> => {
+  return apiFetch<v1MeSicalaToolRunsRejectResponse>(getV1MeSicalaToolRunsRejectUrl(run), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1CompanySicalaConversationsIndexResponse200 = {
+  data: V1CompanySicalaConversationsIndex200
+  status: 200
+}
+
+export type v1CompanySicalaConversationsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaConversationsIndexResponse403 = {
+  data: V1CompanySicalaConversationsIndex403
+  status: 403
+}
+
+export type v1CompanySicalaConversationsIndexResponseSuccess =
+  v1CompanySicalaConversationsIndexResponse200 & {
+    headers: Headers
+  }
+export type v1CompanySicalaConversationsIndexResponseError = (
+  v1CompanySicalaConversationsIndexResponse401 | v1CompanySicalaConversationsIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaConversationsIndexResponse =
+  v1CompanySicalaConversationsIndexResponseSuccess | v1CompanySicalaConversationsIndexResponseError
+
+export const getV1CompanySicalaConversationsIndexUrl = () => {
+  return `/api/v1/company/sicala/conversations`
+}
+
+/**
+ * @summary Your conversations, most recent first
+ */
+export const v1CompanySicalaConversationsIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaConversationsIndexResponse> => {
+  return apiFetch<v1CompanySicalaConversationsIndexResponse>(
+    getV1CompanySicalaConversationsIndexUrl(),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1CompanySicalaConversationsStoreResponse201 = {
+  data: V1CompanySicalaConversationsStore201
+  status: 201
+}
+
+export type v1CompanySicalaConversationsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaConversationsStoreResponse403 = {
+  data: V1CompanySicalaConversationsStore403
+  status: 403
+}
+
+export type v1CompanySicalaConversationsStoreResponseSuccess =
+  v1CompanySicalaConversationsStoreResponse201 & {
+    headers: Headers
+  }
+export type v1CompanySicalaConversationsStoreResponseError = (
+  v1CompanySicalaConversationsStoreResponse401 | v1CompanySicalaConversationsStoreResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaConversationsStoreResponse =
+  v1CompanySicalaConversationsStoreResponseSuccess | v1CompanySicalaConversationsStoreResponseError
+
+export const getV1CompanySicalaConversationsStoreUrl = () => {
+  return `/api/v1/company/sicala/conversations`
+}
+
+/**
+ * @summary Start a conversation
+ */
+export const v1CompanySicalaConversationsStore = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaConversationsStoreResponse> => {
+  return apiFetch<v1CompanySicalaConversationsStoreResponse>(
+    getV1CompanySicalaConversationsStoreUrl(),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
+export type v1CompanySicalaConversationsShowResponse200 = {
+  data: V1CompanySicalaConversationsShow200
+  status: 200
+}
+
+export type v1CompanySicalaConversationsShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaConversationsShowResponse403 = {
+  data: V1CompanySicalaConversationsShow403
+  status: 403
+}
+
+export type v1CompanySicalaConversationsShowResponseSuccess =
+  v1CompanySicalaConversationsShowResponse200 & {
+    headers: Headers
+  }
+export type v1CompanySicalaConversationsShowResponseError = (
+  v1CompanySicalaConversationsShowResponse401 | v1CompanySicalaConversationsShowResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaConversationsShowResponse =
+  v1CompanySicalaConversationsShowResponseSuccess | v1CompanySicalaConversationsShowResponseError
+
+export const getV1CompanySicalaConversationsShowUrl = (conversation: string) => {
+  return `/api/v1/company/sicala/conversations/${conversation}`
+}
+
+/**
+ * @summary A conversation with its messages and tool runs
+ */
+export const v1CompanySicalaConversationsShow = async (
+  conversation: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaConversationsShowResponse> => {
+  return apiFetch<v1CompanySicalaConversationsShowResponse>(
+    getV1CompanySicalaConversationsShowUrl(conversation),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1CompanySicalaConversationsUpdateResponse200 = {
+  data: V1CompanySicalaConversationsUpdate200
+  status: 200
+}
+
+export type v1CompanySicalaConversationsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaConversationsUpdateResponse403 = {
+  data: V1CompanySicalaConversationsUpdate403
+  status: 403
+}
+
+export type v1CompanySicalaConversationsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanySicalaConversationsUpdateResponseSuccess =
+  v1CompanySicalaConversationsUpdateResponse200 & {
+    headers: Headers
+  }
+export type v1CompanySicalaConversationsUpdateResponseError = (
+  | v1CompanySicalaConversationsUpdateResponse401
+  | v1CompanySicalaConversationsUpdateResponse403
+  | v1CompanySicalaConversationsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaConversationsUpdateResponse =
+  | v1CompanySicalaConversationsUpdateResponseSuccess
+  | v1CompanySicalaConversationsUpdateResponseError
+
+export const getV1CompanySicalaConversationsUpdateUrl = (conversation: string) => {
+  return `/api/v1/company/sicala/conversations/${conversation}`
+}
+
+/**
+ * @summary Rename a conversation
+ */
+export const v1CompanySicalaConversationsUpdate = async (
+  conversation: string,
+  renameConversationRequest: RenameConversationRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaConversationsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanySicalaConversationsUpdateResponse>(
+    getV1CompanySicalaConversationsUpdateUrl(conversation),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(renameConversationRequest),
+    },
+  )
+}
+
+export type v1CompanySicalaConversationsDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1CompanySicalaConversationsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaConversationsDestroyResponse403 = {
+  data: V1CompanySicalaConversationsDestroy403
+  status: 403
+}
+
+export type v1CompanySicalaConversationsDestroyResponseSuccess =
+  v1CompanySicalaConversationsDestroyResponse204 & {
+    headers: Headers
+  }
+export type v1CompanySicalaConversationsDestroyResponseError = (
+  v1CompanySicalaConversationsDestroyResponse401 | v1CompanySicalaConversationsDestroyResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaConversationsDestroyResponse =
+  | v1CompanySicalaConversationsDestroyResponseSuccess
+  | v1CompanySicalaConversationsDestroyResponseError
+
+export const getV1CompanySicalaConversationsDestroyUrl = (conversation: string) => {
+  return `/api/v1/company/sicala/conversations/${conversation}`
+}
+
+/**
+ * @summary Delete a conversation (removed for good after 30 days)
+ */
+export const v1CompanySicalaConversationsDestroy = async (
+  conversation: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaConversationsDestroyResponse> => {
+  return apiFetch<v1CompanySicalaConversationsDestroyResponse>(
+    getV1CompanySicalaConversationsDestroyUrl(conversation),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
+export type v1CompanySicalaConversationsMessagesResponse200 = {
+  data: V1CompanySicalaConversationsMessages200
+  status: 200
+}
+
+export type v1CompanySicalaConversationsMessagesResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaConversationsMessagesResponse403 = {
+  data: V1CompanySicalaConversationsMessages403
+  status: 403
+}
+
+export type v1CompanySicalaConversationsMessagesResponse409 = {
+  data: V1CompanySicalaConversationsMessages409
+  status: 409
+}
+
+export type v1CompanySicalaConversationsMessagesResponse422 = {
+  data: V1CompanySicalaConversationsMessages422
+  status: 422
+}
+
+export type v1CompanySicalaConversationsMessagesResponse429 = {
+  data: V1CompanySicalaConversationsMessages429
+  status: 429
+}
+
+export type v1CompanySicalaConversationsMessagesResponse503 = {
+  data: V1CompanySicalaConversationsMessages503
+  status: 503
+}
+
+export type v1CompanySicalaConversationsMessagesResponseSuccess =
+  v1CompanySicalaConversationsMessagesResponse200 & {
+    headers: Headers
+  }
+export type v1CompanySicalaConversationsMessagesResponseError = (
+  | v1CompanySicalaConversationsMessagesResponse401
+  | v1CompanySicalaConversationsMessagesResponse403
+  | v1CompanySicalaConversationsMessagesResponse409
+  | v1CompanySicalaConversationsMessagesResponse422
+  | v1CompanySicalaConversationsMessagesResponse429
+  | v1CompanySicalaConversationsMessagesResponse503
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaConversationsMessagesResponse =
+  | v1CompanySicalaConversationsMessagesResponseSuccess
+  | v1CompanySicalaConversationsMessagesResponseError
+
+export const getV1CompanySicalaConversationsMessagesUrl = (conversation: string) => {
+  return `/api/v1/company/sicala/conversations/${conversation}/messages`
+}
+
+/**
+ * @summary Send a message. The answer is a text/event-stream: message.start, text.delta, tool.status,
+tool.proposal, conversation.title, error and message.end events, with `: ping` keep-alives
+ */
+export const v1CompanySicalaConversationsMessages = async (
+  conversation: string,
+  sendMessageRequest: SendMessageRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaConversationsMessagesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanySicalaConversationsMessagesResponse>(
+    getV1CompanySicalaConversationsMessagesUrl(conversation),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(sendMessageRequest),
+    },
+  )
+}
+
+export type v1CompanySicalaToolRunsConfirmResponse200 = {
+  data: V1CompanySicalaToolRunsConfirm200
+  status: 200
+}
+
+export type v1CompanySicalaToolRunsConfirmResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaToolRunsConfirmResponse403 = {
+  data: V1CompanySicalaToolRunsConfirm403
+  status: 403
+}
+
+export type v1CompanySicalaToolRunsConfirmResponse409 = {
+  data: V1CompanySicalaToolRunsConfirm409
+  status: 409
+}
+
+export type v1CompanySicalaToolRunsConfirmResponse422 = {
+  data: V1CompanySicalaToolRunsConfirm422
+  status: 422
+}
+
+export type v1CompanySicalaToolRunsConfirmResponse429 = {
+  data: V1CompanySicalaToolRunsConfirm429
+  status: 429
+}
+
+export type v1CompanySicalaToolRunsConfirmResponse503 = {
+  data: V1CompanySicalaToolRunsConfirm503
+  status: 503
+}
+
+export type v1CompanySicalaToolRunsConfirmResponseSuccess =
+  v1CompanySicalaToolRunsConfirmResponse200 & {
+    headers: Headers
+  }
+export type v1CompanySicalaToolRunsConfirmResponseError = (
+  | v1CompanySicalaToolRunsConfirmResponse401
+  | v1CompanySicalaToolRunsConfirmResponse403
+  | v1CompanySicalaToolRunsConfirmResponse409
+  | v1CompanySicalaToolRunsConfirmResponse422
+  | v1CompanySicalaToolRunsConfirmResponse429
+  | v1CompanySicalaToolRunsConfirmResponse503
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaToolRunsConfirmResponse =
+  v1CompanySicalaToolRunsConfirmResponseSuccess | v1CompanySicalaToolRunsConfirmResponseError
+
+export const getV1CompanySicalaToolRunsConfirmUrl = (run: string) => {
+  return `/api/v1/company/sicala/tool-runs/${run}/confirm`
+}
+
+/**
+ * @summary Confirm a proposed change. It runs exactly as proposed (no input is read from this request),
+after its policy and validation are checked again; Sícala then continues on the stream
+ */
+export const v1CompanySicalaToolRunsConfirm = async (
+  run: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaToolRunsConfirmResponse> => {
+  return apiFetch<v1CompanySicalaToolRunsConfirmResponse>(
+    getV1CompanySicalaToolRunsConfirmUrl(run),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
+export type v1CompanySicalaToolRunsRejectResponse200 = {
+  data: V1CompanySicalaToolRunsReject200
+  status: 200
+}
+
+export type v1CompanySicalaToolRunsRejectResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaToolRunsRejectResponse403 = {
+  data: V1CompanySicalaToolRunsReject403
+  status: 403
+}
+
+export type v1CompanySicalaToolRunsRejectResponse409 = {
+  data: V1CompanySicalaToolRunsReject409
+  status: 409
+}
+
+export type v1CompanySicalaToolRunsRejectResponse422 = {
+  data: V1CompanySicalaToolRunsReject422
+  status: 422
+}
+
+export type v1CompanySicalaToolRunsRejectResponse429 = {
+  data: V1CompanySicalaToolRunsReject429
+  status: 429
+}
+
+export type v1CompanySicalaToolRunsRejectResponse503 = {
+  data: V1CompanySicalaToolRunsReject503
+  status: 503
+}
+
+export type v1CompanySicalaToolRunsRejectResponseSuccess =
+  v1CompanySicalaToolRunsRejectResponse200 & {
+    headers: Headers
+  }
+export type v1CompanySicalaToolRunsRejectResponseError = (
+  | v1CompanySicalaToolRunsRejectResponse401
+  | v1CompanySicalaToolRunsRejectResponse403
+  | v1CompanySicalaToolRunsRejectResponse409
+  | v1CompanySicalaToolRunsRejectResponse422
+  | v1CompanySicalaToolRunsRejectResponse429
+  | v1CompanySicalaToolRunsRejectResponse503
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaToolRunsRejectResponse =
+  v1CompanySicalaToolRunsRejectResponseSuccess | v1CompanySicalaToolRunsRejectResponseError
+
+export const getV1CompanySicalaToolRunsRejectUrl = (run: string) => {
+  return `/api/v1/company/sicala/tool-runs/${run}/reject`
+}
+
+/**
+ * @summary Reject a proposed change: nothing changes, and Sícala is told so on the stream
+ */
+export const v1CompanySicalaToolRunsReject = async (
+  run: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaToolRunsRejectResponse> => {
+  return apiFetch<v1CompanySicalaToolRunsRejectResponse>(getV1CompanySicalaToolRunsRejectUrl(run), {
+    ...options,
+    method: 'POST',
   })
 }
 
@@ -4622,6 +6663,85 @@ export const v1MeSignIns = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1MeSignInsResponse> => {
   return apiFetch<v1MeSignInsResponse>(getV1MeSignInsUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeSicalaStatusResponse200 = {
+  data: V1MeSicalaStatus200
+  status: 200
+}
+
+export type v1MeSicalaStatusResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaStatusResponseSuccess = v1MeSicalaStatusResponse200 & {
+  headers: Headers
+}
+export type v1MeSicalaStatusResponseError = v1MeSicalaStatusResponse401 & {
+  headers: Headers
+}
+
+export type v1MeSicalaStatusResponse =
+  v1MeSicalaStatusResponseSuccess | v1MeSicalaStatusResponseError
+
+export const getV1MeSicalaStatusUrl = () => {
+  return `/api/v1/me/sicala`
+}
+
+/**
+ * @summary Sícala's status here: on or off, configured, the model, and this month's budget
+ */
+export const v1MeSicalaStatus = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaStatusResponse> => {
+  return apiFetch<v1MeSicalaStatusResponse>(getV1MeSicalaStatusUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanySicalaStatusResponse200 = {
+  data: V1CompanySicalaStatus200
+  status: 200
+}
+
+export type v1CompanySicalaStatusResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaStatusResponse403 = {
+  data: V1CompanySicalaStatus403
+  status: 403
+}
+
+export type v1CompanySicalaStatusResponseSuccess = v1CompanySicalaStatusResponse200 & {
+  headers: Headers
+}
+export type v1CompanySicalaStatusResponseError = (
+  v1CompanySicalaStatusResponse401 | v1CompanySicalaStatusResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaStatusResponse =
+  v1CompanySicalaStatusResponseSuccess | v1CompanySicalaStatusResponseError
+
+export const getV1CompanySicalaStatusUrl = () => {
+  return `/api/v1/company/sicala`
+}
+
+/**
+ * @summary Sícala's status here: on or off, configured, the model, and this month's budget
+ */
+export const v1CompanySicalaStatus = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaStatusResponse> => {
+  return apiFetch<v1CompanySicalaStatusResponse>(getV1CompanySicalaStatusUrl(), {
     ...options,
     method: 'GET',
   })

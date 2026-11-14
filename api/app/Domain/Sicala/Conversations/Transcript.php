@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Domain\Sicala\Conversations;
+
+use App\Domain\Sicala\Enums\MessageRole;
+use App\Domain\Sicala\Models\Conversation;
+use App\Domain\Sicala\Models\ToolRun;
+use App\Domain\Sicala\Services\ToolContext;
+use App\Domain\Sicala\Services\ToolRegistry;
+
+/**
+ * A conversation as the panel shows it (P1-06, C7): the person's texts and Sícala's replies, each
+ * reply with its tool runs (status, and for a write the exact summary the card showed). Context
+ * messages and raw tool results are not shown.
+ */
+final class Transcript
+{
+    public function __construct(private readonly Conversations $conversations, private readonly ToolRegistry $tools) {}
+
+    /**
+     * @return list<array{id: string, role: 'user'|'assistant', text: string, createdAt: string, toolRuns: list<array{id: string, tool: string, risk: string, status: string, reason: string|null, error: string|null, summary: array<string, string>}>}>
+     */
+    public function items(Conversation $conversation, ToolContext $context): array
+    {
+        $runClass = $conversation::toolRunClass();
+        /** @var array<string, list<ToolRun>> $runsByMessage */
+        $runsByMessage = [];
+        foreach ($runClass::query()->where('conversation_id', $conversation->id)->orderBy('created_at')->orderBy('id')->get() as $run) {
+            $runsByMessage[$run->message_id][] = $run;
+        }
+
+        $items = [];
+        foreach ($this->conversations->messages($conversation) as $message) {
+            if ($message->role !== MessageRole::User && $message->role !== MessageRole::Assistant) {
+                continue;
+            }
+            $text = '';
+            foreach ($message->content as $block) {
+                if (($block['type'] ?? null) === 'text' && is_string($block['text'] ?? null)) {
+                    $text .= $block['text'];
+                }
+            }
+            $runs = array_map(function (ToolRun $run) use ($context): array {
+                $tool = $this->tools->find($run->tool);
+
+                return [
+                    'id' => $run->id,
+                    'tool' => $run->tool,
+                    'risk' => $run->risk,
+                    'status' => $run->status->value,
+                    'reason' => $run->reason,
+                    'error' => $run->error_code,
+                    'summary' => $tool !== null && $run->risk === 'write' ? $tool->summary($run->arguments, $context) : [],
+                ];
+            }, $runsByMessage[$message->id] ?? []);
+            if ($text === '' && $runs === []) {
+                continue;
+            }
+            $items[] = [
+                'id' => $message->id,
+                'role' => $message->role === MessageRole::User ? 'user' : 'assistant',
+                'text' => $text,
+                'createdAt' => $message->created_at->toIso8601String(),
+                'toolRuns' => $runs,
+            ];
+        }
+
+        return $items;
+    }
+}

@@ -4,6 +4,7 @@ namespace App\Domain\Tenancy\Services;
 
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
+use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Queries\MyCompanies;
 
 /**
@@ -68,5 +69,22 @@ final class Companies
             fn (array $c): array => ['id' => $c['id'], 'name' => $c['name'], 'role' => $c['role']],
             app(MyCompanies::class)->for($userId),
         );
+    }
+
+    /**
+     * The current company's active owners and admins (P1-06: who is warned about Sícala usage).
+     *
+     * @return list<string> user ids
+     */
+    public function managerIds(): array
+    {
+        /** @var list<string> $ids */
+        $ids = Membership::query()
+            ->whereIn('role', ['owner', 'admin'])
+            ->where('status', 'active')
+            ->orderBy('created_at')
+            ->pluck('user_id')->all();
+
+        return $ids;
     }
 }

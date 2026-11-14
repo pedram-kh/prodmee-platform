@@ -56,6 +56,10 @@ test('every member can see the company, its settings and their own role', functi
             'defaultCurrency' => 'EUR',
             'myRole' => $role,
             'logo' => null,
+            // Sícala settings (P1-06): the platform defaults, and on.
+            'aiModel' => null,
+            'aiMonthlyCapUsd' => null,
+            'sicalaEnabled' => true,
         ]]);
 })->with(['owner', 'admin', 'member', 'external']);
 

@@ -85,6 +85,9 @@ final class AnthropicProvider implements ModelProvider
             );
 
             foreach ($stream as $event) {
+                // Every event gives the caller control: an empty string is a tick (a keep-alive
+                // can be sent while the model thinks), text is text.
+                $piece = '';
                 if ($event instanceof RawMessageStartEvent) {
                     $model = $event->message->model;
                     $u = $event->message->usage;
@@ -108,7 +111,7 @@ final class AnthropicProvider implements ModelProvider
                     $i = $event->index;
                     if ($delta instanceof TextDelta) {
                         $blocks[$i]['text'] = (is_string($blocks[$i]['text'] ?? null) ? $blocks[$i]['text'] : '').$delta->text;
-                        yield $delta->text;
+                        $piece = $delta->text;
                     } elseif ($delta instanceof ThinkingDelta) {
                         $blocks[$i]['thinking'] = (is_string($blocks[$i]['thinking'] ?? null) ? $blocks[$i]['thinking'] : '').$delta->thinking;
                     } elseif ($delta instanceof SignatureDelta) {
@@ -120,6 +123,7 @@ final class AnthropicProvider implements ModelProvider
                     $stopReason = $event->delta->stopReason ?? $stopReason;
                     $output = $event->usage->outputTokens;
                 }
+                yield $piece;
             }
         } catch (AuthenticationException|PermissionDeniedException) {
             throw new ProviderFailed('key_invalid');

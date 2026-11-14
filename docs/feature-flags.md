@@ -1,6 +1,6 @@
 # Feature flags
 
-Status: v1.1 · 2026-11-13 (P1-05: `mail.outbound` built; `feature:set`) · Owner: Claude (CTO)
+Status: v1.2 · 2026-11-14 (P1-06: `sicala.enabled` built) · Owner: Claude (CTO)
 
 Every flag, what it gates, its default, and how to turn it on. Flags are Laravel Pennant, stored in the
 database. Turning a flag on in staging or production is logged in `deploy-log.md` with a read-back.
@@ -17,7 +17,7 @@ activity with `--company`, otherwise platform activity). The admin screen arrive
 |---|---|---|---|---|---|---|
 | `mail.outbound` | All outbound email except login codes | On when `APP_ENV=local` (Mailpit); off in every other environment. Stored on first read, so a new deployed environment starts off | Mail is rendered and logged (`mail.suppressed`, recipient HMAC only), not sent. If the flag cannot be read, mail is not sent (fails safe) | `feature:set mail.outbound on` + read-back (admin console in P1-07) | 1 | P1-05 |
 | `signup.open` | Writer and crew self sign-up | Off | Invitation only | Admin console | 4 / 7 | — |
-| `sicala.enabled` | Sícala per company | On | Panel hidden | Company settings | 1 | — |
+| `sicala.enabled` | Sícala per company (company scope) | On, in every environment | The Sícala launcher and panel are hidden for that company, and its Sícala routes answer `403 sicala_disabled`. Personal conversations are not gated | Owners and admins in Settings → Sícala (`PATCH /company`), or `feature:set sicala.enabled on --company=<id>`; records `flag.changed` | 1 | P1-06 |
 | `ai.images` | AI character images (OpenAI) | Off | Button hidden | Company setting + key present | 6 | — |
 | `realtime` | Reverb websockets | Off | Polling | Env + flag after Reverb service is healthy | 5 | — |
 | `mail.notify_cast_crew` | Bulk "notify cast and crew" email | Off | Opens a mail draft instead | Admin console | 2 | — |

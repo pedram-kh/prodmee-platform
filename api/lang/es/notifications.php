@@ -9,5 +9,6 @@ return [
         'membership_disabled' => ['subject' => 'Se desactivó tu acceso a :company', 'line' => 'Se desactivó tu acceso a :company. Pregunta a un propietario o administrador si crees que es un error.'],
         'membership_enabled' => ['subject' => 'Has recuperado el acceso a :company', 'line' => 'Se reactivó tu acceso a :company.'],
         'added_to_company' => ['subject' => 'Te añadieron a :company', 'line' => 'Te añadieron a :company como :role.'],
+        'sicala_usage_warning' => ['subject' => ':company ha usado el 80 % de su presupuesto de Sícala', 'line' => ':company ha usado el 80 % del presupuesto de Sícala de este mes. Los propietarios y administradores pueden ver el uso y cambiar el límite en Ajustes → Sícala.'],
     ],
 ];

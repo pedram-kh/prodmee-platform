@@ -7,6 +7,8 @@ use App\Domain\Identity\Http\Controllers\ProfileController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
 use App\Domain\Identity\Http\Controllers\SignInsController;
 use App\Domain\Platform\Http\Controllers\NotificationsController;
+use App\Domain\Sicala\Http\Controllers\ConversationsController;
+use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
 use App\Domain\Tenancy\Http\Controllers\CompanyActivityController;
 use App\Domain\Tenancy\Http\Controllers\CompanyController;
@@ -54,6 +56,19 @@ Route::middleware('auth:sanctum')->group(function () {
     // Your sign-in history (P1-05, D4).
     Route::get('/me/sign-ins', SignInsController::class)->name('v1.me.sign_ins');
 
+    // Sícala, personal conversations (P1-06, D7): no company.
+    Route::prefix('me')->name('v1.me.')->group(function () {
+        Route::get('/sicala', StatusController::class)->name('sicala.status');
+        Route::get('/sicala/conversations', [ConversationsController::class, 'index'])->name('sicala.conversations.index');
+        Route::post('/sicala/conversations', [ConversationsController::class, 'store'])->name('sicala.conversations.store');
+        Route::get('/sicala/conversations/{conversation}', [ConversationsController::class, 'show'])->name('sicala.conversations.show');
+        Route::patch('/sicala/conversations/{conversation}', [ConversationsController::class, 'update'])->name('sicala.conversations.update');
+        Route::delete('/sicala/conversations/{conversation}', [ConversationsController::class, 'destroy'])->name('sicala.conversations.destroy');
+        Route::post('/sicala/conversations/{conversation}/messages', [ConversationsController::class, 'send'])->middleware('throttle:sicala')->name('sicala.conversations.messages');
+        Route::post('/sicala/tool-runs/{run}/confirm', [ConversationsController::class, 'confirm'])->middleware('throttle:sicala')->name('sicala.tool_runs.confirm');
+        Route::post('/sicala/tool-runs/{run}/reject', [ConversationsController::class, 'reject'])->middleware('throttle:sicala')->name('sicala.tool_runs.reject');
+    });
+
     // Notifications (P1-05, D5, D6): always your own.
     Route::get('/me/notifications', [NotificationsController::class, 'index'])->name('v1.me.notifications.index');
     Route::get('/me/notifications/unread-count', [NotificationsController::class, 'unreadCount'])->name('v1.me.notifications.unread');
@@ -69,6 +84,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('company')->prefix('company')->name('v1.company.')->group(function () {
         Route::get('/', [CompanyController::class, 'show'])->name('show');
         Route::patch('/', [CompanyController::class, 'update'])->name('update');
+
+        // Sícala, company conversations (P1-06, D7): inside the current company.
+        Route::get('/sicala', StatusController::class)->name('sicala.status');
+        Route::get('/sicala/conversations', [ConversationsController::class, 'index'])->name('sicala.conversations.index');
+        Route::post('/sicala/conversations', [ConversationsController::class, 'store'])->name('sicala.conversations.store');
+        Route::get('/sicala/conversations/{conversation}', [ConversationsController::class, 'show'])->name('sicala.conversations.show');
+        Route::patch('/sicala/conversations/{conversation}', [ConversationsController::class, 'update'])->name('sicala.conversations.update');
+        Route::delete('/sicala/conversations/{conversation}', [ConversationsController::class, 'destroy'])->name('sicala.conversations.destroy');
+        Route::post('/sicala/conversations/{conversation}/messages', [ConversationsController::class, 'send'])->middleware('throttle:sicala')->name('sicala.conversations.messages');
+        Route::post('/sicala/tool-runs/{run}/confirm', [ConversationsController::class, 'confirm'])->middleware('throttle:sicala')->name('sicala.tool_runs.confirm');
+        Route::post('/sicala/tool-runs/{run}/reject', [ConversationsController::class, 'reject'])->middleware('throttle:sicala')->name('sicala.tool_runs.reject');
 
         // Company activity (P1-05, D4): owners and admins.
         Route::get('/activity', CompanyActivityController::class)->name('activity');
