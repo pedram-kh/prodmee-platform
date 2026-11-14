@@ -35,6 +35,16 @@ test('seed a fresh database with one owner per project and two companies each', 
     artisan('company:create', '--name=Beta Studio', `--owner-email=${email}`)
     run.owners[project] = { email, name, locale }
   }
+  // A platform admin (P1-07): user:create --platform-admin opens second-factor enrolment for 24 hours.
+  const admin = { email: `admin-${id}@example.test`, name: 'Ops Admin', locale: swap ? 'es' : 'en' }
+  artisan(
+    'user:create',
+    `--email=${admin.email}`,
+    `--name=${admin.name}`,
+    `--locale=${admin.locale}`,
+    '--platform-admin',
+  )
+  run.admin = admin
   mkdirSync('e2e/.run', { recursive: true })
   writeFileSync(RUN_FILE, JSON.stringify(run, null, 2))
 })

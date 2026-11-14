@@ -2,7 +2,16 @@
 // Open the panel; ask about the team (a read tool, streamed); a proposed invitation shows the exact
 // email and role, is rejected (nothing happens), proposed again and confirmed (the invitation
 // exists); the conversation is in the history with its title; Settings → Sícala shows the usage.
-import { expect, expectAccessible, expectOverlay, guard, openSidebar, shot, test } from './support'
+import {
+  expect,
+  expectAccessible,
+  expectBeside,
+  expectOverlay,
+  guard,
+  openSidebar,
+  shot,
+  test,
+} from './support'
 
 test('sicala: read, propose, reject, confirm, history, usage', async ({ page }, info) => {
   const locale = String(info.project.metadata.locale)
@@ -17,12 +26,20 @@ test('sicala: read, propose, reject, confirm, history, usage', async ({ page }, 
   await expect(page.getByTestId('home-company')).toContainText('Acme Films')
   if (info.project.name === 'phone') await page.keyboard.press('Escape')
 
-  // The launcher opens the panel, drawn above the page.
+  // The launcher opens the panel. Desktop (P1-07, P13 = B): beside the page, not modal, the page
+  // still usable; a click on the page keeps it open. Phones: a full-screen overlay above the page.
   const launcher = page.getByTestId('sicala-launcher')
   await expect(launcher).toBeVisible()
   await launcher.click()
   const panel = page.getByTestId('sicala-panel')
-  await expectOverlay(page, panel, { name: 'Sícala panel', covers: [page.locator('main')] })
+  if (info.project.name === 'phone') {
+    await expectOverlay(page, panel, { name: 'Sícala panel', covers: [page.locator('main')] })
+  } else {
+    await expectBeside(page, panel, page.locator('main'))
+    await page.getByTestId('home-company').click()
+    await expect(panel).toBeVisible()
+    await expect(page.getByTestId('sicala-input')).toBeVisible()
+  }
   await expectAccessible(page)
   await shot(page, info, '24-sicala-empty')
 

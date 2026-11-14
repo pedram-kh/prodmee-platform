@@ -1,5 +1,6 @@
 // Shared end-to-end helpers: the run's accounts, Mailpit, the console/CSP/axe guard, screenshots.
 import { execFileSync } from 'node:child_process'
+import { createHmac } from 'node:crypto'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
@@ -20,6 +21,8 @@ export const RUN_FILE = 'e2e/.run/run.json'
 export interface Run {
   id: string
   owners: Record<string, { email: string; name: string; locale: string }>
+  /** A platform admin with second-factor enrolment open (P1-07); desktop only. */
+  admin?: { email: string; name: string; locale: string }
 }
 
 export function readRun(): Run {
@@ -308,3 +311,39 @@ export async function imageFacts(
 
 /** A generated API test fixture (api/tests/Fixtures/images, committed with its generator). */
 export const FIXTURES = new URL('../../api/tests/Fixtures/images/', import.meta.url).pathname
+
+/**
+ * The current TOTP code for a base32 secret (RFC 6238: HMAC-SHA1, 30 s, 6 digits), computed the way
+ * an authenticator app does, with Node's crypto only (P1-07: the e2e enrols a real second factor).
+ */
+export function totp(secret: string, stepOffset = 0): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  let bits = ''
+  for (const char of secret.replace(/=+$/, '').toUpperCase()) {
+    const value = alphabet.indexOf(char)
+    if (value >= 0) bits += value.toString(2).padStart(5, '0')
+  }
+  const bytes: number[] = []
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2))
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 1000 / 30) + stepOffset))
+  const hmac = createHmac('sha1', Buffer.from(bytes)).update(counter).digest()
+  const offset = hmac[hmac.length - 1]! & 0x0f
+  const binary = (hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000
+  return binary.toString().padStart(6, '0')
+}
+
+/**
+ * The Sícala panel beside the page (P1-07, P13 = B): not modal, the page beside it not covered and
+ * still usable (desktop). On phones the panel is a full-screen overlay (expectOverlay).
+ */
+export async function expectBeside(page: Page, panel: Locator, main: Locator): Promise<void> {
+  await expect(panel).toBeVisible()
+  expect(await panel.getAttribute('aria-modal')).not.toBe('true')
+  const p = (await panel.boundingBox())!
+  const m = (await main.boundingBox())!
+  expect(m.x + m.width <= p.x + 1, 'the page ends where the panel begins').toBe(true)
+  // Nothing outside the panel is hidden from assistive technology or made inert.
+  const hidden = await main.evaluate((el) => el.closest('[aria-hidden="true"], [inert]') !== null)
+  expect(hidden, 'the page beside the panel is still usable').toBe(false)
+}

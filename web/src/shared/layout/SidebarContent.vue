@@ -98,11 +98,11 @@ const doors = useDoors()
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  color: var(--text3);
+  /* Readable at its small size (WCAG AA): the secondary text colour, full opacity. */
+  color: var(--text2);
   font-size: var(--fs-label);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
-  opacity: 0.8;
   white-space: nowrap;
 }
 .sb__pwr-mark {
