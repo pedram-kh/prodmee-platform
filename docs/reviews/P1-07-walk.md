@@ -1,8 +1,10 @@
 # P1-07 walk
 
-Status: In progress. The first pass at `382c335` found F1–F8, which are fixed in `P1-07: walk fixes`.
-Pedram re-walks those, then finishes the remaining steps · 2026-11-15 · Walked by: Pedram · Recorded
-by: Claude Code · Branch `chunk/p1-07-admin`
+Status: **Passed** · 2026-11-14/15 · Walked by: Pedram · Recorded by: Claude Code · Branch
+`chunk/p1-07-admin`. First walk at `382c335`: W1–W13 exercised, eight findings (F1–F8), fixed in
+`6deb61a` (`P1-07: walk fixes`). Re-walk at `6deb61a`: F1–F7 all passed. One new finding, deferred
+by Pedram (TD-052). Live-ai run by Pedram at `382c335`: 4 passed. Claude reviewed `6deb61a` and
+cleared the push.
 
 PROD-DATA RISK: NONE. Local stack only: Pedram's local dev database, the dev server, Horizon and
 Mailpit. While diagnosing F2, Claude Code only read the dev database (`features`,
@@ -79,17 +81,31 @@ either way (P1).
 
 No change unless Pedram decides otherwise.
 
-## Re-walk (after `P1-07: walk fixes`)
+## First walk, at `382c335`
 
-Pedram re-walks F1–F7, then finishes the review's remaining walk steps (W1–W13 in
-`P1-07-review.md`). The results go here.
+Pedram exercised W1–W13 (`P1-07-review.md`, "For Pedram's walk"). The eight findings are in the
+table above; everything else in those steps worked as written.
 
-| # | What is checked | Result |
+## Re-walk, at `6deb61a`: passed
+
+| # | What was checked | Result |
 |---|---|---|
-| F1 | With a company chosen: "Powered by Prodmee" at the bottom left, directly above "System status"; the same in the phone drawer | — |
-| F2 | The console switches a company's Sícala off: a member reloads, and the orb is gone. Also after signing out and in again | — |
-| F3 | Usage on a company page and the user's companies: no empty message under a table with rows | — |
-| F4 | Disabling the last owner: the message points to the companies marked "Last owner" below, and only those are marked | — |
-| F5 | A disabled account: the column reads "Membership", with the note that memberships are kept | — |
-| F6 | From the Usage tab, open a company, then a user: Companies, then Users, is highlighted | — |
-| F7 | The switches on the Flags tab (every company), the company page and Settings → Sícala; each asks for a fresh code where the console needs one; both console places show the same state | — |
+| F1 | With a company chosen: "Powered by Prodmee" at the bottom left, directly above "System status"; the same in the phone drawer | **Passed** |
+| F2 | The console switches a company's Sícala off: a member reloads, and the orb is gone. Also after signing out and in again | **Passed** |
+| F3 | Usage on a company page and the user's companies: no empty message under a table with rows | **Passed** |
+| F4 | Disabling the last owner: the message points to the companies marked "Last owner" below, and only those are marked | **Passed** |
+| F5 | A disabled account: the column reads "Membership", with the note that memberships are kept | **Passed** |
+| F6 | From the Usage tab, open a company, then a user: Companies, then Users, is highlighted | **Passed** |
+| F7 | The switches on the Flags tab (every company), the company page and Settings → Sícala; each asks for a fresh code where the console needs one; both console places show the same state | **Passed** |
+
+**New finding, deferred (Pedram's decision): TD-052.** Right after the second-factor code is
+accepted, the Companies table is empty until the page is refreshed. Likely cause: the page asks
+for its list when it mounts, while the gate still shows the code prompt. That request is refused
+(`second_factor_required`), and nothing asks again once the gate opens. Trigger: the first chunk
+of phase 2 (P2-01).
+
+## Live AI run (C4)
+
+Pedram ran `--group=live-ai` at `382c335` with his own key: **4 passed (35 assertions)**, at a cost
+of **US$0.00133**. The walk fixes did not touch the Sícala API or its tools; the web store change
+(F2) is covered by the unit tests and e2e.

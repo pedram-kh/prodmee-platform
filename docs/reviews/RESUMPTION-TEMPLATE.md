@@ -22,9 +22,10 @@ to `resumption-history.md`._
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`). **P1-07 closes phase 1**
   once it lands: then `ACTIVE-PHASE.md` moves to phase 2 at the phase boundary (re-read and re-date
   CLAUDE.md).
-- HEAD: `P1-07: walk fixes` on `chunk/p1-07-admin` (after `P1-07: docs`, `382c335`), not pushed;
-  awaiting Claude's review, Pedram's re-walk of F1–F7 and the remaining steps, and his live-ai run
-  (C4). `main` is at `52d851e` (P1-06).
+- HEAD: `P1-07: walk and clearance` on `chunk/p1-07-admin`. The walk passed (W1–W13 at `382c335`;
+  F1–F7 re-walked at `6deb61a`), live-ai passed (4 tests, US$0.00133), and Claude cleared the push.
+  Next: push, CI green, close phase 1 in the docs commit, fast-forward `main`. `main` is at
+  `52d851e` (P1-06) until then.
 - Done:
   - P1-07 S1–S7: the platform admin's second factor (own RFC 6238; pass on the token, 12 h,
     step-up 15 min; enrolment by an operator; lockout and replay in SQL; recovery codes); the
@@ -38,9 +39,8 @@ to `resumption-history.md`._
     `PmTable` `empty`; `lastOwner` per membership (X7b, tenancy.md v1.7); TD-051 opened.
     Break-reverts WF1–WF7s, all failing as expected.
 - Open threads:
-  - Pedram's re-walk of F1–F7 (`P1-07-walk.md`), then the remaining steps of W1–W13
-    (`P1-07-review.md`): `user:create --platform-admin` opens enrolment.
-  - Pedram runs `--group=live-ai` once before clearance (C4).
+  - TD-052 (the console's first page is empty right after the code is accepted): Pedram deferred
+    it to P2-01.
   - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
 - Next: after P1-07 lands, the phase 1 close and phase 2 (Slate).
 - Owed deploy steps: none (no environment yet)

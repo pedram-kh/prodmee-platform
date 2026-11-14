@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1 · 2026-11-15 (P1-07 walk: TD-051)
+Status: v1 · 2026-11-15 (P1-07 walk: TD-051, TD-052)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -44,6 +44,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-049 | One Sícala prompt: per-door prompts wait for their doors | open | The Content door (phase 4) |
 | TD-050 | Files have no `visibility` column yet | open | The first document collection (phase 2) |
 | TD-051 | The Flags tab lists every company, unpaged | open | About 200 companies, or the Flags tab loading slowly |
+| TD-052 | The console's first page is empty right after the code is accepted | open | The first chunk of phase 2 (P2-01) |
 
 ## Entry template
 
@@ -568,5 +569,23 @@ a ritual that was skipped, named.
 - Mitigation today: the values are bulk-loaded, not read one by one.
 - Triggered by: about 200 companies, or the Flags tab loading slowly.
 - Resolution: search and a cursor on the company list of a company flag, as on the Companies tab.
+- Owner: Claude Code
+- Status: open
+
+### TD-052 — The console's first page is empty right after the code is accepted
+- Where: `web/src/shared/admin/AdminGate.vue`, the admin pages' `onMounted` loads (seen on
+  `AdminCompaniesPage.vue`)
+- What we accepted: 2026-11-15 (P1-07 re-walk at `6deb61a`; deferred by Pedram's decision). Right
+  after the second-factor code is accepted, the Companies table is empty until the page is
+  refreshed.
+- Likely cause: the page requests its list when it mounts, while the gate still shows the code
+  prompt. That request is refused (`403 second_factor_required`), and nothing requests the list
+  again once the gate opens (`CodeForm` emits `passed`; the page is not told).
+- Risk: none to data or access; the admin sees an empty table once and refreshes.
+- Mitigation today: a refresh, or opening another tab and coming back.
+- Triggered by: the first chunk of phase 2 (P2-01).
+- Resolution: the gate renders the page only once the device has passed (so the page mounts, and
+  loads, after the pass), or tells the page to load again; a web test that the list is shown right
+  after the code.
 - Owner: Claude Code
 - Status: open

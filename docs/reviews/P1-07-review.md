@@ -1,6 +1,6 @@
 # P1-07 Admin screens, platform-admin second factor, account security — review
 
-Status: Ready for review (walk fixes F1–F8 added 2026-11-15) · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-07-admin` · Not
+Status: Cleared — walk passed (2026-11-15; walk fixes F1–F8 in `6deb61a`, `P1-07-walk.md`) · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-07-admin` · Not
 pushed · Closes phase 1
 
 ## What we built and why
@@ -276,7 +276,9 @@ switches there too.
 
 - **Closed (moved to `tech-debt-closed.md` with notes):** TD-015, TD-021, TD-022, TD-032, TD-038,
   TD-044.
-- **Opened:** TD-045 to TD-050; TD-051 at the walk (the Flags tab lists every company, unpaged).
+- **Opened:** TD-045 to TD-050; at the walk, TD-051 (the Flags tab lists every company, unpaged)
+  and TD-052 (the console's first page is empty right after the code is accepted; deferred by
+  Pedram to P2-01).
 - **Reviewed:** TD-006.
 
 ## For Pedram's walk
