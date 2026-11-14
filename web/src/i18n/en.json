@@ -587,6 +587,7 @@
       "cacheRead": "Cached tokens read",
       "cacheWrite": "Tokens written to cache",
       "recent": "Recent activity",
+      "loadMore": "Load more",
       "person": "Person",
       "feature": "Feature",
       "when": "When",

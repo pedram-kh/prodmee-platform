@@ -6033,7 +6033,7 @@
         "/me/sicala/usage": {
             "get": {
                 "operationId": "v1.me.sicala.usage",
-                "summary": "A month of S\u00edcala usage: totals, by person, by feature and the most recent calls, with the cap",
+                "summary": "A month of S\u00edcala usage: totals, by person, by feature and by model, with the cap. The calls\nthemselves: GET /sicala/usage/calls",
                 "tags": [
                     "Usage"
                 ],
@@ -6192,58 +6192,6 @@
                                                             "costMicros"
                                                         ]
                                                     }
-                                                },
-                                                "recent": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "createdAt": {
-                                                                "type": "string"
-                                                            },
-                                                            "feature": {
-                                                                "type": "string"
-                                                            },
-                                                            "model": {
-                                                                "type": "string"
-                                                            },
-                                                            "userId": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "name": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "keySource": {
-                                                                "type": "string"
-                                                            },
-                                                            "inputTokens": {
-                                                                "type": "integer"
-                                                            },
-                                                            "outputTokens": {
-                                                                "type": "integer"
-                                                            },
-                                                            "costMicros": {
-                                                                "type": "integer"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "createdAt",
-                                                            "feature",
-                                                            "model",
-                                                            "userId",
-                                                            "name",
-                                                            "keySource",
-                                                            "inputTokens",
-                                                            "outputTokens",
-                                                            "costMicros"
-                                                        ]
-                                                    }
                                                 }
                                             },
                                             "required": [
@@ -6254,8 +6202,7 @@
                                                 "totals",
                                                 "byPerson",
                                                 "byFeature",
-                                                "byModel",
-                                                "recent"
+                                                "byModel"
                                             ]
                                         }
                                     },
@@ -6266,20 +6213,127 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "Access denied",
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/me/sicala/usage/calls": {
+            "get": {
+                "operationId": "v1.me.sicala.usage.calls",
+                "summary": "One page of a month's S\u00edcala calls, newest first (Settings \u2192 S\u00edcala \u2192 Usage, Recent activity)",
+                "tags": [
+                    "Usage"
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "createdAt": {
+                                                        "type": "string"
+                                                    },
+                                                    "feature": {
+                                                        "type": "string"
+                                                    },
+                                                    "model": {
+                                                        "type": "string"
+                                                    },
+                                                    "userId": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "keySource": {
+                                                        "type": "string"
+                                                    },
+                                                    "inputTokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "outputTokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "costMicros": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "createdAt",
+                                                    "feature",
+                                                    "model",
+                                                    "userId",
+                                                    "name",
+                                                    "keySource",
+                                                    "inputTokens",
+                                                    "outputTokens",
+                                                    "costMicros"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "nextCursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "nextCursor"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "message"
+                                        "data",
+                                        "meta"
                                     ]
                                 }
                             }
@@ -6297,7 +6351,7 @@
         "/company/sicala/usage": {
             "get": {
                 "operationId": "v1.company.sicala.usage",
-                "summary": "A month of S\u00edcala usage: totals, by person, by feature and the most recent calls, with the cap",
+                "summary": "A month of S\u00edcala usage: totals, by person, by feature and by model, with the cap. The calls\nthemselves: GET /sicala/usage/calls",
                 "tags": [
                     "Usage"
                 ],
@@ -6456,58 +6510,6 @@
                                                             "costMicros"
                                                         ]
                                                     }
-                                                },
-                                                "recent": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "createdAt": {
-                                                                "type": "string"
-                                                            },
-                                                            "feature": {
-                                                                "type": "string"
-                                                            },
-                                                            "model": {
-                                                                "type": "string"
-                                                            },
-                                                            "userId": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "name": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "keySource": {
-                                                                "type": "string"
-                                                            },
-                                                            "inputTokens": {
-                                                                "type": "integer"
-                                                            },
-                                                            "outputTokens": {
-                                                                "type": "integer"
-                                                            },
-                                                            "costMicros": {
-                                                                "type": "integer"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "createdAt",
-                                                            "feature",
-                                                            "model",
-                                                            "userId",
-                                                            "name",
-                                                            "keySource",
-                                                            "inputTokens",
-                                                            "outputTokens",
-                                                            "costMicros"
-                                                        ]
-                                                    }
                                                 }
                                             },
                                             "required": [
@@ -6518,8 +6520,7 @@
                                                 "totals",
                                                 "byPerson",
                                                 "byFeature",
-                                                "byModel",
-                                                "recent"
+                                                "byModel"
                                             ]
                                         }
                                     },
@@ -6537,7 +6538,7 @@
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "403": {
-                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6550,7 +6551,173 @@
                                                     "type": "string",
                                                     "description": "Stable machine-readable error code.",
                                                     "enum": [
-                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/company/sicala/usage/calls": {
+            "get": {
+                "operationId": "v1.company.sicala.usage.calls",
+                "summary": "One page of a month's S\u00edcala calls, newest first (Settings \u2192 S\u00edcala \u2192 Usage, Recent activity)",
+                "tags": [
+                    "Usage"
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "createdAt": {
+                                                        "type": "string"
+                                                    },
+                                                    "feature": {
+                                                        "type": "string"
+                                                    },
+                                                    "model": {
+                                                        "type": "string"
+                                                    },
+                                                    "userId": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "keySource": {
+                                                        "type": "string"
+                                                    },
+                                                    "inputTokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "outputTokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "costMicros": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "createdAt",
+                                                    "feature",
+                                                    "model",
+                                                    "userId",
+                                                    "name",
+                                                    "keySource",
+                                                    "inputTokens",
+                                                    "outputTokens",
+                                                    "costMicros"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "nextCursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "nextCursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
                                                         "company_access_denied"
                                                     ]
                                                 },

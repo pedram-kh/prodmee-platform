@@ -1,6 +1,6 @@
 # P1-06 break-reverts
 
-Status: Complete (BR1–BR20, C1a, C1b, C2, C3, C6, review fixes F1a–F1e, F2a–F2d, walk fixes W1a, W1b, W2a, W3; local) · 2026-11-14 · Author: Claude Code ·
+Status: Complete (BR1–BR20, C1a, C1b, C2, C3, C6, review fixes F1a–F1e, F2a–F2d, walk fixes W1a, W1b, W2a, W3, W9b; local) · 2026-11-14 · Author: Claude Code ·
 Branch `chunk/p1-06-sicala`
 
 Method (STANDARDS §4.1):
@@ -55,6 +55,7 @@ Method (STANDARDS §4.1):
 | W1b | A no-argument tool call goes back with `{}` as its input (walk defect 2) | the wire repair removed | MessagesApiContractTest, AnthropicProviderTest | **Failed as expected** |
 | W2a | A failed, crashed or expired turn leaves a history the API accepts (item 2) | `WireTranscript::repair` removed | MessagesApiContractTest | **Failed as expected** |
 | W3 | A provider 4xx is logged with the API's error type and message (item 1) | the detail dropped from the log line | SecrecyTest | **Failed as expected** |
+| W9b | "Load more" fetches the next page of Recent activity (walk addition) | the cursor left out of the request | SicalaSettingsPage.spec | **Failed as expected** |
 
 ## Two first attempts that survived, and why
 
@@ -1697,3 +1698,25 @@ exit=1
 ```
 
 Restored from the backup copy.
+
+## W9b — "Load more" fetches the next page of Recent activity (walk addition)
+
+Mutation in `web/src/shared/sicala/SicalaSettingsPage.vue` (the cursor removed from the request):
+
+```diff
+     const response = await v1CompanySicalaUsageCalls({
+       month: month.value,
+       limit: 20,
+-      ...(more && callsCursor.value ? { cursor: callsCursor.value } : {}),
+     })
+```
+
+```
+$ cd web && npx vitest run src/shared/sicala/SicalaSettingsPage.spec.ts
+     × pages Recent activity: Load more adds the next page and goes away after the last 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected last "vi.fn()" call to have been called with [ ObjectContaining{…} ]
+      Tests  1 failed | 3 passed (4)
+```
+
+Restored from the backup copy; `npx vitest run src/shared/sicala` afterwards: `Tests  10 passed (10)`.

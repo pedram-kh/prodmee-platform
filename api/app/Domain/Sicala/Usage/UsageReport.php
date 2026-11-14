@@ -11,7 +11,8 @@ use Illuminate\Support\Carbon;
 
 /**
  * A month of Sícala usage (P1-06, D12; the prototype's Settings → Usage, 4198–4217): totals, by
- * person, by feature, by model (added on Pedram's walk, W9), and the most recent calls. Names are resolved when read. Usage is a billing
+ * person, by feature and by model (added on Pedram's walk, W9); the calls themselves are paged
+ * (calls(), also added on the walk). Names are resolved when read. Usage is a billing
  * record: there is no reset.
  */
 final class UsageReport
@@ -19,7 +20,7 @@ final class UsageReport
     public function __construct(private readonly Budget $budget, private readonly Accounts $accounts) {}
 
     /**
-     * @return array{month: string, capMicros: int, spentMicros: int, percent: int, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}, byPerson: list<array{userId: string|null, name: string|null, calls: int, costMicros: int}>, byFeature: list<array{feature: string, calls: int, costMicros: int}>, byModel: list<array{model: string, calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}>, recent: list<array{createdAt: string, feature: string, model: string, userId: string|null, name: string|null, keySource: string, inputTokens: int, outputTokens: int, costMicros: int}>}
+     * @return array{month: string, capMicros: int, spentMicros: int, percent: int, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}, byPerson: list<array{userId: string|null, name: string|null, calls: int, costMicros: int}>, byFeature: list<array{feature: string, calls: int, costMicros: int}>, byModel: list<array{model: string, calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}>}
      */
     public function month(Scope $scope, Carbon $month): array
     {
@@ -78,7 +79,31 @@ final class UsageReport
             'byPerson' => $byPerson,
             'byFeature' => $byFeature,
             'byModel' => $byModel,
-            'recent' => array_map(fn (UsageEvent $r): array => [
+        ];
+    }
+
+    /**
+     * One page of the month's calls, newest first (cursor pagination). The cursor is read from the
+     * request (`?cursor=`), as Laravel's cursor paginator does.
+     *
+     * @return array{items: list<array{createdAt: string, feature: string, model: string, userId: string|null, name: string|null, keySource: string, inputTokens: int, outputTokens: int, costMicros: int}>, nextCursor: string|null}
+     */
+    public function calls(Scope $scope, Carbon $month, int $limit): array
+    {
+        $start = $month->copy()->utc()->startOfMonth();
+        $end = $start->copy()->addMonth();
+        $page = ($scope->isCompany() ? CompanyUsageEvent::query() : UserUsageEvent::query()->where('user_id', $scope->userId))
+            ->where('created_at', '>=', $start)->where('created_at', '<', $end)
+            ->orderByDesc('created_at')->orderByDesc('id')->cursorPaginate($limit);
+        /** @var list<UsageEvent> $rows */
+        $rows = array_values($page->items());
+        $names = [];
+        foreach ($this->accounts->summaries(array_values(array_unique(array_filter(array_map(fn (UsageEvent $r) => $r->user_id, $rows))))) as $id => $ref) {
+            $names[$id] = $ref->name;
+        }
+
+        return [
+            'items' => array_map(fn (UsageEvent $r): array => [
                 'createdAt' => $r->created_at->toIso8601String(),
                 'feature' => $r->feature,
                 'model' => $r->model,
@@ -88,7 +113,8 @@ final class UsageReport
                 'inputTokens' => $r->input_tokens,
                 'outputTokens' => $r->output_tokens,
                 'costMicros' => $r->cost_micros,
-            ], array_slice($rows, 0, 20)),
+            ], $rows),
+            'nextCursor' => $page->nextCursor()?->encode(),
         ];
     }
 }

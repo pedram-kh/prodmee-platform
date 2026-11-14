@@ -22,6 +22,7 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1CompanySicalaKeyUpdate: vi.fn(),
   v1CompanySicalaKeyDestroy: vi.fn(),
   v1CompanySicalaUsage: vi.fn(),
+  v1CompanySicalaUsageCalls: vi.fn(),
   v1CompanySicalaStatus: vi.fn(),
   v1MeSicalaStatus: vi.fn(),
 }))
@@ -64,20 +65,20 @@ const usage = {
       costMicros: 1_000,
     },
   ],
-  recent: [
-    {
-      createdAt: new Date().toISOString(),
-      feature: 'sicala',
-      model: 'claude-sonnet-5-5',
-      userId: 'u1',
-      name: 'Ana García',
-      keySource: 'platform',
-      inputTokens: 1,
-      outputTokens: 1,
-      costMicros: 1,
-    },
-  ],
 }
+
+// Recent activity, paged (Pedram's walk): one call per page here, so "Load more" shows.
+const call = (name: string, costMicros: number) => ({
+  createdAt: new Date().toISOString(),
+  feature: 'sicala',
+  model: 'claude-sonnet-5-5',
+  userId: 'u1',
+  name,
+  keySource: 'platform',
+  inputTokens: 1,
+  outputTokens: 1,
+  costMicros,
+})
 
 async function asRole(role: string) {
   vi.mocked(api.v1MeCompanies).mockResolvedValue(
@@ -104,6 +105,11 @@ beforeEach(() => {
   setActivePinia(createPinia())
   setToken('uuid|t')
   vi.clearAllMocks()
+  vi.mocked(api.v1CompanySicalaUsageCalls).mockImplementation(async (params) =>
+    params?.cursor === 'page-2'
+      ? reply(200, { data: [call('Bruno Díaz', 2_000)], meta: { nextCursor: null } })
+      : reply(200, { data: [call('Ana García', 1)], meta: { nextCursor: 'page-2' } }),
+  )
 })
 
 describe('SicalaSettingsPage', () => {
@@ -136,6 +142,27 @@ describe('SicalaSettingsPage', () => {
       sicalaEnabled: false,
     })
     await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('pages Recent activity: Load more adds the next page and goes away after the last', async () => {
+    const wrapper = await asRole('owner')
+    const people = () =>
+      wrapper
+        .get('[data-test="sicala-recent"]')
+        .findAll('tbody tr')
+        .map((r) => r.findAll('td')[2]!.text())
+    expect(people()).toEqual(['Ana García'])
+    expect(api.v1CompanySicalaUsageCalls).toHaveBeenLastCalledWith(
+      expect.objectContaining({ limit: 20 }),
+    )
+
+    await wrapper.get('[data-test="sicala-recent-more"]').trigger('click')
+    await flushPromises()
+    expect(api.v1CompanySicalaUsageCalls).toHaveBeenLastCalledWith(
+      expect.objectContaining({ cursor: 'page-2' }),
+    )
+    expect(people()).toEqual(['Ana García', 'Bruno Díaz'])
+    expect(wrapper.find('[data-test="sicala-recent-more"]').exists()).toBe(false)
   })
 
   it('an admin sees the settings but cannot change the key; a member is refused', async () => {

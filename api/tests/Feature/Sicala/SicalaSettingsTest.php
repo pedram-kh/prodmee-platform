@@ -92,13 +92,26 @@ test('the usage summary by month, person, feature and model matches the usage ro
             ['model' => 'claude-sonnet-5-5', 'calls' => 3, 'inputTokens' => 300, 'outputTokens' => 30, 'cacheReadTokens' => 3000, 'cacheWriteTokens' => 150, 'costMicros' => 15_000],
             ['model' => 'claude-haiku-5-5', 'calls' => 1, 'inputTokens' => 100, 'outputTokens' => 10, 'cacheReadTokens' => 1000, 'cacheWriteTokens' => 50, 'costMicros' => 20],
         ])
-        ->and(count((array) $report->json('data.recent')))->toBe(4);
+        ->and($report->json('data'))->not->toHaveKey('recent');
+
+    // The calls, paged newest first (Pedram's walk: Recent activity is paged).
+    $owners = actingInCompany($owner, $company);
+    $first = getJson('/api/v1/company/sicala/usage/calls?limit=3', $owners)->assertOk();
+    $cursor = $first->json('meta.nextCursor');
+    expect(array_map(fn (mixed $c): array => [data_get($c, 'name'), data_get($c, 'costMicros')], (array) $first->json('data')))
+        ->toBe([['Mario Member', 7_000], ['Mario Member', 5_000], ['Olga Owner', 20]])
+        ->and($cursor)->toBeString();
+    $second = getJson('/api/v1/company/sicala/usage/calls?limit=3&cursor='.(is_string($cursor) ? $cursor : ''), $owners)->assertOk();
+    expect(array_map(fn (mixed $c): mixed => data_get($c, 'costMicros'), (array) $second->json('data')))->toBe([3_000])
+        ->and($second->json('meta.nextCursor'))->toBeNull()
+        ->and(getJson('/api/v1/company/sicala/usage/calls?month='.now()->subMonth()->format('Y-m'), $owners)->json('data.0.costMicros'))->toBe(999_999);
 
     $last = now()->subMonth()->format('Y-m');
     expect(getJson('/api/v1/company/sicala/usage?month='.$last, actingInCompany($owner, $company))->json('data.totals.costMicros'))->toBe(999_999);
 
     app('auth')->forgetGuards();
     getJson('/api/v1/company/sicala/usage', actingInCompany($member, $company))->assertForbidden();
+    getJson('/api/v1/company/sicala/usage/calls', actingInCompany($member, $company))->assertForbidden();
 });
 
 test('sicala:prune removes conversations deleted over 30 days ago with their messages; --dry-run changes nothing', function () {

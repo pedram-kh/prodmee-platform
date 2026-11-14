@@ -70,6 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/sicala/tool-runs/{run}/confirm', [ConversationsController::class, 'confirm'])->middleware('throttle:sicala')->name('sicala.tool_runs.confirm');
         Route::post('/sicala/tool-runs/{run}/reject', [ConversationsController::class, 'reject'])->middleware('throttle:sicala')->name('sicala.tool_runs.reject');
         Route::get('/sicala/usage', UsageController::class)->name('sicala.usage');
+        Route::get('/sicala/usage/calls', [UsageController::class, 'calls'])->name('sicala.usage.calls');
     });
 
     // Notifications (P1-05, D5, D6): always your own.
@@ -99,6 +100,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/sicala/tool-runs/{run}/confirm', [ConversationsController::class, 'confirm'])->middleware('throttle:sicala')->name('sicala.tool_runs.confirm');
         Route::post('/sicala/tool-runs/{run}/reject', [ConversationsController::class, 'reject'])->middleware('throttle:sicala')->name('sicala.tool_runs.reject');
         Route::get('/sicala/usage', UsageController::class)->name('sicala.usage');
+        Route::get('/sicala/usage/calls', [UsageController::class, 'calls'])->name('sicala.usage.calls');
         Route::get('/sicala/key', [CompanyKeyController::class, 'show'])->name('sicala.key.show');
         Route::put('/sicala/key', [CompanyKeyController::class, 'update'])->name('sicala.key.update');
         Route::delete('/sicala/key', [CompanyKeyController::class, 'destroy'])->name('sicala.key.destroy');

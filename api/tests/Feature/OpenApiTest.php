@@ -154,8 +154,9 @@ test('company routes require the bearer token and X-Company, and document compan
             }
         }
     }
-    // P1-02: 10; P1-04: + 4 logo routes and the member profile; P1-05: + activity; P1-06: + 13 Sícala.
-    expect($companyOperations)->toBe(29);
+    // P1-02: 10; P1-04: + 4 logo routes and the member profile; P1-05: + activity; P1-06: + 14 Sícala
+    // (the paged usage calls added on Pedram's walk).
+    expect($companyOperations)->toBe(30);
 });
 
 test('routes without X-Company do not declare the company scheme', function () {

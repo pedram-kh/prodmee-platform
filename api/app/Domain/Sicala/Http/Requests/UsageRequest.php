@@ -16,8 +16,14 @@ final class UsageRequest extends FormRequest
 
     public function month(): Carbon
     {
-        return $this->filled('month')
-            ? Carbon::createFromFormat('Y-m-d H:i:s', $this->string('month')->toString().'-01 00:00:00', 'UTC') ?: now()->utc()->startOfMonth()
+        return self::parseMonth($this->filled('month') ? $this->string('month')->toString() : null);
+    }
+
+    /** A validated YYYY-MM as the first instant of that month (UTC); this month when absent. */
+    public static function parseMonth(?string $month): Carbon
+    {
+        return $month !== null
+            ? Carbon::createFromFormat('Y-m-d H:i:s', $month.'-01 00:00:00', 'UTC') ?: now()->utc()->startOfMonth()
             : now()->utc()->startOfMonth();
     }
 }

@@ -58,7 +58,8 @@ company), personal ones under `/me/sicala`; both have the same routes:
   TD-043);
 - `POST /sicala/tool-runs/{id}/confirm` and `/reject`: the same stream, starting with
   `tool.result`. Confirm reads nothing from the request (C1);
-- `GET /sicala/usage?month=YYYY-MM`;
+- `GET /sicala/usage?month=YYYY-MM`: totals, by person, by feature and by model, with the cap;
+- `GET /sicala/usage/calls?month=&cursor=&limit=`: the month's calls, newest first, cursor-paged;
 - company only: `GET`, `PUT` and `DELETE /company/sicala/key` (owners set and remove; owners and
   admins see `set` and `last4`).
 

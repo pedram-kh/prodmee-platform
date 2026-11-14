@@ -27,6 +27,7 @@ Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23
 | Model choice | Partly | A select (4189–4191), but per company, owners and admins only: Sonnet 5.5 (default), Opus 5.5, Haiku 5.5. The prototype's models are retired |
 | API key | Partly | Settings → API Key (4171–4193), but per company, owners only, encrypted on the server, last four shown, never in the browser |
 | Settings → Usage | Partly | Totals, by person, by feature, recent activity (4198–4217), but per company and month, at each model's real prices including cached tokens. "Reset counters" removed |
+| Recent activity, paged | Partly (added on Pedram's walk, W9) | The prototype lists recent calls (4211–4217). Now `GET /sicala/usage/calls`, cursor-paged (20 a page, newest first), with "Load more" as on the activity page |
 | Usage by model | Not in the prototype (added on Pedram's walk, W9) | Settings → Sícala → Usage: calls, input and output tokens, cache reads and writes, and cost per model for the chosen month, beside by person and by feature |
 | Monthly budget and the 80% warning | Not in the prototype | $50 per company (platform key only), $5 personal; a warning in the panel and one notification to owners and admins at 80% |
 | Rate limit | Not in the prototype | 10 messages a minute, 200 a day per person |
@@ -433,6 +434,26 @@ Pedram asked for usage broken down by model as well:
 - **Tests:** `SicalaSettingsTest` checks `byModel` against the usage rows, with two models.
   `SicalaSettingsPage.spec` checks the table's rows, including a sub-cent cost.
 - The P1-06 screenshot `28-sicala-settings` predates the table.
+
+### The second addition from the walk: Recent activity is paged
+
+After looking at usage by model, Pedram asked for pagination on Recent activity, which showed only
+the 20 most recent calls.
+- **API:** a new route, `GET /sicala/usage/calls` (company and personal, the same access as the
+  usage report: owners and admins, or the person). It uses `?month=&cursor=&limit=` (default 20,
+  max 100) and returns the month's calls newest first, with `meta.nextCursor`. That is the
+  platform's cursor convention (04-API-DESIGN).
+- The monthly report no longer carries `recent`, which the paged route replaces.
+- The OpenAPI spec and the client are regenerated. Company operations go from 29 to 30.
+- **Web:** Recent activity loads from that route, and "Load more" (EN/ES) adds the next page and
+  disappears after the last, as on the activity page. Changing the month starts again from the
+  first page.
+- **Tests:** `SicalaSettingsTest` pages through the calls (limit 3: three, a cursor, then one and
+  no cursor), checks the month filter, and checks that a member is refused.
+  `SicalaSettingsPage.spec` checks "Load more" appends the next page and goes away. Break-revert
+  W9b: "Load more" without the cursor fails the spec.
+- This change came after Claude's review of the walk fixes, so it needs clearance before the
+  push.
 
 ### Gate board
 

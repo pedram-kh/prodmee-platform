@@ -3640,7 +3640,34 @@ export type V1MeSicalaUsage200DataByModelItem = {
   costMicros: number
 }
 
-export type V1MeSicalaUsage200DataRecentItem = {
+export type V1MeSicalaUsage200Data = {
+  month: string
+  capMicros: number
+  spentMicros: number
+  percent: number
+  totals: V1MeSicalaUsage200DataTotals
+  byPerson: V1MeSicalaUsage200DataByPersonItem[]
+  byFeature: V1MeSicalaUsage200DataByFeatureItem[]
+  byModel: V1MeSicalaUsage200DataByModelItem[]
+}
+
+export type V1MeSicalaUsage200 = {
+  data: V1MeSicalaUsage200Data
+}
+
+export type V1MeSicalaUsageCallsParams = {
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month?: string
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1MeSicalaUsageCalls200DataItem = {
   createdAt: string
   feature: string
   model: string
@@ -3654,25 +3681,14 @@ export type V1MeSicalaUsage200DataRecentItem = {
   costMicros: number
 }
 
-export type V1MeSicalaUsage200Data = {
-  month: string
-  capMicros: number
-  spentMicros: number
-  percent: number
-  totals: V1MeSicalaUsage200DataTotals
-  byPerson: V1MeSicalaUsage200DataByPersonItem[]
-  byFeature: V1MeSicalaUsage200DataByFeatureItem[]
-  byModel: V1MeSicalaUsage200DataByModelItem[]
-  recent: V1MeSicalaUsage200DataRecentItem[]
+export type V1MeSicalaUsageCalls200Meta = {
+  /** @nullable */
+  nextCursor: string | null
 }
 
-export type V1MeSicalaUsage200 = {
-  data: V1MeSicalaUsage200Data
-}
-
-export type V1MeSicalaUsage403 = {
-  /** Error overview. */
-  message: string
+export type V1MeSicalaUsageCalls200 = {
+  data: V1MeSicalaUsageCalls200DataItem[]
+  meta: V1MeSicalaUsageCalls200Meta
 }
 
 export type V1CompanySicalaUsageParams = {
@@ -3714,20 +3730,6 @@ export type V1CompanySicalaUsage200DataByModelItem = {
   costMicros: number
 }
 
-export type V1CompanySicalaUsage200DataRecentItem = {
-  createdAt: string
-  feature: string
-  model: string
-  /** @nullable */
-  userId: string | null
-  /** @nullable */
-  name: string | null
-  keySource: string
-  inputTokens: number
-  outputTokens: number
-  costMicros: number
-}
-
 export type V1CompanySicalaUsage200Data = {
   month: string
   capMicros: number
@@ -3737,7 +3739,6 @@ export type V1CompanySicalaUsage200Data = {
   byPerson: V1CompanySicalaUsage200DataByPersonItem[]
   byFeature: V1CompanySicalaUsage200DataByFeatureItem[]
   byModel: V1CompanySicalaUsage200DataByModelItem[]
-  recent: V1CompanySicalaUsage200DataRecentItem[]
 }
 
 export type V1CompanySicalaUsage200 = {
@@ -3751,7 +3752,6 @@ export type V1CompanySicalaUsage403ErrorCode =
   (typeof V1CompanySicalaUsage403ErrorCode)[keyof typeof V1CompanySicalaUsage403ErrorCode]
 
 export const V1CompanySicalaUsage403ErrorCode = {
-  forbidden: 'forbidden',
   company_access_denied: 'company_access_denied',
 } as const
 
@@ -3764,6 +3764,63 @@ export type V1CompanySicalaUsage403Error = {
 
 export type V1CompanySicalaUsage403 = {
   error: V1CompanySicalaUsage403Error
+}
+
+export type V1CompanySicalaUsageCallsParams = {
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month?: string
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1CompanySicalaUsageCalls200DataItem = {
+  createdAt: string
+  feature: string
+  model: string
+  /** @nullable */
+  userId: string | null
+  /** @nullable */
+  name: string | null
+  keySource: string
+  inputTokens: number
+  outputTokens: number
+  costMicros: number
+}
+
+export type V1CompanySicalaUsageCalls200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1CompanySicalaUsageCalls200 = {
+  data: V1CompanySicalaUsageCalls200DataItem[]
+  meta: V1CompanySicalaUsageCalls200Meta
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaUsageCalls403ErrorCode =
+  (typeof V1CompanySicalaUsageCalls403ErrorCode)[keyof typeof V1CompanySicalaUsageCalls403ErrorCode]
+
+export const V1CompanySicalaUsageCalls403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaUsageCalls403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaUsageCalls403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaUsageCalls403 = {
+  error: V1CompanySicalaUsageCalls403Error
 }
 
 export type v1InvitationsLookupResponse200 = {
@@ -7184,11 +7241,6 @@ export type v1MeSicalaUsageResponse401 = {
   status: 401
 }
 
-export type v1MeSicalaUsageResponse403 = {
-  data: V1MeSicalaUsage403
-  status: 403
-}
-
 export type v1MeSicalaUsageResponse422 = {
   data: ValidationExceptionResponse
   status: 422
@@ -7198,7 +7250,7 @@ export type v1MeSicalaUsageResponseSuccess = v1MeSicalaUsageResponse200 & {
   headers: Headers
 }
 export type v1MeSicalaUsageResponseError = (
-  v1MeSicalaUsageResponse401 | v1MeSicalaUsageResponse403 | v1MeSicalaUsageResponse422
+  v1MeSicalaUsageResponse401 | v1MeSicalaUsageResponse422
 ) & {
   headers: Headers
 }
@@ -7222,13 +7274,70 @@ export const getV1MeSicalaUsageUrl = (params?: V1MeSicalaUsageParams) => {
 }
 
 /**
- * @summary A month of Sícala usage: totals, by person, by feature and the most recent calls, with the cap
+ * @summary A month of Sícala usage: totals, by person, by feature and by model, with the cap. The calls
+themselves: GET /sicala/usage/calls
  */
 export const v1MeSicalaUsage = async (
   params?: V1MeSicalaUsageParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1MeSicalaUsageResponse> => {
   return apiFetch<v1MeSicalaUsageResponse>(getV1MeSicalaUsageUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeSicalaUsageCallsResponse200 = {
+  data: V1MeSicalaUsageCalls200
+  status: 200
+}
+
+export type v1MeSicalaUsageCallsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeSicalaUsageCallsResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeSicalaUsageCallsResponseSuccess = v1MeSicalaUsageCallsResponse200 & {
+  headers: Headers
+}
+export type v1MeSicalaUsageCallsResponseError = (
+  v1MeSicalaUsageCallsResponse401 | v1MeSicalaUsageCallsResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeSicalaUsageCallsResponse =
+  v1MeSicalaUsageCallsResponseSuccess | v1MeSicalaUsageCallsResponseError
+
+export const getV1MeSicalaUsageCallsUrl = (params?: V1MeSicalaUsageCallsParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/me/sicala/usage/calls?${stringifiedParams}`
+    : `/api/v1/me/sicala/usage/calls`
+}
+
+/**
+ * @summary One page of a month's Sícala calls, newest first (Settings → Sícala → Usage, Recent activity)
+ */
+export const v1MeSicalaUsageCalls = async (
+  params?: V1MeSicalaUsageCallsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeSicalaUsageCallsResponse> => {
+  return apiFetch<v1MeSicalaUsageCallsResponse>(getV1MeSicalaUsageCallsUrl(params), {
     ...options,
     method: 'GET',
   })
@@ -7285,13 +7394,77 @@ export const getV1CompanySicalaUsageUrl = (params?: V1CompanySicalaUsageParams) 
 }
 
 /**
- * @summary A month of Sícala usage: totals, by person, by feature and the most recent calls, with the cap
+ * @summary A month of Sícala usage: totals, by person, by feature and by model, with the cap. The calls
+themselves: GET /sicala/usage/calls
  */
 export const v1CompanySicalaUsage = async (
   params?: V1CompanySicalaUsageParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1CompanySicalaUsageResponse> => {
   return apiFetch<v1CompanySicalaUsageResponse>(getV1CompanySicalaUsageUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanySicalaUsageCallsResponse200 = {
+  data: V1CompanySicalaUsageCalls200
+  status: 200
+}
+
+export type v1CompanySicalaUsageCallsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaUsageCallsResponse403 = {
+  data: V1CompanySicalaUsageCalls403
+  status: 403
+}
+
+export type v1CompanySicalaUsageCallsResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanySicalaUsageCallsResponseSuccess = v1CompanySicalaUsageCallsResponse200 & {
+  headers: Headers
+}
+export type v1CompanySicalaUsageCallsResponseError = (
+  | v1CompanySicalaUsageCallsResponse401
+  | v1CompanySicalaUsageCallsResponse403
+  | v1CompanySicalaUsageCallsResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaUsageCallsResponse =
+  v1CompanySicalaUsageCallsResponseSuccess | v1CompanySicalaUsageCallsResponseError
+
+export const getV1CompanySicalaUsageCallsUrl = (params?: V1CompanySicalaUsageCallsParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/company/sicala/usage/calls?${stringifiedParams}`
+    : `/api/v1/company/sicala/usage/calls`
+}
+
+/**
+ * @summary One page of a month's Sícala calls, newest first (Settings → Sícala → Usage, Recent activity)
+ */
+export const v1CompanySicalaUsageCalls = async (
+  params?: V1CompanySicalaUsageCallsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaUsageCallsResponse> => {
+  return apiFetch<v1CompanySicalaUsageCallsResponse>(getV1CompanySicalaUsageCallsUrl(params), {
     ...options,
     method: 'GET',
   })

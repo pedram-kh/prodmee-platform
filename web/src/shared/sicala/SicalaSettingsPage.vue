@@ -10,9 +10,11 @@ import {
   v1CompanySicalaKeyShow,
   v1CompanySicalaKeyUpdate,
   v1CompanySicalaUsage,
+  v1CompanySicalaUsageCalls,
   v1CompanyUpdate,
   type V1CompanySicalaKeyShow200Data,
   type V1CompanySicalaUsage200Data,
+  type V1CompanySicalaUsageCalls200DataItem,
 } from '@/api/generated/prodmee'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import {
@@ -57,6 +59,10 @@ const newKey = ref('')
 const savingKey = ref(false)
 const month = ref(new Date().toISOString().slice(0, 7))
 const usage = ref<V1CompanySicalaUsage200Data | null>(null)
+// Recent activity: one page at a time, newest first (Pedram's walk), like the activity page.
+const calls = ref<V1CompanySicalaUsageCalls200DataItem[]>([])
+const callsCursor = ref<string | null>(null)
+const loadingCalls = ref(false)
 
 const MODEL_LABELS: Record<string, string> = {
   'claude-sonnet-5-5': 'Claude Sonnet 5.5',
@@ -108,8 +114,25 @@ async function load(): Promise<void> {
 }
 
 async function loadUsage(): Promise<void> {
-  const response = await v1CompanySicalaUsage({ month: month.value })
+  const [response] = await Promise.all([v1CompanySicalaUsage({ month: month.value }), loadCalls()])
   if (response.status === 200) usage.value = response.data.data
+}
+
+/** The month's calls: the first page, or the next one after the last loaded. */
+async function loadCalls(more = false): Promise<void> {
+  loadingCalls.value = true
+  try {
+    const response = await v1CompanySicalaUsageCalls({
+      month: month.value,
+      limit: 20,
+      ...(more && callsCursor.value ? { cursor: callsCursor.value } : {}),
+    })
+    if (response.status !== 200) return
+    calls.value = more ? [...calls.value, ...response.data.data] : response.data.data
+    callsCursor.value = response.data.meta.nextCursor
+  } finally {
+    loadingCalls.value = false
+  }
 }
 
 function shiftMonth(delta: number): void {
@@ -407,8 +430,9 @@ watch(
               { key: 'model', label: t('sicalaSettings.usage.model') },
               { key: 'cost', label: t('sicalaSettings.usage.cost') },
             ]"
+            data-test="sicala-recent"
             :rows="
-              usage.recent.map((r, i) => ({
+              calls.map((r, i) => ({
                 id: String(i),
                 when: relativeTime(r.createdAt, locale),
                 feature: t(`sicalaSettings.usage.features.${r.feature}`),
@@ -420,6 +444,13 @@ watch(
             :row-key="(r) => String(r.id)"
             :caption="t('sicalaSettings.usage.recent')"
           />
+          <PmButton
+            v-if="callsCursor"
+            data-test="sicala-recent-more"
+            :loading="loadingCalls"
+            @click="loadCalls(true)"
+            >{{ t('sicalaSettings.usage.loadMore') }}</PmButton
+          >
         </template>
         <p class="sicala-settings__note">{{ t('sicalaSettings.usage.note') }}</p>
       </PmCard>
