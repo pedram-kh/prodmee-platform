@@ -98,6 +98,43 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             name: 'company-sicala',
             component: () => import('@/shared/sicala/SicalaSettingsPage.vue'),
           },
+          // The platform admin console (P1-07, D2): the API answers 404 for anyone else.
+          { path: 'admin', redirect: '/admin/companies' },
+          {
+            path: 'admin/companies',
+            name: 'admin-companies',
+            component: () => import('@/shared/admin/AdminCompaniesPage.vue'),
+          },
+          {
+            path: 'admin/companies/:companyId',
+            name: 'admin-company',
+            component: () => import('@/shared/admin/AdminCompanyPage.vue'),
+          },
+          {
+            path: 'admin/users',
+            name: 'admin-users',
+            component: () => import('@/shared/admin/AdminUsersPage.vue'),
+          },
+          {
+            path: 'admin/users/:userId',
+            name: 'admin-user',
+            component: () => import('@/shared/admin/AdminUserPage.vue'),
+          },
+          {
+            path: 'admin/usage',
+            name: 'admin-usage',
+            component: () => import('@/shared/admin/AdminUsagePage.vue'),
+          },
+          {
+            path: 'admin/flags',
+            name: 'admin-flags',
+            component: () => import('@/shared/admin/AdminFlagsPage.vue'),
+          },
+          {
+            path: 'admin/activity',
+            name: 'admin-activity',
+            component: () => import('@/shared/admin/AdminActivityPage.vue'),
+          },
         ],
       },
       {

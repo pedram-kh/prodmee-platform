@@ -159,6 +159,17 @@ describe('AppShell', () => {
     await expectNoA11yViolations(document.body)
   })
 
+  it('shows Admin only to a platform admin (P1-07, D2)', async () => {
+    companies([{ id: ACME, name: 'Acme Films', role: 'member' }])
+    const { wrapper } = await mountShell()
+    expect(wrapper.find('[data-test="nav-admin"]').exists()).toBe(false)
+    wrapper.unmount()
+
+    useAuthStore().user = { ...ana, platformRole: 'admin' }
+    const admin = await mountShell()
+    expect(admin.wrapper.get('[data-test="nav-admin"]').attributes('href')).toBe('/admin/companies')
+  })
+
   it('hides Team from an external, and shows no company switcher without a company', async () => {
     companies([{ id: ACME, name: 'Acme Films', role: 'external' }])
     const external = await mountShell('/')

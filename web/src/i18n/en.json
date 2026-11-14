@@ -173,7 +173,8 @@
       "myProfile": "My profile",
       "settings": "Settings",
       "activity": "Activity",
-      "sicala": "Sícala"
+      "sicala": "Sícala",
+      "admin": "Admin"
     },
     "doors": {
       "label": "Doors",
@@ -605,6 +606,164 @@
         "sicala_title": "Conversation titles"
       },
       "deleted": "Deleted user"
+    }
+  },
+  "admin": {
+    "notFound": "Not found",
+    "search": "Search",
+    "searchButton": "Search",
+    "status": "Status",
+    "created": "Created",
+    "nav": {
+      "label": "Admin areas",
+      "companies": "Companies",
+      "users": "Users",
+      "usage": "Usage",
+      "flags": "Flags",
+      "activity": "Activity"
+    },
+    "companies": {
+      "title": "Companies",
+      "name": "Company",
+      "slug": "Slug",
+      "owners": "Owners",
+      "members": "Members",
+      "create": "Create a company",
+      "ownerEmail": "Owner's email",
+      "ownerEmailHint": "If they have no account yet, one is created and they are emailed; they sign in with a code.",
+      "ownerName": "Owner's name (for a new account)",
+      "language": "Owner's language (for a new account)",
+      "createButton": "Create company",
+      "created": "{name} was created."
+    },
+    "companyStatus": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "company": {
+      "suspend": "Suspend company",
+      "reactivate": "Reactivate company",
+      "suspendTitle": "Suspend this company?",
+      "suspendText": "Everyone in {name} loses access at once, and its owners are told by email. Nothing is deleted.",
+      "reactivateTitle": "Reactivate this company?",
+      "reactivateText": "Everyone in {name} can open it again, and its owners are told.",
+      "suspended": "The company is suspended.",
+      "reactivated": "The company is active again.",
+      "usage": "Sícala usage, {month}"
+    },
+    "users": {
+      "title": "Users",
+      "name": "Name",
+      "email": "Email",
+      "companies": "Companies",
+      "platformAdmin": "Platform admin"
+    },
+    "userStatus": {
+      "invited": "Invited",
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "membershipStatus": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "user": {
+      "role": "Role",
+      "companies": "Companies (owned first)",
+      "noCompanies": "Not in any company.",
+      "disable": "Disable account",
+      "enable": "Enable account",
+      "disableTitle": "Disable this account?",
+      "disableText": "{name} is signed out everywhere at once and cannot sign in until enabled again.",
+      "enableTitle": "Enable this account?",
+      "enableText": "{name} can sign in again with an email code.",
+      "disabled": "The account is disabled.",
+      "enabled": "The account is enabled.",
+      "refused": {
+        "cannot_disable_self": "You cannot disable your own account.",
+        "last_platform_admin": "This is the last active platform admin.",
+        "last_owner": "This account is the last owner of a company above. Make someone else an owner there first."
+      }
+    },
+    "usage": {
+      "title": "Usage",
+      "model": "Model",
+      "calls": "AI calls",
+      "tokens": "Tokens",
+      "cost": "Cost",
+      "platformCost": "Prodmee's cost",
+      "empty": "Nothing recorded this month."
+    },
+    "flags": {
+      "title": "Feature flags",
+      "on": "On",
+      "noOverrides": "No company has its own value: the default applies.",
+      "readBack": "Read back: {flag} is {state}.",
+      "scope": {
+        "global": "One value for the whole platform",
+        "company": "Per company: switched on each company's page"
+      },
+      "names": {
+        "mail": {
+          "outbound": "Outbound email"
+        },
+        "sicala": {
+          "enabled": "Sícala"
+        }
+      }
+    },
+    "activity": {
+      "title": "Platform activity",
+      "empty": "Nothing recorded yet.",
+      "operator": "An operator"
+    },
+    "events": {
+      "company": {
+        "created": "{actor} created {subject}",
+        "suspended": "{actor} suspended {subject}",
+        "reactivated": "{actor} reactivated {subject}"
+      },
+      "auth": {
+        "disabled": "{actor} disabled {subject}",
+        "enabled": "{actor} enabled {subject}"
+      },
+      "flag": {
+        "changed": "{actor} switched {flag}"
+      },
+      "second_factor": {
+        "reset": "{actor} reset the second factor of {subject}"
+      }
+    }
+  },
+  "secondFactor": {
+    "code": "Code from your authenticator app",
+    "codeHint": "Six digits; a new one every 30 seconds.",
+    "recoveryCode": "Recovery code",
+    "recoveryHint": "One of the ten codes you saved when you set this up. Each works once.",
+    "verify": "Continue",
+    "useApp": "Use the app instead",
+    "useRecovery": "Use a recovery code",
+    "stepUpTitle": "Confirm it is you",
+    "stepUpText": "This action needs a code entered in the last 15 minutes.",
+    "setupTitle": "Set up your second factor",
+    "setupText": "Scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden or your phone's password manager), or type the key in. Then enter the six-digit code it shows.",
+    "qrAlt": "QR code for your authenticator app",
+    "keyLabel": "Key:",
+    "confirm": "Confirm",
+    "recoveryTitle": "Save your recovery codes",
+    "recoveryText": "If you lose your phone, each of these codes lets you in once. They are shown only now: keep them somewhere safe.",
+    "recoverySaved": "I have saved them",
+    "closedTitle": "Second factor not set up",
+    "closedText": "Setting it up is closed. Ask an operator to open it (user:second-factor --open).",
+    "verifyTitle": "Enter a code",
+    "verifyText": "The admin area needs a code from your authenticator app on this device.",
+    "errors": {
+      "second_factor_invalid": "That code is not valid. Check the time on your phone and try again.",
+      "second_factor_locked": "Too many wrong codes. Try again in 15 minutes.",
+      "enrolment_closed": "Setting up is closed. Ask an operator to open it.",
+      "second_factor_enrolled": "Your second factor is already set up.",
+      "second_factor_required": "Enter a code from your authenticator app.",
+      "second_factor_stale": "Enter a new code from your authenticator app."
     }
   }
 }

@@ -1,0 +1,145 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+
+import {
+  v1AdminUsersDisable,
+  v1AdminUsersEnable,
+  v1AdminUsersShow,
+  type V1AdminUsersShow200Data,
+} from '@/api/generated/prodmee'
+import { errorCode } from '@/api/errors'
+import { PmBadge, PmButton, PmCard, PmNotice, PmTable, useToast } from '@/shared/design-system'
+import { useConfirm } from '@/shared/design-system/confirm'
+import AdminGate from './AdminGate.vue'
+import { useAdminStore } from './adminStore'
+
+/*
+ * One account in the console (P1-07, D4): its companies, owned first, so the admin sees what
+ * disabling it affects; disable (signed out everywhere at once) or enable, with a fresh code (P3).
+ * Refused: your own account, the last platform admin, the last owner of a company (TD-021).
+ */
+const { t } = useI18n()
+const route = useRoute()
+const admin = useAdminStore()
+const toast = useToast()
+const confirm = useConfirm()
+const user = ref<V1AdminUsersShow200Data | null>(null)
+const busy = ref(false)
+const refusal = ref<string | null>(null)
+
+async function load(): Promise<void> {
+  const response = await v1AdminUsersShow(String(route.params.userId))
+  user.value = response.status === 200 ? response.data.data : null
+}
+onMounted(load)
+
+async function setDisabled(disable: boolean): Promise<void> {
+  if (!user.value) return
+  const ok = await confirm({
+    title: disable ? t('admin.user.disableTitle') : t('admin.user.enableTitle'),
+    message: disable
+      ? t('admin.user.disableText', { name: user.value.name })
+      : t('admin.user.enableText', { name: user.value.name }),
+    confirmLabel: disable ? t('admin.user.disable') : t('admin.user.enable'),
+    danger: disable,
+  })
+  if (!ok) return
+  busy.value = true
+  refusal.value = null
+  const id = user.value.id
+  const response = await admin.act(() =>
+    disable ? v1AdminUsersDisable(id) : v1AdminUsersEnable(id),
+  )
+  busy.value = false
+  if (response.status === 200 && 'data' in response.data) {
+    user.value = response.data.data
+    toast.show(disable ? t('admin.user.disabled') : t('admin.user.enabled'), 'ok')
+    return
+  }
+  refusal.value = errorCode(response.data)
+}
+</script>
+
+<template>
+  <AdminGate :title="user?.name ?? t('admin.users.title')">
+    <template v-if="user">
+      <PmCard>
+        <p class="admin-line">
+          {{ user.email }}
+          <PmBadge
+            :tone="user.status === 'disabled' ? 'red' : 'neutral'"
+            data-test="admin-user-status"
+            >{{ t(`admin.userStatus.${user.status}`) }}</PmBadge
+          >
+          <PmBadge v-if="user.platformAdmin" tone="info">{{
+            t('admin.users.platformAdmin')
+          }}</PmBadge>
+        </p>
+        <PmNotice v-if="refusal" tone="error" data-test="admin-user-refusal">{{
+          t(`admin.user.refused.${refusal}`, t('errors.generic'))
+        }}</PmNotice>
+        <PmButton
+          v-if="user.status !== 'disabled'"
+          variant="danger"
+          :loading="busy"
+          data-test="admin-user-disable"
+          @click="setDisabled(true)"
+          >{{ t('admin.user.disable') }}</PmButton
+        >
+        <PmButton
+          v-else
+          variant="primary"
+          :loading="busy"
+          data-test="admin-user-enable"
+          @click="setDisabled(false)"
+          >{{ t('admin.user.enable') }}</PmButton
+        >
+      </PmCard>
+      <PmTable
+        :columns="[
+          { key: 'name', label: t('admin.companies.name') },
+          { key: 'role', label: t('admin.user.role') },
+          { key: 'status', label: t('admin.status') },
+        ]"
+        :rows="
+          user.memberships.map((m) => ({
+            id: m.companyId,
+            name: m.name,
+            role: t(`roles.${m.role}`),
+            status:
+              m.companyStatus === 'suspended'
+                ? t('admin.companyStatus.suspended')
+                : t(`admin.membershipStatus.${m.status}`),
+          }))
+        "
+        :row-key="(r) => String(r.id)"
+        :caption="t('admin.user.companies')"
+        caption-visible
+        data-test="admin-user-companies"
+      >
+        <template #cell-name="{ row }">
+          <RouterLink :to="`/admin/companies/${row.id}`">{{ row.name }}</RouterLink>
+        </template>
+        <template #empty>
+          <p class="admin-empty">{{ t('admin.user.noCompanies') }}</p>
+        </template>
+      </PmTable>
+    </template>
+  </AdminGate>
+</template>
+
+<style scoped>
+.admin-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-4);
+}
+.admin-empty {
+  padding: var(--sp-4) var(--sp-5);
+  color: var(--text3);
+}
+</style>

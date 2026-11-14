@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { History, House, Settings, Sparkles, UserRound, Users } from '@lucide/vue'
+import { History, House, Settings, ShieldCheck, Sparkles, UserRound, Users } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import { PmIcon } from '@/shared/design-system'
+import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
 
 /*
@@ -13,6 +14,9 @@ import { useCompanyStore } from '@/shared/company/companyStore'
 const { t } = useI18n()
 const company = useCompanyStore()
 const showTeam = computed(() => company.active !== null && company.active.role !== 'external')
+// The platform admin console (P1-07, D2): only for platform admins; the API is 404 for others.
+const auth = useAuthStore()
+const showAdmin = computed(() => auth.user?.platformRole === 'admin')
 // Company settings: owners and admins of the active company (P1-04, P15 = A).
 const showSettings = computed(
   () => company.active?.role === 'owner' || company.active?.role === 'admin',
@@ -76,6 +80,17 @@ const showSettings = computed(
         >
           <PmIcon :icon="UserRound" size="sm" />
           <span>{{ t('shell.nav.myProfile') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showAdmin">
+        <RouterLink
+          to="/admin/companies"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-admin"
+        >
+          <PmIcon :icon="ShieldCheck" size="sm" />
+          <span>{{ t('shell.nav.admin') }}</span>
         </RouterLink>
       </li>
       <li v-if="showSettings">

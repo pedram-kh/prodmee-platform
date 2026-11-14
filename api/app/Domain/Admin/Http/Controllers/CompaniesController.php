@@ -4,6 +4,8 @@ namespace App\Domain\Admin\Http\Controllers;
 
 use App\Domain\Admin\Http\Requests\AdminListRequest;
 use App\Domain\Admin\Http\Requests\CreateCompanyRequest;
+use App\Domain\Admin\Http\Resources\AdminCompanyResource;
+use App\Domain\Admin\Http\Resources\AdminCompanyView;
 use App\Domain\Platform\Services\Flags;
 use App\Domain\Sicala\Services\PlatformUsage;
 use App\Domain\Tenancy\Services\AdminCompanies;
@@ -62,14 +64,13 @@ final class CompaniesController extends Controller
     /**
      * Create a company with its first owner. A new owner gets an invited account and the "added to
      * a company" email; they sign in with an email code. Needs a fresh second factor.
-     *
-     * @response 201 array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>}}
      */
     public function store(CreateCompanyRequest $request): JsonResponse
     {
         $id = $this->companies->create($request->companyName(), $request->ownerEmail(), $request->ownerName(), $request->ownerLocale(), self::actor($request));
+        $company = $this->companies->find($id) ?? throw new NotFoundHttpException;
 
-        return response()->json(['data' => $this->companies->find($id)], 201);
+        return (new AdminCompanyResource(AdminCompanyView::of($company)))->response()->setStatusCode(201);
     }
 
     /**

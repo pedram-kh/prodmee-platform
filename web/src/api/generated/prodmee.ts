@@ -41,6 +41,22 @@ export interface ActivityEntryResource {
   properties: ActivityEntryResourceProperties
 }
 
+export type AdminCompanyResourceOwnersItem = {
+  id: string
+  name: string
+  email: string
+}
+
+export interface AdminCompanyResource {
+  id: string
+  name: string
+  slug: string
+  status: string
+  createdAt: string
+  members: number
+  owners: AdminCompanyResourceOwnersItem[]
+}
+
 export interface CannotDisableSelf {
   errorCode: string
   status: number
@@ -1561,6 +1577,10 @@ export type V1AdminCompaniesIndex200Meta = {
 export type V1AdminCompaniesIndex200 = {
   data: V1AdminCompaniesIndex200DataItem[]
   meta: V1AdminCompaniesIndex200Meta
+}
+
+export type V1AdminCompaniesStore201 = {
+  data: AdminCompanyResource
 }
 
 export type V1AdminCompaniesShow200DataOwnersItem = {
@@ -4775,9 +4795,9 @@ export const v1AdminCompaniesIndex = async (
   })
 }
 
-export type v1AdminCompaniesStoreResponse200 = {
-  data: 201
-  status: 200
+export type v1AdminCompaniesStoreResponse201 = {
+  data: V1AdminCompaniesStore201
+  status: 201
 }
 
 export type v1AdminCompaniesStoreResponse401 = {
@@ -4785,16 +4805,23 @@ export type v1AdminCompaniesStoreResponse401 = {
   status: 401
 }
 
+export type v1AdminCompaniesStoreResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
 export type v1AdminCompaniesStoreResponse422 = {
   data: ValidationExceptionResponse
   status: 422
 }
 
-export type v1AdminCompaniesStoreResponseSuccess = v1AdminCompaniesStoreResponse200 & {
+export type v1AdminCompaniesStoreResponseSuccess = v1AdminCompaniesStoreResponse201 & {
   headers: Headers
 }
 export type v1AdminCompaniesStoreResponseError = (
-  v1AdminCompaniesStoreResponse401 | v1AdminCompaniesStoreResponse422
+  | v1AdminCompaniesStoreResponse401
+  | v1AdminCompaniesStoreResponse404
+  | v1AdminCompaniesStoreResponse422
 ) & {
   headers: Headers
 }

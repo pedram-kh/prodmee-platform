@@ -173,7 +173,8 @@
       "myProfile": "Mi perfil",
       "settings": "Ajustes",
       "activity": "Actividad",
-      "sicala": "Sícala"
+      "sicala": "Sícala",
+      "admin": "Administración"
     },
     "doors": {
       "label": "Puertas",
@@ -605,6 +606,164 @@
         "sicala_title": "Títulos de conversaciones"
       },
       "deleted": "Usuario eliminado"
+    }
+  },
+  "admin": {
+    "notFound": "No encontrado",
+    "search": "Buscar",
+    "searchButton": "Buscar",
+    "status": "Estado",
+    "created": "Creada",
+    "nav": {
+      "label": "Áreas de administración",
+      "companies": "Empresas",
+      "users": "Usuarios",
+      "usage": "Uso",
+      "flags": "Indicadores",
+      "activity": "Actividad"
+    },
+    "companies": {
+      "title": "Empresas",
+      "name": "Empresa",
+      "slug": "Identificador",
+      "owners": "Propietarios",
+      "members": "Miembros",
+      "create": "Crear una empresa",
+      "ownerEmail": "Email del propietario",
+      "ownerEmailHint": "Si aún no tiene cuenta, se crea y recibe un email; entra con un código.",
+      "ownerName": "Nombre del propietario (para una cuenta nueva)",
+      "language": "Idioma del propietario (para una cuenta nueva)",
+      "createButton": "Crear empresa",
+      "created": "{name} se ha creado."
+    },
+    "companyStatus": {
+      "active": "Activa",
+      "suspended": "Suspendida"
+    },
+    "company": {
+      "suspend": "Suspender empresa",
+      "reactivate": "Reactivar empresa",
+      "suspendTitle": "¿Suspender esta empresa?",
+      "suspendText": "Todos en {name} pierden el acceso al momento, y sus propietarios reciben un email. No se borra nada.",
+      "reactivateTitle": "¿Reactivar esta empresa?",
+      "reactivateText": "Todos en {name} pueden abrirla de nuevo, y sus propietarios reciben un aviso.",
+      "suspended": "La empresa está suspendida.",
+      "reactivated": "La empresa vuelve a estar activa.",
+      "usage": "Uso de Sícala, {month}"
+    },
+    "users": {
+      "title": "Usuarios",
+      "name": "Nombre",
+      "email": "Email",
+      "companies": "Empresas",
+      "platformAdmin": "Administrador de plataforma"
+    },
+    "userStatus": {
+      "invited": "Invitado",
+      "active": "Activo",
+      "disabled": "Desactivado"
+    },
+    "membershipStatus": {
+      "active": "Activo",
+      "disabled": "Desactivado"
+    },
+    "user": {
+      "role": "Rol",
+      "companies": "Empresas (primero las propias)",
+      "noCompanies": "No pertenece a ninguna empresa.",
+      "disable": "Desactivar cuenta",
+      "enable": "Activar cuenta",
+      "disableTitle": "¿Desactivar esta cuenta?",
+      "disableText": "{name} sale de todos sus dispositivos al momento y no puede entrar hasta que se active de nuevo.",
+      "enableTitle": "¿Activar esta cuenta?",
+      "enableText": "{name} puede entrar de nuevo con un código por email.",
+      "disabled": "La cuenta está desactivada.",
+      "enabled": "La cuenta está activada.",
+      "refused": {
+        "cannot_disable_self": "No puedes desactivar tu propia cuenta.",
+        "last_platform_admin": "Es el último administrador de plataforma activo.",
+        "last_owner": "Esta cuenta es la última propietaria de una empresa de arriba. Haz propietario a otra persona allí primero."
+      }
+    },
+    "usage": {
+      "title": "Uso",
+      "model": "Modelo",
+      "calls": "Llamadas a la IA",
+      "tokens": "Tokens",
+      "cost": "Coste",
+      "platformCost": "Coste para Prodmee",
+      "empty": "No hay nada registrado este mes."
+    },
+    "flags": {
+      "title": "Indicadores",
+      "on": "Activado",
+      "noOverrides": "Ninguna empresa tiene un valor propio: se aplica el predeterminado.",
+      "readBack": "Comprobado: {flag} está {state}.",
+      "scope": {
+        "global": "Un valor para toda la plataforma",
+        "company": "Por empresa: se cambia en la página de cada empresa"
+      },
+      "names": {
+        "mail": {
+          "outbound": "Email saliente"
+        },
+        "sicala": {
+          "enabled": "Sícala"
+        }
+      }
+    },
+    "activity": {
+      "title": "Actividad de la plataforma",
+      "empty": "Aún no hay nada registrado.",
+      "operator": "Un operador"
+    },
+    "events": {
+      "company": {
+        "created": "{actor} creó {subject}",
+        "suspended": "{actor} suspendió {subject}",
+        "reactivated": "{actor} reactivó {subject}"
+      },
+      "auth": {
+        "disabled": "{actor} desactivó a {subject}",
+        "enabled": "{actor} activó a {subject}"
+      },
+      "flag": {
+        "changed": "{actor} cambió {flag}"
+      },
+      "second_factor": {
+        "reset": "{actor} restableció el segundo factor de {subject}"
+      }
+    }
+  },
+  "secondFactor": {
+    "code": "Código de tu app de autenticación",
+    "codeHint": "Seis dígitos; uno nuevo cada 30 segundos.",
+    "recoveryCode": "Código de recuperación",
+    "recoveryHint": "Uno de los diez códigos que guardaste al configurarlo. Cada uno sirve una vez.",
+    "verify": "Continuar",
+    "useApp": "Usar la app",
+    "useRecovery": "Usar un código de recuperación",
+    "stepUpTitle": "Confirma que eres tú",
+    "stepUpText": "Esta acción necesita un código introducido en los últimos 15 minutos.",
+    "setupTitle": "Configura tu segundo factor",
+    "setupText": "Escanea el código QR con una app de autenticación (Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden o el gestor de contraseñas de tu teléfono), o escribe la clave. Después introduce el código de seis dígitos que muestra.",
+    "qrAlt": "Código QR para tu app de autenticación",
+    "keyLabel": "Clave:",
+    "confirm": "Confirmar",
+    "recoveryTitle": "Guarda tus códigos de recuperación",
+    "recoveryText": "Si pierdes el teléfono, cada uno de estos códigos te deja entrar una vez. Solo se muestran ahora: guárdalos en un lugar seguro.",
+    "recoverySaved": "Ya los he guardado",
+    "closedTitle": "Segundo factor sin configurar",
+    "closedText": "La configuración está cerrada. Pide a un operador que la abra (user:second-factor --open).",
+    "verifyTitle": "Introduce un código",
+    "verifyText": "El área de administración necesita un código de tu app de autenticación en este dispositivo.",
+    "errors": {
+      "second_factor_invalid": "Ese código no es válido. Revisa la hora de tu teléfono e inténtalo de nuevo.",
+      "second_factor_locked": "Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos.",
+      "enrolment_closed": "La configuración está cerrada. Pide a un operador que la abra.",
+      "second_factor_enrolled": "Tu segundo factor ya está configurado.",
+      "second_factor_required": "Introduce un código de tu app de autenticación.",
+      "second_factor_stale": "Introduce un código nuevo de tu app de autenticación."
     }
   }
 }
