@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Bell, ChevronRight, KeyRound, Languages, LogOut } from '@lucide/vue'
+import { Bell, ChevronRight, KeyRound, Languages, LogOut, ShieldCheck } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -36,6 +36,8 @@ const items = computed<MenuItem[]>(() => [
     separatorBefore: true,
   },
   { key: 'signins', label: t('userMenu.signIns'), icon: KeyRound },
+  // P1-07 (D6): your devices and your companies.
+  { key: 'security', label: t('userMenu.security'), icon: ShieldCheck },
   { key: 'signout', label: t('userMenu.signOut'), icon: LogOut, separatorBefore: true },
 ])
 
@@ -52,6 +54,10 @@ async function onSelect(key: string): Promise<void> {
   }
   if (key === 'signins') {
     await router.push({ name: 'sign-ins' })
+    return
+  }
+  if (key === 'security') {
+    await router.push({ name: 'security' })
     return
   }
   if (key === 'signout') {

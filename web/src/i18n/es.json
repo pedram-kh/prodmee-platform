@@ -186,14 +186,16 @@
     "footer": {
       "status": "Estado del sistema"
     },
-    "logo": "Prodmee"
+    "logo": "Prodmee",
+    "poweredBy": "Con la tecnología de"
   },
   "userMenu": {
     "label": "Menú de la cuenta",
     "language": "Idioma",
     "signOut": "Cerrar sesión",
     "notificationSettings": "Ajustes de notificaciones",
-    "signIns": "Historial de inicios de sesión"
+    "signIns": "Historial de inicios de sesión",
+    "security": "Seguridad"
   },
   "login": {
     "tagline": "Una plataforma · tres puertas"
@@ -324,7 +326,10 @@
       "membership_disabled": "Se desactivó tu acceso a {company}",
       "membership_enabled": "Se reactivó tu acceso a {company}",
       "added_to_company": "Te añadieron a {company} como {role}",
-      "sicala_usage_warning": "{company} ha usado el 80 % de su presupuesto de Sícala este mes"
+      "sicala_usage_warning": "{company} ha usado el 80 % de su presupuesto de Sícala este mes",
+      "company_suspended": "Prodmee suspendió {company}",
+      "company_reactivated": "{company} vuelve a estar activa",
+      "member_left": "{actor} dejó {company}"
     },
     "unreadLabel": "Notificaciones sin leer:"
   },
@@ -341,7 +346,10 @@
       "membership_disabled": "Se desactiva tu acceso a una empresa",
       "membership_enabled": "Se reactiva tu acceso a una empresa",
       "added_to_company": "Te añaden a una empresa",
-      "sicala_usage_warning": "El uso de Sícala llega al 80 % del presupuesto mensual"
+      "sicala_usage_warning": "El uso de Sícala llega al 80 % del presupuesto mensual",
+      "company_suspended": "Se suspende una empresa de la que eres propietario",
+      "company_reactivated": "Se reactiva una empresa de la que eres propietario",
+      "member_left": "Alguien deja una empresa de la que eres propietario"
     }
   },
   "activity": {
@@ -451,7 +459,7 @@
   },
   "signIns": {
     "title": "Historial de inicios de sesión",
-    "note": "Cuándo iniciaste y cerraste sesión, y los intentos fallidos en tu cuenta. Solo se guarda la hora, no el lugar.",
+    "note": "Cuándo entraste y saliste, y los intentos fallidos en tu cuenta. Cada entrada muestra su dispositivo y país mientras ese dispositivo siga con la sesión abierta.",
     "empty": "Aún no hay inicios de sesión registrados.",
     "events": {
       "auth": {
@@ -465,7 +473,8 @@
           "code_not_valid": "Código ya no válido"
         }
       }
-    }
+    },
+    "signedOutSince": "Este dispositivo ya ha cerrado la sesión"
   },
   "sicala": {
     "title": "Sícala",
@@ -765,5 +774,32 @@
       "second_factor_required": "Introduce un código de tu app de autenticación.",
       "second_factor_stale": "Introduce un código nuevo de tu app de autenticación."
     }
+  },
+  "security": {
+    "title": "Seguridad",
+    "devices": "Dónde tienes la sesión abierta",
+    "device": "Dispositivo",
+    "place": "País",
+    "signedIn": "Entrada",
+    "lastUsed": "Último uso",
+    "actions": "Acciones",
+    "thisDevice": "Este dispositivo",
+    "unknownDevice": "Navegador desconocido",
+    "unknownPlace": "Desconocido",
+    "signOut": "Cerrar sesión",
+    "signOutOthers": "Cerrar sesión en los demás",
+    "othersTitle": "¿Cerrar sesión en los demás dispositivos?",
+    "othersText": "Los demás dispositivos tendrán que entrar de nuevo con un código por email. Este sigue con la sesión abierta.",
+    "signedOutOne": "Ese dispositivo ha cerrado la sesión.",
+    "signedOutOthers": "{count} dispositivo(s) han cerrado la sesión.",
+    "companies": "Tus empresas",
+    "company": "Empresa",
+    "role": "Tu rol",
+    "noCompanies": "No perteneces a ninguna empresa.",
+    "leave": "Salir",
+    "leaveTitle": "¿Salir de {name}?",
+    "leaveText": "Pierdes el acceso a {name} al momento. Un propietario puede invitarte de nuevo.",
+    "left": "Has salido de {name}.",
+    "lastOwner": "Eres el último propietario: haz propietario a otra persona antes de salir."
   }
 }

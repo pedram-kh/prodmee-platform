@@ -9,17 +9,28 @@ import { fullDate, relativeTime } from '@/shared/time'
 
 /*
  * Your sign-in history (P1-05, D4): when you signed in or out, and failed or locked attempts on
- * your account. When, not where: no IP address or device is recorded (P3 = A; TD for the device
- * list in P1-07).
+ * your account. Where (P1-07, TD-032): a sign-in shows its device and country while that device is
+ * still signed in; once it is signed out, only "signed out" is left. No IP address is recorded.
  */
 interface SignIn {
   id: string
   event: string
   createdAt: string
   reason: string | null
+  deviceLabel: string | null
+  countryCode: string | null
+  signedIn: boolean | null
 }
 
 const { t, locale } = useI18n()
+const country = (code: string | null): string =>
+  code ? (new Intl.DisplayNames([locale.value], { type: 'region' }).of(code) ?? code) : ''
+function where(s: SignIn): string | null {
+  if (s.signedIn === null) return null
+  if (!s.signedIn) return t('signIns.signedOutSince')
+  const place = country(s.countryCode)
+  return [s.deviceLabel ?? t('security.unknownDevice'), place].filter(Boolean).join(' · ')
+}
 const items = ref<SignIn[]>([])
 const cursor = ref<string | null>(null)
 const loaded = ref(false)
@@ -52,7 +63,10 @@ onMounted(() => void load())
         <li v-for="s in items" :key="s.id" class="log__row" :data-test="`sign-in-${s.event}`">
           <span
             :class="{ log__warn: s.event !== 'auth.signed_in' && s.event !== 'auth.signed_out' }"
-            >{{ t(`signIns.events.${s.event}${s.reason ? '.' + s.reason : ''}`) }}</span
+            >{{ t(`signIns.events.${s.event}${s.reason ? '.' + s.reason : ''}`) }}
+            <span v-if="where(s)" class="log__where" data-test="sign-in-where">{{
+              where(s)
+            }}</span></span
           >
           <time class="log__time" :datetime="s.createdAt" :title="fullDate(s.createdAt, locale)">{{
             relativeTime(s.createdAt, locale)
@@ -78,6 +92,11 @@ onMounted(() => void load())
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.log__where {
+  display: block;
+  color: var(--text3);
+  font-size: var(--fs-sm);
 }
 .log__row {
   display: flex;

@@ -87,6 +87,21 @@ describe('apiFetch', () => {
     )
   })
 
+  it('keeps an X-Company the request names itself, and then a 403 does not clear the active company (P1-07)', async () => {
+    setCompany('0192f0c8-0000-7000-8000-00000000000a')
+    const handler = vi.fn()
+    onCompanyLost(handler)
+    const spy = stubFetch(403, { error: { code: 'company_access_denied', message: 'No access.' } })
+
+    await apiFetch('/api/v1/company/leave', { headers: { 'X-Company': 'other-company' } })
+
+    expect(new Headers((spy.mock.calls[0]?.[1] as RequestInit).headers).get('X-Company')).toBe(
+      'other-company',
+    )
+    expect(getCompany()).toBe('0192f0c8-0000-7000-8000-00000000000a')
+    expect(handler).not.toHaveBeenCalled()
+  })
+
   it('a 403 company_access_denied clears the stored company and notifies the app', async () => {
     setToken('uuid|prodmee_secret')
     setCompany('0192f0c8-0000-7000-8000-00000000000a')

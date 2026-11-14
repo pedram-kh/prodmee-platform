@@ -88,6 +88,11 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             component: () => import('@/shared/activity/SignInsPage.vue'),
           },
           {
+            path: 'account/security',
+            name: 'security',
+            component: () => import('@/shared/security/SecurityPage.vue'),
+          },
+          {
             path: 'company/settings',
             name: 'company-settings',
             component: () => import('@/shared/settings/CompanySettingsPage.vue'),

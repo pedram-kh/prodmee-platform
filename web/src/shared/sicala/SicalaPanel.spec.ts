@@ -87,6 +87,42 @@ beforeEach(() => {
 })
 
 describe('SicalaPanel', () => {
+  it('on desktop sits beside the page: not modal, the page stays usable, clicking it keeps the panel open; Escape closes and focus returns to the orb (P1-07, P13 = B, C4)', async () => {
+    const page = document.createElement('button')
+    page.textContent = 'A page button'
+    page.dataset.test = 'page-button'
+    document.body.appendChild(page)
+    const launcher = document.createElement('button')
+    launcher.dataset.test = 'sicala-launcher'
+    document.body.appendChild(launcher)
+
+    await openPanel()
+    const panel = document.querySelector('[data-test="sicala-panel"]') as HTMLElement
+    expect(panel).not.toBeNull()
+    // Not modal: no aria-modal, and nothing outside is hidden from assistive technology.
+    expect(panel.getAttribute('aria-modal')).not.toBe('true')
+    expect(page.closest('[aria-hidden="true"]')).toBeNull()
+    expect(page.hasAttribute('inert')).toBe(false)
+    // Opening moves focus to the message field.
+    await flushPromises()
+    expect(document.activeElement?.getAttribute('data-test')).toBe('sicala-input')
+
+    // The page can be used: a click on it keeps the panel open, and focus can move there.
+    page.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    page.click()
+    page.focus()
+    await flushPromises()
+    expect(useSicalaStore().open).toBe(true)
+    expect(document.activeElement).toBe(page)
+
+    // Escape (from inside the panel) closes it, and focus returns to the orb.
+    ;(document.querySelector('[data-test="sicala-input"]') as HTMLElement).focus()
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+    expect(useSicalaStore().open).toBe(false)
+    expect(document.activeElement).toBe(launcher)
+  })
+
   it('sends with Enter, streams the reply, then shows what the server stored', async () => {
     await openPanel()
     vi.mocked(api.v1CompanySicalaConversationsStore).mockResolvedValue(

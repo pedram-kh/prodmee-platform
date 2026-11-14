@@ -18,6 +18,7 @@ import { useConfirm } from '@/shared/design-system/confirm'
 import { relativeTime } from '@/shared/time'
 import ProposalCard from './ProposalCard.vue'
 import SicalaOrb from './SicalaOrb.vue'
+import { useIsPhone } from '@/shared/layout/useIsPhone'
 import { useSicalaStore } from './sicalaStore'
 
 /*
@@ -31,7 +32,27 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const sicala = useSicalaStore()
 const confirm = useConfirm()
+const isPhone = useIsPhone()
 const draft = ref('')
+
+/*
+ * Beside the page (P1-07, P13 = B; C4): on desktop the panel is not modal. The page beside it stays
+ * usable (no focus trap, nothing hidden from assistive technology, and the shell narrows the page
+ * so nothing sits under the panel). Clicking the page does not close it; Escape and ✕ do. Opening
+ * moves focus to the message field; closing returns it to the orb. On phones it fills the screen
+ * and is modal.
+ */
+function keepOpen(event: Event): void {
+  if (!isPhone.value) event.preventDefault()
+}
+function focusInput(event: Event): void {
+  event.preventDefault()
+  void nextTick(() => document.querySelector<HTMLElement>('[data-test="sicala-input"]')?.focus())
+}
+function focusLauncher(event: Event): void {
+  event.preventDefault()
+  document.querySelector<HTMLElement>('[data-test="sicala-launcher"]')?.focus()
+}
 const list = ref<HTMLElement | null>(null)
 const renaming = ref<string | null>(null)
 const renameText = ref('')
@@ -109,9 +130,15 @@ async function remove(id: string): Promise<void> {
 </script>
 
 <template>
-  <DialogRoot v-model:open="sicala.open">
+  <DialogRoot v-model:open="sicala.open" :modal="isPhone">
     <DialogPortal>
-      <DialogContent class="sicala-panel" data-test="sicala-panel">
+      <DialogContent
+        class="sicala-panel"
+        data-test="sicala-panel"
+        @interact-outside="keepOpen"
+        @open-auto-focus="focusInput"
+        @close-auto-focus="focusLauncher"
+      >
         <header class="sicala-panel__head">
           <SicalaOrb size="sm" :state="sicala.orb" />
           <div class="sicala-panel__titles">

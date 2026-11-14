@@ -25,8 +25,11 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     headers.set('Authorization', `Bearer ${token}`)
   }
 
+  // A request may name its own company (P1-07: leaving a company other than the active one);
+  // otherwise it is the active company.
+  const explicitCompany = headers.has('X-Company')
   const company = getCompany()
-  if (company) {
+  if (company && !explicitCompany) {
     headers.set('X-Company', company)
   }
 
@@ -40,7 +43,12 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   const text = [204, 205, 304].includes(response.status) ? '' : await response.text()
   const data: unknown = text ? JSON.parse(text) : {}
 
-  if (response.status === 403 && company && errorCode(data) === 'company_access_denied') {
+  if (
+    response.status === 403 &&
+    company &&
+    !explicitCompany &&
+    errorCode(data) === 'company_access_denied'
+  ) {
     clearCompany()
     notifyCompanyLost()
   }

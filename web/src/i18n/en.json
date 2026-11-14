@@ -186,14 +186,16 @@
     "footer": {
       "status": "System status"
     },
-    "logo": "Prodmee"
+    "logo": "Prodmee",
+    "poweredBy": "Powered by"
   },
   "userMenu": {
     "label": "Account menu",
     "language": "Language",
     "signOut": "Sign out",
     "notificationSettings": "Notification settings",
-    "signIns": "Sign-in history"
+    "signIns": "Sign-in history",
+    "security": "Security"
   },
   "login": {
     "tagline": "One platform · three doors"
@@ -324,7 +326,10 @@
       "membership_disabled": "Your access to {company} was disabled",
       "membership_enabled": "Your access to {company} was enabled again",
       "added_to_company": "You were added to {company} as {role}",
-      "sicala_usage_warning": "{company} has used 80% of its Sícala budget this month"
+      "sicala_usage_warning": "{company} has used 80% of its Sícala budget this month",
+      "company_suspended": "{company} was suspended by Prodmee",
+      "company_reactivated": "{company} is active again",
+      "member_left": "{actor} left {company}"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -341,7 +346,10 @@
       "membership_disabled": "Your access to a company is disabled",
       "membership_enabled": "Your access to a company is enabled again",
       "added_to_company": "You are added to a company",
-      "sicala_usage_warning": "Sícala usage reaches 80% of the monthly budget"
+      "sicala_usage_warning": "Sícala usage reaches 80% of the monthly budget",
+      "company_suspended": "A company you own is suspended",
+      "company_reactivated": "A company you own is reactivated",
+      "member_left": "Someone leaves a company you own"
     }
   },
   "activity": {
@@ -451,7 +459,7 @@
   },
   "signIns": {
     "title": "Sign-in history",
-    "note": "When you signed in and out, and failed attempts on your account. Only the time is recorded, not where.",
+    "note": "When you signed in and out, and failed attempts on your account. A sign-in shows its device and country while that device is still signed in.",
     "empty": "No sign-ins recorded yet.",
     "events": {
       "auth": {
@@ -465,7 +473,8 @@
           "code_not_valid": "Code no longer valid"
         }
       }
-    }
+    },
+    "signedOutSince": "This device has signed out since"
   },
   "sicala": {
     "title": "Sícala",
@@ -765,5 +774,32 @@
       "second_factor_required": "Enter a code from your authenticator app.",
       "second_factor_stale": "Enter a new code from your authenticator app."
     }
+  },
+  "security": {
+    "title": "Security",
+    "devices": "Where you are signed in",
+    "device": "Device",
+    "place": "Country",
+    "signedIn": "Signed in",
+    "lastUsed": "Last used",
+    "actions": "Actions",
+    "thisDevice": "This device",
+    "unknownDevice": "Unknown browser",
+    "unknownPlace": "Unknown",
+    "signOut": "Sign out",
+    "signOutOthers": "Sign out everywhere else",
+    "othersTitle": "Sign out everywhere else?",
+    "othersText": "Every other device must sign in again with an email code. This device stays signed in.",
+    "signedOutOne": "That device is signed out.",
+    "signedOutOthers": "{count} device(s) signed out.",
+    "companies": "Your companies",
+    "company": "Company",
+    "role": "Your role",
+    "noCompanies": "You are not in any company.",
+    "leave": "Leave",
+    "leaveTitle": "Leave {name}?",
+    "leaveText": "You lose access to {name} at once. An owner can invite you again.",
+    "left": "You left {name}.",
+    "lastOwner": "You are the last owner: make someone else an owner before you leave."
   }
 }

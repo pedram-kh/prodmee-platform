@@ -10,6 +10,8 @@ import UserMenu from './UserMenu.vue'
 import { useDoors } from './useDoors'
 
 // Sidebar contents (prototype lines 27-74): logo, company, user, nav, doors, footer.
+// The head (P1-07, P14 = A; prototype 1534-1538, `.pwr` 173): with a company, its logo (or its
+// name) and "Powered by Prodmee"; with none, Prodmee's own logo.
 const { t } = useI18n()
 const company = useCompanyStore()
 const doors = useDoors()
@@ -17,8 +19,20 @@ const doors = useDoors()
 
 <template>
   <div class="sb">
-    <div class="sb__head">
-      <img :src="logo" :alt="t('shell.logo')" class="sb__logo" />
+    <div class="sb__head" :class="{ 'sb__head--co': company.active }">
+      <div v-if="company.active" class="sb__cobrand" data-test="sidebar-cobrand">
+        <img
+          v-if="company.active.logo"
+          :src="company.active.logo.sm"
+          :alt="company.active.name"
+          class="sb__colog"
+        />
+        <span v-else class="sb__coname">{{ company.active.name }}</span>
+        <span class="sb__powered mono" data-test="powered-by"
+          >{{ t('shell.poweredBy') }} <img :src="logo" :alt="t('shell.logo')" class="sb__pwr-mark"
+        /></span>
+      </div>
+      <img v-else :src="logo" :alt="t('shell.logo')" class="sb__logo" />
     </div>
     <CompanySwitcher v-if="company.companies.length > 0" />
     <UserMenu />
@@ -53,6 +67,46 @@ const doors = useDoors()
   max-width: 70%;
   height: var(--sp-8);
   object-fit: contain;
+}
+.sb__head--co {
+  height: auto;
+  min-height: var(--sb-head-h);
+}
+.sb__cobrand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-5) 0 var(--sp-4);
+}
+.sb__colog {
+  display: block;
+  max-width: 100%;
+  max-height: 4.5rem;
+  object-fit: contain;
+}
+.sb__coname {
+  width: 100%;
+  color: var(--text);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  text-align: center;
+}
+.sb__powered {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--text3);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.sb__pwr-mark {
+  height: 0.75rem;
 }
 .sb__fill {
   flex: 1;

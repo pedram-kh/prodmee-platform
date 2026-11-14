@@ -98,7 +98,12 @@ function skipToContent(): void {
       </DialogPortal>
     </DialogRoot>
 
-    <div class="shell__main">
+    <!-- With Sícala open on desktop, the page narrows to sit beside the panel (P1-07, P13 = B). -->
+    <div
+      class="shell__main"
+      :class="{ 'shell__main--beside': sicala.open && !isPhone }"
+      data-test="shell-main"
+    >
       <header class="shell__header">
         <PmButton
           v-if="isPhone"
@@ -161,6 +166,9 @@ function skipToContent(): void {
   flex: 1;
   flex-direction: column;
   min-width: 0;
+}
+.shell__main--beside {
+  margin-right: min(var(--sicala-panel-w), 100vw);
 }
 .shell__header {
   position: sticky;
