@@ -11,6 +11,9 @@ import { useCompanyStore } from '@/shared/company/companyStore'
 import NotificationBell from '@/shared/notifications/NotificationBell.vue'
 import { useNotificationsStore } from '@/shared/notifications/notificationsStore'
 import { useProfileStore } from '@/shared/profile/profileStore'
+import SicalaLauncher from '@/shared/sicala/SicalaLauncher.vue'
+import SicalaPanel from '@/shared/sicala/SicalaPanel.vue'
+import { useSicalaStore } from '@/shared/sicala/sicalaStore'
 import SidebarContent from './SidebarContent.vue'
 import { useIsPhone } from './useIsPhone'
 
@@ -27,6 +30,7 @@ const route = useRoute()
 const company = useCompanyStore()
 const profile = useProfileStore()
 const notifications = useNotificationsStore()
+const sicala = useSicalaStore()
 const isPhone = useIsPhone()
 const drawerOpen = ref(false)
 const main = ref<HTMLElement | null>(null)
@@ -40,8 +44,18 @@ watch(isPhone, (phone) => {
   if (!phone) drawerOpen.value = false
 })
 
+// Sícala follows the chosen company: its status and conversations are per company (P1-06, D7).
+watch(
+  () => company.activeId,
+  () => {
+    sicala.reset()
+    void sicala.loadStatus()
+  },
+)
+
 onMounted(() => {
   void company.load()
+  void sicala.loadStatus()
   // Your photo in the sidebar user row (P1-04, D8).
   void profile.load()
   // The unread count, polled while the tab is visible (P1-05, P8 = A).
@@ -105,6 +119,11 @@ function skipToContent(): void {
         <RouterView />
       </main>
     </div>
+    <!-- Sícala (P1-06, D11): only where it is on. -->
+    <template v-if="sicala.available">
+      <SicalaLauncher />
+      <SicalaPanel />
+    </template>
   </div>
 </template>
 

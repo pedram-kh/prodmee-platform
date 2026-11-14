@@ -3,6 +3,8 @@
 namespace App\Domain\Sicala\Conversations;
 
 use App\Domain\Sicala\Enums\MessageRole;
+use App\Domain\Sicala\Http\Resources\TranscriptItemView;
+use App\Domain\Sicala\Http\Resources\TranscriptRunView;
 use App\Domain\Sicala\Models\Conversation;
 use App\Domain\Sicala\Models\ToolRun;
 use App\Domain\Sicala\Services\ToolContext;
@@ -17,9 +19,7 @@ final class Transcript
 {
     public function __construct(private readonly Conversations $conversations, private readonly ToolRegistry $tools) {}
 
-    /**
-     * @return list<array{id: string, role: 'user'|'assistant', text: string, createdAt: string, toolRuns: list<array{id: string, tool: string, risk: string, status: string, reason: string|null, error: string|null, summary: array<string, string>}>}>
-     */
+    /** @return list<TranscriptItemView> */
     public function items(Conversation $conversation, ToolContext $context): array
     {
         $runClass = $conversation::toolRunClass();
@@ -40,29 +40,29 @@ final class Transcript
                     $text .= $block['text'];
                 }
             }
-            $runs = array_map(function (ToolRun $run) use ($context): array {
+            $runs = array_map(function (ToolRun $run) use ($context): TranscriptRunView {
                 $tool = $this->tools->find($run->tool);
 
-                return [
-                    'id' => $run->id,
-                    'tool' => $run->tool,
-                    'risk' => $run->risk,
-                    'status' => $run->status->value,
-                    'reason' => $run->reason,
-                    'error' => $run->error_code,
-                    'summary' => $tool !== null && $run->risk === 'write' ? $tool->summary($run->arguments, $context) : [],
-                ];
+                return new TranscriptRunView(
+                    id: $run->id,
+                    tool: $run->tool,
+                    risk: $run->risk,
+                    status: $run->status->value,
+                    reason: $run->reason,
+                    error: $run->error_code,
+                    summary: $tool !== null && $run->risk === 'write' ? $tool->summary($run->arguments, $context) : [],
+                );
             }, $runsByMessage[$message->id] ?? []);
             if ($text === '' && $runs === []) {
                 continue;
             }
-            $items[] = [
-                'id' => $message->id,
-                'role' => $message->role === MessageRole::User ? 'user' : 'assistant',
-                'text' => $text,
-                'createdAt' => $message->created_at->toIso8601String(),
-                'toolRuns' => $runs,
-            ];
+            $items[] = new TranscriptItemView(
+                id: $message->id,
+                role: $message->role === MessageRole::User ? 'user' : 'assistant',
+                text: $text,
+                createdAt: $message->created_at->toIso8601String(),
+                toolRuns: $runs,
+            );
         }
 
         return $items;

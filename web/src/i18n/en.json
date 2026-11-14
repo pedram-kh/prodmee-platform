@@ -172,7 +172,8 @@
       "team": "Team",
       "myProfile": "My profile",
       "settings": "Settings",
-      "activity": "Activity"
+      "activity": "Activity",
+      "sicala": "Sícala"
     },
     "doors": {
       "label": "Doors",
@@ -321,7 +322,8 @@
       "role_changed": "Your role in {company} is now {role}",
       "membership_disabled": "Your access to {company} was disabled",
       "membership_enabled": "Your access to {company} was enabled again",
-      "added_to_company": "You were added to {company} as {role}"
+      "added_to_company": "You were added to {company} as {role}",
+      "sicala_usage_warning": "{company} has used 80% of its Sícala budget this month"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -337,7 +339,8 @@
       "role_changed": "Your role changes",
       "membership_disabled": "Your access to a company is disabled",
       "membership_enabled": "Your access to a company is enabled again",
-      "added_to_company": "You are added to a company"
+      "added_to_company": "You are added to a company",
+      "sicala_usage_warning": "Sícala usage reaches 80% of the monthly budget"
     }
   },
   "activity": {
@@ -455,6 +458,143 @@
           "code_not_valid": "Code no longer valid"
         }
       }
+    }
+  },
+  "sicala": {
+    "title": "Sícala",
+    "subtitle": "AI · Create · Move · Ask",
+    "open": "Open Sícala",
+    "close": "Close Sícala",
+    "input": "Ask Sícala…",
+    "send": "Send",
+    "thinking": "Sícala is thinking",
+    "you": "You",
+    "newChat": "New conversation",
+    "history": "Conversations",
+    "empty": {
+      "title": "What can I help with?",
+      "examples": {
+        "team": "Who is on my team?",
+        "invite": "Invite someone to the team",
+        "headline": "Update my profile headline"
+      }
+    },
+    "conversations": {
+      "title": "Conversations",
+      "new": "New conversation",
+      "delete": "Delete",
+      "rename": "Rename",
+      "renameLabel": "Conversation title",
+      "save": "Save",
+      "cancel": "Cancel",
+      "empty": "No conversations yet.",
+      "untitled": "New conversation",
+      "deleteConfirm": "Delete this conversation?",
+      "deleteBody": "It will be removed for good after 30 days."
+    },
+    "proposal": {
+      "title": "Proposed change",
+      "confirm": "Confirm",
+      "reject": "Reject",
+      "proposed": "Waiting for you",
+      "confirmed": "Confirmed",
+      "executed": "Done",
+      "rejected": "Not done",
+      "failed": "Could not be done",
+      "expired": "No longer valid"
+    },
+    "fields": {
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "company": "Company",
+      "displayName": "Name",
+      "headline": "Headline",
+      "bio": "Bio",
+      "availability": "Availability",
+      "languages": "Languages",
+      "skills": "Skills",
+      "roles": "Roles",
+      "links": "Links"
+    },
+    "tools": {
+      "get_my_profile": "Read your profile",
+      "list_team_members": "Looked up the team",
+      "update_my_profile": "Update your profile",
+      "invite_member": "Invite a member"
+    },
+    "runStatus": {
+      "executed": "done",
+      "failed": "failed",
+      "proposed": "waiting"
+    },
+    "errors": {
+      "sicala_busy": "Sícala is still answering. Wait for it to finish.",
+      "sicala_cap_reached": "This month's Sícala budget is used up. It resets on the 1st.",
+      "sicala_rate_limited": "Too many messages. Wait a moment.",
+      "rate_limited": "Too many messages. Wait a moment.",
+      "sicala_disabled": "Sícala is turned off for this company.",
+      "sicala_not_configured": "Sícala is not set up yet: no AI key is configured.",
+      "sicala_refused": "Sícala could not answer that. Try asking differently.",
+      "sicala_provider_unavailable": "Sícala is not available right now. Try again in a moment.",
+      "sicala_key_invalid": "The AI key was refused. An owner can check it in Settings → Sícala.",
+      "sicala_too_many_steps": "That needed too many steps. Try a simpler request.",
+      "sicala_proposal_closed": "This change was already decided, or is no longer valid.",
+      "sicala_error": "Something went wrong in Sícala. Try again."
+    },
+    "capWarning": "You have used {percent}% of this month's Sícala budget.",
+    "capReached": "This month's Sícala budget is used up. It resets on {date}.",
+    "notConfigured": "Sícala is not set up yet. An owner can add an AI key in Settings → Sícala."
+  },
+  "sicalaSettings": {
+    "title": "Sícala",
+    "link": "Sícala settings",
+    "model": "Model",
+    "modelHelp": "The model Sícala uses for everyone in this company.",
+    "defaultModel": "Platform default ({model})",
+    "enabled": "Sícala is on for this company",
+    "cap": "Monthly budget (US$)",
+    "capHelp": "Sícala stops for the rest of the month at this amount. Leave empty for the default ($50).",
+    "save": "Save",
+    "saved": "Settings saved",
+    "key": {
+      "title": "Company API key",
+      "none": "No key of its own: Sícala uses the platform key, within the monthly budget.",
+      "set": "Own key ending in {last4}. Its usage does not count toward the budget.",
+      "input": "Anthropic API key",
+      "save": "Save key",
+      "replace": "Replace key",
+      "remove": "Remove key",
+      "saved": "Key saved",
+      "removed": "Key removed",
+      "ownersOnly": "Only owners can change the key.",
+      "removeConfirm": "Remove the company's own key?",
+      "removeBody": "Sícala will use the platform key again, within the monthly budget."
+    },
+    "usage": {
+      "title": "Usage",
+      "month": "Month",
+      "previous": "Previous month",
+      "next": "Next month",
+      "of": "of",
+      "calls": "AI calls",
+      "input": "Input tokens",
+      "output": "Output tokens",
+      "cost": "Cost",
+      "byPerson": "By person",
+      "byFeature": "By feature",
+      "recent": "Recent activity",
+      "person": "Person",
+      "feature": "Feature",
+      "when": "When",
+      "model": "Model",
+      "empty": "Nothing recorded this month.",
+      "note": "Costs use Anthropic's list prices for each model, including cached tokens. Your invoice is the source of truth.",
+      "features": {
+        "sicala": "Sícala chat",
+        "sicala_title": "Conversation titles"
+      },
+      "deleted": "Deleted user"
     }
   }
 }

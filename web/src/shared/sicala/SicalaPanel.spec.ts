@@ -1,0 +1,262 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+
+import * as api from '@/api/generated/prodmee'
+import * as stream from '@/api/sicalaStream'
+import { setCompany, setToken } from '@/api/session'
+import { useCompanyStore } from '@/shared/company/companyStore'
+import { expectNoA11yViolations } from '@/test/axe'
+import { mountUi } from '@/test/mount'
+import SicalaPanel from './SicalaPanel.vue'
+import { useSicalaStore } from './sicalaStore'
+
+vi.mock('@/api/generated/prodmee', () => ({
+  v1MeCompanies: vi.fn(),
+  v1CompanySicalaStatus: vi.fn(),
+  v1CompanySicalaConversationsIndex: vi.fn(),
+  v1CompanySicalaConversationsStore: vi.fn(),
+  v1CompanySicalaConversationsShow: vi.fn(),
+  v1CompanySicalaConversationsUpdate: vi.fn(),
+  v1CompanySicalaConversationsDestroy: vi.fn(),
+  v1MeSicalaStatus: vi.fn(),
+  v1MeSicalaConversationsIndex: vi.fn(),
+  v1MeSicalaConversationsStore: vi.fn(),
+  v1MeSicalaConversationsShow: vi.fn(),
+  v1MeSicalaConversationsUpdate: vi.fn(),
+  v1MeSicalaConversationsDestroy: vi.fn(),
+}))
+vi.mock('@/api/sicalaStream', () => ({ streamSicala: vi.fn() }))
+
+const ACME = '0192f0c8-0000-7000-8000-00000000000a'
+const reply = (status: number, data?: unknown) =>
+  ({ status, data, headers: new Headers() }) as never
+const status = (over: Record<string, unknown> = {}) =>
+  reply(200, {
+    data: {
+      enabled: true,
+      configured: true,
+      keySource: 'platform',
+      model: 'claude-sonnet-5-5',
+      capMicros: 50_000_000,
+      spentMicros: 0,
+      percent: 0,
+      warning: false,
+      reached: false,
+      resetsOn: '2026-12-01',
+      ...over,
+    },
+  })
+const proposal = {
+  id: 'run-1',
+  tool: 'invite_member',
+  risk: 'write',
+  status: 'proposed',
+  reason: null,
+  error: null,
+  summary: {
+    email: 'lucia@example.test',
+    name: 'Lucía Pérez',
+    role: 'member',
+    company: 'Acme Films',
+  },
+}
+
+async function openPanel(statusOver: Record<string, unknown> = {}) {
+  vi.mocked(api.v1MeCompanies).mockResolvedValue(
+    reply(200, { data: [{ id: ACME, name: 'Acme Films', role: 'owner', logo: null }] }),
+  )
+  setCompany(ACME)
+  await useCompanyStore().load()
+  vi.mocked(api.v1CompanySicalaStatus).mockResolvedValue(status(statusOver))
+  vi.mocked(api.v1CompanySicalaConversationsIndex).mockResolvedValue(reply(200, { data: [] }))
+  const wrapper = mountUi(SicalaPanel)
+  useSicalaStore().show()
+  await flushPromises()
+  return wrapper
+}
+
+const panel = () => document.querySelector('[data-test="sicala-panel"]') as HTMLElement
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  localStorage.clear()
+  setActivePinia(createPinia())
+  setToken('uuid|t')
+  vi.clearAllMocks()
+})
+
+describe('SicalaPanel', () => {
+  it('sends with Enter, streams the reply, then shows what the server stored', async () => {
+    await openPanel()
+    vi.mocked(api.v1CompanySicalaConversationsStore).mockResolvedValue(
+      reply(201, {
+        data: {
+          id: 'c1',
+          title: null,
+          titleSource: null,
+          status: 'idle',
+          lastMessageAt: null,
+          createdAt: '',
+        },
+      }),
+    )
+    vi.mocked(stream.streamSicala).mockImplementation(async (url, body, onEvent) => {
+      expect(url).toBe('/api/v1/company/sicala/conversations/c1/messages')
+      expect(body).toEqual({ text: 'Who is on my team?', screen: null })
+      onEvent({ event: 'message.start', data: {} })
+      onEvent({
+        event: 'tool.status',
+        data: { runId: 'r0', tool: 'list_team_members', status: 'executed' },
+      })
+      onEvent({ event: 'text.delta', data: { text: 'You have ' } })
+      onEvent({ event: 'text.delta', data: { text: 'two people.' } })
+      onEvent({ event: 'message.end', data: { status: 'idle' } })
+      return { status: 200 }
+    })
+    vi.mocked(api.v1CompanySicalaConversationsShow).mockResolvedValue(
+      reply(200, {
+        data: {
+          id: 'c1',
+          items: [
+            { id: 'm1', role: 'user', text: 'Who is on my team?', createdAt: '', toolRuns: [] },
+            {
+              id: 'm2',
+              role: 'assistant',
+              text: 'You have two people.',
+              createdAt: '',
+              toolRuns: [
+                {
+                  id: 'r0',
+                  tool: 'list_team_members',
+                  risk: 'read',
+                  status: 'executed',
+                  reason: null,
+                  error: null,
+                  summary: {},
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    )
+
+    const input = panel().querySelector('[data-test="sicala-input"]') as HTMLTextAreaElement
+    input.value = 'Who is on my team?'
+    input.dispatchEvent(new Event('input'))
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await flushPromises()
+
+    expect(panel().querySelector('[data-test="sicala-user"]')?.textContent).toContain(
+      'Who is on my team?',
+    )
+    expect(panel().querySelector('[data-test="sicala-reply"]')?.textContent).toContain(
+      'You have two people.',
+    )
+    expect(
+      panel().querySelector('[data-test="sicala-status-list_team_members"]')?.textContent,
+    ).toContain('Looked up the team · done')
+    await expectNoA11yViolations(panel())
+  })
+
+  it('shows a proposal with the exact email and role, and confirms it on the stream', async () => {
+    await openPanel()
+    const sicala = useSicalaStore()
+    sicala.conversationId = 'c1'
+    sicala.items = [
+      {
+        id: 'm2',
+        role: 'assistant',
+        text: 'I can invite her.',
+        createdAt: '',
+        toolRuns: [proposal] as never,
+      },
+    ]
+    await flushPromises()
+
+    const card = panel().querySelector('[data-test="proposal-invite_member"]') as HTMLElement
+    expect(card.querySelector('[data-test="proposal-email"]')?.textContent).toBe(
+      'lucia@example.test',
+    )
+    expect(card.querySelector('[data-test="proposal-role"]')?.textContent).toBe('Member')
+
+    vi.mocked(stream.streamSicala).mockResolvedValue({ status: 200 })
+    vi.mocked(api.v1CompanySicalaConversationsShow).mockResolvedValue(
+      reply(200, { data: { id: 'c1', items: [] } }),
+    )
+    ;(card.querySelector('[data-test="proposal-confirm"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(vi.mocked(stream.streamSicala).mock.calls[0]![0]).toBe(
+      '/api/v1/company/sicala/tool-runs/run-1/confirm',
+    )
+    // Confirm sends nothing but the run id (C1).
+    expect(vi.mocked(stream.streamSicala).mock.calls[0]![1]).toEqual({})
+    await expectNoA11yViolations(panel())
+  })
+
+  it('shows the budget warning, and an error from a refused send', async () => {
+    await openPanel({ warning: true, percent: 84 })
+    expect(panel().querySelector('[data-test="sicala-cap-warning"]')?.textContent).toContain('84%')
+
+    vi.mocked(api.v1CompanySicalaConversationsStore).mockResolvedValue(
+      reply(201, {
+        data: {
+          id: 'c1',
+          title: null,
+          titleSource: null,
+          status: 'idle',
+          lastMessageAt: null,
+          createdAt: '',
+        },
+      }),
+    )
+    vi.mocked(stream.streamSicala).mockResolvedValue({
+      status: 409,
+      body: { error: { code: 'sicala_busy', message: 'x' } },
+    })
+    vi.mocked(api.v1CompanySicalaConversationsShow).mockResolvedValue(
+      reply(200, { data: { id: 'c1', items: [] } }),
+    )
+    await useSicalaStore().send('Hello', null)
+    await flushPromises()
+    expect(panel().querySelector('[data-test="sicala-error"]')?.textContent).toContain(
+      'Sícala is still answering',
+    )
+    await expectNoA11yViolations(panel())
+  })
+
+  it('lists past conversations: open, rename, delete', async () => {
+    await openPanel()
+    vi.mocked(api.v1CompanySicalaConversationsIndex).mockResolvedValue(
+      reply(200, {
+        data: [
+          {
+            id: 'c9',
+            title: 'Team questions',
+            titleSource: 'generated',
+            status: 'idle',
+            lastMessageAt: new Date().toISOString(),
+            createdAt: '',
+          },
+        ],
+      }),
+    )
+    await useSicalaStore().loadConversations()
+    ;(panel().querySelector('[data-test="sicala-history"]') as HTMLButtonElement).click()
+    await flushPromises()
+    const row = panel().querySelector('[data-test="sicala-conversation-c9"]') as HTMLElement
+    expect(row.textContent).toContain('Team questions')
+
+    ;(row.querySelector('[data-test="sicala-rename"]') as HTMLButtonElement).click()
+    await flushPromises()
+    const input = panel().querySelector('[data-test="sicala-rename-input"]') as HTMLInputElement
+    input.value = 'Hiring'
+    input.dispatchEvent(new Event('input'))
+    vi.mocked(api.v1CompanySicalaConversationsUpdate).mockResolvedValue(reply(200, { data: {} }))
+    ;(panel().querySelector('[data-test="sicala-rename-save"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(api.v1CompanySicalaConversationsUpdate).toHaveBeenCalledWith('c9', { title: 'Hiring' })
+    await expectNoA11yViolations(panel())
+  })
+})

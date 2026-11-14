@@ -92,6 +92,12 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             name: 'company-settings',
             component: () => import('@/shared/settings/CompanySettingsPage.vue'),
           },
+          // Sícala settings and usage (P1-06, D12): owners and admins.
+          {
+            path: 'company/sicala',
+            name: 'company-sicala',
+            component: () => import('@/shared/sicala/SicalaSettingsPage.vue'),
+          },
         ],
       },
       {

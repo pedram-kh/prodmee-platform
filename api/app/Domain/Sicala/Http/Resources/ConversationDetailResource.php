@@ -4,6 +4,7 @@ namespace App\Domain\Sicala\Http\Resources;
 
 use App\Domain\Sicala\Models\Conversation;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -13,16 +14,14 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ConversationDetailResource extends JsonResource
 {
-    /**
-     * @param  list<array{id: string, role: 'user'|'assistant', text: string, createdAt: string, toolRuns: list<array{id: string, tool: string, risk: string, status: string, reason: string|null, error: string|null, summary: array<string, string>}>}>  $items
-     */
+    /** @param  list<TranscriptItemView>  $items */
     public function __construct(Conversation $conversation, private readonly array $items)
     {
         parent::__construct($conversation);
     }
 
     /**
-     * @return array{id: string, title: string|null, titleSource: string|null, status: string, lastMessageAt: string|null, createdAt: string, items: list<array{id: string, role: 'user'|'assistant', text: string, createdAt: string, toolRuns: list<array{id: string, tool: string, risk: string, status: string, reason: string|null, error: string|null, summary: array<string, string>}>}>}
+     * @return array{id: string, title: string|null, titleSource: string|null, status: string, lastMessageAt: string|null, createdAt: string, items: AnonymousResourceCollection}
      */
     public function toArray(Request $request): array
     {
@@ -35,7 +34,7 @@ final class ConversationDetailResource extends JsonResource
             'status' => $c->status->value,
             'lastMessageAt' => $c->last_message_at?->toIso8601String(),
             'createdAt' => $c->created_at->toIso8601String(),
-            'items' => $this->items,
+            'items' => TranscriptItemResource::collection($this->items),
         ];
     }
 }

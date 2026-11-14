@@ -1,0 +1,578 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from 'reka-ui'
+import { Check, History, Pencil, Plus, Trash2, X, TriangleAlert } from '@lucide/vue'
+
+import type { ToolRunResource, TranscriptItemResource } from '@/api/generated/prodmee'
+import { PmButton, PmIcon, PmNotice } from '@/shared/design-system'
+import { useConfirm } from '@/shared/design-system/confirm'
+import { relativeTime } from '@/shared/time'
+import ProposalCard from './ProposalCard.vue'
+import SicalaOrb from './SicalaOrb.vue'
+import { useSicalaStore } from './sicalaStore'
+
+/*
+ * The Sícala panel (P1-06, D12, C7; the prototype's #asstPanel, 1314-1331): header with the orb,
+ * the conversation, and the input (Enter sends, Shift+Enter is a new line). Replies stream in;
+ * read tools show as short status lines and a proposed change as a card with Confirm and Reject.
+ * ☰ lists past conversations: open, rename, delete, or start a new one. A right-hand sheet on
+ * desktop, full screen on phones; drawn unscoped above the page (the P1-03 F5 lesson).
+ */
+const { t, locale } = useI18n()
+const route = useRoute()
+const sicala = useSicalaStore()
+const confirm = useConfirm()
+const draft = ref('')
+const list = ref<HTMLElement | null>(null)
+const renaming = ref<string | null>(null)
+const renameText = ref('')
+
+const examples = computed(() => [
+  t('sicala.empty.examples.team'),
+  t('sicala.empty.examples.invite'),
+  t('sicala.empty.examples.headline'),
+])
+const shown = computed<TranscriptItemResource[]>(() =>
+  sicala.live ? [...sicala.items, sicala.live] : sicala.items,
+)
+const pending = computed(() => sicala.streaming && (!sicala.live || sicala.live.text === ''))
+const resetDate = computed(() =>
+  sicala.status
+    ? new Date(`${sicala.status.resetsOn}T00:00:00Z`).toLocaleDateString(locale.value)
+    : '',
+)
+
+watch(
+  () => sicala.open,
+  (open) => {
+    if (open) {
+      void sicala.loadStatus()
+      void sicala.loadConversations()
+    }
+  },
+)
+watch(
+  () => [shown.value.length, sicala.live?.text],
+  async () => {
+    await nextTick()
+    if (list.value) list.value.scrollTop = list.value.scrollHeight
+  },
+)
+
+async function submit(text?: string): Promise<void> {
+  const message = (text ?? draft.value).trim()
+  if (!message || sicala.streaming) return
+  draft.value = ''
+  await sicala.send(message, typeof route.name === 'string' ? route.name : null)
+}
+
+function onKey(e: KeyboardEvent): void {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault()
+    void submit()
+  }
+}
+
+function runLine(run: ToolRunResource): string {
+  return `${t(`sicala.tools.${run.tool}`)} · ${t(`sicala.runStatus.${run.status}`)}`
+}
+
+function startRename(id: string, current: string | null): void {
+  renaming.value = id
+  renameText.value = current ?? ''
+}
+
+async function saveRename(id: string): Promise<void> {
+  const title = renameText.value.trim()
+  renaming.value = null
+  if (title) await sicala.rename(id, title)
+}
+
+async function remove(id: string): Promise<void> {
+  const ok = await confirm({
+    title: t('sicala.conversations.deleteConfirm'),
+    message: t('sicala.conversations.deleteBody'),
+    confirmLabel: t('sicala.conversations.delete'),
+    danger: true,
+  })
+  if (ok) await sicala.remove(id)
+}
+</script>
+
+<template>
+  <DialogRoot v-model:open="sicala.open">
+    <DialogPortal>
+      <DialogContent class="sicala-panel" data-test="sicala-panel">
+        <header class="sicala-panel__head">
+          <SicalaOrb size="sm" :state="sicala.orb" />
+          <div class="sicala-panel__titles">
+            <DialogTitle class="sicala-panel__title">{{ t('sicala.title') }}</DialogTitle>
+            <DialogDescription class="sicala-panel__subtitle">{{
+              t('sicala.subtitle')
+            }}</DialogDescription>
+          </div>
+          <button
+            type="button"
+            class="sicala-panel__icon"
+            :aria-label="t('sicala.history')"
+            :aria-pressed="sicala.view === 'list'"
+            data-test="sicala-history"
+            @click="sicala.view = sicala.view === 'list' ? 'chat' : 'list'"
+          >
+            <PmIcon :icon="History" />
+          </button>
+          <button
+            type="button"
+            class="sicala-panel__icon"
+            :aria-label="t('sicala.newChat')"
+            data-test="sicala-new"
+            @click="sicala.newConversation()"
+          >
+            <PmIcon :icon="Plus" />
+          </button>
+          <DialogClose
+            class="sicala-panel__icon"
+            :aria-label="t('sicala.close')"
+            data-test="sicala-close"
+          >
+            <PmIcon :icon="X" />
+          </DialogClose>
+        </header>
+
+        <!-- Past conversations (C7). -->
+        <div
+          v-if="sicala.view === 'list'"
+          class="sicala-panel__body"
+          data-test="sicala-conversations"
+        >
+          <h2 class="sicala-panel__section">{{ t('sicala.conversations.title') }}</h2>
+          <p v-if="sicala.conversations.length === 0" class="sicala-panel__muted">
+            {{ t('sicala.conversations.empty') }}
+          </p>
+          <ul v-else class="sicala-conversations">
+            <li
+              v-for="c in sicala.conversations"
+              :key="c.id"
+              class="sicala-conversations__row"
+              :data-test="`sicala-conversation-${c.id}`"
+            >
+              <form
+                v-if="renaming === c.id"
+                class="sicala-conversations__rename"
+                @submit.prevent="saveRename(c.id)"
+              >
+                <input
+                  v-model="renameText"
+                  class="sicala-conversations__input"
+                  maxlength="120"
+                  :aria-label="t('sicala.conversations.renameLabel')"
+                  data-test="sicala-rename-input"
+                />
+                <button
+                  type="submit"
+                  class="sicala-panel__icon"
+                  :aria-label="t('sicala.conversations.save')"
+                  data-test="sicala-rename-save"
+                >
+                  <PmIcon :icon="Check" />
+                </button>
+              </form>
+              <template v-else>
+                <button
+                  type="button"
+                  class="sicala-conversations__open"
+                  data-test="sicala-conversation-open"
+                  @click="sicala.openConversation(c.id)"
+                >
+                  <span class="sicala-conversations__title">{{
+                    c.title ?? t('sicala.conversations.untitled')
+                  }}</span>
+                  <span class="sicala-conversations__time">{{
+                    relativeTime(c.lastMessageAt ?? c.createdAt, locale)
+                  }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="sicala-panel__icon"
+                  :aria-label="t('sicala.conversations.rename')"
+                  data-test="sicala-rename"
+                  @click="startRename(c.id, c.title)"
+                >
+                  <PmIcon :icon="Pencil" />
+                </button>
+                <button
+                  type="button"
+                  class="sicala-panel__icon"
+                  :aria-label="t('sicala.conversations.delete')"
+                  data-test="sicala-delete"
+                  @click="remove(c.id)"
+                >
+                  <PmIcon :icon="Trash2" />
+                </button>
+              </template>
+            </li>
+          </ul>
+        </div>
+
+        <!-- The conversation. -->
+        <div
+          v-else
+          ref="list"
+          class="sicala-panel__body"
+          data-test="sicala-messages"
+          aria-live="polite"
+        >
+          <PmNotice
+            v-if="sicala.status && !sicala.status.configured"
+            tone="info"
+            data-test="sicala-not-configured"
+          >
+            {{ t('sicala.notConfigured') }}
+          </PmNotice>
+          <PmNotice v-else-if="sicala.status?.reached" tone="warn" data-test="sicala-cap-reached">
+            {{ t('sicala.capReached', { date: resetDate }) }}
+          </PmNotice>
+          <PmNotice v-else-if="sicala.status?.warning" tone="warn" data-test="sicala-cap-warning">
+            {{ t('sicala.capWarning', { percent: sicala.status.percent }) }}
+          </PmNotice>
+
+          <div v-if="shown.length === 0 && !sicala.streaming" class="sicala-empty">
+            <SicalaOrb size="fab" />
+            <p class="sicala-empty__title">{{ t('sicala.empty.title') }}</p>
+            <button
+              v-for="(example, i) in examples"
+              :key="i"
+              type="button"
+              class="sicala-empty__example"
+              :data-test="`sicala-example-${i}`"
+              @click="submit(example)"
+            >
+              {{ example }}
+            </button>
+          </div>
+
+          <template v-for="item in shown" :key="item.id">
+            <div
+              v-if="item.role === 'user'"
+              class="sicala-bubble sicala-bubble--user"
+              data-test="sicala-user"
+            >
+              {{ item.text }}
+            </div>
+            <div v-else class="sicala-reply" data-test="sicala-reply">
+              <template v-for="r in item.toolRuns" :key="r.id">
+                <p
+                  v-if="
+                    r.risk === 'read' ||
+                    (r.status === 'failed' && Object.keys(r.summary).length === 0)
+                  "
+                  class="sicala-reply__status"
+                  :data-test="`sicala-status-${r.tool}`"
+                >
+                  <PmIcon :icon="r.status === 'failed' ? TriangleAlert : Check" />
+                  {{ runLine(r) }}
+                </p>
+              </template>
+              <div v-if="item.text" class="sicala-bubble sicala-bubble--bot">{{ item.text }}</div>
+              <template v-for="r in item.toolRuns" :key="`card-${r.id}`">
+                <ProposalCard
+                  v-if="r.risk === 'write' && Object.keys(r.summary).length > 0"
+                  :run="r"
+                  :busy="sicala.streaming"
+                  @confirm="sicala.decide(r.id, true)"
+                  @reject="sicala.decide(r.id, false)"
+                />
+              </template>
+            </div>
+          </template>
+
+          <div
+            v-if="pending"
+            class="sicala-bubble sicala-bubble--bot sicala-bubble--pending"
+            data-test="sicala-pending"
+            :aria-label="t('sicala.thinking')"
+          >
+            <span /><span /><span />
+          </div>
+          <PmNotice v-if="sicala.error" tone="error" data-test="sicala-error">
+            {{ t(`sicala.errors.${sicala.error}`) }}
+          </PmNotice>
+        </div>
+
+        <form v-if="sicala.view === 'chat'" class="sicala-panel__input" @submit.prevent="submit()">
+          <textarea
+            v-model="draft"
+            class="sicala-panel__textarea"
+            rows="1"
+            maxlength="8000"
+            :placeholder="t('sicala.input')"
+            :aria-label="t('sicala.input')"
+            data-test="sicala-input"
+            @keydown="onKey"
+          />
+          <PmButton
+            type="submit"
+            variant="primary"
+            :disabled="sicala.streaming || draft.trim() === ''"
+            data-test="sicala-send"
+          >
+            {{ t('sicala.send') }}
+          </PmButton>
+        </form>
+      </DialogContent>
+    </DialogPortal>
+  </DialogRoot>
+</template>
+
+<style>
+.sicala-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  flex-direction: column;
+  width: min(var(--sicala-panel-w), 100vw);
+  border-left: var(--bw) solid var(--border2);
+  border-top: var(--bw-accent) solid var(--red);
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+}
+.sicala-panel:focus {
+  outline: none;
+}
+.sicala-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: var(--bw) solid var(--border);
+}
+.sicala-panel__titles {
+  flex: 1;
+  min-width: 0;
+}
+.sicala-panel__title {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+}
+.sicala-panel__subtitle {
+  margin: 0;
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+}
+.sicala-panel__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+}
+.sicala-panel__icon:hover,
+.sicala-panel__icon[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--text);
+}
+.sicala-panel__icon:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.sicala-panel__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-4);
+  overflow-y: auto;
+  padding: var(--sp-5);
+}
+.sicala-panel__section {
+  margin: 0;
+  color: var(--red-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+.sicala-panel__muted {
+  margin: 0;
+  color: var(--text2);
+  font-size: var(--fs-sm);
+}
+.sicala-panel__input {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-top: var(--bw) solid var(--border);
+}
+.sicala-panel__textarea {
+  flex: 1;
+  min-height: var(--control-h);
+  max-height: var(--sicala-input-max-h);
+  padding: var(--sp-3) var(--sp-4);
+  resize: vertical;
+  border: var(--bw) solid var(--border2);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-input);
+}
+.sicala-panel__textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.sicala-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  margin: auto 0;
+  text-align: center;
+}
+.sicala-empty__title {
+  margin: 0;
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+.sicala-empty__example {
+  padding: var(--sp-2) var(--sp-4);
+  border: var(--bw) solid var(--border2);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--text2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.sicala-empty__example:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.sicala-bubble {
+  max-width: var(--sicala-bubble-max);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sicala-bubble--user {
+  align-self: flex-end;
+  background: var(--red);
+  color: var(--on-red);
+}
+.sicala-bubble--bot {
+  align-self: flex-start;
+  border: var(--bw) solid var(--border);
+  background: var(--card);
+  color: var(--text);
+}
+.sicala-bubble--pending {
+  display: inline-flex;
+  gap: var(--sp-1);
+}
+.sicala-bubble--pending span {
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: var(--r-round);
+  background: var(--text3);
+}
+.sicala-reply {
+  display: grid;
+  gap: var(--sp-2);
+}
+.sicala-reply__status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--text2);
+  font-size: var(--fs-xs);
+}
+.sicala-conversations {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sicala-conversations__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.sicala-conversations__open {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sicala-conversations__open:hover {
+  background: var(--card);
+}
+.sicala-conversations__open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.sicala-conversations__title {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sicala-conversations__time {
+  color: var(--text3);
+  font-size: var(--fs-xs);
+}
+.sicala-conversations__rename {
+  display: flex;
+  flex: 1;
+  gap: var(--sp-2);
+}
+.sicala-conversations__input {
+  flex: 1;
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--bw) solid var(--border2);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-input);
+}
+@media (max-width: 760px) {
+  .sicala-panel {
+    left: 0;
+    width: 100vw;
+    border-left: 0;
+  }
+}
+</style>

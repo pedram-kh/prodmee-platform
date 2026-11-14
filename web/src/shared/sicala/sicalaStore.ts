@@ -1,0 +1,262 @@
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+
+import {
+  v1CompanySicalaConversationsDestroy,
+  v1CompanySicalaConversationsIndex,
+  v1CompanySicalaConversationsShow,
+  v1CompanySicalaConversationsStore,
+  v1CompanySicalaConversationsUpdate,
+  v1CompanySicalaStatus,
+  v1MeSicalaConversationsDestroy,
+  v1MeSicalaConversationsIndex,
+  v1MeSicalaConversationsShow,
+  v1MeSicalaConversationsStore,
+  v1MeSicalaConversationsUpdate,
+  v1MeSicalaStatus,
+  type ConversationResource,
+  type ToolRunResource,
+  type TranscriptItemResource,
+} from '@/api/generated/prodmee'
+import { errorCode } from '@/api/errors'
+import { streamSicala, type SicalaEvent } from '@/api/sicalaStream'
+import { useCompanyStore } from '@/shared/company/companyStore'
+
+/*
+ * Sícala (P1-06, D8, D12, C7). Company conversations when a company is chosen, personal ones
+ * otherwise. While a reply streams, a live item grows; when the stream ends (or drops) the
+ * conversation is read back from the server, so what is shown is what was stored.
+ */
+
+export interface SicalaStatus {
+  enabled: boolean
+  configured: boolean
+  keySource: string | null
+  model: string
+  capMicros: number
+  spentMicros: number
+  percent: number
+  warning: boolean
+  reached: boolean
+  resetsOn: string
+}
+
+export type OrbState = 'idle' | 'thinking' | 'responding'
+
+export const useSicalaStore = defineStore('sicala', () => {
+  const company = useCompanyStore()
+  const open = ref(false)
+  const view = ref<'chat' | 'list'>('chat')
+  const status = ref<SicalaStatus | null>(null)
+  const conversations = ref<ConversationResource[]>([])
+  const conversationId = ref<string | null>(null)
+  const items = ref<TranscriptItemResource[]>([])
+  const live = ref<TranscriptItemResource | null>(null)
+  const streaming = ref(false)
+  const orb = ref<OrbState>('idle')
+  const error = ref<string | null>(null)
+  /** A reply finished while the panel was closed (the prototype's notif state). */
+  const unseen = ref(false)
+
+  const companyId = computed(() => company.activeId)
+  const base = computed(() => (companyId.value ? '/api/v1/company/sicala' : '/api/v1/me/sicala'))
+  const title = computed(
+    () => conversations.value.find((c) => c.id === conversationId.value)?.title ?? null,
+  )
+  const available = computed(() => status.value?.enabled === true)
+
+  async function loadStatus(): Promise<void> {
+    const response = companyId.value ? await v1CompanySicalaStatus() : await v1MeSicalaStatus()
+    status.value = response.status === 200 ? (response.data.data as SicalaStatus) : null
+  }
+
+  async function loadConversations(): Promise<void> {
+    const response = companyId.value
+      ? await v1CompanySicalaConversationsIndex()
+      : await v1MeSicalaConversationsIndex()
+    if (response.status === 200) conversations.value = response.data.data
+  }
+
+  async function openConversation(id: string): Promise<void> {
+    const response = companyId.value
+      ? await v1CompanySicalaConversationsShow(id)
+      : await v1MeSicalaConversationsShow(id)
+    if (response.status === 200) {
+      conversationId.value = id
+      items.value = response.data.data.items
+      view.value = 'chat'
+    }
+  }
+
+  function newConversation(): void {
+    conversationId.value = null
+    items.value = []
+    live.value = null
+    error.value = null
+    view.value = 'chat'
+  }
+
+  async function rename(id: string, newTitle: string): Promise<void> {
+    const response = companyId.value
+      ? await v1CompanySicalaConversationsUpdate(id, { title: newTitle })
+      : await v1MeSicalaConversationsUpdate(id, { title: newTitle })
+    if (response.status === 200) await loadConversations()
+  }
+
+  async function remove(id: string): Promise<void> {
+    const response = companyId.value
+      ? await v1CompanySicalaConversationsDestroy(id)
+      : await v1MeSicalaConversationsDestroy(id)
+    if (response.status === 204) {
+      if (conversationId.value === id) newConversation()
+      await loadConversations()
+    }
+  }
+
+  async function ensureConversation(): Promise<string | null> {
+    if (conversationId.value) return conversationId.value
+    const response = companyId.value
+      ? await v1CompanySicalaConversationsStore()
+      : await v1MeSicalaConversationsStore()
+    if (response.status !== 201) return null
+    conversationId.value = response.data.data.id
+    return conversationId.value
+  }
+
+  function liveRuns(): ToolRunResource[] {
+    if (!live.value) live.value = emptyLive()
+    return live.value.toolRuns
+  }
+
+  function onEvent(e: SicalaEvent): void {
+    const d = e.data
+    switch (e.event) {
+      case 'text.delta':
+        if (!live.value) live.value = emptyLive()
+        live.value.text += typeof d.text === 'string' ? d.text : ''
+        orb.value = 'responding'
+        break
+      case 'tool.status':
+        liveRuns().push(run(d, 'read', (d.status as string) ?? 'executed'))
+        break
+      case 'tool.proposal':
+        liveRuns().push({
+          ...run(d, 'write', 'proposed'),
+          summary: (d.summary as Record<string, string>) ?? {},
+        })
+        break
+      case 'conversation.title':
+        void loadConversations()
+        break
+      case 'error':
+        error.value = typeof d.code === 'string' ? d.code : 'sicala_error'
+        break
+    }
+  }
+
+  async function stream(url: string, body: Record<string, unknown>): Promise<void> {
+    streaming.value = true
+    orb.value = 'thinking'
+    error.value = null
+    live.value = null
+    try {
+      const outcome = await streamSicala(url, body, onEvent)
+      if (outcome.status !== 200) error.value = errorCode(outcome.body) ?? 'sicala_error'
+    } catch {
+      // A dropped connection: the server finished the turn and stored it; read it back below.
+    } finally {
+      streaming.value = false
+      orb.value = 'idle'
+      if (!open.value) unseen.value = true
+      if (conversationId.value) await openConversation(conversationId.value)
+      live.value = null
+      void loadStatus()
+    }
+  }
+
+  async function send(text: string, screen: string | null): Promise<void> {
+    const trimmed = text.trim()
+    if (trimmed === '' || streaming.value) return
+    const id = await ensureConversation()
+    if (!id) {
+      error.value = 'sicala_error'
+      return
+    }
+    items.value = [
+      ...items.value,
+      {
+        id: `local-${Date.now()}`,
+        role: 'user',
+        text: trimmed,
+        createdAt: new Date().toISOString(),
+        toolRuns: [],
+      },
+    ]
+    await stream(`${base.value}/conversations/${id}/messages`, { text: trimmed, screen })
+    void loadConversations()
+  }
+
+  async function decide(runId: string, confirm: boolean): Promise<void> {
+    if (streaming.value) return
+    await stream(`${base.value}/tool-runs/${runId}/${confirm ? 'confirm' : 'reject'}`, {})
+  }
+
+  function show(): void {
+    open.value = true
+    unseen.value = false
+  }
+
+  function reset(): void {
+    newConversation()
+    conversations.value = []
+    status.value = null
+  }
+
+  return {
+    open,
+    view,
+    status,
+    available,
+    conversations,
+    conversationId,
+    title,
+    items,
+    live,
+    streaming,
+    orb,
+    error,
+    unseen,
+    loadStatus,
+    loadConversations,
+    openConversation,
+    newConversation,
+    rename,
+    remove,
+    send,
+    decide,
+    show,
+    reset,
+  }
+})
+
+function emptyLive(): TranscriptItemResource {
+  return {
+    id: 'live',
+    role: 'assistant',
+    text: '',
+    createdAt: new Date().toISOString(),
+    toolRuns: [],
+  }
+}
+
+function run(d: Record<string, unknown>, risk: 'read' | 'write', status: string): ToolRunResource {
+  return {
+    id: typeof d.runId === 'string' ? d.runId : '',
+    tool: typeof d.tool === 'string' ? d.tool : '',
+    risk,
+    status: status as ToolRunResource['status'],
+    reason: null,
+    error: null,
+    summary: {},
+  }
+}

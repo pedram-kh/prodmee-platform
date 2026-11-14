@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { History, House, Settings, UserRound, Users } from '@lucide/vue'
+import { History, House, Settings, Sparkles, UserRound, Users } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import { PmIcon } from '@/shared/design-system'
@@ -54,6 +54,17 @@ const showSettings = computed(
         >
           <PmIcon :icon="History" size="sm" />
           <span>{{ t('shell.nav.activity') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showSettings">
+        <RouterLink
+          to="/company/sicala"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-sicala"
+        >
+          <PmIcon :icon="Sparkles" size="sm" />
+          <span>{{ t('shell.nav.sicala') }}</span>
         </RouterLink>
       </li>
       <li>

@@ -8,6 +8,7 @@ import * as api from '@/api/generated/prodmee'
 import { setCompany, setToken } from '@/api/session'
 import { createAppI18n } from '@/i18n'
 import { useAuthStore } from '@/shared/auth/authStore'
+import { useSicalaStore } from '@/shared/sicala/sicalaStore'
 import { PmPageHeader } from '@/shared/design-system'
 import { expectNoA11yViolations } from '@/test/axe'
 import AppShell from './AppShell.vue'
@@ -17,6 +18,12 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1MeCompanies: vi.fn(),
   v1MeProfileShow: vi.fn(),
   v1MeNotificationsUnread: vi.fn(),
+  v1MeSicalaStatus: vi
+    .fn()
+    .mockResolvedValue({ status: 200, data: { data: { enabled: false } }, headers: new Headers() }),
+  v1CompanySicalaStatus: vi
+    .fn()
+    .mockResolvedValue({ status: 200, data: { data: { enabled: false } }, headers: new Headers() }),
   v1MeUpdate: vi.fn(),
   v1AuthLogout: vi.fn(),
 }))
@@ -132,10 +139,12 @@ describe('AppShell', () => {
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Ana García')
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Owner')
     // P1-04: My profile for everyone; Settings for owners and admins. P1-05: Activity too.
+    // P1-06: Sícala settings for owners and admins.
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
       'Team',
       'Activity',
+      'Sícala',
       'My profile',
       'Settings',
     ])
@@ -267,5 +276,25 @@ describe('AppShell', () => {
       'Choose a company',
     )
     expect(select.text()).not.toContain('—')
+  })
+
+  it('shows the Sícala launcher only where Sícala is on (D11)', async () => {
+    const status = (enabled: boolean) =>
+      ({ status: 200, data: { data: { enabled } }, headers: new Headers() }) as never
+    vi.mocked(api.v1CompanySicalaStatus).mockResolvedValue(status(true))
+    vi.mocked(api.v1MeSicalaStatus).mockResolvedValue(status(true))
+    const { wrapper } = await mountShell()
+    await flushPromises()
+    expect(wrapper.find('[data-test="sicala-launcher"]').exists()).toBe(true)
+    wrapper.unmount()
+
+    vi.mocked(api.v1CompanySicalaStatus).mockResolvedValue(status(false))
+    vi.mocked(api.v1MeSicalaStatus).mockResolvedValue(status(false))
+    setActivePinia(createPinia())
+    useAuthStore().user = { ...ana }
+    const off = await mountShell()
+    await flushPromises()
+    expect(useSicalaStore().available).toBe(false)
+    expect(off.wrapper.find('[data-test="sicala-launcher"]').exists()).toBe(false)
   })
 })

@@ -85,7 +85,7 @@ export interface CompanyResource {
   aiModel: string | null
   /** @nullable */
   aiMonthlyCapUsd: number | null
-  sicalaEnabled: string
+  sicalaEnabled: boolean
 }
 
 export type ConversationDetailResourceStatus =
@@ -97,20 +97,26 @@ export const ConversationDetailResourceStatus = {
   awaiting_confirmation: 'awaiting_confirmation',
 } as const
 
-export type ConversationDetailResourceItemsItemRole =
-  (typeof ConversationDetailResourceItemsItemRole)[keyof typeof ConversationDetailResourceItemsItemRole]
+export type ToolRunResourceSummary = { [key: string]: string }
 
-export const ConversationDetailResourceItemsItemRole = {
-  user: 'user',
-  assistant: 'assistant',
-} as const
-
-export type ConversationDetailResourceItemsItem = {
+export interface ToolRunResource {
   id: string
-  role: ConversationDetailResourceItemsItemRole
-  text: ''
+  tool: string
+  risk: string
+  status: string
+  /** @nullable */
+  reason: string | null
+  /** @nullable */
+  error: string | null
+  summary: ToolRunResourceSummary
+}
+
+export interface TranscriptItemResource {
+  id: string
+  role: string
+  text: string
   createdAt: string
-  toolRuns: unknown[]
+  toolRuns: ToolRunResource[]
 }
 
 export interface ConversationDetailResource {
@@ -123,7 +129,7 @@ export interface ConversationDetailResource {
   /** @nullable */
   lastMessageAt: string | null
   createdAt: string
-  items: ConversationDetailResourceItemsItem[]
+  items: TranscriptItemResource[]
 }
 
 export type ConversationResourceStatus =

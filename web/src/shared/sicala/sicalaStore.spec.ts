@@ -1,0 +1,79 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+
+import * as api from '@/api/generated/prodmee'
+import * as stream from '@/api/sicalaStream'
+import { setToken } from '@/api/session'
+import { useSicalaStore } from './sicalaStore'
+
+vi.mock('@/api/generated/prodmee', () => ({
+  v1MeSicalaStatus: vi.fn(),
+  v1MeSicalaConversationsIndex: vi.fn(),
+  v1MeSicalaConversationsStore: vi.fn(),
+  v1MeSicalaConversationsShow: vi.fn(),
+}))
+vi.mock('@/api/sicalaStream', () => ({ streamSicala: vi.fn() }))
+
+const reply = (status: number, data?: unknown) =>
+  ({ status, data, headers: new Headers() }) as never
+
+beforeEach(() => {
+  localStorage.clear()
+  setActivePinia(createPinia())
+  setToken('uuid|t')
+  vi.clearAllMocks()
+  vi.mocked(api.v1MeSicalaStatus).mockResolvedValue(reply(200, { data: { enabled: true } }))
+  vi.mocked(api.v1MeSicalaConversationsIndex).mockResolvedValue(reply(200, { data: [] }))
+})
+
+describe('sicalaStore', () => {
+  it('uses the personal routes with no company, and reads the conversation back after a dropped stream', async () => {
+    vi.mocked(api.v1MeSicalaConversationsStore).mockResolvedValue(
+      reply(201, { data: { id: 'c1' } }),
+    )
+    vi.mocked(stream.streamSicala).mockImplementation(async (_url, _body, onEvent) => {
+      onEvent({ event: 'text.delta', data: { text: 'Half an ans' } })
+      throw new TypeError('network error') // the connection drops
+    })
+    vi.mocked(api.v1MeSicalaConversationsShow).mockResolvedValue(
+      reply(200, {
+        data: {
+          id: 'c1',
+          items: [
+            { id: 'm1', role: 'assistant', text: 'The whole answer.', createdAt: '', toolRuns: [] },
+          ],
+        },
+      }),
+    )
+    const sicala = useSicalaStore()
+    await sicala.send('Hello', 'members')
+
+    expect(vi.mocked(stream.streamSicala).mock.calls[0]![0]).toBe(
+      '/api/v1/me/sicala/conversations/c1/messages',
+    )
+    expect(vi.mocked(stream.streamSicala).mock.calls[0]![1]).toEqual({
+      text: 'Hello',
+      screen: 'members',
+    })
+    // What the server stored replaces the half-streamed text.
+    expect(sicala.items.map((i) => i.text)).toEqual(['The whole answer.'])
+    expect(sicala.live).toBeNull()
+    expect(sicala.streaming).toBe(false)
+    expect(sicala.error).toBeNull()
+  })
+
+  it('marks a reply that finished while the panel was closed, and clears it when opened', async () => {
+    vi.mocked(api.v1MeSicalaConversationsStore).mockResolvedValue(
+      reply(201, { data: { id: 'c1' } }),
+    )
+    vi.mocked(stream.streamSicala).mockResolvedValue({ status: 200 })
+    vi.mocked(api.v1MeSicalaConversationsShow).mockResolvedValue(
+      reply(200, { data: { id: 'c1', items: [] } }),
+    )
+    const sicala = useSicalaStore()
+    await sicala.send('Hello', null)
+    expect(sicala.unseen).toBe(true)
+    sicala.show()
+    expect(sicala.unseen).toBe(false)
+  })
+})

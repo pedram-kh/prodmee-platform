@@ -34,7 +34,7 @@ final class CompanyResource extends JsonResource
             // Sícala settings (P1-06): null means the platform default.
             'aiModel' => $this->settings->ai_model,
             'aiMonthlyCapUsd' => $this->settings->ai_monthly_cap_micros === null ? null : intdiv($this->settings->ai_monthly_cap_micros, 1_000_000),
-            'sicalaEnabled' => $this->sicalaEnabled,
+            'sicalaEnabled' => (bool) $this->sicalaEnabled,
         ];
     }
 }

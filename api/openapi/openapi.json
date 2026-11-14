@@ -6674,7 +6674,7 @@
                         ]
                     },
                     "sicalaEnabled": {
-                        "type": "string"
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -6728,37 +6728,7 @@
                     "items": {
                         "type": "array",
                         "items": {
-                            "type": "object",
-                            "properties": {
-                                "id": {
-                                    "type": "string"
-                                },
-                                "role": {
-                                    "type": "string",
-                                    "enum": [
-                                        "user",
-                                        "assistant"
-                                    ]
-                                },
-                                "text": {
-                                    "type": "string",
-                                    "const": ""
-                                },
-                                "createdAt": {
-                                    "type": "string"
-                                },
-                                "toolRuns": {
-                                    "type": "array",
-                                    "items": {}
-                                }
-                            },
-                            "required": [
-                                "id",
-                                "role",
-                                "text",
-                                "createdAt",
-                                "toolRuns"
-                            ]
+                            "$ref": "#/components/schemas/TranscriptItemResource"
                         }
                     }
                 },
@@ -7478,6 +7448,82 @@
                     "key"
                 ],
                 "title": "SetApiKeyRequest"
+            },
+            "ToolRunResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "tool": {
+                        "type": "string"
+                    },
+                    "risk": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "error": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "summary": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "tool",
+                    "risk",
+                    "status",
+                    "reason",
+                    "error",
+                    "summary"
+                ],
+                "title": "ToolRunResource"
+            },
+            "TranscriptItemResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "toolRuns": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ToolRunResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "role",
+                    "text",
+                    "createdAt",
+                    "toolRuns"
+                ],
+                "title": "TranscriptItemResource"
             },
             "UpdateCompanyRequest": {
                 "type": "object",
