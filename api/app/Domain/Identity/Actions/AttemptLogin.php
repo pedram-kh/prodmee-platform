@@ -25,8 +25,12 @@ final class AttemptLogin
 
     public const TOKEN_DAYS = 30;
 
-    /** @return array{0: User, 1: NewAccessToken} */
-    public function __invoke(string $email, string $code): array
+    /**
+     * @param  string|null  $deviceLabel  browser and system family (P1-07, D6; never the raw User-Agent)
+     * @param  string|null  $countryCode  from a trusted edge header only (P8 = A)
+     * @return array{0: User, 1: NewAccessToken}
+     */
+    public function __invoke(string $email, string $code, ?string $deviceLabel = null, ?string $countryCode = null): array
     {
         $expected = Hmac::loginCode($email, $code);
 
@@ -89,9 +93,11 @@ final class AttemptLogin
         $user->save();
 
         $token = $user->createToken('web', ['*'], now()->addDays(self::TOKEN_DAYS));
+        $token->accessToken->forceFill(['device_label' => $deviceLabel, 'country_code' => $countryCode])->save();
+        $tokenId = $token->accessToken->getKey();
 
-        Log::info('auth.login.succeeded', ['user_id' => $user->id, 'token_id' => $token->accessToken->getKey()]);
-        $this->activity->account(ActivityEvent::SignedIn, $user->id, $user->id);
+        Log::info('auth.login.succeeded', ['user_id' => $user->id, 'token_id' => $tokenId]);
+        $this->activity->account(ActivityEvent::SignedIn, $user->id, $user->id, is_string($tokenId) ? ['token_id' => $tokenId] : []);
 
         return [$user, $token];
     }

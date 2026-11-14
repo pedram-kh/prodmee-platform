@@ -78,3 +78,26 @@ test('two connections changing owners at once are serialised by the company row 
     patchJson("/api/v1/company/members/{$targetId}", ['role' => 'member'], actingInCompany($actor, $company))->assertOk();
     expect(inCompany($company, fn () => Membership::query()->findOrFail($targetId)->role->value))->toBe('member');
 });
+
+test('leaving waits for the company row lock: the last-owner check is never read around a change in flight (TD-022)', function () {
+    $company = makeCompany();
+    memberOf($company, 'owner');
+    $leaver = memberOf($company, 'owner');
+    $headers = actingInCompany($leaver, $company);
+
+    $second = DB::connection('pgsql_second');
+    $second->beginTransaction();
+    $second->select('select id from companies where id = ? for update', [$company->id]);
+
+    DB::statement("set lock_timeout = '1s'");
+    withoutExceptionHandling();
+    $error = null;
+    try {
+        Pest\Laravel\postJson('/api/v1/company/leave', [], $headers);
+    } catch (QueryException $e) {
+        $error = $e;
+    }
+
+    expect($error?->getCode())->toBe('55P03')
+        ->and(inCompany($company, fn () => Membership::query()->where('user_id', $leaver->id)->exists()))->toBeTrue();
+});

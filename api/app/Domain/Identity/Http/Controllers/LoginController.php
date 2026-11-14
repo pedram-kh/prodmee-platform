@@ -6,6 +6,7 @@ use App\Domain\Identity\Actions\AttemptLogin;
 use App\Domain\Identity\Exceptions\InvalidLoginCode;
 use App\Domain\Identity\Http\Requests\LoginRequest;
 use App\Domain\Identity\Http\Resources\UserResource;
+use App\Domain\Identity\Services\Devices;
 use App\Http\Controllers\Controller;
 use App\Support\Api\Attributes\ApiErrors;
 use Illuminate\Http\JsonResponse;
@@ -20,7 +21,8 @@ final class LoginController extends Controller
     #[ApiErrors(InvalidLoginCode::class)]
     public function __invoke(LoginRequest $request, AttemptLogin $attempt): JsonResponse
     {
-        [$user, $token] = $attempt($request->email(), $request->code());
+        [$label, $country] = Devices::describe($request);
+        [$user, $token] = $attempt($request->email(), $request->code(), $label, $country);
 
         return response()->json([
             'data' => [

@@ -6,6 +6,7 @@ use App\Domain\Platform\Models\AccountActivity;
 use App\Domain\Platform\Models\ActivityRecord;
 use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Platform\Models\PlatformActivity;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
@@ -70,6 +71,8 @@ final class Activity
                 'list' => is_array($value) && array_is_list($value) && self::allIn($value, $values),
                 'int' => is_int($value),
                 'bool' => is_bool($value),
+                // An id (P1-07: the sign-in token, so history can show its device while it exists).
+                'uuid' => is_string($value) && Str::isUuid($value),
                 default => false,
             };
             if (! $ok) {

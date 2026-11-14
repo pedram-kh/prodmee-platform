@@ -2935,6 +2935,32 @@ export type V1CompanySicalaToolRunsReject503 = {
   error: V1CompanySicalaToolRunsReject503Error
 }
 
+export type V1MeDevicesIndex200DataItem = {
+  id: string
+  /** @nullable */
+  deviceLabel: string | null
+  /** @nullable */
+  countryCode: string | null
+  signedInAt: string
+  /** @nullable */
+  lastUsedAt: string | null
+  /** @nullable */
+  expiresAt: string | null
+  current: boolean
+}
+
+export type V1MeDevicesIndex200 = {
+  data: V1MeDevicesIndex200DataItem[]
+}
+
+export type V1MeDevicesSignOutOthers200Data = {
+  signedOut: number
+}
+
+export type V1MeDevicesSignOutOthers200 = {
+  data: V1MeDevicesSignOutOthers200Data
+}
+
 export type V1AdminFlagsIndex200DataItemOverridesItem = {
   companyId: string
   /** @nullable */
@@ -3285,6 +3311,48 @@ export type V1CompanyInvitationsRevoke409Error = {
 
 export type V1CompanyInvitationsRevoke409 = {
   error: V1CompanyInvitationsRevoke409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLeave403ErrorCode =
+  (typeof V1CompanyLeave403ErrorCode)[keyof typeof V1CompanyLeave403ErrorCode]
+
+export const V1CompanyLeave403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyLeave403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLeave403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLeave403 = {
+  error: V1CompanyLeave403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyLeave409ErrorCode =
+  (typeof V1CompanyLeave409ErrorCode)[keyof typeof V1CompanyLeave409ErrorCode]
+
+export const V1CompanyLeave409ErrorCode = {
+  last_owner: 'last_owner',
+} as const
+
+export type V1CompanyLeave409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyLeave409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyLeave409 = {
+  error: V1CompanyLeave409Error
 }
 
 export type V1Live200Data = {
@@ -4018,13 +4086,27 @@ export type V1MeSignInsParams = {
   limit?: number
 }
 
+export type V1MeSignIns200DataItem = {
+  id: string
+  event: string
+  createdAt: string
+  /** @nullable */
+  reason: string | null
+  /** @nullable */
+  deviceLabel: string | null
+  /** @nullable */
+  countryCode: string | null
+  /** @nullable */
+  signedIn: boolean | null
+}
+
 export type V1MeSignIns200Meta = {
   /** @nullable */
   nextCursor: string | null
 }
 
 export type V1MeSignIns200 = {
-  data: unknown[]
+  data: V1MeSignIns200DataItem[]
   meta: V1MeSignIns200Meta
 }
 
@@ -6438,6 +6520,115 @@ export const v1CompanySicalaToolRunsReject = async (
   })
 }
 
+export type v1MeDevicesIndexResponse200 = {
+  data: V1MeDevicesIndex200
+  status: 200
+}
+
+export type v1MeDevicesIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeDevicesIndexResponseSuccess = v1MeDevicesIndexResponse200 & {
+  headers: Headers
+}
+export type v1MeDevicesIndexResponseError = v1MeDevicesIndexResponse401 & {
+  headers: Headers
+}
+
+export type v1MeDevicesIndexResponse =
+  v1MeDevicesIndexResponseSuccess | v1MeDevicesIndexResponseError
+
+export const getV1MeDevicesIndexUrl = () => {
+  return `/api/v1/me/devices`
+}
+
+/**
+ * @summary Your devices, newest first; the one you are using is `current`
+ */
+export const v1MeDevicesIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeDevicesIndexResponse> => {
+  return apiFetch<v1MeDevicesIndexResponse>(getV1MeDevicesIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeDevicesDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1MeDevicesDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeDevicesDestroyResponseSuccess = v1MeDevicesDestroyResponse204 & {
+  headers: Headers
+}
+export type v1MeDevicesDestroyResponseError = v1MeDevicesDestroyResponse401 & {
+  headers: Headers
+}
+
+export type v1MeDevicesDestroyResponse =
+  v1MeDevicesDestroyResponseSuccess | v1MeDevicesDestroyResponseError
+
+export const getV1MeDevicesDestroyUrl = (device: string) => {
+  return `/api/v1/me/devices/${device}`
+}
+
+/**
+ * @summary Sign one of your devices out (it must sign in again)
+ */
+export const v1MeDevicesDestroy = async (
+  device: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeDevicesDestroyResponse> => {
+  return apiFetch<v1MeDevicesDestroyResponse>(getV1MeDevicesDestroyUrl(device), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1MeDevicesSignOutOthersResponse200 = {
+  data: V1MeDevicesSignOutOthers200
+  status: 200
+}
+
+export type v1MeDevicesSignOutOthersResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeDevicesSignOutOthersResponseSuccess = v1MeDevicesSignOutOthersResponse200 & {
+  headers: Headers
+}
+export type v1MeDevicesSignOutOthersResponseError = v1MeDevicesSignOutOthersResponse401 & {
+  headers: Headers
+}
+
+export type v1MeDevicesSignOutOthersResponse =
+  v1MeDevicesSignOutOthersResponseSuccess | v1MeDevicesSignOutOthersResponseError
+
+export const getV1MeDevicesSignOutOthersUrl = () => {
+  return `/api/v1/me/devices/sign-out-others`
+}
+
+/**
+ * @summary Sign out every device but this one
+ */
+export const v1MeDevicesSignOutOthers = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeDevicesSignOutOthersResponse> => {
+  return apiFetch<v1MeDevicesSignOutOthersResponse>(getV1MeDevicesSignOutOthersUrl(), {
+    ...options,
+    method: 'POST',
+  })
+}
+
 export type v1AdminFlagsIndexResponse200 = {
   data: V1AdminFlagsIndex200
   status: 200
@@ -6847,6 +7038,50 @@ export const v1CompanyInvitationsRevoke = async (
       method: 'POST',
     },
   )
+}
+
+export type v1CompanyLeaveResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1CompanyLeaveResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyLeaveResponse403 = {
+  data: V1CompanyLeave403
+  status: 403
+}
+
+export type v1CompanyLeaveResponse409 = {
+  data: V1CompanyLeave409
+  status: 409
+}
+
+export type v1CompanyLeaveResponseSuccess = v1CompanyLeaveResponse204 & {
+  headers: Headers
+}
+export type v1CompanyLeaveResponseError = (
+  v1CompanyLeaveResponse401 | v1CompanyLeaveResponse403 | v1CompanyLeaveResponse409
+) & {
+  headers: Headers
+}
+
+export type v1CompanyLeaveResponse = v1CompanyLeaveResponseSuccess | v1CompanyLeaveResponseError
+
+export const getV1CompanyLeaveUrl = () => {
+  return `/api/v1/company/leave`
+}
+
+export const v1CompanyLeave = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyLeaveResponse> => {
+  return apiFetch<v1CompanyLeaveResponse>(getV1CompanyLeaveUrl(), {
+    ...options,
+    method: 'POST',
+  })
 }
 
 export type v1LiveResponse200 = {

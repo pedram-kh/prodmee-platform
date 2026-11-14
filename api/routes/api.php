@@ -6,6 +6,7 @@ use App\Domain\Admin\Http\Controllers\PlatformActivityController;
 use App\Domain\Admin\Http\Controllers\SecondFactorController;
 use App\Domain\Admin\Http\Controllers\UsageController as AdminUsageController;
 use App\Domain\Admin\Http\Controllers\UsersController as AdminUsersController;
+use App\Domain\Identity\Http\Controllers\DevicesController;
 use App\Domain\Identity\Http\Controllers\LoginController;
 use App\Domain\Identity\Http\Controllers\LogoutController;
 use App\Domain\Identity\Http\Controllers\MeController;
@@ -22,6 +23,7 @@ use App\Domain\Tenancy\Http\Controllers\CompanyActivityController;
 use App\Domain\Tenancy\Http\Controllers\CompanyController;
 use App\Domain\Tenancy\Http\Controllers\CompanyLogoController;
 use App\Domain\Tenancy\Http\Controllers\InvitationsController;
+use App\Domain\Tenancy\Http\Controllers\LeaveCompanyController;
 use App\Domain\Tenancy\Http\Controllers\MembersController;
 use App\Domain\Tenancy\Http\Controllers\MyCompaniesController;
 use App\Http\Controllers\V1\HealthController;
@@ -64,6 +66,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // Your sign-in history (P1-05, D4).
     Route::get('/me/sign-ins', SignInsController::class)->name('v1.me.sign_ins');
 
+    // Your signed-in devices (P1-07, D6).
+    Route::get('/me/devices', [DevicesController::class, 'index'])->name('v1.me.devices.index');
+    Route::delete('/me/devices/{device}', [DevicesController::class, 'destroy'])->whereUuid('device')->name('v1.me.devices.destroy');
+    Route::post('/me/devices/sign-out-others', [DevicesController::class, 'signOutOthers'])->name('v1.me.devices.sign_out_others');
+
     // Sícala, personal conversations (P1-06, D7): no company.
     Route::prefix('me')->name('v1.me.')->group(function () {
         Route::get('/sicala', StatusController::class)->name('sicala.status');
@@ -94,6 +101,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('company')->prefix('company')->name('v1.company.')->group(function () {
         Route::get('/', [CompanyController::class, 'show'])->name('show');
         Route::patch('/', [CompanyController::class, 'update'])->name('update');
+        // Leave this company yourself (P1-07, D6; TD-022).
+        Route::post('/leave', LeaveCompanyController::class)->name('leave');
 
         // Sícala, company conversations (P1-06, D7): inside the current company.
         Route::get('/sicala', StatusController::class)->name('sicala.status');

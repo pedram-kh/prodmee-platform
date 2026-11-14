@@ -81,7 +81,8 @@ test('signing in records auth.signed_in; a wrong code records auth.sign_in_faile
 
     expect(accountRows($user))->toBe([
         ['event' => 'auth.sign_in_failed', 'actor_id' => null, 'properties' => ['reason' => 'wrong_code']],
-        ['event' => 'auth.signed_in', 'actor_id' => $user->id, 'properties' => []],
+        // The sign-in's token id, and nothing else (P1-07, TD-032: history shows its device while it exists).
+        ['event' => 'auth.signed_in', 'actor_id' => $user->id, 'properties' => ['token_id' => $user->tokens()->value('id')]],
     ])->and(AccountActivity::query()->count())->toBe(2);
 });
 
