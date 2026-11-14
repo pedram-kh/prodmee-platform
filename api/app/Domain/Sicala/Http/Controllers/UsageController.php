@@ -19,7 +19,7 @@ final class UsageController extends Controller
     /**
      * A month of Sícala usage: totals, by person, by feature and the most recent calls, with the cap.
      *
-     * @response array{data: array{month: string, capMicros: int, spentMicros: int, percent: int, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}, byPerson: list<array{userId: string|null, name: string|null, calls: int, costMicros: int}>, byFeature: list<array{feature: string, calls: int, costMicros: int}>, recent: list<array{createdAt: string, feature: string, model: string, userId: string|null, name: string|null, keySource: string, inputTokens: int, outputTokens: int, costMicros: int}>}}
+     * @response array{data: array{month: string, capMicros: int, spentMicros: int, percent: int, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}, byPerson: list<array{userId: string|null, name: string|null, calls: int, costMicros: int}>, byFeature: list<array{feature: string, calls: int, costMicros: int}>, byModel: list<array{model: string, calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}>, recent: list<array{createdAt: string, feature: string, model: string, userId: string|null, name: string|null, keySource: string, inputTokens: int, outputTokens: int, costMicros: int}>}}
      */
     public function __invoke(UsageRequest $request): JsonResponse
     {

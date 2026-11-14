@@ -11,6 +11,7 @@ use Tests\TestCase;
 | (RefreshDatabase: migrate once per run, each test inside a rolled-back transaction).
 */
 require_once __DIR__.'/Helpers.php';
+require_once __DIR__.'/MessagesApi.php';
 
 pest()->extend(TestCase::class)->in('Feature');
 pest()->use(RefreshDatabase::class)->in('Feature/Identity', 'Feature/Platform', 'Feature/Tenancy', 'Feature/Sicala');

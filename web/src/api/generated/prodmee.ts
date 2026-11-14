@@ -3630,6 +3630,16 @@ export type V1MeSicalaUsage200DataByFeatureItem = {
   costMicros: number
 }
 
+export type V1MeSicalaUsage200DataByModelItem = {
+  model: string
+  calls: number
+  inputTokens: number
+  outputTokens: number
+  cacheReadTokens: number
+  cacheWriteTokens: number
+  costMicros: number
+}
+
 export type V1MeSicalaUsage200DataRecentItem = {
   createdAt: string
   feature: string
@@ -3652,6 +3662,7 @@ export type V1MeSicalaUsage200Data = {
   totals: V1MeSicalaUsage200DataTotals
   byPerson: V1MeSicalaUsage200DataByPersonItem[]
   byFeature: V1MeSicalaUsage200DataByFeatureItem[]
+  byModel: V1MeSicalaUsage200DataByModelItem[]
   recent: V1MeSicalaUsage200DataRecentItem[]
 }
 
@@ -3693,6 +3704,16 @@ export type V1CompanySicalaUsage200DataByFeatureItem = {
   costMicros: number
 }
 
+export type V1CompanySicalaUsage200DataByModelItem = {
+  model: string
+  calls: number
+  inputTokens: number
+  outputTokens: number
+  cacheReadTokens: number
+  cacheWriteTokens: number
+  costMicros: number
+}
+
 export type V1CompanySicalaUsage200DataRecentItem = {
   createdAt: string
   feature: string
@@ -3715,6 +3736,7 @@ export type V1CompanySicalaUsage200Data = {
   totals: V1CompanySicalaUsage200DataTotals
   byPerson: V1CompanySicalaUsage200DataByPersonItem[]
   byFeature: V1CompanySicalaUsage200DataByFeatureItem[]
+  byModel: V1CompanySicalaUsage200DataByModelItem[]
   recent: V1CompanySicalaUsage200DataRecentItem[]
 }
 

@@ -1,6 +1,6 @@
 # P1-06 break-reverts
 
-Status: Complete (BR1–BR20, C1a, C1b, C2, C3, C6, review fixes F1a–F1e, F2a–F2d; local) · 2026-11-14 · Author: Claude Code ·
+Status: Complete (BR1–BR20, C1a, C1b, C2, C3, C6, review fixes F1a–F1e, F2a–F2d, walk fixes W1a, W1b, W2a, W3; local) · 2026-11-14 · Author: Claude Code ·
 Branch `chunk/p1-06-sicala`
 
 Method (STANDARDS §4.1):
@@ -51,6 +51,10 @@ Method (STANDARDS §4.1):
 | F2b | The server sends every event of the contract (F2) | `conversation.title` not sent | StreamContractTest | **Failed as expected** |
 | F2c | The client accepts exactly the contract (F2) | a field added on the web side only | sicalaStream.spec | **Failed as expected** |
 | F2d | A changed contract fails both sides (F2) | a field added in the fixture only | StreamContractTest and sicalaStream.spec | **Failed as expected** (both) |
+| W1a | No tool is sent strict with a schema strict mode rejects (walk defect 1) | `strict` restored | ToolsTest, MessagesApiContractTest | **Failed as expected** |
+| W1b | A no-argument tool call goes back with `{}` as its input (walk defect 2) | the wire repair removed | MessagesApiContractTest, AnthropicProviderTest | **Failed as expected** |
+| W2a | A failed, crashed or expired turn leaves a history the API accepts (item 2) | `WireTranscript::repair` removed | MessagesApiContractTest | **Failed as expected** |
+| W3 | A provider 4xx is logged with the API's error type and message (item 1) | the detail dropped from the log line | SecrecyTest | **Failed as expected** |
 
 ## Two first attempts that survived, and why
 
@@ -1513,6 +1517,182 @@ AssertionError: expected { 'message.start': { …(2) }, …(7) } to deeply equal
 - Expected
 + Received
 -     "label": "string",
+exit=1
+```
+
+Restored from the backup copy.
+
+---
+
+# Walk fixes (2026-11-14)
+
+Run by the same kind of short script (not committed): each mutation is applied after a backup copy
+is taken, the named tests run, and the file is restored from the copy. The failing lines of each
+run, verbatim.
+
+## W2a — a failed or crashed turn leaves a history the API accepts (item 2)
+
+Mutation in `api/app/Domain/Sicala/Conversations/Conversations.php`:
+
+```diff
+@@ -95,6 +95,6 @@
+         }
+ 
+         // Sent as the API accepts it, whatever a failed turn left behind (WireTranscript).
+-        return WireTranscript::repair(array_map(fn (Message $m) => $m->wire(), $messages));
++        return array_map(fn (Message $m) => $m->wire(), $messages);
+     }
+ }
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/Sicala/MessagesApiContractTest.php
+  ✓ first round, and a read tool without and with arguments, then the a… 0.54s  
+  ✓ after a rejection, a confirm and a superseded proposal               0.19s  
+  ✓ a round that fails leaves a history the next message can send (item… 0.09s  
+  ⨯ a turn that crashed between the model's answer and the results, and… 0.14s  
+  ✓ a history window that cuts a tool call off still sends a valid hist… 0.13s  
+  ✓ the checker itself catches each defect the walk found, and a missin… 0.01s  
+  Failed asserting that two arrays are identical.
+  +    0 => 'crash and expiry, request 0 (chat): M8 tool call toolu_crashed has no tool_result in messages.2',
+  +    1 => 'crash and expiry, request 2 (chat): M8 tool call toolu_crashed has no tool_result in messages.2',
+  +    2 => 'crash and expiry, request 3 (chat): M8 tool call toolu_crashed has no tool_result in messages.2',
+  +    3 => 'crash and expiry, request 3 (chat): M8 tool call toolu_fake_6de322a56f6b33f7 has no tool_result in messages.8',
+  Tests:    1 failed, 5 passed (32 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## W1b — a no-argument tool call goes back with an object as its input (walk defect 2)
+
+Mutation in `api/app/Domain/Sicala/Provider/AnthropicProvider.php`:
+
+```diff
+@@ -157,7 +157,7 @@
+         // adds a second breakpoint on the last message, so the history is cached too.
+         $body = [
+             'system' => [['type' => 'text', 'text' => $request->system, 'cache_control' => ['type' => 'ephemeral']]],
+-            'messages' => array_map(self::wireMessage(...), $request->messages),
++            'messages' => $request->messages,
+             'cache_control' => ['type' => 'ephemeral'],
+         ];
+         if ($request->tools !== []) {
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/Sicala/MessagesApiContractTest.php tests/Feature/Sicala/AnthropicProviderTest.php
+  ⨯ first round, and a read tool without and with arguments, then the a… 0.52s  
+  ✓ after a rejection, a confirm and a superseded proposal               0.18s  
+  ⨯ a round that fails leaves a history the next message can send (item… 0.09s  
+  ⨯ a turn that crashed between the model's answer and the results, and… 0.11s  
+  ⨯ a history window that cuts a tool call off still sends a valid hist… 0.16s  
+  ✓ the checker itself catches each defect the walk found, and a missin… 0.01s  
+  ✓ the adapter sends the wire format with the key header and both cach… 0.01s  
+  ⨯ a tool call with no arguments goes back to the API with an empty ob… 0.01s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ a refusal stop reason becomes the refused code                       0.01s  
+  Failed asserting that two arrays are identical.
+  +    0 => 'tools, request 3 (chat): M7 messages.5.content.0: tool_use input is not a JSON object',
+  +    1 => 'tools, request 4 (chat): M7 messages.5.content.0: tool_use input is not a JSON object',
+  Failed asserting that two arrays are identical.
+  +    0 => 'failed round, request 1 (chat): M7 messages.2.content.0: tool_use input is not a JSON object',
+  +    1 => 'failed round, request 2 (chat): M7 messages.2.content.0: tool_use input is not a JSON object',
+  Failed asserting that two arrays are identical.
+  +    0 => 'crash and expiry, request 0 (chat): M7 messages.1.content.0: tool_use input is not a JSON object',
+  +    1 => 'crash and expiry, request 2 (chat): M7 messages.1.content.0: tool_use input is not a JSON object',
+  +    2 => 'crash and expiry, request 3 (chat): M7 messages.1.content.0: tool_use input is not a JSON object',
+  Failed asserting that two arrays are identical.
+  +    0 => 'window, request 1 (chat): M7 messages.2.content.0: tool_use input is not a JSON object',
+  +    1 => 'window, request 4 (chat): M7 messages.2.content.0: tool_use input is not a JSON object',
+  Expected: {"max_tokens":4096,"messages":[{"role":"user","content":[{"type":"text","text":"Who is on my team?"}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"list_team_members","input":[]}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"{\"members\":[]}","is_error":false}]}],"model":"claude-sonnet-5-5","stream":true,"system":[{"type":"text","text":"You are Sícala.","cache_control":{"type":"ephemeral"}}],"cache_control":{"type":"ephemeral"},"tools":[{"name":"list_team_members","description":"List the team","input_schema":{"type":"object","properties":{"query":{"type":"string"}},"additionalProperties":false}}],"tool_choice":{"type":"auto"},"output_config":{"effort":"medium"}}
+  To contain: "name":"list_team_members","input":{}
+  Tests:    5 failed, 9 passed (99 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## W1a — no tool is sent strict with a schema strict mode rejects (walk defect 1)
+
+Mutation in `api/app/Domain/Sicala/Services/ToolRegistry.php`:
+
+```diff
+@@ -66,6 +66,7 @@
+             'name' => $t->name(),
+             'description' => $t->description(),
+             'input_schema' => $t->schema(),
++            'strict' => true,
+         ], $this->offered($context));
+     }
+ 
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/Sicala/MessagesApiContractTest.php tests/Feature/Sicala/ToolsTest.php
+  ⨯ first round, and a read tool without and with arguments, then the a… 0.55s  
+  ⨯ after a rejection, a confirm and a superseded proposal               0.19s  
+  ⨯ a round that fails leaves a history the next message can send (item… 0.09s  
+  ⨯ a turn that crashed between the model's answer and the results, and… 0.11s  
+  ⨯ a history window that cuts a tool call off still sends a valid hist… 0.13s  
+  ✓ the checker itself catches each defect the walk found, and a missin… 0.01s  
+  ✓ four tools only: identity and companies are context, not tools (C6)… 0.03s  
+  ⨯ no tool is sent in strict mode with a schema strict mode rejects (a… 0.02s  
+  ✓ get_my_profile returns what GET /me/profile returns, without photo…  0.02s  
+  ✓ list_team_members follows the member-list rule, searches and pages   0.06s  
+  ✓ invite_member can never invite an owner (C2); an admin invites memb… 0.04s  
+  ✓ update_my_profile merges fields, validates with the profile page's…  0.05s  
+  Failed asserting that two arrays are identical.
+  +    0 => 'tools, request 0 (chat): M11 tools.1 is strict but uses properties.email.maxLength',
+  +    1 => 'tools, request 0 (chat): M11 tools.1 is strict but uses properties.name.minLength',
+  +    2 => 'tools, request 0 (chat): M11 tools.1 is strict but uses properties.name.maxLength',
+  +    3 => 'tools, request 0 (chat): M11 tools.2 is strict but uses properties.query.maxLength',
+  +    4 => 'tools, request 0 (chat): M11 tools.2 is strict but uses properties.limit.minimum',
+  +    5 => 'tools, request 0 (chat): M11 tools.2 is strict but uses properties.limit.maximum',
+  +    6 => 'tools, request 0 (chat): M11 tools.2 is strict but uses properties.cursor.maxLength',
+  +    7 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.displayName.minLength',
+  +    8 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.displayName.maxLength',
+  +    9 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.headline.maxLength',
+  +    10 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.bio.maxLength',
+  +    11 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.availability.maxLength',
+  +    12 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.languages.maxItems',
+  +    13 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.languages.items.maxLength',
+  +    14 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.skills.maxItems',
+  +    15 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.skills.items.maxLength',
+  +    16 => 'tools, request 0 (chat): M11 tools.3 is strict but uses properties.roles.maxItems',
+exit=1
+```
+
+Restored from the backup copy.
+
+## W3 — a provider 4xx is logged with the API's error type and message (item 1)
+
+Mutation in `api/app/Domain/Sicala/Conversations/TurnRunner.php`:
+
+```diff
+@@ -224,7 +224,7 @@
+         } catch (ProviderFailed $e) {
+             // The reason, and for a 4xx Anthropic's error type and message (they name the rejected
+             // field); never the request body or the key (walk fixes, item 1; C3).
+-            Log::warning('sicala.provider.failed', ['conversation_id' => $conversation->id, 'reason' => $e->reason, ...$e->upstreamDetail()]);
++            Log::warning('sicala.provider.failed', ['conversation_id' => $conversation->id, 'reason' => $e->reason]);
+             $out->event('error', ['code' => match ($e->reason) {
+                 'key_invalid' => 'sicala_key_invalid',
+                 'rate_limited' => 'sicala_rate_limited',
+```
+
+```
+$ cd api && php vendor/bin/pest tests/Feature/Sicala/SecrecyTest.php
+  ✓ no conversation text, prompt, argument value or key reaches the log… 0.47s  
+  ✓ a failing turn logs the exception class and ids, never its message…  0.04s  
+  ⨯ a provider 4xx is logged with the API's error type and message, nev… 0.04s  
+  Expected: sicala.provider.failed {"conversation_id":"01a1daff-f514-71d6-90d4-da5ce26dd525","reason":"bad_request"}
+  To contain: "reason":"bad_request","status":400,"upstream_type":"invalid_request_error"
+  Tests:    1 failed, 2 passed (29 assertions)
 exit=1
 ```
 

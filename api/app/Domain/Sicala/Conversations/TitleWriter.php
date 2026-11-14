@@ -12,6 +12,7 @@ use App\Domain\Sicala\Support\ApiKey;
 use App\Domain\Sicala\Support\Scope;
 use App\Domain\Sicala\Usage\Budget;
 use App\Domain\Sicala\Usage\UsageRecorder;
+use Illuminate\Support\Facades\Log;
 
 /**
  * A conversation's title, from its first exchange (P1-06, C7). After Sícala's first complete reply,
@@ -63,7 +64,9 @@ final class TitleWriter
                 $result = $stream->getReturn();
                 $this->usage->record($scope, 'sicala_title', $result->model, $conversation->id, $key->source, $result->usage);
                 $title = self::clean($result->text());
-            } catch (ProviderFailed) {
+            } catch (ProviderFailed $e) {
+                // The title falls back to the first message; the failure is logged like a turn's.
+                Log::warning('sicala.title.failed', ['conversation_id' => $conversation->id, 'reason' => $e->reason, ...$e->upstreamDetail()]);
                 $title = null;
             }
         }

@@ -371,6 +371,33 @@ watch(
             :row-key="(r) => String(r.id)"
             :caption="t('sicalaSettings.usage.byFeature')"
           />
+          <h3 class="sicala-settings__sub">{{ t('sicalaSettings.usage.byModel') }}</h3>
+          <PmTable
+            data-test="sicala-by-model"
+            :columns="[
+              { key: 'model', label: t('sicalaSettings.usage.model') },
+              { key: 'calls', label: t('sicalaSettings.usage.calls') },
+              { key: 'input', label: t('sicalaSettings.usage.input') },
+              { key: 'output', label: t('sicalaSettings.usage.output') },
+              { key: 'cacheRead', label: t('sicalaSettings.usage.cacheRead') },
+              { key: 'cacheWrite', label: t('sicalaSettings.usage.cacheWrite') },
+              { key: 'cost', label: t('sicalaSettings.usage.cost') },
+            ]"
+            :rows="
+              usage.byModel.map((m) => ({
+                id: m.model,
+                model: MODEL_LABELS[m.model] ?? m.model,
+                calls: tokens(m.calls),
+                input: tokens(m.inputTokens),
+                output: tokens(m.outputTokens),
+                cacheRead: tokens(m.cacheReadTokens),
+                cacheWrite: tokens(m.cacheWriteTokens),
+                cost: money(m.costMicros),
+              }))
+            "
+            :row-key="(r) => String(r.id)"
+            :caption="t('sicalaSettings.usage.byModel')"
+          />
           <h3 class="sicala-settings__sub">{{ t('sicalaSettings.usage.recent') }}</h3>
           <PmTable
             :columns="[

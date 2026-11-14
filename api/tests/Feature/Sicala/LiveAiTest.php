@@ -1,41 +1,195 @@
 <?php
 
+use App\Domain\Sicala\Models\CompanyMessage;
 use App\Domain\Sicala\Models\CompanyUsageEvent;
 use App\Domain\Sicala\Provider\AnthropicProvider;
 use App\Domain\Sicala\Provider\ModelProvider;
+use App\Domain\Tenancy\Models\Company;
+use App\Domain\Tenancy\Models\Invitation;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 use function Pest\Laravel\patchJson;
 use function Pest\Laravel\postJson;
 
 /*
-| P1-06 D13: the one test that calls Anthropic for real. Opt-in only:
+| P1-06 D13, widened by the walk fixes (item 3): the tests that call Anthropic for real, for what the
+| scripted model cannot show — that Anthropic accepts every kind of request Sícala sends. Opt-in only:
+|
 |   ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
+|
 | phpunit.xml excludes the group, so `composer test` and CI never run it. The key is read from the
-| shell running the test, never from a file. One short call on Haiku 5.5 (well under US$0.01).
+| shell running the test, never from a file. Every call is on Claude Haiku 5.5. Each test prints
+| what it cost (from the recorded usage); a whole run is about one US cent (see the review).
+|
+| When Sícala sends an `error` event, the test fails with the logged provider error: for a 4xx, the
+| API's error type and the message that names the rejected field (item 1).
 */
 
-test('one real call on Haiku 5.5 answers "which companies am I in?" from the context, with no tool call, and records its usage', function () {
-    $key = (string) getenv('ANTHROPIC_API_KEY_LIVE');
-    Artisan::call('sicala:prices');
-    config(['services.anthropic.key' => $key]);
-    app()->instance(ModelProvider::class, new AnthropicProvider);
+/** The provider failures logged during a live test, shown when it fails. */
+final class LiveLog
+{
+    /** @var list<string> */
+    public static array $lines = [];
+}
 
+beforeEach(function () {
+    Mail::fake();
+    Artisan::call('sicala:prices');
+    config(['services.anthropic.key' => (string) getenv('ANTHROPIC_API_KEY_LIVE')]);
+    app()->instance(ModelProvider::class, new AnthropicProvider);
+    LiveLog::$lines = [];
+    Event::listen(MessageLogged::class, function (MessageLogged $e): void {
+        if (str_starts_with($e->message, 'sicala.provider.failed') || str_starts_with($e->message, 'sicala.title.failed') || str_starts_with($e->message, 'sicala.turn.failed')) {
+            LiveLog::$lines[] = $e->message.' '.json_encode($e->context);
+        }
+    });
+});
+
+/**
+ * An owner of a company on Haiku 5.5, with one teammate; returns the headers, a conversation id and
+ * the company.
+ *
+ * @return array{0: array<string, string>, 1: string, 2: Company}
+ */
+function liveCompany(): array
+{
     $company = makeCompany(['name' => 'Acme Films']);
     $owner = memberOf($company, 'owner', ['name' => 'Ana García']);
+    memberOf($company, 'member', ['name' => 'Bruno Díaz']);
     $headers = actingInCompany($owner, $company);
     patchJson('/api/v1/company', ['aiModel' => 'claude-haiku-5-5'], $headers)->assertOk();
-    $id = sicalaConversation($headers, '/api/v1/company/sicala');
 
-    $stream = postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Which companies am I in? Answer in one short sentence.'], $headers)->assertOk();
-    $names = sseNames($stream);
+    return [$headers, sicalaConversation($headers, '/api/v1/company/sicala'), $company];
+}
+
+/**
+ * Reads a live stream; fails with the logged provider error if Sícala sent an `error` event.
+ *
+ * @param  TestResponse<Response>  $response
+ * @return array{names: list<string>, text: string, events: list<array{event: string, data: array<string, mixed>}>}
+ */
+function live(TestResponse $response): array
+{
+    $events = sseEvents($response->assertOk());
+    $names = array_column($events, 'event');
+    if (in_array('error', $names, true)) {
+        $error = sseEvent($response, 'error');
+        throw new RuntimeException('Sícala sent an error event '.json_encode($error).'. Logged: '.implode(' | ', LiveLog::$lines));
+    }
     $text = '';
-    foreach (sseEvents($stream) as $e) {
+    foreach ($events as $e) {
         $text .= $e['event'] === 'text.delta' && is_string($e['data']['text'] ?? null) ? $e['data']['text'] : '';
     }
 
-    expect($names)->not->toContain('error')
-        ->and($names)->not->toContain('tool.status')
-        ->and($text)->toContain('Acme')
-        ->and(inCompany($company, fn () => CompanyUsageEvent::query()->where('feature', 'sicala')->where('model', 'claude-haiku-5-5')->sum('cost_micros')))->toBeGreaterThan(0);
+    return ['names' => $names, 'text' => $text, 'events' => $events];
+}
+
+/** Prints what the test's calls cost, from the recorded usage. */
+function reportCost(Company $company, string $label): void
+{
+    $micros = (int) inCompany($company, fn () => CompanyUsageEvent::query()->sum('cost_micros'));
+    $calls = (int) inCompany($company, fn () => CompanyUsageEvent::query()->count());
+    fwrite(STDERR, sprintf("\n  live-ai %s: %d calls, US$%.5f\n", $label, $calls, $micros / 1_000_000));
+}
+
+/**
+ * The data of the first event with this name in a live turn ([] when there is none).
+ *
+ * @param  array{names: list<string>, text: string, events: list<array{event: string, data: array<string, mixed>}>}  $turn
+ * @return array<string, mixed>
+ */
+function liveEvent(array $turn, string $name): array
+{
+    foreach ($turn['events'] as $e) {
+        if ($e['event'] === $name) {
+            return $e['data'];
+        }
+    }
+
+    return [];
+}
+
+/** @return list<array{name: string, input: mixed}> every tool call the model made in the conversation */
+function liveToolCalls(Company $company, string $conversationId): array
+{
+    $calls = [];
+    foreach (inCompany($company, fn () => CompanyMessage::query()->where('conversation_id', $conversationId)->where('role', 'assistant')->orderBy('created_at')->get()) as $m) {
+        foreach ($m->content as $block) {
+            if (($block['type'] ?? null) === 'tool_use') {
+                $calls[] = ['name' => is_string($block['name'] ?? null) ? $block['name'] : '', 'input' => $block['input'] ?? null];
+            }
+        }
+    }
+
+    return $calls;
+}
+
+test('"which companies am I in?" is answered from the context, with no tool call, and its usage is recorded', function () {
+    [$headers, $id, $company] = liveCompany();
+
+    $turn = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Which companies am I in? Answer in one short sentence.'], $headers));
+
+    expect($turn['names'])->not->toContain('tool.status')
+        ->and($turn['text'])->toContain('Acme')
+        ->and(inCompany($company, fn () => CompanyUsageEvent::query()->where('feature', 'sicala')->sum('cost_micros')))->toBeGreaterThan(0);
+    reportCost($company, 'context answer');
+})->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');
+
+test('read tools round trip: a call with no arguments and one with arguments, the answer, then a second message', function () {
+    [$headers, $id, $company] = liveCompany();
+
+    $turn = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'First call get_my_profile (it takes no arguments). Then call list_team_members with the query "Bruno". Then tell me, in one short sentence, my display name and Bruno\'s role.'], $headers));
+    $calls = liveToolCalls($company, $id);
+    $names = array_column($calls, 'name');
+
+    expect($names)->toContain('get_my_profile')
+        ->and($names)->toContain('list_team_members')
+        ->and(collect($calls)->firstWhere('name', 'list_team_members')['input'] ?? null)->toHaveKey('query')
+        ->and($turn['text'])->toContain('Bruno');
+
+    // A second message in the same conversation: the whole history, tool rounds included, is sent again.
+    $again = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Thanks. In one word: what is my role in this company?'], $headers));
+    expect(mb_strtolower($again['text']))->toContain('owner');
+    reportCost($company, 'read tools');
+})->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');
+
+test('a real proposal, confirmed: the invitation is made, the model goes on, and a second message works', function () {
+    [$headers, $id, $company] = liveCompany();
+
+    $turn = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Invite lucia@example.test, named Lucía Pérez, to this company as a member.'], $headers));
+    $proposal = liveEvent($turn, 'tool.proposal');
+    expect($proposal['tool'] ?? null)->toBe('invite_member')
+        ->and(data_get($proposal, 'summary.email'))->toBe('lucia@example.test')
+        ->and(data_get($proposal, 'summary.role'))->toBe('member');
+
+    $runId = is_string($proposal['runId'] ?? null) ? $proposal['runId'] : '';
+    $confirmed = live(postJson("/api/v1/company/sicala/tool-runs/{$runId}/confirm", [], $headers));
+    expect(liveEvent($confirmed, 'tool.result')['status'] ?? null)->toBe('executed')
+        ->and(inCompany($company, fn () => Invitation::query()->where('email', 'lucia@example.test')->exists()))->toBeTrue();
+
+    $again = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Thanks. Reply with just: ok'], $headers));
+    expect($again['text'])->not->toBe('');
+    reportCost($company, 'proposal confirmed');
+})->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');
+
+test('a real proposal, rejected: nothing is made, the model is told, and a second message works', function () {
+    [$headers, $id, $company] = liveCompany();
+
+    $turn = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Invite marta@example.test, named Marta Ruiz, to this company as a member.'], $headers));
+    $proposal = liveEvent($turn, 'tool.proposal');
+    expect($proposal['tool'] ?? null)->toBe('invite_member');
+
+    $runId = is_string($proposal['runId'] ?? null) ? $proposal['runId'] : '';
+    $rejected = live(postJson("/api/v1/company/sicala/tool-runs/{$runId}/reject", [], $headers));
+    expect(liveEvent($rejected, 'tool.result')['status'] ?? null)->toBe('rejected')
+        ->and(inCompany($company, fn () => Invitation::query()->count()))->toBe(0);
+
+    $again = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Fine. Was anyone invited? Answer yes or no.'], $headers));
+    expect(mb_strtolower($again['text']))->toContain('no');
+    reportCost($company, 'proposal rejected');
 })->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');

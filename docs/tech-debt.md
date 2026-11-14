@@ -42,6 +42,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-041 | No server-side refusal fallback: a refused request is not retried on another model | open | The first refusals seen in production usage |
 | TD-042 | No account export or erasure command yet; Sícala's rules are stated in pii-map | open | The account export and erasure work (PHASES.md "account export and erasure working") |
 | TD-043 | Sícala's streamed events are a shared JSON contract, not a formal schema in the OpenAPI spec | open | A second streaming endpoint, or a client generated from a schema for streams |
+| TD-044 | The Sícala panel is a modal dialog on desktop; the plan and the prototype have it beside the page | open — decision with Pedram | Pedram's answer, or P1-07 at the latest |
 
 ## Entry template
 
@@ -552,3 +553,17 @@ a ritual that was skipped, named.
 - Mitigation today: the parser drops any event that is not in the contract or not of its shape.
 - Triggered by: a second streaming endpoint, or a decision to generate stream types (for example
   from AsyncAPI or a JSON Schema per event).
+
+### TD-044 — The Sícala panel is a modal dialog on desktop
+- Where: `web/src/shared/sicala/SicalaPanel.vue`
+- What we accepted: 2026-11-14, P1-06 (review deviation 3). On desktop the panel is a modal
+  dialog: focus stays in it, and the page behind cannot be used while it is open. The plan (D12)
+  and the prototype (1314–1331) have it beside the page, non-modal, so a person can read or work
+  on the page while talking to Sícala.
+- Risk: none for safety. The person cannot look at the page while asking about it, and closing and
+  reopening the panel interrupts work.
+- Mitigation today: the panel opens and closes in one click (and Escape); the conversation is kept.
+- Decision open with Pedram: keep it modal, or make it a non-modal side panel (focus management,
+  `aria-modal` off, the page narrowed or overlapped, `expectOverlay` updated).
+- Triggered by: Pedram's answer, or P1-07 at the latest.
+

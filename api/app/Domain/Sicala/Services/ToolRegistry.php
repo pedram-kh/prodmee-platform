@@ -54,6 +54,10 @@ final class ToolRegistry
     /**
      * The tool definitions sent to the model, in a stable order (part of the cached prefix).
      *
+     * Not `strict`: strict mode rejects the length and range limits our schemas carry (minLength,
+     * maxLength, minimum, maximum, maxItems) with a 400 before the model runs (found on Pedram's
+     * walk, P1-06). The server validates every input with the API's own rules instead (validate()).
+     *
      * @return list<array<string, mixed>>
      */
     public function definitions(ToolContext $context): array
@@ -62,7 +66,6 @@ final class ToolRegistry
             'name' => $t->name(),
             'description' => $t->description(),
             'input_schema' => $t->schema(),
-            'strict' => true,
         ], $this->offered($context));
     }
 

@@ -94,6 +94,7 @@ final class Conversations
             }
         }
 
-        return array_map(fn (Message $m) => $m->wire(), $messages);
+        // Sent as the API accepts it, whatever a failed turn left behind (WireTranscript).
+        return WireTranscript::repair(array_map(fn (Message $m) => $m->wire(), $messages));
     }
 }

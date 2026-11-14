@@ -23,6 +23,7 @@ use Anthropic\Messages\ThinkingDelta;
 use Anthropic\Messages\ToolUseBlock;
 use Generator;
 use Psr\Http\Client\ClientInterface;
+use stdClass;
 
 /**
  * Anthropic through its official PHP SDK (P1-06, D2; P1 = A). The only class that talks to a
@@ -50,22 +51,7 @@ final class AnthropicProvider implements ModelProvider
             openTelemetry: false,
         );
 
-        // The stored messages and tools are already Anthropic's wire format, so they go into the body
-        // as they are (the SDK merges extraBodyParams into its serialized body with array_replace).
-        // The fixed system prompt and the tools are one cached prefix; the top-level cache_control
-        // adds a second breakpoint on the last message, so the history is cached too.
-        $body = [
-            'system' => [['type' => 'text', 'text' => $request->system, 'cache_control' => ['type' => 'ephemeral']]],
-            'messages' => $request->messages,
-            'cache_control' => ['type' => 'ephemeral'],
-        ];
-        if ($request->tools !== []) {
-            $body['tools'] = $request->tools;
-            $body['tool_choice'] = ['type' => 'auto'];
-        }
-        if ($request->effort !== null) {
-            $body['output_config'] = ['effort' => $request->effort];
-        }
+        $body = self::body($request);
 
         /** @var array<int, array<string, mixed>> $blocks */
         $blocks = [];
@@ -125,13 +111,15 @@ final class AnthropicProvider implements ModelProvider
                 }
                 yield $piece;
             }
-        } catch (AuthenticationException|PermissionDeniedException) {
-            throw new ProviderFailed('key_invalid');
-        } catch (RateLimitException) {
-            throw new ProviderFailed('rate_limited');
-        } catch (BadRequestException) {
-            throw new ProviderFailed('bad_request');
-        } catch (APIStatusException|APIConnectionException) {
+        } catch (AuthenticationException|PermissionDeniedException $e) {
+            throw self::failed('key_invalid', $e);
+        } catch (RateLimitException $e) {
+            throw self::failed('rate_limited', $e);
+        } catch (BadRequestException $e) {
+            throw self::failed('bad_request', $e);
+        } catch (APIStatusException $e) {
+            throw self::failed('unavailable', $e);
+        } catch (APIConnectionException) {
             throw new ProviderFailed('unavailable');
         }
 
@@ -154,5 +142,66 @@ final class AnthropicProvider implements ModelProvider
             cacheWrite5mTokens: $usage->cacheWrite5mTokens,
             cacheWrite1hTokens: $usage->cacheWrite1hTokens,
         ), $model);
+    }
+
+    /**
+     * The request body beyond model and max_tokens, as sent (through the SDK's extraBodyParams).
+     *
+     * @return array<string, mixed>
+     */
+    public static function body(ProviderRequest $request): array
+    {
+        // The stored messages and tools are already Anthropic's wire format, so they go into the body
+        // as they are (the SDK merges extraBodyParams into its serialized body with array_replace).
+        // The fixed system prompt and the tools are one cached prefix; the top-level cache_control
+        // adds a second breakpoint on the last message, so the history is cached too.
+        $body = [
+            'system' => [['type' => 'text', 'text' => $request->system, 'cache_control' => ['type' => 'ephemeral']]],
+            'messages' => array_map(self::wireMessage(...), $request->messages),
+            'cache_control' => ['type' => 'ephemeral'],
+        ];
+        if ($request->tools !== []) {
+            $body['tools'] = $request->tools;
+            $body['tool_choice'] = ['type' => 'auto'];
+        }
+        if ($request->effort !== null) {
+            $body['output_config'] = ['effort' => $request->effort];
+        }
+
+        return $body;
+    }
+
+    /**
+     * The failure as a code. A 4xx answer keeps Anthropic's error type and message, which name what
+     * was rejected (logged; see ProviderFailed); a 5xx keeps the status only.
+     */
+    private static function failed(string $reason, APIStatusException $e): ProviderFailed
+    {
+        $status = $e->status;
+        $client = $status !== null && $status >= 400 && $status < 500;
+
+        return new ProviderFailed($reason, $status, $client ? $e->getType() : null, $client ? $e->getAPIMessage() : null);
+    }
+
+    /**
+     * A stored message as the API needs it. A tool call with no arguments is stored with an empty
+     * array as its input, which PHP encodes as JSON `[]`; the API requires an object and answers 400
+     * (found on Pedram's walk, P1-06: every turn after a no-argument tool call failed).
+     *
+     * @param  array<string, mixed>  $message
+     * @return array<string, mixed>
+     */
+    private static function wireMessage(array $message): array
+    {
+        if (is_array($message['content'] ?? null)) {
+            $message['content'] = array_map(
+                fn (mixed $block): mixed => is_array($block) && ($block['type'] ?? null) === 'tool_use' && ($block['input'] ?? null) === []
+                    ? [...$block, 'input' => new stdClass]
+                    : $block,
+                $message['content'],
+            );
+        }
+
+        return $message;
     }
 }

@@ -67,6 +67,25 @@ test('four tools only: identity and companies are context, not tools (C6); each 
         ->and(offeredTo($owner))->toBe(['get_my_profile', 'update_my_profile']);
 });
 
+// Pedram's walk (P1-06): every turn failed with a 400 because the tools were sent `strict` with
+// length and range limits in their schemas. The scripted model accepts anything, so the rule is
+// checked here, on every definition any person can be offered.
+test('no tool is sent in strict mode with a schema strict mode rejects (a 400 from the API)', function () {
+    $company = makeCompany();
+    $problems = [];
+    foreach ([[memberOf($company, 'owner'), $company], [memberOf($company, 'admin'), $company], [memberOf($company, 'member'), $company], [User::factory()->create(), null]] as [$user, $in]) {
+        foreach (app(ToolRegistry::class)->definitions(toolContext($user, $in)) as $definition) {
+            if (($definition['strict'] ?? false) === true) {
+                foreach (strictSchemaRejects($definition['input_schema']) as $keyword) {
+                    $problems[] = (is_string($definition['name']) ? $definition['name'] : '?').": {$keyword}";
+                }
+            }
+        }
+    }
+
+    expect($problems)->toBe([]);
+});
+
 test('get_my_profile returns what GET /me/profile returns, without photo URLs', function () {
     $user = User::factory()->create(['name' => 'Ana García']);
     getJson('/api/v1/me/profile', signedInHeaders($user))->assertOk();

@@ -172,6 +172,10 @@ deletions, API-key changes, flag changes, Sícala tool runs.
   logs, errors, activity rows or the spec (tested with marker keys).
 - **Logs and activity (C3)** hold ids, tool names, statuses and token counts only. A failed turn
   logs the exception's class and code, never its message, which can carry content.
+- **One exception (P1-06 walk fixes):** when Anthropic refuses a request with a 4xx,
+  `sicala.provider.failed` and `sicala.title.failed` also log its error `type` and `message`,
+  because they name the rejected field. Any `sk-ant-` string is redacted and the message is capped
+  at 500 characters. The request body and the key are never logged (`SecrecyTest`).
 - **Cost.** A monthly cap per company ($50; platform key only) and per person ($5), checked before
   every model call; 10 messages a minute and 200 a day per person; at most 6 tool rounds and
   4,096 output tokens per call.

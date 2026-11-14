@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * A month of Sícala usage (P1-06, D12; the prototype's Settings → Usage, 4198–4217): totals, by
- * person, by feature, and the most recent calls. Names are resolved when read. Usage is a billing
+ * person, by feature, by model (added on Pedram's walk, W9), and the most recent calls. Names are resolved when read. Usage is a billing
  * record: there is no reset.
  */
 final class UsageReport
@@ -19,7 +19,7 @@ final class UsageReport
     public function __construct(private readonly Budget $budget, private readonly Accounts $accounts) {}
 
     /**
-     * @return array{month: string, capMicros: int, spentMicros: int, percent: int, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}, byPerson: list<array{userId: string|null, name: string|null, calls: int, costMicros: int}>, byFeature: list<array{feature: string, calls: int, costMicros: int}>, recent: list<array{createdAt: string, feature: string, model: string, userId: string|null, name: string|null, keySource: string, inputTokens: int, outputTokens: int, costMicros: int}>}
+     * @return array{month: string, capMicros: int, spentMicros: int, percent: int, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}, byPerson: list<array{userId: string|null, name: string|null, calls: int, costMicros: int}>, byFeature: list<array{feature: string, calls: int, costMicros: int}>, byModel: list<array{model: string, calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}>, recent: list<array{createdAt: string, feature: string, model: string, userId: string|null, name: string|null, keySource: string, inputTokens: int, outputTokens: int, costMicros: int}>}
      */
     public function month(Scope $scope, Carbon $month): array
     {
@@ -38,6 +38,7 @@ final class UsageReport
         $totals = ['calls' => 0, 'inputTokens' => 0, 'outputTokens' => 0, 'cacheReadTokens' => 0, 'cacheWriteTokens' => 0, 'costMicros' => 0];
         $byPerson = [];
         $byFeature = [];
+        $byModel = [];
         foreach ($rows as $r) {
             $totals['calls']++;
             $totals['inputTokens'] += $r->input_tokens;
@@ -52,12 +53,21 @@ final class UsageReport
             $byFeature[$r->feature] ??= ['feature' => $r->feature, 'calls' => 0, 'costMicros' => 0];
             $byFeature[$r->feature]['calls']++;
             $byFeature[$r->feature]['costMicros'] += $r->cost_micros;
+            $byModel[$r->model] ??= ['model' => $r->model, 'calls' => 0, 'inputTokens' => 0, 'outputTokens' => 0, 'cacheReadTokens' => 0, 'cacheWriteTokens' => 0, 'costMicros' => 0];
+            $byModel[$r->model]['calls']++;
+            $byModel[$r->model]['inputTokens'] += $r->input_tokens;
+            $byModel[$r->model]['outputTokens'] += $r->output_tokens;
+            $byModel[$r->model]['cacheReadTokens'] += $r->cache_read_tokens;
+            $byModel[$r->model]['cacheWriteTokens'] += $r->cache_write_5m_tokens + $r->cache_write_1h_tokens;
+            $byModel[$r->model]['costMicros'] += $r->cost_micros;
         }
         $sort = fn (array $a, array $b): int => $b['costMicros'] <=> $a['costMicros'];
         $byPerson = array_values($byPerson);
         usort($byPerson, $sort);
         $byFeature = array_values($byFeature);
         usort($byFeature, $sort);
+        $byModel = array_values($byModel);
+        usort($byModel, $sort);
 
         return [
             'month' => $start->format('Y-m'),
@@ -67,6 +77,7 @@ final class UsageReport
             'totals' => $totals,
             'byPerson' => $byPerson,
             'byFeature' => $byFeature,
+            'byModel' => $byModel,
             'recent' => array_map(fn (UsageEvent $r): array => [
                 'createdAt' => $r->created_at->toIso8601String(),
                 'feature' => $r->feature,

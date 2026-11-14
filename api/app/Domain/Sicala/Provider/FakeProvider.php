@@ -16,6 +16,7 @@ use RuntimeException;
  * - rules: [{match: regex, turns: [...]}] from a JSON file (e2e). A chat call answers with the first
  *   rule matching the latest user text; the turn is the number of assistant messages already sent
  *   since that text, so a reply after a confirmed tool continues the same rule.
+ * A turn ['fail' => reason] throws ProviderFailed with that reason instead of answering.
  * Title calls (purpose `title`) answer from titles() or "Fake title", without using the queue.
  * Every request is recorded, so tests can check what reached the model.
  */
@@ -82,6 +83,10 @@ final class FakeProvider implements ModelProvider
         }
 
         $turn = $this->nextTurn($request);
+        // A scripted failure: ['fail' => 'bad_request'] fails this call (walk fixes, item 2).
+        if (is_string($turn['fail'] ?? null)) {
+            throw new ProviderFailed($turn['fail']);
+        }
         $content = [];
         $n = 0;
         /** @var list<array<string, mixed>> $blocks */

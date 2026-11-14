@@ -86,9 +86,20 @@ Status: v1.4 · 2026-11-14 (P1-06: Sícala's scripted model and the live test) �
     cache layout;
   - `AnthropicProviderTest` drives the real SDK adapter through a scripted PSR-18 client: the wire
     format, the key header, and the usage mapping;
-  - one opt-in test (`--group=live-ai`, `LiveAiTest`) makes one real Haiku 5.5 call with
-    `ANTHROPIC_API_KEY_LIVE` from the shell. `phpunit.xml` excludes the group, so CI never runs
-    it.
+  - **the fake accepts any request, so it cannot show that Anthropic would** (two walk defects in
+    P1-06 passed every gate). Every request body Sícala can produce is checked offline against the
+    Messages API rules written in `api/tests/MessagesApi.php` (`MessagesApiContractTest`). It is
+    the exact bytes the SDK would send, produced through the real routes and the real adapter;
+  - the opt-in live group (`--group=live-ai`, `LiveAiTest`, Haiku 5.5, `ANTHROPIC_API_KEY_LIVE`
+    from the shell) proves the rest against the real API:
+    - a context answer;
+    - a read-tool round trip (no arguments and with arguments) and a second message;
+    - a proposal confirmed;
+    - a proposal rejected.
+
+    A full run costs about US$0.01, and each test prints its own cost. `phpunit.xml` excludes the
+    group, so CI never runs it. It is run with a real key before a chunk that changes Sícala's
+    requests is cleared.
 - Mail: rendered for real in tests; only sending is faked.
 - Coverage is not a target; every rule in a spec has at least one test that names it.
 - **Where tests run (since P0-02):** locally against `docker compose up -d --wait`, and in CI

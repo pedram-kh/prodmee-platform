@@ -61,17 +61,17 @@ test('the company key: owners only, write-only, last four shown, recorded withou
         ->and(inCompany($company, fn () => CompanyActivity::query()->where('event', 'company.ai_key_removed')->count()))->toBe(1);
 });
 
-test('the usage summary by month, person and feature matches the usage rows; members cannot see it', function () {
+test('the usage summary by month, person, feature and model matches the usage rows; members cannot see it', function () {
     artisan('sicala:prices');
     $company = makeCompany();
     $owner = memberOf($company, 'owner', ['name' => 'Olga Owner']);
     $member = memberOf($company, 'member', ['name' => 'Mario Member']);
-    $row = fn (User $u, string $feature, int $cost, string $source = 'platform') => inCompany($company, fn () => CompanyUsageEvent::query()->create([
-        'user_id' => $u->id, 'feature' => $feature, 'model' => 'claude-sonnet-5-5', 'key_source' => $source,
+    $row = fn (User $u, string $feature, int $cost, string $source = 'platform', string $model = 'claude-sonnet-5-5') => inCompany($company, fn () => CompanyUsageEvent::query()->create([
+        'user_id' => $u->id, 'feature' => $feature, 'model' => $model, 'key_source' => $source,
         'input_tokens' => 100, 'output_tokens' => 10, 'cache_read_tokens' => 1000, 'cache_write_5m_tokens' => 50, 'cost_micros' => $cost, 'currency' => 'USD',
     ]));
     $row($owner, 'sicala', 3_000);
-    $row($owner, 'sicala_title', 20);
+    $row($owner, 'sicala_title', 20, 'platform', 'claude-haiku-5-5');
     $row($member, 'sicala', 5_000);
     $row($member, 'sicala', 7_000, 'company');
     // Last month: not in this month's report.
@@ -87,6 +87,11 @@ test('the usage summary by month, person and feature matches the usage rows; mem
         ->toBe([['Mario Member', 2, 12_000], ['Olga Owner', 2, 3_020]])
         ->and(array_map(fn (mixed $f): array => [data_get($f, 'feature'), data_get($f, 'calls')], (array) $report->json('data.byFeature')))
         ->toBe([['sicala', 3], ['sicala_title', 1]])
+        // By model (Pedram's walk, W9): calls, tokens and cost per model, most expensive first.
+        ->and($report->json('data.byModel'))->toBe([
+            ['model' => 'claude-sonnet-5-5', 'calls' => 3, 'inputTokens' => 300, 'outputTokens' => 30, 'cacheReadTokens' => 3000, 'cacheWriteTokens' => 150, 'costMicros' => 15_000],
+            ['model' => 'claude-haiku-5-5', 'calls' => 1, 'inputTokens' => 100, 'outputTokens' => 10, 'cacheReadTokens' => 1000, 'cacheWriteTokens' => 50, 'costMicros' => 20],
+        ])
         ->and(count((array) $report->json('data.recent')))->toBe(4);
 
     $last = now()->subMonth()->format('Y-m');

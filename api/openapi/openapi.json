@@ -6155,6 +6155,44 @@
                                                         ]
                                                     }
                                                 },
+                                                "byModel": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "model": {
+                                                                "type": "string"
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "inputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "outputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cacheReadTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cacheWriteTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "model",
+                                                            "calls",
+                                                            "inputTokens",
+                                                            "outputTokens",
+                                                            "cacheReadTokens",
+                                                            "cacheWriteTokens",
+                                                            "costMicros"
+                                                        ]
+                                                    }
+                                                },
                                                 "recent": {
                                                     "type": "array",
                                                     "items": {
@@ -6216,6 +6254,7 @@
                                                 "totals",
                                                 "byPerson",
                                                 "byFeature",
+                                                "byModel",
                                                 "recent"
                                             ]
                                         }
@@ -6380,6 +6419,44 @@
                                                         ]
                                                     }
                                                 },
+                                                "byModel": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "model": {
+                                                                "type": "string"
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "inputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "outputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cacheReadTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cacheWriteTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "model",
+                                                            "calls",
+                                                            "inputTokens",
+                                                            "outputTokens",
+                                                            "cacheReadTokens",
+                                                            "cacheWriteTokens",
+                                                            "costMicros"
+                                                        ]
+                                                    }
+                                                },
                                                 "recent": {
                                                     "type": "array",
                                                     "items": {
@@ -6441,6 +6518,7 @@
                                                 "totals",
                                                 "byPerson",
                                                 "byFeature",
+                                                "byModel",
                                                 "recent"
                                             ]
                                         }

@@ -222,7 +222,9 @@ final class TurnRunner
 
             return $stream->getReturn();
         } catch (ProviderFailed $e) {
-            Log::warning('sicala.provider.failed', ['conversation_id' => $conversation->id, 'reason' => $e->reason]);
+            // The reason, and for a 4xx Anthropic's error type and message (they name the rejected
+            // field); never the request body or the key (walk fixes, item 1; C3).
+            Log::warning('sicala.provider.failed', ['conversation_id' => $conversation->id, 'reason' => $e->reason, ...$e->upstreamDetail()]);
             $out->event('error', ['code' => match ($e->reason) {
                 'key_invalid' => 'sicala_key_invalid',
                 'rate_limited' => 'sicala_rate_limited',

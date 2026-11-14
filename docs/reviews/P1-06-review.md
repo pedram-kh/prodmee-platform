@@ -27,6 +27,7 @@ Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23
 | Model choice | Partly | A select (4189–4191), but per company, owners and admins only: Sonnet 5.5 (default), Opus 5.5, Haiku 5.5. The prototype's models are retired |
 | API key | Partly | Settings → API Key (4171–4193), but per company, owners only, encrypted on the server, last four shown, never in the browser |
 | Settings → Usage | Partly | Totals, by person, by feature, recent activity (4198–4217), but per company and month, at each model's real prices including cached tokens. "Reset counters" removed |
+| Usage by model | Not in the prototype (added on Pedram's walk, W9) | Settings → Sícala → Usage: calls, input and output tokens, cache reads and writes, and cost per model for the chosen month, beside by person and by feature |
 | Monthly budget and the 80% warning | Not in the prototype | $50 per company (platform key only), $5 personal; a warning in the panel and one notification to owners and admins at 80% |
 | Rate limit | Not in the prototype | 10 messages a minute, 200 a day per person |
 | `sicala.enabled` | Not in the prototype | Company flag, on by default; off hides the orb and refuses the API |
@@ -321,16 +322,151 @@ application refuses.
 This section, the break-reverts in `P1-06-break-reverts.md`, the dev database evidence, and the F1
 trap in the resumption notes.
 
+## Walk fixes (W1–W5)
+
+Pedram's walk with a real key failed at W2: every message ended in "Something went wrong in
+Sícala". It was two defects, one after the other. Neither showed in any automated gate.
+
+### The two defects
+
+1. **Every tool was sent `strict`** (`ToolRegistry::definitions`). Strict mode rejects
+   `minLength`, `maxLength`, `minimum`, `maximum` and `maxItems`, which our schemas use, so
+   Anthropic answered 400 before the model ran. The log showed only `reason: bad_request`. The
+   cause was found by capturing the exact HTTP body the SDK sends and checking it against the
+   API's structured-outputs rules.
+2. **A tool call with no arguments went back as `"input": []`.** With strict gone, round 1 worked:
+   the model called `list_team_members` with no arguments. We stored the input as an empty PHP
+   array, and PHP encodes that as a JSON array. Round 2 (sending the result back) got a 400, and
+   so did every later message in that conversation. Found from the database: the stored block's
+   input was `array`.
+
+### Why no gate caught them
+
+Every automated test, and the e2e suite, uses `FakeProvider`, which accepts any request. The
+adapter tests drove the real SDK through a scripted transport but checked that our fields arrived,
+not that Anthropic would accept them. The live test made one call with no tools used. So nothing
+ever checked a request against the API's rules, and nothing real ever sent a tool result back.
+My review compounded it: deviation 2 described `strict` as off, without checking the code.
+
+### What changed
+
+- **W1. The defects.**
+  - Tools are sent without `strict`, and `ToolsTest` fails if any offered tool is strict with a
+    keyword strict mode rejects.
+  - `AnthropicProvider::wireMessage` sends an empty tool input as `{}`. This happens at send time,
+    so conversations already stored are fixed too.
+  - `AnthropicProviderTest` checks the raw body.
+- **W2. A rejected request leaves a trace (item 1).**
+  - For a 4xx, `ProviderFailed` carries Anthropic's error `type` and `message`. These name the
+    rejected field and are not conversation text.
+  - Any `sk-ant-` string is redacted and the message is capped at 500 characters.
+  - `sicala.provider.failed` and the new `sicala.title.failed` log them beside the reason and the
+    status. They never log the request body or the key.
+  - The exception's own message stays the code, so nothing upstream reaches `report()` or the
+    error renderer.
+  - `SecrecyTest` proves the line has the type and message and no text or key.
+  - This changes C3's "ids, tool names, statuses and token counts only" for this one line, as
+    ruled in the walk-fix review.
+- **W3. Recovery (item 2).**
+  - `WireTranscript::repair` runs on every history sent. A tool call without a result gets an error
+    result ("No result was recorded for this call. Nothing was changed."). A result whose call the
+    history window cut off is dropped. Results come first in their message, and empty text blocks
+    are dropped.
+  - Nothing stored is rewritten.
+  - The repair closes three holes, and the contract test covers all three:
+    - a turn that crashes between the model's answer and the results;
+    - a proposal that **expires** (confirming it is refused and no result was ever stored, so the
+      next message would have been another 400; the break-revert shows it);
+    - a history window that starts after a call.
+  - A round-2 provider failure was already valid (its results are stored before the call), and
+    its test stays.
+- **W4. The offline contract (item 4).**
+  - `tests/MessagesApi.php` encodes the Messages API rules that can be checked offline, M1–M14:
+    - fields;
+    - model and stream;
+    - system;
+    - message order and roles;
+    - mid-conversation `system` placement;
+    - non-empty text;
+    - tool_use ids, names and object inputs;
+    - every call answered next, results first;
+    - every result has its call;
+    - thinking signatures;
+    - tool schemas and strict;
+    - `tool_choice`;
+    - effort;
+    - cache breakpoints.
+  - `MessagesApiContractTest` produces every kind of request through the real routes on the fake.
+    It then sends each through the real adapter (`wireBody`), with no network, and checks the
+    exact bytes. The kinds of request:
+    - the first round;
+    - a tool round without and with arguments;
+    - after a rejection, a confirm and a superseded proposal;
+    - after a failed round;
+    - after a crash and after an expired proposal;
+    - a cut history window;
+    - the title calls.
+  - It also checks that the checker catches both walk defects and a missing result.
+- **W5. The live group (item 3).** `--group=live-ai` now has four tests, all on Haiku 5.5:
+  - the context answer with no tool;
+  - a read-tool round trip: `get_my_profile` with no arguments and `list_team_members` with a
+    query, the answer, then a second message in the same conversation;
+  - a real proposal confirmed (the invitation exists, the model goes on, then a second message);
+  - a real proposal rejected (nothing made, the model told, then a second message).
+
+  A test that gets an `error` event fails with the logged provider error, so a 400 shows its
+  field. Each test prints its own measured cost.
+
+  **Cost of a full run:** about 15 calls (4 title calls included). Each call is about 4,000 input
+  tokens (system prompt, four tools and history) at $0.10 per million, and a few hundred output
+  tokens at $0.50 per million. That is about US$0.01 for the run; even with long thinking on every
+  call it stays under US$0.05.
+
+### The addition from the walk (W9): usage by model
+
+Pedram asked for usage broken down by model as well:
+- **API:** `UsageReport` adds `byModel`: calls, input and output tokens, cache reads and writes,
+  and cost per model for the month, most expensive first. It is in the `@response` of
+  `GET /sicala/usage`, so the OpenAPI spec and the generated client carry it.
+- **Web:** a "By model" table on Settings → Sícala → Usage, between by-feature and recent
+  activity. Model names come from the same labels as the model picker; EN and ES.
+- **Tests:** `SicalaSettingsTest` checks `byModel` against the usage rows, with two models.
+  `SicalaSettingsPage.spec` checks the table's rows, including a sub-cent cost.
+- The P1-06 screenshot `28-sicala-settings` predates the table.
+
+### Gate board
+
+On the staged walk-fix tree: `P1-06-gate-board.txt` (full output, verbatim; replaces the review-fix
+run), full logs in `.gate-board/2026-11-14T17-00-29Z`. All 19 gates exit 0. `composer test` has
+508 tests (2831 assertions): 499 before, plus 9 for the walk fixes. Larastan reports no errors. The
+web suite has 129 tests. `e2e` and `e2e:dev` each passed 16 of 16 (51.7 s and 54.0 s). Both smoke
+tests and actionlint pass. The live group is excluded from this run.
+
+### Break-reverts
+
+W1a, W1b, W2a and W3 (in `P1-06-break-reverts.md`) all fail as expected; none survived.
+
+### Not covered
+
+- An offline checker covers only rules written down. The live group is the only proof that
+  Anthropic accepts these requests, and it runs only when Pedram runs it.
+- The model's choices in the live tests (which tool it calls, with which arguments) vary between
+  runs. A live test can fail because the model chose differently, not because a request was
+  rejected. Its failure message says which.
+
 ## Deviations and honest limits
 
 1. **No server-side refusal fallback** (the plan had it on; TD-041). When it acts, part of a reply
    comes from another model with usage split per model, which per-call pricing does not handle. A
    refusal shows "Sícala could not answer that".
-2. **Tools are sent without `strict: true`.** Strict mode constrains schemas (every property
-   required), and our tools have optional fields. The server validates every input with the API's
-   rules anyway.
-3. **The panel is a modal dialog on desktop too** (the plan said non-modal). Focus stays in the
-   panel while it is open; Escape and ✕ close it.
+2. **Tools are sent without `strict: true`, since the walk fixes.** This item first said so while
+   the code did the opposite: `ToolRegistry` marked every tool `strict`, which was walk defect 1
+   below. The stated reason was also wrong. Strict mode does allow optional properties; what it
+   rejects are the length and range limits our schemas carry. The server validates every input
+   with the API's own rules either way (`ToolRegistry::validate`).
+3. **The panel is a modal dialog on desktop too** (the plan and the prototype have it beside the
+   page). Focus stays in the panel while it is open; Escape and ✕ close it. A decision open with
+   Pedram: TD-044, due by P1-07 at the latest.
 4. **The SSE events are not in the OpenAPI spec** (the plan had a `SicalaStreamEvent` schema).
    Since review fix F2 they are a shared contract checked from both sides; a formal schema is
    TD-043.
@@ -362,6 +498,7 @@ trap in the resumption notes.
 - TD-041: no refusal fallback.
 - TD-042: export and erasure.
 - TD-043: the stream events have no formal schema (review fix F2).
+- TD-044: the panel is modal on desktop; a decision open with Pedram (walk).
 - TD-030 widened (P13).
 
 ## For Pedram's walk

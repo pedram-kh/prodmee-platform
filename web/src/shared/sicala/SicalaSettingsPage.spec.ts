@@ -44,6 +44,26 @@ const usage = {
   },
   byPerson: [{ userId: 'u1', name: 'Ana García', calls: 3, costMicros: 12_400_000 }],
   byFeature: [{ feature: 'sicala', calls: 3, costMicros: 12_400_000 }],
+  byModel: [
+    {
+      model: 'claude-sonnet-5-5',
+      calls: 2,
+      inputTokens: 1200,
+      outputTokens: 300,
+      cacheReadTokens: 5000,
+      cacheWriteTokens: 800,
+      costMicros: 12_399_000,
+    },
+    {
+      model: 'claude-haiku-5-5',
+      calls: 1,
+      inputTokens: 150,
+      outputTokens: 10,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+      costMicros: 1_000,
+    },
+  ],
   recent: [
     {
       createdAt: new Date().toISOString(),
@@ -93,6 +113,13 @@ describe('SicalaSettingsPage', () => {
     expect(wrapper.find('[data-test="sicala-key-input"]').exists()).toBe(true)
     expect(wrapper.get('[data-test="sicala-budget"]').text()).toBe('$12.40 of $50.00')
     expect(wrapper.get('[data-test="sicala-calls"]').text()).toBe('3')
+    // By model (Pedram's walk, W9): one row per model, with its tokens and cost.
+    const byModel = wrapper.get('[data-test="sicala-by-model"]')
+    const rows = byModel.findAll('tbody tr').map((r) => r.findAll('td').map((c) => c.text()))
+    expect(rows).toEqual([
+      ['Claude Sonnet 5.5', '2', '1,200', '300', '5,000', '800', '$12.40'],
+      ['Claude Haiku 5.5', '1', '150', '10', '0', '0', '$0.0010'],
+    ])
     // Under a cent: four decimals, not "$0.00".
     expect(wrapper.text()).toContain('$0.0000')
     expect(wrapper.text()).not.toContain('$0.00 ')

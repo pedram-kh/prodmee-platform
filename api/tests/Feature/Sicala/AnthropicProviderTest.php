@@ -65,7 +65,7 @@ function providerRequest(): ProviderRequest
             ['role' => 'assistant', 'content' => [['type' => 'tool_use', 'id' => 'toolu_1', 'name' => 'list_team_members', 'input' => ['query' => 'a']]]],
             ['role' => 'user', 'content' => [['type' => 'tool_result', 'tool_use_id' => 'toolu_1', 'content' => '{"members":[]}', 'is_error' => false]]],
         ],
-        tools: [['name' => 'list_team_members', 'description' => 'List the team', 'strict' => true, 'input_schema' => ['type' => 'object', 'properties' => ['query' => ['type' => 'string']], 'additionalProperties' => false]]],
+        tools: [['name' => 'list_team_members', 'description' => 'List the team', 'input_schema' => ['type' => 'object', 'properties' => ['query' => ['type' => 'string']], 'additionalProperties' => false]]],
         maxTokens: 4096,
         effort: 'medium',
     );
@@ -118,12 +118,42 @@ test('the adapter sends the wire format with the key header and both cache break
         ->and($at('tool_choice'))->toBe(['type' => 'auto'])
         ->and($at('output_config'))->toBe(['effort' => 'medium'])
         ->and($at('tools.0.input_schema.properties'))->toBe(['query' => ['type' => 'string']])
-        ->and($at('tools.0.strict'))->toBeTrue()
+        ->and($at('tools.0.name'))->toBe('list_team_members')
         ->and($at('messages.2.content.0'))->toMatchArray(['type' => 'tool_result', 'tool_use_id' => 'toolu_1', 'is_error' => false]);
 });
 
-test('provider errors become codes; the upstream message is not kept', function (int $status, string $code) {
-    $transport = new ScriptedTransport(new Response($status, ['Content-Type' => 'application/json'], (string) json_encode(['type' => 'error', 'error' => ['type' => 'x', 'message' => 'upstream detail with sk-ant-test-0000-KEYMARK']])));
+// Pedram's walk (P1-06): a tool called with no arguments was stored with input [] and sent back as
+// JSON [], which the API rejects with a 400. It must go out as {}.
+test('a tool call with no arguments goes back to the API with an empty object as its input, never an array', function () {
+    $transport = new ScriptedTransport(new Response(200, ['Content-Type' => 'text/event-stream'], sse([['type' => 'message_stop']])));
+    $base = providerRequest();
+    $request = new ProviderRequest(
+        model: $base->model,
+        key: $base->key,
+        system: $base->system,
+        messages: [
+            ['role' => 'user', 'content' => [['type' => 'text', 'text' => 'Who is on my team?']]],
+            ['role' => 'assistant', 'content' => [['type' => 'tool_use', 'id' => 'toolu_1', 'name' => 'list_team_members', 'input' => []]]],
+            ['role' => 'user', 'content' => [['type' => 'tool_result', 'tool_use_id' => 'toolu_1', 'content' => '{"members":[]}', 'is_error' => false]]],
+        ],
+        tools: $base->tools,
+        maxTokens: $base->maxTokens,
+        effort: $base->effort,
+    );
+
+    try {
+        drain((new AnthropicProvider($transport))->stream($request));
+    } catch (Throwable) {
+        // The scripted reply is not a whole message; only the request matters here.
+    }
+
+    $raw = (string) $transport->sent[0]->getBody();
+    expect($raw)->toContain('"name":"list_team_members","input":{}')
+        ->and($raw)->not->toContain('"input":[]');
+});
+
+test('provider errors become codes; a 4xx keeps the API\'s error type and message with any key redacted, a 5xx only its status', function (int $status, string $code) {
+    $transport = new ScriptedTransport(new Response($status, ['Content-Type' => 'application/json'], (string) json_encode(['type' => 'error', 'error' => ['type' => 'invalid_request_error', 'message' => 'messages.1.content.0.tool_use.input: Input should be an object (key sk-ant-test-0000-KEYMARK)']])));
     $caught = null;
     try {
         drain((new AnthropicProvider($transport))->stream(providerRequest()));
@@ -132,9 +162,18 @@ test('provider errors become codes; the upstream message is not kept', function 
     }
     expect($caught)->toBeInstanceOf(ProviderFailed::class)
         ->and($caught?->reason)->toBe($code)
-        ->and($caught?->getMessage())->not->toContain('upstream')
-        ->and($caught?->getMessage())->not->toContain('KEYMARK')
-        ->and($caught?->getPrevious())->toBeNull();
+        ->and($caught?->status)->toBe($status)
+        // The exception's own message stays the code: nothing upstream reaches report() or a renderer.
+        ->and($caught?->getMessage())->toBe('sicala.provider.'.$code)
+        ->and($caught?->getPrevious())->toBeNull()
+        ->and(json_encode($caught?->upstreamDetail()))->not->toContain('KEYMARK');
+    if ($status < 500) {
+        expect($caught?->upstreamType)->toBe('invalid_request_error')
+            ->and($caught?->upstreamMessage)->toBe('messages.1.content.0.tool_use.input: Input should be an object (key [redacted key])');
+    } else {
+        expect($caught?->upstreamType)->toBeNull()
+            ->and($caught?->upstreamMessage)->toBeNull();
+    }
 })->with([
     'bad key' => [401, 'key_invalid'],
     'forbidden' => [403, 'key_invalid'],
