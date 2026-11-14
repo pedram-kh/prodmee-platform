@@ -10,6 +10,7 @@ import {
   PmButton,
   PmCard,
   PmCheckbox,
+  PmSwitch,
   PmDialog,
   PmEmptyState,
   PmField,
@@ -31,6 +32,7 @@ const text = ref('')
 const bio = ref('')
 const role = ref('member')
 const agree = ref(true)
+const sicalaOn = ref(true)
 const tab = ref('one')
 const dialogOpen = ref(false)
 const lastConfirm = ref('—')
@@ -93,6 +95,7 @@ async function ask(): Promise<void> {
         </PmField>
         <PmField label="Bio"><PmTextarea v-model="bio" /></PmField>
         <PmCheckbox v-model="agree" label="I agree" />
+        <PmSwitch v-model="sicalaOn" label="Sícala" />
       </div>
     </section>
 

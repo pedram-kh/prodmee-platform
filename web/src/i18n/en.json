@@ -159,7 +159,9 @@
     "loading": "Loading…",
     "dismiss": "Dismiss",
     "required": "Required",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "on": "On",
+    "off": "Off"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -643,7 +645,8 @@
       "ownerName": "Owner's name (for a new account)",
       "language": "Owner's language (for a new account)",
       "createButton": "Create company",
-      "created": "{name} was created."
+      "created": "{name} was created.",
+      "empty": "No companies found."
     },
     "companyStatus": {
       "active": "Active",
@@ -665,7 +668,8 @@
       "name": "Name",
       "email": "Email",
       "companies": "Companies",
-      "platformAdmin": "Platform admin"
+      "platformAdmin": "Platform admin",
+      "empty": "No users found."
     },
     "userStatus": {
       "invited": "Invited",
@@ -691,8 +695,11 @@
       "refused": {
         "cannot_disable_self": "You cannot disable your own account.",
         "last_platform_admin": "This is the last active platform admin.",
-        "last_owner": "This account is the last owner of a company above. Make someone else an owner there first."
-      }
+        "last_owner": "This account is the last active owner of the companies marked “Last owner” below. Make someone else an owner there first."
+      },
+      "membership": "Membership",
+      "lastOwner": "Last owner",
+      "disabledNote": "The account is disabled. Its memberships are kept and resume if the account is enabled again."
     },
     "usage": {
       "title": "Usage",
@@ -705,12 +712,10 @@
     },
     "flags": {
       "title": "Feature flags",
-      "on": "On",
-      "noOverrides": "No company has its own value: the default applies.",
       "readBack": "Read back: {flag} is {state}.",
       "scope": {
         "global": "One value for the whole platform",
-        "company": "Per company: switched on each company's page"
+        "company": "Per company: switched here or on each company's page"
       },
       "names": {
         "mail": {
@@ -719,7 +724,9 @@
         "sicala": {
           "enabled": "Sícala"
         }
-      }
+      },
+      "everywhere": "Whole platform",
+      "openCompany": "Company page"
     },
     "activity": {
       "title": "Platform activity",

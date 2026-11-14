@@ -7,7 +7,8 @@ import * as api from '@/api/generated/prodmee'
 import { setToken } from '@/api/session'
 import PmConfirm from '@/shared/design-system/PmConfirm.vue'
 import { expectNoA11yViolations } from '@/test/axe'
-import { mountUi } from '@/test/mount'
+import { createAppI18n } from '@/i18n'
+import { mountUi, testRouter } from '@/test/mount'
 import AdminCompanyPage from './AdminCompanyPage.vue'
 import AdminFlagsPage from './AdminFlagsPage.vue'
 import AdminUserPage from './AdminUserPage.vue'
@@ -207,6 +208,15 @@ describe('sensitive actions (P3: a code from the last 15 minutes)', () => {
               companyStatus: 'active',
               role: 'owner',
               status: 'active',
+              lastOwner: true,
+            },
+            {
+              companyId: 'c2',
+              name: 'Beta Studio',
+              companyStatus: 'active',
+              role: 'owner',
+              status: 'active',
+              lastOwner: false,
             },
           ],
         },
@@ -223,7 +233,63 @@ describe('sensitive actions (P3: a code from the last 15 minutes)', () => {
     await flushPromises()
     confirmDialog(true)
     await flushPromises()
-    expect(wrapper.get('[data-test="admin-user-refusal"]').text()).toContain('last owner')
+    const refusal = wrapper.get('[data-test="admin-user-refusal"]').text()
+    expect(refusal).toContain('marked “Last owner” below')
+    expect(refusal).not.toContain('above')
+    // Exactly the companies that block the disable are marked (walk F4).
+    expect(wrapper.find('[data-test="admin-user-last-owner-c1"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="admin-user-last-owner-c2"]').exists()).toBe(false)
     expect(wrapper.get('[data-test="admin-user-status"]').text()).toBe('Active')
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('a disabled account: the column is "Membership", with a note that memberships are kept (walk F5)', async () => {
+    vi.mocked(api.v1AdminSecondFactorShow).mockResolvedValue(reply(200, status()))
+    vi.mocked(api.v1AdminUsersShow).mockResolvedValue(
+      reply(200, {
+        data: {
+          id: 'u1',
+          name: 'Ana García',
+          email: 'ana@acme.test',
+          status: 'disabled',
+          platformAdmin: false,
+          createdAt: '2026-11-01T10:00:00Z',
+          memberships: [
+            {
+              companyId: 'c1',
+              name: 'Acme Films',
+              companyStatus: 'active',
+              role: 'member',
+              status: 'active',
+              lastOwner: false,
+            },
+          ],
+        },
+      }),
+    )
+    const wrapper = mountUi(AdminUserPage)
+    await flushPromises()
+    expect(wrapper.findAll('[data-test="admin-user-companies"] th').map((th) => th.text())).toEqual(
+      ['Company', 'Role', 'Membership'],
+    )
+    expect(wrapper.get('[data-test="admin-user-disabled-note"]').text()).toContain(
+      'memberships are kept',
+    )
+  })
+
+  it("highlights the section's tab on a detail page, whatever link led there (walk F6)", async () => {
+    vi.mocked(api.v1AdminSecondFactorShow).mockResolvedValue(reply(200, status()))
+    const router = testRouter()
+    await router.push('/admin/companies/c1')
+    await router.isReady()
+    const wrapper = mountUi(AdminCompanyPage, {
+      global: { plugins: [createAppI18n('en'), router] },
+    })
+    await flushPromises()
+    const current = wrapper.findAll('[aria-current="page"]')
+    expect(current.map((a) => a.attributes('data-test'))).toEqual(['admin-tab-companies'])
+    expect(wrapper.get('[data-test="admin-tab-usage"]').classes()).not.toContain(
+      'admin__tab--active',
+    )
   })
 })

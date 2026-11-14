@@ -2988,12 +2988,19 @@ export type V1AdminFlagsIndex200DataItemOverridesItem = {
   value: boolean
 }
 
+export type V1AdminFlagsIndex200DataItemCompaniesItem = {
+  companyId: string
+  companyName: string
+  value: boolean
+}
+
 export type V1AdminFlagsIndex200DataItem = {
   flag: string
   scope: string
   /** @nullable */
   globalValue: boolean | null
   overrides: V1AdminFlagsIndex200DataItemOverridesItem[]
+  companies: V1AdminFlagsIndex200DataItemCompaniesItem[]
 }
 
 export type V1AdminFlagsIndex200 = {
@@ -4494,6 +4501,7 @@ export type V1AdminUsersShow200DataMembershipsItem = {
   companyStatus: string
   role: string
   status: string
+  lastOwner: boolean
 }
 
 export type V1AdminUsersShow200Data = {
@@ -4525,6 +4533,7 @@ export type V1AdminUsersDisable200 =
           companyStatus: string
           role: string
           status: string
+          lastOwner: boolean
         }[]
       }
     }
@@ -4561,6 +4570,7 @@ export type V1AdminUsersEnable200DataMembershipsItem = {
   companyStatus: string
   role: string
   status: string
+  lastOwner: boolean
 }
 
 export type V1AdminUsersEnable200Data = {
@@ -6680,6 +6690,11 @@ export const getV1AdminFlagsIndexUrl = () => {
   return `/api/v1/admin/flags`
 }
 
+/**
+ * @summary Every registered flag. A company flag lists every company with its value (`companies`, as the
+company's page shows it, so it can be switched from either place; walk F7) and the companies
+that have their own stored value (`overrides`)
+ */
 export const v1AdminFlagsIndex = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1AdminFlagsIndexResponse> => {

@@ -18,7 +18,10 @@ import { useAdminStore } from './adminStore'
 /*
  * One account in the console (P1-07, D4): its companies, owned first, so the admin sees what
  * disabling it affects; disable (signed out everywhere at once) or enable, with a fresh code (P3).
- * Refused: your own account, the last platform admin, the last owner of a company (TD-021).
+ * Refused: your own account, the last platform admin, the last owner of a company (TD-021). The
+ * companies that block disabling (this account is their last active owner) are marked in the
+ * table (walk F4). The "Membership" column is the membership's own status, kept while the account
+ * is disabled (walk F5).
  */
 const { t } = useI18n()
 const route = useRoute()
@@ -77,6 +80,13 @@ async function setDisabled(disable: boolean): Promise<void> {
             t('admin.users.platformAdmin')
           }}</PmBadge>
         </p>
+        <p
+          v-if="user.status === 'disabled' && user.memberships.length > 0"
+          class="admin-note"
+          data-test="admin-user-disabled-note"
+        >
+          {{ t('admin.user.disabledNote') }}
+        </p>
         <PmNotice v-if="refusal" tone="error" data-test="admin-user-refusal">{{
           t(`admin.user.refused.${refusal}`, t('errors.generic'))
         }}</PmNotice>
@@ -101,7 +111,7 @@ async function setDisabled(disable: boolean): Promise<void> {
         :columns="[
           { key: 'name', label: t('admin.companies.name') },
           { key: 'role', label: t('admin.user.role') },
-          { key: 'status', label: t('admin.status') },
+          { key: 'status', label: t('admin.user.membership') },
         ]"
         :rows="
           user.memberships.map((m) => ({
@@ -112,18 +122,26 @@ async function setDisabled(disable: boolean): Promise<void> {
               m.companyStatus === 'suspended'
                 ? t('admin.companyStatus.suspended')
                 : t(`admin.membershipStatus.${m.status}`),
+            lastOwner: m.lastOwner,
           }))
         "
         :row-key="(r) => String(r.id)"
         :caption="t('admin.user.companies')"
+        :empty="t('admin.user.noCompanies')"
         caption-visible
         data-test="admin-user-companies"
       >
         <template #cell-name="{ row }">
           <RouterLink :to="`/admin/companies/${row.id}`">{{ row.name }}</RouterLink>
         </template>
-        <template #empty>
-          <p class="admin-empty">{{ t('admin.user.noCompanies') }}</p>
+        <template #cell-role="{ row }">
+          {{ row.role }}
+          <PmBadge
+            v-if="row.lastOwner"
+            tone="warn"
+            :data-test="`admin-user-last-owner-${row.id}`"
+            >{{ t('admin.user.lastOwner') }}</PmBadge
+          >
         </template>
       </PmTable>
     </template>
@@ -131,15 +149,15 @@ async function setDisabled(disable: boolean): Promise<void> {
 </template>
 
 <style scoped>
+.admin-note {
+  margin: 0 0 var(--sp-4);
+  color: var(--text2);
+}
 .admin-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3);
   margin: 0 0 var(--sp-4);
-}
-.admin-empty {
-  padding: var(--sp-4) var(--sp-5);
-  color: var(--text3);
 }
 </style>

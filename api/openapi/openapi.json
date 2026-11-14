@@ -4124,6 +4124,7 @@
         "/admin/flags": {
             "get": {
                 "operationId": "v1.admin.flags.index",
+                "summary": "Every registered flag. A company flag lists every company with its value (`companies`, as the\ncompany's page shows it, so it can be switched from either place; walk F7) and the companies\nthat have their own stored value (`overrides`)",
                 "tags": [
                     "Flags"
                 ],
@@ -4176,13 +4177,36 @@
                                                                 "value"
                                                             ]
                                                         }
+                                                    },
+                                                    "companies": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "companyId": {
+                                                                    "type": "string"
+                                                                },
+                                                                "companyName": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "companyId",
+                                                                "companyName",
+                                                                "value"
+                                                            ]
+                                                        }
                                                     }
                                                 },
                                                 "required": [
                                                     "flag",
                                                     "scope",
                                                     "globalValue",
-                                                    "overrides"
+                                                    "overrides",
+                                                    "companies"
                                                 ]
                                             }
                                         }
@@ -8697,6 +8721,9 @@
                                                             },
                                                             "status": {
                                                                 "type": "string"
+                                                            },
+                                                            "lastOwner": {
+                                                                "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
@@ -8704,7 +8731,8 @@
                                                             "name",
                                                             "companyStatus",
                                                             "role",
-                                                            "status"
+                                                            "status",
+                                                            "lastOwner"
                                                         ]
                                                     }
                                                 }
@@ -8803,6 +8831,9 @@
                                                                     },
                                                                     "status": {
                                                                         "type": "string"
+                                                                    },
+                                                                    "lastOwner": {
+                                                                        "type": "boolean"
                                                                     }
                                                                 },
                                                                 "required": [
@@ -8810,7 +8841,8 @@
                                                                     "name",
                                                                     "companyStatus",
                                                                     "role",
-                                                                    "status"
+                                                                    "status",
+                                                                    "lastOwner"
                                                                 ]
                                                             }
                                                         }
@@ -8959,6 +8991,9 @@
                                                             },
                                                             "status": {
                                                                 "type": "string"
+                                                            },
+                                                            "lastOwner": {
+                                                                "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
@@ -8966,7 +9001,8 @@
                                                             "name",
                                                             "companyStatus",
                                                             "role",
-                                                            "status"
+                                                            "status",
+                                                            "lastOwner"
                                                         ]
                                                     }
                                                 }

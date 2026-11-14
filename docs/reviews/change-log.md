@@ -37,9 +37,16 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   writes a row
 - Deploy obligation: none now. At the Staging chunk: trusted proxies (device country, TD-010), the
   first platform admin created and enrolled, TD-045 and TD-046 before the first real suspension
+- Walk fixes (Pedram's walk at `382c335`, `P1-07-walk.md`): F1 "Powered by Prodmee" above
+  "System status"; **F2 a late personal Sícala status showed the orb in a company where Sícala was
+  off** (the store now drops an answer for a scope no longer chosen); F3 empty messages only on
+  empty tables (`PmTable` `empty`); F4 the companies that block disabling an account are marked
+  (`lastOwner`, tenancy.md v1.7 X7b); F5 "Membership" column and the disabled-account note; F6 the
+  section's admin tab on detail pages; F7 `PmSwitch` for every on/off setting, and the Flags tab
+  lists every company; F8 answered (the second factor is asked on entering the admin area, D5)
 - Commits: `0d944a5` (inventory and plan), `4cd7460` (S1), `10ca89d` (S2), `7206b31` (S3),
-  `537d511` (S4), `fc92d9f` (S5), `6b10035` (S6), the docs commit
-- Tech debt: closed TD-015, TD-021, TD-022, TD-032, TD-038, TD-044; opened TD-045 to TD-050;
+  `537d511` (S4), `fc92d9f` (S5), `6b10035` (S6), `382c335` (docs), the walk-fixes commit
+- Tech debt: closed TD-015, TD-021, TD-022, TD-032, TD-038, TD-044; opened TD-045 to TD-051;
   TD-006 reviewed
 - Review: docs/reviews/P1-07-review.md
 

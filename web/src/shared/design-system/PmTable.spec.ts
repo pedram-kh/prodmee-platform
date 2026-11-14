@@ -63,4 +63,27 @@ describe('PmTable', () => {
     expect(cells[0]?.attributes('data-empty')).toBeUndefined()
     expect(cells[1]?.attributes('data-empty')).toBe('true')
   })
+
+  it('shows its empty message only when it has no rows (P1-07 walk F3)', () => {
+    const table = (rows: { id: string; name: string }[]) =>
+      mountUi({
+        render: () =>
+          h(PmTable as Component, {
+            caption: 'Companies',
+            columns: [{ key: 'name', label: 'Name' }],
+            rows,
+            rowKey: (r: { id: string }) => r.id,
+            empty: 'Not in any company.',
+          }),
+      })
+
+    const withRows = table([{ id: '1', name: 'Acme Films' }])
+    expect(withRows.findAll('tbody tr')).toHaveLength(1)
+    expect(withRows.find('[data-test="table-empty"]').exists()).toBe(false)
+    expect(withRows.text()).not.toContain('Not in any company.')
+
+    const withoutRows = table([])
+    expect(withoutRows.findAll('tbody tr')).toHaveLength(0)
+    expect(withoutRows.get('[data-test="table-empty"]').text()).toBe('Not in any company.')
+  })
 })

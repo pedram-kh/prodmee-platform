@@ -60,24 +60,75 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
   await expectAccessible(adminPage)
   await shot(adminPage, info, '30-admin-companies')
 
-  // The company: switch its Sícala flag off and on, read back.
-  await row.getByTestId('admin-company-open').click()
-  const flag = adminPage.getByTestId('admin-company-flag-sicala.enabled').locator('input')
-  await expect(flag).toBeChecked()
-  await flag.uncheck()
-  await expect(adminPage.getByText(/sicala\.enabled/).last()).toBeVisible()
-  await expect(flag).not.toBeChecked()
-  await flag.check()
-  await expect(flag).toBeChecked()
-  await expectAccessible(adminPage)
-  await shot(adminPage, info, '31-admin-company')
-
-  // The owner opens the new company.
+  // The owner opens the new company: Sícala is on there.
   await page.goto('/')
   await page
     .getByTestId('company-switcher')
     .selectOption({ label: es ? `${name} · Propietario` : `${name} · Owner` })
   await expect(page.getByTestId('home-company')).toContainText(name)
+  await expect(page.getByTestId('sicala-launcher')).toBeVisible()
+
+  // The company: switch its Sícala flag off, read back; the owner, after a reload, has no Sícala
+  // (P1-07 walk F2: the member's view, not only the console's read-back). Then on again.
+  await row.getByTestId('admin-company-open').click()
+  const flag = adminPage.getByTestId('admin-company-flag-sicala.enabled').getByRole('switch')
+  await expect(flag).toHaveAttribute('aria-checked', 'true')
+  await flag.click()
+  await expect(adminPage.getByText(/sicala\.enabled/).last()).toBeVisible()
+  await expect(flag).toHaveAttribute('aria-checked', 'false')
+  await page.reload()
+  await expect(page.getByTestId('home-company')).toContainText(name)
+  await expect(page.getByTestId('sicala-launcher')).toHaveCount(0)
+
+  // The cause of F2: right after a sign-in no company is stored, so the personal status (always
+  // on) is asked first. A second browser with the owner's token and no stored company (as after a
+  // sign-in, without spending one of the minute's sign-in codes); the personal answer, held back
+  // so it arrives after the company's, must not bring Sícala back, then or after a reload.
+  const token = await page.evaluate(() => localStorage.getItem('prodmee.token'))
+  const ownerBrowser = await secondPerson(browser, info)
+  await ownerBrowser.addInitScript((value) => {
+    if (sessionStorage.getItem('e2e.seeded')) return
+    localStorage.setItem('prodmee.token', String(value))
+    localStorage.removeItem('prodmee.company')
+    sessionStorage.setItem('e2e.seeded', '1')
+  }, token)
+  const fresh = await ownerBrowser.newPage()
+  await fresh.route('**/api/v1/me/sicala', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+  const personalAnswer = fresh.waitForResponse((r) => r.url().endsWith('/api/v1/me/sicala'))
+  await fresh.goto('/')
+  await fresh
+    .getByTestId('company-switcher')
+    .selectOption({ label: es ? `${name} · Propietario` : `${name} · Owner` })
+  await expect(fresh.getByTestId('home-company')).toContainText(name)
+  await personalAnswer
+  await expect(fresh.getByTestId('sicala-launcher')).toHaveCount(0)
+  await fresh.reload()
+  await expect(fresh.getByTestId('home-company')).toContainText(name)
+  await expect(fresh.getByTestId('sicala-launcher')).toHaveCount(0)
+  await ownerBrowser.close()
+
+  // On again from the Flags tab, where every company has its own switch (walk F7); the company's
+  // page then shows the same state, and the owner has Sícala back.
+  const companyUrl = adminPage.url()
+  await adminPage.getByTestId('admin-tab-flags').click()
+  const listed = adminPage
+    .getByTestId('admin-flag-companies-sicala.enabled')
+    .getByRole('switch', { name, exact: true })
+  await expect(listed).toHaveAttribute('aria-checked', 'false')
+  await listed.click()
+  await expect(listed).toHaveAttribute('aria-checked', 'true')
+  await expectAccessible(adminPage)
+  await shot(adminPage, info, '33-admin-flags')
+  await adminPage.goto(companyUrl)
+  await expect(flag).toHaveAttribute('aria-checked', 'true')
+  await expect(adminPage.getByTestId('admin-tab-companies')).toHaveAttribute('aria-current', 'page')
+  await page.reload()
+  await expect(page.getByTestId('sicala-launcher')).toBeVisible()
+  await expectAccessible(adminPage)
+  await shot(adminPage, info, '31-admin-company')
 
   // Suspend: the owner is refused at the next request.
   await adminPage.getByTestId('admin-company-suspend').click()
@@ -97,6 +148,25 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
     .getByTestId('company-switcher')
     .selectOption({ label: es ? `${name} · Propietario` : `${name} · Owner` })
   await expect(page.getByTestId('home-company')).toContainText(name)
+
+  // The owner's page in the console: the companies that block disabling the account are marked
+  // (walk F4), the column is "Membership" (F5), a table with rows shows no empty message (F3), and
+  // the Users tab is highlighted (F6).
+  await adminPage.getByTestId('admin-tab-users').click()
+  await adminPage.getByTestId('admin-users-search').fill(owner.email)
+  await adminPage.getByTestId('admin-users-search').press('Enter')
+  await adminPage.getByTestId(`admin-user-${owner.email}`).getByTestId('admin-user-open').click()
+  const companiesTable = adminPage.getByTestId('admin-user-companies')
+  await expect(companiesTable.getByRole('row', { name: new RegExp(name) })).toContainText(
+    es ? 'Última propietaria' : 'Last owner',
+  )
+  await expect(companiesTable.getByRole('columnheader').last()).toHaveText(
+    es ? 'Membresía' : 'Membership',
+  )
+  await expect(adminPage.getByTestId('table-empty')).toHaveCount(0)
+  await expect(adminPage.getByTestId('admin-tab-users')).toHaveAttribute('aria-current', 'page')
+  await expectAccessible(adminPage)
+  await shot(adminPage, info, '34-admin-user')
 
   // A second admin device signs the first one out.
   const second = await secondPerson(browser, info)

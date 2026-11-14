@@ -65,22 +65,33 @@ export const useSicalaStore = defineStore('sicala', () => {
   )
   const available = computed(() => status.value?.enabled === true)
 
+  /*
+   * The answer is kept only if it is for the scope still chosen (P1-07 walk F2). After a sign-in
+   * the personal status (always on) is asked before the company is chosen; arriving after the
+   * company's answer, it showed Sícala in a company where it is off.
+   */
   async function loadStatus(): Promise<void> {
-    const response = companyId.value ? await v1CompanySicalaStatus() : await v1MeSicalaStatus()
+    const asked = companyId.value
+    const response = asked ? await v1CompanySicalaStatus() : await v1MeSicalaStatus()
+    if (companyId.value !== asked) return
     status.value = response.status === 200 ? (response.data.data as SicalaStatus) : null
   }
 
   async function loadConversations(): Promise<void> {
-    const response = companyId.value
+    const asked = companyId.value
+    const response = asked
       ? await v1CompanySicalaConversationsIndex()
       : await v1MeSicalaConversationsIndex()
+    if (companyId.value !== asked) return // as loadStatus
     if (response.status === 200) conversations.value = response.data.data
   }
 
   async function openConversation(id: string): Promise<void> {
-    const response = companyId.value
+    const asked = companyId.value
+    const response = asked
       ? await v1CompanySicalaConversationsShow(id)
       : await v1MeSicalaConversationsShow(id)
+    if (companyId.value !== asked) return // as loadStatus
     if (response.status === 200) {
       conversationId.value = id
       items.value = response.data.data.items

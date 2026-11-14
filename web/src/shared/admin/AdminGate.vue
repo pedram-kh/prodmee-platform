@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { ShieldCheck } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
@@ -17,6 +18,7 @@ import { useAdminStore } from './adminStore'
 defineProps<{ title: string }>()
 const { t } = useI18n()
 const admin = useAdminStore()
+const route = useRoute()
 const settingUp = ref(false)
 
 onMounted(async () => {
@@ -32,6 +34,14 @@ const tabs = computed(() => [
   { to: '/admin/flags', label: t('admin.nav.flags'), test: 'admin-tab-flags' },
   { to: '/admin/activity', label: t('admin.nav.activity'), test: 'admin-tab-activity' },
 ])
+/**
+ * The tab of the section the page belongs to, whatever link led there (walk F6): a company's page
+ * is under Companies, a user's under Users, even when opened from Usage. The routes are flat, so
+ * the router's own active class does not cover the detail pages.
+ */
+function isCurrent(to: string): boolean {
+  return route.path === to || route.path.startsWith(`${to}/`)
+}
 const state = computed(() => {
   if (admin.access === 'unknown') return 'loading'
   if (admin.access === 'none' || admin.status === null) return 'none'
@@ -72,7 +82,10 @@ const state = computed(() => {
           :key="tab.to"
           :to="tab.to"
           class="admin__tab"
-          active-class="admin__tab--active"
+          :class="{ 'admin__tab--active': isCurrent(tab.to) }"
+          active-class=""
+          exact-active-class=""
+          :aria-current="isCurrent(tab.to) ? 'page' : undefined"
           :data-test="tab.test"
           >{{ tab.label }}</RouterLink
         >

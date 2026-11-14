@@ -147,6 +147,7 @@ async function leave(id: string, name: string): Promise<void> {
         "
         :row-key="(r) => String(r.id)"
         :caption="t('security.companies')"
+        :empty="t('security.noCompanies')"
         caption-visible
         data-test="my-companies"
       >
@@ -159,9 +160,6 @@ async function leave(id: string, name: string): Promise<void> {
             >{{ t('security.leave') }}</PmButton
           >
         </template>
-        <template #empty>
-          <p class="security__empty">{{ t('security.noCompanies') }}</p>
-        </template>
       </PmTable>
     </PmCard>
   </div>
@@ -171,9 +169,5 @@ async function leave(id: string, name: string): Promise<void> {
 .security {
   display: grid;
   gap: var(--sp-5);
-}
-.security__empty {
-  padding: var(--sp-4) var(--sp-5);
-  color: var(--text3);
 }
 </style>

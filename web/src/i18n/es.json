@@ -159,7 +159,9 @@
     "loading": "Cargando…",
     "dismiss": "Descartar",
     "required": "Obligatorio",
-    "notifications": "Notificaciones"
+    "notifications": "Notificaciones",
+    "on": "Activado",
+    "off": "Desactivado"
   },
   "shell": {
     "skipToContent": "Saltar al contenido",
@@ -643,7 +645,8 @@
       "ownerName": "Nombre del propietario (para una cuenta nueva)",
       "language": "Idioma del propietario (para una cuenta nueva)",
       "createButton": "Crear empresa",
-      "created": "{name} se ha creado."
+      "created": "{name} se ha creado.",
+      "empty": "No se ha encontrado ninguna empresa."
     },
     "companyStatus": {
       "active": "Activa",
@@ -665,7 +668,8 @@
       "name": "Nombre",
       "email": "Email",
       "companies": "Empresas",
-      "platformAdmin": "Administrador de plataforma"
+      "platformAdmin": "Administrador de plataforma",
+      "empty": "No se ha encontrado ninguna persona."
     },
     "userStatus": {
       "invited": "Invitado",
@@ -691,8 +695,11 @@
       "refused": {
         "cannot_disable_self": "No puedes desactivar tu propia cuenta.",
         "last_platform_admin": "Es el último administrador de plataforma activo.",
-        "last_owner": "Esta cuenta es la última propietaria de una empresa de arriba. Haz propietario a otra persona allí primero."
-      }
+        "last_owner": "Esta cuenta es la última propietaria activa de las empresas marcadas abajo como “Última propietaria”. Haz propietario a otra persona allí primero."
+      },
+      "membership": "Membresía",
+      "lastOwner": "Última propietaria",
+      "disabledNote": "La cuenta está desactivada. Sus membresías se conservan y se reanudan si la cuenta se activa de nuevo."
     },
     "usage": {
       "title": "Uso",
@@ -705,12 +712,10 @@
     },
     "flags": {
       "title": "Indicadores",
-      "on": "Activado",
-      "noOverrides": "Ninguna empresa tiene un valor propio: se aplica el predeterminado.",
       "readBack": "Comprobado: {flag} está {state}.",
       "scope": {
         "global": "Un valor para toda la plataforma",
-        "company": "Por empresa: se cambia en la página de cada empresa"
+        "company": "Por empresa: se cambia aquí o en la página de cada empresa"
       },
       "names": {
         "mail": {
@@ -719,7 +724,9 @@
         "sicala": {
           "enabled": "Sícala"
         }
-      }
+      },
+      "everywhere": "Toda la plataforma",
+      "openCompany": "Página de la empresa"
     },
     "activity": {
       "title": "Actividad de la plataforma",

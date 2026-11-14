@@ -4,10 +4,12 @@ import { createPinia, setActivePinia } from 'pinia'
 import * as api from '@/api/generated/prodmee'
 import * as stream from '@/api/sicalaStream'
 import { setToken } from '@/api/session'
+import { useCompanyStore } from '@/shared/company/companyStore'
 import { useSicalaStore } from './sicalaStore'
 
 vi.mock('@/api/generated/prodmee', () => ({
   v1MeSicalaStatus: vi.fn(),
+  v1CompanySicalaStatus: vi.fn(),
   v1MeSicalaConversationsIndex: vi.fn(),
   v1MeSicalaConversationsStore: vi.fn(),
   v1MeSicalaConversationsShow: vi.fn(),
@@ -75,5 +77,25 @@ describe('sicalaStore', () => {
     expect(sicala.unseen).toBe(true)
     sicala.show()
     expect(sicala.unseen).toBe(false)
+  })
+
+  it('a status answer for a scope that is no longer chosen is ignored (P1-07 walk F2)', async () => {
+    // After a sign-in no company is stored: the personal status is asked first (always on), then
+    // the company is chosen and its status asked. The personal answer arriving last must not show
+    // Sícala in a company where it is off.
+    let personal: (value: never) => void = () => {}
+    vi.mocked(api.v1MeSicalaStatus).mockReturnValue(new Promise((resolve) => (personal = resolve)))
+    vi.mocked(api.v1CompanySicalaStatus).mockResolvedValue(reply(200, { data: { enabled: false } }))
+    const company = useCompanyStore()
+    const sicala = useSicalaStore()
+
+    const first = sicala.loadStatus()
+    company.select('acme')
+    await sicala.loadStatus()
+    personal(reply(200, { data: { enabled: true } }))
+    await first
+
+    expect(sicala.available).toBe(false)
+    expect(sicala.status?.enabled).toBe(false)
   })
 })

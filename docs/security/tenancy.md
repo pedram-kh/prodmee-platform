@@ -1,6 +1,6 @@
 # Tenancy contract
 
-Status: v1.6 · 2026-11-14 (P1-07: the platform admin console, X7a–X7e and setter S6, written before their code) · Owner: Claude (CTO)
+Status: v1.7 · 2026-11-14 (P1-07 walk F4: X7b also says which companies block disabling an account; v1.6: the platform admin console, X7a–X7e and setter S6, written before their code) · Owner: Claude (CTO)
 
 ## Contract
 
@@ -103,7 +103,7 @@ Files allowed to use a quiet write or builder escape (contract 7).
 | X6 | Public share and showcase pages | Sanitized project fields by token | Public links | (phase 2) | (phase 2) |
 | X7 | Platform admin console (P1-07): split into X7a–X7e below. Only these files read company-owned rows for the console; the console reads **about** companies, never **into** them (D3: no conversations, messages, tool runs, files, profiles, invitations, API keys, company activity or settings; `AdminArchTest`) | — | Operating the platform | see X7a–X7e | `AdminAccessTest`, `AdminArchTest` |
 | X7a | Console: companies list and detail | `company_user` where `company_id in (:page)`: active member count per company, and the active owners (`user_id`, `role = owner`, `status = active`). Names from `users` (P) | A platform admin finds a company and sees who owns it | `api/app/Domain/Tenancy/Services/AdminCompanies.php` | `AdminCompaniesTest` |
-| X7b | Console: a user's companies | `company_user` where `user_id = :user` (or `in (:page)`), joined to `companies (id, name, status)`: role and status per company, owned companies first | Before disabling an account, the admin sees which companies it affects | `api/app/Domain/Tenancy/Services/AdminCompanies.php` | `AdminUsersTest` |
+| X7b | Console: a user's companies | `company_user` where `user_id = :user` (or `in (:page)`), joined to `companies (id, name, status)`: role and status per company, owned companies first; for each company it actively owns, whether another active owner exists in `company_user` (`lastOwner`, the X7c rule read without a lock; walk F4) | Before disabling an account, the admin sees which companies it affects and which ones block the disable | `api/app/Domain/Tenancy/Services/AdminCompanies.php` | `AdminUsersTest` |
 | X7c | Disabling an account: the last-owner rule (TD-021) | For each company where the user is an active owner: that company's row `FOR UPDATE`, then the count of its other active owners | A company must keep an owner, whoever disables the account | `api/app/Domain/Tenancy/Services/AdminCompanies.php` | `AdminUsersTest`, `UserCommandsTest` |
 | X7d | Console: platform usage by company and model | `company_usage_events` where `created_at` in the month, grouped by `company_id, model`: calls, token sums, cost. Never `user_id` or `conversation_id` | Operating cost per customer (TD-038) | `api/app/Domain/Sicala/Services/PlatformUsage.php` | `PlatformUsageTest` |
 | X7e | Console: one company's usage and flags | X7d for one `company_id`; that company's flag overrides from `features` (P) | The company detail page | `api/app/Domain/Sicala/Services/PlatformUsage.php` | `AdminCompaniesTest` |

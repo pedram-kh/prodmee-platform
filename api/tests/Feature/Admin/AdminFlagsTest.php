@@ -53,3 +53,37 @@ test('a company flag switch needs the company, reads back, and is recorded in th
         ->and(inCompany($acme, fn () => CompanyActivity::query()->where('event', 'flag.changed')->value('actor_id')))->toBe($admin->id)
         ->and(PlatformActivity::query()->where('event', 'flag.changed')->where('subject_id', $acme->id)->count())->toBe(1);
 });
+
+test('a console switch of a company\'s Sícala shows in that company\'s status at once (P1-07 walk F2)', function () {
+    [$admin] = enrolledAdmin();
+    $acme = makeCompany();
+    $member = memberOf($acme);
+    sicalaReady();
+    getJson('/api/v1/company/sicala', actingInCompany($member, $acme))->assertOk()->assertJsonPath('data.enabled', true);
+    app('auth')->forgetGuards();
+    [$headers] = adminHeaders($admin);
+    putJson('/api/v1/admin/flags/sicala.enabled', ['value' => false, 'companyId' => $acme->id], $headers)->assertOk();
+    app('auth')->forgetGuards();
+    getJson('/api/v1/company/sicala', actingInCompany($member, $acme))->assertOk()->assertJsonPath('data.enabled', false);
+});
+
+test('a company flag lists every company with its value, the same value its company page shows (walk F7)', function () {
+    [$admin] = enrolledAdmin();
+    $acme = makeCompany(['name' => 'Acme']);
+    $beta = makeCompany(['name' => 'Beta']);
+    app(Flags::class)->set('sicala.enabled', false, $acme->id);
+    [$headers] = adminHeaders($admin);
+
+    $flags = collect((array) getJson('/api/v1/admin/flags', $headers)->assertOk()->json('data'))->keyBy('flag');
+    $listed = collect((array) data_get($flags['sicala.enabled'], 'companies'))->keyBy('companyName');
+    expect($listed->keys()->sort()->values()->all())->toBe(['Acme', 'Beta'])
+        ->and(data_get($listed['Acme'], 'value'))->toBeFalse()
+        ->and(data_get($listed['Beta'], 'value'))->toBeTrue()
+        ->and(data_get($flags['mail.outbound'], 'companies'))->toBe([]);
+
+    foreach ([$acme, $beta] as $company) {
+        app('auth')->forgetGuards();
+        $page = collect((array) getJson("/api/v1/admin/companies/{$company->id}", $headers)->assertOk()->json('data.flags'))->keyBy('flag');
+        expect(data_get($page['sicala.enabled'], 'value'))->toBe(data_get($listed[$company->name], 'value'));
+    }
+});

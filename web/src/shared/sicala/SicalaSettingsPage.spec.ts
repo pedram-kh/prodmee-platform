@@ -133,7 +133,7 @@ describe('SicalaSettingsPage', () => {
     vi.mocked(api.v1CompanyUpdate).mockResolvedValue(reply(200, { data: {} }))
     await wrapper.get('[data-test="sicala-model"]').setValue('claude-opus-5-5')
     await wrapper.get('[data-test="sicala-cap"]').setValue('20')
-    await wrapper.get('[data-test="sicala-enabled"]').setValue(false)
+    await wrapper.get('[data-test="sicala-enabled"] [role="switch"]').trigger('click')
     await wrapper.get('[data-test="sicala-settings-form"]').trigger('submit')
     await flushPromises()
     expect(api.v1CompanyUpdate).toHaveBeenCalledWith({

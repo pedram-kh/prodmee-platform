@@ -50,7 +50,7 @@ final class AdminUsers
         ];
     }
 
-    /** @return array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string}>}|null */
+    /** @return array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string, lastOwner: bool}>}|null */
     public function find(string $id): ?array
     {
         $user = User::query()->find($id);

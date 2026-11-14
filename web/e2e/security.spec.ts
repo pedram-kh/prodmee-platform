@@ -16,6 +16,16 @@ test('security: devices, your companies, leaving as the last owner; sign-in hist
     .getByTestId('company-switcher')
     .selectOption({ label: es ? 'Acme Films · Propietario' : 'Acme Films · Owner' })
   await expect(page.getByTestId('powered-by')).toBeVisible()
+  // At the bottom left, directly above "System status" (P1-07 walk F1).
+  const footer = (await page.locator('.sb__bottom').boundingBox())!
+  const powered = (await page.getByTestId('powered-by').boundingBox())!
+  const status = (await page
+    .getByRole('link', { name: es ? 'Estado del sistema' : 'System status', exact: true })
+    .boundingBox())!
+  expect(powered.y + powered.height).toBeLessThanOrEqual(status.y)
+  expect(status.y - (powered.y + powered.height)).toBeLessThan(32)
+  expect(powered.x - footer.x).toBeLessThan(24)
+  await shot(page, info, '35-sidebar-powered')
   await page.getByTestId('user-menu').click()
   await page.getByRole('menuitem', { name: es ? 'Seguridad' : 'Security' }).click()
 

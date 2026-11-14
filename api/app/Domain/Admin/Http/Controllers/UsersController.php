@@ -37,7 +37,7 @@ final class UsersController extends Controller
     /**
      * One account and its companies (owned first).
      *
-     * @response array{data: array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string}>}}
+     * @response array{data: array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string, lastOwner: bool}>}}
      */
     public function show(string $user): JsonResponse
     {
@@ -47,7 +47,7 @@ final class UsersController extends Controller
     /**
      * Disable an account and sign it out everywhere. Needs a fresh second factor.
      *
-     * @response array{data: array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string}>}}
+     * @response array{data: array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string, lastOwner: bool}>}}
      */
     #[ApiErrors(CannotDisableSelf::class, LastPlatformAdmin::class, LastOwnerOfCompanies::class)]
     public function disable(Request $request, string $user): JsonResponse
@@ -63,7 +63,7 @@ final class UsersController extends Controller
     /**
      * Enable a disabled account again; it signs in with an email code. Needs a fresh second factor.
      *
-     * @response array{data: array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string}>}}
+     * @response array{data: array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string, lastOwner: bool}>}}
      */
     public function enable(Request $request, string $user): JsonResponse
     {

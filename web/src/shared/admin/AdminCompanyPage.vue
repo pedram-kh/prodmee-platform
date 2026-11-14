@@ -10,7 +10,7 @@ import {
   v1AdminFlagsUpdate,
   type V1AdminCompaniesShow200Data,
 } from '@/api/generated/prodmee'
-import { PmBadge, PmButton, PmCard, PmCheckbox, PmTable, useToast } from '@/shared/design-system'
+import { PmBadge, PmButton, PmCard, PmSwitch, PmTable, useToast } from '@/shared/design-system'
 import { useConfirm } from '@/shared/design-system/confirm'
 import { fullDate } from '@/shared/time'
 import AdminGate from './AdminGate.vue'
@@ -59,10 +59,14 @@ async function setSuspended(suspend: boolean): Promise<void> {
   }
 }
 
+const switching = ref<string | null>(null)
+
 async function switchFlag(flag: string, value: boolean): Promise<void> {
   if (!company.value) return
   const id = company.value.id
+  switching.value = flag
   const response = await admin.act(() => v1AdminFlagsUpdate(flag, { value, companyId: id }))
+  switching.value = null
   if (response.status === 200) {
     toast.show(
       t('admin.flags.readBack', {
@@ -146,19 +150,18 @@ async function switchFlag(flag: string, value: boolean): Promise<void> {
         "
         :row-key="(r) => String(r.id)"
         :caption="t('admin.company.usage', { month: company.usage.month })"
+        :empty="t('admin.usage.empty')"
         caption-visible
       >
-        <template #empty>
-          <p class="admin-empty">{{ t('admin.usage.empty') }}</p>
-        </template>
       </PmTable>
 
       <PmCard>
         <h2 class="admin-subtitle">{{ t('admin.nav.flags') }}</h2>
-        <PmCheckbox
+        <PmSwitch
           v-for="f in company.flags"
           :key="f.flag"
           :model-value="f.value"
+          :busy="switching === f.flag"
           :label="t(`admin.flags.names.${f.flag}`, f.flag)"
           :data-test="`admin-company-flag-${f.flag}`"
           @update:model-value="(v: boolean) => switchFlag(f.flag, v)"
@@ -188,9 +191,5 @@ async function switchFlag(flag: string, value: boolean): Promise<void> {
 .admin-subtitle {
   margin: 0 0 var(--sp-4);
   font-size: var(--fs-lg);
-}
-.admin-empty {
-  padding: var(--sp-4) var(--sp-5);
-  color: var(--text3);
 }
 </style>

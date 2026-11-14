@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1 · 2026-11-14 (P1-06)
+Status: v1 · 2026-11-15 (P1-07 walk: TD-051)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -43,6 +43,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-048 | Sícala attachments moved to phase 2 (P1-06 P8), recorded only now | open | The first document collection (phase 2, with TD-028) |
 | TD-049 | One Sícala prompt: per-door prompts wait for their doors | open | The Content door (phase 4) |
 | TD-050 | Files have no `visibility` column yet | open | The first document collection (phase 2) |
+| TD-051 | The Flags tab lists every company, unpaged | open | About 200 companies, or the Flags tab loading slowly |
 
 ## Entry template
 
@@ -554,5 +555,18 @@ a ritual that was skipped, named.
 - Risk: none for the current collections.
 - Triggered by: the first document collection (phase 2).
 - Resolution: a `visibility` column and its rules, with the first documents.
+- Owner: Claude Code
+- Status: open
+
+### TD-051 — The Flags tab lists every company, unpaged
+- Where: `api/app/Domain/Admin/Http/Controllers/FlagsController.php` (`index`),
+  `Flags::values`, `web/src/shared/admin/AdminFlagsPage.vue`
+- What we accepted: 2026-11-15 (P1-07 walk F7, Pedram): a company flag lists every company with
+  its own switch, so it can be changed there as well as on the company's page. All companies are
+  read at once (one query for the ids and names, one Pennant bulk load for the values).
+- Risk: none at today's handful of companies; the page grows with every company.
+- Mitigation today: the values are bulk-loaded, not read one by one.
+- Triggered by: about 200 companies, or the Flags tab loading slowly.
+- Resolution: search and a cursor on the company list of a company flag, as on the Companies tab.
 - Owner: Claude Code
 - Status: open

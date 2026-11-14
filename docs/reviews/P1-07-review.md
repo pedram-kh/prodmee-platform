@@ -1,6 +1,6 @@
 # P1-07 Admin screens, platform-admin second factor, account security — review
 
-Status: Ready for review · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-07-admin` · Not
+Status: Ready for review (walk fixes F1–F8 added 2026-11-15) · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-07-admin` · Not
 pushed · Closes phase 1
 
 ## What we built and why
@@ -152,17 +152,18 @@ No environment variable, no image change, no CI change, no new flag, no PHP pack
 
 ## Gate board (final, verbatim)
 
-`P1-07-gate-board.txt` holds the full output, verbatim: run on the S6 tree plus these docs
-(staged), full logs in `.gate-board/2026-11-14T19-13-00Z`. All 19 gates exit 0:
-- `composer test`: 585 tests (3446 assertions);
+`P1-07-gate-board.txt` holds the full output, verbatim. It was re-run for the walk fixes on
+`382c335` plus the staged walk-fix tree, with full logs in `.gate-board/2026-11-14T23-13-30Z`.
+All 19 gates exit 0:
+- `composer test`: 588 tests (3465 assertions);
 - Larastan: no errors;
 - Pint;
 - `composer audit`;
-- web: 143 tests in 42 files;
+- web: 151 tests in 43 files;
 - `npm audit --omit=dev`: 0 vulnerabilities;
 - `i18n:check`;
 - the contract check;
-- `e2e`: 19 passed and 1 skipped (58.9 s); `e2e:dev`: 19 passed and 1 skipped (1.2 min);
+- `e2e`: 19 passed and 1 skipped; `e2e:dev`: 19 passed and 1 skipped (1.1 min each);
 - both smoke tests;
 - actionlint.
 
@@ -202,7 +203,10 @@ page click closing it), and both failed `SicalaPanel.spec`.
   - `{desktop,phone}-{en,es}-32-security`;
   - `{desktop,phone}-{en,es}-24-sicala-empty` (the panel beside the page on desktop, with
     "Powered by" in the head; full screen on phone);
-  - the TD-044 pair from the plan.
+  - the TD-044 pair from the plan;
+  - added at the walk fixes (regenerated with all the above on 2026-11-15): `desktop-{en,es}-33-admin-flags`
+    (every company with its switch), `34-admin-user` ("Last owner", "Membership", the Users tab),
+    `{desktop,phone}-{en,es}-35-sidebar-powered` (F1) and `28-sicala-settings` (the switch).
 
 ## Found while building (and fixed)
 
@@ -222,6 +226,33 @@ page click closing it), and both failed `SicalaPanel.spec`.
    colour at full opacity.
 7. **"The last platform admin" cannot happen through the console.** The acting admin is always
    another active admin. The rule stays as defence in depth and is tested at the service.
+
+## Walk fixes (Pedram's walk at `382c335`, F1–F8)
+
+The findings, the cause of F2, and why the e2e did not catch it are in `P1-07-walk.md`. In short:
+
+| # | Fix | Proof |
+|---|---|---|
+| F1 | "Powered by Prodmee" moved to the sidebar footer, at the left, directly above "System status". The sidebar and the phone drawer are one component | `AppShell.spec` (footer order); `security.spec` e2e (position, desktop and phone); WF1 |
+| F2 | **Defect.** The web Sícala store drops a status answer (and a conversation list or conversation) for a scope no longer chosen. A late personal answer showed the orb in a company where Sícala was off | `sicalaStore.spec`; `AdminFlagsTest` (the status shows a console switch at once); `admin.spec` e2e (the owner reloads; a second browser with no company stored and the personal answer held back); WF2, WF2e |
+| F3 | `PmTable` takes `empty` and shows it only with no rows. The `#empty` slot, which always rendered, is removed. Six tables pass a message: company usage, platform usage, a user's companies, Security → your companies, and the Companies and Users lists (new, EN/ES) | `PmTable.spec`; `admin.spec` e2e (no empty message on the owner's page); WF3 |
+| F4 | The API returns `lastOwner` for each membership, with the X7c rule read without a lock (tenancy.md v1.7, X7b updated before the code). The page marks those companies "Last owner", and the refusal points to them below (EN/ES) | `AdminUsersTest` (alone, shared, other owner disabled, member); `admin.spec` (web); e2e; WF4 |
+| F5 | The column reads "Membership" / "Membresía". A disabled account shows that memberships are kept and resume when it is enabled, which the API test now asserts | `AdminUsersTest`, `admin.spec`; WF5 |
+| F6 | The admin tabs mark the section by the page's path (`aria-current="page"`). The routes are flat, so the router's active class missed the detail pages | `admin.spec`; e2e (Companies on a company page, Users on a user page); WF6 |
+| F7 | `PmSwitch`: a native button with `role="switch"` and `aria-checked`, named by its `<label>`, with the global focus ring and "On"/"Off" in EN/ES. Used for the global flag, each company on the Flags tab (every company is listed, values bulk-loaded; TD-051), the company page, and Settings → Sícala. The console's switches still ask for a fresh code | `PmSwitch.spec` (axe, label, keyboard semantics, ES); `AdminFlagsTest` (Flags tab equals the company page); e2e (switched on from the Flags tab, the company page shows it, the owner's orb returns); WF7, WF7s |
+| F8 | Answered in the walk file: the second factor guards the admin area, not the account (D5). No change | — |
+
+**Prototype coverage of the walk fixes:**
+
+| Feature | Coverage |
+|---|---|
+| The switch | **Partly.** The prototype's `.dl-toggle .sw` (vJul23 lines 789–796): a pill track, a round thumb, red when on. Same shape and colour when on. **Differs:** off, the track is outlined in `--text3` with a `--text3` thumb, not the prototype's `--border2` fill, which is under 3:1 against the card. "On"/"Off" is written beside it. |
+| "Powered by" at the bottom | **Partly.** The prototype's `.pwr` (line 173) style is kept. Its place is Pedram's decision (F1), not the prototype's head. |
+| Every company on the Flags tab, "Last owner", the "Membership" note | **Not in the prototype.** The admin console is not in it (P1-07 plan). |
+
+**Not changed:** the notification preferences (Settings → Notifications) are a grid of per-type
+email and in-app checkboxes, not a single on/off setting. They stay checkboxes unless Pedram wants
+switches there too.
 
 ## Deviations and honest limits
 
@@ -245,7 +276,7 @@ page click closing it), and both failed `SicalaPanel.spec`.
 
 - **Closed (moved to `tech-debt-closed.md` with notes):** TD-015, TD-021, TD-022, TD-032, TD-038,
   TD-044.
-- **Opened:** TD-045 to TD-050.
+- **Opened:** TD-045 to TD-050; TD-051 at the walk (the Flags tab lists every company, unpaged).
 - **Reviewed:** TD-006.
 
 ## For Pedram's walk

@@ -2,6 +2,10 @@
 /*
  * A real <table> (the prototype's .su-table look, lines 383-407). Each cell carries its column
  * label, so at phone width the rows stack into labelled blocks. Cell slots: #cell-<key>.
+ *
+ * `empty` is the message for a table with no rows, shown only then (P1-07 walk F3: an "empty"
+ * slot rendered under tables that had rows). With no rows and no message, the table shows its
+ * headers alone.
  */
 export interface Column {
   key: string
@@ -17,6 +21,7 @@ defineProps<{
   caption: string
   captionVisible?: boolean
   rowTest?: (row: Row) => string
+  empty?: string
 }>()
 
 const slots = useSlots()
@@ -68,7 +73,9 @@ function isEmpty(row: Row, key: string): boolean {
         </tr>
       </tbody>
     </table>
-    <slot name="empty" />
+    <p v-if="rows.length === 0 && empty" class="pm-table__empty" data-test="table-empty">
+      {{ empty }}
+    </p>
   </div>
 </template>
 
@@ -78,6 +85,12 @@ function isEmpty(row: Row, key: string): boolean {
   border: var(--hairline) solid var(--border2);
   border-radius: var(--r);
   background: var(--card);
+}
+.pm-table__empty {
+  margin: 0;
+  padding: var(--sp-4) var(--sp-5);
+  color: var(--text2);
+  font-size: var(--fs-md);
 }
 table {
   width: 100%;

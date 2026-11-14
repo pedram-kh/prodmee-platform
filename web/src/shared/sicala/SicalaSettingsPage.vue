@@ -27,6 +27,7 @@ import {
   PmPageHeader,
   PmSelect,
   PmSkeleton,
+  PmSwitch,
   PmTable,
   useToast,
   type SelectOption,
@@ -232,10 +233,11 @@ watch(
           >
             <PmInput v-model="form.cap" type="number" data-test="sicala-cap" />
           </PmField>
-          <label class="sicala-settings__check">
-            <input v-model="form.enabled" type="checkbox" data-test="sicala-enabled" />
-            <span>{{ t('sicalaSettings.enabled') }}</span>
-          </label>
+          <PmSwitch
+            v-model="form.enabled"
+            :label="t('sicalaSettings.enabled')"
+            data-test="sicala-enabled"
+          />
           <div class="sicala-settings__actions">
             <PmButton
               type="submit"
@@ -467,13 +469,6 @@ watch(
 .sicala-settings__key {
   display: grid;
   gap: var(--sp-5);
-}
-.sicala-settings__check {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  color: var(--text);
-  font-size: var(--fs-sm);
 }
 .sicala-settings__actions {
   display: flex;

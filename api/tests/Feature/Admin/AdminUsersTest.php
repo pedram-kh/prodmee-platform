@@ -39,22 +39,49 @@ test('a user\'s companies are listed with owned companies first', function () {
     expect(array_column((array) getJson("/api/v1/admin/users/{$user->id}", $headers)->json('data.memberships'), 'name'))->toBe(['Z Owned Co', 'A Member Co']);
 });
 
+test('a user\'s companies say which ones block disabling the account: those where it is the last active owner (walk F4)', function () {
+    [$admin] = enrolledAdmin();
+    $user = User::factory()->create();
+    addMember(makeCompany(['name' => 'Alone Co']), $user, 'owner');
+    $shared = makeCompany(['name' => 'Shared Co']);
+    addMember($shared, $user, 'owner');
+    memberOf($shared, 'owner');
+    $formerOwner = makeCompany(['name' => 'Other Owner Co']);
+    memberOf($formerOwner, 'owner', [], 'disabled');
+    addMember($formerOwner, $user, 'owner');
+    addMember(makeCompany(['name' => 'Member Co']), $user, 'member');
+    [$headers] = adminHeaders($admin);
+
+    $memberships = collect((array) getJson("/api/v1/admin/users/{$user->id}", $headers)->assertOk()->json('data.memberships'));
+    expect($memberships->pluck('lastOwner', 'name')->all())->toBe([
+        'Alone Co' => true,
+        'Other Owner Co' => true, // the other owner's membership is disabled
+        'Shared Co' => false,
+        'Member Co' => false,
+    ]);
+});
+
 test('disabling signs the account out everywhere and is recorded on the account and the platform; enabling restores it', function () {
     [$admin] = enrolledAdmin();
-    $user = memberOf(makeCompany(), 'member');
+    $company = makeCompany();
+    $user = memberOf($company, 'member');
     $userHeaders = signedInHeaders($user);
     getJson('/api/v1/me', $userHeaders)->assertOk();
     [$headers] = adminHeaders($admin);
 
-    postJson("/api/v1/admin/users/{$user->id}/disable", [], $headers)->assertOk()->assertJsonPath('data.status', 'disabled');
+    postJson("/api/v1/admin/users/{$user->id}/disable", [], $headers)->assertOk()->assertJsonPath('data.status', 'disabled')
+        // The memberships are kept as they were (the user page's note, walk F5).
+        ->assertJsonPath('data.memberships.0.status', 'active');
     expect($user->tokens()->count())->toBe(0)
+        ->and(statusOf($company, $user))->toBe('active')
         ->and(AccountActivity::query()->where('user_id', $user->id)->where('event', 'auth.disabled')->value('actor_id'))->toBe($admin->id)
         ->and(PlatformActivity::query()->where('event', 'auth.disabled')->where('subject_id', $user->id)->count())->toBe(1);
     app('auth')->forgetGuards();
     getJson('/api/v1/me', $userHeaders)->assertUnauthorized();
 
     app('auth')->forgetGuards();
-    postJson("/api/v1/admin/users/{$user->id}/enable", [], $headers)->assertOk()->assertJsonPath('data.status', 'active');
+    postJson("/api/v1/admin/users/{$user->id}/enable", [], $headers)->assertOk()->assertJsonPath('data.status', 'active')
+        ->assertJsonPath('data.memberships.0.status', 'active');
     expect(PlatformActivity::query()->where('event', 'auth.enabled')->where('subject_id', $user->id)->count())->toBe(1);
 });
 

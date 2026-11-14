@@ -10,8 +10,9 @@ import UserMenu from './UserMenu.vue'
 import { useDoors } from './useDoors'
 
 // Sidebar contents (prototype lines 27-74): logo, company, user, nav, doors, footer.
-// The head (P1-07, P14 = A; prototype 1534-1538, `.pwr` 173): with a company, its logo (or its
-// name) and "Powered by Prodmee"; with none, Prodmee's own logo.
+// The head (P1-07, P14 = A; prototype 1534-1538): with a company, its logo (or its name); with
+// none, Prodmee's own logo. "Powered by Prodmee" sits at the bottom left, directly above
+// "System status" (P1-07 walk F1, Pedram), in the sidebar and the phone drawer alike.
 const { t } = useI18n()
 const company = useCompanyStore()
 const doors = useDoors()
@@ -28,9 +29,6 @@ const doors = useDoors()
           class="sb__colog"
         />
         <span v-else class="sb__coname">{{ company.active.name }}</span>
-        <span class="sb__powered mono" data-test="powered-by"
-          >{{ t('shell.poweredBy') }} <img :src="logo" :alt="t('shell.logo')" class="sb__pwr-mark"
-        /></span>
       </div>
       <img v-else :src="logo" :alt="t('shell.logo')" class="sb__logo" />
     </div>
@@ -40,6 +38,9 @@ const doors = useDoors()
     <span class="sb__fill" />
     <DoorSwitcher :doors="doors" current="slate" />
     <footer class="sb__bottom">
+      <span v-if="company.active" class="sb__powered mono" data-test="powered-by"
+        >{{ t('shell.poweredBy') }} <img :src="logo" :alt="t('shell.logo')" class="sb__pwr-mark"
+      /></span>
       <RouterLink to="/status" class="sb__status mono">{{ t('shell.footer.status') }}</RouterLink>
     </footer>
   </div>
@@ -112,9 +113,15 @@ const doors = useDoors()
   flex: 1;
 }
 .sb__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-5);
   border-top: var(--hairline) solid var(--border);
   text-align: center;
+}
+.sb__bottom .sb__powered {
+  align-self: flex-start;
 }
 .sb__status {
   color: var(--text3);

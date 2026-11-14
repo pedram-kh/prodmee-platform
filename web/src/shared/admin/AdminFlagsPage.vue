@@ -7,14 +7,15 @@ import {
   v1AdminFlagsUpdate,
   type V1AdminFlagsIndex200DataItem,
 } from '@/api/generated/prodmee'
-import { PmCard, PmCheckbox, useToast } from '@/shared/design-system'
+import { PmCard, PmSwitch, useToast } from '@/shared/design-system'
 import AdminGate from './AdminGate.vue'
 import { useAdminStore } from './adminStore'
 
 /*
- * Feature flags (P1-07, D4): a global flag is switched here (a fresh code, P3) and read back; a
- * company flag is switched on the company's page, and this page lists the companies that have
- * their own value. `feature:set` stays for operators.
+ * Feature flags (P1-07, D4): a global flag is switched here, and a company flag for each company,
+ * here or on the company's page (walk F7: both show the same value, read from the server). Every
+ * switch asks for a fresh code (P3) and shows the value read back. `feature:set` stays for
+ * operators.
  */
 const { t } = useI18n()
 const admin = useAdminStore()
@@ -27,8 +28,14 @@ async function load(): Promise<void> {
 }
 onMounted(load)
 
-async function switchGlobal(flag: string, value: boolean): Promise<void> {
-  const response = await admin.act(() => v1AdminFlagsUpdate(flag, { value }))
+const busy = ref<string | null>(null)
+
+async function switchFlag(flag: string, value: boolean, companyId?: string): Promise<void> {
+  busy.value = `${flag}:${companyId ?? ''}`
+  const response = await admin.act(() =>
+    v1AdminFlagsUpdate(flag, companyId ? { value, companyId } : { value }),
+  )
+  busy.value = null
   if (response.status === 200) {
     toast.show(
       t('admin.flags.readBack', {
@@ -49,24 +56,29 @@ async function switchGlobal(flag: string, value: boolean): Promise<void> {
         {{ t(`admin.flags.names.${f.flag}`, f.flag) }} <code>{{ f.flag }}</code>
       </h2>
       <p class="admin-flag__scope">{{ t(`admin.flags.scope.${f.scope}`) }}</p>
-      <PmCheckbox
+      <PmSwitch
         v-if="f.scope === 'global'"
         :model-value="f.globalValue === true"
-        :label="t('admin.flags.on')"
+        :label="t('admin.flags.everywhere')"
+        :busy="busy === `${f.flag}:`"
         :data-test="`admin-flag-toggle-${f.flag}`"
-        @update:model-value="(v: boolean) => switchGlobal(f.flag, v)"
+        @update:model-value="(v: boolean) => switchFlag(f.flag, v)"
       />
-      <template v-else>
-        <p v-if="f.overrides.length === 0">{{ t('admin.flags.noOverrides') }}</p>
-        <ul v-else class="admin-flag__overrides">
-          <li v-for="o in f.overrides" :key="o.companyId">
-            <RouterLink :to="`/admin/companies/${o.companyId}`">{{
-              o.companyName ?? o.companyId
-            }}</RouterLink>
-            · {{ o.value ? t('activity.on') : t('activity.off') }}
-          </li>
-        </ul>
-      </template>
+      <ul v-else class="admin-flag__companies" :data-test="`admin-flag-companies-${f.flag}`">
+        <li v-for="c in f.companies" :key="c.companyId">
+          <PmSwitch
+            :model-value="c.value"
+            :label="c.companyName"
+            :busy="busy === `${f.flag}:${c.companyId}`"
+            :data-test="`admin-flag-toggle-${f.flag}-${c.companyId}`"
+            @update:model-value="(v: boolean) => switchFlag(f.flag, v, c.companyId)"
+          />
+          <RouterLink :to="`/admin/companies/${c.companyId}`" class="admin-flag__open">{{
+            t('admin.flags.openCompany')
+          }}</RouterLink>
+        </li>
+        <li v-if="f.companies.length === 0">{{ t('admin.companies.empty') }}</li>
+      </ul>
     </PmCard>
   </AdminGate>
 </template>
@@ -80,8 +92,22 @@ async function switchGlobal(flag: string, value: boolean): Promise<void> {
   margin: var(--sp-1) 0 var(--sp-4);
   color: var(--text3);
 }
-.admin-flag__overrides {
+.admin-flag__companies {
+  display: grid;
+  gap: var(--sp-3);
   margin: 0;
-  padding-left: var(--sp-5);
+  padding: 0;
+  list-style: none;
+}
+.admin-flag__companies li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.admin-flag__open {
+  color: var(--text2);
+  font-size: var(--fs-sm);
 }
 </style>

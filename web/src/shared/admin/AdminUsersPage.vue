@@ -62,6 +62,7 @@ onMounted(() => load())
       :row-key="(r) => String(r.id)"
       :row-test="(r) => `admin-user-${r.email}`"
       :caption="t('admin.users.title')"
+      :empty="t('admin.users.empty')"
       data-test="admin-users"
     >
       <template #cell-name="{ row }">

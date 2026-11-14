@@ -60,18 +60,27 @@ final class AdminCompanies
     }
 
     /**
-     * A user's memberships with each company's name and status, owned companies first (X7b).
+     * A user's memberships with each company's name and status, owned companies first (X7b), and
+     * whether the user is that company's last active owner: the companies that block disabling the
+     * account (walk F4). The same rule as lastOwnerOf (X7c), read without its lock: what the page
+     * shows, not the decision, which lastOwnerOf makes under the lock.
      *
-     * @return list<array{companyId: string, name: string, companyStatus: string, role: string, status: string}>
+     * @return list<array{companyId: string, name: string, companyStatus: string, role: string, status: string, lastOwner: bool}>
      */
     public function membershipsOf(string $userId): array
     {
+        $others = DB::table('company_user as other')
+            ->whereColumn('other.company_id', 'company_user.company_id')
+            ->whereColumn('other.user_id', '!=', 'company_user.user_id')
+            ->where('other.role', 'owner')->where('other.status', 'active');
         $rows = DB::table('company_user')
             ->join('companies', 'companies.id', '=', 'company_user.company_id')
             ->where('company_user.user_id', $userId)
             ->orderByRaw("case when company_user.role = 'owner' then 0 else 1 end")
             ->orderBy('companies.name')
-            ->get(['company_user.company_id', 'companies.name', 'companies.status as company_status', 'company_user.role', 'company_user.status']);
+            ->select(['company_user.company_id', 'companies.name', 'companies.status as company_status', 'company_user.role', 'company_user.status'])
+            ->selectSub($others->selectRaw('count(*)'), 'other_owners')
+            ->get();
 
         return array_values(array_map(fn (object $r): array => [
             'companyId' => self::str($r, 'company_id'),
@@ -79,6 +88,8 @@ final class AdminCompanies
             'companyStatus' => self::str($r, 'company_status'),
             'role' => self::str($r, 'role'),
             'status' => self::str($r, 'status'),
+            'lastOwner' => self::str($r, 'role') === 'owner' && self::str($r, 'status') === 'active'
+                && (int) (is_numeric($r->other_owners ?? null) ? $r->other_owners : 0) === 0,
         ], $rows->all()));
     }
 

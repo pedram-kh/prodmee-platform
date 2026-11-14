@@ -1,6 +1,6 @@
 # P1-07 break-reverts
 
-Status: Complete (BR1–BR4, C1a–C1c, BR7–BR20; local) · 2026-11-14 · Author: Claude Code · Branch
+Status: Complete (BR1–BR4, C1a–C1c, BR7–BR20; walk fixes WF1–WF7s; local) · 2026-11-15 · Author: Claude Code · Branch
 `chunk/p1-07-admin`
 
 Each case mutates the one line its claim depends on, runs the tests that guard the claim, and
@@ -680,3 +680,301 @@ exit=1
 
 Restored from the backup copy.
 
+# Walk fixes (Pedram's walk at 382c335, F1–F7)
+
+Run 2026-11-15 the same way: one mutation, the guarding tests, restored from a backup copy. WF2e runs
+the admin e2e spec against the mutated store, to show that the e2e step added for F2 now catches the
+defect it missed at 382c335.
+
+| # | Claim | File | Failing check | Result |
+|---|---|---|---|---|
+| WF2 | A status answer for a scope no longer chosen is ignored (walk F2, the cause) | `sicalaStore.ts` | npx vitest run src/shared/sicala/sicalaStore.spec.ts | **Failed as expected** |
+| WF2e | The same, end to end: a late personal answer does not show the orb in a company where Sícala is off | `sicalaStore.ts` | node scripts/e2e-run.mjs e2e/admin.spec.ts --project=desktop | **Failed as expected** |
+| WF3 | A table with rows never shows its empty message (walk F3) | `PmTable.vue` | npx vitest run src/shared/design-system/PmTable.spec.ts | **Failed as expected** |
+| WF4 | Exactly the companies that block disabling the account are marked (walk F4) | `AdminCompanies.php` | Admin/AdminUsersTest.php | **Failed as expected** |
+| WF5 | The column is "Membership", the membership's own status (walk F5) | `AdminUserPage.vue` | npx vitest run src/shared/admin/admin.spec.ts | **Failed as expected** |
+| WF6 | A detail page highlights its section's tab, whatever led there (walk F6) | `AdminGate.vue` | npx vitest run src/shared/admin/admin.spec.ts | **Failed as expected** |
+| WF7 | The Flags tab shows each company's own value, the one its page shows (walk F7) | `FlagsController.php` | Admin/AdminFlagsTest.php | **Failed as expected** |
+| WF7s | The switch says its state to assistive technology (role="switch", aria-checked; walk F7) | `PmSwitch.vue` | npx vitest run src/shared/design-system/PmSwitch.spec.ts | **Failed as expected** |
+| WF1 | "Powered by Prodmee" sits directly above "System status" (walk F1) | `SidebarContent.vue` | npx vitest run src/shared/layout/AppShell.spec.ts | **Failed as expected** |
+
+## WF2 — A status answer for a scope no longer chosen is ignored (walk F2, the cause)
+
+Mutation in `web/src/shared/sicala/sicalaStore.ts`:
+
+```diff
+--- a/web/src/shared/sicala/sicalaStore.ts
++++ b/web/src/shared/sicala/sicalaStore.ts
+@@ -74,5 +74,4 @@
+     const asked = companyId.value
+     const response = asked ? await v1CompanySicalaStatus() : await v1MeSicalaStatus()
+-    if (companyId.value !== asked) return
+     status.value = response.status === 200 ? (response.data.data as SicalaStatus) : null
+   }
+```
+
+```
+$ cd web && npx vitest run src/shared/sicala/sicalaStore.spec.ts
+ ❯ src/shared/sicala/sicalaStore.spec.ts (3 tests | 1 failed) 7ms
+     × a status answer for a scope that is no longer chosen is ignored (P1-07 walk F2) 2ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+ FAIL  src/shared/sicala/sicalaStore.spec.ts > sicalaStore > a status answer for a scope that is no longer chosen is ignored (P1-07 walk F2)
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+exit=1
+```
+
+Restored from the backup copy.
+
+## WF2e — The same, end to end: a late personal answer does not show the orb in a company where Sícala is off
+
+Mutation in `web/src/shared/sicala/sicalaStore.ts`:
+
+```diff
+--- a/web/src/shared/sicala/sicalaStore.ts
++++ b/web/src/shared/sicala/sicalaStore.ts
+@@ -74,5 +74,4 @@
+     const asked = companyId.value
+     const response = asked ? await v1CompanySicalaStatus() : await v1MeSicalaStatus()
+-    if (companyId.value !== asked) return
+     status.value = response.status === 200 ? (response.data.data as SicalaStatus) : null
+   }
+```
+
+```
+$ cd web && node scripts/e2e-run.mjs e2e/admin.spec.ts --project=desktop
+  ✘  5 [desktop] › e2e/admin.spec.ts:18:1 › admin: enrol, create, flag, suspend and reactivate; sign out another device (14.4s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Expected: 0
+    Received: 1
+        24 × locator resolved to 1 element
+           - unexpected value "1"
+    > 107 |   await expect(fresh.getByTestId('sicala-launcher')).toHaveCount(0)
+  1 failed
+  4 passed (25.8s)
+exit=1
+```
+
+Restored from the backup copy.
+
+## WF3 — A table with rows never shows its empty message (walk F3)
+
+Mutation in `web/src/shared/design-system/PmTable.vue`:
+
+```diff
+--- a/web/src/shared/design-system/PmTable.vue
++++ b/web/src/shared/design-system/PmTable.vue
+@@ -74,5 +74,5 @@
+       </tbody>
+     </table>
+-    <p v-if="rows.length === 0 && empty" class="pm-table__empty" data-test="table-empty">
++    <p v-if="empty" class="pm-table__empty" data-test="table-empty">
+       {{ empty }}
+     </p>
+```
+
+```
+$ cd web && npx vitest run src/shared/design-system/PmTable.spec.ts
+ ❯ src/shared/design-system/PmTable.spec.ts (3 tests | 1 failed) 66ms
+     × shows its empty message only when it has no rows (P1-07 walk F3) 4ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+ FAIL  src/shared/design-system/PmTable.spec.ts > PmTable > shows its empty message only when it has no rows (P1-07 walk F3)
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+exit=1
+```
+
+Restored from the backup copy.
+
+## WF4 — Exactly the companies that block disabling the account are marked (walk F4)
+
+Mutation in `api/app/Domain/Tenancy/Services/AdminCompanies.php`:
+
+```diff
+--- a/api/app/Domain/Tenancy/Services/AdminCompanies.php
++++ b/api/app/Domain/Tenancy/Services/AdminCompanies.php
+@@ -89,6 +89,5 @@
+             'role' => self::str($r, 'role'),
+             'status' => self::str($r, 'status'),
+-            'lastOwner' => self::str($r, 'role') === 'owner' && self::str($r, 'status') === 'active'
+-                && (int) (is_numeric($r->other_owners ?? null) ? $r->other_owners : 0) === 0,
++            'lastOwner' => self::str($r, 'role') === 'owner',
+         ], $rows->all()));
+     }
+```
+
+```
+$ cd api && php -d memory_limit=1G vendor/bin/pest tests/Feature/Admin/AdminUsersTest.php
+   FAIL  Tests\Feature\Admin\AdminUsersTest
+  ⨯ a user's companies say which ones block disabling the account: thos… 0.04s
+   FAILED  Tests\Feature\Admin\AdminUsersTest > a user's companies say which…
+  Failed asserting that two arrays are identical.
+  Tests:    1 failed, 6 passed (31 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## WF5 — The column is "Membership", the membership's own status (walk F5)
+
+Mutation in `web/src/shared/admin/AdminUserPage.vue`:
+
+```diff
+--- a/web/src/shared/admin/AdminUserPage.vue
++++ b/web/src/shared/admin/AdminUserPage.vue
+@@ -112,5 +112,5 @@
+           { key: 'name', label: t('admin.companies.name') },
+           { key: 'role', label: t('admin.user.role') },
+-          { key: 'status', label: t('admin.user.membership') },
++          { key: 'status', label: t('admin.status') },
+         ]"
+         :rows="
+```
+
+```
+$ cd web && npx vitest run src/shared/admin/admin.spec.ts
+ ❯ src/shared/admin/admin.spec.ts (9 tests | 1 failed) 169ms
+     × a disabled account: the column is "Membership", with a note that memberships are kept (walk F5) 7ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+ FAIL  src/shared/admin/admin.spec.ts > sensitive actions (P3: a code from the last 15 minutes) > a disabled account: the column is "Membership", with a note that memberships are kept (walk F5)
+AssertionError: expected [ 'Company', 'Role', 'Status' ] to deeply equal [ 'Company', 'Role', 'Membership' ]
+- Expected
++ Received
+exit=1
+```
+
+Restored from the backup copy.
+
+## WF6 — A detail page highlights its section's tab, whatever led there (walk F6)
+
+Mutation in `web/src/shared/admin/AdminGate.vue`:
+
+```diff
+--- a/web/src/shared/admin/AdminGate.vue
++++ b/web/src/shared/admin/AdminGate.vue
+@@ -41,5 +41,5 @@
+  */
+ function isCurrent(to: string): boolean {
+-  return route.path === to || route.path.startsWith(`${to}/`)
++  return route.path === to
+ }
+ const state = computed(() => {
+```
+
+```
+$ cd web && npx vitest run src/shared/admin/admin.spec.ts
+ ❯ src/shared/admin/admin.spec.ts (9 tests | 1 failed) 168ms
+     × highlights the section's tab on a detail page, whatever link led there (walk F6) 7ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+ FAIL  src/shared/admin/admin.spec.ts > sensitive actions (P3: a code from the last 15 minutes) > highlights the section's tab on a detail page, whatever link led there (walk F6)
+AssertionError: expected [] to deeply equal [ 'admin-tab-companies' ]
+- Expected
++ Received
+exit=1
+```
+
+Restored from the backup copy.
+
+## WF7 — The Flags tab shows each company's own value, the one its page shows (walk F7)
+
+Mutation in `api/app/Domain/Admin/Http/Controllers/FlagsController.php`:
+
+```diff
+--- a/api/app/Domain/Admin/Http/Controllers/FlagsController.php
++++ b/api/app/Domain/Admin/Http/Controllers/FlagsController.php
+@@ -33,5 +33,5 @@
+ 
+         return response()->json(['data' => array_map(function (array $flag) use ($flags, $all, $names): array {
+-            $values = $flag['scope'] === 'company' ? $flags->values($flag['flag'], $all) : [];
++            $values = $flag['scope'] === 'company' ? array_fill_keys($all, true) : [];
+ 
+             return [
+```
+
+```
+$ cd api && php -d memory_limit=1G vendor/bin/pest tests/Feature/Admin/AdminFlagsTest.php
+   FAIL  Tests\Feature\Admin\AdminFlagsTest
+  ⨯ a company flag lists every company with its value, the same value i… 0.03s
+   FAILED  Tests\Feature\Admin\AdminFlagsTest > a company flag lists every c…
+  Failed asserting that true is false.
+  Tests:    1 failed, 4 passed (27 assertions)
+exit=1
+```
+
+Restored from the backup copy.
+
+## WF7s — The switch says its state to assistive technology (role="switch", aria-checked; walk F7)
+
+Mutation in `web/src/shared/design-system/PmSwitch.vue`:
+
+```diff
+--- a/web/src/shared/design-system/PmSwitch.vue
++++ b/web/src/shared/design-system/PmSwitch.vue
+@@ -33,5 +33,5 @@
+       class="pm-switch__control"
+       :class="{ 'pm-switch__control--on': model }"
+-      :aria-checked="model ? 'true' : 'false'"
++      :aria-checked="'false'"
+       :aria-busy="busy ? 'true' : undefined"
+       :disabled="disabled"
+```
+
+```
+$ cd web && npx vitest run src/shared/design-system/PmSwitch.spec.ts
+ ❯ src/shared/design-system/PmSwitch.spec.ts (4 tests | 2 failed) 64ms
+     × is a button with role="switch", named by its label, and says its state 56ms
+     × shows what the parent holds: a refused change leaves it as it was 2ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+ FAIL  src/shared/design-system/PmSwitch.spec.ts > PmSwitch > is a button with role="switch", named by its label, and says its state
+AssertionError: expected 'false' to be 'true' // Object.is equality
+Expected: "true"
+Received: "false"
+ FAIL  src/shared/design-system/PmSwitch.spec.ts > PmSwitch > shows what the parent holds: a refused change leaves it as it was
+AssertionError: expected 'false' to be 'true' // Object.is equality
+Expected: "true"
+Received: "false"
+exit=1
+```
+
+Restored from the backup copy.
+
+## WF1 — "Powered by Prodmee" sits directly above "System status" (walk F1)
+
+Mutation in `web/src/shared/layout/SidebarContent.vue`:
+
+```diff
+--- a/web/src/shared/layout/SidebarContent.vue
++++ b/web/src/shared/layout/SidebarContent.vue
+@@ -39,8 +39,8 @@
+     <DoorSwitcher :doors="doors" current="slate" />
+     <footer class="sb__bottom">
++      <RouterLink to="/status" class="sb__status mono">{{ t('shell.footer.status') }}</RouterLink>
+       <span v-if="company.active" class="sb__powered mono" data-test="powered-by"
+         >{{ t('shell.poweredBy') }} <img :src="logo" :alt="t('shell.logo')" class="sb__pwr-mark"
+       /></span>
+-      <RouterLink to="/status" class="sb__status mono">{{ t('shell.footer.status') }}</RouterLink>
+     </footer>
+   </div>
+```
+
+```
+$ cd web && npx vitest run src/shared/layout/AppShell.spec.ts
+ ❯ src/shared/layout/AppShell.spec.ts (10 tests | 1 failed) 222ms
+     × shows the logo, the company switcher, the user and only the nav that exists, with no door switch 29ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+ FAIL  src/shared/layout/AppShell.spec.ts > AppShell > shows the logo, the company switcher, the user and only the nav that exists, with no door switch
+AssertionError: expected null to be 'powered-by' // Object.is equality
+- Expected:
++ Received:
+exit=1
+```
+
+Restored from the backup copy.

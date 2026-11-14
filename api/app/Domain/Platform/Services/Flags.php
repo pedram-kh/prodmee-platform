@@ -40,6 +40,29 @@ final class Flags
         return Feature::for(self::scope($companyId))->active($flag);
     }
 
+    /**
+     * A company flag's value for each company, read as `active()` reads it (Pennant: the company's
+     * own value, or the default), loaded in one go (walk F7: the Flags tab lists every company with
+     * its switch, and shows what the company page shows).
+     *
+     * @param  list<string>  $companyIds
+     * @return array<string, bool> company id => value
+     */
+    public function values(string $flag, array $companyIds): array
+    {
+        if ($companyIds === []) {
+            return [];
+        }
+        $scopes = array_map(fn (string $id): string => (string) self::scope($id), $companyIds);
+        Feature::for($scopes)->loadMissing([$flag]);
+        $values = [];
+        foreach ($companyIds as $id) {
+            $values[$id] = $this->active($flag, $id);
+        }
+
+        return $values;
+    }
+
     public function set(string $flag, bool $on, ?string $companyId = null): bool
     {
         $scoped = Feature::for(self::scope($companyId));

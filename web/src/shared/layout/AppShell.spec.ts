@@ -134,7 +134,13 @@ describe('AppShell', () => {
     myProfile({ sm: 'http://files.test/sm.webp', lg: 'http://files.test/lg.webp' })
     const { wrapper } = await mountShell()
 
-    expect(wrapper.get('img').attributes('alt')).toBe('Prodmee')
+    // With a company: its name at the head, "Powered by Prodmee" at the bottom, directly above
+    // "System status" (P1-07 walk F1).
+    expect(wrapper.get('[data-test="sidebar-cobrand"]').text()).toBe('Acme Films')
+    const bottom = wrapper.get('.sb__bottom')
+    expect(bottom.get('[data-test="powered-by"] img').attributes('alt')).toBe('Prodmee')
+    expect(bottom.element.firstElementChild?.getAttribute('data-test')).toBe('powered-by')
+    expect(bottom.element.lastElementChild?.getAttribute('href')).toBe('/status')
     expect(wrapper.get('[data-test="company-switcher"]').text()).toContain('Acme Films · Owner')
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Ana García')
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Owner')

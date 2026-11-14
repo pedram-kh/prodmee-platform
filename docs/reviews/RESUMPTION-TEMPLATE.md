@@ -22,8 +22,9 @@ to `resumption-history.md`._
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`). **P1-07 closes phase 1**
   once it lands: then `ACTIVE-PHASE.md` moves to phase 2 at the phase boundary (re-read and re-date
   CLAUDE.md).
-- HEAD: `P1-07: docs` on `chunk/p1-07-admin`, not pushed; awaiting Claude's review, Pedram's walk
-  and his live-ai run (C4). `main` is at `52d851e` (P1-06).
+- HEAD: `P1-07: walk fixes` on `chunk/p1-07-admin` (after `P1-07: docs`, `382c335`), not pushed;
+  awaiting Claude's review, Pedram's re-walk of F1–F7 and the remaining steps, and his live-ai run
+  (C4). `main` is at `52d851e` (P1-06).
 - Done:
   - P1-07 S1–S7: the platform admin's second factor (own RFC 6238; pass on the token, 12 h,
     step-up 15 min; enrolment by an operator; lockout and replay in SQL; recovery codes); the
@@ -32,13 +33,21 @@ to `resumption-history.md`._
   - Phase 1 exit table and closing audit in the review (C3). TD-015, 021, 022, 032, 038, 044
     closed; TD-045–050 opened; TD-006 reviewed.
   - Break-reverts: 21, all failing as expected. e2e: 19 passed, 1 skipped (×3, dev).
+  - Walk fixes F1–F8 (`P1-07-walk.md`): F2's cause was a race in the web Sícala store (a late
+    personal status answer showed the orb in a company where Sícala was off); `PmSwitch`;
+    `PmTable` `empty`; `lastOwner` per membership (X7b, tenancy.md v1.7); TD-051 opened.
+    Break-reverts WF1–WF7s, all failing as expected.
 - Open threads:
-  - Pedram's walk W1–W13 (`P1-07-review.md`): `user:create --platform-admin` opens enrolment.
+  - Pedram's re-walk of F1–F7 (`P1-07-walk.md`), then the remaining steps of W1–W13
+    (`P1-07-review.md`): `user:create --platform-admin` opens enrolment.
   - Pedram runs `--group=live-ai` once before clearance (C4).
   - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
 - Next: after P1-07 lands, the phase 1 close and phase 2 (Slate).
 - Owed deploy steps: none (no environment yet)
 - Traps learned:
+  - **An answer for a scope no longer chosen.** A store that loads per scope (personal or company)
+    must drop an answer whose scope changed while it was in flight; whichever arrives last wins
+    otherwise (walk F2).
   - **`$middleware->alias()` replaces the list.** Two calls lose the first; name every alias in
     one.
   - **One clock.** SQL that compares with Postgres's `now()` and PHP code that uses `now()` drift

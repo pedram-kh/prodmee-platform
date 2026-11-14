@@ -19,23 +19,27 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class FlagsController extends Controller
 {
     /**
-     * @response array{data: list<array{flag: string, scope: string, globalValue: bool|null, overrides: list<array{companyId: string, companyName: string|null, value: bool}>}>}
+     * Every registered flag. A company flag lists every company with its value (`companies`, as the
+     * company's page shows it, so it can be switched from either place; walk F7) and the companies
+     * that have their own stored value (`overrides`).
+     *
+     * @response array{data: list<array{flag: string, scope: string, globalValue: bool|null, overrides: list<array{companyId: string, companyName: string|null, value: bool}>, companies: list<array{companyId: string, companyName: string, value: bool}>}>}
      */
     public function index(Flags $flags, Companies $companies): JsonResponse
     {
         $overview = $flags->overview();
-        $ids = [];
-        foreach ($overview as $flag) {
-            foreach ($flag['overrides'] as $o) {
-                $ids[] = $o['companyId'];
-            }
-        }
-        $names = $companies->names(array_values(array_unique($ids)));
+        $all = $companies->ids();
+        $names = $companies->names($all);
 
-        return response()->json(['data' => array_map(fn (array $flag): array => [
-            ...$flag,
-            'overrides' => array_map(fn (array $o): array => [...$o, 'companyName' => $names[$o['companyId']] ?? null], $flag['overrides']),
-        ], $overview)]);
+        return response()->json(['data' => array_map(function (array $flag) use ($flags, $all, $names): array {
+            $values = $flag['scope'] === 'company' ? $flags->values($flag['flag'], $all) : [];
+
+            return [
+                ...$flag,
+                'overrides' => array_map(fn (array $o): array => [...$o, 'companyName' => $names[$o['companyId']] ?? null], $flag['overrides']),
+                'companies' => array_map(fn (string $id): array => ['companyId' => $id, 'companyName' => $names[$id] ?? $id, 'value' => $values[$id]], array_keys($values)),
+            ];
+        }, $overview)]);
     }
 
     /**

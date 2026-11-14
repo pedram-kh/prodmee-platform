@@ -104,6 +104,7 @@ async function create(): Promise<void> {
       :row-key="(r) => String(r.id)"
       :row-test="(r) => `admin-company-${r.name}`"
       :caption="t('admin.companies.title')"
+      :empty="t('admin.companies.empty')"
       data-test="admin-companies"
     >
       <template #cell-name="{ row }">

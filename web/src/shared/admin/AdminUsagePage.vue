@@ -100,13 +100,11 @@ onMounted(load)
         "
         :row-key="(r) => String(r.id)"
         :caption="t('admin.usage.title')"
+        :empty="t('admin.usage.empty')"
         data-test="admin-usage"
       >
         <template #cell-company="{ row }">
           <RouterLink :to="`/admin/companies/${row.companyId}`">{{ row.company }}</RouterLink>
-        </template>
-        <template #empty>
-          <p class="admin-empty">{{ t('admin.usage.empty') }}</p>
         </template>
       </PmTable>
     </template>
@@ -133,9 +131,5 @@ onMounted(load)
   margin: 0;
   font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
-}
-.admin-empty {
-  padding: var(--sp-4) var(--sp-5);
-  color: var(--text3);
 }
 </style>
