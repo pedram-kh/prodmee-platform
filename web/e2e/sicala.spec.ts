@@ -26,17 +26,23 @@ test('sicala: read, propose, reject, confirm, history, usage', async ({ page }, 
   await expectAccessible(page)
   await shot(page, info, '24-sicala-empty')
 
-  // A read tool: a status line, then the streamed reply.
+  // Send is enabled only when nothing is streaming and the draft has text. The reply's text shows
+  // before its stream ends, and Enter during a stream is ignored, so every message waits for it
+  // (found by the gate board of b373381: the phone run pressed Enter while the reply still streamed).
   const input = panel.getByTestId('sicala-input')
-  await input.fill(es ? '¿Quién está en mi equipo?' : 'Who is on my team?')
-  await input.press('Enter')
+  const send = async (text: string) => {
+    await input.fill(text)
+    await expect(panel.getByTestId('sicala-send')).toBeEnabled()
+    await input.press('Enter')
+  }
+
+  // A read tool: a status line, then the streamed reply.
+  await send(es ? '¿Quién está en mi equipo?' : 'Who is on my team?')
   await expect(panel.getByTestId('sicala-status-list_team_members')).toBeVisible()
   await expect(panel.getByTestId('sicala-reply').last()).toContainText('Here is your team')
-  await expect(panel.getByTestId('sicala-send')).toBeVisible()
 
   // A proposed invitation: the exact email and role; Reject changes nothing (D4).
-  await input.fill(es ? 'Invita a Sícala Guest' : 'Invite Sícala Guest')
-  await input.press('Enter')
+  await send(es ? 'Invita a Sícala Guest' : 'Invite Sícala Guest')
   const card = panel.getByTestId('proposal-invite_member').last()
   await expect(card.getByTestId('proposal-email')).toHaveText('sicala-guest@example.test')
   await expect(card.getByTestId('proposal-role')).toHaveText(es ? 'Miembro' : 'Member')
@@ -46,8 +52,7 @@ test('sicala: read, propose, reject, confirm, history, usage', async ({ page }, 
   await expect(card.getByTestId('proposal-outcome')).toHaveText(es ? 'No se hizo' : 'Not done')
 
   // Proposed again and confirmed: the invitation is made by the Team page's own action.
-  await input.fill(es ? 'Invítala otra vez' : 'Invite them again')
-  await input.press('Enter')
+  await send(es ? 'Invítala otra vez' : 'Invite them again')
   const second = panel.getByTestId('proposal-invite_member').last()
   await expect(second.getByTestId('proposal-confirm')).toBeVisible()
   await second.getByTestId('proposal-confirm').click()

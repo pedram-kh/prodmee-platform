@@ -1,6 +1,6 @@
 # P1-06 Sícala core, with usage, cost and caps — review
 
-Status: Code review accepted with fixes F1–F3, fixes built · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-06-sicala` · Not
+Status: Cleared — walk passed (2026-11-14, `P1-06-walk.md`); the paging added after the walk-fix review (`b373381`) awaits Claude's clearance before the push · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-06-sicala` · Not
 pushed
 
 ## What we built and why
@@ -48,7 +48,10 @@ Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23
 | S6 | `326693a` | e2e, the live test, three fixes found by e2e |
 | Review fix | `7752e4a` | Costs under a cent show four decimals (BR20) |
 | Docs | `e243b95` | Review, break-reverts, gate board, screenshots, docs, tech debt |
-| Review fixes | (this commit) | F1 the test-database guard; F2 the shared stream contract; F3 this record |
+| Review fixes | `030d4e6` | F1 the test-database guard; F2 the shared stream contract; F3 this record |
+| Walk fixes | `462901e` | The two walk defects, items 1–5 of the walk-fix review, usage by model, TD-044 |
+| Walk addition | `b373381` | Recent activity paged |
+| Walk and clearance | (this commit) | `P1-06-walk.md`, the final gate board, change log, resumption |
 
 **Changes for clearance, all cleared in the plan's rulings:**
 - the Composer package `anthropic-ai/sdk` `^1.8` (1.8.0);
@@ -454,6 +457,23 @@ the 20 most recent calls.
   W9b: "Load more" without the cursor fails the spec.
 - This change came after Claude's review of the walk fixes, so it needs clearance before the
   push.
+
+### An e2e failure on the gate board of `b373381`, explained and fixed
+
+The board's `npm run e2e` failed once: phone ES, `sicala.spec.ts` ("element not found" for the
+proposal card). The kept run (`web/test-results/runs/2026-11-14T17-27-18-202Z/`) shows the cause:
+- The page snapshot still had "Invita a Sícala Guest" in the input, and the API log has only one
+  `POST …/messages`, so the second message was never sent.
+- The test waited for the Send button to be *visible*. That button is always visible and only
+  disabled while a reply streams.
+- The reply's text shows before its stream ends, so the test pressed Enter while `streaming` was
+  still true, and `submit()` ignores that and keeps the draft.
+
+It was a race in the test, not the product. Before this it had passed on every run by timing.
+`e2e:dev` passed in the same board. The test now waits for Send to be *enabled* (nothing
+streaming, draft not empty) before each message. Afterwards `npm run e2e` ran three times, 16 of
+16 each (51.9 s, 53.0 s, 52.8 s). TD-035's unexplained failure is unrelated; this one is
+explained.
 
 ### Gate board
 
