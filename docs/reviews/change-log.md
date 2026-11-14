@@ -4,6 +4,45 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P1-06 — Sícala core, with usage, cost and caps — Ready for review
+- Why: the assistant every later chunk adds abilities to; it reads and proposes, a person confirms,
+  and every call is priced and capped
+- What:
+  - Our own layer over `anthropic-ai/sdk` 1.8 behind `ModelProvider`, with a scripted
+    `FakeProvider` for every test and e2e (P1 = A); C4: why not `laravel/ai` (TD-040).
+  - Conversations, messages and tool runs (company and personal pairs); history, new, continue,
+    rename, delete and a Haiku-written title (C7); deleted ones pruned after 30 days.
+  - Four tools (C6): `get_my_profile`, `list_team_members`, `update_my_profile` and
+    `invite_member`; identity and companies in the context. Writes are proposals confirmed once
+    with the stored arguments, re-checked at confirm (C1); never an owner invitation (C2).
+  - Streaming over our own SSE writer; the tenancy setter S5 inside the stream.
+  - Prices, cost in USD micros including both cache-write durations, usage events, the per-company
+    model (Sonnet 5.5 default), $50 company and $5 personal caps, the 80% warning, rate limits, the
+    `sicala.enabled` flag, the company's own encrypted key (owners).
+  - No text, argument value or key in logs or activity (C3).
+  - Web: the orb and panel, proposal cards, history, Settings → Sícala (model, budget, key, usage).
+- Touched:
+  - `api/app/Domain/Sicala` (new), Identity and Tenancy tools, Tenancy settings, Platform activity
+    and notifications, `config/prodmee/{sicala,flags,notifications}.php`, `config/services.php`,
+    `routes/{api,console}.php`, 11 migrations, lang, tests;
+  - `web/` (`src/api/sicalaStream.ts`, `src/shared/sicala/`, router, nav, shell, i18n, e2e);
+  - docs (00 §9, 03 §5, 04, 05, 07, tenancy v1.5, pii-map, feature-flags, MIGRATION-PLAN,
+    CLAUDE.md §7, tech debt).
+
+  Migrations: `add_ai_columns_to_company_settings`, `create_ai_model_prices`,
+  `create_company_api_keys`, `create_{company,user}_usage_events`,
+  `create_{company,user}_ai_conversations`, `create_{company,user}_ai_messages`,
+  `create_{company,user}_ai_tool_runs` (structure only) · Package: `anthropic-ai/sdk` · Secret:
+  `ANTHROPIC_API_KEY` · Flag: `sicala.enabled` · Schedule: `sicala:prune`
+- PROD-DATA RISK: NONE — no environment exists; new empty tables and two nullable columns; no
+  migration writes a row
+- Deploy obligation: none now. At the Staging chunk: `ANTHROPIC_API_KEY` in Secrets Manager,
+  `sicala:prices` after migrating, and a load balancer that does not buffer `text/event-stream`
+  (TD-037)
+- Commits: `db3cef1` (inventory and plan), `38f0447` (S1), `5c9556c` (S2), `d51b7ae` (S3),
+  `733d61f` (S4), `ab1618b` (S5), `326693a` (S6), `7752e4a` (cost display), the docs commit
+- Review: docs/reviews/P1-06-review.md
+
 ### P1-05 — Notifications, activity log, feature flags, Horizon and the scheduler — Landed
 - Why: an audit trail nobody can rewrite, notifications people can control, and outbound mail
   that stays off until someone turns it on; every later chunk records and notifies through these

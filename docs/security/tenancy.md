@@ -1,6 +1,6 @@
 # Tenancy contract
 
-Status: v1.4 · 2026-11-13 (P1-05: activity and notifications under contract 8; feature:set under S3) · Owner: Claude (CTO)
+Status: v1.5 · 2026-11-14 (P1-06: Sícala tables; setter S5; sicala:prune under S3) · Owner: Claude (CTO)
 
 ## Contract
 
@@ -48,6 +48,15 @@ Status: v1.4 · 2026-11-13 (P1-05: activity and notifications under contract 8; 
    - `platform_activity` and `features` are scope P.
    - No new cross-tenant read. Notification text resolves company names by id from `companies`, a
      platform table, through `Tenancy\Services\Companies::names`.
+
+   **As built in P1-06 (Sícala):**
+   - `company_ai_conversations`, `company_ai_messages`, `company_ai_tool_runs`,
+     `company_usage_events` and `company_api_keys` are scope C (`BelongsToCompany`).
+   - Their personal twins (`user_*`) are scope U; `ai_model_prices` is P.
+   - A Sícala stream's body runs after the middleware has cleared the company, so it re-enters the
+     verified company (setter S5).
+   - The context message lists the person's own companies through the switcher's query (X10). No
+     new cross-tenant read.
 
    Company files: `CompanyFile` uses `BelongsToCompany`; its processing job declares its company
    (`RunsInCompany`); another company's upload or file answers 404

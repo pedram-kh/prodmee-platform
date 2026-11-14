@@ -105,6 +105,10 @@ The deploy runbook for the cutover is written in phase 8 as `docs/runbooks/deplo
 
 ## 7. Rollback
 
+- **Sícala chats are not imported (P1-06, P13 = A).** The old platform never stored conversations
+  (they lived in the browser), and its chat attachments sit under `chat-attachments/{user}/…`
+  with keys it never validated (TD-030). Neither is copied; `usage_events` rows are imported as
+  `company_usage_events` with their `decimal(12,6)` cost converted exactly to `cost_micros`.
 - **Before C6:** abandon; remove the old platform's read-only mode. Nothing has changed for users.
 - **After C6, within the rollback window (proposed 14 days):** point DNS back to the old platform and
   lift read-only mode. Anything created on the new platform during that time would need re-entry, so

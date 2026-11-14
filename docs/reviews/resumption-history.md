@@ -3,6 +3,44 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-13 (P1-04)
+- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
+- HEAD: `P1-04: walk and clearance` on `chunk/p1-04-profiles-files`, cleared for push; `main`
+  fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
+- Done:
+  - P1-04 S1–S7: the Platform files core (two tables, POST-policy uploads, confirm by magic bytes,
+    WebP processing in the worker, window-stable signed URLs, `storage:cors`, `files:prune`,
+    `files:check-worker`); profiles; company logo and settings; member cards and colleague
+    profiles (C1); field errors under fields; TD-025 closed.
+  - Gate board 19/19; e2e 3× green; break-reverts BR1–BR19.
+- Open threads:
+  - Walk passed 2026-11-13, W1–W8 at `986e5cb` (`P1-04-walk.md`); the CI workflow change and the
+    push were cleared by Claude. First CI run with `gd`/`exif`, the image worker check and the
+    upload e2e against the SeaweedFS service: green at `36b6e81`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43352544865.
+  - Tech debt TD-026 to TD-031 (prune scheduling, `incoming` lifecycle, virus scanning, crop tool,
+    the old platform's key defect as a recorded decision, a dev-only Team-page warning). TD-015 and
+    TD-022 now trigger at P1-07.
+  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
+- Next: after P1-04 lands, P1-05 (not started).
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A presigned PUT signs only the host.** It enforces neither the declared size nor the type, and
+    `temporaryUploadUrl` is that call. Use a POST policy, and confirm by magic bytes: the stored
+    `Content-Type` is only the uploader's claim.
+  - **A command object can be reused within one process** (tests, a scheduler): reset its state at
+    the start of `handle()` (found by `PruneFilesTest`).
+  - **Quiet writes stay forbidden outside the listed files** (tenancy contract 7): `saveQuietly` in a
+    new command is caught by the arch test, so use `save()`.
+  - **The domain-boundary arch test reads namespaces.** Anything another domain needs (resources,
+    exceptions, DTOs) lives under `Services/`.
+  - **jsdom has no file URL for `import.meta.url`:** resolve from `process.cwd()` in specs.
+  - **Test parsers can silently skip rows:** the pii-map pattern ignored any column with a digit.
+    When a check passes too easily, read its parser.
+  - **The P1-03 F5 lesson applied before the defect:** `PmPopover` is unscoped from the start, and
+    BR15 proves `expectOverlay` would catch it.
+  - **Never run `migrate:fresh` (or any destructive command) without the test environment file:**
+    without `PRODMEE_ENVIRONMENT_FILE` it reaches the developer's database.
+
 ### Close — 2026-11-13 (P1-03)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
 - HEAD: `P1-03: walk and clearance` on `chunk/p1-03-shell`, cleared for push; `main`

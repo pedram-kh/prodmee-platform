@@ -47,10 +47,23 @@ Script breakdowns, imports and bulk emails return `202` with a job resource
 
 ## Sícala
 
-- `POST /api/v1/sicala/conversations` — start
-- `POST /api/v1/sicala/conversations/{id}/messages` — send; response is a Server-Sent Events stream of
-  text deltas, tool proposals and tool results
-- `POST /api/v1/sicala/tool-runs/{id}/confirm` and `/reject` — for tools that need confirmation
+As built (P1-06). Company conversations live under `/company/sicala` (with `X-Company`, inside the
+company), personal ones under `/me/sicala`; both have the same routes:
+- `GET /sicala`: status (on, configured, model, this month's budget);
+- `GET` and `POST /sicala/conversations`; `GET`, `PATCH` (rename) and `DELETE /sicala/conversations/{id}`;
+- `POST /sicala/conversations/{id}/messages` `{text, screen?}`: a `text/event-stream` of
+  `message.start`, `text.delta`, `tool.status`, `tool.proposal`, `conversation.title`, `error`
+  and `message.end` events, with `: ping` keep-alives;
+- `POST /sicala/tool-runs/{id}/confirm` and `/reject`: the same stream, starting with
+  `tool.result`. Confirm reads nothing from the request (C1);
+- `GET /sicala/usage?month=YYYY-MM`;
+- company only: `GET`, `PUT` and `DELETE /company/sicala/key` (owners set and remove; owners and
+  admins see `set` and `last4`).
+
+The model, budget and on/off switch are company settings on `PATCH /company` (`aiModel`,
+`aiMonthlyCapUsd`, `sicalaEnabled`). A refused send answers before any stream starts:
+`403 sicala_disabled`, `409 sicala_busy`, `422 sicala_cap_reached`, `429 rate_limited`,
+`503 sicala_not_configured`.
 
 ## Public endpoints
 

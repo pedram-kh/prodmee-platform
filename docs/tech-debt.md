@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1 · 2026-11-13 (P1-05)
+Status: v1 · 2026-11-14 (P1-06)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -34,6 +34,13 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-033 | Activity is kept forever, in unpartitioned tables | open | 1 million rows in any activity table, or the phase 8 import |
 | TD-034 | No Horizon dashboard for operators | open | First production incident needing queue insight |
 | TD-035 | One unexplained e2e failure in P1-05 (1 of 14, cause lost) | open | Its next occurrence: STOP and investigate before anything else |
+| TD-036 | A Sícala stream cannot be resumed after the web container restarts mid-turn | open | Phase 5 (Reverb), or the first report of a lost reply |
+| TD-037 | Sícala stream capacity unmeasured (threads per stream; load balancer idle timeout and buffering) | open | Staging chunk |
+| TD-038 | No platform-wide Sícala usage view | open | P1-07 (platform admin console) |
+| TD-039 | Model prices are loaded from config; a price change needs `sicala:prices` with a new date | open | An Anthropic price change, or the first billing reconciliation |
+| TD-040 | `laravel/ai` not used; re-evaluate at its next major version | open | `laravel/ai` 2.0, or before writing a second provider |
+| TD-041 | No server-side refusal fallback: a refused request is not retried on another model | open | The first refusals seen in production usage |
+| TD-042 | No account export or erasure command yet; Sícala's rules are stated in pii-map | open | The account export and erasure work (PHASES.md "account export and erasure working") |
 
 ## Entry template
 
@@ -354,6 +361,12 @@ a ritual that was skipped, named.
 - It ends at the cutover. The new platform builds keys on the server and binds the confirm step to
   them (P1-04). `MIGRATION-PLAN.md` §3 requires the import to validate every old key against its
   project's prefix before copying.
+- Widened 2026-11-14 (P1-06 inventory I2, P13 = A): through the same unchecked key
+  (`AiController.php:33`), `injectAttachmentBlocks` (`:101-137`) reads the object back from S3 and
+  sends its **content to the model** as a PDF or image block. So a member can also have Sícala read
+  any object in the bucket aloud, not only copy it into a project. The same decision stands
+  (Pedram, 2026-11-13: the old platform is not fixed); it ends at the cutover. The new platform has
+  no attachments yet (P8 = A), and its future ones go through the P1-04 upload path.
 - Owner: Pedram (decision)
 - Status: recorded decision (not debt)
 
@@ -429,5 +442,99 @@ a ritual that was skipped, named.
 - Resolution: the cause found and fixed, with a test or a recorded reason; or 20 consecutive
   green runs after the evidence change with no recurrence, recorded here, if Claude agrees to close
   it.
+- Owner: Claude Code
+- Status: open
+
+### TD-036 — A Sícala stream cannot be resumed after the web container restarts mid-turn
+- Where: `api/app/Domain/Sicala/Stream/` (P1-06, P3 = A: generation in the request)
+- What we accepted: 2026-11-14. A turn runs in the web request with `ignore_user_abort`, so a
+  dropped connection still stores the whole turn. A container that is stopped mid-turn (a deploy) ends
+  it: what was stored stays consistent, but the rest of that reply is lost.
+- Risk: during a deploy, a reply in progress stops; the person asks again.
+- Mitigation today: no environment yet; each step is stored as it ends; the panel re-reads the
+  conversation after any stream.
+- Triggered by: phase 5 (Reverb), or the first report of a lost reply.
+- Resolution: generate in a Horizon job that publishes to a Redis stream the SSE endpoint tails
+  (resumable with `Last-Event-ID`), or over Reverb.
+- Owner: Claude Code
+- Status: open
+
+### TD-037 — Sícala stream capacity unmeasured
+- Where: the web role (FrankenPHP classic mode) and the load balancer (Staging chunk)
+- What we accepted: 2026-11-14, P1-06 inventory I5. Each open stream holds a PHP thread for its
+  length. The load balancer must keep idle connections longer than the 15 s keep-alive and must not
+  buffer `text/event-stream`.
+- Risk: many simultaneous chats could take the web threads that ordinary requests need.
+- Mitigation today: turns are short; rate limits (10 a minute per person).
+- Triggered by: the Staging chunk.
+- Resolution: measure, then set FrankenPHP's thread count and the ALB idle timeout (60 s or more,
+  buffering off); move generation to a job (TD-036) if needed.
+- Owner: Claude Code
+- Status: open
+
+### TD-038 — No platform-wide Sícala usage view
+- Where: Settings → Sícala shows one company; personal usage has no screen yet
+- What we accepted: 2026-11-14, P1-06.
+- Risk: the platform's total AI spend is not visible in the app.
+- Mitigation today: the usage tables can be queried; Anthropic's console shows the platform key's
+  spend.
+- Triggered by: P1-07 (the platform admin console).
+- Resolution: a platform admin view across companies and people, and a person's own usage on
+  their profile.
+- Owner: Claude Code
+- Status: open
+
+### TD-039 — Model prices are loaded from config
+- Where: `config/prodmee/sicala.php` (`prices`), `sicala:prices`
+- What we accepted: 2026-11-14, P1-06. Prices were fetched from Anthropic's pricing page on
+  2026-11-14 and are loaded with that date; costs are estimates at list prices.
+- Risk: a price change makes the shown costs drift until someone loads the new prices.
+- Mitigation today: history is kept per `valid_from`; the command refuses to rewrite a date's
+  prices.
+- Triggered by: an Anthropic price change, or the first billing reconciliation.
+- Resolution: add the new prices with a new `valid_from` and run `sicala:prices`; consider
+  reconciling against Anthropic's usage and cost API.
+- Owner: Claude Code
+- Status: open
+
+### TD-040 — `laravel/ai` not used; re-evaluate at its next major version
+- Where: `api/app/Domain/Sicala/Provider/` (P1-06, P1 = A; condition C4)
+- What we accepted: 2026-11-14. We wrote our own small layer over Anthropic's official PHP SDK,
+  because `laravel/ai` v1.4 (inventory I1):
+  1. does not verify who owns a conversation it continues;
+  2. auto-denies a pending approval when a new message arrives;
+  3. lets an approval edit the tool's arguments;
+  4. stores conversations with bigint owners and no tenancy scope, and does not report the
+     5-minute / 1-hour cache-write split our cost needs.
+- Risk: we maintain the tool loop, the fake and the SSE writer ourselves.
+- Mitigation today: the layer is small, behind one interface, and fully tested.
+- Triggered by: `laravel/ai` 2.0, or before writing a second provider.
+- Resolution: re-check the four findings; adopt it as the provider layer if they are fixed.
+- Owner: Claude Code
+- Status: open
+
+### TD-041 — No server-side refusal fallback
+- Where: `AnthropicProvider` (P1-06)
+- What we accepted: 2026-11-14. The plan enabled Anthropic's server-side fallback (beta). It was left
+  off: when it acts, part of a reply comes from another model, with usage split per model
+  (`usage.iterations`), which our per-call pricing does not handle. A `refusal` stop reason becomes
+  `sicala_refused`.
+- Risk: a request a model declines gets an error instead of an answer from another model.
+- Mitigation today: the message tells the person to ask differently.
+- Triggered by: the first refusals seen in real usage.
+- Resolution: price per iteration and turn the fallback on.
+- Owner: Claude Code
+- Status: open
+
+### TD-042 — No account export or erasure command yet
+- Where: `docs/security/pii-map.md` (Sícala rows, P1-06 D14)
+- What we accepted: 2026-11-14. The platform has no export or erasure command yet. P1-06 states
+  Sícala's rules in the personal-data map: conversations, messages and tool runs are exported and
+  deleted with the person; company usage keeps its numbers with `user_id` set to null; personal usage is
+  deleted.
+- Risk: none while no real data exists.
+- Mitigation today: the rules are written and every new column is registered.
+- Triggered by: the account export and erasure work (PHASES.md).
+- Resolution: implement export and erasure for every domain, Sícala included, with tests.
 - Owner: Claude Code
 - Status: open

@@ -1,6 +1,6 @@
 # 07 — Testing
 
-Status: v1.3 · 2026-11-13 (P1-05: append-only, flags, queues, scheduler; e2e evidence kept) · Owner: Claude (CTO)
+Status: v1.4 · 2026-11-14 (P1-06: Sícala's scripted model and the live test) · Owner: Claude (CTO)
 
 | Layer | Tool | What it covers |
 |---|---|---|
@@ -71,8 +71,16 @@ Status: v1.3 · 2026-11-13 (P1-05: append-only, flags, queues, scheduler; e2e ev
   - No output filter may hide which test failed. An e2e failure nobody can explain is a STOP:
     investigate before anything else (TD-035).
 - **Break-reverts** for security gates and load-bearing claims, logged verbatim (`STANDARDS.md` §4.1).
-- AI: a fake Anthropic client returns scripted tool calls; one opt-in smoke test (`--group=live-ai`)
-  hits the real API and is never run in CI by default.
+- **AI (since P1-06):**
+  - every test runs on `FakeProvider`, a scripted model bound when `APP_ENV=testing`;
+  - the e2e API uses the same fake, scripted by `web/e2e/sicala-script.json` (`SICALA_FAKE_SCRIPT`);
+  - the fake records every request, so tests check the tools offered, the context message and the
+    cache layout;
+  - `AnthropicProviderTest` drives the real SDK adapter through a scripted PSR-18 client: the wire
+    format, the key header, and the usage mapping;
+  - one opt-in test (`--group=live-ai`, `LiveAiTest`) makes one real Haiku 5.5 call with
+    `ANTHROPIC_API_KEY_LIVE` from the shell. `phpunit.xml` excludes the group, so CI never runs
+    it.
 - Mail: rendered for real in tests; only sending is faked.
 - Coverage is not a target; every rule in a spec has at least one test that names it.
 - **Where tests run (since P0-02):** locally against `docker compose up -d --wait`, and in CI

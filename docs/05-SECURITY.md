@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1.2 · 2026-11-13 (P1-05: activity, flags, mail gate) · Owner: Claude (CTO)
+Status: v1.3 · 2026-11-14 (P1-06: Sícala) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -153,6 +153,28 @@ deletions, API-key changes, flag changes, Sícala tool runs.
 - Documents sent to the model are only ones the user can access. Uploaded content is treated as data,
   not instructions, in the system prompt.
 - Usage caps per company; rate limits per user.
+
+**As built (P1-06):**
+- **Acting as the person.** Tools are offered only when the door and the route's own policy allow
+  them, and are refused again when called. Inputs are validated with the API request's own rules.
+  A write is only proposed: it runs when the person confirms, once, with the arguments stored at
+  proposal time, after the policy and validation are checked again (C1). Sícala can never propose
+  an owner invitation (C2).
+- **Data is never instructions.** Untrusted text reaches the model only as JSON values, inside
+  tool results or the server-built context message. The fixed system prompt says so. The
+  structural control: no write without a confirmed proposal. A hostile member name is tested.
+- **Tenancy.** Company conversations, messages, tool runs, usage and keys are `BelongsToCompany`.
+  Every conversation and run answers 404 to anyone but its owner. The history sent to the model
+  is the server's own.
+- **Keys.** The platform key is a secret (`ANTHROPIC_API_KEY`). A company's own key is encrypted
+  with APP_KEY, written only by owners, and never returned (last four only). Both are passed to the
+  SDK per call, so it never reads a key from the environment or a profile. They never appear in
+  logs, errors, activity rows or the spec (tested with marker keys).
+- **Logs and activity (C3)** hold ids, tool names, statuses and token counts only. A failed turn
+  logs the exception's class and code, never its message, which can carry content.
+- **Cost.** A monthly cap per company ($50; platform key only) and per person ($5), checked before
+  every model call; 10 messages a minute and 200 a day per person; at most 6 tool rounds and
+  4,096 output tokens per call.
 
 ## Honest limits (to state to customers)
 

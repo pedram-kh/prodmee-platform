@@ -1,6 +1,6 @@
 # 00 — Master Architecture
 
-Status: Draft v1.2 · 2026-11-13 (§10 and §12 as built in P1-05) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.3 · 2026-11-14 (§9 as built in P1-06) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 This document is the technical foundation for the new Prodmee platform. It describes the system
 we are building to its final shape (the vJul23 prototype), even though we build it one phase at a
@@ -211,6 +211,35 @@ Rebuilt as a platform service, not a single prompt.
 Why: the current approach (all data in the prompt, JSON parsed from text, 1,000 max tokens, a 60
 second blocking call) works for 10 actions and 5 projects. It breaks at 56 actions, six domains and
 real data volumes, and it cannot safely act across doors.
+
+**Context or tool (the rule, P1-06 C6).** Small, stable facts go in the context message of every
+request: who the person is, their companies and role, the door, the screen, the date. A tool is for
+data that is large, changes, or needs its own permission check (a team list, a profile, a project).
+
+As built (P1-06):
+- **One door to a model.** `App\Domain\Sicala` is the only code that talks to an AI provider
+  (`SicalaArchTest`). It uses Anthropic's official PHP SDK behind a `ModelProvider` interface. A
+  scripted `FakeProvider` serves every automated test and the e2e suite.
+- **Four tools**, each in its owning domain and registered with the `sicala.tools` tag:
+  - read: `get_my_profile`, `list_team_members`;
+  - write (proposed, run on confirm): `update_my_profile`, `invite_member`.
+
+  Each calls the route's own policy, request rules and action, as the person, inside the current
+  company. `invite_member` never proposes an owner.
+- **Proposals.** A write is stored with frozen arguments and shown as a card. Confirm runs exactly
+  those arguments, once, after the policy and validation are checked again. Reject, a new message
+  or 30 minutes close it. Every transition is in the activity log, with the tool name only.
+- **The prompt.** A fixed system prompt and the tools are one cached prefix. The context is a
+  server-built system message each turn. Tool results reach the model as JSON inside
+  `tool_result` blocks: data, never instructions.
+- **Streaming** is Server-Sent Events from our own writer, with `ignore_user_abort`, keep-alives,
+  and each step stored as it ends. The stream's body re-enters the verified company (tenancy setter
+  S5).
+- **Models:** Sonnet 5.5 by default; Opus 5.5 and Haiku 5.5 per company. Titles are written by
+  Haiku 5.5.
+- **Spending:** usage and cost per call, a monthly cap per company ($50) and per person ($5), a
+  warning at 80%, and 10 messages a minute and 200 a day per person. A company's own key is
+  optional.
 
 ## 10. Background work
 

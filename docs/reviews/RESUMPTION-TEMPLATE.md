@@ -18,7 +18,41 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-13 (P1-05)
+### Close — 2026-11-14 (P1-06)
+- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
+- HEAD: `P1-06: docs` on `chunk/p1-06-sicala`, not pushed; awaiting Claude's review and Pedram's
+  walk. `main` is at `8443042` (P1-05).
+- Done:
+  - P1-06 S1–S7: Sícala core. Our provider layer over `anthropic-ai/sdk` with a scripted fake;
+    conversations with history, rename, delete and titles (C7); four tools (C6); proposals bound
+    to stored arguments and re-checked at confirm (C1); no owner invitations (C2); SSE streaming
+    (tenancy setter S5); prices, cost, usage, $50/$5 caps, the 80% warning, rate limits, the
+    `sicala.enabled` flag, the company key; no content in logs or activity (C3).
+  - Gate board in `P1-06-gate-board.txt`; break-reverts in `P1-06-break-reverts.md`; e2e 16/16
+    (×3, dev, screenshots); screenshots 24–28.
+- Open threads:
+  - Pedram's walk W1–W12 (`P1-06-review.md`), with his own `ANTHROPIC_API_KEY` in `api/.env`.
+  - Deviations in the review: no refusal fallback (TD-041), tools not `strict`, the panel is
+    modal on desktop, SSE shapes not in OpenAPI, export and erasure not built (TD-042).
+  - The S1 `migrate --env=testing` that reached the dev database (four empty tables, two nullable
+    columns); reported in the review.
+  - Tech debt TD-036 to TD-042; TD-030 widened (P13).
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: after P1-06 lands, P1-07 (not started).
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **`--env=testing` is not the test environment.** Without `PRODMEE_ENVIRONMENT_FILE` an
+    artisan command loads `api/.env` and its database. Every artisan command runs with the test
+    environment file.
+  - **A streamed body runs after the middleware has finished.** Anything the middleware set
+    (the current company) is gone; re-enter it inside the stream, through a listed setter.
+  - **`report($e)` writes a query exception's bindings.** Log the class and code, never the
+    exception, wherever content may be in the query.
+  - **A fake that runs in a new process per request** must not number its ids from zero.
+  - **A mutation that survives may hit a second guard.** Mutate the claim itself (what runs at
+    confirm), not the first layer that happens to protect it.
+
+### Previous close — 2026-11-13 (P1-05)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
 - HEAD: `P1-05: walk and clearance` on `chunk/p1-05-notifications-activity`, cleared for push;
   `main` fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
@@ -71,40 +105,3 @@ to `resumption-history.md`._
   - **Keep the full e2e output.** Filtering a run to its summary loses the evidence of a failure.
     Write the whole log to a file and filter that file.
 
-### Previous close — 2026-11-13 (P1-04)
-- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-04: walk and clearance` on `chunk/p1-04-profiles-files`, cleared for push; `main`
-  fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
-- Done:
-  - P1-04 S1–S7: the Platform files core (two tables, POST-policy uploads, confirm by magic bytes,
-    WebP processing in the worker, window-stable signed URLs, `storage:cors`, `files:prune`,
-    `files:check-worker`); profiles; company logo and settings; member cards and colleague
-    profiles (C1); field errors under fields; TD-025 closed.
-  - Gate board 19/19; e2e 3× green; break-reverts BR1–BR19.
-- Open threads:
-  - Walk passed 2026-11-13, W1–W8 at `986e5cb` (`P1-04-walk.md`); the CI workflow change and the
-    push were cleared by Claude. First CI run with `gd`/`exif`, the image worker check and the
-    upload e2e against the SeaweedFS service: green at `36b6e81`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43352544865.
-  - Tech debt TD-026 to TD-031 (prune scheduling, `incoming` lifecycle, virus scanning, crop tool,
-    the old platform's key defect as a recorded decision, a dev-only Team-page warning). TD-015 and
-    TD-022 now trigger at P1-07.
-  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
-- Next: after P1-04 lands, P1-05 (not started).
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - **A presigned PUT signs only the host.** It enforces neither the declared size nor the type, and
-    `temporaryUploadUrl` is that call. Use a POST policy, and confirm by magic bytes: the stored
-    `Content-Type` is only the uploader's claim.
-  - **A command object can be reused within one process** (tests, a scheduler): reset its state at
-    the start of `handle()` (found by `PruneFilesTest`).
-  - **Quiet writes stay forbidden outside the listed files** (tenancy contract 7): `saveQuietly` in a
-    new command is caught by the arch test, so use `save()`.
-  - **The domain-boundary arch test reads namespaces.** Anything another domain needs (resources,
-    exceptions, DTOs) lives under `Services/`.
-  - **jsdom has no file URL for `import.meta.url`:** resolve from `process.cwd()` in specs.
-  - **Test parsers can silently skip rows:** the pii-map pattern ignored any column with a digit.
-    When a check passes too easily, read its parser.
-  - **The P1-03 F5 lesson applied before the defect:** `PmPopover` is unscoped from the start, and
-    BR15 proves `expectOverlay` would catch it.
-  - **Never run `migrate:fresh` (or any destructive command) without the test environment file:**
-    without `PRODMEE_ENVIRONMENT_FILE` it reaches the developer's database.

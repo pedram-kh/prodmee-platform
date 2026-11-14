@@ -1,0 +1,306 @@
+# P1-06 Sícala core, with usage, cost and caps — review
+
+Status: Ready for review · 2026-11-14 · Author: Claude Code · Branch `chunk/p1-06-sicala` · Not
+pushed
+
+## What we built and why
+
+Sícala, the assistant, now works inside Prodmee. Open the orb on any page and ask in your own
+words; the answer streams in. Sícala can look up your profile and your team. It can propose two
+changes, updating your profile and inviting someone, but nothing happens until you press Confirm.
+Conversations are kept, titled, and can be renamed or deleted. Owners and admins choose the
+company's model, set a monthly budget, turn Sícala off, see what it costs, and (owners only) use
+the company's own Anthropic key.
+
+### Prototype coverage (as built)
+
+Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23).
+
+| Feature or screen | Coverage | As built |
+|---|---|---|
+| Launcher (the orb) and its states | Partly | The floating orb at the bottom right (CSS 914, 1251–1306; markup 1313), drawn in CSS with tokens. `idle` breathes, `thinking` spins until the first text arrives, `responding` pulses (3270–3298). A dot shows when a reply finished while the panel was closed (`notif`, 3297) |
+| Panel: header, messages, input | Partly | The prototype's panel (1314–1331): orb, "Sícala", the subtitle, bubbles, the "●●●" bubble, empty-state example prompts, Enter / Shift+Enter (3255–3268). Replies stream. Not built: voice, read-aloud, attach (P8 = A). A right-hand sheet on desktop, full screen on phones |
+| Conversation history | Partly | Per person (2746–2749), but stored on the server, per company. Added: the list (☰), new, open and continue, rename, delete, and a generated title (C7) |
+| Confirm or reject a proposed change | Not in the prototype | A card with the exact fields (for an invitation: email, name, role, company) and Reject / Confirm. The prototype ran writes at once (2902 onwards) |
+| Read tools | Not in the prototype | `get_my_profile`, `list_team_members` (search, pages, the member-list rule). The prototype dumped the app into the prompt (2840–2872). Identity, companies and role are in the context message instead (C6) |
+| Write tools | Partly | `invite_member` (`invite_user` / `add_external`, 2760–2761) never proposes an owner (C2); `update_my_profile` is new. The other prototype actions belong to later phases (inventory I3) |
+| Model choice | Partly | A select (4189–4191), but per company, owners and admins only: Sonnet 5.5 (default), Opus 5.5, Haiku 5.5. The prototype's models are retired |
+| API key | Partly | Settings → API Key (4171–4193), but per company, owners only, encrypted on the server, last four shown, never in the browser |
+| Settings → Usage | Partly | Totals, by person, by feature, recent activity (4198–4217), but per company and month, at each model's real prices including cached tokens. "Reset counters" removed |
+| Monthly budget and the 80% warning | Not in the prototype | $50 per company (platform key only), $5 personal; a warning in the panel and one notification to owners and admins at 80% |
+| Rate limit | Not in the prototype | 10 messages a minute, 200 a day per person |
+| `sicala.enabled` | Not in the prototype | Company flag, on by default; off hides the orb and refuses the API |
+| Streaming | Not in the prototype | Server-Sent Events from our own writer |
+| Audit of every proposed or executed change | Not in the prototype | `*_ai_tool_runs` and activity rows (tool names only) |
+
+## What shipped
+
+| Sub-step | Commit | What |
+|---|---|---|
+| Inventory and plan | `db3cef1` | `P1-06-inventory.md`, `P1-06-plan.md` |
+| S1 | `38f0447` | The provider layer over `anthropic-ai/sdk` 1.8 (`AnthropicProvider`, `FakeProvider`); prices, cost, usage, keys; rulings appended (C5) |
+| S2 | `5c9556c` | Conversations, messages, tool runs (C and U pairs); the `Tool` contract, the registry and four tools; the proposal state machine |
+| S3 | `d51b7ae` | The turn loop, streaming, context, titles, limits, the flag, prompt safety |
+| S4 | `733d61f` | The company key, the usage report, `sicala:prune` |
+| S5 | `ab1618b` | The web panel and Settings → Sícala |
+| S6 | `326693a` | e2e, the live test, three fixes found by e2e |
+| Review fix | `7752e4a` | Costs under a cent show four decimals (BR20) |
+| Docs | (this commit) | Review, break-reverts, gate board, screenshots, docs, tech debt |
+
+**Changes for clearance, all cleared in the plan's rulings:**
+- the Composer package `anthropic-ai/sdk` `^1.8` (1.8.0);
+- the secret `ANTHROPIC_API_KEY`, empty in `api/.env.example`;
+- the test-only variables `SICALA_FAKE_SCRIPT` (e2e env) and `ANTHROPIC_API_KEY_LIVE` (the
+  shell, live test only);
+- the `sicala.enabled` flag;
+- `sicala:prune`, scheduled daily at 03:50;
+- the `sicala_usage_warning` notification type.
+
+No image change, no CI change, no new Horizon queue, no web package.
+
+**Migrations** (structure only; none writes a row):
+- `add_ai_columns_to_company_settings`;
+- `create_ai_model_prices`, `create_company_api_keys`;
+- `create_{company,user}_usage_events`;
+- `create_{company,user}_ai_conversations`, `create_{company,user}_ai_messages`,
+  `create_{company,user}_ai_tool_runs`.
+
+**Routes:** 13 under `/company/sicala` and 10 under `/me/sicala` (04-API-DESIGN "Sícala").
+
+## Rulings and conditions, and how each was met
+
+- **P1 = A.** Our layer over the official SDK, behind `ModelProvider`, with `FakeProvider`.
+  `AnthropicProviderTest` drives the real adapter through a scripted PSR-18 client.
+- **P2 = B.** Sonnet 5.5 by default; Opus 5.5 and Haiku 5.5 per company, through `PATCH /company`
+  (owners and admins: `CompanyPolicy::update`). There is no per-conversation picker.
+- **P3 = A.** In the request, with `SicalaStream`/`SseEmitter`.
+- **P4 = A.** $50 a company and $5 personal (config), the warning at 80% (`UsageWatcher`, once a
+  month), refusal at 100%.
+- **P5 / C6.** Four tools. A test proves that "who am I / which companies" needs no tool: the
+  context carries the person, their companies and roles, and no `whoami` or `list_my_companies`
+  exists. The rule is in 00-MASTER-ARCHITECTURE §9.
+- **P6, P7, P9, P10, P11, P12 = A.** See the plan; the system prompt is in
+  `Conversations/SystemPrompt.php`.
+- **P8 = A.** No attachments.
+- **P13 = A.** TD-030 widened. My inventory first called this a second defect; TD-030 already
+  listed the path. Corrected in the inventory.
+- **C1.** Tested in `ProposalsTest` and over HTTP in `ConversationsTest` (a confirm carrying
+  different arguments). Break-reverts C1a and C1b.
+- **C2.** Owner is excluded in the schema, the rules and `run()`. The card shows the exact email
+  and role. `PromptSafetyTest` has a hostile member name and a model that obeys it. Break-revert C2.
+- **C3.** `SecrecyTest` captures every log line of a whole turn, proposal and confirm, plus a
+  failing turn. It finds no text, prompt, argument value or key in the logs or activity rows.
+  Break-revert C3.
+- **C4.** The four findings are below, and TD-040 re-evaluates `laravel/ai` at its next major
+  version.
+- **C5.** The rulings are appended to the plan.
+- **C7.** History, new, open and continue, rename, delete, and a title (see "Titles").
+
+### Why `laravel/ai` was not used (C4)
+
+`laravel/ai` v1.4.0, tested in a scratch app (inventory I1):
+1. continuing a conversation does not check who owns it (`RemembersConversations.php:36-41`);
+2. a new message auto-denies every pending approval (`HandlesToolApprovals.php:78-131`), so a
+   proposal cannot stay open;
+3. an approval may edit the tool's arguments, so what runs may not be what the person saw;
+4. its tables use bigint owners with no tenancy scope, and it does not report the 5-minute /
+   1-hour cache-write split our cost needs.
+
+Owning the proposals, storage and cost (D4, D7, D9) left only a fake and the SSE glue for it to
+give. TD-040 re-checks this at `laravel/ai` 2.0.
+
+### Titles (C7): how, and what they cost
+
+After Sícala's first complete reply, `TitleWriter` makes one call to Claude Haiku 5.5:
+- the input is the first message and the first reply, each cut to 1,000 characters, as JSON
+  (data);
+- at most 30 output tokens and `effort: low`;
+- it asks for a title of at most six words, in the conversation's language.
+
+The call is recorded as usage (`sicala_title`). It is about 150 input and 10 output tokens:
+150 × $0.10/M + 10 × $0.50/M ≈ **US$0.00002 per conversation**. When the budget is reached or the
+call fails, the title is the first 60 characters of the first message. A renamed title is never
+overwritten.
+
+## Gate board (final, verbatim)
+
+`P1-06-gate-board.txt`: the full output, kept verbatim, run on the final tree (staged), with full
+logs in `.gate-board/2026-11-14T12-45-55Z`. All 19 gates exit 0:
+
+```
+exit=0  $ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+exit=0  $ cd api && composer test            Tests:    479 passed (2702 assertions)
+exit=0  $ cd api && composer analyse         [OK] No errors (Larastan, level max)
+exit=0  $ cd api && composer format:check    {"tool":"pint","result":"passed"}
+exit=0  $ cd api && composer audit --no-dev
+exit=0  $ cd web && npm ci
+exit=0  $ cd web && npm run typecheck
+exit=0  $ cd web && npm run lint
+exit=0  $ cd web && npm run format:check
+exit=0  $ cd web && npm run test             Test Files  40 passed (40) · Tests  126 passed (126)
+exit=0  $ cd web && npm run i18n:check
+exit=0  $ cd web && npm audit --omit=dev
+exit=0  $ scripts/check-contract.sh          Contract check passed
+exit=0  $ cd web && npm run e2e              16 passed (52.0s)
+exit=0  $ cd web && npm run e2e:dev          16 passed (57.0s)
+exit=0  $ scripts/smoke-web.sh               Web smoke test passed
+exit=0  $ docker build -t prodmee-api:local api/
+exit=0  $ scripts/smoke-image.sh prodmee-api:local   Image smoke test passed
+exit=0  $ docker run … rhysd/actionlint:1.7.12   actionlint-ok
+```
+
+The live test (`--group=live-ai`) is excluded from `composer test` (phpunit.xml) and was not run:
+it needs Pedram's key.
+
+## Break-reverts
+
+All 23 cases fail as expected (`P1-06-break-reverts.md`).
+
+Two first attempts survived, and neither showed a gap:
+- **C1a:** `confirm()` reloads the run from the database, so request input could not reach it
+  that way. It is a second guard.
+- **BR18:** scoping the panel's styles does not break it, because the scope attribute does reach
+  this panel's root.
+
+Both were redone against the claim itself and now fail.
+
+## End to end and screenshots
+
+- `web/e2e/sicala.spec.ts`, desktop EN and phone ES, on the scripted model
+  (`e2e/sicala-script.json`):
+  - open the panel (`expectOverlay`, axe);
+  - "who is on my team?": the status line, then the streamed reply;
+  - a proposal shows the exact email and role; Reject: "Not done";
+  - asked again and confirmed: "Done", and the invitation is on the Team page;
+  - the history lists the conversation;
+  - Settings → Sícala counts the calls.
+- **Runs on the final spec, all 16 of 16, with full output kept** (TD-035 did not recur):
+  - `npm run e2e` ×3: 51.9 s, 52.0 s, 51.9 s;
+  - `e2e:dev`: 58.0 s;
+  - both screenshot runs: 54.3 s, 53.5 s;
+  - plus the gate board's runs.
+- **Screenshots** in `P1-06-screenshots/`: `{desktop,phone}-{en,es}-{24-sicala-empty,25-sicala-proposal,26-sicala-confirmed,27-sicala-history,28-sicala-settings}.png`
+  (20 files).
+
+## Found while building (and fixed)
+
+1. **Company routes inside a stream.** The stream's body runs after the company middleware has
+   cleared the current company, so every company query failed closed. The stream now re-enters the
+   company, membership and role that the middleware verified for that request. That is a new
+   setter, S5, listed in `tenancy.md` and checked by `TenancyArchTest`.
+2. **A failed turn logged content (C3).** `report($e)` wrote the exception, and a query exception
+   carries its bindings: the invitee's email was in the e2e log. A failed turn now logs the
+   exception's class, code and ids only, with a test.
+3. **The fake's tool-call ids** repeated across PHP processes (e2e). They are now random, like
+   real ids.
+4. **Settings → Sícala on a direct page load** waited forever for the role: the same bug P1-05
+   found on the activity page. It now loads when the role is known, with a regression spec.
+5. **Scramble** inferred the transcript as `unknown[]` and `''`. It is now typed through view
+   classes (`TranscriptItemView`, `TranscriptRunView`), as P1-05 did for activity.
+
+## Deviations and honest limits
+
+1. **No server-side refusal fallback** (the plan had it on; TD-041). When it acts, part of a reply
+   comes from another model with usage split per model, which per-call pricing does not handle. A
+   refusal shows "Sícala could not answer that".
+2. **Tools are sent without `strict: true`.** Strict mode constrains schemas (every property
+   required), and our tools have optional fields. The server validates every input with the API's
+   rules anyway.
+3. **The panel is a modal dialog on desktop too** (the plan said non-modal). Focus stays in the
+   panel while it is open; Escape and ✕ close it.
+4. **The SSE event shapes are not in the OpenAPI spec.** The plan had a `SicalaStreamEvent`
+   schema. They are typed in `web/src/api/sicalaStream.ts` and covered by its spec and the API's
+   stream tests.
+5. **Export and erasure are stated, not built** (TD-042). The platform has no export or erasure
+   command yet; the rules are in `pii-map.md`.
+6. **Personal usage has no screen yet** (TD-038, P1-07); the person's own cap still applies.
+7. **One write per reply.** A second write proposed in the same reply fails with
+   `one_change_at_a_time`, and the model is told.
+8. **A key is not tested when saved.** A wrong key shows `sicala_key_invalid` on the next message.
+9. **A database change outside the tests.** Early in S1, one `php artisan migrate --env=testing`,
+   run without the test environment file, applied the S1 migrations to Pedram's local dev
+   database: four new empty tables and two nullable columns, no rows. These are the migrations the
+   walk applies anyway, so nothing was rolled back. Laravel also loaded `api/.env` for that command
+   and one `route:list` (I did not open the file). Since then every artisan command runs with the
+   test environment file.
+10. **The floating orb** sits over the bottom-right corner of long pages, as a floating button does
+    (see the Settings → Sícala screenshot); it moves out of the way when the panel opens.
+11. **Costs under a cent** were first shown as $0.00. They now show four decimals (BR20).
+12. **Costs are list-price estimates** (TD-039); the invoice is the source of truth (stated on the
+    screen).
+
+## Tech debt opened
+
+- TD-036: a stream cannot be resumed after a container restart.
+- TD-037: stream capacity at Staging.
+- TD-038: no platform-wide usage view.
+- TD-039: prices are loaded from config.
+- TD-040: re-evaluate `laravel/ai` (C4).
+- TD-041: no refusal fallback.
+- TD-042: export and erasure.
+- TD-030 widened (P13).
+
+## For Pedram's walk
+
+Setup (Docker running). The migrations add the Sícala tables and write no rows:
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform && git switch chunk/p1-06-sicala
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && composer install && php artisan migrate && php artisan sicala:prices
+```
+
+**The one line to add to your own `api/.env`** (I never read or edit that file), with your Anthropic
+key from console.anthropic.com:
+
+```
+ANTHROPIC_API_KEY=sk-ant-…your key…
+```
+
+Then three terminals (the API must be on 8010; the worker is Horizon):
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan serve --port=8010
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan horizon
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && nvm use && npm ci && npm run dev
+```
+
+These are real calls to Anthropic on your key. The whole walk costs a few US cents on Sonnet 5.5.
+
+| # | Step | Expect |
+|---|---|---|
+| W1 | Sign in, choose a company you own; the orb is at the bottom right | Click it: the panel opens with example prompts |
+| W2 | Ask "Who is on my team?" | A "Looked up the team" line, then the answer streams in, with names from your team |
+| W3 | Ask "Which companies am I in, and what is my role?" | Answered with no tool line (from the context, C6) |
+| W4 | Ask it to invite an address you control in Mailpit, as a member | A "Proposed change" card with that exact email and role; nothing sent yet |
+| W5 | Reject it; then ask again and Confirm | Reject: "Not done", no mail. Confirm: "Done", the invitation mail in Mailpit, and the invitation on the Team page |
+| W6 | Ask it to invite someone as **owner** | It cannot: it says owners are invited on the Team page, and no card can make an owner (C2) |
+| W7 | Ask it to update your profile headline; Confirm | Your profile shows the new headline |
+| W8 | ☰: the conversation has a short title; rename it; start a new one; delete the old one | All as expected; the deleted one disappears |
+| W9 | Sidebar → Sícala: change the model to Haiku 5.5, set the budget to 1, save; ask something | Usage shows the calls and their cost; at 80% of $1 the panel warns, at $1 it refuses until next month |
+| W10 | Untick "Sícala is on", save | The orb disappears; tick it again |
+| W11 | Phone width (375px): open the panel | Full screen, one header row, readable cards |
+| W12 | Activity page | "Sícala proposed / confirmed / did" rows, with the tool name only |
+
+Optional, your own key on the company: Settings → Sícala → Company API key (owners). The usage
+then shows that key, and the budget no longer applies. The opt-in live test:
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
+```
+
+## Deploy-log entry
+
+deploy-log entry: none (no environment yet). At the Staging chunk:
+- `ANTHROPIC_API_KEY` in Secrets Manager;
+- `php artisan sicala:prices` after migrating;
+- the load balancer's idle timeout (60 s or more) and no buffering for `text/event-stream`
+  (TD-037).

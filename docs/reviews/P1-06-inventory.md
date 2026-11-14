@@ -139,8 +139,10 @@ Sources:
 - **Attachments:** a presigned PUT to `chat-attachments/{userId}/…`. The server reads up to 5
   objects back from S3 and sends them as PDF or image blocks (`AiController.php:71-137`).
 
-**Finding for Pedram: the old platform can read any object in the bucket.** This is the second
-key-validation defect in the old platform, after TD-030.
+**Finding for Pedram: the old platform can read any object in the bucket.** This widens TD-030:
+the same unchecked key, already listed there with this path. *(Corrected during the build: I first
+called it a second defect. TD-030 already names `AiController.php:33, 112` and `Sicala.php:291`.
+What I2 adds is that the object's content is sent to the model.)*
 - `attachments.*.key` accepts any string (`AiController.php:33`). Neither
   `injectAttachmentBlocks` (`:112`) nor `placeFile` (`Sicala.php:291`) checks that it starts with
   `chat-attachments/{ownUserId}/`.

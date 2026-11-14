@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1.2 · 2026-11-13 (P1-05: activity, notifications and flags as built) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.3 · 2026-11-14 (P1-06: Sícala, usage and prices as built; Q4 and Q6 resolved) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -90,8 +90,8 @@ company (scope C: `company_id` not null, `BelongsToCompany`) or by a person (sco
 null), never optionally both. A domain that needs both gets two tables sharing one implementation:
 - `files` → **`company_files`** (C) and **`user_files`** (U), built in P1-04.
 - `activity_log` → `company_activity` (C) and `account_activity` (U), in P1-05.
-- `usage_events` → `company_usage_events` (C) and `user_usage_events` (U), in P1-06.
-- `ai_conversations` → company-door conversations (C) and personal ones (U), in P1-06.
+- `usage_events` → `company_usage_events` (C) and `user_usage_events` (U), built in P1-06.
+- `ai_conversations` (and messages, tool runs) → company (C) and personal (U) pairs, built in P1-06.
 - `checklist_templates` → platform defaults (P) and a company's own copies (C), in phase 2.
 - `notifications` is U only (above).
 
@@ -135,11 +135,24 @@ Retention: kept for now (TD-033).
 
 ## 5. Sícala (phase 1 core)
 
-| Table | Scope | Columns | Notes |
-|---|---|---|---|
-| `ai_conversations` | U | user_id, company_id?, door (`slate`, `content`, `crew`, `ep`), project_id?, title?, model, last_message_at | `company_id` null for writer and crew doors |
-| `ai_messages` | U | conversation_id, role (`user`, `assistant`, `tool`), content jsonb (text and tool blocks), attachments uuid[] (→ files), input_tokens?, output_tokens?, created_at | Full transcript, including tool calls and results |
-| `ai_tool_runs` | U | message_id, tool, arguments jsonb, status (`proposed`, `confirmed`, `executed`, `rejected`, `failed`), result jsonb?, error?, confirmed_by?, executed_at? | Every action Sícala takes, auditable; confirmations for risky tools |
+**As built in P1-06.** The design's `ai_conversations`, `ai_messages` and `ai_tool_runs` (scope U
+with an optional `company_id`) broke the C-or-P rule, so each is a pair sharing one implementation:
+
+| Table | Scope | Columns |
+|---|---|---|
+| `company_ai_conversations` / `user_ai_conversations` | C / U | (`company_id`), `user_id` (the owner, the only reader, in both), `door` (`slate`), `title?`, `title_source?` (`generated`, `fallback`, `renamed`), `status` (`idle`, `responding`, `awaiting_confirmation`), `last_message_at?`, timestamps, `deleted_at?` |
+| `company_ai_messages` / `user_ai_messages` | C / U | (`company_id` / `user_id`), `conversation_id`, `role` (`user`, `assistant`, `context`, `tool_results`), `content` jsonb (the blocks exactly as sent and received, thinking signatures included), `model?`, `stop_reason?`, `created_at` |
+| `company_ai_tool_runs` / `user_ai_tool_runs` | C / U | (`company_id` / `user_id`), `conversation_id`, `message_id`, `tool_use_id` (unique per conversation), `tool`, `risk` (`read`, `write`), `arguments` jsonb (frozen), `status` (`proposed`, `confirmed`, `executed`, `rejected`, `failed`), `reason?` (`person`, `superseded`, `expired`, `policy`, `invalid`, `error`), `result?`, `error_code?`, `decided_by?`, `decided_at?`, `executed_at?`, timestamps |
+| `company_usage_events` / `user_usage_events` | C / U | (`company_id`), `user_id` (who; the owner in the U table), `feature` (`sicala`, `sicala_title`), `model`, `conversation_id?`, `key_source` (`platform`, `company`), `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_5m_tokens`, `cache_write_1h_tokens`, `cost_micros`, `currency` (`USD`), `created_at` |
+| `ai_model_prices` | P | `model`, `currency`, five prices per million tokens in micros (`input`, `output`, `cache_read`, `cache_write_5m`, `cache_write_1h`), `long_prompt_threshold?` with five `long_*` prices (Haiku 5.5 over 100K), `valid_from`; unique (model, valid_from). Loaded by `sicala:prices` |
+| `company_api_keys` | C | `company_id`, `provider` (`anthropic`), `key_encrypted` (APP_KEY), `last4`, `created_by`, timestamps; unique (company_id, provider) |
+
+- **`company_settings`** gains `ai_model?` (null = the platform default, Sonnet 5.5) and
+  `ai_monthly_cap_micros?` (null = $50). The design's `ai_monthly_token_cap` became a cost: a
+  token's price varies 40 times between models.
+- **Cost** is the sum of the five token kinds at the price valid at the call, each rounded up, in
+  USD micros (Q6).
+- **Attachments** are not built: they move to phase 2 with document collections (P8 = A).
 
 ## 6. Slate (phase 2)
 
@@ -303,6 +316,6 @@ Used by the import at the end of the build. Full procedure in `MIGRATION-PLAN.md
 | Q1 | Can writers and crew sign up on their own, or only by invitation? | Open sign-up, behind a flag, off until launch |
 | Q2 | Should companies be able to customise the production checklist and the greenlight checklist? | Not in v1; the tables allow it later |
 | Q3 | Is a story visible to every company, or can a writer limit it to selected companies? | Visible to all companies; per-company limits later |
-| Q4 | Does a company pay for AI usage on its own key, or does Prodmee bill it? | Platform key, usage tracked per company, own key optional |
+| Q4 | Does a company pay for AI usage on its own key, or does Prodmee bill it? | **Resolved (P1-06):** the platform key by default, usage tracked per company within a monthly cap; an own key is optional (owners only), and its usage does not count toward the cap |
 | Q5 | Currency: one per company, or per project? | Per budget plan, defaulting to the company currency |
-| Q6 | Usage cost unit: whole minor units (cents) lose precision, because a typical AI call costs a fraction of a cent and the old platform stores `decimal(12,6)` USD (P0-01 inventory, premise 5). Which unit do `usage_events` and `ai_model_prices` use? | Proposed: micro-units of the currency (`cost_micros`, 1 USD = 1,000,000), converted exactly from the old `decimal(12,6)` |
+| Q6 | Usage cost unit: whole minor units (cents) lose precision, because a typical AI call costs a fraction of a cent and the old platform stores `decimal(12,6)` USD (P0-01 inventory, premise 5). Which unit do `usage_events` and `ai_model_prices` use? | **Resolved (P1-06):** micro-units of the currency (`cost_micros`, 1 USD = 1,000,000), converted exactly from the old `decimal(12,6)` |
