@@ -9,7 +9,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | ID | Title | Status | Trigger |
 |---|---|---|---|
 | TD-004 | Health route rate limit | open | Staging chunk (end of phase 2) |
-| TD-006 | Moderate npm advisories in web dev tooling | open | A non-breaking fix; review at P0-02 |
+| TD-006 | Moderate npm advisories in web dev tooling | open | A cleared dependency update, or a high or critical advisory |
 | TD-007 | Real S3 bucket CORS rule not yet set or proven | open | Staging chunk (end of phase 2) |
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
 | TD-009 | No vulnerability scan of the API image | open | Staging chunk (end of phase 2), before the first deploy |
@@ -17,12 +17,9 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-012 | Web token in localStorage; cookie mode not revisited | open | The production domain is decided (MIGRATION-PLAN M4) |
 | TD-013 | Content-Security-Policy is a meta tag, not a header | open | Staging chunk (end of phase 2) |
 | TD-014 | Anyone who knows an email can burn its sign-in attempts | open | First report of abuse, or before open sign-up |
-| TD-015 | No per-device token list or revocation in the UI | open | P1-07 (moved by P1-04 D9) |
 | TD-016 | Sanctum writes `last_used_at` on every authenticated request | open | Staging chunk: measure under load |
 | TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
 | TD-019 | No Postgres row-level security under the tenancy scope | open | Staging chunk (database roles), before phase 8 data |
-| TD-021 | Disabling an owner's account does not check the last-owner rule | open | Platform-admin console (X7) |
-| TD-022 | A member cannot leave a company on their own | open | P1-07 (moved by P1-04 D9) |
 | TD-023 | End-to-end tests run in Chromium only | open | Staging chunk (real devices) |
 | TD-024 | EP and Crew prototype styles not inventoried beyond the shared tokens | open | Phases 6 and 7 |
 | TD-027 | No bucket lifecycle rule for abandoned `*/incoming` uploads | open | Staging chunk (Terraform, with TD-007) |
@@ -30,19 +27,22 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-029 | No crop tool for photos (centre-cropped) | open | User feedback |
 | TD-030 | Old platform: the browser chooses the S3 key (Recorded decision, not debt) | decision | Ends at the phase 8 cutover |
 | TD-031 | Dev-only "mounted hook" warning when leaving the Team page mid-load | open | The next change to `MembersPage` |
-| TD-032 | Sign-in history shows when, not where | open | P1-07 (with TD-015) |
 | TD-033 | Activity is kept forever, in unpartitioned tables | open | 1 million rows in any activity table, or the phase 8 import |
 | TD-034 | No Horizon dashboard for operators | open | First production incident needing queue insight |
 | TD-035 | One unexplained e2e failure in P1-05 (1 of 14, cause lost) | open | Its next occurrence: STOP and investigate before anything else |
 | TD-036 | A Sícala stream cannot be resumed after the web container restarts mid-turn | open | Phase 5 (Reverb), or the first report of a lost reply |
 | TD-037 | Sícala stream capacity unmeasured (threads per stream; load balancer idle timeout and buffering) | open | Staging chunk |
-| TD-038 | No platform-wide Sícala usage view | open | P1-07 (platform admin console) |
 | TD-039 | Model prices are loaded from config; a price change needs `sicala:prices` with a new date | open | An Anthropic price change, or the first billing reconciliation |
 | TD-040 | `laravel/ai` not used; re-evaluate at its next major version | open | `laravel/ai` 2.0, or before writing a second provider |
 | TD-041 | No server-side refusal fallback: a refused request is not retried on another model | open | The first refusals seen in production usage |
 | TD-042 | No account export or erasure command yet; Sícala's rules are stated in pii-map | open | The account export and erasure work (PHASES.md "account export and erasure working") |
 | TD-043 | Sícala's streamed events are a shared JSON contract, not a formal schema in the OpenAPI spec | open | A second streaming endpoint, or a client generated from a schema for streams |
-| TD-044 | The Sícala panel is a modal dialog on desktop; the plan and the prototype have it beside the page | open — decision with Pedram | Pedram's answer, or P1-07 at the latest |
+| TD-045 | A Sícala turn already streaming finishes after its company is suspended | open | The Staging chunk, or the first real suspension |
+| TD-046 | A suspended company's queued jobs still run | open | The Staging chunk, or the first real suspension |
+| TD-047 | No Sícala navigation tool (PHASES phase 1: "profile and navigation") | open | Phase 2 (projects to navigate to) |
+| TD-048 | Sícala attachments moved to phase 2 (P1-06 P8), recorded only now | open | The first document collection (phase 2, with TD-028) |
+| TD-049 | One Sícala prompt: per-door prompts wait for their doors | open | The Content door (phase 4) |
+| TD-050 | Files have no `visibility` column yet | open | The first document collection (phase 2) |
 
 ## Entry template
 
@@ -86,7 +86,14 @@ a ritual that was skipped, named.
   reports 0. The only offered fix is a breaking downgrade of `@vue/test-utils`.
 - Risk: dev machines and CI only. Nothing ships to browsers.
 - Mitigation today: none needed beyond the dev-only scope.
-- Triggered by: a non-breaking fix upstream. Review at P0-02 when CI runs `npm ci`.
+- Triggered by: a cleared dependency update (the next chunk that changes `web/package.json`), or a
+  high or critical advisory, whichever comes first.
+- Reviewed 2026-11-14 (P1-07, P17 = A; the P0-02 review was never recorded): `npm audit` reports
+  15 moderate advisories, all in dev tooling; `npm audit --omit=dev` reports 0. The ESLint stack
+  (`eslint`, `eslint-plugin-vue`, `@vue/eslint-config-typescript`, `typescript-eslint`) has
+  non-breaking fixes (`npm audit fix`); the `@vue/test-utils` chain (`js-beautify`, `editorconfig`,
+  `glob`, `minimatch`) still needs a breaking change. Not applied here: a dependency change needs
+  clearance.
 - Resolution: update the affected packages, re-run `npm audit`.
 - Owner: Claude Code
 - Status: open
@@ -195,23 +202,6 @@ a ritual that was skipped, named.
 - Owner: Claude (decision)
 - Status: open
 
-### TD-015 — No per-device token list or revocation in the UI
-- Where: `personal_access_tokens`, the profile screens (not built)
-- What we accepted: 2026-11-12, P1-01 (inventory premise 5). `05-SECURITY.md` says tokens are revocable
-  from the profile. Today a user can sign out the current device, and `user:disable` revokes
-  everything.
-- Risk: a user cannot end a session on a lost device without an admin.
-- Mitigation today: tokens expire after 30 days. An admin can disable and re-enable the account (the
-  re-enable command arrives with the admin screens).
-- Triggered by: P1-07 (admin and account screens). Moved from "P1-04 or later" by P1-04 D9
-  (2026-11-13).
-- Resolution: list the user's tokens (name, created, last used) with "sign out" per device and
-  "sign out everywhere".
-- Owner: Claude Code
-- Status: open
-- Widened 2026-11-13, P1-05 ruling C3: the sign-in history shows when, not where (TD-032). The
-  device list brings the "where" (device and approximate place) in its own erasable table.
-
 ### TD-016 — Sanctum writes `last_used_at` on every authenticated request
 - Where: Sanctum's guard (`vendor/laravel/sanctum/src/Guard.php`)
 - What we accepted: 2026-11-12, P1-01 (inventory I2, T6). One `UPDATE personal_access_tokens` per
@@ -259,31 +249,6 @@ a ritual that was skipped, named.
   owner, and is granted only `SELECT, INSERT` on `company_activity`, `account_activity` and
   `platform_activity`. The Staging chunk proves it with a test run as that role.
 - Owner: Claude Code (Staging chunk)
-- Status: open
-
-### TD-021 — Disabling an owner's account does not check the last-owner rule
-- Where: `user:disable` (P1-01, `App\Domain\Identity\Actions\DisableUser`)
-- What we accepted: 2026-11-12, P1-02 (plan T9). The last-owner rule guards memberships; disabling
-  the **account** of a company's only owner leaves the company without a usable owner.
-- Risk: a company no one can administer until a platform admin intervenes.
-- Mitigation today: only Pedram runs `user:disable`; the command is rare and explicit.
-- Triggered by: the platform-admin console (tenancy.md X7), which can also fix such a company.
-- Resolution: `user:disable` lists the companies where the account is the last active owner and
-  refuses (or requires `--force` with a named replacement owner).
-- Owner: Claude Code
-- Status: open
-
-### TD-022 — A member cannot leave a company on their own
-- Where: members API and page (`MembershipPolicy`: nobody changes their own membership, P11 = A)
-- What we accepted: 2026-11-12, P1-02, ruling C3. To leave, a member asks an owner or admin to
-  disable them.
-- Risk: a person stays listed in a company they no longer work with until someone acts.
-- Mitigation today: owners and admins can disable anyone they manage, at once (D8).
-- Triggered by: P1-07 (admin and account screens). Moved from "P1-04 or later" by P1-04 D9
-  (2026-11-13).
-- Resolution: a "leave company" action on the account screen, going through `OwnerGuard` (the last
-  active owner cannot leave).
-- Owner: Claude Code
 - Status: open
 
 ### TD-023 — End-to-end tests run in Chromium only
@@ -387,20 +352,6 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-032 — Sign-in history shows when, not where
-- Where: `web/src/shared/activity/SignInsPage.vue`, `account_activity` (P1-05)
-- What we accepted: 2026-11-13, P1-05 P3 = A and ruling C3. Sign-in rows hold no IP address, user
-  agent or device: the activity tables are append-only and cannot be erased row by row, so they
-  hold no personal data beyond the account id.
-- Risk: a user who sees an unexpected sign-in cannot tell from where or on what device it happened.
-- Mitigation today: every sign-in, failed code, lockout and sign-out is listed with its time; the
-  sign-in code goes only to the account's email.
-- Triggered by: P1-07 (the device list, TD-015).
-- Resolution: the device list stores device and approximate place per token, in its own erasable
-  table (registered in `pii-map.md`), and the history links each sign-in to it.
-- Owner: Claude Code
-- Status: open
-
 ### TD-033 — Activity is kept forever, in unpartitioned tables
 - Where: `company_activity`, `account_activity`, `platform_activity` (P1-05)
 - What we accepted: 2026-11-13, P1-05 P2 = A (keep all activity for now).
@@ -474,18 +425,6 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-038 — No platform-wide Sícala usage view
-- Where: Settings → Sícala shows one company; personal usage has no screen yet
-- What we accepted: 2026-11-14, P1-06.
-- Risk: the platform's total AI spend is not visible in the app.
-- Mitigation today: the usage tables can be queried; Anthropic's console shows the platform key's
-  spend.
-- Triggered by: P1-07 (the platform admin console).
-- Resolution: a platform admin view across companies and people, and a person's own usage on
-  their profile.
-- Owner: Claude Code
-- Status: open
-
 ### TD-039 — Model prices are loaded from config
 - Where: `config/prodmee/sicala.php` (`prices`), `sicala:prices`
 - What we accepted: 2026-11-14, P1-06. Prices were fetched from Anthropic's pricing page on
@@ -554,16 +493,66 @@ a ritual that was skipped, named.
 - Triggered by: a second streaming endpoint, or a decision to generate stream types (for example
   from AsyncAPI or a JSON Schema per event).
 
-### TD-044 — The Sícala panel is a modal dialog on desktop
-- Where: `web/src/shared/sicala/SicalaPanel.vue`
-- What we accepted: 2026-11-14, P1-06 (review deviation 3). On desktop the panel is a modal
-  dialog: focus stays in it, and the page behind cannot be used while it is open. The plan (D12)
-  and the prototype (1314–1331) have it beside the page, non-modal, so a person can read or work
-  on the page while talking to Sícala.
-- Risk: none for safety. The person cannot look at the page while asking about it, and closing and
-  reopening the panel interrupts work.
-- Mitigation today: the panel opens and closes in one click (and Escape); the conversation is kept.
-- Decision open with Pedram: keep it modal, or make it a non-modal side panel (focus management,
-  `aria-modal` off, the page narrowed or overlapped, `expectOverlay` updated).
-- Triggered by: Pedram's answer, or P1-07 at the latest.
+### TD-045 — A Sícala turn already streaming finishes after its company is suspended
+- Where: `api/app/Domain/Sicala/Stream/SicalaStream.php` (setter S5)
+- What we accepted: 2026-11-14, P1-07 C2 (inventory premise 1). Suspension refuses a company's
+  members at their next request; a reply already streaming re-entered the company before the
+  suspension and finishes its turn (seconds; at most 6 tool rounds).
+- Risk: one reply, and any read tool it calls, completes after the suspension. A write still needs a
+  confirmation, which is a new request and is refused.
+- Mitigation today: no environment exists; the turn is short and bounded.
+- Triggered by: the Staging chunk, or the first real suspension.
+- Resolution: check the company's status before each provider call inside the stream.
+- Owner: Claude Code
+- Status: open
 
+### TD-046 — A suspended company's queued jobs still run
+- Where: `api/app/Support/Tenancy/WithCompany.php` (setter S2)
+- What we accepted: 2026-11-14, P1-07 C2 (inventory premise 1). A job declares its company and runs
+  inside it whatever the company's status: image processing and its notifications, a Sícala title.
+- Risk: work queued before a suspension completes after it (seconds to minutes).
+- Mitigation today: no environment exists; jobs are short.
+- Triggered by: the Staging chunk, or the first real suspension.
+- Resolution: `WithCompany` skips (and logs) a job whose company is suspended, or the job checks.
+- Owner: Claude Code
+- Status: open
+
+### TD-047 — No Sícala navigation tool
+- Where: `api/app/Domain/*/Sicala/Tools` (PHASES.md phase 1: "first tools are profile and navigation")
+- What we accepted: 2026-11-14, P1-07 P15 = B. Phase 1 has six pages; a tool that links to one adds
+  little. Built: profile and team tools (P1-06 C6).
+- Risk: none.
+- Triggered by: phase 2, where projects give Sícala somewhere to navigate to.
+- Resolution: an `open_page` read tool (a page the web opens as a link), with projects.
+- Owner: Claude Code
+- Status: open
+
+### TD-048 — Sícala attachments moved to phase 2
+- Where: the Sícala panel and `api/app/Domain/Sicala` (prototype 1323, 3599–3614)
+- What we accepted: 2026-11-13, P1-06 P8 = A (recorded here in P1-07, P16 = A): attachments come
+  with document collections and the virus scan.
+- Risk: none; the panel has no attach button.
+- Triggered by: the first document collection (phase 2, with TD-028).
+- Resolution: images and PDFs as files in a collection, sent as document and image blocks.
+- Owner: Claude Code
+- Status: open
+
+### TD-049 — One Sícala prompt: per-door prompts wait for their doors
+- Where: `api/app/Domain/Sicala/Conversations/SystemPrompt.php`
+- What we accepted: 2026-11-14 (P1-07, P16 = A). Only the Slate door exists; its prompt is the one
+  prompt. The prototype has a writer prompt too (4944–4971); conversations already store their door.
+- Risk: none until a second door exists.
+- Triggered by: the Content door (phase 4).
+- Resolution: a prompt per door, chosen from the conversation's door.
+- Owner: Claude Code
+- Status: open
+
+### TD-050 — Files have no `visibility` column yet
+- Where: `company_files`, `user_files` (03-DATA-MODEL §4, "as built")
+- What we accepted: 2026-11-14 (P1-07, P16 = A). Phase 1's collections (profile photo, company
+  logo) need none; PHASES phase 1 named "collections, visibility".
+- Risk: none for the current collections.
+- Triggered by: the first document collection (phase 2).
+- Resolution: a `visibility` column and its rules, with the first documents.
+- Owner: Claude Code
+- Status: open

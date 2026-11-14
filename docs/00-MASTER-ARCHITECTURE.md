@@ -1,6 +1,6 @@
 # 00 — Master Architecture
 
-Status: Draft v1.3 · 2026-11-14 (§9 as built in P1-06) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.4 · 2026-11-14 (§6–8 as built in P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 This document is the technical foundation for the new Prodmee platform. It describes the system
 we are building to its final shape (the vJul23 prototype), even though we build it one phase at a
@@ -185,6 +185,17 @@ Three layers, each enforced on the server:
    per user, story document gating (public, gated, granted to a company), co-production sharing.
 
 Every gate has negative tests ("eligible in every way but one", STANDARDS) and break-revert evidence.
+
+**As built in P1-07 (§6–8):**
+- **Platform admin:** `users.platform_role = admin` on an active account, read on every request;
+  a second factor (TOTP) bound to the sign-in token, 12 hours, step-up after 15 minutes for
+  sensitive actions (05-SECURITY). The console is `App\Domain\Admin` (HTTP only), reaching the
+  other domains through their `Services`.
+- **The console's reads across companies** are the X7a–X7e rows of tenancy.md (member counts and
+  owners, a user's memberships, the last-owner check, usage per company and model); its writes
+  into a company use setter S6. About a company, never into it (`AdminArchTest`).
+- **Account security for everyone:** signed-in devices and signing them out; leaving a company,
+  except as its last owner.
 
 ## 9. Sícala (AI assistant)
 

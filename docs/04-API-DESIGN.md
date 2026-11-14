@@ -1,6 +1,6 @@
 # 04 — API design
 
-Status: v1 · 2026-11-11 · Owner: Claude (CTO)
+Status: v1.1 · 2026-11-14 (P1-07: the console, devices, leaving) · Owner: Claude (CTO)
 
 ## Basics
 
@@ -174,4 +174,33 @@ scheme (so the generated client adds no argument; `web/src/api/http.ts` sends th
   invitation per 10 minutes. `429 rate_limited` with `Retry-After` (`App\Support\Api\RateLimited`).
 - **Errors as built:** a domain error may set response headers (`ApiError::headers()`); every code
   of one status is merged into one documented response (`DomainErrorsExtension`).
+
+## Platform admin console and account security (since P1-07)
+
+- **The console** is `/api/v1/admin/*`. Every route needs a token; for anyone but an active
+  platform admin it answers `404` (the area does not exist). Every route but the four
+  second-factor routes needs this token to have passed the second factor in the last 12 hours
+  (`403 second_factor_required`); sensitive ones need it in the last 15 minutes
+  (`403 second_factor_stale`): create, suspend, reactivate, disable, enable, a flag switch.
+- **Second factor:** `GET /admin/second-factor` (enrolled, enrolment open, verified until, locked
+  until), `POST …/enrol` (the secret and the `otpauth://` URI, once, while enrolment is open),
+  `POST …/confirm {code}` (the ten recovery codes, once), `POST …/verify {code | recoveryCode}`.
+  Errors: `enrolment_closed`, `second_factor_enrolled`, `second_factor_invalid` (422),
+  `second_factor_locked` (429 with `Retry-After`). Six attempts a minute per person besides the
+  lockout.
+- **Companies:** `GET /admin/companies?query=&cursor=&limit=`, `GET /admin/companies/{id}` (owners,
+  members, this month's usage by model, flags), `POST /admin/companies {name, ownerEmail,
+  ownerName?, locale?}` (201), `POST /admin/companies/{id}/suspend` and `/reactivate`.
+- **Users:** `GET /admin/users?query=&cursor=&limit=`, `GET /admin/users/{id}` (memberships, owned
+  first), `POST /admin/users/{id}/disable` (`409 cannot_disable_self`, `last_platform_admin`,
+  `last_owner`) and `/enable`.
+- **Usage, flags, activity:** `GET /admin/usage?month=`, `GET /admin/flags`,
+  `PUT /admin/flags/{flag} {value, companyId?}` (answers the value before and the value read back),
+  `GET /admin/activity?event=&cursor=`.
+- **Devices:** `GET /me/devices`, `DELETE /me/devices/{id}` (204; another person's device is 404),
+  `POST /me/devices/sign-out-others`. `GET /me/sign-ins` rows carry `deviceLabel`, `countryCode`
+  and `signedIn` (null for rows that are not a sign-in with a known token).
+- **Leaving:** `POST /company/leave` (a company route; 204; `409 last_owner`). The web may name the
+  company in `X-Company` for a request; then a `403 company_access_denied` does not clear the
+  active company.
 

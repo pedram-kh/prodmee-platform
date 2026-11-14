@@ -4,6 +4,45 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P1-07 — Admin screens, platform-admin second factor, account security — Ready for review
+- Why: Prodmee's staff need to operate the platform (companies, accounts, usage, flags) without
+  seeing inside customers' companies, behind a second factor; everyone needs to see and end their
+  sign-ins and to leave a company. Closes phase 1.
+- What:
+  - **The second factor:** our own RFC 6238 TOTP (RFC vectors, one step of tolerance,
+    constant-time); a pass bound to the sign-in token, 12 hours, step-up after 15 minutes; enrolment
+    only in an operator's 24-hour window; the lockout and replay each one SQL statement; ten hashed
+    recovery codes; `user:second-factor --open|--reset`.
+  - **The console** (`/admin`, `404` for everyone else): companies (search, create with an owner,
+    suspend, reactivate), users (search, disable, enable; the last-owner rule, TD-021), usage per
+    company and model (TD-038), flags with read-back, platform activity. About a company, never
+    into it (tenancy.md X7a–X7e, setter S6, `AdminArchTest`).
+  - **Account security:** signed-in devices with sign-out (TD-015), sign-in "where" (TD-032),
+    leaving a company (TD-022).
+  - **Web:** the admin area with setup, the code prompt and step-up; Settings → Security;
+    "Powered by Prodmee"; the Sícala panel beside the page on desktop (TD-044).
+- Touched:
+  - `api/app/Domain/Admin` (new), Identity (second factor, devices, admin users), Tenancy (admin
+    companies, create, status, leave), Sicala (platform usage), Platform (activity log, flags,
+    `SwitchFlag`), three migrations, lang, tests;
+  - `web/src/shared/admin` and `security` (new), layout, Sícala panel, `api/http.ts`, i18n, e2e;
+  - docs (00 §6–8, 03, 04, 05, 07, tenancy v1.6, pii-map v1.5, feature-flags, CLAUDE.md §7, tech
+    debt).
+
+  Migrations: `create_user_second_factors_table`, `create_user_recovery_codes_table`,
+  `add_device_and_second_factor_to_personal_access_tokens` (structure only) · Package: `qrcode` ·
+  Command: `user:second-factor` · Notification types: `company_suspended`, `company_reactivated`,
+  `member_left`
+- PROD-DATA RISK: NONE — no environment exists; new empty tables and nullable columns; no migration
+  writes a row
+- Deploy obligation: none now. At the Staging chunk: trusted proxies (device country, TD-010), the
+  first platform admin created and enrolled, TD-045 and TD-046 before the first real suspension
+- Commits: `0d944a5` (inventory and plan), `4cd7460` (S1), `10ca89d` (S2), `7206b31` (S3),
+  `537d511` (S4), `fc92d9f` (S5), `6b10035` (S6), the docs commit
+- Tech debt: closed TD-015, TD-021, TD-022, TD-032, TD-038, TD-044; opened TD-045 to TD-050;
+  TD-006 reviewed
+- Review: docs/reviews/P1-07-review.md
+
 ### P1-06 — Sícala core, with usage, cost and caps — Landed
 - Why: the assistant every later chunk adds abilities to; it reads and proposes, a person confirms,
   and every call is priced and capped

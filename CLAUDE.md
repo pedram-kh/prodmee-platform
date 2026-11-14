@@ -86,7 +86,7 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`; P1-05 adds Horizon, the scheduler, `feature:set`, the prune commands and `scripts/gate-board.sh`; P1-06 adds Sícala's `sicala:prices`, `sicala:prune`, the live test and the `ANTHROPIC_API_KEY` setting). The API runs on the host (PHP 8.4 + the `redis`, `pcntl` and `posix` extensions); Node 26
+Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`; P1-05 adds Horizon, the scheduler, `feature:set`, the prune commands and `scripts/gate-board.sh`; P1-06 adds Sícala's `sicala:prices`, `sicala:prune`, the live test and the `ANTHROPIC_API_KEY` setting; P1-07 adds `user:second-factor`). The API runs on the host (PHP 8.4 + the `redis`, `pcntl` and `posix` extensions); Node 26
 from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```
@@ -109,8 +109,9 @@ cd api && php artisan scheduler:heartbeat --show=5   # scheduler runs in the las
 cd api && php artisan sicala:prices [--dry-run]   # Sícala's model price table from config (run once after migrating)
 cd api && php artisan sicala:prune [--dry-run] [--limit=500]   # conversations deleted over 30 days ago
 cd api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai   # the one real Anthropic call (opt-in; never CI)
-cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=es] [--dry-run]
-cd api && php artisan user:disable --email= [--dry-run]   # disable an account, revoke its tokens
+cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=es] [--dry-run]   # --platform-admin opens second-factor enrolment for 24 h
+cd api && php artisan user:second-factor --email= --open|--reset [--dry-run]   # a platform admin's enrolment window, or a reset (lost device)
+cd api && php artisan user:disable --email= [--dry-run]   # disable an account, revoke its tokens (refused for a company's last owner)
 cd api && php artisan company:create --name= --owner-email= [--dry-run]   # a company and its first owner (account must exist)
 cd api && php artisan storage:cors [--dry-run]   # files bucket CORS: the web origins only (run once locally)
 cd api && php artisan files:prune [--dry-run] [--limit=500]   # remove objects of expired uploads and deleted files

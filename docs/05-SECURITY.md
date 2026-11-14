@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1.3 · 2026-11-14 (P1-06: Sícala) · Owner: Claude (CTO)
+Status: v1.4 · 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -32,6 +32,25 @@ Status: v1.3 · 2026-11-14 (P1-06: Sícala) · Owner: Claude (CTO)
   history (when, not where: TD-032).
 - Known limit: someone who knows an email can burn its attempts (TD-014).
 - Platform admins use the same login plus a second factor (TOTP), added in phase 1.
+- **The second factor as built (P1-07):**
+  - Our own RFC 6238 (HMAC-SHA1, 30 s, 6 digits), proven against the RFC's test vectors; one step
+    of tolerance each side; codes compared with `hash_equals`.
+  - A pass is recorded on the sign-in token that entered the code (`second_factor_at`), so it ends
+    with that token; it lasts 12 hours, and sensitive actions need one from the last 15 minutes.
+  - Enrolment only while an operator has opened it (24 hours: `user:create --platform-admin`, or
+    `user:second-factor --open`), so a stolen sign-in code cannot enrol an attacker's app. The
+    secret is encrypted at rest and returned once, at enrolment.
+  - The attempt limit with the lockout (five wrong codes lock it for 15 minutes) and the replay
+    check (a code is accepted only for a later step than the last) are each one SQL statement,
+    bound to the application's clock; tests change the row under the code.
+  - Ten recovery codes, shown once, stored as HMACs, each spent by one conditional update. A lost
+    device and lost codes: `user:second-factor --reset` (secret and codes removed, every token
+    revoked, enrolment reopened, recorded on the platform).
+  - No secret, code or recovery code in a log or an activity row (`SecondFactorTest`).
+- **Devices (P1-07, TD-015, TD-032):** everyone sees their signed-in devices and signs out one or
+  all the others. A device is described by its browser and system family and, behind a trusted
+  proxy only, its country; no IP address and no raw User-Agent is stored, and the description dies
+  with the token.
 
 ## Authorization
 
@@ -54,6 +73,20 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
 - Policies decide roles (owner, admin, member, external); a company keeps at least one active owner,
   checked under a `FOR UPDATE` lock on the company row.
 - Postgres row-level security is deferred to the Staging chunk (TD-019).
+
+**The platform admin console (P1-07):**
+- Only `users.platform_role = admin` on an active account, checked on every request; `404` for
+  everyone else.
+- It reads **about** companies (name, slug, status, owners, member counts, usage totals, flags),
+  never **into** them: the reads across companies are only the files tenancy.md lists (X7a–X7e),
+  and `AdminArchTest` fails if any console file names a model that holds a company's contents.
+- No impersonation and no "viewing as" (P12 = A, Pedram).
+- Suspending a company refuses its members at their next request; its owners are notified (they
+  cannot open its activity while it is suspended). Honest limits: TD-045, TD-046.
+- Disabling an account refuses yourself, the last platform admin, and the last active owner of any
+  company (TD-021 closed).
+- Every action is recorded in `platform_activity`; one that concerns a company also in that
+  company's activity.
 
 **Invitations (P1-02):**
 - A 256-bit random token, generated inside the queued mail job; only its SHA-256 is stored, so the

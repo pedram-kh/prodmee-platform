@@ -2,6 +2,93 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-015 — No per-device token list or revocation in the UI
+- Where: `personal_access_tokens`, the profile screens (not built)
+- What we accepted: 2026-11-12, P1-01 (inventory premise 5). `05-SECURITY.md` says tokens are revocable
+  from the profile. Today a user can sign out the current device, and `user:disable` revokes
+  everything.
+- Risk: a user cannot end a session on a lost device without an admin.
+- Mitigation today: tokens expire after 30 days. An admin can disable and re-enable the account (the
+  re-enable command arrives with the admin screens).
+- Triggered by: P1-07 (admin and account screens). Moved from "P1-04 or later" by P1-04 D9
+  (2026-11-13).
+- Resolution: list the user's tokens (name, created, last used) with "sign out" per device and
+  "sign out everywhere".
+- Owner: Claude Code
+- Status: **closed 2026-11-14 (P1-07)**
+- Widened 2026-11-13, P1-05 ruling C3: the sign-in history shows when, not where (TD-032). The
+  device list brings the "where" (device and approximate place) in its own erasable table.
+- Closing note (2026-11-14, P1-07): P1-07 S3 and S5 (D6): Settings → Security lists every signed-in device (browser and system family, country behind the load balancer, signed in, last used), with "sign out" on each and "sign out everywhere else" (`GET /me/devices`, `DELETE /me/devices/{id}`, `POST /me/devices/sign-out-others`). Tests: `DevicesTest`, `SecurityPage.spec`, e2e `admin.spec` (a second device signs the first out) and `security.spec`.
+
+### TD-021 — Disabling an owner's account does not check the last-owner rule
+- Where: `user:disable` (P1-01, `App\Domain\Identity\Actions\DisableUser`)
+- What we accepted: 2026-11-12, P1-02 (plan T9). The last-owner rule guards memberships; disabling
+  the **account** of a company's only owner leaves the company without a usable owner.
+- Risk: a company no one can administer until a platform admin intervenes.
+- Mitigation today: only Pedram runs `user:disable`; the command is rare and explicit.
+- Triggered by: the platform-admin console (tenancy.md X7), which can also fix such a company.
+- Resolution: `user:disable` lists the companies where the account is the last active owner and
+  refuses (or requires `--force` with a named replacement owner).
+- Owner: Claude Code
+- Status: **closed 2026-11-14 (P1-07)**
+- Closing note (2026-11-14, P1-07): P1-07 S2 (P10 = A, tenancy.md X7c): `DisableUser`, shared by `user:disable` and the console, refuses the last active owner of any company under each owned company's row lock; the console also refuses your own account and the last platform admin. Tests: `AdminUsersTest`; break-revert BR12.
+
+### TD-022 — A member cannot leave a company on their own
+- Where: members API and page (`MembershipPolicy`: nobody changes their own membership, P11 = A)
+- What we accepted: 2026-11-12, P1-02, ruling C3. To leave, a member asks an owner or admin to
+  disable them.
+- Risk: a person stays listed in a company they no longer work with until someone acts.
+- Mitigation today: owners and admins can disable anyone they manage, at once (D8).
+- Triggered by: P1-07 (admin and account screens). Moved from "P1-04 or later" by P1-04 D9
+  (2026-11-13).
+- Resolution: a "leave company" action on the account screen, going through `OwnerGuard` (the last
+  active owner cannot leave).
+- Owner: Claude Code
+- Status: **closed 2026-11-14 (P1-07)**
+- Closing note (2026-11-14, P1-07): P1-07 S3 and S5 (P18 = A): `POST /company/leave`, any role, refused for the last active owner under the company row lock (proven with a second connection in `OwnerLockTest`); owners are notified (`member_left`). Settings → Security → Your companies has Leave for every company, externals included. Tests: `LeaveCompanyTest`, `SecurityPage.spec`, e2e `security.spec`; break-revert BR15.
+
+### TD-032 — Sign-in history shows when, not where
+- Where: `web/src/shared/activity/SignInsPage.vue`, `account_activity` (P1-05)
+- What we accepted: 2026-11-13, P1-05 P3 = A and ruling C3. Sign-in rows hold no IP address, user
+  agent or device: the activity tables are append-only and cannot be erased row by row, so they
+  hold no personal data beyond the account id.
+- Risk: a user who sees an unexpected sign-in cannot tell from where or on what device it happened.
+- Mitigation today: every sign-in, failed code, lockout and sign-out is listed with its time; the
+  sign-in code goes only to the account's email.
+- Triggered by: P1-07 (the device list, TD-015).
+- Resolution: the device list stores device and approximate place per token, in its own erasable
+  table (registered in `pii-map.md`), and the history links each sign-in to it.
+- Owner: Claude Code
+- Status: **closed 2026-11-14 (P1-07)**
+- Closing note (2026-11-14, P1-07): P1-07 S3 (P8 = A): a sign-in's activity row carries its token's id; the history shows that token's device and country while it exists, and "signed out since" after. Nothing personal is in the append-only table and no IP address is stored. Tests: `DevicesTest`, `EventsTest`.
+
+### TD-038 — No platform-wide Sícala usage view
+- Where: Settings → Sícala shows one company; personal usage has no screen yet
+- What we accepted: 2026-11-14, P1-06.
+- Risk: the platform's total AI spend is not visible in the app.
+- Mitigation today: the usage tables can be queried; Anthropic's console shows the platform key's
+  spend.
+- Triggered by: P1-07 (the platform admin console).
+- Resolution: a platform admin view across companies and people, and a person's own usage on
+  their profile.
+- Owner: Claude Code
+- Status: **closed 2026-11-14 (P1-07)**
+- Closing note (2026-11-14, P1-07): P1-07 S2 (tenancy.md X7d): the console's Usage page, per company and model for a month, with Prodmee's own cost (platform key) told apart. Tests: `PlatformUsageTest`.
+
+### TD-044 — The Sícala panel is a modal dialog on desktop
+- Where: `web/src/shared/sicala/SicalaPanel.vue`
+- What we accepted: 2026-11-14, P1-06 (review deviation 3). On desktop the panel is a modal
+  dialog: focus stays in it, and the page behind cannot be used while it is open. The plan (D12)
+  and the prototype (1314–1331) have it beside the page, non-modal, so a person can read or work
+  on the page while talking to Sícala.
+- Risk: none for safety. The person cannot look at the page while asking about it, and closing and
+  reopening the panel interrupts work.
+- Mitigation today: the panel opens and closes in one click (and Escape); the conversation is kept.
+- Decision open with Pedram: keep it modal, or make it a non-modal side panel (focus management,
+  `aria-modal` off, the page narrowed or overlapped, `expectOverlay` updated).
+- Triggered by: Pedram's answer, or P1-07 at the latest.
+- Closing note (2026-11-14, P1-07): P1-07 S5 (P13 = B, Pedram; C4): on desktop the panel is not modal; the page narrows beside it and stays usable; a click on the page keeps it open; Escape and the close button close it; focus goes to the message field on opening and back to the orb on closing. Phones keep a full-screen modal. Tests: `SicalaPanel.spec` (break-revert BR19) and e2e `sicala.spec` (`expectBeside`).
+
 ### TD-026 — `files:prune` is not scheduled
 - Where: `api/app/Domain/Platform/Console/PruneFilesCommand.php` (P1-04 C2)
 - What we accepted: 2026-11-13, P1-04 ruling C2. The command exists, with `--dry-run` and

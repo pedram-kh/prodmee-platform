@@ -18,7 +18,38 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-14 (P1-06)
+### Close — 2026-11-14 (P1-07)
+- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`). **P1-07 closes phase 1**
+  once it lands: then `ACTIVE-PHASE.md` moves to phase 2 at the phase boundary (re-read and re-date
+  CLAUDE.md).
+- HEAD: `P1-07: docs` on `chunk/p1-07-admin`, not pushed; awaiting Claude's review, Pedram's walk
+  and his live-ai run (C4). `main` is at `52d851e` (P1-06).
+- Done:
+  - P1-07 S1–S7: the platform admin's second factor (own RFC 6238; pass on the token, 12 h,
+    step-up 15 min; enrolment by an operator; lockout and replay in SQL; recovery codes); the
+    console (companies, users, usage, flags, activity; X7a–X7e, S6; about, not into); devices and
+    sign-in "where"; leaving a company; "Powered by Prodmee"; the Sícala panel beside the page.
+  - Phase 1 exit table and closing audit in the review (C3). TD-015, 021, 022, 032, 038, 044
+    closed; TD-045–050 opened; TD-006 reviewed.
+  - Break-reverts: 21, all failing as expected. e2e: 19 passed, 1 skipped (×3, dev).
+- Open threads:
+  - Pedram's walk W1–W13 (`P1-07-review.md`): `user:create --platform-admin` opens enrolment.
+  - Pedram runs `--group=live-ai` once before clearance (C4).
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: after P1-07 lands, the phase 1 close and phase 2 (Slate).
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **`$middleware->alias()` replaces the list.** Two calls lose the first; name every alias in
+    one.
+  - **One clock.** SQL that compares with Postgres's `now()` and PHP code that uses `now()` drift
+    apart under a test's time travel. Bind the application's clock into the statement.
+  - **A limit can be full before you add to it.** The e2e suite already used the code limit; read
+    the 429 in the kept output before retrying anything.
+  - **A rule a caller can never reach is still worth keeping, but test it where it can be reached**
+    (the last platform admin: at the service, not through the console).
+  - **Opacity on small text fails contrast.** Use a colour token, not opacity.
+
+### Previous close — 2026-11-14 (P1-06)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
 - HEAD: `P1-06: CI run recorded` on `chunk/p1-06-sicala`; `main` fast-forwards to it after a
   green run at that exact commit (TD-008). The walk passed, and Claude cleared every commit.
@@ -81,57 +112,4 @@ to `resumption-history.md`._
   - **A fake that runs in a new process per request** must not number its ids from zero.
   - **A mutation that survives may hit a second guard.** Mutate the claim itself (what runs at
     confirm), not the first layer that happens to protect it.
-
-### Previous close — 2026-11-13 (P1-05)
-- Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-05: walk and clearance` on `chunk/p1-05-notifications-activity`, cleared for push;
-  `main` fast-forwards to the chunk tip after a green CI run at that exact commit (TD-008).
-- Done:
-  - P1-05 S1–S7: append-only activity (three tables, triggers, one recorder in the action's
-    transaction); every D3 event; Pennant and `mail.outbound` with the forge-proof, fail-safe gate
-    (C1, C2); notifications with preferences, mail and the bell; activity and sign-in pages;
-    Horizon with three supervisors; the `scheduler` image role and nightly prunes (C5); e2e;
-    TD-011, TD-020 and TD-026 closed.
-  - Gate board in `P1-05-gate-board.txt`; break-reverts BR1–BR21, C1, C2a, C2b, C5a, C5b.
-- Open threads:
-  - Code review passed; review additions A1 (e2e evidence kept, TD-035) and A2 (prototype
-    coverage first, `PROCESS.md` §4) committed.
-  - Walk passed 2026-11-13 (`P1-05-walk.md`). W6 failed at `3a377ba`, was fixed in `e5d85ea`
-    (`code_not_valid`), and the re-walk passed. The CI workflow change and the push were cleared
-    by Claude.
-  - First CI run with Horizon as the e2e worker, the scheduler smoke checks and `pcntl`/`posix`:
-    green at `ff80d1e`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43475678665.
-  - Tech debt TD-032 to TD-034 (sign-in "where", activity retention, Horizon dashboard); TD-019
-    now also covers the trigger bypass (C4).
-  - TD-035: one unexplained e2e failure, not reproduced. Its next occurrence is a STOP; the
-    evidence is now in `web/test-results/runs/<time>/`.
-  - **New standing rule (Pedram, 2026-11-13):** every kickoff and plan opens with the prototype
-    coverage table (`PROCESS.md` §4).
-  - Earlier open questions: data model Q1–Q6, migration M1–M6, error tracking, domain.
-- Next: P1-06 (not started).
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - **A planned break-revert can be blind.** "Record after commit" passes "a failed change
-    records nothing", because a rollback also drops after-commit callbacks. Test the other side:
-    the change commits, and the record fails.
-  - **A survivor is a missing test.** Three mutations survived the first run. Each needed a case
-    the flows never produce: an account with no code, the actor as the recipient, an answer after
-    the page was hidden.
-  - **Two locks can hide each other.** `withoutOverlapping` shares its lock across servers, so the
-    containers did not notice `onOneServer` missing. Pin each guard with its own test.
-  - **A page that checks the role at mount** decides before the companies arrive on a direct
-    load. Watch the role (`immediate`), and let e2e load pages directly.
-  - **Invited accounts start in the company's language.** Spanish screenshots need the invitee to
-    switch.
-  - **`check-contract.sh` compares against the index.** Stage the regenerated spec and client
-    before running it on uncommitted work.
-  - **What the user calls a failure is not what the code calls one.** A refused sign-in had
-    seven internal reasons, and only three were recorded. The walk's "wrong code" was a used one
-    (`no_code`), which no test entered. Test the paths a person takes: a code used twice, a sign-in
-    that fails after consuming its code. Check a suspected cause against the server log before
-    fixing it; the walk's suspected rollback did not exist.
-  - **Don't tell the user a retry will work without reading the code.** "A failed sign-in rolls
-    back" was a guess, it was wrong, and it led straight to the W6 failure.
-  - **Keep the full e2e output.** Filtering a run to its summary loses the evidence of a failure.
-    Write the whole log to a file and filter that file.
 

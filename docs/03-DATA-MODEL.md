@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1.3 · 2026-11-14 (P1-06: Sícala, usage and prices as built; Q4 and Q6 resolved) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.4 · 2026-11-14 (P1-07: second factor and device columns as built) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -51,6 +51,20 @@ Notation below: `→ table` is a foreign key. `?` means nullable. Indexes are li
 - `profile_roles` (at most 5), `profile_locations` (at most 3, ISO 3166-1 alpha-2 country) and
   `profile_credits` (at most 50; `source` always `manual`, `verified` always false) are replaced
   whole on save. No `notification_preferences` yet (P1-05).
+
+**As built in P1-07** (D5, D6; rulings P1, P4, P6–P8):
+- `personal_access_tokens` gains `device_label?` (browser and system family, at most 64
+  characters, never the raw User-Agent), `country_code?` (two letters, only from a trusted edge
+  header; empty locally) and `second_factor_at?` (when this token last passed the platform admin's
+  second factor). No IP address.
+- `user_second_factors` (U): `user_id` (unique, cascade), `secret_encrypted?` (an encrypted cast,
+  never returned after enrolment), `confirmed_at?`, `enrolment_open_until?` (set only by an
+  operator's command), `last_step?` (the last accepted TOTP step: no replay), `failed_attempts`,
+  `locked_until?`.
+- `user_recovery_codes` (U): `user_id` (cascade), `code_hmac` (HMAC-SHA256 with `APP_KEY`),
+  `used_at?`, `created_at`; unique (user_id, code_hmac).
+- No change to `companies`: `status` (`active`, `suspended`) existed since P1-02; the console
+  writes it.
 
 ## 3. Tenancy (phase 1)
 

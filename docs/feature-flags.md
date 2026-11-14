@@ -1,6 +1,6 @@
 # Feature flags
 
-Status: v1.2 · 2026-11-14 (P1-06: `sicala.enabled` built) · Owner: Claude (CTO)
+Status: v1.3 · 2026-11-14 (P1-07: the admin console switches flags) · Owner: Claude (CTO)
 
 Every flag, what it gates, its default, and how to turn it on. Flags are Laravel Pennant, stored in the
 database. Turning a flag on in staging or production is logged in `deploy-log.md` with a read-back.
@@ -11,7 +11,9 @@ here, or marked built here but not in code, fails the suite.
 
 **Changing a flag** (P1-05): `php artisan feature:set <flag> <on|off> [--company=<id>] [--dry-run]`.
 It prints the value before and the value read back after, and records `flag.changed` (company
-activity with `--company`, otherwise platform activity). The admin screen arrives in P1-07.
+activity with `--company`, otherwise platform activity). Since P1-07 the admin console does the same
+(Admin → Flags for a global flag, a company's page for a company flag), with a fresh second factor,
+through the same action (`SwitchFlag`); it also records the change on the platform.
 
 | Flag | Gates | Default | Off-state behaviour | How to turn on | Phase | Built |
 |---|---|---|---|---|---|---|

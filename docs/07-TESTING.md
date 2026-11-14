@@ -1,6 +1,6 @@
 # 07 — Testing
 
-Status: v1.4 · 2026-11-14 (P1-06: Sícala's scripted model and the live test) · Owner: Claude (CTO)
+Status: v1.5 · 2026-11-14 (P1-07: the console's access matrix, TOTP, devices) · Owner: Claude (CTO)
 
 | Layer | Tool | What it covers |
 |---|---|---|
@@ -100,6 +100,21 @@ Status: v1.4 · 2026-11-14 (P1-06: Sícala's scripted model and the live test) �
     A full run costs about US$0.01, and each test prints its own cost. `phpunit.xml` excludes the
     group, so CI never runs it. It is run with a real key before a chunk that changes Sícala's
     requests is cleared.
+- **The platform admin console (since P1-07):**
+  - `AdminAccessTest` walks every `/admin` route from the router, so a new one is covered without
+    being listed: a company owner, admin, member, external and a person with no company each get
+    `404`; a platform admin without the second factor gets `403 second_factor_required` everywhere
+    but the four second-factor routes; a stale pass gets `second_factor_stale` on the sensitive
+    ones.
+  - `TotpTest` runs the RFC 6238 vectors; `SecondFactorTest` changes the database row under the
+    code for the lockout and replay checks (P1-01 F1).
+  - `AdminArchTest` reads tenancy.md's X7 rows and fails if a console file names a model that holds
+    a company's contents.
+  - The e2e enrols a real second factor: it reads the key from the screen and computes the TOTP
+    with Node's `crypto` (`e2e/support.ts` `totp`). It clears the e2e cache before its two
+    sign-ins, as the seed does, because the suite already uses P1-01's six codes a minute.
+  - The Sícala panel on desktop is checked with `expectBeside` (not modal, the page not covered and
+    not inert); on phones with `expectOverlay`.
 - Mail: rendered for real in tests; only sending is faked.
 - Coverage is not a target; every rule in a spec has at least one test that names it.
 - **Where tests run (since P0-02):** locally against `docker compose up -d --wait`, and in CI
