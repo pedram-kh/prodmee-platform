@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Admin\Http\Controllers\PlatformActivityController;
+use App\Domain\Admin\Http\Controllers\SecondFactorController;
 use App\Domain\Identity\Http\Controllers\LoginController;
 use App\Domain\Identity\Http\Controllers\LogoutController;
 use App\Domain\Identity\Http\Controllers\MeController;
@@ -129,4 +131,20 @@ Route::middleware('auth:sanctum')->group(function () {
     // Accepting an invitation, by its link token: no X-Company yet (tenancy.md X11).
     Route::post('/invitations/lookup', [AcceptInvitationController::class, 'lookup'])->name('v1.invitations.lookup');
     Route::post('/invitations/accept', [AcceptInvitationController::class, 'accept'])->name('v1.invitations.accept');
+});
+
+// --- Platform admin console (P1-07, D2) ---------------------------------------------------------
+// Invisible (404) to anyone but a platform admin. Everything but the four second-factor routes
+// needs this device to have passed the second factor (12 hours); sensitive actions, within the last
+// 15 minutes (`second.factor:fresh`).
+
+Route::middleware(['auth:sanctum', 'platform.admin'])->prefix('admin')->group(function () {
+    Route::get('/second-factor', [SecondFactorController::class, 'show'])->name('v1.admin.second_factor.show');
+    Route::post('/second-factor/enrol', [SecondFactorController::class, 'enrol'])->name('v1.admin.second_factor.enrol');
+    Route::post('/second-factor/confirm', [SecondFactorController::class, 'confirm'])->middleware('throttle:second-factor')->name('v1.admin.second_factor.confirm');
+    Route::post('/second-factor/verify', [SecondFactorController::class, 'verify'])->middleware('throttle:second-factor')->name('v1.admin.second_factor.verify');
+
+    Route::middleware('second.factor')->group(function () {
+        Route::get('/activity', PlatformActivityController::class)->name('v1.admin.activity');
+    });
 });

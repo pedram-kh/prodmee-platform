@@ -24,6 +24,7 @@ return [
     'prohibited' => 'El campo :attribute no está permitido.',
     'regex' => 'El formato del campo :attribute no es válido.',
     'required' => 'El campo :attribute es obligatorio.',
+    'required_without' => 'El campo :attribute es obligatorio cuando no se indica :values.',
     'string' => 'El campo :attribute debe ser texto.',
 
     'array' => 'El campo :attribute debe ser una lista.',
@@ -33,6 +34,8 @@ return [
     'boolean' => 'El campo :attribute debe ser verdadero o falso.',
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
     'attributes' => [
+        'query' => 'búsqueda',
+        'recoveryCode' => 'código de recuperación',
         'title' => 'título',
         'text' => 'mensaje',
         'screen' => 'pantalla',

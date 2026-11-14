@@ -5,7 +5,10 @@
 | inside their company, through the same creating hook as production code.
 */
 
+use App\Domain\Identity\Models\PersonalAccessToken;
+use App\Domain\Identity\Models\SecondFactor;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Services\Totp;
 use App\Domain\Platform\Storage\ObjectStore;
 use App\Domain\Sicala\Models\Message;
 use App\Domain\Sicala\Provider\FakeProvider;
@@ -316,4 +319,84 @@ function messageRoles(string $modelClass, string $conversationId): array
 function textOf(mixed $value): string
 {
     return is_string($value) ? $value : (string) json_encode($value, JSON_UNESCAPED_UNICODE);
+}
+
+/**
+ * A platform admin with an enrolled second factor (P1-07). Returns the user and the secret, so a
+ * test can make codes.
+ *
+ * @param  array<string, mixed>  $attributes
+ * @return array{0: User, 1: string}
+ */
+function enrolledAdmin(array $attributes = []): array
+{
+    $admin = User::factory()->platformAdmin()->create($attributes);
+    $secret = Totp::newSecret();
+    SecondFactor::query()->create([
+        'user_id' => $admin->id,
+        'secret_encrypted' => $secret,
+        'confirmed_at' => now(),
+    ]);
+
+    return [$admin, $secret];
+}
+
+/**
+ * Bearer headers for a platform admin whose token passed the second factor $minutesAgo minutes ago
+ * (null: never). Returns the headers and the token id.
+ *
+ * @return array{0: array<string, string>, 1: string}
+ */
+function adminHeaders(User $admin, ?int $minutesAgo = 0): array
+{
+    app('auth')->forgetGuards();
+    $token = $admin->createToken('web', ['*'], now()->addDays(30));
+    if ($minutesAgo !== null) {
+        PersonalAccessToken::query()->whereKey($token->accessToken->getKey())->update(['second_factor_at' => now()->subMinutes($minutesAgo)]);
+    }
+
+    $id = $token->accessToken->getKey();
+
+    return [['Authorization' => 'Bearer '.$token->plainTextToken], is_string($id) ? $id : ''];
+}
+
+/** The current code of a TOTP secret, or one from another step. */
+function totpNow(string $secret, int $stepOffset = 0): string
+{
+    return Totp::codeAt($secret, Totp::step(now()->getTimestamp()) + $stepOffset);
+}
+
+/**
+ * Runs an artisan command now and returns its exit code (PendingCommand runs only when destroyed).
+ *
+ * @param  array<string, mixed>  $options
+ */
+function runArtisan(string $command, array $options = []): int
+{
+    return Artisan::call($command, $options);
+}
+
+/**
+ * A string at a JSON path of a response ('' when it is not a string).
+ *
+ * @param  TestResponse<Response>  $response
+ */
+function jsonString(TestResponse $response, string $path): string
+{
+    $value = $response->json($path);
+
+    return is_string($value) ? $value : '';
+}
+
+/**
+ * The strings in a JSON list at a path.
+ *
+ * @param  TestResponse<Response>  $response
+ * @return list<string>
+ */
+function jsonStrings(TestResponse $response, string $path): array
+{
+    $value = $response->json($path);
+
+    return is_array($value) ? array_values(array_filter($value, 'is_string')) : [];
 }

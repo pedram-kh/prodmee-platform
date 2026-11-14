@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Admin\Http\Middleware\RequirePlatformAdmin;
+use App\Domain\Admin\Http\Middleware\RequireSecondFactor;
 use App\Domain\Tenancy\Http\Middleware\SetCurrentCompany;
 use App\Http\Middleware\SetLocaleFromRequest;
 use App\Support\Api\ErrorRenderer;
@@ -21,7 +23,13 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => null);
         // The current company (P1-02, D3). It must run before route-model binding, which would
         // otherwise query a company-owned model with no current company (inventory I2, P-6).
-        $middleware->alias(['company' => SetCurrentCompany::class]);
+        // One call: alias() replaces the list, it does not add to it. The platform admin console
+        // (P1-07, D2, D5) is invisible to others and behind a second factor.
+        $middleware->alias([
+            'company' => SetCurrentCompany::class,
+            'platform.admin' => RequirePlatformAdmin::class,
+            'second.factor' => RequireSecondFactor::class,
+        ]);
         $middleware->prependToPriorityList(SubstituteBindings::class, SetCurrentCompany::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -33,4 +33,11 @@ return [
     'sicala_rate_limited' => 'El servicio de IA está ocupado. Inténtalo de nuevo en un momento.',
     'sicala_key_invalid' => 'La clave de IA fue rechazada. Un propietario puede revisarla en Ajustes → Sícala.',
     'sicala_error' => 'Algo salió mal en Sícala. Inténtalo de nuevo.',
+    // P1-07: the platform-admin second factor.
+    'second_factor_required' => 'El área de administración necesita un código de tu app de autenticación.',
+    'second_factor_stale' => 'Esta acción necesita un código nuevo de tu app de autenticación.',
+    'second_factor_invalid' => 'Ese código no es válido. Revisa la hora de tu teléfono e inténtalo de nuevo.',
+    'second_factor_locked' => 'Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos.',
+    'enrolment_closed' => 'La configuración del segundo factor está cerrada. Pide a un operador que la abra.',
+    'second_factor_enrolled' => 'Tu segundo factor ya está configurado.',
 ];

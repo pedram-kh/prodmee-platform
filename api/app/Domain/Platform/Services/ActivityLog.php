@@ -5,11 +5,13 @@ namespace App\Domain\Platform\Services;
 use App\Domain\Platform\Models\AccountActivity;
 use App\Domain\Platform\Models\ActivityRecord;
 use App\Domain\Platform\Models\CompanyActivity;
+use App\Domain\Platform\Models\PlatformActivity;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Reading activity (P1-05, D4): newest first, cursor-paged. Company activity is read inside the
- * current company (fail-closed scope); account activity for one person. The caller authorises.
+ * current company (fail-closed scope); account activity for one person; platform activity for the
+ * admin console (P1-07). The caller authorises.
  */
 final class ActivityLog
 {
@@ -33,6 +35,16 @@ final class ActivityLog
     }
 
     /**
+     * The platform's activity (P1-07, D4), for the admin console: who did what on the platform.
+     *
+     * @return array{entries: list<ActivityEntry>, nextCursor: string|null}
+     */
+    public function platform(?string $event, ?string $cursor, int $limit): array
+    {
+        return $this->page(PlatformActivity::query()->when($event !== null, fn (Builder $q) => $q->where('event', $event)), $cursor, $limit);
+    }
+
+    /**
      * @template T of ActivityRecord
      *
      * @param  Builder<T>  $query
@@ -43,13 +55,14 @@ final class ActivityLog
         $page = $query->orderByDesc('created_at')->orderByDesc('id')->cursorPaginate($limit, ['*'], 'cursor', $cursor);
         $entries = [];
         foreach ($page->items() as $row) {
-            assert($row instanceof CompanyActivity || $row instanceof AccountActivity);
+            assert($row instanceof CompanyActivity || $row instanceof AccountActivity || $row instanceof PlatformActivity);
+            $subjected = $row instanceof CompanyActivity || $row instanceof PlatformActivity;
             $entries[] = new ActivityEntry(
                 $row->id,
                 $row->event,
                 $row->actor_id,
-                $row instanceof CompanyActivity ? $row->subject_type : null,
-                $row instanceof CompanyActivity ? $row->subject_id : null,
+                $subjected ? $row->subject_type : null,
+                $subjected ? $row->subject_id : null,
                 $row->properties,
                 $row->created_at,
             );

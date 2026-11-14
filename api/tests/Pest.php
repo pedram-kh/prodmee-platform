@@ -14,4 +14,4 @@ require_once __DIR__.'/Helpers.php';
 require_once __DIR__.'/MessagesApi.php';
 
 pest()->extend(TestCase::class)->in('Feature');
-pest()->use(RefreshDatabase::class)->in('Feature/Identity', 'Feature/Platform', 'Feature/Tenancy', 'Feature/Sicala');
+pest()->use(RefreshDatabase::class)->in('Feature/Identity', 'Feature/Platform', 'Feature/Tenancy', 'Feature/Sicala', 'Feature/Admin');

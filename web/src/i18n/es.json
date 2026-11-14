@@ -373,7 +373,9 @@
         "settings_changed": "{actor} cambió {fields} de la empresa",
         "logo_changed": "{actor} {change}",
         "ai_key_set": "{actor} configuró la clave de IA propia de la empresa",
-        "ai_key_removed": "{actor} quitó la clave de IA propia de la empresa"
+        "ai_key_removed": "{actor} quitó la clave de IA propia de la empresa",
+        "suspended": "Prodmee suspendió la empresa",
+        "reactivated": "Prodmee reactivó la empresa"
       },
       "invitation": {
         "created": "{actor} invitó a {subject} como {role}",
@@ -384,7 +386,8 @@
       "member": {
         "role_changed": "{actor} cambió el rol de {subject} de {from} a {to}",
         "disabled": "{actor} desactivó a {subject}",
-        "enabled": "{actor} reactivó a {subject}"
+        "enabled": "{actor} reactivó a {subject}",
+        "left": "{actor} dejó la empresa"
       },
       "flag": {
         "changed": "{actor} puso {flag} en {state}"
@@ -403,7 +406,9 @@
         "settings_changed": "Ajustes cambiados",
         "logo_changed": "Logo cambiado",
         "ai_key_set": "Clave de IA configurada",
-        "ai_key_removed": "Clave de IA quitada"
+        "ai_key_removed": "Clave de IA quitada",
+        "suspended": "Empresa suspendida",
+        "reactivated": "Empresa reactivada"
       },
       "invitation": {
         "created": "Invitación enviada",
@@ -414,7 +419,8 @@
       "member": {
         "role_changed": "Rol cambiado",
         "disabled": "Miembro desactivado",
-        "enabled": "Miembro reactivado"
+        "enabled": "Miembro reactivado",
+        "left": "Miembro salió"
       },
       "flag": {
         "changed": "Función cambiada"

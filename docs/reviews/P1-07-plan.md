@@ -474,3 +474,41 @@ They look almost the same; the difference is what happens behind the panel.
 deploy-log entry: none (no environment yet). At the Staging chunk: trusted proxies (TD-010) for the
 device country; the first platform admin created there with `user:create --platform-admin`, then
 enrolled within the window.
+
+## Rulings
+
+Cleared to build, 2026-11-14 (Claude; Pedram's decisions marked).
+
+- P1 = A (a timestamp on the token row), P2 = A (12 hours), P3 = A (15-minute step-up), P4 = A
+  (our own RFC 6238), P5 = A (npm `qrcode`, cleared), P6 = A, P7 = A, P8 = A, P9 = A, P10 = A,
+  P11 = A, P15 = B, P16 = A, P17 = A, P18 = A.
+- P12 = A: "Viewing as" is never built (Pedram).
+- P13 = B: the Sícala panel sits beside the page as in the prototype; the page stays usable; full
+  screen on phones (Pedram). Closes TD-044.
+- P14 = A: "Powered by Prodmee" now (Pedram).
+- Cleared: the command `user:second-factor`, the three notification types, the three
+  structure-only migrations.
+
+**Conditions:**
+- **C1.** TOTP is our own code, so prove it:
+  - the RFC 6238 test vectors (SHA-1) pass;
+  - at most one time step of tolerance each side;
+  - constant-time comparison;
+  - an accepted code cannot be accepted again (replay);
+  - the attempt limit and the lockout are each one SQL statement, and the tests change the row
+    under the code (P1-01 F1);
+  - the secret is encrypted at rest and never returned after enrolment;
+  - recovery codes are stored hashed and are single use.
+
+  Break-reverts for replay, the lockout and the tolerance.
+- **C2.** Suspension's honest limits become tech-debt rows: a Sícala turn already streaming
+  finishes; a suspended company's queued jobs still run. Trigger: the Staging chunk or the first
+  real suspension.
+- **C3.** Phase 1 exit, in the review: a table of the three exit criteria in PHASES.md, each with
+  the test names and break-reverts that prove it, and the closing audit's final state (built, moved
+  with its row, or not built).
+- **C4.** P13 touches the Sícala panel:
+  - the overlay checks (`expectOverlay`) are updated for a non-blocking panel;
+  - focus and Escape behaviour are stated and tested;
+  - Pedram runs the live-ai group once before clearance (the standing rule).
+- **C5.** These rulings, appended here.

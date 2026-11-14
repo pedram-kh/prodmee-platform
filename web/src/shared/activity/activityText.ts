@@ -22,6 +22,9 @@ export const COMPANY_EVENTS = [
   'sicala.tool_executed',
   'sicala.tool_rejected',
   'sicala.tool_failed',
+  'company.suspended',
+  'company.reactivated',
+  'member.left',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */

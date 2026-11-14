@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v1.4 · 2026-11-13 (P1-05: activity, notifications) · Owner: Claude (CTO)
+Status: v1.5 · 2026-11-14 (P1-07: second factor, devices; P1-06 rows were added without a version bump) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -26,6 +26,10 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | profile_credits.* | Work history | Yes | Rows deleted | 1 |
 | login_codes.email, code_hash, attempts, expires_at, consumed_at | Email and a short-lived sign-in code (HMAC only) | No | Rows deleted | 1 |
 | personal_access_tokens.tokenable_id, name, last_used_at | Sign-in tokens per device and last use | No | Rows deleted (all tokens revoked) | 1 |
+| personal_access_tokens.device_label, country_code | The device a sign-in is on: browser and system family ("Firefox on macOS"), and the country from the load balancer's header (P1-07, P8 = A). Never the raw User-Agent, never an IP address. Kept for the token's life | Yes (the devices list) | Rows deleted (all tokens revoked) | 1 |
+| personal_access_tokens.second_factor_at | When this device last passed the platform admin's second factor (P1-07, P1 = A) | No | Rows deleted | 1 |
+| user_second_factors.user_id, secret_encrypted, confirmed_at, enrolment_open_until, last_step, failed_attempts, locked_until | A platform admin's second factor: the TOTP secret (encrypted, never returned after enrolment), its state and its attempt counter (P1-07, C1) | No (a credential) | Row deleted (cascade) | 1 |
+| user_recovery_codes.user_id, code_hmac, used_at | The second factor's recovery codes, as HMACs only | No (a credential) | Rows deleted (cascade) | 1 |
 | (queue) `SendLoginCode` job payload | Email, in Redis for seconds while the job waits | No | Not stored; consumed by the worker | 1 |
 | invitations.email | Invitee's email | No (the company's record) | Replaced as users.email | 1 |
 | invitations.invited_by, accepted_at, last_sent_at, send_count | Who invited whom, and when it was sent and accepted (audit) | No | Inviter kept as id (set null if the account is deleted) | 1 |
@@ -71,6 +75,8 @@ must be added to one of the two tables.
 |---|---|
 | users.id, platform_role, status, locale, created_at, updated_at | Identifier, access flags, UI preference, row timestamps |
 | login_codes.id, created_at, updated_at | Identifier and row timestamps |
+| user_second_factors.id, created_at, updated_at | Identifier and row timestamps |
+| user_recovery_codes.id, created_at | Identifier and row timestamp |
 | personal_access_tokens.id, tokenable_type, token, abilities, expires_at, created_at, updated_at | Identifier, owner type, SHA-256 of the token secret, scopes, expiry, row timestamps |
 | companies.id, name, slug, status, logo_file_id, created_at, updated_at | A company's identifier, name, URL key, status and row timestamps (company data, not a person's) |
 | company_user.id, company_id, role, status, created_at, updated_at | Identifier, company, access role and state, row timestamps |

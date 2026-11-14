@@ -35,6 +35,16 @@ enum ActivityEvent: string
     case SicalaToolExecuted = 'sicala.tool_executed';
     case SicalaToolRejected = 'sicala.tool_rejected';
     case SicalaToolFailed = 'sicala.tool_failed';
+    // P1-07: the platform-admin second factor, the console, account security.
+    case SecondFactorEnrolled = 'second_factor.enrolled';
+    case SecondFactorFailed = 'second_factor.failed';
+    case SecondFactorLocked = 'second_factor.locked';
+    case SecondFactorReset = 'second_factor.reset';
+    case CompanySuspended = 'company.suspended';
+    case CompanyReactivated = 'company.reactivated';
+    case AccountEnabled = 'auth.enabled';
+    case DeviceSignedOut = 'auth.device_signed_out';
+    case MemberLeft = 'member.left';
 
     private const ROLES = 'enum:owner,admin,member,external';
 
@@ -44,8 +54,12 @@ enum ActivityEvent: string
     public function tables(): array
     {
         return match ($this) {
-            self::SignedIn, self::SignInFailed, self::Locked, self::SignedOut, self::AccountDisabled,
-            self::ProfileVisibilityChanged => ['account'],
+            self::SignedIn, self::SignInFailed, self::Locked, self::SignedOut,
+            self::ProfileVisibilityChanged, self::SecondFactorEnrolled, self::SecondFactorFailed,
+            self::SecondFactorLocked, self::DeviceSignedOut => ['account'],
+            // Done by a platform admin, also recorded on the platform (P1-07, D4).
+            self::AccountDisabled, self::AccountEnabled, self::SecondFactorReset => ['account', 'platform'],
+            self::CompanyCreated, self::CompanySuspended, self::CompanyReactivated => ['company', 'platform'],
             self::FlagChanged => ['company', 'platform'],
             // A tool run is recorded where its conversation lives: a company's or the person's own (P1-06 D4).
             self::SicalaToolProposed, self::SicalaToolConfirmed, self::SicalaToolExecuted, self::SicalaToolRejected, self::SicalaToolFailed => ['company', 'account'],
@@ -59,6 +73,8 @@ enum ActivityEvent: string
         return match ($this) {
             self::SignInFailed => ['reason' => 'enum:wrong_code,expired,already_used,code_not_valid'],
             self::AccountDisabled => ['tokens_revoked' => 'int'],
+            self::SecondFactorFailed => ['method' => 'enum:code,recovery'],
+            self::DeviceSignedOut => ['scope' => 'enum:one,others', 'count' => 'int'],
             self::CompanySettingsChanged => ['fields' => 'list:name,default_locale,default_currency,ai_model,ai_monthly_cap'],
             self::CompanyLogoChanged => ['change' => 'enum:set,removed'],
             self::InvitationCreated, self::InvitationResent, self::InvitationRevoked, self::InvitationAccepted => ['role' => self::ROLES],

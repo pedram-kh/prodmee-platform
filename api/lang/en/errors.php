@@ -33,4 +33,11 @@ return [
     'sicala_rate_limited' => 'The AI service is busy. Try again in a moment.',
     'sicala_key_invalid' => 'The AI key was refused. An owner can check it in Settings → Sícala.',
     'sicala_error' => 'Something went wrong in Sícala. Try again.',
+    // P1-07: the platform-admin second factor.
+    'second_factor_required' => 'The admin area needs a code from your authenticator app.',
+    'second_factor_stale' => 'This action needs a fresh code from your authenticator app.',
+    'second_factor_invalid' => 'That code is not valid. Check the time on your phone and try again.',
+    'second_factor_locked' => 'Too many wrong codes. Try again in 15 minutes.',
+    'enrolment_closed' => 'Setting up a second factor is closed. Ask an operator to open it.',
+    'second_factor_enrolled' => 'Your second factor is already set up.',
 ];

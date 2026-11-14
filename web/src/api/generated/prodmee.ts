@@ -426,6 +426,22 @@ export interface RequestLoginCodeRequest {
 }
 
 /**
+ * A code from the authenticator app (six digits), or a recovery code where allowed (P1-07, D5).
+ */
+export interface SecondFactorCodeRequest {
+  /**
+   * @nullable
+   * @pattern ^\s*\d{6}\s*$
+   */
+  code?: string | null
+  /**
+   * @maxLength 32
+   * @nullable
+   */
+  recoveryCode?: string | null
+}
+
+/**
  * A message to Sícala (P1-06): the person's text and, optionally, the screen they are on (a route
  * name). Nothing else: the history comes from the server (I6 T4).
  */
@@ -1526,6 +1542,9 @@ export const V1CompanyActivityEvent = {
   sicalatool_executed: 'sicala.tool_executed',
   sicalatool_rejected: 'sicala.tool_rejected',
   sicalatool_failed: 'sicala.tool_failed',
+  companysuspended: 'company.suspended',
+  companyreactivated: 'company.reactivated',
+  memberleft: 'member.left',
 } as const
 
 export type V1CompanyActivity200Meta = {
@@ -3364,6 +3383,55 @@ export type V1MeNotificationPreferencesUpdate200 = {
   data: NotificationPreferenceResource[]
 }
 
+export type V1AdminActivityParams = {
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  query?: string | null
+  /**
+   * @maxLength 64
+   * @nullable
+   */
+  event?: string | null
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1AdminActivity200DataItemProperties = { [key: string]: unknown }
+
+export type V1AdminActivity200DataItem = {
+  id: string
+  event: string
+  /** @nullable */
+  actorId: string | null
+  /** @nullable */
+  actorName: string | null
+  /** @nullable */
+  subjectType: string | null
+  /** @nullable */
+  subjectId: string | null
+  /** @nullable */
+  subjectLabel: string | null
+  properties: V1AdminActivity200DataItemProperties
+  createdAt: string
+}
+
+export type V1AdminActivity200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1AdminActivity200 = {
+  data: V1AdminActivity200DataItem[]
+  meta: V1AdminActivity200Meta
+}
+
 export type V1MeProfileShow200 = {
   data: ProfileResource
 }
@@ -3522,6 +3590,195 @@ export type V1AuthLoginCode429Error = {
 
 export type V1AuthLoginCode429 = {
   error: V1AuthLoginCode429Error
+}
+
+export type V1AdminSecondFactorShow200Data = {
+  enrolled: boolean
+  enrolmentOpen: boolean
+  /** @nullable */
+  verifiedUntil: string | null
+  /** @nullable */
+  lockedUntil: string | null
+}
+
+export type V1AdminSecondFactorShow200 = {
+  data: V1AdminSecondFactorShow200Data
+}
+
+export type V1AdminSecondFactorEnrol200Data = {
+  secret: string
+  uri: string
+}
+
+export type V1AdminSecondFactorEnrol200 = {
+  data: V1AdminSecondFactorEnrol200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AdminSecondFactorEnrol409ErrorCode =
+  (typeof V1AdminSecondFactorEnrol409ErrorCode)[keyof typeof V1AdminSecondFactorEnrol409ErrorCode]
+
+export const V1AdminSecondFactorEnrol409ErrorCode = {
+  enrolment_closed: 'enrolment_closed',
+  second_factor_enrolled: 'second_factor_enrolled',
+} as const
+
+export type V1AdminSecondFactorEnrol409Error = {
+  /** Stable machine-readable error code. */
+  code: V1AdminSecondFactorEnrol409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AdminSecondFactorEnrol409 = {
+  error: V1AdminSecondFactorEnrol409Error
+}
+
+export type V1AdminSecondFactorConfirm200Data = {
+  recoveryCodes: string[]
+}
+
+export type V1AdminSecondFactorConfirm200 = {
+  data: V1AdminSecondFactorConfirm200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AdminSecondFactorConfirm409ErrorCode =
+  (typeof V1AdminSecondFactorConfirm409ErrorCode)[keyof typeof V1AdminSecondFactorConfirm409ErrorCode]
+
+export const V1AdminSecondFactorConfirm409ErrorCode = {
+  enrolment_closed: 'enrolment_closed',
+  second_factor_enrolled: 'second_factor_enrolled',
+} as const
+
+export type V1AdminSecondFactorConfirm409Error = {
+  /** Stable machine-readable error code. */
+  code: V1AdminSecondFactorConfirm409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AdminSecondFactorConfirm409 = {
+  error: V1AdminSecondFactorConfirm409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AdminSecondFactorConfirm422ErrorCode =
+  (typeof V1AdminSecondFactorConfirm422ErrorCode)[keyof typeof V1AdminSecondFactorConfirm422ErrorCode]
+
+export const V1AdminSecondFactorConfirm422ErrorCode = {
+  validation_failed: 'validation_failed',
+  second_factor_invalid: 'second_factor_invalid',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1AdminSecondFactorConfirm422ErrorFields = { [key: string]: string[] }
+
+export type V1AdminSecondFactorConfirm422Error = {
+  /** Stable machine-readable error code. */
+  code: V1AdminSecondFactorConfirm422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1AdminSecondFactorConfirm422ErrorFields
+}
+
+export type V1AdminSecondFactorConfirm422 = {
+  error: V1AdminSecondFactorConfirm422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AdminSecondFactorConfirm429ErrorCode =
+  (typeof V1AdminSecondFactorConfirm429ErrorCode)[keyof typeof V1AdminSecondFactorConfirm429ErrorCode]
+
+export const V1AdminSecondFactorConfirm429ErrorCode = {
+  rate_limited: 'rate_limited',
+  second_factor_locked: 'second_factor_locked',
+} as const
+
+export type V1AdminSecondFactorConfirm429Error = {
+  /** Stable machine-readable error code. */
+  code: V1AdminSecondFactorConfirm429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AdminSecondFactorConfirm429 = {
+  error: V1AdminSecondFactorConfirm429Error
+}
+
+export type V1AdminSecondFactorVerify200Data = {
+  enrolled: boolean
+  enrolmentOpen: boolean
+  /** @nullable */
+  verifiedUntil: string | null
+  /** @nullable */
+  lockedUntil: string | null
+}
+
+export type V1AdminSecondFactorVerify200 = {
+  data: V1AdminSecondFactorVerify200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AdminSecondFactorVerify422ErrorCode =
+  (typeof V1AdminSecondFactorVerify422ErrorCode)[keyof typeof V1AdminSecondFactorVerify422ErrorCode]
+
+export const V1AdminSecondFactorVerify422ErrorCode = {
+  validation_failed: 'validation_failed',
+  second_factor_invalid: 'second_factor_invalid',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1AdminSecondFactorVerify422ErrorFields = { [key: string]: string[] }
+
+export type V1AdminSecondFactorVerify422Error = {
+  /** Stable machine-readable error code. */
+  code: V1AdminSecondFactorVerify422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1AdminSecondFactorVerify422ErrorFields
+}
+
+export type V1AdminSecondFactorVerify422 = {
+  error: V1AdminSecondFactorVerify422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AdminSecondFactorVerify429ErrorCode =
+  (typeof V1AdminSecondFactorVerify429ErrorCode)[keyof typeof V1AdminSecondFactorVerify429ErrorCode]
+
+export const V1AdminSecondFactorVerify429ErrorCode = {
+  rate_limited: 'rate_limited',
+  second_factor_locked: 'second_factor_locked',
+} as const
+
+export type V1AdminSecondFactorVerify429Error = {
+  /** Stable machine-readable error code. */
+  code: V1AdminSecondFactorVerify429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AdminSecondFactorVerify429 = {
+  error: V1AdminSecondFactorVerify429Error
 }
 
 export type V1MeSignInsParams = {
@@ -6684,6 +6941,58 @@ export const v1MeNotificationPreferencesUpdate = async (
   )
 }
 
+export type v1AdminActivityResponse200 = {
+  data: V1AdminActivity200
+  status: 200
+}
+
+export type v1AdminActivityResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminActivityResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AdminActivityResponseSuccess = v1AdminActivityResponse200 & {
+  headers: Headers
+}
+export type v1AdminActivityResponseError = (
+  v1AdminActivityResponse401 | v1AdminActivityResponse422
+) & {
+  headers: Headers
+}
+
+export type v1AdminActivityResponse = v1AdminActivityResponseSuccess | v1AdminActivityResponseError
+
+export const getV1AdminActivityUrl = (params?: V1AdminActivityParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/activity?${stringifiedParams}`
+    : `/api/v1/admin/activity`
+}
+
+export const v1AdminActivity = async (
+  params?: V1AdminActivityParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminActivityResponse> => {
+  return apiFetch<v1AdminActivityResponse>(getV1AdminActivityUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
 export type v1MeProfileShowResponse200 = {
   data: V1MeProfileShow200
   status: 200
@@ -7099,6 +7408,235 @@ export const v1AuthLoginCode = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(requestLoginCodeRequest),
+  })
+}
+
+export type v1AdminSecondFactorShowResponse200 = {
+  data: V1AdminSecondFactorShow200
+  status: 200
+}
+
+export type v1AdminSecondFactorShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminSecondFactorShowResponseSuccess = v1AdminSecondFactorShowResponse200 & {
+  headers: Headers
+}
+export type v1AdminSecondFactorShowResponseError = v1AdminSecondFactorShowResponse401 & {
+  headers: Headers
+}
+
+export type v1AdminSecondFactorShowResponse =
+  v1AdminSecondFactorShowResponseSuccess | v1AdminSecondFactorShowResponseError
+
+export const getV1AdminSecondFactorShowUrl = () => {
+  return `/api/v1/admin/second-factor`
+}
+
+/**
+ * @summary Whether you are enrolled, whether enrolment is open, and until when this device's pass lasts
+ */
+export const v1AdminSecondFactorShow = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminSecondFactorShowResponse> => {
+  return apiFetch<v1AdminSecondFactorShowResponse>(getV1AdminSecondFactorShowUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1AdminSecondFactorEnrolResponse200 = {
+  data: V1AdminSecondFactorEnrol200
+  status: 200
+}
+
+export type v1AdminSecondFactorEnrolResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminSecondFactorEnrolResponse409 = {
+  data: V1AdminSecondFactorEnrol409
+  status: 409
+}
+
+export type v1AdminSecondFactorEnrolResponseSuccess = v1AdminSecondFactorEnrolResponse200 & {
+  headers: Headers
+}
+export type v1AdminSecondFactorEnrolResponseError = (
+  v1AdminSecondFactorEnrolResponse401 | v1AdminSecondFactorEnrolResponse409
+) & {
+  headers: Headers
+}
+
+export type v1AdminSecondFactorEnrolResponse =
+  v1AdminSecondFactorEnrolResponseSuccess | v1AdminSecondFactorEnrolResponseError
+
+export const getV1AdminSecondFactorEnrolUrl = () => {
+  return `/api/v1/admin/second-factor/enrol`
+}
+
+/**
+ * @summary A new secret for your authenticator app, shown this once (only while enrolment is open)
+ */
+export const v1AdminSecondFactorEnrol = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminSecondFactorEnrolResponse> => {
+  return apiFetch<v1AdminSecondFactorEnrolResponse>(getV1AdminSecondFactorEnrolUrl(), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1AdminSecondFactorConfirmResponse200 = {
+  data: V1AdminSecondFactorConfirm200
+  status: 200
+}
+
+export type v1AdminSecondFactorConfirmResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminSecondFactorConfirmResponse409 = {
+  data: V1AdminSecondFactorConfirm409
+  status: 409
+}
+
+export type v1AdminSecondFactorConfirmResponse422 = {
+  data: V1AdminSecondFactorConfirm422
+  status: 422
+}
+
+export type v1AdminSecondFactorConfirmResponse429 = {
+  data: V1AdminSecondFactorConfirm429
+  status: 429
+}
+
+export type v1AdminSecondFactorConfirmResponseSuccess = v1AdminSecondFactorConfirmResponse200 & {
+  headers: Headers
+}
+export type v1AdminSecondFactorConfirmResponseError = (
+  | v1AdminSecondFactorConfirmResponse401
+  | v1AdminSecondFactorConfirmResponse409
+  | v1AdminSecondFactorConfirmResponse422
+  | v1AdminSecondFactorConfirmResponse429
+) & {
+  headers: Headers
+}
+
+export type v1AdminSecondFactorConfirmResponse =
+  v1AdminSecondFactorConfirmResponseSuccess | v1AdminSecondFactorConfirmResponseError
+
+export const getV1AdminSecondFactorConfirmUrl = () => {
+  return `/api/v1/admin/second-factor/confirm`
+}
+
+/**
+ * @summary Confirms enrolment with a first code. This device passes; the recovery codes are returned this once
+ */
+export const v1AdminSecondFactorConfirm = async (
+  secondFactorCodeRequest?: SecondFactorCodeRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminSecondFactorConfirmResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AdminSecondFactorConfirmResponse>(getV1AdminSecondFactorConfirmUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(secondFactorCodeRequest),
+  })
+}
+
+export type v1AdminSecondFactorVerifyResponse200 = {
+  data: V1AdminSecondFactorVerify200
+  status: 200
+}
+
+export type v1AdminSecondFactorVerifyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminSecondFactorVerifyResponse422 = {
+  data: V1AdminSecondFactorVerify422
+  status: 422
+}
+
+export type v1AdminSecondFactorVerifyResponse429 = {
+  data: V1AdminSecondFactorVerify429
+  status: 429
+}
+
+export type v1AdminSecondFactorVerifyResponseSuccess = v1AdminSecondFactorVerifyResponse200 & {
+  headers: Headers
+}
+export type v1AdminSecondFactorVerifyResponseError = (
+  | v1AdminSecondFactorVerifyResponse401
+  | v1AdminSecondFactorVerifyResponse422
+  | v1AdminSecondFactorVerifyResponse429
+) & {
+  headers: Headers
+}
+
+export type v1AdminSecondFactorVerifyResponse =
+  v1AdminSecondFactorVerifyResponseSuccess | v1AdminSecondFactorVerifyResponseError
+
+export const getV1AdminSecondFactorVerifyUrl = () => {
+  return `/api/v1/admin/second-factor/verify`
+}
+
+/**
+ * @summary This device passes the second factor, with a code from the app or a recovery code
+ */
+export const v1AdminSecondFactorVerify = async (
+  secondFactorCodeRequest?: SecondFactorCodeRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminSecondFactorVerifyResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AdminSecondFactorVerifyResponse>(getV1AdminSecondFactorVerifyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(secondFactorCodeRequest),
   })
 }
 

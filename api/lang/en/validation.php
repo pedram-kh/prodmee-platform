@@ -25,6 +25,7 @@ return [
     'prohibited' => 'The :attribute field is prohibited.',
     'regex' => 'The :attribute field format is invalid.',
     'required' => 'The :attribute field is required.',
+    'required_without' => 'The :attribute field is required when :values is not given.',
     'string' => 'The :attribute field must be a string.',
 
     'array' => 'The :attribute field must be a list.',
@@ -34,6 +35,8 @@ return [
     'boolean' => 'The :attribute field must be true or false.',
     'uuid' => 'The :attribute field must be a valid UUID.',
     'attributes' => [
+        'query' => 'search',
+        'recoveryCode' => 'recovery code',
         'title' => 'title',
         'text' => 'message',
         'screen' => 'screen',

@@ -6,12 +6,14 @@ use App\Domain\Identity\Enums\Locale;
 use App\Domain\Identity\Enums\PlatformRole;
 use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Services\SecondFactors;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
 /**
  * Creates an account (P1-01, D5). There is no self sign-up; invitations arrive in P1-02.
- * Writes exactly one row, or none with --dry-run (STANDARDS §2.3).
+ * Writes exactly one row, or none with --dry-run (STANDARDS §2.3). With --platform-admin it also
+ * opens second-factor enrolment for 24 hours (P1-07, P6 = A): a second row, user_second_factors.
  */
 final class CreateUserCommand extends Command
 {
@@ -60,6 +62,7 @@ final class CreateUserCommand extends Command
             ['locale', $locale],
             ['platform role', $role->value],
             ['status', UserStatus::Invited->value.' (becomes active at the first sign-in)'],
+            ...($role === PlatformRole::Admin ? [['second factor', 'enrolment opens for '.SecondFactors::ENROLMENT_HOURS.' hours']] : []),
         ];
 
         if ($this->option('dry-run')) {
@@ -75,6 +78,10 @@ final class CreateUserCommand extends Command
         $user->forceFill(['platform_role' => $role, 'status' => UserStatus::Invited])->save();
 
         $this->info('Account created. They can now sign in with an email code.');
+        if ($role === PlatformRole::Admin) {
+            $until = app(SecondFactors::class)->openEnrolment($user);
+            $this->info("Second-factor enrolment is open until {$until->toIso8601String()}: they sign in and open /admin to set up their authenticator app.");
+        }
         $this->table(['field', 'value'], [['id', $user->id], ...$summary]);
         $this->line('Accounts created: 1');
 
