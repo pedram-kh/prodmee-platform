@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P1-06 — Sícala core, with usage, cost and caps — Code review accepted, review fixes built
+### P1-06 — Sícala core, with usage, cost and caps — Walk passed; awaiting push clearance
 - Why: the assistant every later chunk adds abilities to; it reads and proposes, a person confirms,
   and every call is priced and capped
 - What:
@@ -41,12 +41,23 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   (TD-037)
 - Commits: `db3cef1` (inventory and plan), `38f0447` (S1), `5c9556c` (S2), `d51b7ae` (S3),
   `733d61f` (S4), `ab1618b` (S5), `326693a` (S6), `7752e4a` (cost display), `e243b95` (docs),
-  the review-fixes commit
+  `030d4e6` (review fixes), `462901e` (walk fixes), `b373381` (Recent activity paged), the walk
+  and clearance commit
 - Review fixes:
   - F1: the test-database guard (`TestDatabases`, STANDARDS §2.10, CLAUDE.md §8). The dev
     database checked against the branch (`P1-06-dev-database.txt`).
   - F2: the shared stream contract (`contracts/sicala-stream-events.json`, TD-043).
   - F3: recorded in the review.
+- Walk: passed 2026-11-14 (`P1-06-walk.md`). At `030d4e6` the first question failed twice on
+  real calls: strict tool schemas were rejected, then an empty tool input was sent as `[]`. Both
+  were fixed in `462901e`, with the walk-fix review items:
+  - 4xx detail in the log;
+  - repaired histories;
+  - the offline Messages API contract;
+  - the wider live group.
+
+  W1–W12 passed. Pedram's live run: 4 passed, about 14 calls, US$0.00105. Additions from W9:
+  usage by model and paged Recent activity. TD-044 (panel modal on desktop) is open with Pedram.
 - Review: docs/reviews/P1-06-review.md
 
 ### P1-05 — Notifications, activity log, feature flags, Horizon and the scheduler — Landed

@@ -458,6 +458,17 @@ the 20 most recent calls.
 - This change came after Claude's review of the walk fixes, so it needs clearance before the
   push.
 
+### Final gate board, at `4639cb1`
+
+`P1-06-gate-board.txt` (full output, verbatim), full logs in `.gate-board/2026-11-14T17-33-59Z`.
+All 19 gates exit 0:
+- `composer test`: 508 tests (2846 assertions);
+- Larastan: no errors;
+- web: 130 tests;
+- the contract check;
+- `e2e` 16/16 (51.7 s) and `e2e:dev` 16/16 (54.2 s);
+- both smoke tests and actionlint.
+
 ### An e2e failure on the gate board of `b373381`, explained and fixed
 
 The board's `npm run e2e` failed once: phone ES, `sicala.spec.ts` ("element not found" for the

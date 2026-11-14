@@ -20,8 +20,9 @@ to `resumption-history.md`._
 
 ### Close — 2026-11-14 (P1-06)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
-- HEAD: `P1-06: review fixes` on `chunk/p1-06-sicala`, not pushed. Code review accepted with
-  F1–F3, now built; next is Pedram's walk. `main` is at `8443042` (P1-05).
+- HEAD: `P1-06: walk and clearance` on `chunk/p1-06-sicala`, not pushed. The walk passed. The
+  paging added after the walk-fix review (`b373381`) awaits Claude's clearance; then push, CI,
+  and fast-forward `main`. `main` is at `8443042` (P1-05).
 - Done:
   - P1-06 S1–S7: Sícala core. Our provider layer over `anthropic-ai/sdk` with a scripted fake;
     conversations with history, rename, delete and titles (C7); four tools (C6); proposals bound
@@ -38,13 +39,18 @@ to `resumption-history.md`._
     - F2: the shared stream contract `contracts/sicala-stream-events.json`, checked by the API
       and the web (TD-043).
 - Open threads:
-  - Pedram's walk W1–W12 (`P1-06-review.md`), with his own `ANTHROPIC_API_KEY` in `api/.env`.
+  - Walk passed (`P1-06-walk.md`). It found two defects no gate could see: strict tool schemas,
+    and `[]` for an empty tool input. Both are fixed (`462901e`) and now checked offline
+    (`MessagesApiContractTest`) and live (`--group=live-ai`, run by Pedram with his key before a
+    Sícala chunk is cleared).
+  - Additions from the walk: usage by model; Recent activity paged (awaits clearance).
+  - TD-044: the panel is modal on desktop; Pedram's decision, by P1-07 at the latest.
   - Deviations in the review: no refusal fallback (TD-041), tools not `strict`, the panel is
     modal on desktop, SSE shapes not in OpenAPI, export and erasure not built (TD-042).
   - The S1 `migrate --env=testing` that reached the dev database (four empty tables, two nullable
     columns): its schema equals the branch's, so the walk's `migrate` runs only the six
     conversation tables. `migrate:fresh` on the dev database is now refused.
-  - Tech debt TD-036 to TD-043; TD-030 widened (P13).
+  - Tech debt TD-036 to TD-044; TD-030 widened (P13).
   - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
 - Next: after P1-06 lands, P1-07 (not started).
 - Owed deploy steps: none (no environment yet)
@@ -57,6 +63,14 @@ to `resumption-history.md`._
     unit tests, so a console guard alone misses `Artisan::call`; test each layer through its
     wiring. Test such guards against a database that does not exist, so a missing guard cannot
     drop anything.
+  - **A scripted model proves nothing about the real API.** Two walk defects passed every gate
+    because the fake accepts any request. Check the exact bytes against the API's written rules
+    offline, and run a real round trip of every request shape (tools with and without arguments,
+    confirm, reject, a second message) before clearance.
+  - **Check a deviation against the code before writing it.** The review said tools were not
+    `strict`; the code said they were.
+  - **Log the API's own reason for a rejection.** "bad_request" alone sent the diagnosis to the
+    database; Anthropic's error message names the field.
   - **A contract outside the OpenAPI spec needs both sides pinned to one file.** The SSE events
     had types on the web and tests on the API, but nothing tied them together; a shared fixture
     does (F2).
