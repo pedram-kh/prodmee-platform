@@ -61,4 +61,8 @@ export const apiEnv: Record<string, string> = {
   AWS_BUCKET: 'prodmee-test',
   AWS_ENDPOINT: STORAGE_ORIGIN,
   AWS_USE_PATH_STYLE_ENDPOINT: 'true',
+  // Sícala (P1-06, D13): the scripted model from this file; no call ever reaches Anthropic. The key
+  // is a placeholder so Sícala counts as configured; the scripted model never uses it.
+  SICALA_FAKE_SCRIPT: fileURLToPath(new URL('./sicala-script.json', import.meta.url)),
+  ANTHROPIC_API_KEY: 'sk-ant-e2e-placeholder-not-a-key',
 }

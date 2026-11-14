@@ -119,4 +119,25 @@ describe('SicalaSettingsPage', () => {
     expect(member.find('[data-test="sicala-settings-forbidden"]').exists()).toBe(true)
     expect(api.v1CompanySicalaUsage).not.toHaveBeenCalledTimes(3)
   })
+
+  it('loads once the companies arrive after the page mounted (a direct page load)', async () => {
+    vi.mocked(api.v1MeCompanies).mockResolvedValue(
+      reply(200, { data: [{ id: ACME, name: 'Acme', role: 'owner', logo: null }] }),
+    )
+    vi.mocked(api.v1CompanyShow).mockResolvedValue(
+      reply(200, { data: { aiModel: null, aiMonthlyCapUsd: null, sicalaEnabled: true } }),
+    )
+    vi.mocked(api.v1CompanySicalaKeyShow).mockResolvedValue(
+      reply(200, { data: { set: false, last4: null, updatedAt: null } }),
+    )
+    vi.mocked(api.v1CompanySicalaUsage).mockResolvedValue(reply(200, { data: usage }))
+    setCompany(ACME)
+    const wrapper = mountUi(SicalaSettingsPage)
+    await flushPromises()
+    expect(api.v1CompanyShow).not.toHaveBeenCalled()
+    await useCompanyStore().load()
+    await flushPromises()
+    expect(api.v1CompanyShow).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('[data-test="sicala-settings-form"]').exists()).toBe(true)
+  })
 })

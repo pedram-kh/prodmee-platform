@@ -143,7 +143,9 @@ final class TurnRunner
         try {
             $turn();
         } catch (Throwable $e) {
-            report($e);
+            // Never report() here: an exception's message can carry conversation text or a tool's
+            // argument values (a query's bindings, for example). Its class, code and ids only (C3).
+            Log::error('sicala.turn.failed', ['conversation_id' => $conversation->id, 'exception' => $e::class, 'code' => $e->getCode()]);
             $out->event('error', ['code' => 'sicala_error']);
         } finally {
             $conversation->save();

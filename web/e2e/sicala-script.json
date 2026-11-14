@@ -1,0 +1,31 @@
+{
+  "comment": "The e2e suite's scripted model (P1-06, D13): SICALA_FAKE_SCRIPT points the e2e API at this file, so Sícala never calls Anthropic here. A rule answers the latest person's text that matches it; turn N is used when N assistant messages followed that text (a reply after a confirm continues the rule).",
+  "rules": [
+    {
+      "match": "team|equipo",
+      "turns": [
+        { "blocks": [{ "tool": "list_team_members", "input": {} }] },
+        { "blocks": [{ "text": "Here is your team: everyone in the company, with their roles." }] }
+      ]
+    },
+    {
+      "match": "invit|invít",
+      "turns": [
+        {
+          "blocks": [
+            { "text": "I can invite them as a member." },
+            {
+              "tool": "invite_member",
+              "input": {
+                "email": "sicala-guest@example.test",
+                "name": "Sícala Guest",
+                "role": "member"
+              }
+            }
+          ]
+        },
+        { "blocks": [{ "text": "Understood." }] }
+      ]
+    }
+  ]
+}

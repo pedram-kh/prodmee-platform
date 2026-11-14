@@ -99,7 +99,8 @@ final class FakeProvider implements ModelProvider
                 $content[] = ['type' => 'text', 'text' => $text];
             } elseif (is_string($block['tool'] ?? null)) {
                 $n++;
-                $content[] = ['type' => 'tool_use', 'id' => 'toolu_fake_'.count($this->requests).'_'.$n, 'name' => $block['tool'], 'input' => is_array($block['input'] ?? null) ? $block['input'] : []];
+                // Unique like a real call id: the e2e API builds a new fake for every request.
+                $content[] = ['type' => 'tool_use', 'id' => 'toolu_fake_'.bin2hex(random_bytes(8)), 'name' => $block['tool'], 'input' => is_array($block['input'] ?? null) ? $block['input'] : []];
             }
         }
         $stop = is_string($turn['stop'] ?? null) ? $turn['stop'] : ($n > 0 ? 'tool_use' : 'end_turn');

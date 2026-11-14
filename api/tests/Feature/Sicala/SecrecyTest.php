@@ -1,6 +1,9 @@
 <?php
 
+use App\Domain\Identity\Models\User;
 use App\Domain\Sicala\Models\CompanyApiKey;
+use App\Domain\Sicala\Provider\ModelProvider;
+use App\Domain\Sicala\Provider\ProviderRequest;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -44,4 +47,29 @@ test('no conversation text, prompt, argument value or key reaches the logs or th
     }
     // The log lines are there, with ids and names only.
     expect($logs)->toContain('sicala.turn.call')->toContain('sicala.tool_executed');
+});
+
+test('a failing turn logs the exception class and ids, never its message (which can carry content) (C3)', function () {
+    sicalaReady();
+    app()->instance(ModelProvider::class, new class implements ModelProvider
+    {
+        public function stream(ProviderRequest $request): Generator
+        {
+            yield '';
+            throw new RuntimeException('insert into x values (EXCEPTION-SECRET@example.test)');
+        }
+    });
+    $user = User::factory()->create();
+    $headers = signedInHeaders($user);
+    $id = sicalaConversation($headers);
+
+    $lines = [];
+    Event::listen(MessageLogged::class, function (MessageLogged $e) use (&$lines): void {
+        $lines[] = $e->message.' '.json_encode($e->context);
+    });
+    $stream = postJson("/api/v1/me/sicala/conversations/{$id}/messages", ['text' => 'Hello'], $headers)->assertOk();
+
+    expect(sseEvent($stream, 'error'))->toBe(['code' => 'sicala_error'])
+        ->and(str_contains(implode("\n", $lines), 'EXCEPTION-SECRET'))->toBeFalse()
+        ->and(implode("\n", $lines))->toContain('sicala.turn.failed')->toContain('RuntimeException');
 });

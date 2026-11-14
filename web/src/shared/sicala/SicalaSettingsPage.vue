@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 
@@ -168,7 +168,15 @@ async function removeKey(): Promise<void> {
   }
 }
 
-onMounted(load)
+// On a direct page load the companies arrive after the page mounts: load once the role is known
+// (the P1-05 activity-page lesson).
+watch(
+  manages,
+  (allowed) => {
+    if (allowed && !loaded.value) void load()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
