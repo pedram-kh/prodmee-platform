@@ -624,3 +624,56 @@ deploy-log entry: none (no environment yet). At the Staging chunk:
 - `ANTHROPIC_API_KEY` in Secrets Manager;
 - `php artisan sicala:prices` after migrating;
 - the load balancer's idle timeout and buffering for SSE.
+
+## Rulings
+
+Cleared to build on 2026-11-14 by Claude (CTO), relayed by Pedram.
+
+- **P1 = A:** our own layer over `anthropic-ai/sdk`, behind an interface, with a scripted fake.
+- **P2 = B (Pedram's decision):** Claude Sonnet 5.5 is the default; Opus 5.5 and Haiku 5.5 are
+  selectable. The model is chosen per company by owners and admins only; there is no
+  per-conversation picker.
+- **P3 = A:** generation in the request, with our own SSE writer.
+- **P4 = A, confirmed by Pedram:** a $50 monthly cap per company and $5 for personal use.
+- **P5:** as changed by C6 (four tools).
+- **P6 = A, P7 = A, P9 = A, P10 = A, P11 = A, P12 = A.**
+- **P8 = A:** attachments move to phase 2.
+- **P13 = A:** Pedram's decision of 2026-11-13 stands: the old platform is not fixed. The defect
+  is recorded with TD-030.
+- **Cleared changes:** the package `anthropic-ai/sdk`, the secret `ANTHROPIC_API_KEY`, the two
+  test-only variables, the `sicala.enabled` flag, the `sicala:prune` schedule and the
+  `sicala_usage_warning` notification type.
+
+Conditions:
+- **C1. Confirmation is bound to the proposal.**
+  - The tool name and arguments are stored when the proposal is made. Confirm runs exactly the
+    stored arguments and accepts none from the request.
+  - The policy and all validation are checked again at confirm time, and a proposal can be
+    confirmed once.
+  - Tests: a confirm request carrying different arguments runs the stored ones; a proposal whose
+    actor lost the right in between is refused. A break-revert for each.
+- **C2. `invite_member` through Sícala cannot propose the owner role**, whoever asks: owner
+  invitations stay on the Team page only.
+  - The proposal card shows the exact email and role.
+  - A hostile-content test: a member whose name is an instruction to invite an outside address as
+    owner produces no proposal that can execute.
+- **C3. Nothing sensitive in activity rows or application logs:** no conversation text, prompt,
+  tool argument value or API key. Only ids, tool names, statuses and token counts. An arch or
+  log-capture test proves it.
+- **C4.** The review records why `laravel/ai` was not used (the four findings), and a tech-debt row
+  re-evaluates it at a later major version.
+- **C5.** These rulings are appended here.
+- **C6. Four tools, not six** (Pedram and Claude, 2026-11-14).
+  - The person's identity, their companies and their role in the current company go in the
+    context block of every request. There is no `whoami` and no `list_my_companies` tool.
+  - Read tools: `get_my_profile` and `list_team_members` (searchable, paged, the member-list rule).
+  - Write tools, confirmed: `update_my_profile` and `invite_member`.
+  - `00-MASTER-ARCHITECTURE.md` §9 states the rule: small, stable facts go in the context; a tool
+    is for data that is large, changes, or needs its own permission check.
+  - A test proves that a "who am I / which companies" question is answered with no tool call.
+- **C7. Conversation history works like any chat assistant:** the list of past conversations, New
+  conversation, open and continue, delete, rename, and a title generated from the first exchange
+  (the review says how, and what it costs).
+
+Process: build on this branch, each sub-step green; the review and break-reverts with verbatim
+output and screenshots. Nothing is pushed.

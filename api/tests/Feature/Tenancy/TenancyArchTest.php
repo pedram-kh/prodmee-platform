@@ -43,22 +43,6 @@ function tenancyListedFiles(string $heading): array
     return array_values(array_unique($m[1]));
 }
 
-/** @return array<string, string> path relative to api/ => source */
-function appSources(): array
-{
-    $root = dirname(__DIR__, 3);
-    $sources = [];
-    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/app', FilesystemIterator::SKIP_DOTS));
-    foreach ($iterator as $file) {
-        if ($file instanceof SplFileInfo && $file->getExtension() === 'php') {
-            $sources[str_replace($root.'/', '', $file->getPathname())] = (string) file_get_contents($file->getPathname());
-        }
-    }
-    ksort($sources);
-
-    return $sources;
-}
-
 test('tenancy.md lists files for its setters and its P1-02 allowlist rows, and they exist', function () {
     $setters = tenancyListedFiles('Who sets the current company');
     $allowlist = tenancyListedFiles('Cross-tenant allowlist');

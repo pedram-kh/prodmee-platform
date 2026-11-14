@@ -149,3 +149,19 @@ function clearStoragePrefixes(string ...$prefixes): void
         }
     }
 }
+
+/** @return array<string, string> path relative to api/ => source */
+function appSources(): array
+{
+    $root = dirname(__DIR__);
+    $sources = [];
+    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/app', FilesystemIterator::SKIP_DOTS));
+    foreach ($iterator as $file) {
+        if ($file instanceof SplFileInfo && $file->getExtension() === 'php') {
+            $sources[str_replace($root.'/', '', $file->getPathname())] = (string) file_get_contents($file->getPathname());
+        }
+    }
+    ksort($sources);
+
+    return $sources;
+}

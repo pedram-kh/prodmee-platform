@@ -3,6 +3,8 @@
 namespace App\Domain\Tenancy\Services;
 
 use App\Domain\Tenancy\Models\Company;
+use App\Domain\Tenancy\Models\CompanySettings;
+use App\Domain\Tenancy\Queries\MyCompanies;
 
 /**
  * Companies, as other domains may read them (STANDARDS §5.1). `companies` is a platform-level table
@@ -39,5 +41,32 @@ final class Companies
         $names = Company::query()->whereIn('id', array_values(array_unique($ids)))->pluck('name', 'id')->all();
 
         return $names;
+    }
+
+    /**
+     * The current company's Sícala settings (P1-06, D9, D10): null means the platform default. Read
+     * inside the current company (the company scope applies).
+     *
+     * @return array{model: string|null, capMicros: int|null}
+     */
+    public function aiSettings(): array
+    {
+        $settings = CompanySettings::query()->first();
+
+        return ['model' => $settings?->ai_model, 'capMicros' => $settings?->ai_monthly_cap_micros];
+    }
+
+    /**
+     * The person's active companies with their role (allowlist row X10, the switcher's query), for
+     * Sícala's context block (P1-06, C6).
+     *
+     * @return list<array{id: string, name: string, role: string}>
+     */
+    public function membershipsOf(string $userId): array
+    {
+        return array_map(
+            fn (array $c): array => ['id' => $c['id'], 'name' => $c['name'], 'role' => $c['role']],
+            app(MyCompanies::class)->for($userId),
+        );
     }
 }

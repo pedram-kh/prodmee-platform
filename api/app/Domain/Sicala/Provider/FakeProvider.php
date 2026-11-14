@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Domain\Sicala\Provider;
+
+use Generator;
+use RuntimeException;
+
+/**
+ * The scripted model (P1-06, D13; P1 = A). Bound in every automated test and in the e2e API; never in
+ * a real environment (the binding requires APP_ENV testing or a SICALA_FAKE_SCRIPT, see
+ * SicalaServiceProvider). It never makes a network call.
+ *
+ * A turn is a list of blocks: ['text' => '…'] or ['tool' => 'name', 'input' => [...]], with
+ * optional 'usage' (token counts) and 'stop' (stop reason). Two ways to script:
+ * - queue(): turns returned in order (unit and feature tests);
+ * - rules: [{match: regex, turns: [...]}] from a JSON file (e2e). A chat call answers with the first
+ *   rule matching the latest user text; the turn is the number of assistant messages already sent
+ *   since that text, so a reply after a confirmed tool continues the same rule.
+ * Title calls (purpose `title`) answer from titles() or "Fake title", without using the queue.
+ * Every request is recorded, so tests can check what reached the model.
+ */
+final class FakeProvider implements ModelProvider
+{
+    /** @var list<array<string, mixed>> */
+    private array $queue = [];
+
+    /** @var list<array{match: string, turns: list<array<string, mixed>>}> */
+    private array $rules = [];
+
+    /** @var list<string> */
+    private array $titles = [];
+
+    /** @var list<ProviderRequest> */
+    public array $requests = [];
+
+    public ?ProviderFailed $failWith = null;
+
+    /** @param  array<string, mixed>  ...$turns */
+    public function queue(array ...$turns): self
+    {
+        foreach ($turns as $turn) {
+            $this->queue[] = $turn;
+        }
+
+        return $this;
+    }
+
+    public function titles(string ...$titles): self
+    {
+        $this->titles = array_values($titles);
+
+        return $this;
+    }
+
+    public static function fromFile(string $path): self
+    {
+        $json = file_get_contents($path);
+        $data = is_string($json) ? json_decode($json, true) : null;
+        if (! is_array($data) || ! is_array($data['rules'] ?? null)) {
+            throw new RuntimeException('SICALA_FAKE_SCRIPT is not a valid script.');
+        }
+        $fake = new self;
+        /** @var list<array{match: string, turns: list<array<string, mixed>>}> $rules */
+        $rules = $data['rules'];
+        $fake->rules = $rules;
+
+        return $fake;
+    }
+
+    public function stream(ProviderRequest $request): Generator
+    {
+        $this->requests[] = $request;
+        if ($this->failWith !== null) {
+            throw $this->failWith;
+        }
+
+        if ($request->purpose === 'title') {
+            $title = array_shift($this->titles) ?? 'Fake title';
+            yield $title;
+
+            return new ProviderResult([['type' => 'text', 'text' => $title]], 'end_turn', new TokenUsage(inputTokens: 120, outputTokens: 6), $request->model);
+        }
+
+        $turn = $this->nextTurn($request);
+        $content = [];
+        $n = 0;
+        /** @var list<array<string, mixed>> $blocks */
+        $blocks = is_array($turn['blocks'] ?? null) ? $turn['blocks'] : [];
+        foreach ($blocks as $block) {
+            if (is_string($block['text'] ?? null)) {
+                // Streamed in two pieces, as a real model streams in many.
+                $text = $block['text'];
+                $half = intdiv(mb_strlen($text), 2);
+                foreach ([mb_substr($text, 0, $half), mb_substr($text, $half)] as $piece) {
+                    if ($piece !== '') {
+                        yield $piece;
+                    }
+                }
+                $content[] = ['type' => 'text', 'text' => $text];
+            } elseif (is_string($block['tool'] ?? null)) {
+                $n++;
+                $content[] = ['type' => 'tool_use', 'id' => 'toolu_fake_'.count($this->requests).'_'.$n, 'name' => $block['tool'], 'input' => is_array($block['input'] ?? null) ? $block['input'] : []];
+            }
+        }
+        $stop = is_string($turn['stop'] ?? null) ? $turn['stop'] : ($n > 0 ? 'tool_use' : 'end_turn');
+        if ($stop === 'refusal') {
+            throw new ProviderFailed('refused');
+        }
+        /** @var array<string, int> $u */
+        $u = is_array($turn['usage'] ?? null) ? $turn['usage'] : [];
+
+        return new ProviderResult($content, $stop, new TokenUsage(
+            inputTokens: $u['input'] ?? 100,
+            outputTokens: $u['output'] ?? 20,
+            cacheReadTokens: $u['cache_read'] ?? 0,
+            cacheWrite5mTokens: $u['cache_write_5m'] ?? 0,
+            cacheWrite1hTokens: $u['cache_write_1h'] ?? 0,
+        ), $request->model);
+    }
+
+    /** @return array<string, mixed> */
+    private function nextTurn(ProviderRequest $request): array
+    {
+        if ($this->rules === []) {
+            return array_shift($this->queue) ?? ['blocks' => [['text' => '(no scripted reply)']]];
+        }
+
+        // The latest user text, and how many assistant messages followed it.
+        $text = '';
+        $after = 0;
+        foreach (array_reverse($request->messages) as $message) {
+            if (($message['role'] ?? null) === 'assistant') {
+                $after++;
+
+                continue;
+            }
+            if (($message['role'] ?? null) === 'user' && is_array($message['content'] ?? null)) {
+                foreach ($message['content'] as $block) {
+                    if (is_array($block) && ($block['type'] ?? null) === 'text' && is_string($block['text'] ?? null)) {
+                        $text = $block['text'];
+                        break 2;
+                    }
+                }
+            }
+        }
+        foreach ($this->rules as $rule) {
+            if (preg_match('/'.$rule['match'].'/iu', $text) === 1) {
+                return $rule['turns'][$after] ?? ['blocks' => [['text' => 'Done.']]];
+            }
+        }
+
+        return ['blocks' => [['text' => 'I can help with your profile and your team.']]];
+    }
+}

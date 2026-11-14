@@ -40,6 +40,9 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | platform_activity.actor_id, subject_id | Who changed a platform setting (ids) | No | Kept as ids (append-only) | 1 |
 | notifications.* | A person's notifications: who acted, which company, what changed (ids and codes), read and emailed times | Yes | Deleted | 1 |
 | notification_preferences.* | A person's notification choices | Yes | Deleted | 1 |
+| company_usage_events.user_id | Who used Sícala in a company (id) | Yes (own rows) | Set null: the company's usage record and its cost stay (P1-06 D14) | 1 |
+| user_usage_events.* | A person's own Sícala usage: model, token counts, cost, conversation id | Yes | Deleted | 1 |
+| company_api_keys.created_by | Who set the company's own AI key (id) | No | Kept as an id; the account row is anonymised | 1 |
 | ai_messages.content | Chat content | Yes | Conversations deleted | 1 |
 | project_comments.author_name, body | Comments | Yes (own) | Author "Deleted user"; body kept (company record) | 2 |
 | distribution_contacts.name, email | Third-party contacts | Company export | Company decides | 2 |
@@ -71,4 +74,6 @@ must be added to one of the two tables.
 | account_activity.id, event, properties, created_at | Identifier, event code, properties validated as codes, ids and numbers only (P1-05 D2), time |
 | company_activity.id, company_id, event, subject_type, properties, created_at | Identifier, company, event code, subject kind, validated properties, time |
 | platform_activity.id, event, subject_type, properties, created_at | Identifier, event code, subject kind, validated properties, time |
+| company_usage_events.id, company_id, feature, model, conversation_id, key_source, input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, cost_micros, currency, created_at | A company's AI usage: identifier, company, feature, model, key used (platform or own), token counts, cost, time (P1-06) |
+| company_api_keys.id, company_id, provider, key_encrypted, last4, created_at, updated_at | A company's provider key: a secret of the company, encrypted, never returned (last four only); not personal data |
 | company_files.id, company_id, collection, status, rejection_reason, declared_type, declared_bytes, s3_key, mime_type, size_bytes, meta, processed_at, purged_at, deleted_at, created_at, updated_at | A company's file (its logo): identifier, company, kind, processing state, sizes, server-built storage key, image dimensions, row timestamps |

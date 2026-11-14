@@ -18,6 +18,12 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    // Sícala's platform key (P1-06, D10). A secret: Secrets Manager in deployed environments, the
+    // developer's own api/.env locally. Read only here; never logged (Sicala\Support\ApiKey).
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

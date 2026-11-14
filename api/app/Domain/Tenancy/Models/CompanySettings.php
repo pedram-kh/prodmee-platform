@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $company_id
  * @property string $default_locale
  * @property string $default_currency
+ * @property string|null $ai_model
+ * @property int|null $ai_monthly_cap_micros
  */
 class CompanySettings extends Model
 {
@@ -20,7 +22,7 @@ class CompanySettings extends Model
 
     protected $table = 'company_settings';
 
-    protected $fillable = ['company_id', 'default_locale', 'default_currency'];
+    protected $fillable = ['company_id', 'default_locale', 'default_currency', 'ai_model', 'ai_monthly_cap_micros'];
 
     protected $attributes = ['default_locale' => 'en', 'default_currency' => 'EUR'];
 }

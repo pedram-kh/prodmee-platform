@@ -17,6 +17,12 @@
       <directory>tests/Feature</directory>
     </testsuite>
   </testsuites>
+  <!-- P1-06 (D13): the one test that calls Anthropic for real is opt-in (group live-ai). -->
+  <groups>
+    <exclude>
+      <group>live-ai</group>
+    </exclude>
+  </groups>
   <source restrictWarnings="true" restrictNotices="true" ignoreIndirectDeprecations="true">
     <include>
       <directory>app</directory>
@@ -44,6 +50,8 @@
     <env name="REDIS_PORT" value="6390" force="true"/>
     <env name="REDIS_PASSWORD" value="" force="true"/>
     <env name="REDIS_DB" value="15" force="true"/>
+    <!-- P1-06: tests never reach Anthropic; the fake provider is bound (D13). -->
+    <env name="ANTHROPIC_API_KEY" value="" force="true"/>
     <env name="REDIS_CACHE_DB" value="14" force="true"/>
     <env name="FILESYSTEM_DISK" value="s3" force="true"/>
     <env name="AWS_ACCESS_KEY_ID" value="prodmee" force="true"/>
