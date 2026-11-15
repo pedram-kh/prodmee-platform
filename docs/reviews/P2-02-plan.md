@@ -505,3 +505,177 @@ that C3 changes"; C3's text (and C4's) was not in the message. I took C3 to be D
 unknown-code answer — and changed the half 2 test and break-revert lines for it above. Claude to
 confirm or send C3 and C4.
 
+
+---
+
+## Half 2 addendum (2026-11-15, after half 1 was pushed)
+
+Half 1 is closed: CI green at `c1d0e18` (https://github.com/pedram-kh/prodmee-platform/actions/runs/43729056029) and at the close commit `50ed732` (https://github.com/pedram-kh/prodmee-platform/actions/runs/43729801851); `main` fast-forwarded to `50ed732`. This addendum replaces the outline above where it differs ("Design —
+half 2", its sub-steps S7–S13, tests and break-reverts). It applies the rulings (P1–P15 A, **P16 B**,
+P17 A, P18 A), the D7 amendments (a) and (b), answers C1, C2 and C5, and carries what half 1
+taught. **No half 2 code before this addendum is cleared.**
+
+### What half 1 changed in the half 2 design
+
+| Half 1 lesson | Effect on half 2 |
+|---|---|
+| **C6: memberships are hard-deleted on leave** (`LeaveCompany.php:45`), so a key to `company_user` would block leaving or delete rows | `partner_project_members.user_id` → `users` (restrict), **not** (`company_id`, `user_id`) → `company_user` as the outline said. The add action checks an active membership of the partner company (`Companies::activeMember`, as `ManageProjectPeople`); rows of someone who left or is disabled stay and give nothing (the partner's company door refuses them) |
+| **`CurrentCompany` carries the member's user id** (S1, S5; cleared by `runAs`) | The partner reads (`PartnerAccess`) use `CurrentCompany::userId()` for "this partner member is on the shared project", the same way `ProjectAccess::visible` does; S7 keeps the user id (C1 below) |
+| **`audience()` fails closed** (R1: any role outside owner, admin, member is `external`, the most restricted) | The partner audiences are **never inferred from a role**: they come only from the grant bound to the request (`partner_read`, `partner_edit`). Without a bound grant, a `partner` role falls to `external` and then to nothing, because `visible()` gives a `partner` role no rows |
+| **The `{project}` binding hides a role-only policy** (BR2, BR3) | Every partner ability gets a direct policy test as well as route tests, and break-reverts on the policy itself |
+| **An external could learn a hidden field by filtering** (S4, BR10) | A partner's filters are checked the same way: `origin` is hidden from partners (D11 shows budget tier, not origin), so `filter[origin]` is ignored for a partner audience; `filter[coprod]` only reads the partner's own grants |
+| **The e2e per-IP code limit** (6 a minute) | Half 2's e2e signs in no new person: the second company's owner is already seeded and signed in by the setup project (Beta Studio, owned by the same owner, P2-01 seed), so a partner journey switches company instead of signing in |
+
+### D7 amendments and P16 = B, applied
+
+- **(a) An unknown code answers `422 code_not_recognised`** (field `code`) and creates nothing; a valid
+  code creates one `invited` row (`201`, the row without the partner's name, P6). The protection is
+  the 60-bit code (P7) and the limit: **10 attempts per owner company per hour**, counted on every
+  attempt (valid or not), `429` with `Retry-After` after that. Every failed attempt is recorded in the
+  owner's activity log (`project.partner_code_failed`, no code stored) and logged without the code.
+  This replaces the outline's "always `202`".
+- **(b) The partner's owners and admins accept, decline and leave**, and manage the partner's people
+  on the project; its members cannot (each tested, "eligible in every way but one").
+- **P16 = B: a partner adds its members only, not its externals.** `POST /projects/{id}/partner-people`
+  refuses an external membership (`422`), and the partner's people picker lists members only.
+- P6 = A stays: the owner sees "Invitation pending" and "Declined" with no company name.
+
+### C1 — the `partner` role inside the setter, bound to the granted project
+
+**Setter S7, `CurrentCompany::asPartner(PartnerGrant $grant, Closure $fn)`.** `PartnerGrant` is a
+read-only value built only by `PartnerAccess` from an active `project_companies` row: `grantId`,
+`ownerCompanyId`, `projectId`, `partnerCompanyId`, `access` (`read`|`edit`).
+
+Inside `asPartner`:
+- `id()` / `require()` = the **owner** company (the company scope and `CompanyBuilder` write the
+  owner's rows, as the existing actions expect).
+- **`role()` returns `'partner'`**, a value no internal check accepts: `ProjectAccess::internal()`
+  and `manages()` take owner, admin and member only (`ProjectPolicy`, `ProjectOptionPolicy`). So
+  inside S7 a partner can never archive, restore, manage people or partners, manage formats and
+  genres, or delete another person's comment, whatever their role at the partner.
+- **Found while writing this addendum:** `MembershipPolicy`, `InvitationPolicy` and `CompanyPolicy`
+  turn the current role into an enum with `CompanyRole::from($role)`
+  (`api/app/Domain/Tenancy/Policies/MembershipPolicy.php:65`, `InvitationPolicy.php:44`,
+  `CompanyPolicy.php:38`). With `'partner'` that throws a `ValueError` (a 500), not a refusal. S7
+  changes the three to `CompanyRole::tryFrom` (an unknown role is no role: refused), with a test
+  per policy that a `partner` role is refused. No S7 action calls these policies today; the change
+  makes them fail closed if one ever does.
+- Sícala reads the role from `CurrentCompany` on the request (`ScopeResolver.php:24`, the stream's
+  re-entry, `SicalaStream.php:25`), which is S1's company, never S7's. A partner asking Sícala about a
+  shared project (S11) goes through `PartnerAccess` in the tools, not through S7.
+- **`partnerRole()`** (new accessor) returns the person's role at the partner (owner, admin,
+  member), read only by `PartnerAccess` (for "the partner's owners and admins") and never by a
+  policy of the owner company.
+- `membershipId()` = the person's partner membership; `userId()` = the person (kept, so activity
+  rows name them).
+- **`partnerGrant()`** returns the grant; `null` everywhere else.
+- **Bound to the project:** `ProjectAccess::visible()` inside S7 returns **only `projects.id =
+  grant.projectId`**, and `sees($project)` is true only for that id. Any other project of the owner
+  company, read through the scope, the binding or a tool, is invisible.
+- On exit (normally or by exception) every field is restored, as `runAs` does; nested `runAs` or
+  `asPartner` inside S7 is refused (`LogicException`), so no listed action can widen it.
+
+Only the listed partner actions call S7 (field update, checklist, links, comments, stage per P11);
+`TenancyArchTest` lists them, and `tenancy.md` gets the S7 and X5 rows **first**, in S7's commit.
+
+**Tests** (from C1): a partner **owner** with **edit**, inside S7, cannot archive, restore, manage
+people or partners, manage formats or genres, delete another person's comment, or reach any other
+project of the owner company (by route, binding, `get_project`, `search_projects` and the
+context). **Break-reverts, one per check:** `role()` returns the partner role instead of
+`'partner'` (archive, people, options, comment deletion each fail separately); `visible()` inside S7
+not bound to the grant's project; nested `runAs` allowed inside S7.
+
+### C2 — the grant re-read inside the write's transaction
+
+Every partner write runs as:
+
+```
+DB::transaction(function () {
+    $grant = PartnerAccess::lockActiveGrant($grantId);   // SELECT … FROM project_companies
+                                                         //   WHERE id = ? AND status = 'active'
+                                                         //   FOR SHARE
+    if ($grant === null || ($needsEdit && $grant->access !== 'edit')) throw new NotFound / Forbidden;
+    CurrentCompany::asPartner($grant, fn () => <the existing action, same transaction>);
+});
+```
+
+- The grant is read **again inside the transaction, with `FOR SHARE`**, after the request's own
+  read for the binding. The owner's remove, access change and the partner's leave update the row
+  with `FOR UPDATE`, so a write and a removal are ordered: a write that started first finishes;
+  one that waits sees `removed` and is refused (`404`, the project is no longer theirs to see);
+  read access downgraded while waiting gives `403`.
+- The existing actions already open their own transaction; inside the outer one Laravel uses a
+  savepoint, so the action's work and the grant check commit or roll back together.
+- **Test** (the P2-01 two-process pattern, `Concurrency/`): process A holds the grant row with
+  `FOR UPDATE` and sets `status = removed`; process B starts a partner field update and waits; A
+  commits; B is refused and writes nothing (no row change, no activity row). A second test for
+  `edit` → `read` while a checklist tick waits (`403`). **Break-revert:** the re-read removed (the
+  binding's grant used) — both tests fail.
+
+### C5 — archived projects and partnerships
+
+| Case | Rule |
+|---|---|
+| A partner sees an archived shared project | **Yes, read-only, archived**, as the owner's members do: the page shows the archived notice; it appears in the partner's list only with "Archived only", not on its board. Every partner write answers `409 project_archived` (the existing check, after the grant check) |
+| The owner archives a shared project | The partnership is **kept as it is** (`active` stays `active`); the partner's owners are told (`coproduction_archived`, in-app; P17's spirit). Nothing is deleted |
+| The owner restores it | The partnership gives access again as before; the partner's owners are told (`coproduction_restored`) |
+| Inviting a partner to an archived project | Refused, `409 project_archived` (as adding people, half 1) |
+| A pending invitation when the project is archived | Stays `invited`; accepting it answers `409 project_archived` until the project is restored; declining is allowed |
+| Remove, change access, leave on an archived project | Allowed (ending or narrowing access never needs the project live) |
+| Partner people on an archived project | Add refused (`409`); remove allowed |
+
+**Tests:** each row above, for the partner's owner and for a partner member; the owner's activity
+log for archive and restore of a shared project; **break-revert:** archive sets partnerships to
+`removed` (the restore test fails).
+
+### Data (as amended)
+
+- `company_partner_codes` (C): as the outline (P5).
+- `project_companies` (C, the owner): as the outline, plus `ended_at?`; the access change and the
+  ending are updates of this row (`FOR UPDATE`, C2). No row is ever deleted.
+- `partner_project_members` (C, the partner): `id`, `company_id` (partner), `partnership_id`,
+  `user_id` → **users** (restrict; C6), `added_by?` → users (null on delete), timestamps;
+  (`partnership_id`, `company_id`) → `project_companies(id, partner_company_id)` (the database
+  refuses a row for another company's partnership); unique (`partnership_id`, `user_id`).
+- Everything additive, structure only; PROD-DATA RISK: NONE (no environment).
+
+### Sub-steps S7–S13 (amended)
+
+| # | Sub-step |
+|---|---|
+| S7 | `tenancy.md` S7 and X5 rows **first**; the three tables; `PartnerGrant`, `PartnerAccess` (reads only), S7 with C1's role and binding; `TenancyArchTest` lists them; the C1 tests that need no route |
+| S8 | Codes (show, rotate), invite with D7 (a) (`422 code_not_recognised`, 10/hour, failed attempts logged), accept, decline (D7 b), remove, change access, leave; notifications (P17 A, C5's two); both companies' activity |
+| S9 | Partner reads: the binding (own project, else the partner grant), board and list union (P14), children, option names, `audience` `partner_read`/`partner_edit` from the grant only, the field filter (D11), `filter[coprod]` |
+| S10 | Partner writes through S7 with C2's re-read: fields, checklist, links, comments, stage (P11); C1's route tests; the concurrency tests |
+| S11 | Partner people (members only, P16 = B); Sícala's tools for partners (D16) |
+| S12 | Web: partner code in Company settings, Partners section, invitations, shared cards (owner's name, Coprod), "Owner × Partner", Leave, partner people |
+| S13 | e2e with the second company (Beta Studio, no new sign-in), gate board, break-reverts, review, walk |
+
+### Tests and break-reverts (half 2, as amended)
+
+The outline's lists stand, with these changes: the code tests follow D7 (a) (`422`, the limit, the
+log); accept, decline and leave are tested for the partner's owner, admin and member (D7 b); the
+partner-people tests include "an external of the partner is refused" (P16 = B) and "a partner
+member who left keeps the row, which gives nothing" (C6); C1, C2 and C5 add the tests and
+break-reverts named in their sections; "the composite key from `partner_project_members` to
+`company_user`" is replaced by "the active-membership check removed" and "the key to the
+partnership's company dropped".
+
+### New plan questions
+
+**P19 — The partner's activity log for its own people on a shared project.**
+- A) **In the partner's log only** (`project.partner_person_added/removed`, subject the partnership):
+  the partner manages them; the owner sees the names on the project's People list.
+  (Recommended: the partner owns those rows.)
+- B) In both logs.
+
+**P20 — Notifications for C5 (archive and restore of a shared project).**
+- A) **In-app only to the partner's owners and admins** (`coproduction_archived`,
+  `coproduction_restored`; email off by default, by preference). (Recommended: informative, not
+  urgent.)
+- B) No notification; the archived notice on the page is enough.
+
+**P21 — The code-attempt limit's key.**
+- A) **Per owner company** (10 an hour, as P7), plus the existing per-IP limits. (Recommended: a
+  company's people cannot be used to probe codes faster by spreading across devices.)
+- B) Per person.
