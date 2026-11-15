@@ -20,7 +20,6 @@ final class ActivityEntryResource extends JsonResource
     {
         $view = $this->resource;
         $e = $view->entry;
-        $personId = $view->personId;
 
         return [
             'id' => $e->id,
@@ -28,8 +27,22 @@ final class ActivityEntryResource extends JsonResource
             'createdAt' => $e->createdAt->toIso8601String(),
             'actor' => $e->actorId === null || $view->actorName === null ? null : ['id' => $e->actorId, 'name' => $view->actorName],
             'subject' => $e->subjectType === null || $e->subjectId === null ? null : ['type' => $e->subjectType, 'id' => $e->subjectId, 'label' => $view->subjectLabel],
-            'person' => is_string($personId) ? ['id' => $personId, 'name' => $view->personName] : null,
+            'person' => $this->person($view),
             'properties' => $e->properties,
         ];
+    }
+
+    /**
+     * The person a row is about (P2-02 walk F3), or null.
+     *
+     * @return array{id: string, name: string|null}|null
+     */
+    private function person(ActivityEntryView $view): ?array
+    {
+        if ($view->personId === null) {
+            return null;
+        }
+
+        return ['id' => $view->personId, 'name' => $view->personName];
     }
 }

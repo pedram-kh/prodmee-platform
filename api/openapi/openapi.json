@@ -11821,10 +11821,7 @@
                         ],
                         "properties": {
                             "id": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": "string"
                             },
                             "name": {
                                 "type": [

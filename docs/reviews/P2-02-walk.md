@@ -62,7 +62,8 @@ filter popover opens inside the screen; the board's card avatars do not push the
 | F1 | The People filter does not mark externals, unlike the picker; the popover's heading sits against its top edge | Defect (UI) | Each external reads "{name} · External" as in the picker (EN/ES, the picker's own key); the list has the notification panel's padding (`ProjectFilterBar.vue`) |
 | F2 | W9 said externals see the Board; they have Projects, not the Board (P2-01 P7). Pedram confirmed the list works | Walk list wrong | No code. W9 corrected above |
 | F3 | Company activity said "added a person to {project}" without naming the person | Defect (clarity) | The activity resource gains `person` (`{id, name}` or null): the person in `properties.person`, named at read time by their account, so someone no longer in the company is still named. The sentence is "{actor} added {person} to {project}" / "{actor} añadió a {person} a {project}" (and "removed … from"). "Someone" if the account is gone |
-| F4, F5 | Not in the findings sent to Claude Code (the walk message numbered F1, F2, F3, F6, F7) | – | – |
+| F4 | = DX1 (W16): "This invitation was sent to a different email" after leave and re-invite (Claude's number for the diagnosis) | Diagnosis: no defect | The re-invitation went to a misspelled address; a leave → re-invite → accept test added (see DX1 below) |
+| F5 | = DX2 (Admin): "Second factor not set up. Setting it up is closed" for Pedram's account (Claude's number for the diagnosis) | Diagnosis: no defect | The account never had a second factor; the console was used as Ops Admin (see DX2 below) |
 | F6 | Sícala, asked by an external, reported the budget, notes and comments as empty: `get_project` and `search_projects` returned them as null | Defect (Sícala) | For an external the tools leave those keys out (origin, budget, internal notes, recent comments; budget in search) instead of null, and their descriptions say so; the contract test checks the exact keys. The HTTP API's shape is unchanged |
 | F7 | `**bold**` shows raw in the Sícala panel | Report only | See "F7: Markdown in the Sícala panel" below; not built |
 
@@ -128,15 +129,17 @@ dependency, tests that markup and links in a reply stay text. Until then, a one-
 
 ## Gate board after the fixes
 
-`P2-02-gate-board-walk.txt`, run from the start on the final tree (spec and client staged): **every
-gate green**. Pest 778 passed (4611 assertions); Larastan no errors; Pint, audit, typecheck, lint,
-format, i18n parity, npm audit clean; Vitest 195 passed (47 files); contract unchanged; e2e 28
-passed (preview) and 28 passed (dev server); web and image smoke tests passed; actionlint ok.
-The first run (`P2-02-gate-board-walk-run1.txt`, kept whole) failed two gates: Larastan (the new F3
-test read the JSON untyped) and the contract (the regenerated spec and client were not yet staged;
-it also showed the new `person.id` as untyped, so the id now comes through the view). Both fixed,
-then the board was run again from the start. Scramble types `person.id` as `string|null`; the API
-never sends a null id inside `person` (it sends `person: null`).
+Run at a commit with a clean tree (Claude's check of `3d3870f`: every gate board is run at a commit
+from now on): `P2-02-gate-board-walk.txt`, its header showing the commit and no modified file.
+Earlier runs, kept whole:
+- `P2-02-gate-board-walk-run1.txt`: failed two gates, Larastan (the new F3 test read the JSON
+  untyped) and the contract (the regenerated spec and client were not yet staged).
+- `P2-02-gate-board-walk-run2.txt`: every gate green, but run before `3d3870f` was committed (its
+  header shows `8c2e0a7` and modified files).
+
+After `3d3870f`, `person.id` was typed as a string in the spec and the client (it is never null
+inside `person`; a row about no person has `person: null`): the resource builds `person` in a typed
+method. That change is in the commit the board was run at.
 
 ## Re-walk, after `P2-02: walk fixes (half 1)`
 

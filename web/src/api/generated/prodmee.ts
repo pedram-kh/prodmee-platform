@@ -32,8 +32,7 @@ export type ActivityEntryResourceSubject = {
  * @nullable
  */
 export type ActivityEntryResourcePerson = {
-  /** @nullable */
-  id: string | null
+  id: string
   /** @nullable */
   name: string | null
 } | null
