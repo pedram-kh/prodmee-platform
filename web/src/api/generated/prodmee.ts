@@ -63,6 +63,88 @@ export interface CannotDisableSelf {
   messageKey: string
 }
 
+export type ChecklistItemRequestItemKey =
+  (typeof ChecklistItemRequestItemKey)[keyof typeof ChecklistItemRequestItemKey]
+
+export const ChecklistItemRequestItemKey = {
+  dev_deck: 'dev_deck',
+  dev_bible: 'dev_bible',
+  dev_script: 'dev_script',
+  dev_rights: 'dev_rights',
+  dev_pkg: 'dev_pkg',
+  fin_topsheet: 'fin_topsheet',
+  fin_budget: 'fin_budget',
+  fin_plan: 'fin_plan',
+  fin_deal: 'fin_deal',
+  fin_green: 'fin_green',
+  pre_cast: 'pre_cast',
+  pre_crew: 'pre_crew',
+  pre_loc: 'pre_loc',
+  pre_equip: 'pre_equip',
+  pre_sched: 'pre_sched',
+  pre_legal: 'pre_legal',
+  prod_shoot: 'prod_shoot',
+  prod_dailies: 'prod_dailies',
+  post_edit: 'post_edit',
+  post_sound: 'post_sound',
+  post_music: 'post_music',
+  post_color: 'post_color',
+  post_vfx: 'post_vfx',
+  post_deliver: 'post_deliver',
+  post_mkt: 'post_mkt',
+  del_screen: 'del_screen',
+  del_dist: 'del_dist',
+} as const
+
+/**
+ * Tick or untick an item: the value wanted, never "flip" (P2-01, D7). The item key in the address
+ * must be one of the 27 (422 otherwise).
+ */
+export interface ChecklistItemRequest {
+  done: boolean
+  itemKey: ChecklistItemRequestItemKey
+}
+
+/**
+ * An internal comment: 1 to 5,000 characters (P2-01, D7).
+ */
+export interface CommentRequest {
+  /**
+   * @maxLength 5000
+   * @pattern \S
+   */
+  body: string
+}
+
+/**
+ * @nullable
+ */
+export type CommentResourceAuthorPhoto = {
+  sm: string
+  lg: string
+} | null
+
+/**
+ * @nullable
+ */
+export type CommentResourceAuthor = {
+  id: string
+  name: string
+  /** @nullable */
+  photo: CommentResourceAuthorPhoto
+} | null
+
+export interface CommentResource {
+  id: string
+  body: string
+  /** @nullable */
+  author: CommentResourceAuthor
+  /** @nullable */
+  authorName: string | null
+  createdAt: string
+  canDelete: boolean
+}
+
 export type CompanyLogoUploadRequestContentType =
   (typeof CompanyLogoUploadRequestContentType)[keyof typeof CompanyLogoUploadRequestContentType]
 
@@ -279,6 +361,19 @@ export interface LastPlatformAdmin {
   errorCode: string
   status: number
   messageKey: string
+}
+
+/**
+ * A link: an optional label and a web address (normalised and checked by ManageLinks).
+ */
+export interface LinkRequest {
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  label?: string | null
+  /** @maxLength 2040 */
+  url: string
 }
 
 export interface LoginRequest {
@@ -4400,6 +4495,279 @@ export type V1SlateOptionsDestroy409Error = {
 
 export type V1SlateOptionsDestroy409 = {
   error: V1SlateOptionsDestroy409Error
+}
+
+export type V1ProjectsChecklist200 = {
+  data: ProjectDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsChecklist403ErrorCode =
+  (typeof V1ProjectsChecklist403ErrorCode)[keyof typeof V1ProjectsChecklist403ErrorCode]
+
+export const V1ProjectsChecklist403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsChecklist403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsChecklist403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsChecklist403 = {
+  error: V1ProjectsChecklist403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsChecklist409ErrorCode =
+  (typeof V1ProjectsChecklist409ErrorCode)[keyof typeof V1ProjectsChecklist409ErrorCode]
+
+export const V1ProjectsChecklist409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsChecklist409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsChecklist409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsChecklist409 = {
+  error: V1ProjectsChecklist409Error
+}
+
+export type V1ProjectsCommentsIndexParams = {
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number
+}
+
+export type V1ProjectsCommentsIndex200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1ProjectsCommentsIndex200 = {
+  data: CommentResource[]
+  meta: V1ProjectsCommentsIndex200Meta
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCommentsIndex403ErrorCode =
+  (typeof V1ProjectsCommentsIndex403ErrorCode)[keyof typeof V1ProjectsCommentsIndex403ErrorCode]
+
+export const V1ProjectsCommentsIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsCommentsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCommentsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCommentsIndex403 = {
+  error: V1ProjectsCommentsIndex403Error
+}
+
+export type V1ProjectsCommentsStore201 = {
+  data: CommentResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCommentsStore403ErrorCode =
+  (typeof V1ProjectsCommentsStore403ErrorCode)[keyof typeof V1ProjectsCommentsStore403ErrorCode]
+
+export const V1ProjectsCommentsStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsCommentsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCommentsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCommentsStore403 = {
+  error: V1ProjectsCommentsStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCommentsStore409ErrorCode =
+  (typeof V1ProjectsCommentsStore409ErrorCode)[keyof typeof V1ProjectsCommentsStore409ErrorCode]
+
+export const V1ProjectsCommentsStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsCommentsStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCommentsStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCommentsStore409 = {
+  error: V1ProjectsCommentsStore409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCommentsDestroy403ErrorCode =
+  (typeof V1ProjectsCommentsDestroy403ErrorCode)[keyof typeof V1ProjectsCommentsDestroy403ErrorCode]
+
+export const V1ProjectsCommentsDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsCommentsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCommentsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCommentsDestroy403 = {
+  error: V1ProjectsCommentsDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCommentsDestroy409ErrorCode =
+  (typeof V1ProjectsCommentsDestroy409ErrorCode)[keyof typeof V1ProjectsCommentsDestroy409ErrorCode]
+
+export const V1ProjectsCommentsDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsCommentsDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCommentsDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCommentsDestroy409 = {
+  error: V1ProjectsCommentsDestroy409Error
+}
+
+export type V1ProjectsLinksStore200 = {
+  data: ProjectDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsLinksStore403ErrorCode =
+  (typeof V1ProjectsLinksStore403ErrorCode)[keyof typeof V1ProjectsLinksStore403ErrorCode]
+
+export const V1ProjectsLinksStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsLinksStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsLinksStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsLinksStore403 = {
+  error: V1ProjectsLinksStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsLinksStore409ErrorCode =
+  (typeof V1ProjectsLinksStore409ErrorCode)[keyof typeof V1ProjectsLinksStore409ErrorCode]
+
+export const V1ProjectsLinksStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsLinksStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsLinksStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsLinksStore409 = {
+  error: V1ProjectsLinksStore409Error
+}
+
+export type V1ProjectsLinksDestroy200 = {
+  data: ProjectDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsLinksDestroy403ErrorCode =
+  (typeof V1ProjectsLinksDestroy403ErrorCode)[keyof typeof V1ProjectsLinksDestroy403ErrorCode]
+
+export const V1ProjectsLinksDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsLinksDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsLinksDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsLinksDestroy403 = {
+  error: V1ProjectsLinksDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsLinksDestroy409ErrorCode =
+  (typeof V1ProjectsLinksDestroy409ErrorCode)[keyof typeof V1ProjectsLinksDestroy409ErrorCode]
+
+export const V1ProjectsLinksDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsLinksDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsLinksDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsLinksDestroy409 = {
+  error: V1ProjectsLinksDestroy409Error
 }
 
 export type V1ProjectsIndexParams = {
@@ -9468,6 +9836,454 @@ export const v1SlateOptionsDestroy = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1SlateOptionsDestroyResponse> => {
   return apiFetch<v1SlateOptionsDestroyResponse>(getV1SlateOptionsDestroyUrl(kind, option), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1ProjectsChecklistResponse200 = {
+  data: V1ProjectsChecklist200
+  status: 200
+}
+
+export type v1ProjectsChecklistResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsChecklistResponse403 = {
+  data: V1ProjectsChecklist403
+  status: 403
+}
+
+export type v1ProjectsChecklistResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsChecklistResponse409 = {
+  data: V1ProjectsChecklist409
+  status: 409
+}
+
+export type v1ProjectsChecklistResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsChecklistResponseSuccess = v1ProjectsChecklistResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsChecklistResponseError = (
+  | v1ProjectsChecklistResponse401
+  | v1ProjectsChecklistResponse403
+  | v1ProjectsChecklistResponse404
+  | v1ProjectsChecklistResponse409
+  | v1ProjectsChecklistResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsChecklistResponse =
+  v1ProjectsChecklistResponseSuccess | v1ProjectsChecklistResponseError
+
+export const getV1ProjectsChecklistUrl = (project: string, itemKey: string) => {
+  return `/api/v1/projects/${project}/checklist/${itemKey}`
+}
+
+/**
+ * @summary Tick or untick a checklist item; answers the project's page
+ */
+export const v1ProjectsChecklist = async (
+  project: string,
+  itemKey: string,
+  checklistItemRequest: ChecklistItemRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsChecklistResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsChecklistResponse>(getV1ProjectsChecklistUrl(project, itemKey), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(checklistItemRequest),
+  })
+}
+
+export type v1ProjectsCommentsIndexResponse200 = {
+  data: V1ProjectsCommentsIndex200
+  status: 200
+}
+
+export type v1ProjectsCommentsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsCommentsIndexResponse403 = {
+  data: V1ProjectsCommentsIndex403
+  status: 403
+}
+
+export type v1ProjectsCommentsIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsCommentsIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsCommentsIndexResponseSuccess = v1ProjectsCommentsIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsCommentsIndexResponseError = (
+  | v1ProjectsCommentsIndexResponse401
+  | v1ProjectsCommentsIndexResponse403
+  | v1ProjectsCommentsIndexResponse404
+  | v1ProjectsCommentsIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsCommentsIndexResponse =
+  v1ProjectsCommentsIndexResponseSuccess | v1ProjectsCommentsIndexResponseError
+
+export const getV1ProjectsCommentsIndexUrl = (
+  project: string,
+  params?: V1ProjectsCommentsIndexParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/projects/${project}/comments?${stringifiedParams}`
+    : `/api/v1/projects/${project}/comments`
+}
+
+/**
+ * @summary The project's internal comments, newest first (20 a page)
+ */
+export const v1ProjectsCommentsIndex = async (
+  project: string,
+  params?: V1ProjectsCommentsIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsCommentsIndexResponse> => {
+  return apiFetch<v1ProjectsCommentsIndexResponse>(getV1ProjectsCommentsIndexUrl(project, params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsCommentsStoreResponse201 = {
+  data: V1ProjectsCommentsStore201
+  status: 201
+}
+
+export type v1ProjectsCommentsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsCommentsStoreResponse403 = {
+  data: V1ProjectsCommentsStore403
+  status: 403
+}
+
+export type v1ProjectsCommentsStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsCommentsStoreResponse409 = {
+  data: V1ProjectsCommentsStore409
+  status: 409
+}
+
+export type v1ProjectsCommentsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsCommentsStoreResponseSuccess = v1ProjectsCommentsStoreResponse201 & {
+  headers: Headers
+}
+export type v1ProjectsCommentsStoreResponseError = (
+  | v1ProjectsCommentsStoreResponse401
+  | v1ProjectsCommentsStoreResponse403
+  | v1ProjectsCommentsStoreResponse404
+  | v1ProjectsCommentsStoreResponse409
+  | v1ProjectsCommentsStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsCommentsStoreResponse =
+  v1ProjectsCommentsStoreResponseSuccess | v1ProjectsCommentsStoreResponseError
+
+export const getV1ProjectsCommentsStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/comments`
+}
+
+/**
+ * @summary Post an internal comment (never shown outside the company)
+ */
+export const v1ProjectsCommentsStore = async (
+  project: string,
+  commentRequest: CommentRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsCommentsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsCommentsStoreResponse>(getV1ProjectsCommentsStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(commentRequest),
+  })
+}
+
+export type v1ProjectsCommentsDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1ProjectsCommentsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsCommentsDestroyResponse403 = {
+  data: V1ProjectsCommentsDestroy403
+  status: 403
+}
+
+export type v1ProjectsCommentsDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsCommentsDestroyResponse409 = {
+  data: V1ProjectsCommentsDestroy409
+  status: 409
+}
+
+export type v1ProjectsCommentsDestroyResponseSuccess = v1ProjectsCommentsDestroyResponse204 & {
+  headers: Headers
+}
+export type v1ProjectsCommentsDestroyResponseError = (
+  | v1ProjectsCommentsDestroyResponse401
+  | v1ProjectsCommentsDestroyResponse403
+  | v1ProjectsCommentsDestroyResponse404
+  | v1ProjectsCommentsDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsCommentsDestroyResponse =
+  v1ProjectsCommentsDestroyResponseSuccess | v1ProjectsCommentsDestroyResponseError
+
+export const getV1ProjectsCommentsDestroyUrl = (project: string, comment: string) => {
+  return `/api/v1/projects/${project}/comments/${comment}`
+}
+
+/**
+ * @summary Delete a comment (the author, an owner or an admin). It is kept, hidden
+ */
+export const v1ProjectsCommentsDestroy = async (
+  project: string,
+  comment: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsCommentsDestroyResponse> => {
+  return apiFetch<v1ProjectsCommentsDestroyResponse>(
+    getV1ProjectsCommentsDestroyUrl(project, comment),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
+export type v1ProjectsLinksStoreResponse200 = {
+  data: V1ProjectsLinksStore200
+  status: 200
+}
+
+export type v1ProjectsLinksStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsLinksStoreResponse403 = {
+  data: V1ProjectsLinksStore403
+  status: 403
+}
+
+export type v1ProjectsLinksStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsLinksStoreResponse409 = {
+  data: V1ProjectsLinksStore409
+  status: 409
+}
+
+export type v1ProjectsLinksStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsLinksStoreResponseSuccess = v1ProjectsLinksStoreResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsLinksStoreResponseError = (
+  | v1ProjectsLinksStoreResponse401
+  | v1ProjectsLinksStoreResponse403
+  | v1ProjectsLinksStoreResponse404
+  | v1ProjectsLinksStoreResponse409
+  | v1ProjectsLinksStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsLinksStoreResponse =
+  v1ProjectsLinksStoreResponseSuccess | v1ProjectsLinksStoreResponseError
+
+export const getV1ProjectsLinksStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/links`
+}
+
+/**
+ * @summary Add a link (`https://` is added when there is no scheme; http and https only; at most 50)
+ */
+export const v1ProjectsLinksStore = async (
+  project: string,
+  linkRequest: LinkRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsLinksStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsLinksStoreResponse>(getV1ProjectsLinksStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(linkRequest),
+  })
+}
+
+export type v1ProjectsLinksDestroyResponse200 = {
+  data: V1ProjectsLinksDestroy200
+  status: 200
+}
+
+export type v1ProjectsLinksDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsLinksDestroyResponse403 = {
+  data: V1ProjectsLinksDestroy403
+  status: 403
+}
+
+export type v1ProjectsLinksDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsLinksDestroyResponse409 = {
+  data: V1ProjectsLinksDestroy409
+  status: 409
+}
+
+export type v1ProjectsLinksDestroyResponseSuccess = v1ProjectsLinksDestroyResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsLinksDestroyResponseError = (
+  | v1ProjectsLinksDestroyResponse401
+  | v1ProjectsLinksDestroyResponse403
+  | v1ProjectsLinksDestroyResponse404
+  | v1ProjectsLinksDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsLinksDestroyResponse =
+  v1ProjectsLinksDestroyResponseSuccess | v1ProjectsLinksDestroyResponseError
+
+export const getV1ProjectsLinksDestroyUrl = (project: string, link: string) => {
+  return `/api/v1/projects/${project}/links/${link}`
+}
+
+/**
+ * @summary Remove a link (kept, hidden)
+ */
+export const v1ProjectsLinksDestroy = async (
+  project: string,
+  link: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsLinksDestroyResponse> => {
+  return apiFetch<v1ProjectsLinksDestroyResponse>(getV1ProjectsLinksDestroyUrl(project, link), {
     ...options,
     method: 'DELETE',
   })

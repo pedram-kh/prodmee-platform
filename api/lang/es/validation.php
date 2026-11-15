@@ -38,6 +38,11 @@ return [
 
     'attributes' => [
         // P2-01: projects and the Slate's lists.
+        'done' => 'marcado',
+        'itemKey' => 'elemento de la lista',
+        'body' => 'comentario',
+        'url' => 'dirección web',
+        'label' => 'etiqueta',
         'from' => 'etapa actual',
         'to' => 'nueva etapa',
         'filter' => 'filtros',

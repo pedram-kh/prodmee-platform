@@ -20,6 +20,7 @@ use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
 use App\Domain\Slate\Http\Controllers\ProjectOptionsController;
 use App\Domain\Slate\Http\Controllers\ProjectsController;
+use App\Domain\Slate\Http\Controllers\ProjectWorkController;
 use App\Domain\Slate\Http\Controllers\SlateMetaController;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
 use App\Domain\Tenancy\Http\Controllers\CompanyActivityController;
@@ -160,6 +161,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/projects/{project}/stage', [ProjectsController::class, 'move'])->whereUuid('project')->name('projects.stage');
         Route::post('/projects/{project}/archive', [ProjectsController::class, 'archive'])->whereUuid('project')->name('projects.archive');
         Route::post('/projects/{project}/restore', [ProjectsController::class, 'restore'])->whereUuid('project')->name('projects.restore');
+        Route::put('/projects/{project}/checklist/{itemKey}', [ProjectWorkController::class, 'checklist'])->whereUuid('project')->where('itemKey', '[a-z_]{3,30}')->name('projects.checklist');
+        Route::get('/projects/{project}/comments', [ProjectWorkController::class, 'comments'])->whereUuid('project')->name('projects.comments.index');
+        Route::post('/projects/{project}/comments', [ProjectWorkController::class, 'comment'])->whereUuid('project')->name('projects.comments.store');
+        Route::delete('/projects/{project}/comments/{comment}', [ProjectWorkController::class, 'deleteComment'])->whereUuid(['project', 'comment'])->name('projects.comments.destroy');
+        Route::post('/projects/{project}/links', [ProjectWorkController::class, 'link'])->whereUuid('project')->name('projects.links.store');
+        Route::delete('/projects/{project}/links/{link}', [ProjectWorkController::class, 'unlink'])->whereUuid(['project', 'link'])->name('projects.links.destroy');
     });
 
     // Accepting an invitation, by its link token: no X-Company yet (tenancy.md X11).

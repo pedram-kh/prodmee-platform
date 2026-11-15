@@ -3,7 +3,9 @@
 use App\Domain\Slate\Models\CompanyProjectFormat;
 use App\Domain\Slate\Models\CompanyProjectGenre;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\ProjectChecklistItem;
 use App\Domain\Slate\Models\ProjectComment;
+use App\Domain\Slate\Models\ProjectLink;
 use App\Support\Tenancy\NoCurrentCompany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -146,4 +148,4 @@ test('a link must be http or https, and a ticked item must say when', function (
 test('every Slate model fails closed without a current company', function (string $model) {
     /** @var class-string<Model> $model */
     expect(fn () => $model::query()->count())->toThrow(NoCurrentCompany::class);
-})->with([Project::class, ProjectComment::class, CompanyProjectFormat::class, CompanyProjectGenre::class]);
+})->with([Project::class, ProjectComment::class, ProjectChecklistItem::class, ProjectLink::class, CompanyProjectFormat::class, CompanyProjectGenre::class]);

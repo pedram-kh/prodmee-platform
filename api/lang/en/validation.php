@@ -39,6 +39,11 @@ return [
 
     'attributes' => [
         // P2-01: projects and the Slate's lists.
+        'done' => 'ticked',
+        'itemKey' => 'checklist item',
+        'body' => 'comment',
+        'url' => 'web address',
+        'label' => 'label',
         'from' => 'current stage',
         'to' => 'new stage',
         'filter' => 'filters',
