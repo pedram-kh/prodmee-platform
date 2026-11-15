@@ -1,6 +1,6 @@
 # P2-02 walk (half 1: members and externals)
 
-Status: **Walked; fixes built, re-walk owed** · 2026-11-15 · Walked by: Pedram · Recorded by: Claude
+Status: **Walk and re-walk passed (Pedram, 2026-11-15)** · 2026-11-15 · Walked by: Pedram · Recorded by: Claude
 Code · Branch `chunk/p2-02-access`, not pushed. Half 2 (co-productions, S7–S13) is not built.
 
 First walk at `8c2e0a7`: W1–W8, W10–W13, W15, W17 and W18 work. W9 was corrected (F2), W14 and W16
@@ -155,3 +155,5 @@ assertions); Larastan no errors; Vitest 195 passed (47 files); contract unchange
 | R2 | Member | Added to a project: the bell's notification opens the project; after being removed from it, the same notification opens the notifications page |
 | W16 | Owner, member | Revoke the `pedarm+2` invitation, invite `pedram+2@defraged.com`, accept as that account: the first project is back |
 | W9 | External | Projects (not the Board) as corrected |
+
+**Re-walk by Pedram at `827c0d6`: passed** (F1, F3, F6, R2, W16, phone width, Spanish).

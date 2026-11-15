@@ -18,7 +18,46 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-15 (P2-01 closed)
+### Close — 2026-11-15 (P2-02 half 1 reviewed; not pushed)
+- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 is split: half 1 (members and externals)
+  built, walked and reviewed; half 2 (co-productions, S7–S13) cleared in outline only, not built.
+- HEAD: `P2-02: half 1 review and close` on `chunk/p2-02-access`, **not pushed**; `main` and
+  `origin/main` at `11c3ae7`. Push held for Claude's clearance and Pedram's go.
+- Review (`P2-02-review.md`): approved with conditions by Claude; re-walk by Pedram passed at
+  `827c0d6`. Live-ai by Pedram at `827c0d6`: 5 passed, 19 calls, US$0.00188.
+- Done:
+  - P2-02 half 1 S1–S6: `project_members` (no relation column; `user_id` → `users`); members and
+    externals see the projects they are on; externals read-only without notes, budget, origin or
+    comments; people added and removed by owners and admins, the person told; four avatars and
+    "+N"; the people filter (AND) for everyone; Sícala on the same rule.
+  - Walk fixes (`3d3870f`, `ddc9374`): F1 externals marked in the people filter; F3 activity names
+    the person; F6 Sícala leaves an external's hidden fields out; R1 `audience()` fails closed; R2
+    the notification opens the project; `person.id` typed as a string.
+  - Gate board green at `ddc9374`, run at the commit with a clean tree (`P2-02-gate-board-walk.txt`,
+    19 of 19); break-reverts 16 (build) + 8 (walk fixes), all failing as expected.
+  - D19 docs for half 1: `03-DATA-MODEL.md` v1.6, `tenancy.md` v1.9, `MIGRATION-PLAN.md` v1.2,
+    tech debt (TD-053 half closed, TD-057), change log (Proposed).
+- Decision recorded (Pedram, 2026-11-15): externals keep the Projects list and get no Board.
+- Open threads:
+  - Push and CI for half 1, then `main` by fast-forward after a green run at that commit (TD-008).
+  - Half 2 (co-productions): its addendum is cleared after half 1 is pushed; no half 2 code before.
+  - Tech debt TD-053 (co-production filter, half 2), TD-054–TD-056, TD-057 (Markdown in the Sícala
+    panel, P2-06 at the latest); TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: Claude's clearance and Pedram's go to push half 1; then half 2's addendum.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **Run every gate board at a commit, with a clean tree.** A board on an uncommitted tree shows
+    the previous SHA and modified files in its header and is refused. Write it outside the
+    repository while it runs, then commit it.
+  - **The contract check compares the working tree with the index:** regenerated spec and client
+    must be staged (or committed) before it can pass.
+  - **Scramble does not narrow a ternary:** `is_string($x) ? ['id' => $x] : null` types the id as
+    nullable; build the shape in a method with a typed `@return`.
+  - **Break-reverts on uncommitted work restore from a byte copy,** never `git checkout`.
+  - **Pest `toHaveKey('k', null)` checks a present null;** `??` treats a null as missing.
+
+### Previous close — 2026-11-15 (P2-01 closed)
 - Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). Six chunks (Pedram, 2026-11-15): P2-01
   projects, board, checklist, comments, links · P2-02 access and co-productions · P2-03 documents,
   cover, auto-fill, Sícala attachments · P2-04 buyers, pitches, shares, showcases · P2-05 depth ·
@@ -61,43 +100,3 @@ to `resumption-history.md`._
   - **Native drag and drop runs only in the focused headless page;** a second browser context needs
     another way to move (TD-056).
   - **`input type="url"` validates in the browser before the server can normalise.**
-
-### Previous close — 2026-11-15 (P1-07; phase 1 closed)
-- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`, changed 2026-11-15). Phase 1 — Foundation is
-  closed (P1-01 to P1-07). Re-read and re-date CLAUDE.md at the start of phase 2.
-- HEAD: `P1-07: close phase 1` on `chunk/p1-07-admin`, `main` fast-forwarded to it. CI was green at
-  `858ff2b` (https://github.com/pedram-kh/prodmee-platform/actions/runs/43654302667) and is
-  re-checked at the close commit and on `main`.
-- Done:
-  - P1-07 S1–S7: the platform admin's second factor (own RFC 6238; pass on the token, 12 h,
-    step-up 15 min; enrolment by an operator; lockout and replay in SQL; recovery codes); the
-    console (companies, users, usage, flags, activity; X7a–X7e, S6; about, not into); devices and
-    sign-in "where"; leaving a company; "Powered by Prodmee"; the Sícala panel beside the page.
-  - Phase 1 exit table and closing audit in the review (C3). TD-015, 021, 022, 032, 038, 044
-    closed; TD-045–050 opened; TD-006 reviewed.
-  - Break-reverts: 21, all failing as expected. e2e: 19 passed, 1 skipped (×3, dev).
-  - Walk fixes F1–F8 (`P1-07-walk.md`): F2's cause was a race in the web Sícala store (a late
-    personal status answer showed the orb in a company where Sícala was off); `PmSwitch`;
-    `PmTable` `empty`; `lastOwner` per membership (X7b, tenancy.md v1.7); TD-051 opened.
-    Break-reverts WF1–WF7s, all failing as expected.
-- Open threads:
-  - TD-052 (the console's first page is empty right after the code is accepted): Pedram deferred
-    it to P2-01.
-  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
-- Next: phase 2 (Slate), not started; its first chunk (P2-01) waits for Claude and Pedram. TD-052
-  is triggered by P2-01.
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - **An answer for a scope no longer chosen.** A store that loads per scope (personal or company)
-    must drop an answer whose scope changed while it was in flight; whichever arrives last wins
-    otherwise (walk F2).
-  - **`$middleware->alias()` replaces the list.** Two calls lose the first; name every alias in
-    one.
-  - **One clock.** SQL that compares with Postgres's `now()` and PHP code that uses `now()` drift
-    apart under a test's time travel. Bind the application's clock into the statement.
-  - **A limit can be full before you add to it.** The e2e suite already used the code limit; read
-    the 429 in the kept output before retrying anything.
-  - **A rule a caller can never reach is still worth keeping, but test it where it can be reached**
-    (the last platform admin: at the service, not through the console).
-  - **Opacity on small text fails contrast.** Use a colour token, not opacity.
-

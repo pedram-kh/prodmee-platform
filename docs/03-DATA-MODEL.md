@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1.5 · 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.6 · 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -174,7 +174,7 @@ with an optional `company_id`) broke the C-or-P rule, so each is a pair sharing 
 |---|---|---|---|
 | `projects` | C | company_id, title, format, genre?, stage (`idea`, `development`, `packaging`, `financing`, `preproduction`, `production`, `postproduction`, `delivered`), origin (`internal`, `external`, `content`), budget_tier?, language?, episodes?, territory?, logline?, tagline?, concept?, why_now?, references_text?, participants?, packaging?, notes?, cover_file_id?, story_id? → stories, created_by | Stage ids are English now; the importer maps the old Spanish ids |
 | `project_companies` | C | project_id, company_id, relation (`owner`, `coproducer`), access (`read`, `edit`) | Co-productions; owner row is always present |
-| `project_members` | C | company_id, project_id, user_id, relation (`member`, `external`), unique(project_id, user_id) | Who can see the project inside the company |
+| `project_members` | C | company_id, project_id, user_id → users, added_by? → users, unique(project_id, user_id) | Who can see the project inside the company. **As built (P2-02):** no `relation` column; the membership's role decides (P1 = A) |
 | `checklist_templates` | C | company_id?, name, is_default | Default production checklist; companies may customise later |
 | `checklist_template_items` | C | template_id, phase, item_key, label, position | The 27 items of the current build seed the default |
 | `project_checklist_items` | C | company_id, project_id, item_key, done boolean, done_by?, done_at? | |
@@ -214,7 +214,15 @@ Files on projects use `files` with collections: `cover`, `script`, `bible`, `bud
 - `project_links` (C): `label?` (≤ 120), `url` (http or https, ≤ 2048, check), `position`,
   `created_by?`, `deleted_at?`.
 - Every child refers to its project by (`company_id`, `project_id`) → `projects(company_id, id)`.
-- Not built from §6: `project_companies`, `project_members` (P2-02), `buyers`, `pitches`,
+- `project_members` (C, P2-02 half 1): `user_id` → `users` (restrict), `added_by?` → `users` (set
+  null), timestamps; unique (`project_id`, `user_id`); index (`company_id`, `user_id`,
+  `project_id`); (`company_id`, `project_id`) → `projects(company_id, id)`. **No `relation` column**
+  (P1 = A): member or external is read from the person's membership role. **No key to
+  `company_user`** (C6): memberships are deleted when someone leaves, so the rows stay and give
+  nothing while the person cannot enter the company; the add action allows only an active
+  membership of this company. Removing a person deletes the row (P2 = A); the activity log keeps
+  who and when.
+- Not built from §6: `project_companies` (P2-02 half 2), `buyers`, `pitches`,
   `project_share_links`, `showcases`, `showcase_projects` (P2-04).
 
 ## 7. Project depth (phase 2)
@@ -340,7 +348,7 @@ Used by the import at the end of the build. Full procedure in `MIGRATION-PLAN.md
 | `users` | `users`, `profiles`, `company_user` | Every user joins the one imported company. Old `admin` → `owner` for the seeded admin, `admin` for others; `member` → `member`; `external` → `external` |
 | `invitations` | `invitations` | Accepted ones kept for history |
 | `projects` | `projects`, `project_share_links`, `files` (cover) | Stage ids mapped (`desarrollo` → `development`, …); `origin` `interno`/`externo` → `internal`/`external`; `share_token` kept as-is so links keep working. Format and genre: a built-in code when the old value matches one, otherwise one of the import company's own options (P2-01, C7); `stage_changed_at` from the old `updated_at` |
-| `project_user` | `project_members` | |
+| `project_user` | `project_members` | The old relation is not imported: the person's role in the imported company decides (P2-02, P1 = A). The old platform has no partner companies, so nothing maps to `project_companies` |
 | `project_files` | `files` | S3 objects copied to the new bucket; slot → collection |
 | `project_links` | `project_links` | |
 | `project_checklist` | `project_checklist_items` | Same item keys; `done_by` null, `done_at` the old `updated_at` |

@@ -3,6 +3,45 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-15 (P1-07; phase 1 closed)
+- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`, changed 2026-11-15). Phase 1 — Foundation is
+  closed (P1-01 to P1-07). Re-read and re-date CLAUDE.md at the start of phase 2.
+- HEAD: `P1-07: close phase 1` on `chunk/p1-07-admin`, `main` fast-forwarded to it. CI was green at
+  `858ff2b` (https://github.com/pedram-kh/prodmee-platform/actions/runs/43654302667) and is
+  re-checked at the close commit and on `main`.
+- Done:
+  - P1-07 S1–S7: the platform admin's second factor (own RFC 6238; pass on the token, 12 h,
+    step-up 15 min; enrolment by an operator; lockout and replay in SQL; recovery codes); the
+    console (companies, users, usage, flags, activity; X7a–X7e, S6; about, not into); devices and
+    sign-in "where"; leaving a company; "Powered by Prodmee"; the Sícala panel beside the page.
+  - Phase 1 exit table and closing audit in the review (C3). TD-015, 021, 022, 032, 038, 044
+    closed; TD-045–050 opened; TD-006 reviewed.
+  - Break-reverts: 21, all failing as expected. e2e: 19 passed, 1 skipped (×3, dev).
+  - Walk fixes F1–F8 (`P1-07-walk.md`): F2's cause was a race in the web Sícala store (a late
+    personal status answer showed the orb in a company where Sícala was off); `PmSwitch`;
+    `PmTable` `empty`; `lastOwner` per membership (X7b, tenancy.md v1.7); TD-051 opened.
+    Break-reverts WF1–WF7s, all failing as expected.
+- Open threads:
+  - TD-052 (the console's first page is empty right after the code is accepted): Pedram deferred
+    it to P2-01.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: phase 2 (Slate), not started; its first chunk (P2-01) waits for Claude and Pedram. TD-052
+  is triggered by P2-01.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **An answer for a scope no longer chosen.** A store that loads per scope (personal or company)
+    must drop an answer whose scope changed while it was in flight; whichever arrives last wins
+    otherwise (walk F2).
+  - **`$middleware->alias()` replaces the list.** Two calls lose the first; name every alias in
+    one.
+  - **One clock.** SQL that compares with Postgres's `now()` and PHP code that uses `now()` drift
+    apart under a test's time travel. Bind the application's clock into the statement.
+  - **A limit can be full before you add to it.** The e2e suite already used the code limit; read
+    the 429 in the kept output before retrying anything.
+  - **A rule a caller can never reach is still worth keeping, but test it where it can be reached**
+    (the last platform admin: at the service, not through the console).
+  - **Opacity on small text fails contrast.** Use a colour token, not opacity.
+
 ### Close — 2026-11-14 (P1-06)
 - Active phase: 1 — Foundation (chunks P1-01 to P1-07 in `PHASES.md`)
 - HEAD: `P1-06: CI run recorded` on `chunk/p1-06-sicala`; `main` fast-forwards to it after a

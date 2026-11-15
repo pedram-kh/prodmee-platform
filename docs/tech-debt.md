@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1.1 · 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v1.2 · 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -44,7 +44,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-049 | One Sícala prompt: per-door prompts wait for their doors | open | The Content door (phase 4) |
 | TD-050 | Files have no `visibility` column yet | open | The first document collection (phase 2) |
 | TD-051 | The Flags tab lists every company, unpaged | open | About 200 companies, or the Flags tab loading slowly |
-| TD-053 | No "by person" or co-production filter on the board and the list | open | P2-02 (project access and co-productions) |
+| TD-053 | No co-production filter on the board and the list (the people filter is built, P2-02 half 1) | open (half closed) | P2-02 half 2 (co-productions) |
 | TD-054 | The board shows at most 500 projects | open | A company with 500 live projects, or the board loading slowly |
 | TD-055 | The board is not live: another person's move shows after a refresh | open | Phase 5 (Reverb), or user feedback |
 | TD-056 | Native drag and drop is proven in e2e in one browser context only | open | A drag defect reported, or a change to the board's drag code |
@@ -587,7 +587,9 @@ a ritual that was skipped, named.
 - Resolution: `filter[people][]` (every selected person on the project, the AND rule) and
   `filter[coprod]`, with the bar's two controls.
 - Owner: Claude Code
-- Status: open
+- Status: **half closed, 2026-11-15 (P2-02 half 1):** the people filter is built (`filter[people][]`,
+  AND, for everyone; the choices are the people on the projects you can see; D12, P9). Still open:
+  the co-production filter, with half 2 (partner companies).
 
 ### TD-054 — The board shows at most 500 projects
 - Where: `web/src/doors/slate/BoardPage.vue` (P10 = A), `config/prodmee/slate.php` `board_limit`

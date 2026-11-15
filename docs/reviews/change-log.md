@@ -4,6 +4,38 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P2-02 half 1 — Project access: members and externals — Proposed
+- Why: members and externals should see only the projects they are on, and externals only what
+  they need, before co-productions (half 2) share projects across companies.
+- What:
+  - **Who sees a project:** owners and admins all; members and externals the projects they are on;
+    the creator is on it. One rule (`ProjectAccess`) for routes, the binding, the policy, Sícala
+    and the context; `audience()` fails closed (R1).
+  - **Externals read-only**, without internal notes, budget, origin or comments (left out by the
+    server; their origin and budget filters ignored); Projects list, no Board (Pedram's ruling).
+  - **People on a project:** owners and admins add an active member or external of the company and
+    remove them; the person added is told (in-app, email EN/ES while `mail.outbound` is on); the
+    notification opens the project (R2); activity names the person (F3).
+  - **Cards and list** show four people and "+N"; **the people filter** (AND) for everyone.
+  - **Sícala** follows the same rule; for an external the hidden fields are left out (F6).
+  - TD-053 half closed (people filter); TD-057 (Markdown in the Sícala panel) recorded.
+- Touched: `api/app/Domain/Slate` (access, people, query, tools), Tenancy (activity resource,
+  `CurrentCompany` user id, `company:add-member`), Platform (notification type, activity events),
+  lang; `web/src/doors/slate`, notifications, activity, i18n; e2e `slate-people.spec.ts`; docs.
+  Migration: `create_project_members_table` (structure only) · Flag: none · Package: none
+- Decision recorded (Pedram, 2026-11-15): externals keep the Projects list and get no Board (P2-01
+  P7; prototype 1511, 1588–1597).
+- Walk (Pedram, `8c2e0a7`, `P2-02-walk.md`): F1, F3, F6 fixed with R1 and R2 in `P2-02: walk fixes
+  (half 1)`; F2 a walk-list correction; F4 = DX1 and F5 = DX2 diagnosed as no defect; F7 → TD-057.
+  Re-walk at `827c0d6` passed. Live-ai: 5 passed, 19 calls, US$0.00188.
+- PROD-DATA RISK: NONE — no environment exists; one new empty table; no migration writes a row
+- Deploy obligation: none
+- Review: approved with conditions by Claude; re-walk passed (Pedram, 2026-11-15); push held for
+  Claude's clearance and Pedram's go
+- Commits: `6804843` … `fe836a7` (inventory, plan, S1–S6), `8c2e0a7` (review draft), `3d3870f` (walk
+  fixes), `ddc9374`, `827c0d6` (gate board at the walk-fix commit), `P2-02: half 1 review and close`
+  (docs) · Gate board: 19 of 19 exit 0 at `ddc9374` · CI: not pushed yet
+
 ### P2-01 — Projects, the stage board, checklist, comments and links — Landed
 - Why: the first chunk of phase 2 (Slate): producers keep their development slate in Prodmee.
 - What:

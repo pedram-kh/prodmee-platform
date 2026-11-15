@@ -1,7 +1,8 @@
 # P2-02 Project access and co-productions — review (half 1: members and externals)
 
-Status: **Draft for review (half 1)** · 2026-11-15 · Author: Claude Code · Branch
-`chunk/p2-02-access`, not pushed (`main` and `origin/main` at `11c3ae7`) · Tip: see "Commits".
+Status: **Approved with conditions — re-walk passed; push held for Claude's clearance and Pedram's
+go** · 2026-11-15 · Drafted by Claude Code, reviewed by Claude · Branch `chunk/p2-02-access`, not
+pushed (`main` and `origin/main` at `11c3ae7`) · Tip: see "Commits".
 Half 2 (co-productions, S7–S13) is cleared in outline only and not built: no half 2 code until its
 addendum is cleared after half 1 is pushed.
 
@@ -56,7 +57,11 @@ On `chunk/p2-02-access`, not pushed:
 | `70f778b` | S5 web: project people, avatars, the external view, the people filter |
 | `84a58e3` | S6 e2e for a member and an external, `get_project` people, the policy test |
 | `fe836a7` | e2e sign-in waits out the per-IP code limit once (429 `Retry-After`); see "Deviations" 2 |
-| (next) | P2-02: half 1 review draft (this file, break-reverts, gate boards, walk list); docs only |
+| `8c2e0a7` | P2-02: half 1 review draft, break-reverts, gate boards, walk list (docs only) |
+| `3d3870f` | P2-02: walk fixes (half 1): F1, F3, F6, R1, R2 and the DX1 test |
+| `ddc9374` | P2-02: `person.id` typed as a string; F4 and F5 recorded |
+| `827c0d6` | P2-02: gate board at the walk-fix commit (docs only) |
+| (this commit) | P2-02: half 1 review and close (docs only: this review, the walk, the D19 docs) |
 
 ## Decisions, rulings and conditions (half 1) and how each was met
 
@@ -79,6 +84,11 @@ On `chunk/p2-02-access`, not pushed:
 | P9 = A the filter's choices | People on the live projects the viewer can see; never emails | `ProjectPeople::onVisibleProjects` |
 | P15 = A, C7 `company:add-member` | Seeds and tests only; refuses in production before reading anything (test) | `AddMemberCommand` |
 | P18 = A | Externals show as avatars; no "Coprod" | web |
+| Ruling (Pedram, 2026-11-15): externals keep the Projects list and get no Board | As built in P2-01 (P7) and kept: an external has Projects with "Your projects", no Board, no New project. The prototype gives externals no navigation (1511) and a "Your projects" list (1588–1597). The walk's W9 wrongly said Board and was corrected (F2) | `P2-02-walk.md` W9 |
+| R1 (review) `audience()` fails closed | Only owner, admin and member are internal; any other or missing role gets the external audience (seven-role test; WR1) | `ProjectAccess::audience` |
+| R2 (review) the notification opens the project | `notificationTarget` asks the project in the notification's own company; seen → the project (and that company active), otherwise the notifications page (unit tests; WR2, WR2b; e2e) | `web/src/shared/notifications/` |
+| R3 (review) the e2e wait for the code limit | Accepted as built (`fe836a7`, "Deviations" 2) | `web/e2e/` |
+| R4 (review) C3 and C4 | For the record: C3 and C4 are D7 amendments (a) and (b) | plan |
 | C6 a deleted `company_user` row | Memberships are hard-deleted on leave, so no key to `company_user` (it would block leaving, or delete the rows); `user_id` → `users`; the add action is the rule. Rows stay and give nothing; rejoining restores access (tested). See "Deviations" for the plan line this changes | plan, half 1 design |
 
 ## Tests
@@ -126,14 +136,24 @@ only that project, the external's read-only board and page, removal (confirmatio
 
 ## Gate board
 
-`P2-02-gate-board.txt`, at `fe836a7`: **19 of 19 commands exit 0.** API 769 tests (4585
-assertions), Larastan max with no errors, Pint, composer audit; web typecheck, lint, format, 190
-unit tests (46 files), i18n parity, npm audit; contract; e2e on the production build **28 passed,
-4 skipped by design**, and on the dev server 28 passed, 4 skipped; web and image smoke tests.
+**Final: `P2-02-gate-board-walk.txt`, at `ddc9374`, run at the commit with a clean tree** (the
+header shows the SHA and no modified file): **19 of 19 commands exit 0.** API 778 tests (4611
+assertions), Larastan max with no errors, Pint, composer audit; web typecheck, lint, format, 195
+unit tests (47 files), i18n parity, npm audit; contract; e2e on the production build **28 passed, 4
+skipped by design**, and on the dev server 28 passed, 4 skipped; web and image smoke tests;
+actionlint. `827c0d6` adds only that board file.
 
-**The first gate board, at `84a58e3`, was red** and is kept verbatim as `P2-02-gate-board-run1.txt`:
-its e2e step exited 1 (the board's own last line still said `exit 0`; I read every step's exit
-code). One failure, explained (see "Deviations" 2); it is not a product defect.
+Earlier boards, each kept verbatim:
+- `P2-02-gate-board-run1.txt`, at `84a58e3`: **red.** Its e2e step exited 1 (the per-IP code limit,
+  "Deviations" 2; the board's own last line still said `exit 0`; I read every step's exit code).
+- `P2-02-gate-board.txt`, at `fe836a7`: 19 of 19 commands exit 0 (769 API tests, 190 web); the board
+  of the review draft.
+- `P2-02-gate-board-walk-run1.txt`, on the walk fixes before commit: **red.** Larastan (the new F3
+  test read the JSON untyped) and the contract (the regenerated spec and client were not staged; it
+  also showed `person.id` untyped).
+- `P2-02-gate-board-walk-run2.txt`: green, but **run on an uncommitted tree** (its header shows
+  `8c2e0a7` and modified files). **Refused by Claude**; from then on every gate board is run at a
+  commit.
 
 Before the gate boards, two e2e runs of the new spec failed on the spec itself, both kept whole
 in `web/test-results/runs/`: the "added" toast locator matched two toasts (`2026-11-15T05-26-18-542Z`),
@@ -142,9 +162,33 @@ then the removal check read the picker, which correctly offers the removed perso
 
 ## Break-reverts
 
-`P2-02-break-reverts.md`, at `fe836a7`: **16 of 16 mutations made the named tests fail; 16 of 16
-reverted clean.** The plan's line "the composite key to `company_user` dropped" is replaced, because
-C6 removed that key (BR8 and BR9 cover what took its place).
+`P2-02-break-reverts.md`: **16 from the build** (at `fe836a7`; 16 of 16 made the named tests fail
+and reverted clean) **and 8 for the walk fixes** (8 of 8 failed as expected and were restored
+byte-identical): BR13 re-run because F6 changed its rule, and WF1, WF3, WF3w, WF6, WR1, WR2, WR2b
+new. The walk-fix mutations ran before the commit, so each file was restored from a byte copy, not
+`git checkout`; WF3 was re-run after the person id moved into the view. The plan's line "the
+composite key to `company_user` dropped" is replaced, because C6 removed that key (BR8 and BR9 cover
+what took its place).
+
+## Walk and walk fixes
+
+`P2-02-walk.md`. First walk by Pedram at `8c2e0a7`; re-walk at `827c0d6` **passed** (F1, F3, F6, R2,
+W16, phone width, Spanish).
+
+| # | Finding | Outcome |
+|---|---|---|
+| F1 | The people filter did not mark externals; its heading sat against the top edge | Fixed: "{name} · External" as the picker; the notification panel's padding |
+| F2 | W9 said externals see the Board | Walk list corrected: externals have Projects, not the Board (ruling above) |
+| F3 | Activity said "added a person to {project}" | Fixed: `person` `{id, name}` on the activity resource, named at read time (still named after they leave), EN and ES |
+| F4 = DX1 | W16: "This invitation was sent to a different email" after leave and re-invite | No defect: the re-invitation went to a misspelled address. Leave → re-invite → accept test added; it passed with no code change |
+| F5 = DX2 | Admin: "Second factor not set up" for Pedram's account | No defect: that account never had a second factor; the console had been used as Ops Admin |
+| F6 | Sícala reported an external's hidden fields as empty | Fixed: `get_project` and `search_projects` leave the keys out for an external; the HTTP API is unchanged |
+| F7 | `**bold**` raw in the Sícala panel | P1-06 behaviour (plain text); TD-057, not built |
+
+## Live AI
+
+Pedram ran `--group=live-ai` at `827c0d6` with his own key: **5 passed (45 assertions), 19 calls,
+US$0.00188.**
 
 ## Deviations and honest limits
 
@@ -189,15 +233,11 @@ C6 removed that key (BR8 and BR9 cover what took its place).
 9. **`CurrentCompany` carries the member's user id**, set with the membership by the `company`
    middleware (setter S1) and the stream's re-entry (S5), cleared by `runAs` and `clear`. No setter
    is added; `tenancy.md` gets the note in the docs commit.
-10. **Not done here, by design:** half 2 (S7–S13); the D19 docs (`03-DATA-MODEL.md`,
-    `MIGRATION-PLAN.md`, `tenancy.md`, tech-debt rows, TD-053 closing) are for the docs commit after
-    this review; `pii-map.md` (v1.7) is already updated in S1.
+10. **Not done here, by design:** half 2 (S7–S13). The D19 docs for half 1 (`03-DATA-MODEL.md`,
+    `MIGRATION-PLAN.md`, `tenancy.md`, tech-debt TD-053 and TD-057, change log, resumption) are in
+    the close commit; `pii-map.md` (v1.7) was already updated in S1.
 11. **Live-ai not run by me.** The offline Messages API contract test passes with `get_project`'s new
-    `people` field. For Pedram, before clearance:
-
-    ```
-    cd api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
-    ```
+    `people` field. Pedram ran it at `827c0d6`: 5 passed (see "Live AI").
 
 ## Translation keys
 
@@ -212,10 +252,25 @@ the `list` rule.
 ## Walk
 
 `P2-02-walk.md`: W1–W18, desktop and phone, EN and ES; as owner, member and external (and an
-admin, optional).
+admin, optional). Walk and re-walk passed (see "Walk and walk fixes").
+
+## Spot-checks performed
+
+By Claude, read-only:
+- git state at `8c2e0a7`, `3d3870f` and `827c0d6`: clean, not pushed.
+- `ProjectAccess` (`visible`, `sees`, `audience` failing closed) and `ProjectPolicy`, read in full.
+- `ProjectQuery`: search covers title, logline and tagline only; an external's origin and budget
+  filters are ignored.
+- Gate board at `ddc9374`: header clean, every command `exit=0`, counts as reported.
+- Break-reverts: every heading, exit code and restore line read; outputs read for BR1–BR3 and WR1.
+- Prototype 1511 and 1588–1597 read for the externals ruling.
+- Not checked: Pedram's dev database (DX1 and DX2 are Claude Code's account); the web diffs line by
+  line (covered by the walk and e2e).
 
 ## For clearance
 
-- Deviations 2 and 5 are questions for Claude.
-- C3 and C4: their texts were not in the plan-audit message; the plan records that I took C3 to be
-  D7 amendment (a). Still to confirm.
+- Deviation 2: accepted (R3). Deviation 5: resolved by the walk (F3). C3 and C4: D7 amendments (a)
+  and (b) (R4).
+- Push held for Claude's clearance and Pedram's go. Half 2 (S7–S13) waits for its addendum.
+
+Provenance: drafted by Claude Code, reviewed by Claude.

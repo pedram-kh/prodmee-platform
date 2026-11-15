@@ -1,6 +1,6 @@
 # Tenancy contract
 
-Status: v1.8 · 2026-11-15 (P2-01: the Slate tables, scope C, no new cross-tenant read; v1.7 P1-07 walk F4: X7b also says which companies block disabling an account; v1.6: the platform admin console, X7a–X7e and setter S6, written before their code) · Owner: Claude (CTO)
+Status: v1.9 · 2026-11-15 (P2-02 half 1: `CurrentCompany` carries the member's user id; `project_members` is scope C; no new cross-tenant read; v1.8 P2-01: the Slate tables, scope C, no new cross-tenant read; v1.7 P1-07 walk F4: X7b also says which companies block disabling an account; v1.6: the platform admin console, X7a–X7e and setter S6, written before their code) · Owner: Claude (CTO)
 
 ## Contract
 
@@ -98,6 +98,16 @@ company table, `runAs()`, `enterAsMember()`, or a quiet write or builder escape 
 
 `api/app/Support/Tenancy/CurrentCompany.php` defines these methods and is the only other file
 that may contain them.
+
+**The member's user id (P2-02 half 1).** With the company, `CurrentCompany` now carries the
+verified member's **user id** (`userId()`), beside the membership id and role. It is set only where
+the membership is set: by S1 (`enterAsMember`, after X9) and by S5 (a stream re-entering what S1
+verified). `runAs` (S2–S4, S6) and `clear` set it to null. No setter is added. `ProjectAccess`
+reads it to limit members and externals to the projects they are on; with no user id or no role,
+the rule gives nothing, and `audience()` falls back to the most restrictive audience (review R1).
+`project_members` is a scope C table under `BelongsToCompany`. **Half 1 adds no cross-tenant
+read:** a person's projects are read inside the current company only; partner companies (X5) are
+half 2.
 
 ## Write paths
 
