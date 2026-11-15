@@ -35,6 +35,8 @@ export const COMPANY_EVENTS = [
   'project.comment_deleted',
   'project.link_added',
   'project.link_removed',
+  'project.person_added',
+  'project.person_removed',
   'slate.option_created',
   'slate.option_renamed',
   'slate.option_hidden',

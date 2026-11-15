@@ -17,14 +17,17 @@ enum NotificationType: string
     case CompanySuspended = 'company_suspended';
     case CompanyReactivated = 'company_reactivated';
     case MemberLeft = 'member_left';
+    // P2-02 (D13): someone put you on a project; `project` is its id (the title is not stored).
+    case AddedToProject = 'added_to_project';
 
-    /** @return array<string, list<string>> data key => allowed values */
+    /** @return array<string, list<string>|'uuid'> data key => allowed values, or 'uuid' for an id */
     public function data(): array
     {
         $roles = ['owner', 'admin', 'member', 'external'];
 
         return match ($this) {
             self::RoleChanged, self::AddedToCompany, self::InvitationAccepted => ['role' => $roles],
+            self::AddedToProject => ['project' => 'uuid'],
             default => [],
         };
     }

@@ -43,6 +43,8 @@ return [
         'itemKey' => 'elemento de la lista',
         'body' => 'comentario',
         'url' => 'dirección web',
+        // P2-02: las personas de un proyecto.
+        'membershipId' => 'persona',
         'label' => 'etiqueta',
         'from' => 'etapa actual',
         'to' => 'nueva etapa',

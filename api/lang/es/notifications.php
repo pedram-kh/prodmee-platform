@@ -12,6 +12,7 @@ return [
         'company_suspended' => ['subject' => ':company fue suspendida', 'line' => 'Prodmee suspendió :company. Sus miembros no pueden abrirla hasta que se reactive. Contacta con Prodmee si crees que es un error.'],
         'company_reactivated' => ['subject' => ':company vuelve a estar activa', 'line' => 'Prodmee reactivó :company. Sus miembros pueden abrirla de nuevo.'],
         'member_left' => ['subject' => ':actor dejó :company', 'line' => ':actor dejó :company.'],
+        'added_to_project' => ['subject' => ':actor te añadió a un proyecto en :company', 'line' => ':actor te añadió a un proyecto en :company. Abre Prodmee para verlo.'],
         'sicala_usage_warning' => ['subject' => ':company ha usado el 80 % de su presupuesto de Sícala', 'line' => ':company ha usado el 80 % del presupuesto de Sícala de este mes. Los propietarios y administradores pueden ver el uso y cambiar el límite en Ajustes → Sícala.'],
     ],
 ];

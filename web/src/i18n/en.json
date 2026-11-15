@@ -336,7 +336,8 @@
       "sicala_usage_warning": "{company} has used 80% of its Sícala budget this month",
       "company_suspended": "{company} was suspended by Prodmee",
       "company_reactivated": "{company} is active again",
-      "member_left": "{actor} left {company}"
+      "member_left": "{actor} left {company}",
+      "added_to_project": "{actor} added you to a project in {company}"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -356,7 +357,8 @@
       "sicala_usage_warning": "Sícala usage reaches 80% of the monthly budget",
       "company_suspended": "A company you own is suspended",
       "company_reactivated": "A company you own is reactivated",
-      "member_left": "Someone leaves a company you own"
+      "member_left": "Someone leaves a company you own",
+      "added_to_project": "Someone puts you on a project"
     }
   },
   "activity": {
@@ -441,7 +443,9 @@
         "checklist_changed": "{actor} {done} “{item}” on {subject}",
         "comment_deleted": "{actor} deleted a comment on {subject}",
         "link_added": "{actor} added a link to {subject}",
-        "link_removed": "{actor} removed a link from {subject}"
+        "link_removed": "{actor} removed a link from {subject}",
+        "person_added": "{actor} added a person to {subject}",
+        "person_removed": "{actor} removed a person from {subject}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -493,7 +497,9 @@
         "checklist_changed": "Checklist changed",
         "comment_deleted": "Comment deleted",
         "link_added": "Link added",
-        "link_removed": "Link removed"
+        "link_removed": "Link removed",
+        "person_added": "Person added to a project",
+        "person_removed": "Person removed from a project"
       },
       "slate": {
         "option_created": "Format or genre added",

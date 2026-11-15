@@ -57,6 +57,9 @@ enum ActivityEvent: string
     case ProjectCommentDeleted = 'project.comment_deleted';
     case ProjectLinkAdded = 'project.link_added';
     case ProjectLinkRemoved = 'project.link_removed';
+    // P2-02 (D4): a person put on or taken off a project; `person` is their user id.
+    case ProjectPersonAdded = 'project.person_added';
+    case ProjectPersonRemoved = 'project.person_removed';
     // P2-01 (C7): a company's own formats and genres. Kind and id only, never the name.
     case SlateOptionCreated = 'slate.option_created';
     case SlateOptionRenamed = 'slate.option_renamed';
@@ -108,6 +111,7 @@ enum ActivityEvent: string
             self::SicalaToolProposed, self::SicalaToolConfirmed, self::SicalaToolExecuted => ['tool' => self::TOOLS],
             self::SicalaToolRejected, self::SicalaToolFailed => ['tool' => self::TOOLS, 'reason' => 'enum:superseded,expired,policy,invalid,error,person'],
             self::ProjectUpdated => ['fields' => self::PROJECT_FIELDS],
+            self::ProjectPersonAdded, self::ProjectPersonRemoved => ['person' => 'uuid'],
             self::ProjectStageChanged => ['from' => self::slateEnum('stages'), 'to' => self::slateEnum('stages')],
             self::ProjectChecklistChanged => ['item' => self::slateEnum('checklist'), 'done' => 'bool'],
             self::SlateOptionCreated, self::SlateOptionRenamed, self::SlateOptionHidden, self::SlateOptionShown, self::SlateOptionDeleted => ['kind' => 'enum:format,genre'],

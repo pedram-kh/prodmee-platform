@@ -19,6 +19,7 @@ use App\Domain\Sicala\Http\Controllers\ConversationsController;
 use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
 use App\Domain\Slate\Http\Controllers\ProjectOptionsController;
+use App\Domain\Slate\Http\Controllers\ProjectPeopleController;
 use App\Domain\Slate\Http\Controllers\ProjectsController;
 use App\Domain\Slate\Http\Controllers\ProjectWorkController;
 use App\Domain\Slate\Http\Controllers\SlateMetaController;
@@ -167,6 +168,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/projects/{project}/comments/{comment}', [ProjectWorkController::class, 'deleteComment'])->whereUuid(['project', 'comment'])->name('projects.comments.destroy');
         Route::post('/projects/{project}/links', [ProjectWorkController::class, 'link'])->whereUuid('project')->name('projects.links.store');
         Route::delete('/projects/{project}/links/{link}', [ProjectWorkController::class, 'unlink'])->whereUuid(['project', 'link'])->name('projects.links.destroy');
+        // P2-02 (D4): who is on a project; owners and admins add and remove.
+        Route::get('/projects/{project}/people', [ProjectPeopleController::class, 'index'])->whereUuid('project')->name('projects.people.index');
+        Route::post('/projects/{project}/people', [ProjectPeopleController::class, 'store'])->whereUuid('project')->name('projects.people.store');
+        Route::delete('/projects/{project}/people/{user}', [ProjectPeopleController::class, 'destroy'])->whereUuid(['project', 'user'])->name('projects.people.destroy');
     });
 
     // Accepting an invitation, by its link token: no X-Company yet (tenancy.md X11).

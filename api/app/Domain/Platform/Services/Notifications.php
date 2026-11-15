@@ -6,6 +6,7 @@ use App\Domain\Platform\Jobs\SendNotificationMail;
 use App\Domain\Platform\Models\Notification;
 use App\Domain\Platform\Models\NotificationPreference;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
@@ -19,7 +20,8 @@ final class Notifications
     public function notify(NotificationType $type, string $recipientId, ?string $actorId, ?string $aboutCompanyId, array $data = []): void
     {
         foreach ($data as $key => $value) {
-            if (! in_array($value, $type->data()[$key] ?? [], true)) {
+            $rule = $type->data()[$key] ?? [];
+            if ($rule === 'uuid' ? ! Str::isUuid($value) : ! in_array($value, $rule, true)) {
                 throw new InvalidArgumentException("{$type->value}.{$key} must be one of the allowed codes.");
             }
         }

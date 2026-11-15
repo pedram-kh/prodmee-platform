@@ -72,6 +72,42 @@ final class Companies
     }
 
     /**
+     * An active membership of the current company, by its id (P2-02: who may be put on a project),
+     * or null for an unknown, disabled or other company's membership.
+     *
+     * @return array{userId: string, role: string}|null
+     */
+    public function activeMember(string $membershipId): ?array
+    {
+        if (! preg_match('/^[0-9a-f-]{36}$/i', $membershipId)) {
+            return null;
+        }
+        $m = Membership::query()->whereKey($membershipId)->where('status', 'active')->first();
+
+        return $m === null ? null : ['userId' => $m->user_id, 'role' => $m->role->value];
+    }
+
+    /**
+     * Roles of the given people's active memberships of the current company (P2-02: who on a
+     * project is external; people who left or are disabled are absent).
+     *
+     * @param  list<string>  $userIds
+     * @return array<string, string> user id => role
+     */
+    public function activeRoles(array $userIds): array
+    {
+        if ($userIds === []) {
+            return [];
+        }
+        $roles = [];
+        foreach (Membership::query()->whereIn('user_id', $userIds)->where('status', 'active')->get(['user_id', 'role']) as $m) {
+            $roles[$m->user_id] = $m->role->value;
+        }
+
+        return $roles;
+    }
+
+    /**
      * The current company's active owners and admins (P1-06: who is warned about Sícala usage).
      *
      * @return list<string> user ids

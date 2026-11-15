@@ -15,6 +15,7 @@ return [
         'company_suspended' => ['in_app' => true, 'email' => true],
         'company_reactivated' => ['in_app' => true, 'email' => true],
         'member_left' => ['in_app' => true, 'email' => false],
+        'added_to_project' => ['in_app' => true, 'email' => true],
     ],
 
     'retention' => [

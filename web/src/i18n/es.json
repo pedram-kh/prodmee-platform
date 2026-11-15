@@ -336,7 +336,8 @@
       "sicala_usage_warning": "{company} ha usado el 80 % de su presupuesto de Sícala este mes",
       "company_suspended": "Prodmee suspendió {company}",
       "company_reactivated": "{company} vuelve a estar activa",
-      "member_left": "{actor} dejó {company}"
+      "member_left": "{actor} dejó {company}",
+      "added_to_project": "{actor} te añadió a un proyecto en {company}"
     },
     "unreadLabel": "Notificaciones sin leer:"
   },
@@ -356,7 +357,8 @@
       "sicala_usage_warning": "El uso de Sícala llega al 80 % del presupuesto mensual",
       "company_suspended": "Se suspende una empresa de la que eres propietario",
       "company_reactivated": "Se reactiva una empresa de la que eres propietario",
-      "member_left": "Alguien deja una empresa de la que eres propietario"
+      "member_left": "Alguien deja una empresa de la que eres propietario",
+      "added_to_project": "Alguien te añade a un proyecto"
     }
   },
   "activity": {
@@ -441,7 +443,9 @@
         "checklist_changed": "{actor} {done} «{item}» en {subject}",
         "comment_deleted": "{actor} eliminó un comentario en {subject}",
         "link_added": "{actor} añadió un enlace a {subject}",
-        "link_removed": "{actor} quitó un enlace de {subject}"
+        "link_removed": "{actor} quitó un enlace de {subject}",
+        "person_added": "{actor} añadió a una persona a {subject}",
+        "person_removed": "{actor} quitó a una persona de {subject}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -493,7 +497,9 @@
         "checklist_changed": "Lista cambiada",
         "comment_deleted": "Comentario eliminado",
         "link_added": "Enlace añadido",
-        "link_removed": "Enlace quitado"
+        "link_removed": "Enlace quitado",
+        "person_added": "Persona añadida a un proyecto",
+        "person_removed": "Persona quitada de un proyecto"
       },
       "slate": {
         "option_created": "Formato o género añadido",

@@ -41,6 +41,13 @@ export interface ActivityEntryResource {
   properties: ActivityEntryResourceProperties
 }
 
+/**
+ * Put a person on a project: an active membership of this company (checked by ManageProjectPeople).
+ */
+export interface AddProjectPersonRequest {
+  membershipId: string
+}
+
 export type AdminCompanyResourceOwnersItem = {
   id: string
   name: string
@@ -719,6 +726,22 @@ export interface ProjectOptionResource {
 /**
  * @nullable
  */
+export type ProjectPersonResourcePhoto = {
+  sm: string
+  lg: string
+} | null
+
+export interface ProjectPersonResource {
+  id: string
+  name: string
+  /** @nullable */
+  photo: ProjectPersonResourcePhoto
+  external: boolean
+}
+
+/**
+ * @nullable
+ */
 export type ProjectRequestFormatCode =
   (typeof ProjectRequestFormatCode)[keyof typeof ProjectRequestFormatCode] | null
 
@@ -1125,6 +1148,7 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   company_suspended: 'company_suspended',
   company_reactivated: 'company_reactivated',
   member_left: 'member_left',
+  added_to_project: 'added_to_project',
 } as const
 
 export type UpdateNotificationPreferencesRequestPreferencesItem = {
@@ -2254,6 +2278,8 @@ export const V1CompanyActivityEvent = {
   projectcomment_deleted: 'project.comment_deleted',
   projectlink_added: 'project.link_added',
   projectlink_removed: 'project.link_removed',
+  projectperson_added: 'project.person_added',
+  projectperson_removed: 'project.person_removed',
   slateoption_created: 'slate.option_created',
   slateoption_renamed: 'slate.option_renamed',
   slateoption_hidden: 'slate.option_hidden',
@@ -4523,6 +4549,126 @@ export type V1SlateOptionsDestroy409Error = {
 
 export type V1SlateOptionsDestroy409 = {
   error: V1SlateOptionsDestroy409Error
+}
+
+export type V1ProjectsPeopleIndex200 = {
+  data: ProjectPersonResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPeopleIndex403ErrorCode =
+  (typeof V1ProjectsPeopleIndex403ErrorCode)[keyof typeof V1ProjectsPeopleIndex403ErrorCode]
+
+export const V1ProjectsPeopleIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPeopleIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPeopleIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPeopleIndex403 = {
+  error: V1ProjectsPeopleIndex403Error
+}
+
+export type V1ProjectsPeopleStore200 = {
+  data: ProjectPersonResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPeopleStore403ErrorCode =
+  (typeof V1ProjectsPeopleStore403ErrorCode)[keyof typeof V1ProjectsPeopleStore403ErrorCode]
+
+export const V1ProjectsPeopleStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPeopleStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPeopleStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPeopleStore403 = {
+  error: V1ProjectsPeopleStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPeopleStore409ErrorCode =
+  (typeof V1ProjectsPeopleStore409ErrorCode)[keyof typeof V1ProjectsPeopleStore409ErrorCode]
+
+export const V1ProjectsPeopleStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsPeopleStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPeopleStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPeopleStore409 = {
+  error: V1ProjectsPeopleStore409Error
+}
+
+export type V1ProjectsPeopleDestroy200 = {
+  data: ProjectPersonResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPeopleDestroy403ErrorCode =
+  (typeof V1ProjectsPeopleDestroy403ErrorCode)[keyof typeof V1ProjectsPeopleDestroy403ErrorCode]
+
+export const V1ProjectsPeopleDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPeopleDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPeopleDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPeopleDestroy403 = {
+  error: V1ProjectsPeopleDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPeopleDestroy409ErrorCode =
+  (typeof V1ProjectsPeopleDestroy409ErrorCode)[keyof typeof V1ProjectsPeopleDestroy409ErrorCode]
+
+export const V1ProjectsPeopleDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsPeopleDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPeopleDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPeopleDestroy409 = {
+  error: V1ProjectsPeopleDestroy409Error
 }
 
 export type V1ProjectsChecklist200 = {
@@ -9863,6 +10009,201 @@ export const v1SlateOptionsDestroy = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1SlateOptionsDestroyResponse> => {
   return apiFetch<v1SlateOptionsDestroyResponse>(getV1SlateOptionsDestroyUrl(kind, option), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1ProjectsPeopleIndexResponse200 = {
+  data: V1ProjectsPeopleIndex200
+  status: 200
+}
+
+export type v1ProjectsPeopleIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPeopleIndexResponse403 = {
+  data: V1ProjectsPeopleIndex403
+  status: 403
+}
+
+export type v1ProjectsPeopleIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPeopleIndexResponseSuccess = v1ProjectsPeopleIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPeopleIndexResponseError = (
+  | v1ProjectsPeopleIndexResponse401
+  | v1ProjectsPeopleIndexResponse403
+  | v1ProjectsPeopleIndexResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPeopleIndexResponse =
+  v1ProjectsPeopleIndexResponseSuccess | v1ProjectsPeopleIndexResponseError
+
+export const getV1ProjectsPeopleIndexUrl = (project: string) => {
+  return `/api/v1/projects/${project}/people`
+}
+
+/**
+ * @summary The people on the project, in the order they were added
+ */
+export const v1ProjectsPeopleIndex = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPeopleIndexResponse> => {
+  return apiFetch<v1ProjectsPeopleIndexResponse>(getV1ProjectsPeopleIndexUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsPeopleStoreResponse200 = {
+  data: V1ProjectsPeopleStore200
+  status: 200
+}
+
+export type v1ProjectsPeopleStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPeopleStoreResponse403 = {
+  data: V1ProjectsPeopleStore403
+  status: 403
+}
+
+export type v1ProjectsPeopleStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPeopleStoreResponse409 = {
+  data: V1ProjectsPeopleStore409
+  status: 409
+}
+
+export type v1ProjectsPeopleStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsPeopleStoreResponseSuccess = v1ProjectsPeopleStoreResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPeopleStoreResponseError = (
+  | v1ProjectsPeopleStoreResponse401
+  | v1ProjectsPeopleStoreResponse403
+  | v1ProjectsPeopleStoreResponse404
+  | v1ProjectsPeopleStoreResponse409
+  | v1ProjectsPeopleStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPeopleStoreResponse =
+  v1ProjectsPeopleStoreResponseSuccess | v1ProjectsPeopleStoreResponseError
+
+export const getV1ProjectsPeopleStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/people`
+}
+
+/**
+ * @summary Put an active member of this company on the project (owners and admins); they are told.
+Answers the project's people
+ */
+export const v1ProjectsPeopleStore = async (
+  project: string,
+  addProjectPersonRequest: AddProjectPersonRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPeopleStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsPeopleStoreResponse>(getV1ProjectsPeopleStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(addProjectPersonRequest),
+  })
+}
+
+export type v1ProjectsPeopleDestroyResponse200 = {
+  data: V1ProjectsPeopleDestroy200
+  status: 200
+}
+
+export type v1ProjectsPeopleDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPeopleDestroyResponse403 = {
+  data: V1ProjectsPeopleDestroy403
+  status: 403
+}
+
+export type v1ProjectsPeopleDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPeopleDestroyResponse409 = {
+  data: V1ProjectsPeopleDestroy409
+  status: 409
+}
+
+export type v1ProjectsPeopleDestroyResponseSuccess = v1ProjectsPeopleDestroyResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPeopleDestroyResponseError = (
+  | v1ProjectsPeopleDestroyResponse401
+  | v1ProjectsPeopleDestroyResponse403
+  | v1ProjectsPeopleDestroyResponse404
+  | v1ProjectsPeopleDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPeopleDestroyResponse =
+  v1ProjectsPeopleDestroyResponseSuccess | v1ProjectsPeopleDestroyResponseError
+
+export const getV1ProjectsPeopleDestroyUrl = (project: string, user: string) => {
+  return `/api/v1/projects/${project}/people/${user}`
+}
+
+/**
+ * @summary Take a person off the project (owners and admins). Answers the project's people
+ */
+export const v1ProjectsPeopleDestroy = async (
+  project: string,
+  user: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPeopleDestroyResponse> => {
+  return apiFetch<v1ProjectsPeopleDestroyResponse>(getV1ProjectsPeopleDestroyUrl(project, user), {
     ...options,
     method: 'DELETE',
   })

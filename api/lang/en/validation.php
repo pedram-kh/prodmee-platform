@@ -44,6 +44,8 @@ return [
         'itemKey' => 'checklist item',
         'body' => 'comment',
         'url' => 'web address',
+        // P2-02: a project's people.
+        'membershipId' => 'person',
         'label' => 'label',
         'from' => 'current stage',
         'to' => 'new stage',

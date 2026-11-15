@@ -90,5 +90,7 @@ return [
         'choose_one' => 'Choose a built-in item or one of your own, not both.',
         'link_scheme' => 'Use a web address (http or https).',
         'link_limit' => 'A project can have at most 50 links.',
+        'person_not_member' => 'Choose an active member of this company.',
+        'person_already_on' => 'This person is already on the project.',
     ],
 ];
