@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P2-01 — Projects, the stage board, checklist, comments and links — Proposed
+### P2-01 — Projects, the stage board, checklist, comments and links — Landed
 - Why: the first chunk of phase 2 (Slate): producers keep their development slate in Prodmee.
 - What:
   - **Projects** (company-owned): create, edit, the one-pager page, archive and restore (owners and
@@ -34,7 +34,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   Live-ai: 5 passed, US$0.00195.
 - PROD-DATA RISK: NONE — no environment exists; new empty tables; no migration writes a row
 - Deploy obligation: none
-- Commits: `e37be63` … `dbb90cf` (feature), `4ee1005` (docs), walk fixes · CI: not pushed
+- Review: approved with conditions by Claude; re-walk passed (Pedram, 2026-11-15)
+- Commits: `e37be63` … `dbb90cf` (feature), `4ee1005` (docs), `664f687` (walk fixes), `3241c69`
+  (walk gate board and screenshots), `P2-01: review and close` (docs) · CI: not pushed
 - Review: docs/reviews/P2-01-review.md
 
 ### P1-07 — Admin screens, platform-admin second factor, account security — Landed

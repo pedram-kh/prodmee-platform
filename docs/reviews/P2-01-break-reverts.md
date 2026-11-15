@@ -10,6 +10,9 @@ be empty.
 
 **Result: 22 of 22 mutations made the named tests fail; 22 of 22 reverted clean.**
 
+**Walk fixes (`664f687`): no break-revert was run.** F8 adds one field under the existing member-list
+rule (`MembershipPolicy::viewAny`), covered by `MembersTest` and `ToolsTest`; accepted by Claude.
+
 Notes:
 - BR5 (no `BelongsToCompany` on `Project`): the targeted test, "every Slate model fails closed
   without a current company (Project)", fails directly. The isolation tests fail too, but at their

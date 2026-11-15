@@ -1,6 +1,6 @@
 # P2-01 Projects, the stage board, checklist, comments and links — review
 
-Status: Open — walked at `4ee1005` (W1–W22 working, F1–F8), walk fixes built; live-ai 5 passed (Pedram); awaiting re-walk and Claude's review · 2026-11-15 ·
+Status: Approved with conditions — re-walk passed; push held for Claude's clearance and Pedram's go · 2026-11-15 ·
 Author: Claude Code · Branch `chunk/p2-01-projects` · Not pushed · Tip: see "Commits" · CI: none
 (not pushed)
 
@@ -74,7 +74,10 @@ On `chunk/p2-01-projects`, not pushed (`main` and `origin/main` at `22415ba`):
 | `2f9d2ff` | S9 end to end; two defects it found (F1, F2) |
 | `3fa90ff` | the company settings spec mocks the Slate lists (gate board, first run) |
 | `dbb90cf` | the Slate e2e follows the project's language (swapped screenshot run) |
-| docs commit | P2-01: docs (this file, break-reverts, gate board, screenshots, the docs below) |
+| `4ee1005` | P2-01: docs (this file, break-reverts, gate board, screenshots, the docs below) |
+| `664f687` | P2-01: walk fixes (F1–F8) |
+| `3241c69` | P2-01: walk gate board and screenshots |
+| this commit | P2-01: review and close (docs only) |
 
 ## Decisions (D1–D13, rulings P1–P14, conditions C1–C7) and how each was met
 
@@ -104,7 +107,14 @@ On `chunk/p2-01-projects`, not pushed (`main` and `origin/main` at `22415ba`):
 
 ## Gate board
 
-`docs/reviews/P2-01-gate-board.txt`, verbatim, at `3fa90ff`: **20 of 20 gates exit 0.**
+**Walk board** — `docs/reviews/P2-01-gate-board-walk.txt`, verbatim, at `664f687`: **19 of 19
+commands exit 0.** API tests 731 passed (4,339 assertions); web unit 45 files, 183 tests; e2e 26
+passed and 4 skipped by design on the production build and on the dev server; Larastan, Pint,
+audits, i18n, contract, web build smoke, image build, image smoke and actionlint as below.
+
+**First board** — `docs/reviews/P2-01-gate-board.txt`, verbatim, at `3fa90ff`: **19 of 19 commands
+exit 0.** (Both files record 19 commands; an earlier "20 of 20" counted the board's own final
+`exit 0` line, which is not a gate.)
 
 | Gate | Result |
 |---|---|
@@ -171,6 +181,12 @@ only by the two-process concurrency test, as intended.
 - **Not tested on Safari or Firefox** (TD-023); the phone project is Chromium at 375 px.
 - **Timestamps are `timestamp without time zone`**, following the repository's migrations, not the
   plan's `timestamptz`.
+- **`accountDisabled` when the account is missing (walk F8).** `MemberResource` returns
+  `accountDisabled = false` when the member's account is not found (`$view->account->disabled ??
+  false`), while `list_team_members` skips a row with no account. Accepted by Claude.
+- **No break-revert was run for the walk fixes.** F8 adds one field under the existing member-list
+  rule (`MembershipPolicy::viewAny`), covered by `MembersTest` and `ToolsTest`; F1–F7 are layout and
+  labels, covered by e2e and the re-walk. Accepted by Claude.
 
 ## Walk fixes (Pedram's walk at `4ee1005`; `P2-01-walk.md`)
 
@@ -210,10 +226,26 @@ staging-triggered rows re-pointed to the Staging phase (A14).
 
 `docs/reviews/P2-01-screenshots/`: the prototype (`prototype-*.png`, from the plan) and the build,
 `<desktop|phone>-<en|es>-<nn>-<name>.png`: 40 new project, 41 project page, 42 Move menu (phone), 43
-board, 44 archived, 45 list of archived, 46 conflict (desktop), 47 Settings formats (desktop).
+board, 44 archived, 45 list of archived, 46 conflict (desktop), 47 Settings formats (desktop), 48 the
+board at 1280 px with thirty projects in Delivered (desktop, walk F1–F2). 40–47 were refreshed after
+the walk fixes.
 
 ## Production posture
 
 No environment exists. No flag, no new package, variable, image or CI change. Deploy-log entry: none.
 
-_Provenance: drafted by Claude Code._
+## Spot-checks performed
+
+By Claude, read-only, at `3241c69`:
+- git: tree clean, 15 ahead / 0 behind `origin/main` `22415ba`; `3241c69` is docs and screenshots
+  only.
+- Walk gate board: at `664f687`, every command `exit=0`, counts as reported.
+- `MoveProjectStage`: one conditional `UPDATE` with the activity row in the same transaction; BR1 and
+  BR2 caught by `ConcurrentStageMoveTest`.
+- `ProjectAccess::visible`: the single visibility rule; the role from `CurrentCompany`.
+- F8: `MemberResource`, `openapi.json`, the generated client, `ListTeamMembers` (`allowed()` uses
+  `MembershipPolicy::viewAny`), `MembersTest`, `ToolsTest`, `tenancy.md`, `pii-map.md`.
+- Break-reverts read in full: 22 of 22.
+- Not checked line by line: the web diffs for F1–F7 (covered by the re-walk and e2e).
+
+_Provenance: drafted by Claude Code, reviewed by Claude._

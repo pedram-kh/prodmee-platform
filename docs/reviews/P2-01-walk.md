@@ -1,10 +1,12 @@
 # P2-01 walk
 
-Status: **Walked; fixes built, awaiting re-walk** · 2026-11-15 · Walked by: Pedram · Recorded by:
+Status: **Re-walk passed (Pedram, 2026-11-15)** · 2026-11-15 · Walked by: Pedram · Recorded by:
 Claude Code · Branch `chunk/p2-01-projects`. Walk at `4ee1005`: W1–W22 all exercised and working,
 eight findings (F1–F8), fixed in `664f687` (`P2-01: walk fixes`). Gate board at `664f687`:
-`P2-01-gate-board-walk.txt`, 20 of 20 gates exit 0 (API 731 tests, web 183, e2e 26 passed and 4
-skipped by design on the production build and the dev server). Screenshots refreshed (41, 43, 48).
+`P2-01-gate-board-walk.txt`, 19 of 19 commands exit 0 (API 731 tests, web 183, e2e 26 passed and 4
+skipped by design on the production build and the dev server). Screenshots 40–47 refreshed, 48
+added (the board at 1280 px). Re-walk of F1–F8 by Pedram: **passed** (F8 seen with
+`pedram+2@defraged.com`'s account disabled again).
 
 PROD-DATA RISK: NONE. Local stack only: Pedram's dev database, the dev server, Horizon and Mailpit.
 While diagnosing why a sign-in code did not arrive (it led to F8), Claude Code only **read** the dev
