@@ -1,7 +1,10 @@
 <?php
 
+use App\Domain\Identity\Models\User;
+use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectComment;
 use App\Domain\Slate\Models\ProjectMember;
+use Illuminate\Support\Facades\Gate;
 
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\getJson;
@@ -144,4 +147,28 @@ test('same person, other company: their project rows in company A give nothing i
     getJson("/api/v1/projects/{$projectOfA->id}", $inB)->assertNotFound();
     app('auth')->forgetGuards();
     expect(listedTitles(actingInCompany($person, $a)))->toBe(['In A']);
+});
+
+test('the policy asks about the project, not only the role (behind the binding, D2)', function () {
+    $company = makeCompany();
+    $member = memberOf($company);
+    $external = memberOf($company, 'external');
+    $owner = memberOf($company, 'owner');
+    $on = makeProject($company, ['people' => [$member, $external]]);
+    $off = makeProject($company);
+    $other = makeProject(makeCompany());
+    $allows = fn (User $user, string $ability, Project $project) => asMemberOf($company, $user, fn () => Gate::forUser($user)->allows($ability, $project));
+
+    foreach (['view', 'update', 'comment'] as $ability) {
+        expect($allows($member, $ability, $on))->toBeTrue("member $ability on")
+            ->and($allows($member, $ability, $off))->toBeFalse("member $ability off")
+            ->and($allows($owner, $ability, $other))->toBeFalse("owner $ability other company");
+    }
+    expect($allows($external, 'view', $on))->toBeTrue()
+        ->and($allows($external, 'update', $on))->toBeFalse()
+        ->and($allows($external, 'comment', $on))->toBeFalse()
+        ->and($allows($external, 'view', $off))->toBeFalse()
+        ->and($allows($owner, 'managePeople', $off))->toBeTrue()
+        ->and($allows($member, 'managePeople', $on))->toBeFalse()
+        ->and($allows($owner, 'archive', $other))->toBeFalse();
 });

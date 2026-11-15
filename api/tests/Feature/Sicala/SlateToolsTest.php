@@ -142,6 +142,7 @@ test('P2-02: search_projects and get_project for a member, an external and an ow
         ->and(data_get($outside, 'budget'))->toBeNull()
         ->and(data_get($outside, 'origin'))->toBeNull()
         ->and(data_get($outside, 'recentComments'))->toBe([])
+        ->and(data_get($outside, 'people'))->toBe([['name' => $member->name, 'external' => false], ['name' => $external->name, 'external' => true]])
         ->and(json_encode($outside))->not->toContain('Secret note');
     $ownersOnly = makeProject($company, ['title' => 'Later']);
     expect(fn () => readProject($member, $company, $ownersOnly->id))->toThrow(ToolFailed::class, 'sicala.tool.not_found')

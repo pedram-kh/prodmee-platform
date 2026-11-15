@@ -7,11 +7,13 @@ use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolFailed;
 use App\Domain\Sicala\Services\ToolRisk;
+use App\Domain\Slate\Http\Resources\ProjectPerson;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectChecklistItem;
 use App\Domain\Slate\Models\ProjectComment;
 use App\Domain\Slate\Models\ProjectLink;
 use App\Domain\Slate\Services\ProjectAccess;
+use App\Domain\Slate\Services\ProjectPeople;
 use App\Domain\Slate\Services\SlateLabels;
 use App\Domain\Slate\Services\SlateLists;
 use Illuminate\Support\Facades\Gate;
@@ -21,7 +23,8 @@ use Illuminate\Support\Facades\Gate;
  * (done and pending items), links and the last 10 internal comments. Read only. Resolved through
  * ProjectAccess and the project page's own policy: a project the person cannot see, of another
  * company, or a made-up id are the same `not_found`. Labels, not codes (C7). For an external
- * (P2-02 D5, D16): no internal notes, budget, origin or comments.
+ * (P2-02 D5, D16): no internal notes, budget, origin or comments. `people`: names and whether
+ * each is external (never emails).
  */
 final class GetProject implements Tool
 {
@@ -30,6 +33,7 @@ final class GetProject implements Tool
         private readonly SlateLists $lists,
         private readonly SlateLabels $labels,
         private readonly Accounts $accounts,
+        private readonly ProjectPeople $people,
     ) {}
 
     public function name(): string
@@ -41,7 +45,7 @@ final class GetProject implements Tool
     {
         return 'Read one project of the current company by its id (from search_projects, or the currentProject in the context): '
             .'title, stage, format, genre, origin, budget, language, episodes, territory, logline, tagline, concept, why now, references, '
-            .'cast and talent, packaging, internal notes, the production checklist (done and pending items), links, and the last 10 internal comments.';
+            .'cast and talent, packaging, internal notes, the people on it (names; external collaborators marked), the production checklist (done and pending items), links, and the last 10 internal comments.';
     }
 
     public function schema(): array
@@ -112,6 +116,7 @@ final class GetProject implements Tool
             'castAndTalent' => $project->participants,
             'packaging' => $project->packaging,
             'internalNotes' => $internal ? $project->notes : null,
+            'people' => array_map(fn (ProjectPerson $p) => ['name' => $p->name, 'external' => $p->external], $this->people->of($project->id)),
             'checklist' => [
                 'done' => count($done),
                 'total' => 27,

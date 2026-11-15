@@ -22,7 +22,7 @@ test('seed a fresh database with one owner per project and two companies each', 
   artisan('sicala:prices')
 
   const id = Date.now().toString(36)
-  const run: Run = { id, owners: {} }
+  const run: Run = { id, owners: {}, people: {} }
   // Desktop runs in English and phone in Spanish (P10); screenshot runs can swap them.
   const swap = process.env.PRODMEE_E2E_SWAP_LOCALES === '1'
   for (const [project, locale, name] of [
@@ -31,9 +31,27 @@ test('seed a fresh database with one owner per project and two companies each', 
   ] as const) {
     const email = `owner-${project}-${id}@example.test`
     artisan('user:create', `--email=${email}`, `--name=${name}`, `--locale=${locale}`)
-    artisan('company:create', '--name=Acme Films', `--owner-email=${email}`)
+    const acme = artisan('company:create', '--name=Acme Films', `--owner-email=${email}`)
     artisan('company:create', '--name=Beta Studio', `--owner-email=${email}`)
     run.owners[project] = { email, name, locale }
+    // P2-02 (P15 = A): a member and an external of this Acme, through company:add-member.
+    const slug = acme.match(/\|\s*slug\s*\|\s*([a-z0-9-]+)\s*\|/)?.[1]
+    expect(slug, "the new company's slug in company:create's output").toBeTruthy()
+    const person = (role: 'member' | 'external', who: string) => {
+      const account = { email: `${role}-${project}-${id}@example.test`, name: who, locale }
+      artisan('user:create', `--email=${account.email}`, `--name=${who}`, `--locale=${locale}`)
+      artisan(
+        'company:add-member',
+        `--company=${slug!}`,
+        `--email=${account.email}`,
+        `--role=${role}`,
+      )
+      return account
+    }
+    run.people![project] = {
+      member: person('member', 'Mia Moreno'),
+      external: person('external', 'Gus Guerra'),
+    }
   }
   // A platform admin (P1-07): user:create --platform-admin opens second-factor enrolment for 24 hours.
   const admin = { email: `admin-${id}@example.test`, name: 'Ops Admin', locale: swap ? 'es' : 'en' }

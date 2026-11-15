@@ -23,6 +23,14 @@ export interface Run {
   owners: Record<string, { email: string; name: string; locale: string }>
   /** A platform admin with second-factor enrolment open (P1-07); desktop only. */
   admin?: { email: string; name: string; locale: string }
+  /** P2-02: a member and an external of each project owner's Acme Films (company:add-member). */
+  people?: Record<
+    string,
+    {
+      member: { email: string; name: string; locale: string }
+      external: { email: string; name: string; locale: string }
+    }
+  >
 }
 
 export function readRun(): Run {
