@@ -36,7 +36,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Deploy obligation: none
 - Review: approved with conditions by Claude; re-walk passed (Pedram, 2026-11-15)
 - Commits: `e37be63` … `dbb90cf` (feature), `4ee1005` (docs), `664f687` (walk fixes), `3241c69`
-  (walk gate board and screenshots), `P2-01: review and close` (docs) · CI: not pushed
+  (walk gate board and screenshots), `b2fe66e` (review and close), `P2-01: CI run recorded` (docs) ·
+  CI: green at `b2fe66e`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43675890685
 - Review: docs/reviews/P2-01-review.md
 
 ### P1-07 — Admin screens, platform-admin second factor, account security — Landed

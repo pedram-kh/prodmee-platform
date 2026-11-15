@@ -1,8 +1,8 @@
 # P2-01 Projects, the stage board, checklist, comments and links — review
 
-Status: Approved with conditions — re-walk passed; push held for Claude's clearance and Pedram's go · 2026-11-15 ·
-Author: Claude Code · Branch `chunk/p2-01-projects` · Not pushed · Tip: see "Commits" · CI: none
-(not pushed)
+Status: Closed — approved (2026-11-15; re-walk passed, push cleared by Claude, Pedram's go) ·
+Author: Claude Code · Branch `chunk/p2-01-projects`, pushed · Tip: see "Commits" · CI: green at
+`b2fe66e`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43675890685 (api, web, contract, image, e2e)
 
 PROD-DATA RISK: NONE — no environment exists; six new empty tables; no migration writes a row; no
 existing table is altered.
@@ -77,7 +77,8 @@ On `chunk/p2-01-projects`, not pushed (`main` and `origin/main` at `22415ba`):
 | `4ee1005` | P2-01: docs (this file, break-reverts, gate board, screenshots, the docs below) |
 | `664f687` | P2-01: walk fixes (F1–F8) |
 | `3241c69` | P2-01: walk gate board and screenshots |
-| this commit | P2-01: review and close (docs only) |
+| `b2fe66e` | P2-01: review and close (docs only); **CI green**: https://github.com/pedram-kh/prodmee-platform/actions/runs/43675890685 |
+| this commit | P2-01: CI run recorded (docs only); `main` fast-forwarded to it after CI is green at it |
 
 ## Decisions (D1–D13, rulings P1–P14, conditions C1–C7) and how each was met
 
