@@ -69,6 +69,10 @@ Status: v1.8 · 2026-11-15 (P2-01: the Slate tables, scope C, no new cross-tenan
      (P2-02 narrows it to per-project access). A project outside it, or of another company,
      answers 404.
    - No new cross-tenant read.
+   - Walk F8: the member list (and Sícala's `list_team_members`) also says whether each member's
+     **account** is disabled (`accountDisabled`), read from `users` (a platform table) through
+     `Identity\Services\Accounts::summaries`, as the names and emails already were. Only for those
+     the member-list rule allows (owners, admins, members); only the current company's members.
 
    Company files: `CompanyFile` uses `BelongsToCompany`; its processing job declares its company
    (`RunsInCompany`); another company's upload or file answers 404

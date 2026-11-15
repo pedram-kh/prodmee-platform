@@ -38,12 +38,19 @@ function reply<T>(status: number, data: unknown): T {
   return { status, data, headers: new Headers() } as T
 }
 
-function member(id: string, name: string, role: string, status = 'active') {
+function member(
+  id: string,
+  name: string,
+  role: string,
+  status = 'active',
+  accountDisabled = false,
+) {
   return {
     id: `m-${id}`,
     user: { id, name, email: `${id}@example.test` },
     role,
     status,
+    accountDisabled,
     jobTitle: null,
   }
 }
@@ -192,6 +199,22 @@ describe('MembersPage', () => {
       (o) => o.getAttribute('value'),
     )
     expect(inviteRoles).toEqual(['owner', 'admin', 'member', 'external'])
+  })
+
+  it('marks a member whose account Prodmee disabled, next to an unchanged membership status (P2-01 walk F8)', async () => {
+    setup('owner')
+    vi.mocked(api.v1CompanyMembersIndex).mockResolvedValue(
+      reply(200, {
+        data: [member('u-me', 'Me', 'owner'), member('u-lock', 'Locked', 'member', 'active', true)],
+        meta: { nextCursor: null },
+      }),
+    )
+    const wrapper = await mountMembers()
+    const row = wrapper.get('[data-test="member-u-lock@example.test"]')
+    expect(row.get('[data-test="member-account-disabled"]').text()).toBe('Account disabled')
+    expect(row.text()).toContain('Active')
+    expect(wrapper.findAll('[data-test="member-account-disabled"]')).toHaveLength(1)
+    await expectNoA11yViolations(document.body)
   })
 
   it('shows no invite button or invitations to a member', async () => {

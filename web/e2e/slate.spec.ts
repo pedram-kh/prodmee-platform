@@ -63,6 +63,14 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/)
   await expect(page.getByTestId('one-pager')).toContainText(title)
   await expect(page.getByTestId('project-stage')).toHaveText('Idea')
+  // Walk F6: format and genre each under their own name. Walk F4: Projects is highlighted.
+  await expect(page.getByTestId('detail-format')).toContainText(es ? 'Formato' : 'Format')
+  await expect(page.getByTestId('detail-format')).toContainText(es ? 'Serie' : 'Series')
+  await expect(page.getByTestId('detail-genre')).toContainText(es ? 'Género' : 'Genre')
+  await expect(page.getByTestId('detail-genre')).toContainText('Thriller')
+  await openSidebar(page)
+  await expect(page.getByTestId('nav-projects')).toHaveAttribute('aria-current', 'page')
+  if (phone) await page.keyboard.press('Escape')
 
   // The checklist: two ticks, each with who and when.
   await page.getByTestId('check-dev_deck').check()
@@ -81,6 +89,10 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
   await page.getByTestId('comment-post').click()
   await expect(page.getByTestId('comments')).toContainText(es ? 'Buen logline.' : 'Strong logline.')
   await expectAccessible(page)
+  // No sideways scrolling of the page at any width (a wide header pushed the phone's dialogs off).
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true)
   await shot(page, info, '41-slate-project')
 
   // Delete the comment: confirmed first.
@@ -92,7 +104,10 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
     es ? 'Buen logline.' : 'Strong logline.',
   )
 
-  // The board: the card is in Idea with its checklist bar.
+  // The board: the card is in Idea with its checklist bar. Walk F5: the button says where it goes.
+  await expect(page.getByTestId('project-back')).toHaveAccessibleName(
+    es ? 'Volver al tablero' : 'Back to board',
+  )
   await page.getByTestId('project-back').click()
   await expect(cardIn(page, 'idea', title)).toBeVisible()
   await expect(cardIn(page, 'idea', title).getByTestId('card-progress')).toContainText('7%')
@@ -103,6 +118,10 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
     await expect(cardIn(page, 'development', title)).toBeVisible()
     // Keyboard: Space, Right, Space → Packaging, announced.
     await cardIn(page, 'development', title).getByTestId('card-link').focus()
+    // Walk F7: a card with keyboard focus shows the keys.
+    await expect(cardIn(page, 'development', title).getByTestId('card-hint')).toContainText(
+      es ? 'Espacio para tomarlo' : 'Space to pick up',
+    )
     await page.keyboard.press('Space')
     await expect(page.getByTestId('live-region')).toContainText(
       es ? `${title} seleccionado` : `Picked up ${title}`,
@@ -129,6 +148,14 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
     await expect(cardIn(page, 'packaging', title)).toBeVisible()
   }
   await expectAccessible(page)
+  // Walk F2 at this project's width (desktop 1280, phone 375): the board meets the viewport's
+  // bottom and the page itself does not scroll.
+  const viewport = page.viewportSize()!
+  const board = (await page.getByTestId('board').boundingBox())!
+  expect(Math.abs(board.y + board.height - viewport.height)).toBeLessThan(2)
+  expect(
+    await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1),
+  ).toBe(true)
   await shot(page, info, '43-slate-board')
 
   // Filter: search by a word of the logline, then by format; the address keeps the filters.
@@ -158,6 +185,9 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
   await expectAccessible(page)
   await shot(page, info, '45-slate-list-archived')
   await row.getByRole('link', { name: title }).click()
+  await expect(page.getByTestId('project-back')).toHaveAccessibleName(
+    es ? 'Volver a proyectos' : 'Back to projects',
+  )
   await page.getByTestId('project-restore').click()
   await expect(page.getByTestId('project-archived')).toHaveCount(0)
   await expect(page.getByTestId('project-stage')).toHaveText(es ? 'Empaquetado' : 'Packaging')
@@ -306,5 +336,95 @@ test("the company's own formats: add in Settings, use, rename, hide (C7)", async
   await expect(page.getByTestId('new-format').locator('option', { hasText: renamed })).toHaveCount(
     0,
   )
+  await checks.assertClean()
+})
+
+test('the board fills the viewport: eight columns at 1920 px, columns to the bottom, a long column scrolls inside (walk F1, F2)', async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== 'desktop',
+    'Desktop widths; the phone layout is in the first test.',
+  )
+  const run = readRun()
+  const checks = guard(page)
+  await chooseAcme(page, String(info.project.metadata.locale) === 'es')
+
+  // Thirty projects in Delivered, through the API with this browser's own sign-in.
+  await page.evaluate(async (prefix) => {
+    const headers = {
+      Authorization: `Bearer ${localStorage.getItem('prodmee.token')}`,
+      'X-Company': localStorage.getItem('prodmee.company') ?? '',
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    }
+    for (let i = 1; i <= 30; i++) {
+      const created = await fetch('/api/v1/projects', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ title: `${prefix} ${i}`, format: { code: 'film' } }),
+      }).then((r) => r.json())
+      for (const [from, to] of [
+        ['idea', 'development'],
+        ['development', 'packaging'],
+        ['packaging', 'financing'],
+        ['financing', 'preproduction'],
+        ['preproduction', 'production'],
+        ['production', 'postproduction'],
+        ['postproduction', 'delivered'],
+      ]) {
+        await fetch(`/api/v1/projects/${created.data.id}/stage`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ from, to }),
+        })
+      }
+    }
+  }, `Tall ${run.id}`)
+
+  for (const [width, height] of [
+    [1920, 1080],
+    [1440, 900],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/slate')
+    await expect(column(page, 'delivered').locator('[data-project]').first()).toBeVisible()
+    const board = (await page.getByTestId('board').boundingBox())!
+    // The board's bottom edge meets the viewport's, and the page itself does not scroll.
+    expect(Math.abs(board.y + board.height - height), `${width}: board bottom`).toBeLessThan(2)
+    const pageScrolls = await page.evaluate(
+      () => document.documentElement.scrollHeight > window.innerHeight + 1,
+    )
+    expect(pageScrolls, `${width}: the page does not scroll`).toBe(false)
+    // Every column reaches the board's bottom.
+    for (const stage of ['idea', 'delivered']) {
+      const col = (await column(page, stage).boundingBox())!
+      expect(
+        board.y + board.height - (col.y + col.height),
+        `${width}: ${stage} column to the bottom`,
+      ).toBeLessThan(20)
+    }
+    if (width === 1920) {
+      // All eight columns inside the viewport: no sideways scrolling.
+      for (const stage of ['idea', 'delivered']) {
+        const col = (await column(page, stage).boundingBox())!
+        expect(col.x + col.width, `1920: ${stage} inside`).toBeLessThanOrEqual(1920)
+      }
+      const scrollsSideways = await page
+        .getByTestId('board')
+        .evaluate((el) => el.scrollWidth > el.clientWidth + 1)
+      expect(scrollsSideways, '1920: no horizontal scroll').toBe(false)
+    }
+    // Thirty cards: the column scrolls inside itself; its header stays in place.
+    const body = page.getByTestId('column-body-delivered')
+    const header = column(page, 'delivered').locator('.col__head')
+    const before = (await header.boundingBox())!
+    expect(await body.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+    await body.evaluate((el) => el.scrollTo(0, el.scrollHeight))
+    expect(await body.evaluate((el) => el.scrollTop > 0)).toBe(true)
+    expect((await header.boundingBox())!.y).toBe(before.y)
+  }
+  await shot(page, info, '48-slate-board-1280')
   await checks.assertClean()
 })

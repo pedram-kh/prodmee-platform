@@ -12,6 +12,7 @@ import {
   Users,
 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 
 import { PmIcon } from '@/shared/design-system'
 import { useAuthStore } from '@/shared/auth/authStore'
@@ -30,6 +31,10 @@ const showTeam = computed(() => company.active !== null && company.active.role !
 const doors = useDoors()
 const showSlate = computed(() => doors.value.includes('slate') && company.active !== null)
 const showBoard = computed(() => showSlate.value && company.active?.role !== 'external')
+// Walk F4: a project's page and its edit page belong to Projects, whichever way the person came.
+// The routes are flat, so the router's own active class does not cover them.
+const route = useRoute()
+const inProjects = computed(() => route.path === '/projects' || route.path.startsWith('/projects/'))
 // The platform admin console (P1-07, D2): only for platform admins; the API is 404 for others.
 const auth = useAuthStore()
 const showAdmin = computed(() => auth.user?.platformRole === 'admin')
@@ -69,7 +74,10 @@ const showSettings = computed(
         <RouterLink
           to="/projects"
           class="nav__item"
-          active-class="nav__item--active"
+          :class="{ 'nav__item--active': inProjects }"
+          active-class=""
+          exact-active-class=""
+          :aria-current="inProjects ? 'page' : undefined"
           data-test="nav-projects"
         >
           <PmIcon :icon="FolderKanban" size="sm" />

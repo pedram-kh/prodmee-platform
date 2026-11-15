@@ -12084,6 +12084,9 @@
                             "disabled"
                         ]
                     },
+                    "accountDisabled": {
+                        "type": "boolean"
+                    },
                     "jobTitle": {
                         "type": [
                             "string",
@@ -12183,6 +12186,7 @@
                     "user",
                     "role",
                     "status",
+                    "accountDisabled",
                     "jobTitle",
                     "profile"
                 ],

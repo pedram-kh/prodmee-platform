@@ -272,9 +272,15 @@ onMounted(async () => {
         }}</PmBadge>
       </template>
       <template #cell-status="{ row: m }">
-        <PmBadge :tone="m.status === 'disabled' ? 'neutral' : 'ok'" dot>
-          {{ t(`members.status.${m.status === 'disabled' ? 'disabled' : 'active'}`) }}
-        </PmBadge>
+        <span class="members__status">
+          <PmBadge :tone="m.status === 'disabled' ? 'neutral' : 'ok'" dot>
+            {{ t(`members.status.${m.status === 'disabled' ? 'disabled' : 'active'}`) }}
+          </PmBadge>
+          <!-- P2-01 walk F8: Prodmee disabled the account itself; a marker only (no reason, no action). -->
+          <PmBadge v-if="m.accountDisabled" tone="warn" data-test="member-account-disabled">{{
+            t('members.accountDisabled')
+          }}</PmBadge>
+        </span>
       </template>
       <template #cell-actions="{ row: m }">
         <template v-if="canChange(m)">
@@ -403,6 +409,11 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.members__status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
 .members {
   display: grid;
   gap: var(--sp-7);

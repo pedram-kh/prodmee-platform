@@ -443,6 +443,7 @@ export interface MemberResource {
   user: MemberResourceUser
   role: MemberResourceRole
   status: MemberResourceStatus
+  accountDisabled: boolean
   /** @nullable */
   jobTitle: string | null
   /** @nullable */

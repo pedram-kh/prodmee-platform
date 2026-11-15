@@ -181,14 +181,15 @@
   --stage-postproduction: #46c0a0;
   --stage-delivered: #5fcf6f;
   --stage-dot: 8px;
-  --board-col-w: 256px;
+  /* The board (walk F1): columns share the width, never narrower than this, so at 1920 px all eight fit. */
+  --board-col-min: 190px;
   --board-col-w-phone: 240px;
-  --board-col-min-h: 120px;
   --card-progress-h: 3px;
   --dragging-opacity: 0.4;
   --project-hero-min-h: 160px;
   --form-w: 760px;
   --checklist-col-min: 220px;
+  --detail-label-w: 140px;
   --search-min-w: 240px;
   --ring-1: 0 0 0 1px;
 }

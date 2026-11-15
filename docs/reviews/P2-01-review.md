@@ -1,6 +1,6 @@
 # P2-01 Projects, the stage board, checklist, comments and links — review
 
-Status: Open — built, awaiting Claude's review, Pedram's walk and the live-ai run · 2026-11-15 ·
+Status: Open — walked at `4ee1005` (W1–W22 working, F1–F8), walk fixes built; live-ai 5 passed (Pedram); awaiting re-walk and Claude's review · 2026-11-15 ·
 Author: Claude Code · Branch `chunk/p2-01-projects` · Not pushed · Tip: see "Commits" · CI: none
 (not pushed)
 
@@ -164,14 +164,29 @@ only by the two-process concurrency test, as intended.
   test database (CLAUDE.md §8).
 - **Native drag in a second browser context** does not run in headless Chromium, so the C2 e2e test
   drags on the first device and uses the Move menu on the second (TD-056).
-- **The live-ai test was not run** (no key in this session); Pedram runs it before clearance:
+- **The live-ai test was not run by me** (no key in this session); Pedram ran it at `4ee1005`: 5
+  passed (45 assertions), 19 calls, US$0.00195. The command:
   `cd api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai` (5 tests, the new
   one is "a project look-up (P2-01, D8, C5)").
 - **Not tested on Safari or Firefox** (TD-023); the phone project is Chromium at 375 px.
 - **Timestamps are `timestamp without time zone`**, following the repository's migrations, not the
   plan's `timestamptz`.
 
-## For the walk
+## Walk fixes (Pedram's walk at `4ee1005`; `P2-01-walk.md`)
+
+- F1–F2: the board fills the viewport (route meta `fill`): full width, columns share it with a 190 px
+  minimum (all eight at 1920 px), full height with each column scrolling inside itself; the page
+  does not scroll.
+- F3: one control height in the filter row; short origin labels in the filter.
+- F4: "Projects" highlighted on a project page and its edit page.
+- F5: "Back to board" / "Back to projects" by origin (with its filters); icon-only on phones.
+- F6 (defect): the project page's details are labelled rows; format and genre each under its name.
+- F7: the keyboard hint on a focused card (EN/ES), with the same instructions for screen readers.
+- F8 (phase 1 behaviour found in the walk): "Account disabled" on the Team page and in
+  `list_team_members` (`accountDisabled`); tenancy.md and pii-map.md updated.
+- Live-ai (Pedram): 5 passed, 45 assertions, 19 calls, US$0.00195.
+
+## For the walk (first pass)
 
 - Desktop filter bar: the search box is taller than the small selects, and the origin select stretches
   wider than the others (`desktop-en-43-slate-board.png`). Cosmetic; left for Pedram's eye.

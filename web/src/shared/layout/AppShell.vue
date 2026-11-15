@@ -70,7 +70,7 @@ function skipToContent(): void {
 </script>
 
 <template>
-  <div class="shell">
+  <div class="shell" :class="{ 'shell--fill': route.meta.fill === true }">
     <a href="#content" class="shell__skip" data-test="skip-link" @click.prevent="skipToContent">{{
       t('shell.skipToContent')
     }}</a>
@@ -217,12 +217,31 @@ function skipToContent(): void {
   right: var(--sp-3);
   z-index: var(--z-sticky);
 }
+/*
+ * A page that fills the viewport (route meta `fill`; P2-01 walk F1, F2: the board). No max-width;
+ * the main column is exactly the viewport's height and the page itself does not scroll: the page
+ * scrolls inside its own areas. No bottom padding, so its bottom edge meets the viewport's.
+ */
+.shell--fill .shell__main {
+  height: 100dvh;
+}
+.shell--fill .shell__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-width: none;
+  overflow: hidden;
+  padding-bottom: 0;
+}
 @media (max-width: 760px) {
   .shell__header {
     padding: var(--sp-3) var(--page-gutter-phone);
   }
   .shell__content {
     padding: var(--page-gutter-phone);
+  }
+  .shell--fill .shell__content {
+    padding-bottom: 0;
   }
 }
 </style>

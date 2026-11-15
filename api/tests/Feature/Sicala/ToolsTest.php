@@ -187,3 +187,18 @@ test('update_my_profile merges fields, validates with the profile page\'s own ru
     callTool('update_my_profile', ['headline' => 'Again', 'visibility' => 'public'], toolContext($user));
     expect(app(Profiles::class)->document($user->id)?->visibility)->toBe('private');
 });
+
+test('list_team_members marks a member whose account Prodmee disabled, as the Team page does (P2-01 walk F8)', function () {
+    $company = makeCompany();
+    $owner = memberOf($company, 'owner', ['email' => 'olga@example.test']);
+    $locked = memberOf($company, 'member', ['email' => 'locked@example.test']);
+    $locked->forceFill(['status' => 'disabled'])->save();
+
+    $all = callTool('list_team_members', [], toolContext($owner, $company), $company, $owner);
+    $rows = collect((array) data_get($all, 'result.members'));
+    $row = fn (string $email) => (array) $rows->firstWhere('email', $email);
+
+    expect($row('locked@example.test')['accountDisabled'] ?? null)->toBeTrue()
+        ->and($row('locked@example.test')['status'] ?? null)->toBe('active')
+        ->and($row('olga@example.test')['accountDisabled'] ?? null)->toBeFalse();
+});

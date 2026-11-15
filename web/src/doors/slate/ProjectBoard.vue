@@ -73,6 +73,17 @@ function dragEnd(): void {
 
 // --- Keyboard -------------------------------------------------------------------------------------
 const picked = ref<{ id: string; from: string; target: string } | null>(null)
+// Walk F7: a focused card shows the keys, unless the focus came from pressing it with a pointer.
+const focused = ref<string | null>(null)
+const pressed = ref<string | null>(null)
+function focusIn(project: ProjectResource): void {
+  focused.value = pressed.value === project.id ? null : project.id
+  pressed.value = null
+}
+function hintFor(project: ProjectResource): string | undefined {
+  if (!props.canMove || focused.value !== project.id) return undefined
+  return picked.value?.id === project.id ? t('slate.board.hint.picked') : t('slate.board.hint.idle')
+}
 
 function focusCard(id: string): void {
   void nextTick(() => {
@@ -176,28 +187,34 @@ function jump(stage: string): void {
             col.cards.length
           }}</span>
         </header>
-        <ul class="col__cards">
-          <li
-            v-for="project in col.cards"
-            :key="project.id"
-            :class="{ dragging: dragging === project.id }"
-          >
-            <ProjectCard
-              :project="project"
-              :stages="stages"
-              :can-move="canMove"
-              :draggable="canMove && !isPhone"
-              :picked="picked?.id === project.id"
-              @move="menuMove(project, $event)"
-              @dragstart="dragStart(project, $event)"
-              @dragend="dragEnd"
-              @keydown="keydown(project, $event)"
-            />
-          </li>
-        </ul>
-        <p v-if="col.cards.length === 0" class="col__empty mono">
-          {{ t('slate.board.emptyColumn') }}
-        </p>
+        <div class="col__body" :data-test="`column-body-${col.stage}`">
+          <ul class="col__cards">
+            <li
+              v-for="project in col.cards"
+              :key="project.id"
+              :class="{ dragging: dragging === project.id }"
+            >
+              <ProjectCard
+                :project="project"
+                :stages="stages"
+                :can-move="canMove"
+                :draggable="canMove && !isPhone"
+                :picked="picked?.id === project.id"
+                :hint="hintFor(project)"
+                @move="menuMove(project, $event)"
+                @dragstart="dragStart(project, $event)"
+                @dragend="dragEnd"
+                @keydown="keydown(project, $event)"
+                @focus="focusIn(project)"
+                @pointerdown="pressed = project.id"
+                @blur="focused === project.id && (focused = null)"
+              />
+            </li>
+          </ul>
+          <p v-if="col.cards.length === 0" class="col__empty mono">
+            {{ t('slate.board.emptyColumn') }}
+          </p>
+        </div>
       </section>
     </div>
   </div>
@@ -205,23 +222,34 @@ function jump(stage: string): void {
 
 <style scoped>
 .board-wrap {
-  display: grid;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: var(--sp-3);
   min-width: 0;
+  min-height: 0;
 }
+/*
+ * Walk F1, F2: the board takes the rest of the viewport. Columns share its width, never below
+ * --board-col-min (then the board scrolls sideways, its scrollbar at the bottom of the viewport);
+ * they stretch to the bottom, and a long column scrolls inside itself under its header.
+ */
 .board {
   display: flex;
-  gap: var(--sp-5);
-  overflow-x: auto;
+  flex: 1;
+  gap: var(--sp-3);
+  min-height: 0;
+  overflow: auto hidden;
   padding-bottom: var(--sp-3);
   scroll-snap-type: x mandatory;
 }
 .col {
   display: flex;
-  flex: 0 0 var(--board-col-w);
+  flex: 1 0 var(--board-col-min);
   flex-direction: column;
   gap: var(--sp-3);
-  min-height: var(--board-col-min-h);
+  min-width: var(--board-col-min);
+  min-height: 0;
   padding: var(--sp-4);
   border: var(--hairline) solid var(--border);
   border-radius: var(--r-lg);
@@ -237,6 +265,7 @@ function jump(stage: string): void {
 }
 .col__head {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--sp-3);
 }
@@ -255,6 +284,17 @@ function jump(stage: string): void {
   border-radius: var(--r-pill);
   color: var(--text3);
   font-size: var(--fs-2xs);
+}
+.col__body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--sp-3);
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for a card's focus ring inside the scrolling area. */
+  padding: var(--sp-1);
+  margin: calc(var(--sp-1) * -1);
 }
 .col__cards {
   display: grid;
@@ -326,7 +366,8 @@ function jump(stage: string): void {
 }
 @media (max-width: 760px) {
   .col {
-    flex-basis: var(--board-col-w-phone);
+    flex: 0 0 var(--board-col-w-phone);
+    min-width: var(--board-col-w-phone);
   }
 }
 </style>

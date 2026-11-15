@@ -8,6 +8,8 @@ declare module 'vue-router' {
     public?: boolean
     /** Only for signed-out visitors (the login page). */
     guestOnly?: boolean
+    /** The page fills the viewport: full width and height, no page scroll (P2-01 walk F1, F2). */
+    fill?: boolean
   }
 }
 
@@ -102,6 +104,7 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             path: 'slate',
             name: 'slate-board',
             component: () => import('@/doors/slate/BoardPage.vue'),
+            meta: { fill: true },
           },
           {
             path: 'projects',

@@ -28,6 +28,7 @@ test('the members list is visible to owner, admin and member, oldest first, with
         'user' => ['id' => $first->id, 'name' => 'Ana', 'email' => 'ana@example.test'],
         'role' => 'owner',
         'status' => 'active',
+        'accountDisabled' => false,
         'jobTitle' => null,
         // P1-04: the member's card; with no saved profile it is built from the account name.
         'profile' => [
@@ -282,4 +283,45 @@ test('a malformed member id answers 404, not a database error', function () {
     $owner = memberOf($company, 'owner');
 
     patchJson('/api/v1/company/members/not-a-uuid', ['role' => 'member'], actingInCompany($owner, $company))->assertStatus(404);
+});
+
+/*
+| P2-01 walk F8 (phase 1 behaviour found in the walk): a member whose ACCOUNT Prodmee disabled shows
+| "Account disabled" next to their name; the membership status is unchanged. Exposed only to those who
+| may list members. "Eligible in every way but one" for each refusal.
+*/
+
+test('an owner and an admin see accountDisabled for a member whose account Prodmee disabled; the membership stays active', function (string $role) {
+    $company = makeCompany();
+    $viewer = memberOf($company, $role);
+    $person = memberOf($company, 'member', ['name' => 'Locked Out']);
+    $person->forceFill(['status' => 'disabled'])->save();
+
+    $row = getJson('/api/v1/company/members', actingInCompany($viewer, $company))->assertOk()
+        ->collect('data')->firstWhere('user.name', 'Locked Out');
+
+    expect(data_get($row, 'accountDisabled'))->toBeTrue()
+        ->and(data_get($row, 'status'))->toBe('active');
+})->with(['owner', 'admin', 'member']);
+
+test('an external does not get the member list at all, so learns nothing of anyone\'s account', function () {
+    $company = makeCompany();
+    $external = memberOf($company, 'external');
+    $person = memberOf($company);
+    $person->forceFill(['status' => 'disabled'])->save();
+
+    getJson('/api/v1/company/members', actingInCompany($external, $company))->assertForbidden();
+});
+
+test('a member of another company cannot learn it: same person, their own company\'s list only', function () {
+    $a = makeCompany();
+    $b = makeCompany();
+    $locked = memberOf($a, 'member', ['name' => 'Only In A']);
+    $locked->forceFill(['status' => 'disabled'])->save();
+    $ownerB = memberOf($b, 'owner');
+
+    $names = getJson('/api/v1/company/members', actingInCompany($ownerB, $b))->assertOk()->collect('data')->pluck('user.name');
+
+    expect($names->all())->not->toContain('Only In A');
+    getJson('/api/v1/company/members/'.membershipOf($a, $locked)->id.'/profile', actingInCompany($ownerB, $b))->assertNotFound();
 });

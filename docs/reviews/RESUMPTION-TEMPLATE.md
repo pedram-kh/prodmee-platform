@@ -18,13 +18,16 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-15 (P2-01, built; awaiting review, walk and the live-ai run)
+### Close — 2026-11-15 (P2-01, walked; walk fixes built, awaiting re-walk and review)
 - Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). Six chunks (Pedram, 2026-11-15): P2-01
   projects, board, checklist, comments, links · P2-02 access and co-productions · P2-03 documents,
   cover, auto-fill, Sícala attachments · P2-04 buyers, pitches, shares, showcases · P2-05 depth ·
   P2-06 Sícala's Slate tools. **No staging in phase 2** (decision A14): staging is its own phase,
   started when Pedram says, before phase 5 at the latest.
-- HEAD: `P2-01: docs` on `chunk/p2-01-projects`, **not pushed**; `main` = `origin/main` = `22415ba`.
+- HEAD: `P2-01: walk fixes` (and its gate board) on `chunk/p2-01-projects`, **not pushed**; `main` =
+  `origin/main` = `22415ba`.
+- Walk at `4ee1005` (`P2-01-walk.md`): W1–W22 working, F1–F8 fixed (F6 a defect; F8 phase 1
+  behaviour: "Account disabled" on the Team page). Live-ai by Pedram: 5 passed, US$0.00195.
 - Done:
   - P2-01 S1–S9: `App\Domain\Slate`; six tables (projects, checklist items, comments, links, the
     company's own formats and genres); the stage move enforced in SQL with a two-process concurrency
@@ -36,8 +39,7 @@ to `resumption-history.md`._
   - Found while building: Company settings loaded nothing on a direct load (F1, P1-04 code); the link
     field's `type=url` blocked addresses without a scheme (F2).
 - Open threads:
-  - Claude's review of `P2-01-review.md`; Pedram's walk (desktop and phone, EN and ES); Pedram runs
-    `--group=live-ai` (the new project look-up) before clearance.
+  - Pedram's re-walk of F1–F8; Claude's review of `P2-01-review.md`.
   - Tech debt TD-053 (people and co-production filters, P2-02), TD-054 (board cap 500), TD-055 (board
     not live), TD-056 (native drag in one e2e context); TD-047 → P2-06; twelve rows → the Staging
     phase.

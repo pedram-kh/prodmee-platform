@@ -79,7 +79,7 @@ must be added to one of the two tables.
 
 | Table.column | Why not personal |
 |---|---|
-| users.id, platform_role, status, locale, created_at, updated_at | Identifier, access flags, UI preference, row timestamps |
+| users.id, platform_role, status, locale, created_at, updated_at | Identifier, access flags, UI preference, row timestamps. Since P2-01 (walk F8) whether an account is disabled is shown to a company's members on its member list (`accountDisabled`, a marker only: no reason, no date) |
 | login_codes.id, created_at, updated_at | Identifier and row timestamps |
 | user_second_factors.id, created_at, updated_at | Identifier and row timestamps |
 | user_recovery_codes.id, created_at | Identifier and row timestamp |

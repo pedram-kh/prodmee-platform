@@ -126,7 +126,8 @@
         "invitedBy": "Invitado por",
         "actions": "Acciones"
       }
-    }
+    },
+    "accountDisabled": "Cuenta desactivada"
   },
   "invitation": {
     "accept": {
@@ -986,6 +987,10 @@
         "over": "Sobre {stage}.",
         "moved": "{title} movido a {stage}.",
         "cancelled": "{title} no se ha movido."
+      },
+      "hint": {
+        "idle": "Espacio para tomarlo · luego ← → para elegir etapa · Espacio para soltar · Esc para cancelar",
+        "picked": "← → elige la etapa · Espacio lo suelta aquí · Esc cancela"
       }
     },
     "filters": {
@@ -1003,7 +1008,11 @@
       "anyStage": "Cualquier etapa",
       "clear": "Limpiar",
       "shown": "{count} visible | {count} visibles",
-      "noMatches": "Ningún proyecto coincide con estos filtros."
+      "noMatches": "Ningún proyecto coincide con estos filtros.",
+      "origins": {
+        "internal": "Interno",
+        "external": "Externo"
+      }
     },
     "list": {
       "title": "Proyectos",
@@ -1027,7 +1036,6 @@
       "editTitle": "Editar {title}",
       "save": "Guardar cambios",
       "saved": "Cambios guardados.",
-      "back": "Slate",
       "archive": "Archivar",
       "archiveTitle": "¿Archivar este proyecto?",
       "archiveConfirm": "{title} sale del tablero y de la lista. No se borra nada: un propietario o administrador puede restaurarlo desde Proyectos → Archivados.",
@@ -1070,12 +1078,14 @@
         "whyNow": "Por qué ahora",
         "references": "Referencias",
         "cast": "Reparto y talento",
-        "format": "Formato",
         "packaging": "Empaquetado y producción",
         "stage": "Etapa",
         "budget": "Presupuesto",
-        "notes": "Notas internas"
-      }
+        "notes": "Notas internas",
+        "details": "Detalles"
+      },
+      "backToBoard": "Volver al tablero",
+      "backToProjects": "Volver a proyectos"
     },
     "comments": {
       "title": "Comentarios internos",

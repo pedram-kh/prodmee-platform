@@ -126,7 +126,8 @@
         "invitedBy": "Invited by",
         "actions": "Actions"
       }
-    }
+    },
+    "accountDisabled": "Account disabled"
   },
   "invitation": {
     "accept": {
@@ -986,6 +987,10 @@
         "over": "Over {stage}.",
         "moved": "{title} moved to {stage}.",
         "cancelled": "{title} was not moved."
+      },
+      "hint": {
+        "idle": "Space to pick up · then ← → to choose a stage · Space to drop · Esc to cancel",
+        "picked": "← → choose a stage · Space drops here · Esc cancels"
       }
     },
     "filters": {
@@ -1003,7 +1008,11 @@
       "anyStage": "Any stage",
       "clear": "Clear",
       "shown": "{count} shown | {count} shown",
-      "noMatches": "No projects match these filters."
+      "noMatches": "No projects match these filters.",
+      "origins": {
+        "internal": "Internal",
+        "external": "External"
+      }
     },
     "list": {
       "title": "Projects",
@@ -1027,7 +1036,6 @@
       "editTitle": "Edit {title}",
       "save": "Save changes",
       "saved": "Changes saved.",
-      "back": "Slate",
       "archive": "Archive",
       "archiveTitle": "Archive this project?",
       "archiveConfirm": "{title} leaves the board and the list. Nothing is deleted: an owner or admin can restore it from Projects → Archived.",
@@ -1070,12 +1078,14 @@
         "whyNow": "Why now",
         "references": "References",
         "cast": "Cast & talent",
-        "format": "Format",
         "packaging": "Packaging & production",
         "stage": "Stage",
         "budget": "Budget",
-        "notes": "Internal notes"
-      }
+        "notes": "Internal notes",
+        "details": "Details"
+      },
+      "backToBoard": "Back to board",
+      "backToProjects": "Back to projects"
     },
     "comments": {
       "title": "Internal comments",

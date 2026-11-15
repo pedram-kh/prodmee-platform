@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Archive, ArrowLeft, FileQuestion, Pencil, RotateCcw } from '@lucide/vue'
+import { Archive, ChevronLeft, FileQuestion, Pencil, RotateCcw } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import {
@@ -26,6 +26,7 @@ import ProjectComments from './ProjectComments.vue'
 import ProjectLinks from './ProjectLinks.vue'
 import { useSlateLabels } from './labels'
 import { useSlateStore } from './slateStore'
+import { useIsPhone } from '@/shared/layout/useIsPhone'
 
 /*
  * A project's page, the one-pager (prototype onePagerHTML and openProject, 1734-1741, 2476-2529;
@@ -46,11 +47,20 @@ const confirm = useConfirm()
 const company = useCompanyStore()
 const slate = useSlateStore()
 const labels = useSlateLabels()
+// On a phone the header has room for icons only; the label stays the button's accessible name.
+const isPhone = useIsPhone()
 
 const project = ref<ProjectDetailResource | null>(null)
 const state = ref<'loading' | 'ready' | 'missing' | 'error'>('loading')
 const busy = ref(false)
 const id = computed(() => String(route.params.projectId ?? ''))
+// Walk F5: back to the board or the list the person came from (with its filters); the board on a
+// direct load.
+const back = computed(() =>
+  slate.returnTo?.kind === 'projects'
+    ? { label: t('slate.project.backToProjects'), to: slate.returnTo.path }
+    : { label: t('slate.project.backToBoard'), to: slate.returnTo?.path ?? '/slate' },
+)
 
 async function load(): Promise<void> {
   state.value = 'loading'
@@ -79,12 +89,17 @@ const references = computed(() =>
     .map((r) => r.trim())
     .filter(Boolean),
 )
-const formatDetails = computed(() => {
+// Walk F6: each detail under its own name (the prototype's "Format" list showed the genre first).
+const details = computed(() => {
   const p = project.value
   if (!p) return []
-  return [labels.genre(p.genre), p.language, p.episodes, p.territory].filter((v): v is string =>
-    Boolean(v),
-  )
+  return [
+    { key: 'format', label: t('slate.project.fields.format'), value: labels.format(p.format) },
+    { key: 'genre', label: t('slate.project.fields.genre'), value: labels.genre(p.genre) },
+    { key: 'language', label: t('slate.project.fields.language'), value: p.language ?? '' },
+    { key: 'episodes', label: t('slate.project.fields.episodes'), value: p.episodes ?? '' },
+    { key: 'territory', label: t('slate.project.fields.territory'), value: p.territory ?? '' },
+  ].filter((d) => d.value !== '')
 })
 const eyebrow = computed(() =>
   project.value
@@ -129,11 +144,12 @@ async function restore(): Promise<void> {
     <PmPageHeader :title="project?.title ?? t('slate.project.page')">
       <template #actions>
         <PmButton
-          :icon="ArrowLeft"
-          variant="ghost"
-          :to="{ name: 'slate-board' }"
+          :icon="ChevronLeft"
+          :to="back.to"
+          :icon-only="isPhone"
+          :label="isPhone ? back.label : undefined"
           data-test="project-back"
-          >{{ t('slate.project.back') }}</PmButton
+          >{{ isPhone ? '' : back.label }}</PmButton
         >
         <PmButton
           v-if="project?.can.update"
@@ -230,11 +246,14 @@ async function restore(): Promise<void> {
               <h3 class="sheet__label mono">{{ t('slate.project.sections.cast') }}</h3>
               <p class="sheet__text">{{ project.participants }}</p>
             </section>
-            <section v-if="formatDetails.length">
-              <h3 class="sheet__label mono">{{ t('slate.project.sections.format') }}</h3>
-              <ul class="sheet__bullets">
-                <li v-for="d in formatDetails" :key="d">{{ d }}</li>
-              </ul>
+            <section v-if="details.length">
+              <h3 class="sheet__label mono">{{ t('slate.project.sections.details') }}</h3>
+              <dl class="sheet__details" data-test="project-details">
+                <div v-for="d in details" :key="d.key" :data-test="`detail-${d.key}`">
+                  <dt>{{ d.label }}</dt>
+                  <dd>{{ d.value }}</dd>
+                </div>
+              </dl>
             </section>
           </div>
           <section v-if="project.packaging" class="sheet__box">
@@ -354,6 +373,24 @@ async function restore(): Promise<void> {
   padding-left: var(--sp-5);
   color: var(--text);
   font-size: var(--fs-md);
+}
+.sheet__details {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.sheet__details div {
+  display: flex;
+  gap: var(--sp-3);
+  font-size: var(--fs-md);
+}
+.sheet__details dt {
+  min-width: var(--detail-label-w);
+  color: var(--text3);
+}
+.sheet__details dd {
+  margin: 0;
+  color: var(--text);
 }
 .sheet__box,
 .sheet__internal {

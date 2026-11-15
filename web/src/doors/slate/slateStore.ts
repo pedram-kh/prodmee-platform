@@ -23,6 +23,11 @@ export const useSlateStore = defineStore('slate', () => {
   const formats = ref<ProjectOption[]>([])
   const genres = ref<ProjectOption[]>([])
   const optionsOf = ref<string | null>(null)
+  /**
+   * Where a project page's back button returns (walk F5): the board or the list the person came
+   * from, with its filters. Null on a direct load: the board.
+   */
+  const returnTo = ref<{ kind: 'board' | 'projects'; path: string } | null>(null)
 
   async function loadMeta(): Promise<SlateMeta | null> {
     if (meta.value) return meta.value
@@ -51,5 +56,5 @@ export const useSlateStore = defineStore('slate', () => {
     await Promise.all([loadMeta(), loadOptions()])
   }
 
-  return { meta, formats, genres, load, loadMeta, loadOptions }
+  return { meta, formats, genres, returnTo, load, loadMeta, loadOptions }
 })

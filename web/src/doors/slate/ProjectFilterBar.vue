@@ -19,7 +19,8 @@ import type { ProjectFilters } from './useProjectFilters'
  * The filter bar of the board and the list (prototype filterBar, 2376-2401): search, format,
  * genre, origin, budget, Clear, "N shown". The list adds stage and "Archived". The prototype's
  * co-production and people filters wait for P2-02 (tech debt). Format and genre list the built-in
- * items, then the company's own (C7). Search waits 300 ms after typing.
+ * items, then the company's own (C7). Search waits 300 ms after typing. Walk F3: every control has
+ * one height (the inputs' --control-h) and each select is as wide as its content.
  */
 const props = defineProps<{ filters: ProjectFilters; shown: number; withStage?: boolean }>()
 const emit = defineEmits<{ change: [patch: Partial<ProjectFilters>]; clear: [] }>()
@@ -53,7 +54,11 @@ const genres = computed<SelectOption[]>(() => [
 ])
 const origins = computed<SelectOption[]>(() => [
   all(t('slate.filters.anyOrigin')),
-  ...['internal', 'external'].map((code) => ({ value: code, label: labels.origin(code) })),
+  // Short labels here (walk F3): the form's long ones made this select the widest.
+  ...['internal', 'external'].map((code) => ({
+    value: code,
+    label: t(`slate.filters.origins.${code}`),
+  })),
 ])
 const budgets = computed<SelectOption[]>(() => [
   all(t('slate.filters.anyBudget')),
@@ -86,7 +91,6 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
       <PmSelect
         :model-value="filters.format"
         :options="formats"
-        size="sm"
         data-test="filter-format"
         @update:model-value="choose('format', $event)"
       />
@@ -96,7 +100,6 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
       <PmSelect
         :model-value="filters.genre"
         :options="genres"
-        size="sm"
         data-test="filter-genre"
         @update:model-value="choose('genre', $event)"
       />
@@ -106,7 +109,6 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
       <PmSelect
         :model-value="filters.origin"
         :options="origins"
-        size="sm"
         data-test="filter-origin"
         @update:model-value="choose('origin', $event)"
       />
@@ -116,7 +118,6 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
       <PmSelect
         :model-value="filters.budget"
         :options="budgets"
-        size="sm"
         data-test="filter-budget"
         @update:model-value="choose('budget', $event)"
       />
@@ -126,7 +127,6 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
       <PmSelect
         :model-value="filters.stage"
         :options="stages"
-        size="sm"
         data-test="filter-stage"
         @update:model-value="choose('stage', $event)"
       />
@@ -138,7 +138,7 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
       data-test="filter-archived"
       @update:model-value="choose('archived', $event)"
     />
-    <PmButton size="sm" variant="ghost" data-test="filter-clear" @click="emit('clear')">{{
+    <PmButton variant="ghost" data-test="filter-clear" @click="emit('clear')">{{
       t('slate.filters.clear')
     }}</PmButton>
     <span class="filters__shown mono" data-test="filter-shown">{{
@@ -165,7 +165,10 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
   flex: 1;
 }
 .filters__item {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
+}
+.filters__item :deep(select) {
+  width: auto;
 }
 .filters__shown {
   margin-left: auto;
@@ -178,6 +181,9 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
   }
   .filters__item {
     flex: 1 1 40%;
+  }
+  .filters__item :deep(select) {
+    width: 100%;
   }
 }
 </style>

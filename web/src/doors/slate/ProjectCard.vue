@@ -20,12 +20,17 @@ const props = defineProps<{
   canMove: boolean
   draggable: boolean
   picked: boolean
+  /** Walk F7: the keys for moving, shown while the card has keyboard focus. */
+  hint?: string
 }>()
 const emit = defineEmits<{
   move: [stage: string]
   dragstart: [event: DragEvent]
   dragend: []
   keydown: [event: KeyboardEvent]
+  focus: [event: FocusEvent]
+  blur: []
+  pointerdown: []
 }>()
 const { t } = useI18n()
 const labels = useSlateLabels()
@@ -62,6 +67,9 @@ const items = computed<MenuItem[]>(() =>
       @dragstart="emit('dragstart', $event)"
       @dragend="emit('dragend')"
       @keydown="emit('keydown', $event)"
+      @focus="emit('focus', $event)"
+      @blur="emit('blur')"
+      @pointerdown="emit('pointerdown')"
     >
       <span v-if="kind" class="card__kind mono">{{ kind }}</span>
       <span class="card__title">{{ project.title }}</span>
@@ -78,6 +86,8 @@ const items = computed<MenuItem[]>(() =>
         </span>
       </span>
     </RouterLink>
+    <!-- Walk F7: visible for sighted keyboard users; screen readers get #board-instructions. -->
+    <p v-if="hint" class="card__hint" aria-hidden="true" data-test="card-hint">{{ hint }}</p>
     <div v-if="canMove" class="card__menu">
       <PmMenu
         :items="items"
@@ -183,6 +193,14 @@ const items = computed<MenuItem[]>(() =>
   width: var(--pm-fill);
   height: 100%;
   background: var(--ok);
+}
+.card__hint {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-5) var(--sp-4);
+  border-top: var(--hairline) solid var(--border2);
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
 }
 .card__menu {
   position: absolute;

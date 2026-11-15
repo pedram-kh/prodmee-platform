@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
@@ -29,6 +30,13 @@ const { t } = useI18n()
 const company = useCompanyStore()
 const slate = useSlateStore()
 const { filters, set, clear } = useProjectFilters()
+// Walk F5: a project opened from here comes back here, with the same filters.
+const route = useRoute()
+watch(
+  () => route.fullPath,
+  (path) => (slate.returnTo = { kind: 'board', path }),
+  { immediate: true },
+)
 
 const projects = ref<ProjectResource[]>([])
 const loading = ref(true)
@@ -117,8 +125,11 @@ watch(() => [company.activeId, filters.value], load, { deep: true })
 
 <style scoped>
 .slate {
-  display: grid;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: var(--sp-5);
   min-width: 0;
+  min-height: 0;
 }
 </style>

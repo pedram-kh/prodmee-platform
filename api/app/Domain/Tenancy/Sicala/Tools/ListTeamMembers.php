@@ -26,7 +26,8 @@ final class ListTeamMembers implements Tool
 
     public function description(): string
     {
-        return 'List the people in the current company: name, email, role (owner, admin, member, external), status (active, disabled) and headline. '
+        return 'List the people in the current company: name, email, role (owner, admin, member, external), status of the membership (active, disabled), '
+            .'accountDisabled (true when Prodmee disabled the person\'s account, so they cannot sign in anywhere) and headline. '
             .'Optionally filter by part of a name or email. Paged: pass the returned nextCursor to get the next page.';
     }
 
@@ -91,6 +92,7 @@ final class ListTeamMembers implements Tool
                 'email' => $account->email,
                 'role' => $m->role->value,
                 'status' => $m->status->value,
+                'accountDisabled' => $account->disabled,
                 'headline' => ($cards[$m->user_id] ?? null)?->headline,
             ];
         }

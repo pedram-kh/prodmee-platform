@@ -27,9 +27,14 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Decisions recorded (Pedram, 2026-11-15): phase 2 in six chunks; **A14** — no staging in phase 2,
   staging its own phase before phase 5 at the latest (twelve tech-debt rows re-pointed; phase 3 and 4
   exits).
+- Walk (Pedram, `4ee1005`, `P2-01-walk.md`): F1–F8 fixed in `P2-01: walk fixes` — the board fills
+  the viewport (width and height), one control height in the filter row, "Projects" highlighted on
+  a project page, back button by origin, format and genre each under its name (F6, a defect), the
+  keyboard hint, and "Account disabled" on the Team page (F8, phase 1 behaviour found in the walk).
+  Live-ai: 5 passed, US$0.00195.
 - PROD-DATA RISK: NONE — no environment exists; new empty tables; no migration writes a row
 - Deploy obligation: none
-- Commits: `e37be63` … `3fa90ff` (feature), docs commit · CI: not pushed
+- Commits: `e37be63` … `dbb90cf` (feature), `4ee1005` (docs), walk fixes · CI: not pushed
 - Review: docs/reviews/P2-01-review.md
 
 ### P1-07 — Admin screens, platform-admin second factor, account security — Landed
