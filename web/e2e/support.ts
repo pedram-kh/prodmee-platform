@@ -270,9 +270,27 @@ export async function signInByCode(
 ): Promise<string> {
   await expect(page.getByTestId('email-step')).toBeVisible()
   if (locale === 'es') await page.getByTestId('locale-es').click()
-  const since = Date.now()
+  let since = Date.now()
   await page.getByTestId('email').fill(email)
+  const codeRequest = () =>
+    page.waitForResponse(
+      (r) => r.url().endsWith('/api/v1/auth/login-code') && r.request().method() === 'POST',
+    )
+  const first = codeRequest()
   await page.getByTestId('send-code').click()
+  const answer = await first
+  if (answer.status() === 429) {
+    // P2-02: the suite now signs in more people than P1-01's per-IP code limit allows in one
+    // minute (6). The limit is the product's and stays; the run waits out the server's
+    // Retry-After once and asks again. This is not a test retry: the second answer must be 202.
+    const wait = Number(answer.headers()['retry-after'] ?? '60') + 1
+    base.info().setTimeout(base.info().timeout + (wait + 10) * 1000)
+    await page.waitForTimeout(wait * 1000)
+    since = Date.now()
+    const again = codeRequest()
+    await page.getByTestId('send-code').click()
+    expect((await again).status(), 'the code request after Retry-After').toBe(202)
+  }
   await expect(page.getByTestId('code-step')).toBeVisible()
   // The sign-in code mail by its subject (EN/ES): since P1-05 the same inbox also gets notification
   // mail (for example "You were added to Acme Films").
