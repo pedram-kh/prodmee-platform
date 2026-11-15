@@ -21,6 +21,8 @@ vi.mock('@/api/generated/prodmee', async (original) => ({
   // P2-01 (C7): the page includes the company's own project formats and genres.
   v1SlateMeta: vi.fn(),
   v1SlateOptionsIndex: vi.fn(),
+  // P2-02 half 2 (D7): the page includes the company's partner code.
+  v1CompanyPartnerCodeShow: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
@@ -72,6 +74,11 @@ beforeEach(() => {
   vi.mocked(api.v1SlateOptionsIndex).mockResolvedValue({
     status: 200,
     data: { data: { formats: [], genres: [] } },
+    headers: new Headers(),
+  } as never)
+  vi.mocked(api.v1CompanyPartnerCodeShow).mockResolvedValue({
+    status: 200,
+    data: { data: { code: null } },
     headers: new Headers(),
   } as never)
 })
