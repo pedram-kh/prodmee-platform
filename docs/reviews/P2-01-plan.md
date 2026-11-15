@@ -1,6 +1,6 @@
 # P2-01 plan — projects, the stage board, checklist, comments and links
 
-Status: Plan, awaiting clearance · 2026-11-15 · Author: Claude Code · Branch `chunk/p2-01-projects` ·
+Status: Cleared with conditions C1–C7 (2026-11-15); C7 addendum awaiting clearance · Author: Claude Code · Branch `chunk/p2-01-projects` ·
 Inventory: `P2-01-inventory.md`
 
 PROD-DATA RISK: NONE — no environment exists; four new empty tables; no migration writes a row; no
@@ -12,21 +12,25 @@ existing table is altered.
 
 | Feature or screen | Coverage | Detail |
 |---|---|---|
-| The board: eight stage columns with counts | In the prototype | `viewBoard` 1683–1692, stages 1342–1350. The prototype's ninth column, "Archived / dropped" (1351), becomes the archive (P5) |
+| The board: eight stage columns with counts | Partly | **Matches** `viewBoard` 1683–1692 and stages 1342–1350. **Differs (P5 = A, confirmed by Pedram as a difference from the prototype):** the prototype has a ninth column, "Archived / dropped" (1351). Here there is no ninth column; archiving is a separate action with restore (row "Archive and restore") |
+| Card order within a column | Partly | **Matches:** the prototype has no manual order either (cards keep array order; a deal's project goes first, 4467). **Differs (P3 = A):** the most recently moved or created card is first, so a card you just moved is at the top of its new column |
 | The card | Partly | **Matches** `cardHTML` 1694–1715: format, title, tagline (else logline), budget, checklist bar and % once an item is done. **Later:** cover (P2-03), people and "Coprod" (P2-02), the shared-link icon (P2-04) |
 | Drag a card to another stage | In the prototype | 2143–2173 (native drag and drop, mouse only) |
 | Move by keyboard, screen-reader announcements, a "Move to…" menu | Not in the prototype | D5. The menu is also the touch path: the prototype cannot move a card on a phone at all |
 | Two people moving the same card at once | Not in the prototype | D4: the second move is refused and the card shows where it really is (P4) |
-| Board at phone width | Partly | **Matches** 703–726: columns side by side, scrolled sideways. **Adds:** snap to a column, a stage strip to jump to one, the Move menu |
+| Board at phone width | Partly | **Matches** 703–726: columns side by side, scrolled sideways. **Adds:** snap to a column, a stage strip to jump to one |
+| "Move to…" on a phone | Not in the prototype | The prototype cannot move a card on a phone at all (no touch dragging, 703–726). Each card gets a "Move" button with a menu of stages (P11 = A); the old platform had a stage select for the same reason (`ProjectCard.vue:59`) |
 | Search and filters | Partly | **Matches** `filterBar` 2376–2401: search, format, genre, origin, budget, Clear, "N shown". **Later:** co-production and people (P2-02, tech-debt row). **Differs:** filters are kept in the address, so a filtered board can be shared or reloaded |
-| Projects list | Not in the prototype | D6: a table of every project with the same search and filters plus stage and "Archived", for finding a project without scanning eight columns |
-| Create a project | In the prototype | `openNew` / `createProject` 1797–1827: title (required), logline, format, genre, origin, budget, in a dialog |
+| Projects list | Not in the prototype | D6: the prototype's Slate is the board only (1674–1692). A table of every project with the same search and filters plus stage and "Archived", for finding a project without scanning eight columns, and the only place archived projects are listed |
+| Create a project | Partly | **Matches** `openNew` / `createProject` 1797–1827: title (required), logline, format, genre, origin, budget, in a dialog. **Differs:** afterwards it opens the project's own page, not a modal (P6) |
+| Format and genre choices | Partly | **Matches** the 7 formats and 23 genres (1363–1383; the old platform's `slate.php:28-34`). **Adds (C7):** "Other" in each list, Spanish labels, and the company's own formats and genres. The prototype kept an unknown typed value as an extra option (1366–1380); here there is never free text |
+| Settings → project formats and genres | Not in the prototype | C7: owners and admins add, rename, hide and (when unused) delete their company's own formats and genres. The prototype's fixed lists cannot describe every company's work (a company making podcasts or telenovelas would otherwise choose "Other") |
 | Edit a project | Partly | **Matches** `openEdit` 2532–2631: tagline, logline, format, genre, language, episodes, territory, origin, budget, concept, why now, references, cast and talent, packaging, internal notes. **Differs:** a page, not a modal; the stage is changed on the board or project page, not by pills in the form. **Later:** cover and auto-fill (P2-03), owner and co-producing companies, access (P2-02), files and depth blocks (P2-03, P2-05) |
-| The one-pager (project page) | Partly | **Matches** 2476–2529: hero with format, stage and title; hook, concept, why now, references, cast and talent, format details, packaging; the internal strip (stage, budget, notes). **Differs:** its own page with an address, not a modal (P6). **Later:** Greenlight (phase 3), Share (P2-04), Executive Producer (phase 6), "Ask Sícala about documents" (P2-03), cover (P2-03) |
+| The one-pager (project page) | Partly | **Matches** 2476–2529: hero with format, stage and title; hook, concept, why now, references, cast and talent, format details, packaging; the internal strip (stage, budget, notes). **Differs (P6 = A, confirmed by Pedram as a difference from the prototype):** its own page with an address, not a modal over the board (`openProject` 1734–1741). A project that is not in the current company, or is archived, has its own designed state (C3). **Later:** Greenlight (phase 3), Share (P2-04), Executive Producer (phase 6), "Ask Sícala about documents" (P2-03), cover (P2-03) |
 | Checklist | Partly | **Matches** 3481–3527: the same 27 items in six phases, "x/27 · y%". **Adds:** who ticked each item and when |
 | Comments | Partly | **Matches** 2679–2727: "Internal comments", newest first, author and time, delete for the author or an admin. **Differs:** the server enforces who may delete (the prototype checks only in the UI); deleted comments are kept, hidden |
 | Links | In the prototype | 2299–2342: label (optional) and URL, `https://` added when missing, host shown, opens in a new tab, remove |
-| Archive and restore | Partly | The prototype deletes for good behind `confirm()` (1761) and has an "Archived / dropped" stage (1351). Here: owners and admins archive (nothing is deleted) and restore |
+| Archive and restore | Partly | **Differs (P5 = A, confirmed by Pedram):** the prototype deletes for good behind `confirm()` (1761) and has an "Archived / dropped" stage column (1351). Here owners and admins archive (nothing is deleted); archived projects leave the board, are listed under "Archived", and restore to the stage they had |
 | Sícala: find a project, read a project, knows the open project | Partly | The prototype pastes every project into every prompt (2840–2875). Here two read tools and the current project in the context (P1-06 rule). Write actions (move, create, comment, tick) wait for P2-06 |
 | Stage moves in the company's activity log | Not in the prototype | D4: who moved which project from which stage to which, ids and codes only |
 | Slate in the sidebar | In the prototype | 1509–1531 ("Slate" is the default view). Here "Board" and "Projects", only for people with the Slate door |
@@ -123,8 +127,8 @@ database itself refuses a comment, link or tick that points at another company's
 | `id` | uuid | UUIDv7 |
 | `company_id` | uuid → companies | not null; unique (`company_id`, `id`) for the child keys |
 | `title` | varchar(200) | required |
-| `format` | varchar(20) | required; check in `series, film, vertical, reality, docuseries, docufollow, documentary` (P2) |
-| `genre` | varchar(30)? | check in the 23 codes (P2) |
+| `format`, `format_option_id?` | varchar(20)?, uuid? | **Superseded by the addendum (C7):** a built-in code or a company option, exactly one |
+| `genre`, `genre_option_id?` | varchar(20)?, uuid? | **Superseded by the addendum (C7):** a built-in code, a company option, or neither |
 | `stage` | varchar(20) | required, default `idea`; check in `idea, development, packaging, financing, preproduction, production, postproduction, delivered` |
 | `stage_changed_at` | timestamptz | not null; set on create and on every move (card order, P3) |
 | `origin` | varchar(10) | required, default `internal`; check in `internal, external, content` (the API accepts the first two; `content` is phase 4's) |
@@ -288,8 +292,9 @@ tagline, budgetTier, origin, `checklist {done, total}`, archivedAt.
     on touch devices;
   - **phone width:** columns scroll sideways with snapping; a stage strip above jumps to a column;
     no touch dragging (P11);
-  - the move is shown at once; on `409 stage_conflict` the card goes to the stage the server names
-    and a toast says so; on any other error it goes back, with a toast;
+  - the move is shown at once; on `409 stage_conflict` the card goes to the stage the server names,
+    a toast says "Someone moved *Title* to Financing before you", and the live region announces the
+    same (C2); on any other error it goes back, with a toast and an announcement;
   - no control for a later chunk (no people, cover, share or co-production).
 - **List:** a `PmTable` (title, stage, format, genre, budget, updated), the same filters plus stage
   and "Archived"; filters live in the address on both views.
@@ -297,6 +302,12 @@ tagline, budgetTier, origin, `checklist {done, total}`, archivedAt.
   y%", each ticked item with "Ana · 12 Nov"), links (add and remove for those who may), comments
   (post; delete for the author, owners and admins, with a confirm), and Edit, Archive or Restore.
   An archived project shows a notice and Restore (owners and admins), and nothing editable.
+- **States of the project page (C3):** loading (skeleton); not found, which is what a project of
+  another company, an external's view, or a wrong address all get (`PmEmptyState` "This project
+  isn't here", with links to the board and the list; the API's 404 does not say which case it is);
+  archived (above); a network error (a notice with Retry). **Switching company** while on a project
+  page or its edit page goes to the board of the new company (the old project's id means nothing
+  there).
 - **Edit page:** the prototype's fields in its order, with the server's field messages
   (`useFieldErrors`).
 - Sícala's panel sends `projectId` when the route has one.
@@ -569,6 +580,264 @@ project until P2-02.
 - `03-DATA-MODEL.md` §6 "as built", `04-API-DESIGN.md` (projects), `07-TESTING.md` (the board),
   `tenancy.md`, `pii-map.md`, change log, resumption Part 2.
 
+---
+
+## Addendum (C7) — formats and genres: built-in lists plus company additions
+
+Status: Addendum, awaiting Pedram's check of the lists and Claude's check of the storage design ·
+2026-11-15. It replaces P2 = A's "codes only" wherever the sections above say format or genre.
+
+### A1. The built-in lists (for Pedram to check)
+
+**Sources.** The English labels are the same in both sources: the prototype (`FMT_LABELS` 1363,
+`GENRES` 1373) and the old platform (`content.prodmee/prodmee-slate-api/config/slate.php:28-34`).
+Neither has Spanish, so **every ES label below is my proposal**. "Other" is new in both lists (C7).
+The order is the sources' order (alphabetical for genres), with "Other" last; dropdowns show the
+built-in items in this order, then the company's own items alphabetically.
+
+**Formats (8):**
+
+| Code | EN | ES (proposed) | Source |
+|---|---|---|---|
+| `series` | Series | Serie | prototype 1363; old `slate.php:28` |
+| `film` | Film | Película | same |
+| `vertical` | Vertical | Vertical | same |
+| `reality` | Reality | Reality | same |
+| `docuseries` | Docuseries | Docuserie | same |
+| `docufollow` | Docufollow | Docufollow | same |
+| `documentary` | Documentary | Documental | same |
+| `other` | Other | Otro | new (C7) |
+
+**Genres (24):**
+
+| Code | EN | ES (proposed) | Source |
+|---|---|---|---|
+| `action` | Action | Acción | prototype 1373; old `slate.php:30-34` (all 23) |
+| `adventure` | Adventure | Aventura | |
+| `animation` | Animation | Animación | |
+| `anthology` | Anthology | Antología | |
+| `biopic` | Biopic | Biopic | |
+| `comedy` | Comedy | Comedia | |
+| `coming_of_age` | Coming of age | Coming of age | |
+| `crime` | Crime | Policíaco | |
+| `documentary` | Documentary | Documental | |
+| `drama` | Drama | Drama | |
+| `family` | Family | Familiar | |
+| `fantasy` | Fantasy | Fantasía | |
+| `historical` | Historical | Histórico | |
+| `horror` | Horror | Terror | |
+| `musical` | Musical | Musical | |
+| `mystery` | Mystery | Misterio | |
+| `romance` | Romance | Romance | |
+| `sci_fi` | Sci-Fi | Ciencia ficción | |
+| `sports` | Sports | Deportes | |
+| `suspense` | Suspense | Suspense | |
+| `thriller` | Thriller | Thriller | |
+| `war` | War | Bélico | |
+| `western` | Western | Western | |
+| `other` | Other | Otro | new (C7) |
+
+**For Pedram to choose (my default in bold):**
+- "Reality", "Docufollow", "Biopic", "Coming of age", "Thriller" and "Western" are kept in English
+  in Spanish, as the industry uses them; **keep** (or: "Telerrealidad", "Biográfico", "De
+  iniciación").
+- "Suspense" is Spain's word; Latin America says "Suspenso". **Suspense** (or Suspenso).
+- "Crime": **Policíaco** (or "Crimen", or "Criminal").
+- "Documentary" is both a format and a genre in both sources; **keep both** (a documentary
+  series may be filed as Docuseries · Documentary), or drop the genre.
+
+### A2. Storage (for Claude to check)
+
+**Two company tables (scope C), one per kind**, sharing one implementation (`CompanyProjectOption`
+base): `company_project_formats` and `company_project_genres`. Two tables, not one table with a
+`kind` column, so that a project's foreign key can only reach an option of the right kind without a
+generated column in the key.
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | UUIDv7 |
+| `company_id` | uuid → companies | not null; unique (`company_id`, `id`) for the projects' composite key |
+| `name` | varchar(60) | trimmed, 1–60 characters; shown as typed in every language |
+| `hidden_at?` | timestamptz | set: not offered for new choices; projects that have it keep it |
+| `created_by?` | uuid → users | null on delete |
+| `created_at`, `updated_at` | timestamptz | |
+
+- Unique (`company_id`, `lower(name)`), so "Telenovela" and "telenovela" cannot both exist.
+- At most 50 options of each kind per company (validation).
+- A name equal to a built-in label in EN or ES (case-insensitive) is refused (`422
+  option_matches_builtin`): the built-in item already exists.
+
+**On `projects`**, in place of the single columns:
+
+| Column | Type | Rule |
+|---|---|---|
+| `format` | varchar(20)? | check in the 8 built-in format codes |
+| `format_option_id` | uuid? | composite key (`company_id`, `format_option_id`) → `company_project_formats(company_id, id)` **on delete restrict** |
+| `genre` | varchar(20)? | check in the 24 built-in genre codes |
+| `genre_option_id` | uuid? | composite key (`company_id`, `genre_option_id`) → `company_project_genres(company_id, id)` **on delete restrict** |
+
+Check constraints: `num_nonnulls(format, format_option_id) = 1` (a format is required, built-in or
+the company's, never both); `num_nonnulls(genre, genre_option_id) <= 1`.
+
+What the database enforces, and how:
+- **Never free text:** the code columns accept only the built-in codes; the option columns accept
+  only ids of option rows.
+- **Never another company's option:** the composite key includes `company_id`, so a project of
+  company A cannot reference company B's option even by a raw insert (SQLSTATE 23503). The API
+  refuses it before that (`422`, the option does not exist in the current company's scope).
+- **An option in use cannot be deleted:** `on delete restrict`. The delete action answers
+  `409 option_in_use`; the database refuses it even if the action's check were removed.
+- **Rename applies everywhere:** projects hold the id; the name is read when shown.
+
+**Hidden options.** A hidden option is refused for a new project, and for changing a project's
+format or genre to it (`422 option_hidden`). A project that already has it keeps it: saving the
+project with the same value is accepted, and the edit form shows it (marked "hidden") as the
+current choice. Hidden options stay in the filters while any project uses them.
+
+**API shape.**
+- Request (create and `PATCH`): `format` is either `{"code": "series"}` or `{"optionId": "<uuid>"}`;
+  `genre` the same, or `null`.
+- Response: `format: {"code": "series"}` or `{"optionId": "…", "name": "Telenovela",
+  "hidden": false}`; the web translates codes and shows names as typed.
+- Filters: `filter[format]=series` or `filter[format]=<option uuid>`; the same for genre.
+- `GET /api/v1/slate/options` (every member): the company's formats and genres (id, name, hidden).
+  `GET /api/v1/slate/meta` keeps the built-in codes.
+- Settings (owners and admins): `POST /api/v1/slate/options/{kind}` `{name}`,
+  `PATCH /api/v1/slate/options/{kind}/{option}` `{name?, hidden?}`,
+  `DELETE /api/v1/slate/options/{kind}/{option}` (`409 option_in_use` when any project, archived
+  ones included, uses it). `kind` is `formats` or `genres`.
+- Each response lists how many projects use the option, so the settings screen can show it and
+  offer Hide instead of Delete.
+- Deleting an unused option removes its row (it is configuration, not content, and nothing refers
+  to it; the database's `restrict` is the proof that it is unused). The test proves that deleting
+  one option removes exactly that row.
+
+**Activity (company):** `slate.option_created`, `slate.option_renamed`, `slate.option_hidden`,
+`slate.option_shown`, `slate.option_deleted`, each with `kind` (`format`, `genre`) and the option's
+id; never the name.
+
+**Sícala.** `search_projects` and `get_project` return labels, not codes: a built-in item in the
+person's language, a company item as typed. `search_projects` accepts `format` as a label or code
+of a built-in item, or a company item's name, matched exactly (no fuzzy matching, the old
+platform's trap, inventory I2).
+
+**Import (phase 8, recorded in `MIGRATION-PLAN.md` in the docs commit).** An old format or genre is
+matched case-insensitively against the built-in EN labels and the Spanish words the old filter knew
+(`W/src/views/SlateView.vue:15-46`). A value that matches nothing becomes a custom option of the
+import company (one per distinct value, trimmed, case-folded for uniqueness) instead of going into
+`notes`; the reconciliation report lists each option created and how many projects use it. Inventory
+I4 item 3 is superseded.
+
+**Personal data.** `company_project_formats.created_by` and `company_project_genres.created_by` in
+`pii-map.md`; `name` under "Reviewed, not personal".
+
+### A3. The settings screen
+
+- **Where:** Company settings (`/company/settings`, owners and admins, P1-04), a new section
+  "Project formats and genres" with two lists side by side (stacked on phones).
+- **Each list:** the built-in items first, read-only, with their label in the current language
+  (so a company sees what it already has); then the company's items: name, "used by N projects",
+  Rename (inline), Hide or Show, and Delete only when N is 0 (a confirm dialog; with N > 0 the
+  button is not shown and the row says "Hide it to stop offering it").
+- **Add:** a field and "Add" under each list; the server's messages for a duplicate, a built-in
+  name, the 50 limit.
+- **Everywhere else:** the format and genre dropdowns (create, edit) show built-in items, then a
+  divider, then the company's visible items; the filters show built-in items and every company item
+  in use. Members, admins and owners see them; only owners and admins manage them.
+- **Prototype coverage:** "Not in the prototype" (the row "Settings → project formats and genres"
+  above).
+
+### A4. Tests and break-reverts added
+
+**Tests** (`tests/Feature/Slate/ProjectOptionsTest.php` and the tenancy suite):
+- `an owner and an admin can add, rename, hide, show and delete an option; a member and an external cannot (403)`;
+- `a name that equals a built-in label in English or Spanish is refused`;
+- `two options with the same name in different case are refused; the same name in another company is accepted`;
+- `the 51st option of a kind is refused`;
+- `a project can use a built-in format or a company format, never both and never neither` (API and raw SQL: the check constraint);
+- `a project can have no genre`;
+- `a free-text format is refused` (API 422; raw SQL: the code check);
+- **"eligible in every way but one":** `a project cannot use another company's format or genre` — same user, member of both companies, the option visible to them in company B, the project in company A: API 422, and a raw insert fails on the composite key (SQLSTATE 23503);
+- `a hidden option is refused for a new project and for a change, and kept when the project is saved unchanged`;
+- `an option in use cannot be deleted (409 option_in_use), including by an archived project`; `deleting an unused option removes exactly that row`;
+- `the database refuses deleting an option in use even without the action's check` (raw SQL);
+- `renaming an option changes the name on every project that uses it`;
+- `filters accept a built-in code and an option id`;
+- `option activity rows carry kind and id, never the name`;
+- `company B cannot list, rename, hide or delete company A's options (404)` (tenancy suite);
+- Sícala: `the tools return labels in the person's language and company names as typed`;
+- web: `the dropdown lists built-in items then the company's visible items`; `the settings list offers Delete only for unused options`; axe on the settings section;
+- e2e (`slate.spec.ts`): an owner adds a format "Telenovela" in Settings, creates a project with it, sees it in the filter, renames it and sees the new name on the project; Delete is not offered; Hide removes it from the create dialog but not from the project.
+
+**Break-reverts (BR16–BR21):**
+
+| # | Mutation | Expected failure |
+|---|---|---|
+| BR16 | Drop `company_id` from the projects' option foreign keys (a plain key on `id`) | `a project cannot use another company's format or genre` (raw insert) |
+| BR17 | Option validation reads options without the company scope | the same test (API) |
+| BR18 | `on delete restrict` → `on delete set null` | `the database refuses deleting an option in use …` |
+| BR19 | Remove the `num_nonnulls(format, format_option_id) = 1` check | `… never both and never neither` |
+| BR20 | Accept a hidden option for a new project | `a hidden option is refused …` |
+| BR21 | Members may manage options | `… a member and an external cannot (403)` |
+
+**Translation keys added (EN and ES):** `slate.format.other`, `slate.genre.other`,
+`slate.options.title`, `.formats`, `.genres`, `.builtIn`, `.yours`, `.add`, `.name`, `.usedBy`,
+`.rename`, `.hide`, `.show`, `.hidden`, `.delete`, `.deleteConfirm`, `.hideInstead`, `.empty`;
+`errors.option_in_use`, `errors.option_hidden`, `errors.option_matches_builtin`;
+`activity.event.slate.option_<created|renamed|hidden|shown|deleted>`.
+
+**Sub-steps:** S1 gains the two option tables and the projects' option columns; S2 gains the
+options API; S6 gains the settings section and the dropdowns. No new package, variable, image or CI
+change.
+
+---
+
 ## Rulings
 
-_(Pedram's rulings on P1–P14 are appended here.)_
+Cleared to build on 2026-11-15 (Claude, with Pedram's rulings), subject to C1–C7 and to the C7
+addendum being cleared first.
+
+| Question | Ruling |
+|---|---|
+| P1 | A — the checklist in code |
+| P2 | A, as changed by C7 — built-in format and genre codes plus company additions (addendum) |
+| P3 | A — the most recently moved or created card first |
+| P4 | A — the move names its `from` stage; the second gets `409 stage_conflict` |
+| P5 | A — no ninth column; archive with restore (confirmed by Pedram as a difference from the prototype) |
+| P6 | A — a project page with its own address; create in a dialog (confirmed by Pedram as a difference from the prototype) |
+| P7 | A — externals see "Projects" with the empty state |
+| P8 | A — `author_id`, the name read when shown |
+| P9 | A — no comment edit |
+| P10 | A — one request per filter change, up to 500 |
+| P11 | A — sideways columns and the Move menu at phone width |
+| P12 | A — native drag and drop, no package |
+| P13 | A — TD-047 re-triggered to P2-06 |
+| P14 | A — search in title, logline and tagline |
+
+No new packages, variables, image or CI changes.
+
+**Conditions:**
+- **C1.** The prototype coverage table marks P5, P6, the projects list, phone "Move to…" and card
+  order as "Partly" or "Not in the prototype" with the reason. *Done in this addendum's commit.*
+- **C2.** A stage conflict (409) is shown to the person: a clear message and the card at its real
+  stage, announced to screen readers; e2e covers it with two browser contexts.
+- **C3.** A project page whose project is not in the current company, or is archived, has a
+  designed state; switching company while on a project page goes to the board. *Designed above
+  ("States of the project page").*
+- **C4.** TD-052: both forms on all seven console pages, one shared mechanism, an e2e that enters
+  the code and sees the list without a reload.
+- **C5.** Live-ai: the project look-up joins the opt-in group; Pedram runs it before clearance.
+- **C6.** These rulings appended here; Pedram's decisions of 2026-11-15 (six chunks; staging as its
+  own phase before phase 5, decision A14; all twelve staging-triggered rows and the phase 3 and 4
+  exits) recorded in the docs commit.
+- **C7.** Formats and genres: a built-in list plus company additions (the addendum above).
+
+**C2 and C4 tests added to the plan:**
+- C2 e2e (`slate.spec.ts`, desktop): two browser contexts signed in as two members open the board;
+  A moves a card to Financing; B, whose board still shows it in Packaging, drags it to Production:
+  B sees the message, the card in Financing, and the live region's text; the activity log has one
+  move. Web unit: `a conflict announces the real stage`.
+- C4 web unit, for each of the seven pages: `loads once the code is accepted, without a reload` and
+  `an expired pass brings back the code prompt, then reloads`; e2e (`admin.spec.ts`): enter the
+  code, the Companies list is shown without a reload. Break-revert BR14 stays; BR22: `adminStore.read`
+  ignores `second_factor_required` → the expired-pass test fails.
