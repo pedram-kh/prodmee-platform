@@ -1111,7 +1111,21 @@
                                 "sicala.tool_failed",
                                 "company.suspended",
                                 "company.reactivated",
-                                "member.left"
+                                "member.left",
+                                "project.created",
+                                "project.updated",
+                                "project.stage_changed",
+                                "project.archived",
+                                "project.restored",
+                                "project.checklist_changed",
+                                "project.comment_deleted",
+                                "project.link_added",
+                                "project.link_removed",
+                                "slate.option_created",
+                                "slate.option_renamed",
+                                "slate.option_hidden",
+                                "slate.option_shown",
+                                "slate.option_deleted"
                             ]
                         }
                     },
@@ -6813,6 +6827,1150 @@
                 }
             }
         },
+        "/slate/options": {
+            "get": {
+                "operationId": "v1.slate.options.index",
+                "summary": "The company's own formats and genres, with how many projects use each",
+                "tags": [
+                    "ProjectOptions"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "formats": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "hidden": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "usage": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "kind",
+                                                            "name",
+                                                            "hidden",
+                                                            "usage"
+                                                        ]
+                                                    }
+                                                },
+                                                "genres": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "hidden": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "usage": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "kind",
+                                                            "name",
+                                                            "hidden",
+                                                            "usage"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "formats",
+                                                "genres"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/slate/options/{kind}": {
+            "post": {
+                "operationId": "v1.slate.options.store",
+                "summary": "Add a format or genre of your company's own (owners and admins)",
+                "tags": [
+                    "ProjectOptions"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectOptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ProjectOptionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProjectOptionResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/slate/options/{kind}/{option}": {
+            "patch": {
+                "operationId": "v1.slate.options.update",
+                "summary": "Rename, hide or show one (owners and admins). A rename shows on every project at once",
+                "tags": [
+                    "ProjectOptions"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "option",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectOptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ProjectOptionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProjectOptionResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "v1.slate.options.destroy",
+                "summary": "Delete one that no project uses (owners and admins); in use, hide it instead",
+                "tags": [
+                    "ProjectOptions"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "option",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "409": {
+                        "description": "The option is used by a project; hide it instead",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "option_in_use"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/projects": {
+            "get": {
+                "operationId": "v1.projects.index",
+                "summary": "The projects you can see: search, filters, sort, cursor pages (the board and the list).\nAn external gets an empty list until P2-02",
+                "tags": [
+                    "Projects"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[q]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "filter[stage]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "idea",
+                                "development",
+                                "packaging",
+                                "financing",
+                                "preproduction",
+                                "production",
+                                "postproduction",
+                                "delivered"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[format]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 36
+                        }
+                    },
+                    {
+                        "name": "filter[genre]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 36
+                        }
+                    },
+                    {
+                        "name": "filter[origin]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "internal",
+                                "external",
+                                "content"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[budgetTier]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "0_1m",
+                                "1_3m",
+                                "3_5m",
+                                "5_10m",
+                                "10_20m",
+                                "20m_plus"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[archived]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "only"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "-stageChangedAt",
+                                "title",
+                                "-createdAt",
+                                "-updatedAt"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ProjectResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ProjectResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "nextCursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "nextCursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "v1.projects.store",
+                "summary": "Create a project at the Idea stage (owners, admins and members)",
+                "tags": [
+                    "Projects"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ProjectDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProjectDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/projects/{project}": {
+            "get": {
+                "operationId": "v1.projects.show",
+                "summary": "A project's page: every field, the checklist with who and when, links, the comment count",
+                "tags": [
+                    "Projects"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "description": "The project ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ProjectDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProjectDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "patch": {
+                "operationId": "v1.projects.update",
+                "summary": "Change a project's fields (never its stage: use the move)",
+                "tags": [
+                    "Projects"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "description": "The project ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ProjectDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProjectDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "409": {
+                        "description": "The project is archived; restore it first",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "project_archived"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/projects/{project}/archive": {
+            "post": {
+                "operationId": "v1.projects.archive",
+                "summary": "Archive a project (owners and admins): it leaves the board and is kept, ready to restore",
+                "tags": [
+                    "Projects"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "description": "The project ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ProjectDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProjectDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/projects/{project}/restore": {
+            "post": {
+                "operationId": "v1.projects.restore",
+                "summary": "Restore an archived project to the stage it had (owners and admins)",
+                "tags": [
+                    "Projects"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "description": "The project ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ProjectDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProjectDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
         "/auth/login-code": {
             "post": {
                 "operationId": "v1.auth.login-code",
@@ -7469,6 +8627,160 @@
                         "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
+            }
+        },
+        "/slate/meta": {
+            "get": {
+                "operationId": "v1.slate.meta",
+                "summary": "The Slate's codes",
+                "tags": [
+                    "SlateMeta"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "stages": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "formats": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "genres": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "budgetTiers": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "origins": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "checklist": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "phase": {
+                                                                "type": "string"
+                                                            },
+                                                            "items": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "phase",
+                                                            "items"
+                                                        ]
+                                                    }
+                                                },
+                                                "limits": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "linksPerProject": {
+                                                            "type": "integer"
+                                                        },
+                                                        "optionsPerKind": {
+                                                            "type": "integer"
+                                                        },
+                                                        "board": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "linksPerProject",
+                                                        "optionsPerKind",
+                                                        "board"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "stages",
+                                                "formats",
+                                                "genres",
+                                                "budgetTiers",
+                                                "origins",
+                                                "checklist",
+                                                "limits"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
             }
         },
         "/me/sicala": {
@@ -10065,6 +11377,668 @@
                     "photo"
                 ],
                 "title": "ProfileResource"
+            },
+            "ProjectDetailResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "optionId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "hidden": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "optionId",
+                            "name",
+                            "hidden"
+                        ]
+                    },
+                    "genre": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "optionId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "hidden": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "optionId",
+                            "name",
+                            "hidden"
+                        ]
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "stageChangedAt": {
+                        "type": "string"
+                    },
+                    "origin": {
+                        "type": "string"
+                    },
+                    "budgetTier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "language": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "episodes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "territory": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "logline": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tagline": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "concept": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "whyNow": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "references": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "participants": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "packaging": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "createdBy": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": "string",
+                                "const": ""
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "checklist": {
+                        "type": "object",
+                        "properties": {
+                            "done": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer",
+                                "const": 27
+                            },
+                            "items": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        },
+                        "required": [
+                            "done",
+                            "total",
+                            "items"
+                        ]
+                    },
+                    "links": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "commentCount": {
+                        "type": "integer"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": "string"
+                    },
+                    "archivedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can": {
+                        "type": "object",
+                        "properties": {
+                            "update": {
+                                "type": "boolean"
+                            },
+                            "archive": {
+                                "type": "boolean"
+                            },
+                            "restore": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "update",
+                            "archive",
+                            "restore"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "format",
+                    "genre",
+                    "stage",
+                    "stageChangedAt",
+                    "origin",
+                    "budgetTier",
+                    "language",
+                    "episodes",
+                    "territory",
+                    "logline",
+                    "tagline",
+                    "concept",
+                    "whyNow",
+                    "references",
+                    "participants",
+                    "packaging",
+                    "notes",
+                    "createdBy",
+                    "checklist",
+                    "links",
+                    "commentCount",
+                    "createdAt",
+                    "updatedAt",
+                    "archivedAt",
+                    "can"
+                ],
+                "title": "ProjectDetailResource"
+            },
+            "ProjectOptionRequest": {
+                "type": "object",
+                "description": "Add (POST: name) or change (PATCH: name, hidden) a company's own format or genre (C7).",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 60
+                    },
+                    "hidden": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "title": "ProjectOptionRequest"
+            },
+            "ProjectOptionResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "hidden": {
+                        "type": "boolean"
+                    },
+                    "usage": {}
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "name",
+                    "hidden",
+                    "usage"
+                ],
+                "title": "ProjectOptionResource"
+            },
+            "ProjectRequest": {
+                "type": "object",
+                "description": "Create (POST) or change (PATCH) a project (P2-01, D6). On create, `title` and `format` are\nrequired; on change every field is optional. `stage` is refused: only the move changes it (D4).\n`format` and `genre` are `{code}` (built-in) or `{optionId}` (the company's own), never both (C7).",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 200
+                    },
+                    "format": {
+                        "type": "object",
+                        "properties": {
+                            "code": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "series",
+                                    "film",
+                                    "vertical",
+                                    "reality",
+                                    "docuseries",
+                                    "docufollow",
+                                    "documentary",
+                                    "other",
+                                    null
+                                ]
+                            },
+                            "optionId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    },
+                    "genre": {
+                        "type": "object",
+                        "properties": {
+                            "code": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "action",
+                                    "adventure",
+                                    "animation",
+                                    "anthology",
+                                    "biopic",
+                                    "comedy",
+                                    "coming_of_age",
+                                    "crime",
+                                    "documentary",
+                                    "drama",
+                                    "family",
+                                    "fantasy",
+                                    "historical",
+                                    "horror",
+                                    "musical",
+                                    "mystery",
+                                    "romance",
+                                    "sci_fi",
+                                    "sports",
+                                    "suspense",
+                                    "thriller",
+                                    "war",
+                                    "western",
+                                    "other",
+                                    null
+                                ]
+                            },
+                            "optionId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "origin": {
+                        "type": "string",
+                        "enum": [
+                            "internal",
+                            "external"
+                        ]
+                    },
+                    "budgetTier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "0_1m",
+                            "1_3m",
+                            "3_5m",
+                            "5_10m",
+                            "10_20m",
+                            "20m_plus",
+                            null
+                        ]
+                    },
+                    "language": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "episodes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "territory": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "logline": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 600
+                    },
+                    "tagline": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    },
+                    "concept": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10000
+                    },
+                    "whyNow": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10000
+                    },
+                    "references": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10000
+                    },
+                    "participants": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10000
+                    },
+                    "packaging": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10000
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10000
+                    }
+                },
+                "required": [
+                    "title",
+                    "format"
+                ],
+                "title": "ProjectRequest"
+            },
+            "ProjectResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "optionId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "hidden": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "optionId",
+                            "name",
+                            "hidden"
+                        ]
+                    },
+                    "genre": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "optionId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "hidden": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "optionId",
+                            "name",
+                            "hidden"
+                        ]
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "stageChangedAt": {
+                        "type": "string"
+                    },
+                    "origin": {
+                        "type": "string"
+                    },
+                    "budgetTier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "logline": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tagline": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "checklist": {
+                        "type": "object",
+                        "properties": {
+                            "done": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer",
+                                "const": 27
+                            }
+                        },
+                        "required": [
+                            "done",
+                            "total"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": "string"
+                    },
+                    "archivedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "format",
+                    "genre",
+                    "stage",
+                    "stageChangedAt",
+                    "origin",
+                    "budgetTier",
+                    "logline",
+                    "tagline",
+                    "checklist",
+                    "createdAt",
+                    "updatedAt",
+                    "archivedAt"
+                ],
+                "title": "ProjectResource"
             },
             "RenameConversationRequest": {
                 "type": "object",

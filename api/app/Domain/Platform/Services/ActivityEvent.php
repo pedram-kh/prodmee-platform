@@ -45,10 +45,29 @@ enum ActivityEvent: string
     case AccountEnabled = 'auth.enabled';
     case DeviceSignedOut = 'auth.device_signed_out';
     case MemberLeft = 'member.left';
+    // P2-01: projects (the Slate). Ids and codes only; the project's title is read when shown.
+    case ProjectCreated = 'project.created';
+    case ProjectUpdated = 'project.updated';
+    case ProjectStageChanged = 'project.stage_changed';
+    case ProjectArchived = 'project.archived';
+    case ProjectRestored = 'project.restored';
+    case ProjectChecklistChanged = 'project.checklist_changed';
+    case ProjectCommentDeleted = 'project.comment_deleted';
+    case ProjectLinkAdded = 'project.link_added';
+    case ProjectLinkRemoved = 'project.link_removed';
+    // P2-01 (C7): a company's own formats and genres. Kind and id only, never the name.
+    case SlateOptionCreated = 'slate.option_created';
+    case SlateOptionRenamed = 'slate.option_renamed';
+    case SlateOptionHidden = 'slate.option_hidden';
+    case SlateOptionShown = 'slate.option_shown';
+    case SlateOptionDeleted = 'slate.option_deleted';
 
     private const ROLES = 'enum:owner,admin,member,external';
 
-    private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member';
+    private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project';
+
+    /** The fields of a project a person edits, by their activity names (P2-01). */
+    private const PROJECT_FIELDS = 'list:title,format,genre,origin,budget_tier,language,episodes,territory,logline,tagline,concept,why_now,references,participants,packaging,notes';
 
     /** @return list<'company'|'account'|'platform'> */
     public function tables(): array
@@ -86,8 +105,23 @@ enum ActivityEvent: string
             // Tool names and statuses only: never an argument value or conversation text (C3).
             self::SicalaToolProposed, self::SicalaToolConfirmed, self::SicalaToolExecuted => ['tool' => self::TOOLS],
             self::SicalaToolRejected, self::SicalaToolFailed => ['tool' => self::TOOLS, 'reason' => 'enum:superseded,expired,policy,invalid,error,person'],
+            self::ProjectUpdated => ['fields' => self::PROJECT_FIELDS],
+            self::ProjectStageChanged => ['from' => self::slateEnum('stages'), 'to' => self::slateEnum('stages')],
+            self::ProjectChecklistChanged => ['item' => self::slateEnum('checklist'), 'done' => 'bool'],
+            self::SlateOptionCreated, self::SlateOptionRenamed, self::SlateOptionHidden, self::SlateOptionShown, self::SlateOptionDeleted => ['kind' => 'enum:format,genre'],
             default => [],
         };
+    }
+
+    /** A Slate list from config/prodmee/slate.php as an enum rule (stages, or the checklist's item keys). */
+    private static function slateEnum(string $list): string
+    {
+        $values = config("prodmee.slate.$list");
+        if ($list === 'checklist' && is_array($values)) {
+            $values = array_merge(...array_values(array_filter($values, 'is_array')));
+        }
+
+        return 'enum:'.implode(',', array_filter(is_array($values) ? $values : [], 'is_string'));
     }
 
     /** @return list<string> event codes recorded in this table, for filters */

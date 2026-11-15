@@ -18,6 +18,9 @@ use App\Domain\Sicala\Http\Controllers\CompanyKeyController;
 use App\Domain\Sicala\Http\Controllers\ConversationsController;
 use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
+use App\Domain\Slate\Http\Controllers\ProjectOptionsController;
+use App\Domain\Slate\Http\Controllers\ProjectsController;
+use App\Domain\Slate\Http\Controllers\SlateMetaController;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
 use App\Domain\Tenancy\Http\Controllers\CompanyActivityController;
 use App\Domain\Tenancy\Http\Controllers\CompanyController;
@@ -139,6 +142,23 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/invitations', [InvitationsController::class, 'store'])->name('invitations.store');
         Route::post('/invitations/{invitation}/resend', [InvitationsController::class, 'resend'])->whereUuid('invitation')->name('invitations.resend');
         Route::post('/invitations/{invitation}/revoke', [InvitationsController::class, 'revoke'])->whereUuid('invitation')->name('invitations.revoke');
+    });
+
+    // The Slate (P2-01): projects of the company named in X-Company, the board's lists, and the
+    // company's own formats and genres. {project} resolves through ProjectAccess (404 otherwise).
+    Route::middleware('company')->name('v1.')->group(function () {
+        Route::get('/slate/meta', SlateMetaController::class)->name('slate.meta');
+        Route::get('/slate/options', [ProjectOptionsController::class, 'index'])->name('slate.options.index');
+        Route::post('/slate/options/{kind}', [ProjectOptionsController::class, 'store'])->whereIn('kind', ['formats', 'genres'])->name('slate.options.store');
+        Route::patch('/slate/options/{kind}/{option}', [ProjectOptionsController::class, 'update'])->whereIn('kind', ['formats', 'genres'])->whereUuid('option')->name('slate.options.update');
+        Route::delete('/slate/options/{kind}/{option}', [ProjectOptionsController::class, 'destroy'])->whereIn('kind', ['formats', 'genres'])->whereUuid('option')->name('slate.options.destroy');
+
+        Route::get('/projects', [ProjectsController::class, 'index'])->name('projects.index');
+        Route::post('/projects', [ProjectsController::class, 'store'])->name('projects.store');
+        Route::get('/projects/{project}', [ProjectsController::class, 'show'])->whereUuid('project')->name('projects.show');
+        Route::patch('/projects/{project}', [ProjectsController::class, 'update'])->whereUuid('project')->name('projects.update');
+        Route::post('/projects/{project}/archive', [ProjectsController::class, 'archive'])->whereUuid('project')->name('projects.archive');
+        Route::post('/projects/{project}/restore', [ProjectsController::class, 'restore'])->whereUuid('project')->name('projects.restore');
     });
 
     // Accepting an invitation, by its link token: no X-Company yet (tenancy.md X11).

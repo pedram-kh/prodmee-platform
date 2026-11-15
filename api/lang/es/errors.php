@@ -43,4 +43,7 @@ return [
     'cannot_disable_self' => 'No puedes desactivar tu propia cuenta.',
     'last_platform_admin' => 'Es el último administrador de plataforma activo. Crea otro administrador primero.',
     'last_owner_account' => 'Esta cuenta es la última propietaria de una empresa. Haz propietario a otra persona allí primero.',
+    'project_archived' => 'Este proyecto está archivado. Restáuralo primero.',
+    'stage_conflict' => 'Alguien movió este proyecto antes que tú. Se muestra donde está ahora.',
+    'option_in_use' => 'Hay proyectos que usan esta opción, así que no se puede eliminar. Ocúltala en su lugar.',
 ];

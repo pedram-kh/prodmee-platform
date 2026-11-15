@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Domain\Slate\Http\Requests;
+
+use App\Domain\Slate\Services\SlateLists;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * The projects list and the board (P2-01, D6; 04-API-DESIGN filters): search, stage, format and
+ * genre (a built-in code or an option id), origin, budget, archived; sort; cursor pages of at most
+ * 100.
+ */
+final class ListProjectsRequest extends FormRequest
+{
+    public const SORTS = ['-stageChangedAt', 'title', '-createdAt', '-updatedAt'];
+
+    /** @return array<string, mixed> */
+    public function rules(): array
+    {
+        $lists = app(SlateLists::class);
+        $codeOrUuid = fn (array $codes) => ['sometimes', 'string', 'max:36', function (string $attribute, mixed $value, \Closure $fail) use ($codes): void {
+            if (! is_string($value) || (! in_array($value, $codes, true) && ! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value))) {
+                $fail(__('validation.in', ['attribute' => $attribute]));
+            }
+        }];
+
+        return [
+            'filter' => ['sometimes', 'array:q,stage,format,genre,origin,budgetTier,archived'],
+            'filter.q' => ['sometimes', 'string', 'max:200'],
+            'filter.stage' => ['sometimes', 'string', Rule::in($lists->stages())],
+            'filter.format' => $codeOrUuid($lists->formats()),
+            'filter.genre' => $codeOrUuid($lists->genres()),
+            'filter.origin' => ['sometimes', 'string', Rule::in(['internal', 'external', 'content'])],
+            'filter.budgetTier' => ['sometimes', 'string', Rule::in($lists->budgetTiers())],
+            'filter.archived' => ['sometimes', 'string', Rule::in(['only'])],
+            'sort' => ['sometimes', 'string', Rule::in(self::SORTS)],
+            'cursor' => ['sometimes', 'string', 'max:500'],
+            'limit' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ];
+    }
+
+    public function filter(string $name): ?string
+    {
+        $value = $this->input("filter.$name");
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function sort(): string
+    {
+        return $this->string('sort', '-stageChangedAt')->toString();
+    }
+
+    public function limit(): int
+    {
+        return $this->integer('limit', 50);
+    }
+}

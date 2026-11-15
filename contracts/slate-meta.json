@@ -1,0 +1,20 @@
+{
+  "stages": ["idea", "development", "packaging", "financing", "preproduction", "production", "postproduction", "delivered"],
+  "formats": ["series", "film", "vertical", "reality", "docuseries", "docufollow", "documentary", "other"],
+  "genres": [
+    "action", "adventure", "animation", "anthology", "biopic", "comedy", "coming_of_age", "crime",
+    "documentary", "drama", "family", "fantasy", "historical", "horror", "musical", "mystery",
+    "romance", "sci_fi", "sports", "suspense", "thriller", "war", "western", "other"
+  ],
+  "budgetTiers": ["0_1m", "1_3m", "3_5m", "5_10m", "10_20m", "20m_plus"],
+  "origins": ["internal", "external"],
+  "checklist": [
+    { "phase": "development", "items": ["dev_deck", "dev_bible", "dev_script", "dev_rights", "dev_pkg"] },
+    { "phase": "financing", "items": ["fin_topsheet", "fin_budget", "fin_plan", "fin_deal", "fin_green"] },
+    { "phase": "preproduction", "items": ["pre_cast", "pre_crew", "pre_loc", "pre_equip", "pre_sched", "pre_legal"] },
+    { "phase": "production", "items": ["prod_shoot", "prod_dailies"] },
+    { "phase": "postproduction", "items": ["post_edit", "post_sound", "post_music", "post_color", "post_vfx", "post_deliver", "post_mkt"] },
+    { "phase": "delivery", "items": ["del_screen", "del_dist"] }
+  ],
+  "limits": { "linksPerProject": 50, "optionsPerKind": 50, "board": 500 }
+}

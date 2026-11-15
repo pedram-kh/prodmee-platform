@@ -475,6 +475,333 @@ export interface ProfileResource {
 }
 
 /**
+ * @nullable
+ */
+export type ProjectDetailResourceFormat = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  optionId: string | null
+  /** @nullable */
+  name: string | null
+  hidden: boolean
+} | null
+
+/**
+ * @nullable
+ */
+export type ProjectDetailResourceGenre = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  optionId: string | null
+  /** @nullable */
+  name: string | null
+  hidden: boolean
+} | null
+
+/**
+ * @nullable
+ */
+export type ProjectDetailResourceCreatedBy = {
+  /** @nullable */
+  id: string | null
+  name: ''
+} | null
+
+export type ProjectDetailResourceChecklist = {
+  done: number
+  total: 27
+  items: unknown[]
+}
+
+export type ProjectDetailResourceCan = {
+  update: boolean
+  archive: boolean
+  restore: boolean
+}
+
+export interface ProjectDetailResource {
+  id: string
+  title: string
+  /** @nullable */
+  format: ProjectDetailResourceFormat
+  /** @nullable */
+  genre: ProjectDetailResourceGenre
+  stage: string
+  stageChangedAt: string
+  origin: string
+  /** @nullable */
+  budgetTier: string | null
+  /** @nullable */
+  language: string | null
+  /** @nullable */
+  episodes: string | null
+  /** @nullable */
+  territory: string | null
+  /** @nullable */
+  logline: string | null
+  /** @nullable */
+  tagline: string | null
+  /** @nullable */
+  concept: string | null
+  /** @nullable */
+  whyNow: string | null
+  /** @nullable */
+  references: string | null
+  /** @nullable */
+  participants: string | null
+  /** @nullable */
+  packaging: string | null
+  /** @nullable */
+  notes: string | null
+  /** @nullable */
+  createdBy: ProjectDetailResourceCreatedBy
+  checklist: ProjectDetailResourceChecklist
+  links: unknown[]
+  commentCount: number
+  createdAt: string
+  updatedAt: string
+  /** @nullable */
+  archivedAt: string | null
+  can: ProjectDetailResourceCan
+}
+
+/**
+ * Add (POST: name) or change (PATCH: name, hidden) a company's own format or genre (C7).
+ */
+export interface ProjectOptionRequest {
+  /**
+   * @maxLength 60
+   * @pattern \S
+   */
+  name: string
+  hidden?: boolean
+}
+
+export interface ProjectOptionResource {
+  id: string
+  kind: string
+  name: string
+  hidden: boolean
+  usage: unknown
+}
+
+/**
+ * @nullable
+ */
+export type ProjectRequestFormatCode =
+  (typeof ProjectRequestFormatCode)[keyof typeof ProjectRequestFormatCode] | null
+
+export const ProjectRequestFormatCode = {
+  series: 'series',
+  film: 'film',
+  vertical: 'vertical',
+  reality: 'reality',
+  docuseries: 'docuseries',
+  docufollow: 'docufollow',
+  documentary: 'documentary',
+  other: 'other',
+} as const
+
+export type ProjectRequestFormat = {
+  /** @nullable */
+  code?: ProjectRequestFormatCode
+  /** @nullable */
+  optionId?: string | null
+}
+
+/**
+ * @nullable
+ */
+export type ProjectRequestGenreCode =
+  (typeof ProjectRequestGenreCode)[keyof typeof ProjectRequestGenreCode] | null
+
+export const ProjectRequestGenreCode = {
+  action: 'action',
+  adventure: 'adventure',
+  animation: 'animation',
+  anthology: 'anthology',
+  biopic: 'biopic',
+  comedy: 'comedy',
+  coming_of_age: 'coming_of_age',
+  crime: 'crime',
+  documentary: 'documentary',
+  drama: 'drama',
+  family: 'family',
+  fantasy: 'fantasy',
+  historical: 'historical',
+  horror: 'horror',
+  musical: 'musical',
+  mystery: 'mystery',
+  romance: 'romance',
+  sci_fi: 'sci_fi',
+  sports: 'sports',
+  suspense: 'suspense',
+  thriller: 'thriller',
+  war: 'war',
+  western: 'western',
+  other: 'other',
+} as const
+
+export type ProjectRequestGenre = {
+  /** @nullable */
+  code?: ProjectRequestGenreCode
+  /** @nullable */
+  optionId?: string | null
+}
+
+export type ProjectRequestOrigin = (typeof ProjectRequestOrigin)[keyof typeof ProjectRequestOrigin]
+
+export const ProjectRequestOrigin = {
+  internal: 'internal',
+  external: 'external',
+} as const
+
+/**
+ * @nullable
+ */
+export type ProjectRequestBudgetTier =
+  (typeof ProjectRequestBudgetTier)[keyof typeof ProjectRequestBudgetTier] | null
+
+export const ProjectRequestBudgetTier = {
+  '0_1m': '0_1m',
+  '1_3m': '1_3m',
+  '3_5m': '3_5m',
+  '5_10m': '5_10m',
+  '10_20m': '10_20m',
+  '20m_plus': '20m_plus',
+} as const
+
+/**
+ * Create (POST) or change (PATCH) a project (P2-01, D6). On create, `title` and `format` are
+ * required; on change every field is optional. `stage` is refused: only the move changes it (D4).
+ * `format` and `genre` are `{code}` (built-in) or `{optionId}` (the company's own), never both (C7).
+ */
+export interface ProjectRequest {
+  /**
+   * @maxLength 200
+   * @pattern \S
+   */
+  title: string
+  format: ProjectRequestFormat
+  genre?: ProjectRequestGenre
+  stage?: string
+  origin?: ProjectRequestOrigin
+  /** @nullable */
+  budgetTier?: ProjectRequestBudgetTier
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  language?: string | null
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  episodes?: string | null
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  territory?: string | null
+  /**
+   * @maxLength 600
+   * @nullable
+   */
+  logline?: string | null
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  tagline?: string | null
+  /**
+   * @maxLength 10000
+   * @nullable
+   */
+  concept?: string | null
+  /**
+   * @maxLength 10000
+   * @nullable
+   */
+  whyNow?: string | null
+  /**
+   * @maxLength 10000
+   * @nullable
+   */
+  references?: string | null
+  /**
+   * @maxLength 10000
+   * @nullable
+   */
+  participants?: string | null
+  /**
+   * @maxLength 10000
+   * @nullable
+   */
+  packaging?: string | null
+  /**
+   * @maxLength 10000
+   * @nullable
+   */
+  notes?: string | null
+}
+
+/**
+ * @nullable
+ */
+export type ProjectResourceFormat = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  optionId: string | null
+  /** @nullable */
+  name: string | null
+  hidden: boolean
+} | null
+
+/**
+ * @nullable
+ */
+export type ProjectResourceGenre = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  optionId: string | null
+  /** @nullable */
+  name: string | null
+  hidden: boolean
+} | null
+
+export type ProjectResourceChecklist = {
+  done: number
+  total: 27
+}
+
+export interface ProjectResource {
+  id: string
+  title: string
+  /** @nullable */
+  format: ProjectResourceFormat
+  /** @nullable */
+  genre: ProjectResourceGenre
+  stage: string
+  stageChangedAt: string
+  origin: string
+  /** @nullable */
+  budgetTier: string | null
+  /** @nullable */
+  logline: string | null
+  /** @nullable */
+  tagline: string | null
+  checklist: ProjectResourceChecklist
+  createdAt: string
+  updatedAt: string
+  /** @nullable */
+  archivedAt: string | null
+}
+
+/**
  * Rename a conversation (P1-06, C7).
  */
 export interface RenameConversationRequest {
@@ -1761,6 +2088,20 @@ export const V1CompanyActivityEvent = {
   companysuspended: 'company.suspended',
   companyreactivated: 'company.reactivated',
   memberleft: 'member.left',
+  projectcreated: 'project.created',
+  projectupdated: 'project.updated',
+  projectstage_changed: 'project.stage_changed',
+  projectarchived: 'project.archived',
+  projectrestored: 'project.restored',
+  projectchecklist_changed: 'project.checklist_changed',
+  projectcomment_deleted: 'project.comment_deleted',
+  projectlink_added: 'project.link_added',
+  projectlink_removed: 'project.link_removed',
+  slateoption_created: 'slate.option_created',
+  slateoption_renamed: 'slate.option_renamed',
+  slateoption_hidden: 'slate.option_hidden',
+  slateoption_shown: 'slate.option_shown',
+  slateoption_deleted: 'slate.option_deleted',
 } as const
 
 export type V1CompanyActivity200Meta = {
@@ -3885,6 +4226,403 @@ export type V1ProfilesShow200 = {
   data: ProfileResource
 }
 
+export type V1SlateOptionsIndex200DataFormatsItem = {
+  id: string
+  kind: string
+  name: string
+  hidden: boolean
+  usage: number
+}
+
+export type V1SlateOptionsIndex200DataGenresItem = {
+  id: string
+  kind: string
+  name: string
+  hidden: boolean
+  usage: number
+}
+
+export type V1SlateOptionsIndex200Data = {
+  formats: V1SlateOptionsIndex200DataFormatsItem[]
+  genres: V1SlateOptionsIndex200DataGenresItem[]
+}
+
+export type V1SlateOptionsIndex200 = {
+  data: V1SlateOptionsIndex200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1SlateOptionsIndex403ErrorCode =
+  (typeof V1SlateOptionsIndex403ErrorCode)[keyof typeof V1SlateOptionsIndex403ErrorCode]
+
+export const V1SlateOptionsIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1SlateOptionsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1SlateOptionsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1SlateOptionsIndex403 = {
+  error: V1SlateOptionsIndex403Error
+}
+
+export type V1SlateOptionsStore201 = {
+  data: ProjectOptionResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1SlateOptionsStore403ErrorCode =
+  (typeof V1SlateOptionsStore403ErrorCode)[keyof typeof V1SlateOptionsStore403ErrorCode]
+
+export const V1SlateOptionsStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1SlateOptionsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1SlateOptionsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1SlateOptionsStore403 = {
+  error: V1SlateOptionsStore403Error
+}
+
+export type V1SlateOptionsUpdate200 = {
+  data: ProjectOptionResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1SlateOptionsUpdate403ErrorCode =
+  (typeof V1SlateOptionsUpdate403ErrorCode)[keyof typeof V1SlateOptionsUpdate403ErrorCode]
+
+export const V1SlateOptionsUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1SlateOptionsUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1SlateOptionsUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1SlateOptionsUpdate403 = {
+  error: V1SlateOptionsUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1SlateOptionsDestroy403ErrorCode =
+  (typeof V1SlateOptionsDestroy403ErrorCode)[keyof typeof V1SlateOptionsDestroy403ErrorCode]
+
+export const V1SlateOptionsDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1SlateOptionsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1SlateOptionsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1SlateOptionsDestroy403 = {
+  error: V1SlateOptionsDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1SlateOptionsDestroy409ErrorCode =
+  (typeof V1SlateOptionsDestroy409ErrorCode)[keyof typeof V1SlateOptionsDestroy409ErrorCode]
+
+export const V1SlateOptionsDestroy409ErrorCode = {
+  option_in_use: 'option_in_use',
+} as const
+
+export type V1SlateOptionsDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1SlateOptionsDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1SlateOptionsDestroy409 = {
+  error: V1SlateOptionsDestroy409Error
+}
+
+export type V1ProjectsIndexParams = {
+  /** @maxLength 200 */
+  'filter[q]'?: string
+  'filter[stage]'?: V1ProjectsIndexFilterStage
+  /** @maxLength 36 */
+  'filter[format]'?: string
+  /** @maxLength 36 */
+  'filter[genre]'?: string
+  'filter[origin]'?: V1ProjectsIndexFilterOrigin
+  'filter[budgetTier]'?: V1ProjectsIndexFilterBudgetTier
+  'filter[archived]'?: V1ProjectsIndexFilterArchived
+  sort?: V1ProjectsIndexSort
+  /** @maxLength 500 */
+  cursor?: string
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
+
+export type V1ProjectsIndexFilterStage =
+  (typeof V1ProjectsIndexFilterStage)[keyof typeof V1ProjectsIndexFilterStage]
+
+export const V1ProjectsIndexFilterStage = {
+  idea: 'idea',
+  development: 'development',
+  packaging: 'packaging',
+  financing: 'financing',
+  preproduction: 'preproduction',
+  production: 'production',
+  postproduction: 'postproduction',
+  delivered: 'delivered',
+} as const
+
+export type V1ProjectsIndexFilterOrigin =
+  (typeof V1ProjectsIndexFilterOrigin)[keyof typeof V1ProjectsIndexFilterOrigin]
+
+export const V1ProjectsIndexFilterOrigin = {
+  internal: 'internal',
+  external: 'external',
+  content: 'content',
+} as const
+
+export type V1ProjectsIndexFilterBudgetTier =
+  (typeof V1ProjectsIndexFilterBudgetTier)[keyof typeof V1ProjectsIndexFilterBudgetTier]
+
+export const V1ProjectsIndexFilterBudgetTier = {
+  '0_1m': '0_1m',
+  '1_3m': '1_3m',
+  '3_5m': '3_5m',
+  '5_10m': '5_10m',
+  '10_20m': '10_20m',
+  '20m_plus': '20m_plus',
+} as const
+
+export type V1ProjectsIndexFilterArchived =
+  (typeof V1ProjectsIndexFilterArchived)[keyof typeof V1ProjectsIndexFilterArchived]
+
+export const V1ProjectsIndexFilterArchived = {
+  only: 'only',
+} as const
+
+export type V1ProjectsIndexSort = (typeof V1ProjectsIndexSort)[keyof typeof V1ProjectsIndexSort]
+
+export const V1ProjectsIndexSort = {
+  '-stageChangedAt': '-stageChangedAt',
+  title: 'title',
+  '-createdAt': '-createdAt',
+  '-updatedAt': '-updatedAt',
+} as const
+
+export type V1ProjectsIndex200Meta = {
+  /** @nullable */
+  nextCursor: string | null
+}
+
+export type V1ProjectsIndex200 = {
+  data: ProjectResource[]
+  meta: V1ProjectsIndex200Meta
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsIndex403ErrorCode =
+  (typeof V1ProjectsIndex403ErrorCode)[keyof typeof V1ProjectsIndex403ErrorCode]
+
+export const V1ProjectsIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsIndex403 = {
+  error: V1ProjectsIndex403Error
+}
+
+export type V1ProjectsStore201 = {
+  data: ProjectDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsStore403ErrorCode =
+  (typeof V1ProjectsStore403ErrorCode)[keyof typeof V1ProjectsStore403ErrorCode]
+
+export const V1ProjectsStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsStore403 = {
+  error: V1ProjectsStore403Error
+}
+
+export type V1ProjectsShow200 = {
+  data: ProjectDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShow403ErrorCode =
+  (typeof V1ProjectsShow403ErrorCode)[keyof typeof V1ProjectsShow403ErrorCode]
+
+export const V1ProjectsShow403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShow403 = {
+  error: V1ProjectsShow403Error
+}
+
+export type V1ProjectsUpdate200 = {
+  data: ProjectDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsUpdate403ErrorCode =
+  (typeof V1ProjectsUpdate403ErrorCode)[keyof typeof V1ProjectsUpdate403ErrorCode]
+
+export const V1ProjectsUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsUpdate403 = {
+  error: V1ProjectsUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsUpdate409ErrorCode =
+  (typeof V1ProjectsUpdate409ErrorCode)[keyof typeof V1ProjectsUpdate409ErrorCode]
+
+export const V1ProjectsUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsUpdate409 = {
+  error: V1ProjectsUpdate409Error
+}
+
+export type V1ProjectsArchive200 = {
+  data: ProjectDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsArchive403ErrorCode =
+  (typeof V1ProjectsArchive403ErrorCode)[keyof typeof V1ProjectsArchive403ErrorCode]
+
+export const V1ProjectsArchive403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsArchive403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsArchive403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsArchive403 = {
+  error: V1ProjectsArchive403Error
+}
+
+export type V1ProjectsRestore200 = {
+  data: ProjectDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsRestore403ErrorCode =
+  (typeof V1ProjectsRestore403ErrorCode)[keyof typeof V1ProjectsRestore403ErrorCode]
+
+export const V1ProjectsRestore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsRestore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsRestore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsRestore403 = {
+  error: V1ProjectsRestore403Error
+}
+
 export type V1AuthLoginCode202Data = {
   status: 'accepted'
 }
@@ -4135,6 +4873,52 @@ export type V1MeSignIns200Meta = {
 export type V1MeSignIns200 = {
   data: V1MeSignIns200DataItem[]
   meta: V1MeSignIns200Meta
+}
+
+export type V1SlateMeta200DataChecklistItem = {
+  phase: string
+  items: string[]
+}
+
+export type V1SlateMeta200DataLimits = {
+  linksPerProject: number
+  optionsPerKind: number
+  board: number
+}
+
+export type V1SlateMeta200Data = {
+  stages: string[]
+  formats: string[]
+  genres: string[]
+  budgetTiers: string[]
+  origins: string[]
+  checklist: V1SlateMeta200DataChecklistItem[]
+  limits: V1SlateMeta200DataLimits
+}
+
+export type V1SlateMeta200 = {
+  data: V1SlateMeta200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1SlateMeta403ErrorCode =
+  (typeof V1SlateMeta403ErrorCode)[keyof typeof V1SlateMeta403ErrorCode]
+
+export const V1SlateMeta403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1SlateMeta403Error = {
+  /** Stable machine-readable error code. */
+  code: V1SlateMeta403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1SlateMeta403 = {
+  error: V1SlateMeta403Error
 }
 
 export type V1MeSicalaStatus200Data = {
@@ -8367,6 +9151,605 @@ export const v1ProfilesShow = async (
   })
 }
 
+export type v1SlateOptionsIndexResponse200 = {
+  data: V1SlateOptionsIndex200
+  status: 200
+}
+
+export type v1SlateOptionsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1SlateOptionsIndexResponse403 = {
+  data: V1SlateOptionsIndex403
+  status: 403
+}
+
+export type v1SlateOptionsIndexResponseSuccess = v1SlateOptionsIndexResponse200 & {
+  headers: Headers
+}
+export type v1SlateOptionsIndexResponseError = (
+  v1SlateOptionsIndexResponse401 | v1SlateOptionsIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1SlateOptionsIndexResponse =
+  v1SlateOptionsIndexResponseSuccess | v1SlateOptionsIndexResponseError
+
+export const getV1SlateOptionsIndexUrl = () => {
+  return `/api/v1/slate/options`
+}
+
+/**
+ * @summary The company's own formats and genres, with how many projects use each
+ */
+export const v1SlateOptionsIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1SlateOptionsIndexResponse> => {
+  return apiFetch<v1SlateOptionsIndexResponse>(getV1SlateOptionsIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1SlateOptionsStoreResponse201 = {
+  data: V1SlateOptionsStore201
+  status: 201
+}
+
+export type v1SlateOptionsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1SlateOptionsStoreResponse403 = {
+  data: V1SlateOptionsStore403
+  status: 403
+}
+
+export type v1SlateOptionsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1SlateOptionsStoreResponseSuccess = v1SlateOptionsStoreResponse201 & {
+  headers: Headers
+}
+export type v1SlateOptionsStoreResponseError = (
+  v1SlateOptionsStoreResponse401 | v1SlateOptionsStoreResponse403 | v1SlateOptionsStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1SlateOptionsStoreResponse =
+  v1SlateOptionsStoreResponseSuccess | v1SlateOptionsStoreResponseError
+
+export const getV1SlateOptionsStoreUrl = (kind: string) => {
+  return `/api/v1/slate/options/${kind}`
+}
+
+/**
+ * @summary Add a format or genre of your company's own (owners and admins)
+ */
+export const v1SlateOptionsStore = async (
+  kind: string,
+  projectOptionRequest: ProjectOptionRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1SlateOptionsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1SlateOptionsStoreResponse>(getV1SlateOptionsStoreUrl(kind), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(projectOptionRequest),
+  })
+}
+
+export type v1SlateOptionsUpdateResponse200 = {
+  data: V1SlateOptionsUpdate200
+  status: 200
+}
+
+export type v1SlateOptionsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1SlateOptionsUpdateResponse403 = {
+  data: V1SlateOptionsUpdate403
+  status: 403
+}
+
+export type v1SlateOptionsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1SlateOptionsUpdateResponseSuccess = v1SlateOptionsUpdateResponse200 & {
+  headers: Headers
+}
+export type v1SlateOptionsUpdateResponseError = (
+  | v1SlateOptionsUpdateResponse401
+  | v1SlateOptionsUpdateResponse403
+  | v1SlateOptionsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1SlateOptionsUpdateResponse =
+  v1SlateOptionsUpdateResponseSuccess | v1SlateOptionsUpdateResponseError
+
+export const getV1SlateOptionsUpdateUrl = (kind: string, option: string) => {
+  return `/api/v1/slate/options/${kind}/${option}`
+}
+
+/**
+ * @summary Rename, hide or show one (owners and admins). A rename shows on every project at once
+ */
+export const v1SlateOptionsUpdate = async (
+  kind: string,
+  option: string,
+  projectOptionRequest: ProjectOptionRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1SlateOptionsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1SlateOptionsUpdateResponse>(getV1SlateOptionsUpdateUrl(kind, option), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(projectOptionRequest),
+  })
+}
+
+export type v1SlateOptionsDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1SlateOptionsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1SlateOptionsDestroyResponse403 = {
+  data: V1SlateOptionsDestroy403
+  status: 403
+}
+
+export type v1SlateOptionsDestroyResponse409 = {
+  data: V1SlateOptionsDestroy409
+  status: 409
+}
+
+export type v1SlateOptionsDestroyResponseSuccess = v1SlateOptionsDestroyResponse204 & {
+  headers: Headers
+}
+export type v1SlateOptionsDestroyResponseError = (
+  | v1SlateOptionsDestroyResponse401
+  | v1SlateOptionsDestroyResponse403
+  | v1SlateOptionsDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1SlateOptionsDestroyResponse =
+  v1SlateOptionsDestroyResponseSuccess | v1SlateOptionsDestroyResponseError
+
+export const getV1SlateOptionsDestroyUrl = (kind: string, option: string) => {
+  return `/api/v1/slate/options/${kind}/${option}`
+}
+
+/**
+ * @summary Delete one that no project uses (owners and admins); in use, hide it instead
+ */
+export const v1SlateOptionsDestroy = async (
+  kind: string,
+  option: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1SlateOptionsDestroyResponse> => {
+  return apiFetch<v1SlateOptionsDestroyResponse>(getV1SlateOptionsDestroyUrl(kind, option), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1ProjectsIndexResponse200 = {
+  data: V1ProjectsIndex200
+  status: 200
+}
+
+export type v1ProjectsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsIndexResponse403 = {
+  data: V1ProjectsIndex403
+  status: 403
+}
+
+export type v1ProjectsIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsIndexResponseSuccess = v1ProjectsIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsIndexResponseError = (
+  v1ProjectsIndexResponse401 | v1ProjectsIndexResponse403 | v1ProjectsIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsIndexResponse = v1ProjectsIndexResponseSuccess | v1ProjectsIndexResponseError
+
+export const getV1ProjectsIndexUrl = (params?: V1ProjectsIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0 ? `/api/v1/projects?${stringifiedParams}` : `/api/v1/projects`
+}
+
+/**
+ * @summary The projects you can see: search, filters, sort, cursor pages (the board and the list).
+An external gets an empty list until P2-02
+ */
+export const v1ProjectsIndex = async (
+  params?: V1ProjectsIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsIndexResponse> => {
+  return apiFetch<v1ProjectsIndexResponse>(getV1ProjectsIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsStoreResponse201 = {
+  data: V1ProjectsStore201
+  status: 201
+}
+
+export type v1ProjectsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsStoreResponse403 = {
+  data: V1ProjectsStore403
+  status: 403
+}
+
+export type v1ProjectsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsStoreResponseSuccess = v1ProjectsStoreResponse201 & {
+  headers: Headers
+}
+export type v1ProjectsStoreResponseError = (
+  v1ProjectsStoreResponse401 | v1ProjectsStoreResponse403 | v1ProjectsStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsStoreResponse = v1ProjectsStoreResponseSuccess | v1ProjectsStoreResponseError
+
+export const getV1ProjectsStoreUrl = () => {
+  return `/api/v1/projects`
+}
+
+/**
+ * @summary Create a project at the Idea stage (owners, admins and members)
+ */
+export const v1ProjectsStore = async (
+  projectRequest: ProjectRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsStoreResponse>(getV1ProjectsStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(projectRequest),
+  })
+}
+
+export type v1ProjectsShowResponse200 = {
+  data: V1ProjectsShow200
+  status: 200
+}
+
+export type v1ProjectsShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShowResponse403 = {
+  data: V1ProjectsShow403
+  status: 403
+}
+
+export type v1ProjectsShowResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShowResponseSuccess = v1ProjectsShowResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsShowResponseError = (
+  v1ProjectsShowResponse401 | v1ProjectsShowResponse403 | v1ProjectsShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShowResponse = v1ProjectsShowResponseSuccess | v1ProjectsShowResponseError
+
+export const getV1ProjectsShowUrl = (project: string) => {
+  return `/api/v1/projects/${project}`
+}
+
+/**
+ * @summary A project's page: every field, the checklist with who and when, links, the comment count
+ */
+export const v1ProjectsShow = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShowResponse> => {
+  return apiFetch<v1ProjectsShowResponse>(getV1ProjectsShowUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsUpdateResponse200 = {
+  data: V1ProjectsUpdate200
+  status: 200
+}
+
+export type v1ProjectsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsUpdateResponse403 = {
+  data: V1ProjectsUpdate403
+  status: 403
+}
+
+export type v1ProjectsUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsUpdateResponse409 = {
+  data: V1ProjectsUpdate409
+  status: 409
+}
+
+export type v1ProjectsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsUpdateResponseSuccess = v1ProjectsUpdateResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsUpdateResponseError = (
+  | v1ProjectsUpdateResponse401
+  | v1ProjectsUpdateResponse403
+  | v1ProjectsUpdateResponse404
+  | v1ProjectsUpdateResponse409
+  | v1ProjectsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsUpdateResponse =
+  v1ProjectsUpdateResponseSuccess | v1ProjectsUpdateResponseError
+
+export const getV1ProjectsUpdateUrl = (project: string) => {
+  return `/api/v1/projects/${project}`
+}
+
+/**
+ * @summary Change a project's fields (never its stage: use the move)
+ */
+export const v1ProjectsUpdate = async (
+  project: string,
+  projectRequest: ProjectRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsUpdateResponse>(getV1ProjectsUpdateUrl(project), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(projectRequest),
+  })
+}
+
+export type v1ProjectsArchiveResponse200 = {
+  data: V1ProjectsArchive200
+  status: 200
+}
+
+export type v1ProjectsArchiveResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsArchiveResponse403 = {
+  data: V1ProjectsArchive403
+  status: 403
+}
+
+export type v1ProjectsArchiveResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsArchiveResponseSuccess = v1ProjectsArchiveResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsArchiveResponseError = (
+  v1ProjectsArchiveResponse401 | v1ProjectsArchiveResponse403 | v1ProjectsArchiveResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsArchiveResponse =
+  v1ProjectsArchiveResponseSuccess | v1ProjectsArchiveResponseError
+
+export const getV1ProjectsArchiveUrl = (project: string) => {
+  return `/api/v1/projects/${project}/archive`
+}
+
+/**
+ * @summary Archive a project (owners and admins): it leaves the board and is kept, ready to restore
+ */
+export const v1ProjectsArchive = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsArchiveResponse> => {
+  return apiFetch<v1ProjectsArchiveResponse>(getV1ProjectsArchiveUrl(project), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1ProjectsRestoreResponse200 = {
+  data: V1ProjectsRestore200
+  status: 200
+}
+
+export type v1ProjectsRestoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsRestoreResponse403 = {
+  data: V1ProjectsRestore403
+  status: 403
+}
+
+export type v1ProjectsRestoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsRestoreResponseSuccess = v1ProjectsRestoreResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsRestoreResponseError = (
+  v1ProjectsRestoreResponse401 | v1ProjectsRestoreResponse403 | v1ProjectsRestoreResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsRestoreResponse =
+  v1ProjectsRestoreResponseSuccess | v1ProjectsRestoreResponseError
+
+export const getV1ProjectsRestoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/restore`
+}
+
+/**
+ * @summary Restore an archived project to the stage it had (owners and admins)
+ */
+export const v1ProjectsRestore = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsRestoreResponse> => {
+  return apiFetch<v1ProjectsRestoreResponse>(getV1ProjectsRestoreUrl(project), {
+    ...options,
+    method: 'POST',
+  })
+}
+
 export type v1AuthLoginCodeResponse202 = {
   data: V1AuthLoginCode202
   status: 202
@@ -8702,6 +10085,46 @@ export const v1MeSignIns = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1MeSignInsResponse> => {
   return apiFetch<v1MeSignInsResponse>(getV1MeSignInsUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1SlateMetaResponse200 = {
+  data: V1SlateMeta200
+  status: 200
+}
+
+export type v1SlateMetaResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1SlateMetaResponse403 = {
+  data: V1SlateMeta403
+  status: 403
+}
+
+export type v1SlateMetaResponseSuccess = v1SlateMetaResponse200 & {
+  headers: Headers
+}
+export type v1SlateMetaResponseError = (v1SlateMetaResponse401 | v1SlateMetaResponse403) & {
+  headers: Headers
+}
+
+export type v1SlateMetaResponse = v1SlateMetaResponseSuccess | v1SlateMetaResponseError
+
+export const getV1SlateMetaUrl = () => {
+  return `/api/v1/slate/meta`
+}
+
+/**
+ * @summary The Slate's codes
+ */
+export const v1SlateMeta = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1SlateMetaResponse> => {
+  return apiFetch<v1SlateMetaResponse>(getV1SlateMetaUrl(), {
     ...options,
     method: 'GET',
   })

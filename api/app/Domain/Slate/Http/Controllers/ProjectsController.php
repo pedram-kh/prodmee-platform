@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Domain\Slate\Http\Controllers;
+
+use App\Domain\Slate\Actions\ArchiveProject;
+use App\Domain\Slate\Actions\CreateProject;
+use App\Domain\Slate\Actions\UpdateProject;
+use App\Domain\Slate\Exceptions\ProjectArchived;
+use App\Domain\Slate\Http\Requests\ListProjectsRequest;
+use App\Domain\Slate\Http\Requests\ProjectRequest;
+use App\Domain\Slate\Http\Resources\ProjectDetailResource;
+use App\Domain\Slate\Http\Resources\ProjectResource;
+use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Services\OptionChoices;
+use App\Domain\Slate\Services\ProjectPages;
+use App\Domain\Slate\Services\ProjectQuery;
+use App\Support\Api\Attributes\ApiErrors;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * Projects of the company named in X-Company (P2-01, D3, D6). A project you cannot see, or of
+ * another company, answers 404 (the binding resolves through ProjectAccess). An archived project
+ * is readable; changing it answers 409 project_archived.
+ */
+final class ProjectsController extends SlateController
+{
+    public function __construct(private readonly ProjectPages $pages) {}
+
+    /**
+     * The projects you can see: search, filters, sort, cursor pages (the board and the list).
+     * An external gets an empty list until P2-02.
+     */
+    public function index(ListProjectsRequest $request, ProjectQuery $projects): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', Project::class);
+        $filters = [];
+        foreach (['q', 'stage', 'format', 'genre', 'origin', 'budgetTier', 'archived'] as $name) {
+            $filters[$name] = $request->filter($name);
+        }
+        $page = $projects->page($filters, $request->sort(), $request->string('cursor')->toString() ?: null, $request->limit());
+
+        return ProjectResource::collection($page->items())->additional(['meta' => ['nextCursor' => $page->nextCursor()?->encode()]]);
+    }
+
+    /**
+     * Create a project at the Idea stage (owners, admins and members).
+     */
+    public function store(ProjectRequest $request, OptionChoices $choices, CreateProject $create): JsonResponse
+    {
+        Gate::authorize('create', Project::class);
+        $project = $create($request->columns($choices), self::actorId($request));
+
+        return (new ProjectDetailResource($this->pages->detail($project, self::user($request))))->response()->setStatusCode(201);
+    }
+
+    /**
+     * A project's page: every field, the checklist with who and when, links, the comment count.
+     */
+    public function show(Request $request, Project $project): ProjectDetailResource
+    {
+        Gate::authorize('view', $project);
+
+        return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
+    }
+
+    /**
+     * Change a project's fields (never its stage: use the move).
+     */
+    #[ApiErrors(ProjectArchived::class)]
+    public function update(ProjectRequest $request, Project $project, OptionChoices $choices, UpdateProject $update): ProjectDetailResource
+    {
+        Gate::authorize('update', $project);
+        if ($project->trashed()) {
+            throw new ProjectArchived;
+        }
+        $update($project, $request->columns($choices, $project), self::actorId($request));
+
+        return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
+    }
+
+    /**
+     * Archive a project (owners and admins): it leaves the board and is kept, ready to restore.
+     */
+    public function archive(Request $request, Project $project, ArchiveProject $archive): ProjectDetailResource
+    {
+        Gate::authorize('archive', $project);
+        $archive->archive($project, self::actorId($request));
+
+        return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
+    }
+
+    /**
+     * Restore an archived project to the stage it had (owners and admins).
+     */
+    public function restore(Request $request, Project $project, ArchiveProject $archive): ProjectDetailResource
+    {
+        Gate::authorize('restore', $project);
+        $archive->restore($project, self::actorId($request));
+
+        return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
+    }
+}

@@ -43,4 +43,7 @@ return [
     'cannot_disable_self' => 'You cannot disable your own account.',
     'last_platform_admin' => 'This is the last active platform admin. Make another admin first.',
     'last_owner_account' => 'This account is the last owner of a company. Make someone else an owner there first.',
+    'project_archived' => 'This project is archived. Restore it first.',
+    'stage_conflict' => 'Someone moved this project before you. It is shown where it is now.',
+    'option_in_use' => 'Projects use this option, so it cannot be deleted. Hide it instead.',
 ];

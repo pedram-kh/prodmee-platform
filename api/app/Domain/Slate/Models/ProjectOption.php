@@ -36,6 +36,11 @@ abstract class ProjectOption extends Model
     /** The column of `projects` that refers to this kind. */
     public static function projectColumn(): string
     {
-        return static::kind().'_option_id';
+        return self::projectColumnFor(static::kind());
+    }
+
+    public static function projectColumnFor(string $kind): string
+    {
+        return $kind.'_option_id';
     }
 }

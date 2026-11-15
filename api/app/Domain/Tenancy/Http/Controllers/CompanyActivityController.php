@@ -5,6 +5,7 @@ namespace App\Domain\Tenancy\Http\Controllers;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Platform\Services\ActivityEntry;
 use App\Domain\Platform\Services\ActivityLog;
+use App\Domain\Slate\Services\Projects;
 use App\Domain\Tenancy\Http\Requests\ActivityListRequest;
 use App\Domain\Tenancy\Http\Resources\ActivityEntryResource;
 use App\Domain\Tenancy\Http\Resources\ActivityEntryView;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\Gate;
  */
 final class CompanyActivityController extends Controller
 {
-    public function __construct(private readonly CurrentCompany $current, private readonly Accounts $accounts) {}
+    public function __construct(private readonly CurrentCompany $current, private readonly Accounts $accounts, private readonly Projects $projects) {}
 
     public function __invoke(ActivityListRequest $request, ActivityLog $log): AnonymousResourceCollection
     {
@@ -35,18 +36,23 @@ final class CompanyActivityController extends Controller
         $ids = fn (string $type) => array_values(array_filter(array_map(fn (ActivityEntry $e) => $e->subjectType === $type ? $e->subjectId : null, $entries)));
         $memberships = Membership::query()->whereIn('id', $ids('membership'))->pluck('user_id', 'id')->all();
         $emails = Invitation::query()->whereIn('id', $ids('invitation'))->pluck('email', 'id')->all();
+        // P2-01: a project by its title, a company format or genre by its name (read now, P1-05 D2).
+        $titles = $this->projects->titles($ids('project'));
+        $optionNames = $this->projects->optionNames($ids('project_option'));
         $people = $this->accounts->summaries(array_values(array_filter([
             ...array_map(fn (ActivityEntry $e) => $e->actorId, $entries),
             ...array_values($memberships),
             ...$ids('user'),
         ], 'is_string')));
 
-        $views = array_map(function (ActivityEntry $e) use ($memberships, $emails, $people, $company): ActivityEntryView {
+        $views = array_map(function (ActivityEntry $e) use ($memberships, $emails, $people, $company, $titles, $optionNames): ActivityEntryView {
             $label = match ($e->subjectType) {
                 'membership' => is_string($uid = $memberships[$e->subjectId] ?? null) ? ($people[$uid]->name ?? null) : null,
                 'user' => $people[(string) $e->subjectId]->name ?? null,
                 'invitation' => is_string($email = $emails[$e->subjectId] ?? null) ? $email : null,
                 'company' => $company->name,
+                'project' => $titles[(string) $e->subjectId] ?? null,
+                'project_option' => $optionNames[(string) $e->subjectId] ?? null,
                 default => null,
             };
 
