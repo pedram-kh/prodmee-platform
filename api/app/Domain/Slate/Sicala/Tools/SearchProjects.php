@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Find projects of the current company (P2-01, D8): the list route's own query, so the same
  * visibility rule (P2-02: the projects the person is on; owners and admins all; no budget for an
- * external, D5). Read only. Stages, formats and genres
+ * external, D5: the key is left out, walk F6). Read only. Stages, formats and genres
  * come back as labels in the person's language; a company's own format or genre as typed (C7).
  * A format is matched exactly (code, label or a company format's name), never fuzzily.
  */
@@ -41,7 +41,7 @@ final class SearchProjects implements Tool
         return 'Find projects on the current company\'s slate. Optionally filter by words in the title, logline or tagline (query), '
             .'by stage code (idea, development, packaging, financing, preproduction, production, postproduction, delivered), '
             .'by format (a name such as "Series" or "Film", or one of the company\'s own formats), or list archived projects instead. '
-            .'Returns id, title, stage, format, genre, logline, budget and checklist progress, newest moves first. Paged: pass nextCursor for more. '
+            .'Returns id, title, stage, format, genre, logline, budget (left out for an external collaborator) and checklist progress, newest moves first. Paged: pass nextCursor for more. '
             .'Use get_project with an id for everything about one project.';
     }
 
@@ -117,10 +117,14 @@ final class SearchProjects implements Tool
                 'format' => $this->labels->format($project, $locale),
                 'genre' => $this->labels->genre($project, $locale),
                 'logline' => $project->logline,
-                'budget' => $internal ? $this->labels->budget($project->budget_tier) : null,
+                'budget' => $this->labels->budget($project->budget_tier),
                 'checklist' => (is_numeric($done) ? (int) $done : 0).'/27',
                 'archived' => $project->trashed(),
             ];
+            // An external's rows leave the budget out (walk F6), rather than a null that reads as "none".
+            if (! $internal) {
+                unset($rows[array_key_last($rows)]['budget']);
+            }
         }
 
         return ['projects' => $rows, 'nextCursor' => $page->nextCursor()?->encode()];

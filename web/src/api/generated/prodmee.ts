@@ -28,6 +28,16 @@ export type ActivityEntryResourceSubject = {
   label: string | null
 } | null
 
+/**
+ * @nullable
+ */
+export type ActivityEntryResourcePerson = {
+  /** @nullable */
+  id: string | null
+  /** @nullable */
+  name: string | null
+} | null
+
 export type ActivityEntryResourceProperties = { [key: string]: unknown }
 
 export interface ActivityEntryResource {
@@ -38,6 +48,8 @@ export interface ActivityEntryResource {
   actor: ActivityEntryResourceActor
   /** @nullable */
   subject: ActivityEntryResourceSubject
+  /** @nullable */
+  person: ActivityEntryResourcePerson
   properties: ActivityEntryResourceProperties
 }
 

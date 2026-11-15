@@ -131,17 +131,20 @@ test('P2-02: search_projects and get_project for a member, an external and an ow
         ->and($titles($member))->toBe(['Shared'])
         ->and($titles($external))->toBe(['Shared'])
         ->and(foundProjects($member, $company)->first()['budget'] ?? null)->toBe('$5–10M')
-        ->and(foundProjects($external, $company)->first())->toHaveKey('budget', null);
+        // Walk F6: the hidden key is left out, not null, so Sícala never reports it as empty.
+        ->and(foundProjects($external, $company)->first())->not->toHaveKey('budget')
+        ->and(foundProjects($external, $company)->first())->toHaveKeys(['title', 'stage', 'checklist']);
 
     $inside = readProject($member, $company, $shared->id);
     $outside = readProject($external, $company, $shared->id);
     expect(data_get($inside, 'internalNotes'))->toBe('Secret note')
         ->and(data_get($inside, 'recentComments'))->toHaveCount(1)
         ->and(data_get($outside, 'title'))->toBe('Shared')
-        ->and(data_get($outside, 'internalNotes'))->toBeNull()
-        ->and(data_get($outside, 'budget'))->toBeNull()
-        ->and(data_get($outside, 'origin'))->toBeNull()
-        ->and(data_get($outside, 'recentComments'))->toBe([])
+        ->and($outside)->not->toHaveKeys(['internalNotes'])
+        ->and($outside)->not->toHaveKeys(['budget'])
+        ->and($outside)->not->toHaveKeys(['origin'])
+        ->and($outside)->not->toHaveKeys(['recentComments'])
+        ->and(array_keys($outside))->toBe(['id', 'title', 'archived', 'stage', 'format', 'genre', 'language', 'episodes', 'territory', 'logline', 'tagline', 'concept', 'whyNow', 'references', 'castAndTalent', 'packaging', 'people', 'checklist', 'links'])
         ->and(data_get($outside, 'people'))->toBe([['name' => $member->name, 'external' => false], ['name' => $external->name, 'external' => true]])
         ->and(json_encode($outside))->not->toContain('Secret note');
     $ownersOnly = makeProject($company, ['title' => 'Later']);

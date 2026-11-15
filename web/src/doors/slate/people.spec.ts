@@ -217,6 +217,13 @@ describe('the people filter (D12, AND)', () => {
     await flushPromises()
     const list = document.querySelector('[data-test="filter-people-list"]')
     expect(list?.textContent).toContain('Gus Guest')
+    // Walk F1: an external is marked as the picker marks them; a member is not.
+    expect(
+      document.querySelector('[data-test="filter-person-u2"] label')?.textContent?.trim(),
+    ).toBe('Gus Guest · External')
+    expect(
+      document.querySelector('[data-test="filter-person-u1"] label')?.textContent?.trim(),
+    ).toBe('Ana García')
     const boxes = Array.from(
       list?.querySelectorAll('input[type="checkbox"]') ?? [],
     ) as HTMLInputElement[]

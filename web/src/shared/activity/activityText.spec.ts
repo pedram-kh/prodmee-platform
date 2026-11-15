@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { V1CompanyActivityEvent } from '@/api/generated/prodmee'
 import en from '@/i18n/en.json'
 import es from '@/i18n/es.json'
-import { COMPANY_EVENTS } from './activityText'
+import { createAppI18n } from '@/i18n'
+import { activityText, COMPANY_EVENTS } from './activityText'
 
 type Tree = Record<string, unknown>
 const at = (tree: Tree, path: string): unknown =>
@@ -18,5 +19,41 @@ describe('activity events (plan T5)', () => {
         expect(typeof at(tree, `activity.eventNames.${code}`), code).toBe('string')
       }
     }
+  })
+})
+
+describe('activityText: a project person row (P2-02 walk F3)', () => {
+  const row = (event: string, person: { id: string; name: string | null } | null) =>
+    ({
+      id: 'a1',
+      event,
+      createdAt: '2026-11-15T10:00:00Z',
+      actor: { id: 'u1', name: 'Olga' },
+      subject: { type: 'project', id: 'p1', label: 'La frontera' },
+      person,
+      properties: { person: person?.id },
+    }) as never
+
+  it('names the person added and removed, in English and Spanish', () => {
+    const mia = { id: 'u2', name: 'Mia' }
+    for (const [locale, added, removed] of [
+      ['en', 'Olga added Mia to La frontera', 'Olga removed Mia from La frontera'],
+      ['es', 'Olga añadió a Mia a La frontera', 'Olga quitó a Mia de La frontera'],
+    ] as const) {
+      const i18n = createAppI18n(locale)
+      const t = i18n.global.t as (key: string, values?: Record<string, unknown>) => string
+      expect(activityText(row('project.person_added', mia), t)).toBe(added)
+      expect(activityText(row('project.person_removed', mia), t)).toBe(removed)
+    }
+  })
+
+  it('says "someone" when the account is gone', () => {
+    const t = createAppI18n('en').global.t as (
+      key: string,
+      values?: Record<string, unknown>,
+    ) => string
+    expect(activityText(row('project.person_added', { id: 'u2', name: null }), t)).toBe(
+      'Olga added someone to La frontera',
+    )
   })
 })

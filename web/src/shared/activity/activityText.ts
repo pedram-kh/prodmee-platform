@@ -57,6 +57,8 @@ export function activityText(e: ActivityEntryResource, t: T): string {
   return t(`activity.events.${e.event}`, {
     actor: e.actor?.name ?? t('activity.system'),
     subject: e.subject?.label ?? t('activity.someone'),
+    // P2-02 walk F3: the person a project row is about, named by the API at read time.
+    person: e.person?.name ?? t('activity.someone'),
     role: role(p['role']),
     from: role(p['from']),
     to: role(p['to']),

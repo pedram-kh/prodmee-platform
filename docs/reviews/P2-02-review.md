@@ -173,10 +173,14 @@ C6 removed that key (BR8 and BR9 cover what took its place).
    "Ana added a person to The Border". Naming the person would need the activity page to resolve
    a property id, which it does not do today. **For Claude:** keep, or resolve `person` to a name in
    the activity page (a small change in `CompanyActivityController`).
+   **Resolved by the walk (F3):** the activity resource gains `person` (`{id, name}`), named at read
+   time, so the row reads "Ana added Mia to The Border" (`P2-02-walk.md`).
 6. **The notification does not name the project.** `added_to_project` stores the project's id only
    (notification data are codes and ids; the mail job runs in no company, so it does not read
    titles). The bell and the mail say "Ana added you to a project in Acme Films"; the mail links to
    the notifications page. Notification data gained a `uuid` rule for this.
+   **After the walk (R2):** opening the notification in the app opens the project when the person
+   can still see it, otherwise the notifications page.
 7. **People who left or are disabled are kept but not listed.** Their rows stay (D6, C6) and the
    People list, the card avatars and the filter's choices show only people with an active membership.
 8. **Externals cannot read the company's own formats and genres list** (`ProjectOptionPolicy::viewAny`

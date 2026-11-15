@@ -105,7 +105,11 @@ test('people on a project: a member and an external, the card, the filter, read-
   const panel = mine.getByTestId('popover')
   await expectOverlay(mine, panel, { name: 'notification panel' })
   await expect(panel.getByTestId('notification-added_to_project')).toContainText(owner.name)
-  await mine.keyboard.press('Escape')
+  // Review R2: the notification opens the project, and the panel closes.
+  await panel.getByTestId('notification-added_to_project').click()
+  await expect(mine).toHaveURL(sharedUrl)
+  await expect(mine.getByTestId('project-edit')).toBeVisible()
+  await expect(panel).toBeHidden()
   await mine.goto('/slate')
   await expect(cardIn(mine, shared)).toBeVisible()
   await expect(cardIn(mine, hidden)).toHaveCount(0)

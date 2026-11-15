@@ -444,8 +444,8 @@
         "comment_deleted": "{actor} deleted a comment on {subject}",
         "link_added": "{actor} added a link to {subject}",
         "link_removed": "{actor} removed a link from {subject}",
-        "person_added": "{actor} added a person to {subject}",
-        "person_removed": "{actor} removed a person from {subject}"
+        "person_added": "{actor} added {person} to {subject}",
+        "person_removed": "{actor} removed {person} from {subject}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",

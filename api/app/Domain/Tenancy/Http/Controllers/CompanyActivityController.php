@@ -39,11 +39,15 @@ final class CompanyActivityController extends Controller
         // P2-01: a project by its title, a company format or genre by its name (read now, P1-05 D2).
         $titles = $this->projects->titles($ids('project'));
         $optionNames = $this->projects->optionNames($ids('project_option'));
-        $people = $this->accounts->summaries(array_values(array_filter([
+        // P2-02 walk F3: the person a project row is about (`properties.person`), named by their
+        // account, so someone no longer in the company is still named.
+        $persons = array_map(fn (ActivityEntry $e) => $e->properties['person'] ?? null, $entries);
+        $people = $this->accounts->summaries(array_values(array_unique(array_filter([
             ...array_map(fn (ActivityEntry $e) => $e->actorId, $entries),
             ...array_values($memberships),
             ...$ids('user'),
-        ], 'is_string')));
+            ...$persons,
+        ], 'is_string'))));
 
         $views = array_map(function (ActivityEntry $e) use ($memberships, $emails, $people, $company, $titles, $optionNames): ActivityEntryView {
             $label = match ($e->subjectType) {
@@ -56,7 +60,9 @@ final class CompanyActivityController extends Controller
                 default => null,
             };
 
-            return new ActivityEntryView($e, $e->actorId === null ? null : ($people[$e->actorId]->name ?? null), $label);
+            $person = $e->properties['person'] ?? null;
+
+            return new ActivityEntryView($e, $e->actorId === null ? null : ($people[$e->actorId]->name ?? null), $label, is_string($person) ? $person : null, is_string($person) ? ($people[$person]->name ?? null) : null);
         }, $entries);
 
         return ActivityEntryResource::collection($views)->additional(['meta' => ['nextCursor' => $page['nextCursor']]]);

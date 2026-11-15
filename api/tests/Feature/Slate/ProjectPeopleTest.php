@@ -7,6 +7,7 @@ use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Platform\Models\Notification;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectMember;
+use App\Domain\Tenancy\Models\Company;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Pennant\Feature;
@@ -26,6 +27,17 @@ function peopleNames(Project $project, User $viewer): array
 {
     /** @var list<string> */
     return getJson("/api/v1/projects/{$project->id}/people", actingInCompany($viewer, $project->company_id))->assertOk()->collect('data')->pluck('name')->all();
+}
+
+/**
+ * The company's activity rows, as the owner reads them.
+ *
+ * @return list<array{event: string, subject: array{label: string|null}|null, person: array{id: string, name: string|null}|null}>
+ */
+function activityRows(User $viewer, Company $company): array
+{
+    /** @var list<array{event: string, subject: array{label: string|null}|null, person: array{id: string, name: string|null}|null}> */
+    return getJson('/api/v1/company/activity', actingInCompany($viewer, $company))->assertOk()->json('data');
 }
 
 beforeEach(fn () => Feature::flushCache());
@@ -155,4 +167,32 @@ test('adding a person emails them in their language, only while mail.outbound is
 
         return $mail->hasTo($mia->email) && str_contains($mail->render(), 'Olga te añadió a un proyecto en Acme');
     });
+});
+
+test('the company activity names the person added and removed, read now: still named after they left (walk F3)', function () {
+    $company = makeCompany();
+    $owner = memberOf($company, 'owner', ['name' => 'Olga']);
+    $mia = memberOf($company, 'member', ['name' => 'Mia']);
+    $project = makeProject($company, ['title' => 'La frontera']);
+
+    postJson("/api/v1/projects/{$project->id}/people", ['membershipId' => membershipOf($company, $mia)->id], actingInCompany($owner, $company))->assertOk();
+    app('auth')->forgetGuards();
+    deleteJson("/api/v1/projects/{$project->id}/people/{$mia->id}", [], actingInCompany($owner, $company))->assertSuccessful();
+    app('auth')->forgetGuards();
+    postJson('/api/v1/company/leave', [], actingInCompany($mia, $company))->assertNoContent();
+    app('auth')->forgetGuards();
+
+    $rows = activityRows($owner, $company);
+    $named = [];
+    foreach ($rows as $r) {
+        if (str_starts_with($r['event'], 'project.person_')) {
+            $named[$r['event']] = [$r['subject']['label'] ?? null, $r['person']];
+        }
+    }
+    expect($named)->toEqual([
+        'project.person_added' => ['La frontera', ['id' => $mia->id, 'name' => 'Mia']],
+        'project.person_removed' => ['La frontera', ['id' => $mia->id, 'name' => 'Mia']],
+    ])
+        // A row about no person (here member.left) has none.
+        ->and(array_values(array_filter($rows, fn (array $r) => $r['event'] === 'member.left'))[0] ?? [])->toHaveKey('person', null);
 });

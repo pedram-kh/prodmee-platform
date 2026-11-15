@@ -23,8 +23,9 @@ use Illuminate\Support\Facades\Gate;
  * (done and pending items), links and the last 10 internal comments. Read only. Resolved through
  * ProjectAccess and the project page's own policy: a project the person cannot see, of another
  * company, or a made-up id are the same `not_found`. Labels, not codes (C7). For an external
- * (P2-02 D5, D16): no internal notes, budget, origin or comments. `people`: names and whether
- * each is external (never emails).
+ * (P2-02 D5, D16): no internal notes, budget, origin or comments. Those keys are left out, not null
+ * (walk F6), so Sícala never reports them as empty. `people`: names and whether each is external
+ * (never emails).
  */
 final class GetProject implements Tool
 {
@@ -45,7 +46,8 @@ final class GetProject implements Tool
     {
         return 'Read one project of the current company by its id (from search_projects, or the currentProject in the context): '
             .'title, stage, format, genre, origin, budget, language, episodes, territory, logline, tagline, concept, why now, references, '
-            .'cast and talent, packaging, internal notes, the people on it (names; external collaborators marked), the production checklist (done and pending items), links, and the last 10 internal comments.';
+            .'cast and talent, packaging, internal notes, the people on it (names; external collaborators marked), the production checklist (done and pending items), links, and the last 10 internal comments. '
+            .'For an external collaborator, origin, budget, internal notes and comments are not shared with them and are left out of the answer: never describe them as empty.';
     }
 
     public function schema(): array
@@ -96,15 +98,15 @@ final class GetProject implements Tool
         $comments = ! $internal ? [] : array_values(ProjectComment::query()->where('project_id', $project->id)->orderByDesc('created_at')->orderByDesc('id')->limit(10)->get()->all());
         $authors = $this->accounts->summaries(array_values(array_unique(array_filter(array_map(fn (ProjectComment $c) => $c->author_id, $comments), 'is_string'))));
 
-        return ['project' => [
+        $fields = [
             'id' => $project->id,
             'title' => $project->title,
             'archived' => $project->trashed(),
             'stage' => $this->labels->stage($project->stage, $locale),
             'format' => $this->labels->format($project, $locale),
             'genre' => $this->labels->genre($project, $locale),
-            'origin' => $internal ? $project->origin : null,
-            'budget' => $internal ? $this->labels->budget($project->budget_tier) : null,
+            'origin' => $project->origin,
+            'budget' => $this->labels->budget($project->budget_tier),
             'language' => $project->language,
             'episodes' => $project->episodes,
             'territory' => $project->territory,
@@ -115,7 +117,7 @@ final class GetProject implements Tool
             'references' => $project->references_text,
             'castAndTalent' => $project->participants,
             'packaging' => $project->packaging,
-            'internalNotes' => $internal ? $project->notes : null,
+            'internalNotes' => $project->notes,
             'people' => array_map(fn (ProjectPerson $p) => ['name' => $p->name, 'external' => $p->external], $this->people->of($project->id)),
             'checklist' => [
                 'done' => count($done),
@@ -129,6 +131,13 @@ final class GetProject implements Tool
                 'date' => $c->created_at->toDateString(),
                 'text' => $c->body,
             ], $comments),
-        ]];
+        ];
+        // An external's answer leaves the hidden fields out (walk F6): a null reads to the model as
+        // "empty", and it would report a budget or notes that are only hidden. The HTTP API is unchanged.
+        if (! $internal) {
+            unset($fields['origin'], $fields['budget'], $fields['internalNotes'], $fields['recentComments']);
+        }
+
+        return ['project' => $fields];
     }
 }

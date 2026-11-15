@@ -174,7 +174,7 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
           />
           <PmCheckbox
             :model-value="picked.has(p.id)"
-            :label="p.name"
+            :label="p.external ? `${p.name} · ${t('slate.people.external')}` : p.name"
             @update:model-value="togglePerson(p.id, Boolean($event))"
           />
         </div>
@@ -234,6 +234,8 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
   min-width: var(--search-min-w);
   max-height: var(--people-filter-max-h);
   overflow-y: auto;
+  /* Walk F1: the same spacing as the notification panel's heading (the close button sits top right). */
+  padding: var(--sp-5) var(--sp-9) var(--sp-4) var(--sp-5);
 }
 .filters__peopleTitle {
   margin: 0;

@@ -1,9 +1,14 @@
 # P2-02 walk (half 1: members and externals)
 
-Status: **Ready to walk** · 2026-11-15 · To walk: Pedram · Written by: Claude Code · Branch
-`chunk/p2-02-access`, not pushed. Half 2 (co-productions, S7–S13) is not built.
+Status: **Walked; fixes built, re-walk owed** · 2026-11-15 · Walked by: Pedram · Recorded by: Claude
+Code · Branch `chunk/p2-02-access`, not pushed. Half 2 (co-productions, S7–S13) is not built.
+
+First walk at `8c2e0a7`: W1–W8, W10–W13, W15, W17 and W18 work. W9 was corrected (F2), W14 and W16
+led to F3 and DX1. Fixed in `P2-02: walk fixes (half 1)`; the re-walk list is at the end.
 
 PROD-DATA RISK: NONE. Local stack only (Pedram's dev database, the dev server, Horizon and Mailpit).
+The two diagnoses (DX1, DX2) only read the dev database (in a read-only Postgres session) and the
+API's log; nothing was written.
 
 ## Before you start
 
@@ -36,12 +41,12 @@ PROD-DATA RISK: NONE. Local stack only (Pedram's dev database, the dev server, H
 | W6 | Member | Sign in; open the bell | "{owner} added you to a project in Acme Films". With `mail.outbound` on, the same in Mailpit, in the member's language |
 | W7 | Member | Board and Projects list | Only the first project (not the second). Can move it, edit it, tick the checklist, add a link, comment. No People add or remove controls |
 | W8 | Member | Paste the second project's address | "This project is not here" (the same page as a wrong address) |
-| W9 | External | Sign in; Board | Only the first project; no New project button; no Origin or Budget filter; no ⋯ Move menu on the card and dragging does nothing. The People filter is there |
+| W9 | External | Sign in; Projects (externals have Projects, not the Board: P2-01 P7; corrected after the walk, F2) | Only the first project; no New project button; no Origin or Budget filter. The People filter is there |
 | W10 | External | Projects list | The same one project; no Budget column; a People column |
 | W11 | External | Open the project | A notice: "You see this project as an external collaborator: read only…". No Edit, Archive, budget, internal notes, comments section, checklist ticks or link form. People list visible (names and photos, no emails) |
 | W12 | External | Paste the second project's address | "This project is not here" |
 | W13 | Owner | Project page → People: remove the external (X), confirm | The confirmation names the person and the project; after it, the external's page says "This project is not here" on reload, and the card loses the avatar |
-| W14 | Owner | Settings → Company activity | "added a person to {project}" and "removed a person from {project}" rows (the person is not named in the row: see the review, "Deviations") |
+| W14 | Owner | Settings → Company activity | "added {person} to {project}" and "removed {person} from {project}" rows (as built after F3; the first walk saw "a person") |
 | W15 | Owner | Disable the member from Team, then enable them again | While disabled the member cannot enter the company at all; once enabled they see the first project again (their place on it was kept) |
 | W16 | Member | Leave the company (Settings), then you (owner) invite them back | After rejoining they see the first project again |
 | W17 | Admin | (optional) Make the member an admin | An admin sees every project of the company and can add and remove people, like an owner |
@@ -49,3 +54,97 @@ PROD-DATA RISK: NONE. Local stack only (Pedram's dev database, the dev server, H
 
 Phone-specific: the People section and its picker fit at 375 px with no sideways scroll; the people
 filter popover opens inside the screen; the board's card avatars do not push the card wider.
+
+## First walk, at `8c2e0a7`: findings
+
+| # | Finding | Kind | Fix |
+|---|---|---|---|
+| F1 | The People filter does not mark externals, unlike the picker; the popover's heading sits against its top edge | Defect (UI) | Each external reads "{name} · External" as in the picker (EN/ES, the picker's own key); the list has the notification panel's padding (`ProjectFilterBar.vue`) |
+| F2 | W9 said externals see the Board; they have Projects, not the Board (P2-01 P7). Pedram confirmed the list works | Walk list wrong | No code. W9 corrected above |
+| F3 | Company activity said "added a person to {project}" without naming the person | Defect (clarity) | The activity resource gains `person` (`{id, name}` or null): the person in `properties.person`, named at read time by their account, so someone no longer in the company is still named. The sentence is "{actor} added {person} to {project}" / "{actor} añadió a {person} a {project}" (and "removed … from"). "Someone" if the account is gone |
+| F4, F5 | Not in the findings sent to Claude Code (the walk message numbered F1, F2, F3, F6, F7) | – | – |
+| F6 | Sícala, asked by an external, reported the budget, notes and comments as empty: `get_project` and `search_projects` returned them as null | Defect (Sícala) | For an external the tools leave those keys out (origin, budget, internal notes, recent comments; budget in search) instead of null, and their descriptions say so; the contract test checks the exact keys. The HTTP API's shape is unchanged |
+| F7 | `**bold**` shows raw in the Sícala panel | Report only | See "F7: Markdown in the Sícala panel" below; not built |
+
+## Diagnoses (read only; accepted by Claude: no defect)
+
+**DX1 (W16): "This invitation was sent to a different email".** The re-invitation went to a
+misspelled address. Acme Films' invitation rows: `01a1df74…` to `pedarm+2@defraged.com` (member,
+2026-11-15 13:45:40 UTC, live) and the earlier `01a1d5e0…` to `pedram+2@defraged.com` (accepted
+2026-11-13). The token opened was `01a1df74…`'s; the account signed in was `pedram+2@defraged.com`
+(`01a1d5e0-1e8f…`). The log has four `company.invitation.accept_refused {"reason":"email_mismatch"}`
+lines for that pair (13:45:56, 13:48:03, 13:49:48, 13:51:59). `AcceptInvitation.php:125` compares the
+two emails; they differ by the typo, so the refusal was right in any browser. Inviting also created
+an `invited` account for the misspelled address (harmless).
+Leave → invite again → accept was not covered by a test (the existing rejoin test re-adds the
+person with a helper). Added, before any fix: `ProjectPeopleAccessTest` "leave, invited again by
+email, accept with the new link: the same account rejoins and sees its project (walk DX1)", which
+invites the address in another letter case. It passed on first run, with no code change.
+
+**DX2: "Second factor not set up. Setting it up is closed" for `you@example.com`.** That account
+(Acme Films owner, platform admin) has never had a second factor: `user_second_factors` holds one
+row, for `ops@prodmee.test` (confirmed 2026-11-14 20:04:20 UTC); the only `second_factor.enrolled`
+event is that one, and there is no `second_factor.reset` event at all. Every admin request by
+`you@example.com` since P1-07 was refused `second_factor_required` (`RequireSecondFactor.php:24`;
+2026-11-14 20:02, 22:04, 22:39, 23:26, 23:30 and 2026-11-15 00:33 UTC). "About 05:05" local (CET)
+is 04:05 UTC, when `ops@prodmee.test` disabled and re-enabled `pedram+2` from the console: the
+console worked for Ops Admin, the account created for the P1-07 walk. Nothing changed the second
+factor. To use the console as `you@example.com`, Pedram opens its enrolment window
+(`php artisan user:second-factor --email=you@example.com --open`) and enrols.
+`you@example.com`'s `users.updated_at` is 2026-11-15 03:22:17 UTC, a write with no log line or
+activity row. It is unexplained; most likely a language change during the P2-01 re-walk (profile
+changes write no activity). It cannot touch the second factor, which has its own table.
+Claude Code's commands and the dev database: Pest and the gate board use `prodmee_test`
+(`phpunit.xml:44`, forced), e2e uses `prodmee_e2e` (`web/e2e/env.ts:34`), the image smoke test
+`prodmee_smoke`; no test account exists in the dev database (9 users, all made by hand). Two
+structure-only writes reached it in the past, neither touching second factors: a plain
+`php artisan migrate` on 2026-11-13 17:04 UTC (while helping with a sign-in problem) and the P1-06
+S1 incident on 2026-11-14 11:47 UTC (`P1-06-dev-database.txt`). Everything else was reads.
+
+## Claude's review (same commit)
+
+- **R1.** `ProjectAccess::audience()` fails closed: only owner, admin and member are internal; any
+  other or missing role gets the external audience. Test: "the audience fails closed…" (seven
+  roles, including an unknown, an empty and no role); break-revert WR1.
+- **R2.** The `added_to_project` notification opens the project (its id is in the data) when the
+  person can still see it, asked in the notification's own company; otherwise it leads to the
+  notifications page. Unit tests in `NotificationList.spec.ts`; e2e: the member opens it from the bell.
+- **R3.** The e2e wait for the sign-in code limit (`fe836a7`) is accepted as it is.
+- **R4.** For the record: plan conditions C3 and C4 are D7 amendments (a) and (b).
+
+## F7: Markdown in the Sícala panel (report; not built)
+
+The panel has never rendered Markdown. Since P1-06 S5 (`ab1618b`, 2026-11-14) a reply is shown as
+text with `white-space: pre-wrap` (`SicalaPanel.vue:313`; the user's own message at `:297`). There
+is no `v-html` and no Markdown library. The system prompt asks for "short paragraphs or short lists"
+(`SystemPrompt.php:22`) and says nothing about Markdown, so the model often writes `**bold**` and
+`- ` lists, which show raw. So yes, `**bold**` appearing raw is P1-06 behaviour, not a P2-02 change.
+
+Proposal (tech debt TD-057, trigger: the next chunk that touches the Sícala panel, P2-06 at the
+latest): render a small safe subset (paragraphs, line breaks, `**bold**`, `*italic*`, bulleted and
+numbered lists, inline code) with our own parser that builds Vue nodes: no `v-html`, no new
+dependency, tests that markup and links in a reply stay text. Until then, a one-line prompt change
+("plain text, no Markdown") would hide most of it, but it is not reliable.
+
+## Gate board after the fixes
+
+`P2-02-gate-board-walk.txt`, run from the start on the final tree (spec and client staged): **every
+gate green**. Pest 778 passed (4611 assertions); Larastan no errors; Pint, audit, typecheck, lint,
+format, i18n parity, npm audit clean; Vitest 195 passed (47 files); contract unchanged; e2e 28
+passed (preview) and 28 passed (dev server); web and image smoke tests passed; actionlint ok.
+The first run (`P2-02-gate-board-walk-run1.txt`, kept whole) failed two gates: Larastan (the new F3
+test read the JSON untyped) and the contract (the regenerated spec and client were not yet staged;
+it also showed the new `person.id` as untyped, so the id now comes through the view). Both fixed,
+then the board was run again from the start. Scramble types `person.id` as `string|null`; the API
+never sends a null id inside `person` (it sends `person: null`).
+
+## Re-walk, after `P2-02: walk fixes (half 1)`
+
+| # | As | What to check |
+|---|---|---|
+| F1 | Owner, then external | Board/Projects → People: the external reads "{name} · External" (Spanish "· Externo", as the picker); the heading has space above it; desktop and phone 375 px |
+| F3 | Owner | Settings → Company activity: "added {name} to {project}" and "removed {name} from {project}", EN and ES; still named after that person leaves the company |
+| F6 | External (Sícala on) | "Tell me about {first project}": no line about budget, notes, origin or comments being empty or missing; "What projects am I on?": no budget |
+| R2 | Member | Added to a project: the bell's notification opens the project; after being removed from it, the same notification opens the notifications page |
+| W16 | Owner, member | Revoke the `pedarm+2` invitation, invite `pedram+2@defraged.com`, accept as that account: the first project is back |
+| W9 | External | Projects (not the Board) as corrected |

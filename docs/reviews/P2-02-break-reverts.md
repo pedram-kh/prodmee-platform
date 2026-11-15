@@ -10,6 +10,12 @@ the totals and the assertion lines), unedited; then `git checkout -- <file>`, an
 
 **Result: 16 of 16 mutations made the named tests fail; 16 of 16 reverted clean.**
 
+**Walk fixes (half 1), run 2026-11-15 on the uncommitted `P2-02: walk fixes (half 1)` tree: 8 of 8
+mutations made the named tests fail; 8 of 8 restored byte-identical.** BR13 was re-run (F6 changed
+its rule); WF6, WR1, WF3, WF3w, WR2, WR2b and WF1 are new (section "Walk fixes" at the end). Since the
+work was not yet committed, each file was restored from a byte copy taken before the mutation
+(`p202_br.py`, outside the repository), not by `git checkout`.
+
 Notes:
 - The plan's half 1 list, and what became of each line: the member clause removed (BR1); the policy
   back to role-only (BR2, BR3: the `{project}` binding resolves through `ProjectAccess` first, so a
@@ -295,26 +301,31 @@ Failed asserting that 200 is identical to 422.
 
 ### BR13 — get_project returns internal notes and comments to an external
 
+**Refreshed after the walk fixes (F6 changed the rule: the keys are left out, not null).** The run
+at `fe836a7` is replaced by this one:
+
 - File: `api/app/Domain/Slate/Sicala/Tools/GetProject.php`
-- Command (in `api/`): `php vendor/bin/pest tests/Feature/Sicala/SlateToolsTest.php --filter='P2-02'`
+- Command (in `api/`): `php -d memory_limit=1G vendor/bin/pest tests/Feature/Sicala/SlateToolsTest.php --filter='P2-02'`
 - Exit code with the mutation: 1 (FAILED, as expected)
+
+```diff
+--- a/api/app/Domain/Slate/Sicala/Tools/GetProject.php
++++ b/api/app/Domain/Slate/Sicala/Tools/GetProject.php
+@@ -137,3 +137,2 @@
+         if (! $internal) {
+-            unset($fields['origin'], $fields['budget'], $fields['internalNotes'], $fields['recentComments']);
+         }
+```
 
 ```
    FAIL  Tests\Feature\Sicala\SlateToolsTest
-  ⨯ P2-02: search_projects and get_project for a member, an external and an owner                                0.54s
-   FAILED  Tests\Feature\Sicala\SlateToolsTest > P2-02: search_projects and get_project for a member, an external an…
-  Failed asserting that 'Secret note' is null.
-    138▕     expect(data_get($inside, 'internalNotes'))->toBe('Secret note')
-    140▕         ->and(data_get($outside, 'title'))->toBe('Shared')
-  ➜ 141▕         ->and(data_get($outside, 'internalNotes'))->toBeNull()
-    142▕         ->and(data_get($outside, 'budget'))->toBeNull()
-    143▕         ->and(data_get($outside, 'origin'))->toBeNull()
-    144▕         ->and(data_get($outside, 'recentComments'))->toBe([])
-    145▕         ->and(data_get($outside, 'people'))->toBe([['name' => $member->name, 'external' => false], ['name' => $external->name, 'external' => true]])
-  Tests:    1 failed (10 assertions)
+  ⨯ P2-02: search_projects and get_project for a member, an external an… 0.76s
+   FAILED  Tests\Feature\Sicala\SlateToolsTest > P2-02: search_projects and…
+  ➜ 143▕         ->and($outside)->not->toHaveKeys(['internalNotes'])
+  Tests:    1 failed (12 assertions)
 ```
 
-- Reverted: `git checkout -- api/app/Domain/Slate/Sicala/Tools/GetProject.php`; `git status --short -- <file>` after: `(clean)`
+- Restored from a byte copy taken before the mutation (the work was uncommitted); byte-identical after: `True`
 
 ### BR14 — The person added is not told
 
@@ -375,3 +386,215 @@ AssertionError: expected {} to deeply equal { 'filter[people][]': [ 'u1', 'u2' ]
 ```
 
 - Reverted: `git checkout -- web/src/doors/slate/useProjectFilters.ts`; `git status --short -- <file>` after: `(clean)`
+
+## Walk fixes (half 1)
+
+
+### WF6 — search_projects gives an external a budget key (null) again (walk F6)
+
+- File: `api/app/Domain/Slate/Sicala/Tools/SearchProjects.php`
+- Command (in `api/`): `php -d memory_limit=1G vendor/bin/pest tests/Feature/Sicala/SlateToolsTest.php --filter='P2-02'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```diff
+--- a/api/app/Domain/Slate/Sicala/Tools/SearchProjects.php
++++ b/api/app/Domain/Slate/Sicala/Tools/SearchProjects.php
+@@ -125,3 +125,3 @@
+             if (! $internal) {
+-                unset($rows[array_key_last($rows)]['budget']);
++                $rows[array_key_last($rows)]['budget'] = null;
+             }
+```
+
+```
+   FAIL  Tests\Feature\Sicala\SlateToolsTest
+  ⨯ P2-02: search_projects and get_project for a member, an external an… 0.62s
+   FAILED  Tests\Feature\Sicala\SlateToolsTest > P2-02: search_projects and…
+  ➜ 135▕         ->and(foundProjects($external, $company)->first())->not->toHaveKey('budget')
+  Tests:    1 failed (5 assertions)
+```
+
+- Restored from a byte copy taken before the mutation (the work was uncommitted); byte-identical after: `True`
+
+### WR1 — audience() fails open again: any role but "external" is internal (review R1)
+
+- File: `api/app/Domain/Slate/Services/ProjectAccess.php`
+- Command (in `api/`): `php -d memory_limit=1G vendor/bin/pest tests/Feature/Slate/ProjectPeopleAccessTest.php --filter='audience fails closed'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```diff
+--- a/api/app/Domain/Slate/Services/ProjectAccess.php
++++ b/api/app/Domain/Slate/Services/ProjectAccess.php
+@@ -90,3 +90,3 @@
+     {
+-        return in_array($this->current->role(), self::INTERNAL_ROLES, true) ? self::INTERNAL : self::EXTERNAL;
++        return $this->current->role() === 'external' ? self::EXTERNAL : self::INTERNAL;
+     }
+```
+
+```
+   FAIL  Tests\Feature\Slate\ProjectPeopleAccessTest
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.55s
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.01s
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.01s
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.01s
+  ⨯ the audience fails closed: only owner, admin and member are interna… 0.02s
+  ⨯ the audience fails closed: only owner, admin and member are interna… 0.01s
+  ⨯ the audience fails closed: only owner, admin and member are interna… 0.01s
+   FAILED  Tests\Feature\Slate\ProjectPeopleAccessTest > the audience fails…
+  Failed asserting that two strings are identical.
+  ➜ 209▕     expect($seen)->toBe($audience);
+   FAILED  Tests\Feature\Slate\ProjectPeopleAccessTest > the audience fails…
+  Failed asserting that two strings are identical.
+  ➜ 209▕     expect($seen)->toBe($audience);
+   FAILED  Tests\Feature\Slate\ProjectPeopleAccessTest > the audience fails…
+  Failed asserting that two strings are identical.
+  ➜ 209▕     expect($seen)->toBe($audience);
+  Tests:    3 failed, 4 passed (7 assertions)
+```
+
+- Restored from a byte copy taken before the mutation (the work was uncommitted); byte-identical after: `True`
+
+### WF3 — The activity row does not name the person (walk F3)
+
+- File: `api/app/Domain/Tenancy/Http/Controllers/CompanyActivityController.php`
+- Command (in `api/`): `php -d memory_limit=1G vendor/bin/pest tests/Feature/Slate/ProjectPeopleTest.php --filter='walk F3'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```diff
+--- a/api/app/Domain/Tenancy/Http/Controllers/CompanyActivityController.php
++++ b/api/app/Domain/Tenancy/Http/Controllers/CompanyActivityController.php
+@@ -64,3 +64,3 @@
+ 
+-            return new ActivityEntryView($e, $e->actorId === null ? null : ($people[$e->actorId]->name ?? null), $label, is_string($person) ? $person : null, is_string($person) ? ($people[$person]->name ?? null) : null);
++            return new ActivityEntryView($e, $e->actorId === null ? null : ($people[$e->actorId]->name ?? null), $label, is_string($person) ? $person : null, null);
+         }, $entries);
+```
+
+```
+   FAIL  Tests\Feature\Slate\ProjectPeopleTest
+  ⨯ the company activity names the person added and removed, read now:…  0.84s
+   FAILED  Tests\Feature\Slate\ProjectPeopleTest > the company activity name…
+  Failed asserting that two arrays are equal.
+  -            'name' => 'Mia'
+  +            'name' => null
+  -            'name' => 'Mia'
+  +            'name' => null
+  ➜ 192▕     expect($named)->toEqual([
+  Tests:    1 failed (6 assertions)
+```
+
+- Re-run after the person id moved into the view (the mutated line changed); restored from a byte copy taken before the mutation (the work was uncommitted); byte-identical after: `True`
+
+### WF3w — The web sentence leaves the person out (walk F3)
+
+- File: `web/src/shared/activity/activityText.ts`
+- Command (in `web/`): `npx vitest run src/shared/activity/activityText.spec.ts`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```diff
+--- a/web/src/shared/activity/activityText.ts
++++ b/web/src/shared/activity/activityText.ts
+@@ -60,3 +60,2 @@
+     // P2-02 walk F3: the person a project row is about, named by the API at read time.
+-    person: e.person?.name ?? t('activity.someone'),
+     role: role(p['role']),
+```
+
+```
+     × names the person added and removed, in English and Spanish 4ms
+     × says "someone" when the account is gone 0ms
+ Test Files  1 failed (1)
+ FAIL  src/shared/activity/activityText.spec.ts > activityText: a project person row (P2-02 walk F3) > names the person added and removed, in English and Spanish
+AssertionError: expected 'Olga added  to La frontera' to be 'Olga added Mia to La frontera' // Object.is equality
+Expected: "Olga added Mia to La frontera"
+Received: "Olga added  to La frontera"
+ FAIL  src/shared/activity/activityText.spec.ts > activityText: a project person row (P2-02 walk F3) > says "someone" when the account is gone
+AssertionError: expected 'Olga added  to La frontera' to be 'Olga added someone to La frontera' // Object.is equality
+Expected: "Olga added someone to La frontera"
+Received: "Olga added  to La frontera"
+```
+
+- Restored from a byte copy taken before the mutation (the work was uncommitted); byte-identical after: `True`
+
+### WR2 — added_to_project leads nowhere again (review R2)
+
+- File: `web/src/shared/notifications/notificationTarget.ts`
+- Command (in `web/`): `npx vitest run src/shared/notifications/NotificationList.spec.ts`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```diff
+--- a/web/src/shared/notifications/notificationTarget.ts
++++ b/web/src/shared/notifications/notificationTarget.ts
+@@ -12,3 +12,3 @@
+ export async function notificationTarget(n: NotificationResource): Promise<string | null> {
+-  if (n.type !== 'added_to_project') return null
++  if (n.type !== 'added_to_project' || n.type === 'added_to_project') return null
+   const projectId = n.data['project']
+```
+
+```
+     × opens the project, asked in the notification's own company, and makes that company active 34ms
+     × leads to the notifications page when the project can no longer be seen, and keeps the company 3ms
+ Test Files  1 failed (1)
+ FAIL  src/shared/notifications/NotificationList.spec.ts > NotificationList: added_to_project > opens the project, asked in the notification's own company, and makes that company active
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'p1', …(1) ]
+ FAIL  src/shared/notifications/NotificationList.spec.ts > NotificationList: added_to_project > leads to the notifications page when the project can no longer be seen, and keeps the company
+AssertionError: expected '/' to be '/notifications' // Object.is equality
+Expected: "/notifications"
+Received: "/"
+```
+
+- Restored from a byte copy taken before the mutation (the work was uncommitted); byte-identical after: `True`
+
+### WR2b — The project is opened without asking whether the person can still see it (review R2)
+
+- File: `web/src/shared/notifications/notificationTarget.ts`
+- Command (in `web/`): `npx vitest run src/shared/notifications/NotificationList.spec.ts`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```diff
+--- a/web/src/shared/notifications/notificationTarget.ts
++++ b/web/src/shared/notifications/notificationTarget.ts
+@@ -18,3 +18,2 @@
+   const response = await v1ProjectsShow(projectId, { headers: { 'X-Company': companyId } })
+-  if (response.status !== 200) return '/notifications'
+```
+
+```
+     × leads to the notifications page when the project can no longer be seen, and keeps the company 4ms
+ Test Files  1 failed (1)
+ FAIL  src/shared/notifications/NotificationList.spec.ts > NotificationList: added_to_project > leads to the notifications page when the project can no longer be seen, and keeps the company
+AssertionError: expected '/projects/p1' to be '/notifications' // Object.is equality
+Expected: "/notifications"
+Received: "/projects/p1"
+```
+
+- Restored from a byte copy taken before the mutation (the work was uncommitted); byte-identical after: `True`
+
+### WF1 — The people filter does not mark externals (walk F1)
+
+- File: `web/src/doors/slate/ProjectFilterBar.vue`
+- Command (in `web/`): `npx vitest run src/doors/slate/people.spec.ts`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```diff
+--- a/web/src/doors/slate/ProjectFilterBar.vue
++++ b/web/src/doors/slate/ProjectFilterBar.vue
+@@ -176,3 +176,3 @@
+             :model-value="picked.has(p.id)"
+-            :label="p.external ? `${p.name} · ${t('slate.people.external')}` : p.name"
++            :label="p.name"
+             @update:model-value="togglePerson(p.id, Boolean($event))"
+```
+
+```
+     × offers the people on visible projects; ticking adds them, unticking removes them 23ms
+ Test Files  1 failed (1)
+ FAIL  src/doors/slate/people.spec.ts > the people filter (D12, AND) > offers the people on visible projects; ticking adds them, unticking removes them
+AssertionError: expected 'Gus Guest' to be 'Gus Guest · External' // Object.is equality
+Expected: "Gus Guest · External"
+Received: "Gus Guest"
+```
+
+- Restored from a byte copy taken before the mutation (the work was uncommitted); byte-identical after: `True`

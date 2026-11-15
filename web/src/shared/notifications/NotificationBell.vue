@@ -83,7 +83,7 @@ async function readAll(): Promise<void> {
       </header>
       <PmSpinner v-if="loading && items.length === 0" />
       <p v-else-if="items.length === 0" class="panel__empty">{{ t('notifications.empty') }}</p>
-      <NotificationList v-else :items="items" @read="read" />
+      <NotificationList v-else :items="items" @read="read" @navigated="open = false" />
       <footer class="panel__foot">
         <PmButton
           variant="ghost"

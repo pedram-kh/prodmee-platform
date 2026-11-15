@@ -81,11 +81,14 @@ final class ProjectAccess
      * or `external` (an external on it: read-only, no notes, budget, origin or comments; D5).
      * Half 2 adds the partner audiences.
      *
+     * Fails closed (P2-02 review R1): only owner, admin and member are internal. Any other or
+     * missing role gets the most restrictive audience.
+     *
      * @return 'internal'|'external'
      */
     public function audience(): string
     {
-        return $this->current->role() === 'external' ? self::EXTERNAL : self::INTERNAL;
+        return in_array($this->current->role(), self::INTERNAL_ROLES, true) ? self::INTERNAL : self::EXTERNAL;
     }
 
     /** Owners, admins and members (not externals): create projects and read the company's formats and genres. */

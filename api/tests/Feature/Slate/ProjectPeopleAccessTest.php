@@ -4,7 +4,11 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectComment;
 use App\Domain\Slate\Models\ProjectMember;
+use App\Domain\Slate\Services\ProjectAccess;
+use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\getJson;
@@ -117,6 +121,26 @@ test('a person who leaves keeps their project rows, which give nothing; rejoinin
     expect(listedTitles(actingInCompany($member, $company)))->toBe(['Mine']);
 });
 
+test('leave, invited again by email, accept with the new link: the same account rejoins and sees its project (walk DX1)', function () {
+    Mail::fake();
+    $company = makeCompany();
+    $owner = memberOf($company, 'owner');
+    $member = memberOf($company, 'member', ['email' => 'rejoin@example.test']);
+    $project = makeProject($company, ['title' => 'Mine', 'people' => [$member]]);
+
+    postJson('/api/v1/company/leave', [], actingInCompany($member, $company))->assertNoContent();
+    app('auth')->forgetGuards();
+
+    postJson('/api/v1/company/invitations', ['email' => 'Rejoin@Example.test', 'name' => 'Back Again', 'role' => 'member'], actingInCompany($owner, $company))->assertCreated();
+    app('auth')->forgetGuards();
+    postJson('/api/v1/invitations/accept', ['token' => lastInvitationToken()], signedInHeaders($member))->assertOk();
+    app('auth')->forgetGuards();
+
+    expect(roleOf($company, $member))->toBe('member')
+        ->and(listedTitles(actingInCompany($member, $company)))->toBe(['Mine']);
+    getJson("/api/v1/projects/{$project->id}", actingInCompany($member, $company))->assertOk();
+});
+
 test('a disabled membership\'s rows give nothing; re-enabled, they give access again', function () {
     $company = makeCompany();
     $owner = memberOf($company, 'owner');
@@ -172,3 +196,23 @@ test('the policy asks about the project, not only the role (behind the binding, 
         ->and($allows($member, 'managePeople', $on))->toBeFalse()
         ->and($allows($owner, 'archive', $other))->toBeFalse();
 });
+
+test('the audience fails closed: only owner, admin and member are internal; any other or no role is the most restrictive (review R1)', function (?string $role, string $audience) {
+    $current = new CurrentCompany;
+    $company = makeCompany();
+    if ($role === null) {
+        $seen = $current->runAs($company->id, fn () => (new ProjectAccess($current))->audience());
+    } else {
+        $current->enterAsMember($company->id, (string) Str::uuid7(), $role, (string) Str::uuid7());
+        $seen = (new ProjectAccess($current))->audience();
+    }
+    expect($seen)->toBe($audience);
+})->with([
+    'owner' => ['owner', ProjectAccess::INTERNAL],
+    'admin' => ['admin', ProjectAccess::INTERNAL],
+    'member' => ['member', ProjectAccess::INTERNAL],
+    'external' => ['external', ProjectAccess::EXTERNAL],
+    'an unknown role' => ['partner', ProjectAccess::EXTERNAL],
+    'an empty role' => ['', ProjectAccess::EXTERNAL],
+    'no role (a job or a stream outside the middleware)' => [null, ProjectAccess::EXTERNAL],
+]);
