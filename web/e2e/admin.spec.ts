@@ -174,6 +174,21 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
   await otherPage.goto('/')
   await signInByCode(otherPage, admin.email, admin.locale)
   await expect(otherPage.getByTestId('greeting')).toBeVisible()
+
+  // TD-052 (P2-01, C4): this new device must pass the second factor. Once the code is accepted,
+  // the Companies list is there, without a reload (it used to stay empty until one).
+  await otherPage.goto('/admin/companies')
+  await expect(otherPage.getByTestId('second-factor-form')).toBeVisible()
+  const companiesListed = otherPage.waitForResponse(
+    (r) =>
+      /\/api\/v1\/admin\/companies(\?|$)/.test(r.url()) &&
+      r.request().method() === 'GET' &&
+      r.status() === 200,
+  )
+  await otherPage.getByTestId('second-factor-code').fill(totp(key, 1))
+  await otherPage.getByTestId('second-factor-submit').click()
+  await companiesListed
+  await expect(otherPage.getByTestId(`admin-company-${name}`)).toBeVisible()
   await otherPage.goto('/account/security')
   await expect(otherPage.getByTestId('devices').locator('tbody tr')).toHaveCount(2)
   await otherPage.getByTestId('device-other').getByTestId('device-sign-out').click()

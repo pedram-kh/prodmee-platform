@@ -1,0 +1,299 @@
+// P2-01 (D11): the Slate. Create a project, fill its page (checklist, link, comment), move it by
+// drag (desktop), by keyboard (desktop) and with the Move menu (phone), filter, archive and
+// restore; a stage conflict between two browser contexts (C2); a project of another company and a
+// company switch on a project page (C3); the company's own formats in Settings (C7). Desktop in
+// English, phone in Spanish. Every overlay opened is checked with expectOverlay.
+import type { Page } from '@playwright/test'
+
+import {
+  expect,
+  expectAccessible,
+  expectOverlay,
+  guard,
+  openSidebar,
+  readRun,
+  shot,
+  test,
+} from './support'
+
+async function chooseAcme(page: Page, es: boolean): Promise<void> {
+  await page.goto('/')
+  await openSidebar(page)
+  await page
+    .getByTestId('company-switcher')
+    .selectOption({ label: es ? 'Acme Films · Propietario' : 'Acme Films · Owner' })
+  await expect(page.getByTestId('home-company')).toContainText('Acme Films')
+}
+
+/** The board's column for a stage. */
+const column = (page: Page, stage: string) => page.getByTestId(`column-${stage}`)
+const cardIn = (page: Page, stage: string, title: string) =>
+  column(page, stage).locator('[data-project]', { hasText: title })
+
+test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive and restore', async ({
+  page,
+}, info) => {
+  const run = readRun()
+  const project = info.project.name
+  const es = String(info.project.metadata.locale) === 'es'
+  const phone = project === 'phone'
+  const checks = guard(page)
+  const title = `Border ${project} ${run.id}`
+
+  // chooseAcme leaves the phone drawer open: the Board link is in it.
+  await chooseAcme(page, es)
+  await page.getByTestId('nav-board').click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    es ? 'Slate de desarrollo' : 'Development slate',
+  )
+  await expect(page.locator('[data-column]')).toHaveCount(8)
+
+  // Create: the dialog, then the project's own page.
+  await page.getByTestId('new-project').click()
+  const dialog = page.getByRole('dialog')
+  await expectOverlay(page, dialog, { name: 'new project dialog' })
+  await page.getByTestId('new-title').fill(title)
+  await page
+    .getByTestId('new-logline')
+    .fill('A prosecutor pulls one thread and unravels a conspiracy.')
+  await page.getByTestId('new-genre').selectOption('c:thriller')
+  await expectAccessible(page)
+  await shot(page, info, '40-slate-new')
+  await page.getByTestId('new-create').click()
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/)
+  await expect(page.getByTestId('one-pager')).toContainText(title)
+  await expect(page.getByTestId('project-stage')).toHaveText('Idea')
+
+  // The checklist: two ticks, each with who and when.
+  await page.getByTestId('check-dev_deck').check()
+  await expect(page.getByTestId('check-who-dev_deck')).toContainText(run.owners[project]!.name)
+  await page.getByTestId('check-dev_script').check()
+  await expect(page.getByTestId('checklist-progress')).toContainText('2/27')
+
+  // A link (https:// added) and a comment.
+  await page.getByTestId('link-label').fill(es ? 'Tráiler' : 'Trailer')
+  await page.getByTestId('link-url').fill('vimeo.com/123456')
+  await page.getByTestId('link-add').click()
+  await expect(
+    page.getByTestId('links').locator('a', { hasText: es ? 'Tráiler' : 'Trailer' }),
+  ).toHaveAttribute('href', 'https://vimeo.com/123456')
+  await page.getByTestId('comment-body').fill(es ? 'Buen logline.' : 'Strong logline.')
+  await page.getByTestId('comment-post').click()
+  await expect(page.getByTestId('comments')).toContainText(es ? 'Buen logline.' : 'Strong logline.')
+  await expectAccessible(page)
+  await shot(page, info, '41-slate-project')
+
+  // Delete the comment: confirmed first.
+  await page.getByTestId('comment-delete').first().click()
+  const confirmDelete = page.getByRole('alertdialog').or(page.getByRole('dialog'))
+  await expectOverlay(page, confirmDelete, { name: 'delete comment confirm' })
+  await page.getByTestId('confirm-ok').click()
+  await expect(page.getByTestId('comments')).not.toContainText(
+    es ? 'Buen logline.' : 'Strong logline.',
+  )
+
+  // The board: the card is in Idea with its checklist bar.
+  await page.getByTestId('project-back').click()
+  await expect(cardIn(page, 'idea', title)).toBeVisible()
+  await expect(cardIn(page, 'idea', title).getByTestId('card-progress')).toContainText('7%')
+
+  if (!phone) {
+    // Drag to Development.
+    await cardIn(page, 'idea', title).getByTestId('card-link').dragTo(column(page, 'development'))
+    await expect(cardIn(page, 'development', title)).toBeVisible()
+    // Keyboard: Space, Right, Space → Packaging, announced.
+    await cardIn(page, 'development', title).getByTestId('card-link').focus()
+    await page.keyboard.press('Space')
+    await expect(page.getByTestId('live-region')).toContainText(`Picked up ${title}`)
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByTestId('live-region')).toHaveText('Over Packaging.')
+    await page.keyboard.press('Space')
+    await expect(cardIn(page, 'packaging', title)).toBeVisible()
+    await expect(page.getByTestId('live-region')).toHaveText(`${title} moved to Packaging.`)
+  } else {
+    // Phone: the stage strip, and the Move menu (no touch dragging).
+    await expect(page.getByTestId('stage-strip')).toBeVisible()
+    const trigger = cardIn(page, 'idea', title).getByTestId('card-move')
+    await trigger.click()
+    const menu = page.getByRole('menu')
+    await expectOverlay(page, menu, { name: 'move menu', trigger })
+    await shot(page, info, '42-slate-move-menu')
+    await page.getByTestId('menu-packaging').click()
+    await page.getByTestId('strip-packaging').click()
+    await expect(cardIn(page, 'packaging', title)).toBeVisible()
+  }
+  await expectAccessible(page)
+  await shot(page, info, '43-slate-board')
+
+  // Filter: search by a word of the logline, then by format; the address keeps the filters.
+  await page.getByTestId('filter-search').fill('prosecutor')
+  await expect(page).toHaveURL(/q=prosecutor/)
+  await expect(cardIn(page, 'packaging', title)).toBeVisible()
+  await page.getByTestId('filter-format').selectOption('film')
+  await expect(page.locator('[data-project]', { hasText: title })).toHaveCount(0)
+  await page.getByTestId('filter-clear').click()
+  await expect(cardIn(page, 'packaging', title)).toBeVisible()
+
+  // Archive (owner): confirmed; it leaves the board; the list finds it under Archived; restore.
+  await cardIn(page, 'packaging', title).getByTestId('card-link').click()
+  await page.getByTestId('project-archive').click()
+  const confirmArchive = page.getByRole('alertdialog').or(page.getByRole('dialog'))
+  await expectOverlay(page, confirmArchive, { name: 'archive confirm' })
+  await page.getByTestId('confirm-ok').click()
+  await expect(page.getByTestId('project-archived')).toBeVisible()
+  await expect(page.getByTestId('project-edit')).toHaveCount(0)
+  await shot(page, info, '44-slate-archived')
+  await page.goto('/slate')
+  await expect(page.getByTestId('board')).toBeVisible()
+  await expect(page.locator('[data-project]', { hasText: title })).toHaveCount(0)
+  await page.goto('/projects?archived=1')
+  const row = page.locator('[data-test^="project-row-"]', { hasText: title })
+  await expect(row).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, info, '45-slate-list-archived')
+  await row.getByRole('link', { name: title }).click()
+  await page.getByTestId('project-restore').click()
+  await expect(page.getByTestId('project-archived')).toHaveCount(0)
+  await expect(page.getByTestId('project-stage')).toHaveText(es ? 'Empaquetado' : 'Packaging')
+
+  await checks.assertClean()
+})
+
+test('a stage conflict between two browser contexts is shown and announced (C2)', async ({
+  page,
+  browser,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Desktop: dragging in two contexts.')
+  const run = readRun()
+  const checks = guard(page)
+  const title = `Race ${run.id}`
+  await chooseAcme(page, false)
+
+  // The same owner on a second device, with the board open before the first device moves the card.
+  const other = await browser.newContext({
+    storageState: 'e2e/.auth/desktop.json',
+    viewport: { width: 1280, height: 800 },
+  })
+  const stale = await other.newPage()
+  await stale.goto('/')
+  await stale.getByTestId('company-switcher').selectOption({ label: 'Acme Films · Owner' })
+
+  await page.goto('/slate')
+  await page.getByTestId('new-project').click()
+  await page.getByTestId('new-title').fill(title)
+  await page.getByTestId('new-create').click()
+  await expect(page).toHaveURL(/\/projects\//)
+
+  await stale.goto('/slate')
+  await expect(cardIn(stale, 'idea', title)).toBeVisible()
+
+  // Device one moves it to Financing.
+  await page.goto('/slate')
+  await cardIn(page, 'idea', title).getByTestId('card-link').dragTo(column(page, 'financing'))
+  await expect(cardIn(page, 'financing', title)).toBeVisible()
+
+  // Device two, still showing Idea, moves it to Production with the Move menu (native drag does
+  // not run in a second headless context): refused; the card goes to Financing, a message says
+  // so, and the live region announces it.
+  const refused = stale.waitForResponse((r) => r.url().endsWith('/stage') && r.status() === 409)
+  await stale.bringToFront()
+  await cardIn(stale, 'idea', title).getByTestId('card-move').click()
+  await stale.getByTestId('menu-production').click()
+  await refused
+  const message = `Someone moved ${title} to Financing before you. It is shown there now.`
+  await expect(cardIn(stale, 'financing', title)).toBeVisible()
+  await expect(stale.getByTestId('live-region')).toHaveText(message)
+  await expect(stale.getByText(message).first()).toBeVisible()
+  await shot(stale, info, '46-slate-conflict')
+  await other.close()
+  await checks.assertClean()
+})
+
+test('a project of another company, or a wrong address, has its own page; switching company goes to the board (C3)', async ({
+  page,
+}, info) => {
+  const es = String(info.project.metadata.locale) === 'es'
+  const run = readRun()
+  const checks = guard(page)
+  await chooseAcme(page, es)
+
+  // A made-up id: the designed "not here" state, with ways back.
+  await page.goto('/projects/0192f0c8-0000-7000-8000-000000000999')
+  await expect(page.getByTestId('project-missing')).toBeVisible()
+  await expect(page.getByTestId('missing-board')).toBeVisible()
+  await expectAccessible(page)
+
+  // A project of Acme, opened while Beta is the company: not here either.
+  await page.goto('/slate')
+  await page.getByTestId('new-project').click()
+  await page.getByTestId('new-title').fill(`Switch ${info.project.name} ${run.id}`)
+  await page.getByTestId('new-create').click()
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/)
+  const url = page.url()
+  // Switching company on the project page goes to the new company's board.
+  await openSidebar(page)
+  await page
+    .getByTestId('company-switcher')
+    .selectOption({ label: es ? 'Beta Studio · Propietario' : 'Beta Studio · Owner' })
+  await expect(page).toHaveURL(/\/slate$/)
+  await page.goto(url)
+  await expect(page.getByTestId('project-missing')).toBeVisible()
+  await checks.assertClean()
+})
+
+test("the company's own formats: add in Settings, use, rename, hide (C7)", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Desktop: one Settings walk per run.')
+  const run = readRun()
+  const checks = guard(page)
+  const format = `Telenovela ${run.id}`
+  const renamed = `Telenovela clásica ${run.id}`
+  const title = `Own format ${run.id}`
+  await chooseAcme(page, false)
+
+  await page.goto('/company/settings')
+  await page.getByTestId('option-add-formats').fill(format)
+  await page.getByTestId('option-add-formats-save').click()
+  const option = page.getByTestId('options-formats').locator('li.opts__row', { hasText: format })
+  await expect(option).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, info, '47-settings-formats')
+
+  // Use it for a project; the filter offers it.
+  await page.goto('/slate')
+  await page.getByTestId('new-project').click()
+  await page.getByTestId('new-format').selectOption({ label: format })
+  await page.getByTestId('new-title').fill(title)
+  await page.getByTestId('new-create').click()
+  await expect(page.getByTestId('one-pager')).toContainText(format)
+  await page.goto('/projects')
+  await page.getByTestId('filter-format').selectOption({ label: format })
+  await expect(page.locator('[data-test^="project-row-"]', { hasText: title })).toBeVisible()
+
+  // In use: no Delete. Rename it: the project shows the new name. Hide it: gone from the create
+  // dialog, kept on the project.
+  await page.goto('/company/settings')
+  await expect(option.getByTestId('option-delete')).toHaveCount(0)
+  await option.getByTestId('option-rename').click()
+  await page.getByTestId('option-rename-input').fill(renamed)
+  await page.getByTestId('option-rename-save').click()
+  const renamedRow = page
+    .getByTestId('options-formats')
+    .locator('li.opts__row', { hasText: renamed })
+  await expect(renamedRow).toBeVisible()
+  await renamedRow.getByTestId('option-hide').click()
+  await expect(renamedRow.getByTestId('option-show')).toBeVisible()
+  await page.goto('/projects')
+  await page
+    .locator('[data-test^="project-row-"]', { hasText: title })
+    .getByRole('link', { name: title })
+    .click()
+  await expect(page.getByTestId('one-pager')).toContainText(renamed)
+  await page.goto('/slate')
+  await page.getByTestId('new-project').click()
+  await expect(page.getByTestId('new-format').locator('option', { hasText: renamed })).toHaveCount(
+    0,
+  )
+  await checks.assertClean()
+})

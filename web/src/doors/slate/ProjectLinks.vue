@@ -93,7 +93,7 @@ async function remove(id: string): Promise<void> {
         />
       </PmField>
       <PmField :label="t('slate.links.url')" :error="fields.error('url')" required>
-        <PmInput v-model="form.url" type="url" placeholder="https://…" data-test="link-url" />
+        <PmInput v-model="form.url" inputmode="url" placeholder="https://…" data-test="link-url" />
       </PmField>
       <PmButton type="submit" :loading="saving" data-test="link-add">{{
         t('slate.links.add')

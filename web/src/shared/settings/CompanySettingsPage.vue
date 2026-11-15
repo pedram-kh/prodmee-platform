@@ -86,7 +86,9 @@ async function load(): Promise<void> {
 }
 
 onMounted(load)
-watch(() => company.activeId, load)
+// P2-01 (found by its e2e): on a direct load or refresh the company list arrives after mount, so
+// the role is unknown when the page mounts; load again once it is known (the TD-052 pattern).
+watch(() => [company.activeId, manages.value], load)
 
 async function save(): Promise<void> {
   saving.value = true
