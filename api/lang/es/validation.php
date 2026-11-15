@@ -61,6 +61,7 @@ return [
         'filter.archived' => 'archivados',
         'filter.people' => 'personas',
         'filter.people.*' => 'persona',
+        'filter.coprod' => 'coproducción',
         'sort' => 'orden',
         'hidden' => 'oculto',
         'budgetTier' => 'presupuesto',

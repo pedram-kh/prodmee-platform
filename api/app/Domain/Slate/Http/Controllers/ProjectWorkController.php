@@ -17,6 +17,7 @@ use App\Domain\Slate\Http\Resources\ProjectDetailResource;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectComment;
 use App\Domain\Slate\Models\ProjectLink;
+use App\Domain\Slate\Services\PartnerAccess;
 use App\Domain\Slate\Services\ProjectPages;
 use App\Support\Api\Attributes\ApiErrors;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -33,7 +34,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class ProjectWorkController extends SlateController
 {
-    public function __construct(private readonly ProjectPages $pages) {}
+    public function __construct(private readonly ProjectPages $pages, private readonly PartnerAccess $partners) {}
 
     /**
      * Tick or untick a checklist item; answers the project's page.
@@ -56,7 +57,8 @@ final class ProjectWorkController extends SlateController
             throw new NotFoundHttpException;
         }
         $request->validate(['cursor' => ['sometimes', 'string', 'max:500'], 'limit' => ['sometimes', 'integer', 'min:1', 'max:50']]);
-        $page = ProjectComment::query()->where('project_id', $project->id)
+        // A partner with edit reads the owner's thread (D11; tenancy.md X5b).
+        $page = $this->partners->rows($project, ProjectComment::class)
             ->orderByDesc('created_at')->orderByDesc('id')
             ->cursorPaginate($request->integer('limit', 20), ['*'], 'cursor', $request->string('cursor')->toString() ?: null);
 

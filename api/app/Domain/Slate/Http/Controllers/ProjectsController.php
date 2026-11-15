@@ -17,9 +17,12 @@ use App\Domain\Slate\Http\Resources\ProjectPersonResource;
 use App\Domain\Slate\Http\Resources\ProjectResource;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Services\OptionChoices;
+use App\Domain\Slate\Services\PartnerAccess;
+use App\Domain\Slate\Services\ProjectAccess;
 use App\Domain\Slate\Services\ProjectPages;
 use App\Domain\Slate\Services\ProjectPeople;
 use App\Domain\Slate\Services\ProjectQuery;
+use App\Domain\Tenancy\Services\Companies;
 use App\Support\Api\Attributes\ApiErrors;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,17 +43,28 @@ final class ProjectsController extends SlateController
      * Owners and admins see every project; members and externals the ones they are on. Each card
      * has its first four people and their count.
      */
-    public function index(ListProjectsRequest $request, ProjectQuery $projects, ProjectPeople $people): AnonymousResourceCollection
+    public function index(ListProjectsRequest $request, ProjectQuery $projects, ProjectPeople $people, PartnerAccess $partners, ProjectAccess $access, Companies $companies): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Project::class);
         $filters = ['people' => $request->people()];
-        foreach (['q', 'stage', 'format', 'genre', 'origin', 'budgetTier', 'archived'] as $name) {
+        foreach (['q', 'stage', 'format', 'genre', 'origin', 'budgetTier', 'archived', 'coprod'] as $name) {
             $filters[$name] = $request->filter($name);
         }
         $page = $projects->page($filters, $request->sort(), $request->string('cursor')->toString() ?: null, $request->limit());
         $items = array_values($page->items());
-        $onCards = $people->forMany(array_map(fn (Project $p) => $p->id, $items));
-        $cards = array_map(fn (Project $p) => new ProjectCard($p, array_slice($onCards[$p->id] ?? [], 0, 4), count($onCards[$p->id] ?? [])), $items);
+        // P2-02 half 2: shared projects carry their grant; the owner's name; "Coprod" (D10, D12).
+        $partners->attach($items);
+        $onCards = $people->forProjects($items);
+        $owners = $companies->names(array_values(array_unique(array_map(fn (Project $p) => $p->company_id, array_filter($items, fn (Project $p) => $p->partnerGrant !== null)))));
+        $marked = $partners->coproduced(array_values(array_map(fn (Project $p) => $p->id, array_filter($items, fn (Project $p) => $p->partnerGrant === null))));
+        $cards = array_map(fn (Project $p) => new ProjectCard(
+            $p,
+            array_slice($onCards[$p->id] ?? [], 0, 4),
+            count($onCards[$p->id] ?? []),
+            $access->audience($p),
+            $p->partnerGrant === null ? null : ['id' => $p->company_id, 'name' => $owners[$p->company_id] ?? ''],
+            $p->partnerGrant !== null || isset($marked[$p->id]),
+        ), $items);
 
         return ProjectResource::collection($cards)->additional(['meta' => ['nextCursor' => $page->nextCursor()?->encode()]]);
     }

@@ -3,6 +3,7 @@
 namespace App\Domain\Slate\Http\Resources;
 
 use App\Domain\Slate\Models\ProjectChecklistItem;
+use App\Domain\Slate\Services\ProjectAccess;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -17,7 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ProjectDetailResource extends JsonResource
 {
-    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: string, origin: string|null, budgetTier: string|null, language: string|null, episodes: string|null, territory: string|null, logline: string|null, tagline: string|null, concept: string|null, whyNow: string|null, references: string|null, participants: string|null, packaging: string|null, notes: string|null, createdBy: array{id: string, name: string}|null, checklist: array{done: int, total: int, items: AnonymousResourceCollection}, links: AnonymousResourceCollection, commentCount: int, createdAt: string, updatedAt: string, archivedAt: string|null, can: array{update: bool, comment: bool, managePeople: bool, archive: bool, restore: bool}} */
+    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, partnership: array{id: string, access: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, language: string|null, episodes: string|null, territory: string|null, logline: string|null, tagline: string|null, concept: string|null, whyNow: string|null, references: string|null, participants: string|null, packaging: string|null, notes: string|null, createdBy: array{id: string, name: string}|null, checklist: array{done: int, total: int, items: AnonymousResourceCollection}, links: AnonymousResourceCollection, commentCount: int, createdAt: string, updatedAt: string, archivedAt: string|null, can: array{update: bool, comment: bool, managePeople: bool, managePartners: bool, managePartnerPeople: bool, leave: bool, archive: bool, restore: bool}} */
     public function toArray(Request $request): array
     {
         $d = $this->resource;
@@ -26,7 +27,7 @@ final class ProjectDetailResource extends JsonResource
             fn (ProjectChecklistItem $i) => new ChecklistTick($i, $i->done_by === null ? null : ($d->people[$i->done_by] ?? null)),
             array_filter($d->checklist, fn (ProjectChecklistItem $i) => $i->done),
         ));
-        $internal = $d->audience === 'internal';
+        $notes = ProjectAccess::seesNotes($d->audience);
         $creator = $p->created_by === null ? null : ($d->people[$p->created_by] ?? null);
 
         return [
@@ -37,8 +38,11 @@ final class ProjectDetailResource extends JsonResource
             'stage' => $p->stage,
             'stageChangedAt' => $p->stage_changed_at->toIso8601ZuluString(),
             'audience' => $d->audience,
-            'origin' => $internal ? $p->origin : null,
-            'budgetTier' => $internal ? $p->budget_tier : null,
+            'sharedBy' => $d->sharedBy,
+            'partnership' => $d->partnership,
+            'coprod' => $d->coprod,
+            'origin' => $notes ? $p->origin : null,
+            'budgetTier' => ProjectAccess::seesBudget($d->audience) ? $p->budget_tier : null,
             'language' => $p->language,
             'episodes' => $p->episodes,
             'territory' => $p->territory,
@@ -49,7 +53,7 @@ final class ProjectDetailResource extends JsonResource
             'references' => $p->references_text,
             'participants' => $p->participants,
             'packaging' => $p->packaging,
-            'notes' => $internal ? $p->notes : null,
+            'notes' => $notes ? $p->notes : null,
             'createdBy' => $creator === null ? null : ['id' => $creator->id, 'name' => $creator->name],
             'checklist' => ['done' => count($ticks), 'total' => 27, 'items' => ChecklistTickResource::collection($ticks)],
             'links' => LinkResource::collection($d->links),

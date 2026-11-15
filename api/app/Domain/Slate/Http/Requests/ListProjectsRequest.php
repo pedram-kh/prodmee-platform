@@ -26,7 +26,7 @@ final class ListProjectsRequest extends FormRequest
         }];
 
         return [
-            'filter' => ['sometimes', 'array:q,stage,format,genre,origin,budgetTier,archived,people'],
+            'filter' => ['sometimes', 'array:q,stage,format,genre,origin,budgetTier,archived,people,coprod'],
             'filter.q' => ['sometimes', 'string', 'max:200'],
             'filter.stage' => ['sometimes', 'string', Rule::in($lists->stages())],
             'filter.format' => $codeOrUuid($lists->formats()),
@@ -35,6 +35,7 @@ final class ListProjectsRequest extends FormRequest
             'filter.budgetTier' => ['sometimes', 'string', Rule::in($lists->budgetTiers())],
             'filter.archived' => ['sometimes', 'string', Rule::in(['only'])],
             'filter.people' => ['sometimes', 'array', 'list', 'max:10'],
+            'filter.coprod' => ['sometimes', 'string', Rule::in(['yes', 'no'])],
             'filter.people.*' => ['string', 'uuid'],
             'sort' => ['sometimes', 'string', Rule::in(self::SORTS)],
             'cursor' => ['sometimes', 'string', 'max:500'],

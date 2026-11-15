@@ -9578,6 +9578,17 @@
                         }
                     },
                     {
+                        "name": "filter[coprod]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "yes",
+                                "no"
+                            ]
+                        }
+                    },
+                    {
                         "name": "filter[people][]",
                         "in": "query",
                         "schema": {
@@ -14347,6 +14358,45 @@
                             "partner_edit"
                         ]
                     },
+                    "sharedBy": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "partnership": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "access": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "access"
+                        ]
+                    },
+                    "coprod": {
+                        "type": "boolean"
+                    },
                     "origin": {
                         "type": [
                             "string",
@@ -14499,6 +14549,15 @@
                             "managePeople": {
                                 "type": "boolean"
                             },
+                            "managePartners": {
+                                "type": "boolean"
+                            },
+                            "managePartnerPeople": {
+                                "type": "boolean"
+                            },
+                            "leave": {
+                                "type": "boolean"
+                            },
                             "archive": {
                                 "type": "boolean"
                             },
@@ -14510,6 +14569,9 @@
                             "update",
                             "comment",
                             "managePeople",
+                            "managePartners",
+                            "managePartnerPeople",
+                            "leave",
                             "archive",
                             "restore"
                         ]
@@ -14523,6 +14585,9 @@
                     "stage",
                     "stageChangedAt",
                     "audience",
+                    "sharedBy",
+                    "partnership",
+                    "coprod",
                     "origin",
                     "budgetTier",
                     "language",
@@ -14895,8 +14960,31 @@
                         "type": "string",
                         "enum": [
                             "internal",
-                            "external"
+                            "external",
+                            "partner_read",
+                            "partner_edit"
                         ]
+                    },
+                    "sharedBy": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "coprod": {
+                        "type": "boolean"
                     },
                     "origin": {
                         "type": [
@@ -14968,6 +15056,8 @@
                     "stage",
                     "stageChangedAt",
                     "audience",
+                    "sharedBy",
+                    "coprod",
                     "origin",
                     "budgetTier",
                     "logline",

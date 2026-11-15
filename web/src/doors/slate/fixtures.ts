@@ -11,6 +11,8 @@ export function card(overrides: Partial<ProjectResource> = {}): ProjectResource 
     stage: 'packaging',
     stageChangedAt: '2026-11-15T10:00:00Z',
     audience: 'internal',
+    sharedBy: null,
+    coprod: false,
     origin: 'internal',
     budgetTier: '5_10m',
     logline: 'A prosecutor pulls one thread.',
@@ -41,7 +43,17 @@ export function detail(overrides: Partial<ProjectDetailResource> = {}): ProjectD
     checklist: { done: 0, total: 27, items: [] },
     links: [],
     commentCount: 0,
-    can: { update: true, comment: true, managePeople: true, archive: true, restore: false },
+    partnership: null,
+    can: {
+      update: true,
+      comment: true,
+      managePeople: true,
+      managePartners: true,
+      managePartnerPeople: false,
+      leave: false,
+      archive: true,
+      restore: false,
+    },
     ...overrides,
   } as ProjectDetailResource
 }

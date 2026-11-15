@@ -118,6 +118,69 @@ final class PartnerAccess
     }
 
     /**
+     * The people filter for one person (D12, AND across people): on the project in its own company,
+     * or the partner's own person on an active partnership of it (X5c for the owner; the partner's
+     * own rows for the partner).
+     *
+     * @param  Builder<Project>  $query
+     */
+    public function whereOnProject(Builder $query, string $userId): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->whereExists(fn (QueryBuilder $on) => $on->from('project_members')
+                ->whereColumn('project_members.company_id', 'projects.company_id')
+                ->whereColumn('project_members.project_id', 'projects.id')
+                ->where('project_members.user_id', $userId))
+            ->orWhereExists(fn (QueryBuilder $on) => $on->from('partner_project_members')
+                ->join('project_companies', 'project_companies.id', '=', 'partner_project_members.partnership_id')
+                ->whereColumn('project_companies.project_id', 'projects.id')
+                ->whereColumn('project_companies.company_id', 'projects.company_id')
+                ->where('project_companies.status', 'active')
+                ->where('partner_project_members.user_id', $userId)));
+    }
+
+    /**
+     * `filter[coprod]` (D12): yes = shared with the current company, or own with an active partner;
+     * no = own without one.
+     *
+     * @param  Builder<Project>  $query
+     */
+    public function whereCoproduced(Builder $query, bool $yes): void
+    {
+        $companyId = $this->current->require();
+        $active = fn (QueryBuilder $on) => $on->from('project_companies')
+            ->whereColumn('project_companies.project_id', 'projects.id')
+            ->whereColumn('project_companies.company_id', 'projects.company_id')
+            ->where('project_companies.status', 'active');
+        if ($yes) {
+            $query->where(fn (Builder $q) => $q->where('projects.company_id', '<>', $companyId)->orWhereExists($active));
+        } else {
+            $query->where('projects.company_id', $companyId)->whereNotExists($active);
+        }
+    }
+
+    /**
+     * Which of the current company's own projects have an active partner (the "Coprod" mark).
+     *
+     * @param  list<string>  $projectIds
+     * @return array<string, true>
+     */
+    public function coproduced(array $projectIds): array
+    {
+        if ($projectIds === []) {
+            return [];
+        }
+        $marked = [];
+        foreach (ProjectCompany::query()->whereIn('project_id', $projectIds)->where('status', 'active')->pluck('project_id') as $id) {
+            if (is_string($id)) {
+                $marked[$id] = true;
+            }
+        }
+
+        return $marked;
+    }
+
+    /**
      * Put the grant on each shared project of a page (rows of the board query).
      *
      * @param  iterable<Project>  $projects

@@ -5,6 +5,7 @@ namespace App\Domain\Slate\Policies;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectComment;
 use App\Domain\Slate\Services\ProjectAccess;
+use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
@@ -14,7 +15,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
  */
 final class ProjectPolicy
 {
-    public function __construct(private readonly ProjectAccess $access) {}
+    public function __construct(private readonly ProjectAccess $access, private readonly CurrentCompany $current) {}
 
     /** Everyone with a membership may ask; each sees the projects they are on (owners and admins: all). */
     public function viewAny(Authenticatable $user): bool
@@ -24,6 +25,10 @@ final class ProjectPolicy
 
     public function view(Authenticatable $user, Project $project): bool
     {
+        if ($project->partnerGrant !== null) {
+            return $this->partnerOn($project);
+        }
+
         return $this->access->sees($project);
     }
 
@@ -36,6 +41,11 @@ final class ProjectPolicy
     /** Edit fields, move the stage, tick the checklist, add and remove links: anyone internal on it. */
     public function update(Authenticatable $user, Project $project): bool
     {
+        if ($project->partnerGrant !== null) {
+            // D8, P11: a partner with edit changes fields, checklist, links, comments and the stage.
+            return $this->partnerOn($project) && $project->partnerGrant->edits();
+        }
+
         return $this->access->internal() && $this->access->sees($project);
     }
 
@@ -79,7 +89,27 @@ final class ProjectPolicy
     /** The author, or an owner or admin (P9 = A); internal and on the project either way. */
     public function deleteComment(Authenticatable $user, Project $project, ProjectComment $comment): bool
     {
+        if ($project->partnerGrant !== null) {
+            // D11: a partner with edit deletes its own comments only.
+            return $this->comment($user, $project) && $comment->author_id === $user->getAuthIdentifier();
+        }
+
         return $this->comment($user, $project)
             && ($comment->author_id === $user->getAuthIdentifier() || $this->access->manages());
+    }
+
+    /**
+     * A shared project's grant belongs to the current request: its partner company is the current
+     * one, or setter S7 runs under that very grant (C1). Never from a role.
+     */
+    private function partnerOn(Project $project): bool
+    {
+        $grant = $project->partnerGrant;
+        if ($grant === null) {
+            return false;
+        }
+        $inside = $this->current->partnerGrant();
+
+        return $inside !== null ? $inside->grantId === $grant->grantId : $this->current->id() === $grant->partnerCompanyId;
     }
 }

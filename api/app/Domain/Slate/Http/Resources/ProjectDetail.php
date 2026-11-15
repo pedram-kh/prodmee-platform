@@ -19,7 +19,9 @@ final readonly class ProjectDetail
      * @param  list<ProjectLink>  $links
      * @param  array<string, AccountRef>  $people
      * @param  'internal'|'external'|'partner_read'|'partner_edit'  $audience
-     * @param  array{update: bool, comment: bool, managePeople: bool, archive: bool, restore: bool}  $can
+     * @param  array{update: bool, comment: bool, managePeople: bool, managePartners: bool, managePartnerPeople: bool, leave: bool, archive: bool, restore: bool}  $can
+     * @param  array{id: string, name: string}|null  $sharedBy
+     * @param  array{id: string, access: string}|null  $partnership
      */
     public function __construct(
         public Project $project,
@@ -29,5 +31,8 @@ final readonly class ProjectDetail
         public array $people,
         public string $audience,
         public array $can,
+        public ?array $sharedBy = null,
+        public ?array $partnership = null,
+        public bool $coprod = false,
     ) {}
 }

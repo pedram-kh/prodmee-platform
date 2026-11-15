@@ -8,30 +8,46 @@ use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectChecklistItem;
 use App\Domain\Slate\Models\ProjectComment;
 use App\Domain\Slate\Models\ProjectLink;
+use App\Domain\Tenancy\Services\Companies;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Gate;
 
 /** What a project's page needs, in a few queries (P2-01, D6, D7); an external's page has no comments (P2-02 D5). */
 final class ProjectPages
 {
-    public function __construct(private readonly Accounts $accounts, private readonly ProjectAccess $access) {}
+    public function __construct(
+        private readonly Accounts $accounts,
+        private readonly ProjectAccess $access,
+        private readonly PartnerAccess $partners,
+        private readonly Companies $companies,
+    ) {}
 
     public function detail(Project $project, Authenticatable $user): ProjectDetail
     {
-        $project->loadMissing(['formatOption', 'genreOption']);
-        $checklist = array_values(ProjectChecklistItem::query()->where('project_id', $project->id)->orderBy('item_key')->get()->all());
-        $links = array_values(ProjectLink::query()->where('project_id', $project->id)->orderBy('position')->orderBy('id')->get()->all());
-        $audience = $this->access->audience();
-        $comments = $audience === ProjectAccess::EXTERNAL ? 0 : ProjectComment::query()->where('project_id', $project->id)->count();
+        // P2-02 half 2: a shared project's children are the owner's (tenancy.md X5b).
+        $this->partners->loadOptions($project);
+        $checklist = array_values($this->partners->rows($project, ProjectChecklistItem::class)->orderBy('item_key')->get()->all());
+        $links = array_values($this->partners->rows($project, ProjectLink::class)->orderBy('position')->orderBy('id')->get()->all());
+        $audience = $this->access->audience($project);
+        $comments = ProjectAccess::seesComments($audience) ? $this->partners->rows($project, ProjectComment::class)->count() : 0;
         $ids = array_values(array_filter([$project->created_by, ...array_map(fn (ProjectChecklistItem $i) => $i->done_by, $checklist)], 'is_string'));
         $gate = Gate::forUser($user);
+        $grant = $project->partnerGrant;
+        $live = ! $project->trashed();
 
         return new ProjectDetail($project, $checklist, $links, $comments, $this->accounts->summaries(array_values(array_unique($ids))), $audience, [
-            'update' => ! $project->trashed() && $gate->allows('update', $project),
+            'update' => $live && $gate->allows('update', $project),
             'comment' => $gate->allows('comment', $project),
-            'managePeople' => ! $project->trashed() && $gate->allows('managePeople', $project),
-            'archive' => ! $project->trashed() && $gate->allows('archive', $project),
+            'managePeople' => $live && $gate->allows('managePeople', $project),
+            'managePartners' => $gate->allows('managePartners', $project),
+            'managePartnerPeople' => $grant !== null && $gate->allows('coproduce', Project::class),
+            'leave' => $grant !== null && $gate->allows('coproduce', Project::class),
+            'archive' => $live && $gate->allows('archive', $project),
             'restore' => $project->trashed() && $gate->allows('restore', $project),
-        ]);
+        ],
+            $grant === null ? null : ['id' => $project->company_id, 'name' => $this->companies->names([$project->company_id])[$project->company_id] ?? ''],
+            $grant === null ? null : ['id' => $grant->grantId, 'access' => $grant->access],
+            $grant !== null || $this->partners->coproduced([$project->id]) !== [],
+        );
     }
 }

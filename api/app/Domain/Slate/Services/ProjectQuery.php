@@ -3,9 +3,9 @@
 namespace App\Domain\Slate\Services;
 
 use App\Domain\Slate\Models\Project;
+use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * The projects list and the board (P2-01, D6, P10, P14): only what ProjectAccess lets the person
@@ -19,10 +19,10 @@ final class ProjectQuery
 {
     private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
-    public function __construct(private readonly ProjectAccess $access) {}
+    public function __construct(private readonly ProjectAccess $access, private readonly PartnerAccess $partners, private readonly CurrentCompany $current) {}
 
     /**
-     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>}  $filters
+     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, coprod?: string|null}  $filters
      * @return CursorPaginator<int, Project>
      */
     public function page(array $filters, string $sort, ?string $cursor, int $limit): CursorPaginator
@@ -39,14 +39,18 @@ final class ProjectQuery
     }
 
     /**
-     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>}  $filters
+     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, coprod?: string|null}  $filters
      * @return Builder<Project>
      */
     public function query(array $filters): Builder
     {
-        $query = $this->access->visible(Project::query())
-            ->with(['formatOption', 'genreOption'])
-            ->withCount(['checklistItems as checklist_done' => fn (Builder $q) => $q->where('done', true)]);
+        // P2-02 half 2 (P14 = A): with shared projects, one query over both (tenancy.md X5a, X5b).
+        $query = $this->partners->grants() === []
+            ? $this->access->visible(Project::query())
+                ->with(['formatOption', 'genreOption'])
+                ->withCount(['checklistItems as checklist_done' => fn (Builder $q) => $q->where('done', true)])
+            : $this->partners->boardQuery($this->access);
+        $companyId = $this->current->require();
 
         if (($filters['archived'] ?? null) === 'only') {
             $query->onlyTrashed();
@@ -66,8 +70,15 @@ final class ProjectQuery
             if ($name !== 'stage' && ! $internal) {
                 continue;
             }
-            if (is_string($filters[$name] ?? null)) {
-                $query->where($column, $filters[$name]);
+            $value = $filters[$name] ?? null;
+            if (! is_string($value)) {
+                continue;
+            }
+            if ($name === 'origin') {
+                // D11: a partner does not see a shared project's origin, so the filter ignores those rows.
+                $query->where(fn (Builder $q) => $q->where('origin', $value)->orWhere('projects.company_id', '<>', $companyId));
+            } else {
+                $query->where($column, $value);
             }
         }
         foreach (['format', 'genre'] as $kind) {
@@ -77,10 +88,10 @@ final class ProjectQuery
             }
         }
         foreach ($filters['people'] ?? [] as $userId) {
-            $query->whereExists(fn (QueryBuilder $on) => $on->from('project_members')
-                ->whereColumn('project_members.company_id', 'projects.company_id')
-                ->whereColumn('project_members.project_id', 'projects.id')
-                ->where('project_members.user_id', $userId));
+            $this->partners->whereOnProject($query, $userId);
+        }
+        if (in_array($filters['coprod'] ?? null, ['yes', 'no'], true)) {
+            $this->partners->whereCoproduced($query, $filters['coprod'] === 'yes');
         }
 
         return $query;

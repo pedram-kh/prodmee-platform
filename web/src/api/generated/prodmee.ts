@@ -740,6 +740,22 @@ export const ProjectDetailResourceAudience = {
 /**
  * @nullable
  */
+export type ProjectDetailResourceSharedBy = {
+  id: string
+  name: string
+} | null
+
+/**
+ * @nullable
+ */
+export type ProjectDetailResourcePartnership = {
+  id: string
+  access: string
+} | null
+
+/**
+ * @nullable
+ */
 export type ProjectDetailResourceCreatedBy = {
   id: string
   name: string
@@ -755,6 +771,9 @@ export type ProjectDetailResourceCan = {
   update: boolean
   comment: boolean
   managePeople: boolean
+  managePartners: boolean
+  managePartnerPeople: boolean
+  leave: boolean
   archive: boolean
   restore: boolean
 }
@@ -769,6 +788,11 @@ export interface ProjectDetailResource {
   stage: string
   stageChangedAt: string
   audience: ProjectDetailResourceAudience
+  /** @nullable */
+  sharedBy: ProjectDetailResourceSharedBy
+  /** @nullable */
+  partnership: ProjectDetailResourcePartnership
+  coprod: boolean
   /** @nullable */
   origin: string | null
   /** @nullable */
@@ -1023,7 +1047,17 @@ export type ProjectResourceAudience =
 export const ProjectResourceAudience = {
   internal: 'internal',
   external: 'external',
+  partner_read: 'partner_read',
+  partner_edit: 'partner_edit',
 } as const
+
+/**
+ * @nullable
+ */
+export type ProjectResourceSharedBy = {
+  id: string
+  name: string
+} | null
 
 export type ProjectResourceChecklist = {
   done: number
@@ -1040,6 +1074,9 @@ export interface ProjectResource {
   stage: string
   stageChangedAt: string
   audience: ProjectResourceAudience
+  /** @nullable */
+  sharedBy: ProjectResourceSharedBy
+  coprod: boolean
   /** @nullable */
   origin: string | null
   /** @nullable */
@@ -5423,6 +5460,7 @@ export type V1ProjectsIndexParams = {
   'filter[origin]'?: V1ProjectsIndexFilterOrigin
   'filter[budgetTier]'?: V1ProjectsIndexFilterBudgetTier
   'filter[archived]'?: V1ProjectsIndexFilterArchived
+  'filter[coprod]'?: V1ProjectsIndexFilterCoprod
   /** @maxItems 10 */
   'filter[people][]'?: string[]
   sort?: V1ProjectsIndexSort
@@ -5475,6 +5513,14 @@ export type V1ProjectsIndexFilterArchived =
 
 export const V1ProjectsIndexFilterArchived = {
   only: 'only',
+} as const
+
+export type V1ProjectsIndexFilterCoprod =
+  (typeof V1ProjectsIndexFilterCoprod)[keyof typeof V1ProjectsIndexFilterCoprod]
+
+export const V1ProjectsIndexFilterCoprod = {
+  yes: 'yes',
+  no: 'no',
 } as const
 
 export type V1ProjectsIndexSort = (typeof V1ProjectsIndexSort)[keyof typeof V1ProjectsIndexSort]

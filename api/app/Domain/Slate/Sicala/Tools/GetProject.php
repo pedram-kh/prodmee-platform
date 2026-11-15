@@ -118,7 +118,7 @@ final class GetProject implements Tool
             'castAndTalent' => $project->participants,
             'packaging' => $project->packaging,
             'internalNotes' => $project->notes,
-            'people' => array_map(fn (ProjectPerson $p) => ['name' => $p->name, 'external' => $p->external], $this->people->of($project->id)),
+            'people' => array_map(fn (ProjectPerson $p) => ['name' => $p->name, 'external' => $p->external], $this->people->of($project)),
             'checklist' => [
                 'done' => count($done),
                 'total' => 27,

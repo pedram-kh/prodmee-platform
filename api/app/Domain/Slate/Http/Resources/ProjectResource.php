@@ -17,13 +17,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ProjectResource extends JsonResource
 {
-    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: string, origin: string|null, budgetTier: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, createdAt: string, updatedAt: string, archivedAt: string|null} */
+    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, createdAt: string, updatedAt: string, archivedAt: string|null} */
     public function toArray(Request $request): array
     {
         $card = $this->resource;
         $p = $card->project;
         $done = $p->getAttribute('checklist_done');
-        $internal = app(ProjectAccess::class)->audience() === ProjectAccess::INTERNAL;
+        $audience = $card->audience;
 
         return [
             'id' => $p->id,
@@ -32,9 +32,11 @@ final class ProjectResource extends JsonResource
             'genre' => ChoiceShape::of($p->genre, $p->genreOption),
             'stage' => $p->stage,
             'stageChangedAt' => $p->stage_changed_at->toIso8601ZuluString(),
-            'audience' => $internal ? 'internal' : 'external',
-            'origin' => $internal ? $p->origin : null,
-            'budgetTier' => $internal ? $p->budget_tier : null,
+            'audience' => $audience,
+            'sharedBy' => $card->sharedBy,
+            'coprod' => $card->coprod,
+            'origin' => ProjectAccess::seesNotes($audience) ? $p->origin : null,
+            'budgetTier' => ProjectAccess::seesBudget($audience) ? $p->budget_tier : null,
             'logline' => $p->logline,
             'tagline' => $p->tagline,
             'checklist' => ['done' => is_numeric($done) ? (int) $done : 0, 'total' => 27],

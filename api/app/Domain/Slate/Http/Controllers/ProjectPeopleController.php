@@ -28,7 +28,7 @@ final class ProjectPeopleController extends SlateController
     {
         Gate::authorize('view', $project);
 
-        return ProjectPersonResource::collection($this->people->of($project->id));
+        return ProjectPersonResource::collection($this->people->of($project));
     }
 
     /**
@@ -41,7 +41,7 @@ final class ProjectPeopleController extends SlateController
         Gate::authorize('managePeople', $project);
         $manage->add($project, $request->string('membershipId')->toString(), self::actorId($request));
 
-        return ProjectPersonResource::collection($this->people->of($project->id));
+        return ProjectPersonResource::collection($this->people->of($project));
     }
 
     /**
@@ -53,6 +53,6 @@ final class ProjectPeopleController extends SlateController
         Gate::authorize('managePeople', $project);
         $manage->remove($project, $user, self::actorId($request));
 
-        return ProjectPersonResource::collection($this->people->of($project->id));
+        return ProjectPersonResource::collection($this->people->of($project));
     }
 }

@@ -5,8 +5,6 @@ namespace App\Domain\Slate\Services;
 use App\Domain\Identity\Services\Profiles;
 use App\Domain\Slate\Http\Resources\ProjectPerson;
 use App\Domain\Slate\Models\Project;
-use App\Domain\Slate\Models\ProjectMember;
-use App\Domain\Tenancy\Services\Companies;
 
 /**
  * The people on projects (P2-02, D4, D5): name, photo and whether they are external; never an
@@ -15,20 +13,21 @@ use App\Domain\Tenancy\Services\Companies;
  */
 final class ProjectPeople
 {
-    public function __construct(private readonly Companies $companies, private readonly Profiles $profiles, private readonly ProjectAccess $access) {}
+    public function __construct(private readonly Profiles $profiles, private readonly ProjectAccess $access, private readonly PartnerAccess $partners) {}
 
     /**
      * Everyone on a live project the current person can see, by name (P2-02, P9 = A: the people
-     * filter's choices; nobody learns of people they share no project with).
+     * filter's choices; nobody learns of people they share no project with). Shared projects count
+     * (half 2): their people, both companies.
      *
      * @return list<ProjectPerson>
      */
     public function onVisibleProjects(): array
     {
-        /** @var list<string> $projectIds */
-        $projectIds = $this->access->visible(Project::query())->pluck('id')->all();
+        $projects = array_values($this->partners->boardQuery($this->access)->get()->all());
+        $this->partners->attach($projects);
         $unique = [];
-        foreach ($this->forMany($projectIds) as $people) {
+        foreach ($this->forProjects($projects) as $people) {
             foreach ($people as $person) {
                 $unique[$person->id] = $person;
             }
@@ -40,38 +39,39 @@ final class ProjectPeople
     }
 
     /** @return list<ProjectPerson> in the order they were added */
-    public function of(string $projectId): array
+    public function of(Project $project): array
     {
-        return $this->forMany([$projectId])[$projectId] ?? [];
+        return $this->forProjects([$project])[$project->id] ?? [];
     }
 
     /**
-     * People per project, in a fixed number of queries.
+     * People per project, both companies of a shared one (P12 = A), in a fixed number of queries.
      *
-     * @param  list<string>  $projectIds
+     * @param  list<Project>  $projects
      * @return array<string, list<ProjectPerson>>
      */
-    public function forMany(array $projectIds): array
+    public function forProjects(array $projects): array
     {
-        if ($projectIds === []) {
+        if ($projects === []) {
             return [];
         }
-        $rows = ProjectMember::query()->whereIn('project_id', $projectIds)->orderBy('created_at')->orderBy('id')->get(['project_id', 'user_id']);
+        $rows = $this->partners->people($projects);
         $userIds = [];
-        foreach ($rows as $row) {
-            $userIds[$row->user_id] = $row->user_id;
+        foreach ($rows as $list) {
+            foreach ($list as $r) {
+                $userIds[$r['userId']] = $r['userId'];
+            }
         }
-        $userIds = array_values($userIds);
-        $roles = $this->companies->activeRoles($userIds);
-        $cards = $this->profiles->cards(array_values(array_filter($userIds, fn (string $id) => isset($roles[$id]))));
+        $cards = $this->profiles->cards(array_values($userIds));
 
         $people = [];
-        foreach ($rows as $row) {
-            $card = $cards[$row->user_id] ?? null;
-            if ($card === null) {
-                continue;
+        foreach ($rows as $projectId => $list) {
+            foreach ($list as $r) {
+                $card = $cards[$r['userId']] ?? null;
+                if ($card !== null) {
+                    $people[$projectId][] = new ProjectPerson($r['userId'], $card->displayName, $card->photo?->toArray(), $r['role'] === 'external');
+                }
             }
-            $people[$row->project_id][] = new ProjectPerson($row->user_id, $card->displayName, $card->photo?->toArray(), $roles[$row->user_id] === 'external');
         }
 
         return $people;

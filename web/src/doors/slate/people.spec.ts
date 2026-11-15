@@ -93,7 +93,16 @@ describe('ProjectPeople', () => {
       reply(200, { data: [person('u1', 'Ana García'), person('u2', 'Gus Guest', true)] }),
     )
     const project = detail({
-      can: { update: true, comment: true, managePeople: false, archive: false, restore: false },
+      can: {
+        update: true,
+        comment: true,
+        managePeople: false,
+        managePartners: false,
+        managePartnerPeople: false,
+        leave: false,
+        archive: false,
+        restore: false,
+      },
     })
     const wrapper = mountUi(ProjectPeople, { props: { project } })
     await flushPromises()
