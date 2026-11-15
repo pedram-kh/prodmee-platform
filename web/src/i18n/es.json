@@ -150,7 +150,9 @@
     "rateLimited": "Demasiadas invitaciones. Espera e inténtalo de nuevo.",
     "forbidden": "No tienes permiso para hacer esto.",
     "invalid": "Revisa los campos e inténtalo de nuevo.",
-    "generic": "Algo ha fallado. Inténtalo de nuevo."
+    "generic": "Algo ha fallado. Inténtalo de nuevo.",
+    "projectArchived": "Este proyecto está archivado. Restáuralo primero.",
+    "optionInUse": "Hay proyectos que usan esta opción, así que no se puede eliminar. Ocúltala en su lugar."
   },
   "ui": {
     "close": "Cerrar",
@@ -176,7 +178,9 @@
       "settings": "Ajustes",
       "activity": "Actividad",
       "sicala": "Sícala",
-      "admin": "Administración"
+      "admin": "Administración",
+      "board": "Tablero",
+      "projects": "Proyectos"
     },
     "doors": {
       "label": "Puertas",
@@ -372,7 +376,23 @@
       "default_locale": "idioma predeterminado",
       "default_currency": "moneda predeterminada",
       "ai_model": "modelo de IA",
-      "ai_monthly_cap": "presupuesto mensual de IA"
+      "ai_monthly_cap": "presupuesto mensual de IA",
+      "title": "título",
+      "format": "formato",
+      "genre": "género",
+      "origin": "origen",
+      "budget_tier": "presupuesto",
+      "language": "idioma",
+      "episodes": "episodios",
+      "territory": "territorio",
+      "logline": "logline",
+      "tagline": "tagline",
+      "concept": "concepto",
+      "why_now": "por qué ahora",
+      "references": "referencias",
+      "participants": "reparto y talento",
+      "packaging": "empaquetado",
+      "notes": "notas internas"
     },
     "logo": {
       "set": "puso un logo nuevo",
@@ -409,6 +429,24 @@
         "tool_executed": "Sícala hizo para {actor}: {tool}",
         "tool_rejected": "No se hizo para {actor}: {tool} ({reason})",
         "tool_failed": "Sícala no pudo hacer para {actor}: {tool} ({reason})"
+      },
+      "project": {
+        "created": "{actor} creó {subject}",
+        "updated": "{actor} cambió {fields} de {subject}",
+        "stage_changed": "{actor} movió {subject} de {from} a {to}",
+        "archived": "{actor} archivó {subject}",
+        "restored": "{actor} restauró {subject}",
+        "checklist_changed": "{actor} {done} «{item}» en {subject}",
+        "comment_deleted": "{actor} eliminó un comentario en {subject}",
+        "link_added": "{actor} añadió un enlace a {subject}",
+        "link_removed": "{actor} quitó un enlace de {subject}"
+      },
+      "slate": {
+        "option_created": "{actor} añadió el {kind} {subject}",
+        "option_renamed": "{actor} renombró un {kind} como {subject}",
+        "option_hidden": "{actor} ocultó el {kind} {subject}",
+        "option_shown": "{actor} volvió a mostrar el {kind} {subject}",
+        "option_deleted": "{actor} eliminó un {kind}"
       }
     },
     "eventNames": {
@@ -442,13 +480,33 @@
         "tool_executed": "Cambio de Sícala hecho",
         "tool_rejected": "Cambio de Sícala no hecho",
         "tool_failed": "Cambio de Sícala fallido"
+      },
+      "project": {
+        "created": "Proyecto creado",
+        "updated": "Proyecto cambiado",
+        "stage_changed": "Proyecto movido",
+        "archived": "Proyecto archivado",
+        "restored": "Proyecto restaurado",
+        "checklist_changed": "Lista cambiada",
+        "comment_deleted": "Comentario eliminado",
+        "link_added": "Enlace añadido",
+        "link_removed": "Enlace quitado"
+      },
+      "slate": {
+        "option_created": "Formato o género añadido",
+        "option_renamed": "Formato o género renombrado",
+        "option_hidden": "Formato o género oculto",
+        "option_shown": "Formato o género visible",
+        "option_deleted": "Formato o género eliminado"
       }
     },
     "tools": {
       "get_my_profile": "leer su perfil",
       "list_team_members": "consultar el equipo",
       "update_my_profile": "actualizar su perfil",
-      "invite_member": "invitar a un miembro"
+      "invite_member": "invitar a un miembro",
+      "search_projects": "buscó proyectos",
+      "get_project": "leyó un proyecto"
     },
     "reasons": {
       "person": "rechazado",
@@ -457,6 +515,14 @@
       "policy": "no permitido",
       "invalid": "datos no válidos",
       "error": "rechazado por el sistema"
+    },
+    "checklist": {
+      "ticked": "marcó",
+      "unticked": "desmarcó"
+    },
+    "kinds": {
+      "format": "formato",
+      "genre": "género"
     }
   },
   "signIns": {
@@ -808,5 +874,256 @@
     "leaveText": "Pierdes el acceso a {name} al momento. Un propietario puede invitarte de nuevo.",
     "left": "Has salido de {name}.",
     "lastOwner": "Eres el último propietario: haz propietario a otra persona antes de salir."
+  },
+  "slate": {
+    "stage": {
+      "idea": "Idea",
+      "development": "Desarrollo",
+      "packaging": "Empaquetado",
+      "financing": "Financiación",
+      "preproduction": "Preproducción",
+      "production": "Producción",
+      "postproduction": "Postproducción",
+      "delivered": "Entregado"
+    },
+    "format": {
+      "series": "Serie",
+      "film": "Película",
+      "vertical": "Vertical",
+      "reality": "Reality",
+      "docuseries": "Docuserie",
+      "docufollow": "Docufollow",
+      "documentary": "Documental",
+      "other": "Otro"
+    },
+    "genre": {
+      "action": "Acción",
+      "adventure": "Aventura",
+      "animation": "Animación",
+      "anthology": "Antología",
+      "biopic": "Biopic",
+      "comedy": "Comedia",
+      "coming_of_age": "Coming of age",
+      "crime": "Policíaco",
+      "documentary": "Documental",
+      "drama": "Drama",
+      "family": "Familiar",
+      "fantasy": "Fantasía",
+      "historical": "Histórico",
+      "horror": "Terror",
+      "musical": "Musical",
+      "mystery": "Misterio",
+      "romance": "Romance",
+      "sci_fi": "Ciencia ficción",
+      "sports": "Deportes",
+      "suspense": "Suspense",
+      "thriller": "Thriller",
+      "war": "Bélico",
+      "western": "Western",
+      "other": "Otro"
+    },
+    "origin": {
+      "internal": "Interno (idea propia)",
+      "external": "Externo (aportado por un colaborador)"
+    },
+    "checklist": {
+      "title": "Lista de producción",
+      "progress": "{done}/{total} · {percent} %",
+      "doneBy": "{name} · {date}",
+      "phase": {
+        "development": "Desarrollo",
+        "financing": "Financiación",
+        "preproduction": "Preproducción",
+        "production": "Producción",
+        "postproduction": "Postproducción",
+        "delivery": "Entrega"
+      },
+      "item": {
+        "dev_deck": "Deck",
+        "dev_bible": "Biblia",
+        "dev_script": "Guion / piloto",
+        "dev_rights": "Derechos / opción / cadena de titularidad",
+        "dev_pkg": "Empaquetado (showrunner/dirección + talento)",
+        "fin_topsheet": "Presupuesto preliminar (top-sheet)",
+        "fin_budget": "Presupuesto detallado / por partidas",
+        "fin_plan": "Plan de financiación (incentivos, coproducción)",
+        "fin_deal": "Acuerdo con plataforma / cadena",
+        "fin_green": "Luz verde",
+        "pre_cast": "Reparto",
+        "pre_crew": "Equipo técnico + jefes de departamento",
+        "pre_loc": "Localizaciones + permisos",
+        "pre_equip": "Equipamiento",
+        "pre_sched": "Desglose y plan de rodaje",
+        "pre_legal": "Contratos / autorizaciones / E&O",
+        "prod_shoot": "Rodaje principal",
+        "prod_dailies": "Copiones / raccord",
+        "post_edit": "Montaje",
+        "post_sound": "Sonido y mezcla",
+        "post_music": "Música / banda sonora",
+        "post_color": "Color",
+        "post_vfx": "VFX / títulos",
+        "post_deliver": "QC y entregables / localización",
+        "post_mkt": "Marketing (arte clave, tráiler)",
+        "del_screen": "Proyección",
+        "del_dist": "Distribución / festivales / estreno"
+      }
+    },
+    "board": {
+      "title": "Slate de desarrollo",
+      "count": "{count} proyecto | {count} proyectos",
+      "emptyColumn": "— Vacío —",
+      "tooMany": "Solo se muestran los primeros {count} proyectos. Usa los filtros o la lista para encontrar los demás.",
+      "move": "Mover {title}",
+      "moveHeading": "Mover a",
+      "moveTo": "{stage}",
+      "moved": "Movido",
+      "conflict": "Alguien movió {title} a {stage} antes que tú. Ahora se muestra allí.",
+      "moveFailed": "No se pudo mover el proyecto. Ha vuelto a donde estaba.",
+      "stageStrip": "Ir a una etapa",
+      "a11y": {
+        "instructions": "Para mover un proyecto con el teclado, pulsa Espacio, elige una etapa con las flechas izquierda y derecha y vuelve a pulsar Espacio. Escape cancela.",
+        "pickedUp": "{title} seleccionado, en {stage}. Izquierda y derecha eligen la etapa, Espacio lo suelta, Escape cancela.",
+        "over": "Sobre {stage}.",
+        "moved": "{title} movido a {stage}.",
+        "cancelled": "{title} no se ha movido."
+      }
+    },
+    "filters": {
+      "search": "Buscar por título o logline…",
+      "format": "Formato",
+      "genre": "Género",
+      "origin": "Origen",
+      "budget": "Presupuesto",
+      "stage": "Etapa",
+      "archived": "Solo archivados",
+      "allFormats": "Todos los formatos",
+      "allGenres": "Todos los géneros",
+      "anyOrigin": "Cualquier origen",
+      "anyBudget": "Cualquier presupuesto",
+      "anyStage": "Cualquier etapa",
+      "clear": "Limpiar",
+      "shown": "{count} visible | {count} visibles",
+      "noMatches": "Ningún proyecto coincide con estos filtros."
+    },
+    "list": {
+      "title": "Proyectos",
+      "more": "Cargar más",
+      "columns": {
+        "title": "Título",
+        "stage": "Etapa",
+        "format": "Formato",
+        "genre": "Género",
+        "budget": "Presupuesto",
+        "updated": "Actualizado"
+      }
+    },
+    "project": {
+      "page": "Proyecto",
+      "new": "Nuevo proyecto",
+      "newHint": "Se añade al slate en la etapa Idea. Puedes completar el resto después.",
+      "create": "Crear proyecto",
+      "created": "{title} se ha añadido al slate.",
+      "edit": "Editar",
+      "editTitle": "Editar {title}",
+      "save": "Guardar cambios",
+      "saved": "Cambios guardados.",
+      "back": "Slate",
+      "archive": "Archivar",
+      "archiveTitle": "¿Archivar este proyecto?",
+      "archiveConfirm": "{title} sale del tablero y de la lista. No se borra nada: un propietario o administrador puede restaurarlo desde Proyectos → Archivados.",
+      "archived": "{title} se ha archivado.",
+      "archivedBadge": "Archivado",
+      "archivedNotice": "Este proyecto está archivado. Restáuralo para volver a trabajar en él.",
+      "archivedNoticeMember": "Este proyecto está archivado. Un propietario o administrador puede restaurarlo.",
+      "archivedNoEdit": "Este proyecto está archivado y no se puede editar. Restáuralo primero.",
+      "restore": "Restaurar",
+      "restored": "{title} vuelve a estar en el slate.",
+      "notFound": "Este proyecto no está aquí",
+      "notFoundText": "Puede pertenecer a otra empresa, o puede que no tengas acceso.",
+      "loadFailed": "No se pudo cargar el proyecto.",
+      "retry": "Reintentar",
+      "externalEmpty": "Todavía no tienes acceso a ningún proyecto",
+      "externalEmptyText": "El equipo te dará acceso cuando colabores en un proyecto.",
+      "fields": {
+        "title": "Título",
+        "logline": "Logline",
+        "tagline": "Tagline",
+        "format": "Formato",
+        "genre": "Género",
+        "origin": "Origen",
+        "budgetTier": "Presupuesto",
+        "language": "Idioma",
+        "episodes": "Episodios / duración",
+        "territory": "Territorio",
+        "concept": "Concepto",
+        "whyNow": "Por qué ahora",
+        "references": "Referencias",
+        "participants": "Reparto y talento",
+        "packaging": "Empaquetado y producción",
+        "notes": "Notas internas"
+      },
+      "hints": {
+        "references": "Separa los títulos con comas."
+      },
+      "sections": {
+        "concept": "El concepto",
+        "whyNow": "Por qué ahora",
+        "references": "Referencias",
+        "cast": "Reparto y talento",
+        "format": "Formato",
+        "packaging": "Empaquetado y producción",
+        "stage": "Etapa",
+        "budget": "Presupuesto",
+        "notes": "Notas internas"
+      }
+    },
+    "comments": {
+      "title": "Comentarios internos",
+      "hint": "Solo los ve tu equipo; nunca aparecen en un enlace compartido.",
+      "label": "Comentario",
+      "placeholder": "Añade un comentario para el equipo…",
+      "post": "Publicar",
+      "delete": "Eliminar comentario",
+      "deleteTitle": "¿Eliminar este comentario?",
+      "deleteConfirm": "Dejará de mostrarse.",
+      "deletedUser": "Usuario eliminado",
+      "empty": "Todavía no hay comentarios.",
+      "loadMore": "Cargar más"
+    },
+    "links": {
+      "title": "Enlaces · {count}",
+      "label": "Etiqueta",
+      "labelHint": "Por ejemplo: Tráiler",
+      "url": "Dirección web",
+      "add": "Añadir enlace",
+      "remove": "Quitar {label}",
+      "empty": "Todavía no hay enlaces."
+    },
+    "options": {
+      "title": "Formatos y géneros de proyecto",
+      "intro": "Añade formatos y géneros propios de tu empresa. Aparecen junto a los incluidos en los formularios y filtros de proyectos, tal como los escribas.",
+      "formats": "Formatos",
+      "genres": "Géneros",
+      "builtIn": "Incluidos",
+      "yours": "Propios",
+      "empty": "Ninguno todavía.",
+      "name": "Nombre",
+      "add": "Añadir",
+      "add_formats": "Nuevo formato",
+      "add_genres": "Nuevo género",
+      "added": "{name} se ha añadido.",
+      "rename": "Renombrar {name}",
+      "save": "Guardar",
+      "hide": "Ocultar {name}",
+      "show": "Mostrar {name}",
+      "hidden": "Oculto",
+      "hiddenName": "{name} (oculto)",
+      "delete": "Eliminar",
+      "deleteNamed": "Eliminar {name}",
+      "deleteTitle": "¿Eliminar esta opción?",
+      "deleteConfirm": "{name} se eliminará. Ningún proyecto la usa.",
+      "usedBy": "En {count} proyecto | En {count} proyectos",
+      "hideInstead": "En uso: ocúltala para dejar de ofrecerla."
+    }
   }
 }

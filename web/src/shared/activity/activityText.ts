@@ -25,12 +25,29 @@ export const COMPANY_EVENTS = [
   'company.suspended',
   'company.reactivated',
   'member.left',
+  'project.created',
+  'project.updated',
+  'project.stage_changed',
+  'project.archived',
+  'project.restored',
+  'project.checklist_changed',
+  'project.comment_deleted',
+  'project.link_added',
+  'project.link_removed',
+  'slate.option_created',
+  'slate.option_renamed',
+  'slate.option_hidden',
+  'slate.option_shown',
+  'slate.option_deleted',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
 export function activityText(e: ActivityEntryResource, t: T): string {
   const p = e.properties as Record<string, unknown>
-  const role = (code: unknown) => (typeof code === 'string' ? t(`roles.${code}`) : '')
+  // A stage move's from and to are stage codes (P2-01); a role change's are roles.
+  const stageMove = e.event === 'project.stage_changed'
+  const role = (code: unknown) =>
+    typeof code !== 'string' ? '' : stageMove ? t(`slate.stage.${code}`) : t(`roles.${code}`)
   const fields = Array.isArray(p['fields'])
     ? (p['fields'] as string[]).map((f) => t(`activity.fields.${f}`)).join(', ')
     : ''
@@ -46,5 +63,9 @@ export function activityText(e: ActivityEntryResource, t: T): string {
     state: p['to'] === true ? t('activity.on') : t('activity.off'),
     tool: typeof p['tool'] === 'string' ? t(`activity.tools.${p['tool']}`) : '',
     reason: typeof p['reason'] === 'string' ? t(`activity.reasons.${p['reason']}`) : '',
+    // P2-01: a checklist tick, and a company format or genre (its name is the subject).
+    item: typeof p['item'] === 'string' ? t(`slate.checklist.item.${p['item']}`) : '',
+    done: p['done'] === true ? t('activity.checklist.ticked') : t('activity.checklist.unticked'),
+    kind: typeof p['kind'] === 'string' ? t(`activity.kinds.${p['kind']}`) : '',
   })
 }

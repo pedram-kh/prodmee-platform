@@ -63,46 +63,28 @@ export interface CannotDisableSelf {
   messageKey: string
 }
 
-export type ChecklistItemRequestItemKey =
-  (typeof ChecklistItemRequestItemKey)[keyof typeof ChecklistItemRequestItemKey]
-
-export const ChecklistItemRequestItemKey = {
-  dev_deck: 'dev_deck',
-  dev_bible: 'dev_bible',
-  dev_script: 'dev_script',
-  dev_rights: 'dev_rights',
-  dev_pkg: 'dev_pkg',
-  fin_topsheet: 'fin_topsheet',
-  fin_budget: 'fin_budget',
-  fin_plan: 'fin_plan',
-  fin_deal: 'fin_deal',
-  fin_green: 'fin_green',
-  pre_cast: 'pre_cast',
-  pre_crew: 'pre_crew',
-  pre_loc: 'pre_loc',
-  pre_equip: 'pre_equip',
-  pre_sched: 'pre_sched',
-  pre_legal: 'pre_legal',
-  prod_shoot: 'prod_shoot',
-  prod_dailies: 'prod_dailies',
-  post_edit: 'post_edit',
-  post_sound: 'post_sound',
-  post_music: 'post_music',
-  post_color: 'post_color',
-  post_vfx: 'post_vfx',
-  post_deliver: 'post_deliver',
-  post_mkt: 'post_mkt',
-  del_screen: 'del_screen',
-  del_dist: 'del_dist',
-} as const
-
 /**
  * Tick or untick an item: the value wanted, never "flip" (P2-01, D7). The item key in the address
- * must be one of the 27 (422 otherwise).
+ * must be one of the 27 (422 on `itemKey` otherwise).
  */
 export interface ChecklistItemRequest {
   done: boolean
-  itemKey: ChecklistItemRequestItemKey
+}
+
+/**
+ * @nullable
+ */
+export type ChecklistTickResourceDoneBy = {
+  id: string
+  name: string
+} | null
+
+export interface ChecklistTickResource {
+  key: string
+  /** @nullable */
+  doneBy: ChecklistTickResourceDoneBy
+  /** @nullable */
+  doneAt: string | null
 }
 
 /**
@@ -311,6 +293,17 @@ export interface CreateInvitationRequest {
   role: CreateInvitationRequestRole
 }
 
+/**
+ * Add a company's own format or genre (C7): a name of 1 to 60 characters.
+ */
+export interface CreateProjectOptionRequest {
+  /**
+   * @maxLength 60
+   * @pattern \S
+   */
+  name: string
+}
+
 export type InvitationResourceRole =
   (typeof InvitationResourceRole)[keyof typeof InvitationResourceRole]
 
@@ -373,6 +366,13 @@ export interface LinkRequest {
    */
   label?: string | null
   /** @maxLength 2040 */
+  url: string
+}
+
+export interface LinkResource {
+  id: string
+  /** @nullable */
+  label: string | null
   url: string
 }
 
@@ -633,15 +633,14 @@ export type ProjectDetailResourceGenre = {
  * @nullable
  */
 export type ProjectDetailResourceCreatedBy = {
-  /** @nullable */
-  id: string | null
-  name: ''
+  id: string
+  name: string
 } | null
 
 export type ProjectDetailResourceChecklist = {
   done: number
   total: 27
-  items: unknown[]
+  items: ChecklistTickResource[]
 }
 
 export type ProjectDetailResourceCan = {
@@ -687,7 +686,7 @@ export interface ProjectDetailResource {
   /** @nullable */
   createdBy: ProjectDetailResourceCreatedBy
   checklist: ProjectDetailResourceChecklist
-  links: unknown[]
+  links: LinkResource[]
   commentCount: number
   createdAt: string
   updatedAt: string
@@ -696,24 +695,12 @@ export interface ProjectDetailResource {
   can: ProjectDetailResourceCan
 }
 
-/**
- * Add (POST: name) or change (PATCH: name, hidden) a company's own format or genre (C7).
- */
-export interface ProjectOptionRequest {
-  /**
-   * @maxLength 60
-   * @pattern \S
-   */
-  name: string
-  hidden?: boolean
-}
-
 export interface ProjectOptionResource {
   id: string
   kind: string
   name: string
   hidden: boolean
-  usage: unknown
+  usage: number
 }
 
 /**
@@ -1690,6 +1677,18 @@ export interface UpdateProfileRequest {
   locations: UpdateProfileRequestLocationsItem[]
   /** @maxItems 50 */
   credits: UpdateProfileRequestCreditsItem[]
+}
+
+/**
+ * Rename, hide or show a company's own format or genre (C7).
+ */
+export interface UpdateProjectOptionRequest {
+  /**
+   * @maxLength 60
+   * @pattern \S
+   */
+  name?: string
+  hidden?: boolean
 }
 
 /**
@@ -9690,7 +9689,7 @@ export const getV1SlateOptionsStoreUrl = (kind: string) => {
  */
 export const v1SlateOptionsStore = async (
   kind: string,
-  projectOptionRequest: ProjectOptionRequest,
+  createProjectOptionRequest: CreateProjectOptionRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1SlateOptionsStoreResponse> => {
   const getHeaders = (
@@ -9716,7 +9715,7 @@ export const v1SlateOptionsStore = async (
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(projectOptionRequest),
+    body: JSON.stringify(createProjectOptionRequest),
   })
 }
 
@@ -9764,7 +9763,7 @@ export const getV1SlateOptionsUpdateUrl = (kind: string, option: string) => {
 export const v1SlateOptionsUpdate = async (
   kind: string,
   option: string,
-  projectOptionRequest: ProjectOptionRequest,
+  updateProjectOptionRequest?: UpdateProjectOptionRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1SlateOptionsUpdateResponse> => {
   const getHeaders = (
@@ -9790,7 +9789,7 @@ export const v1SlateOptionsUpdate = async (
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(projectOptionRequest),
+    body: JSON.stringify(updateProjectOptionRequest),
   })
 }
 

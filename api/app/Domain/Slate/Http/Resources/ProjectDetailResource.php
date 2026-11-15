@@ -3,8 +3,8 @@
 namespace App\Domain\Slate\Http\Resources;
 
 use App\Domain\Slate\Models\ProjectChecklistItem;
-use App\Domain\Slate\Models\ProjectLink;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -16,17 +16,16 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ProjectDetailResource extends JsonResource
 {
-    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, origin: string, budgetTier: string|null, language: string|null, episodes: string|null, territory: string|null, logline: string|null, tagline: string|null, concept: string|null, whyNow: string|null, references: string|null, participants: string|null, packaging: string|null, notes: string|null, createdBy: array{id: string, name: string}|null, checklist: array{done: int, total: int, items: list<array{key: string, doneBy: array{id: string, name: string}|null, doneAt: string|null}>}, links: list<array{id: string, label: string|null, url: string}>, commentCount: int, createdAt: string, updatedAt: string, archivedAt: string|null, can: array{update: bool, archive: bool, restore: bool}} */
+    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, origin: string, budgetTier: string|null, language: string|null, episodes: string|null, territory: string|null, logline: string|null, tagline: string|null, concept: string|null, whyNow: string|null, references: string|null, participants: string|null, packaging: string|null, notes: string|null, createdBy: array{id: string, name: string}|null, checklist: array{done: int, total: int, items: AnonymousResourceCollection}, links: AnonymousResourceCollection, commentCount: int, createdAt: string, updatedAt: string, archivedAt: string|null, can: array{update: bool, archive: bool, restore: bool}} */
     public function toArray(Request $request): array
     {
         $d = $this->resource;
         $p = $d->project;
-        $person = fn (?string $id): ?array => $id === null ? null : ['id' => $id, 'name' => $d->people[$id]->name ?? ''];
-        $items = array_values(array_map(fn (ProjectChecklistItem $i) => [
-            'key' => $i->item_key,
-            'doneBy' => $person($i->done_by),
-            'doneAt' => $i->done_at?->toIso8601ZuluString(),
-        ], array_filter($d->checklist, fn (ProjectChecklistItem $i) => $i->done)));
+        $ticks = array_values(array_map(
+            fn (ProjectChecklistItem $i) => new ChecklistTick($i, $i->done_by === null ? null : ($d->people[$i->done_by] ?? null)),
+            array_filter($d->checklist, fn (ProjectChecklistItem $i) => $i->done),
+        ));
+        $creator = $p->created_by === null ? null : ($d->people[$p->created_by] ?? null);
 
         return [
             'id' => $p->id,
@@ -48,9 +47,9 @@ final class ProjectDetailResource extends JsonResource
             'participants' => $p->participants,
             'packaging' => $p->packaging,
             'notes' => $p->notes,
-            'createdBy' => $person($p->created_by),
-            'checklist' => ['done' => count($items), 'total' => 27, 'items' => $items],
-            'links' => array_map(fn (ProjectLink $l) => ['id' => $l->id, 'label' => $l->label, 'url' => $l->url], $d->links),
+            'createdBy' => $creator === null ? null : ['id' => $creator->id, 'name' => $creator->name],
+            'checklist' => ['done' => count($ticks), 'total' => 27, 'items' => ChecklistTickResource::collection($ticks)],
+            'links' => LinkResource::collection($d->links),
             'commentCount' => $d->commentCount,
             'createdAt' => $p->created_at->toIso8601ZuluString(),
             'updatedAt' => $p->updated_at->toIso8601ZuluString(),

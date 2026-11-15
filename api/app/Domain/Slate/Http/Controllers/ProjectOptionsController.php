@@ -4,7 +4,9 @@ namespace App\Domain\Slate\Http\Controllers;
 
 use App\Domain\Slate\Actions\ManageProjectOptions;
 use App\Domain\Slate\Exceptions\OptionInUse;
-use App\Domain\Slate\Http\Requests\ProjectOptionRequest;
+use App\Domain\Slate\Http\Requests\CreateProjectOptionRequest;
+use App\Domain\Slate\Http\Requests\UpdateProjectOptionRequest;
+use App\Domain\Slate\Http\Resources\OptionView;
 use App\Domain\Slate\Http\Resources\ProjectOptionResource;
 use App\Domain\Slate\Models\ProjectOption;
 use App\Support\Api\Attributes\ApiErrors;
@@ -35,12 +37,9 @@ final class ProjectOptionsController extends SlateController
         foreach (['format' => 'formats', 'genre' => 'genres'] as $kind => $key) {
             $usage = $this->options->usageOf($kind);
             $model = ManageProjectOptions::model($kind);
-            $data[$key] = $model::query()->orderByRaw('lower(name)')->orderBy('id')->get()
-                ->map(function (ProjectOption $o) use ($usage, $request) {
-                    $o->setAttribute('usage', $usage[$o->id] ?? 0);
-
-                    return (new ProjectOptionResource($o))->toArray($request);
-                })->values()->all();
+            $views = $model::query()->orderByRaw('lower(name)')->orderBy('id')->get()
+                ->map(fn (ProjectOption $o) => new OptionView($o, $usage[$o->id] ?? 0))->values()->all();
+            $data[$key] = ProjectOptionResource::collection($views)->toArray($request);
         }
 
         return new JsonResponse(['data' => $data]);
@@ -49,26 +48,24 @@ final class ProjectOptionsController extends SlateController
     /**
      * Add a format or genre of your company's own (owners and admins).
      */
-    public function store(ProjectOptionRequest $request, string $kind): JsonResponse
+    public function store(CreateProjectOptionRequest $request, string $kind): JsonResponse
     {
         Gate::authorize('manage', ProjectOption::class);
-        $option = $this->options->create(self::kind($kind), (string) $request->name(), self::actorId($request));
-        $option->setAttribute('usage', 0);
+        $option = $this->options->create(self::kind($kind), $request->name(), self::actorId($request));
 
-        return (new ProjectOptionResource($option))->response()->setStatusCode(201);
+        return (new ProjectOptionResource(new OptionView($option, 0)))->response()->setStatusCode(201);
     }
 
     /**
      * Rename, hide or show one (owners and admins). A rename shows on every project at once.
      */
-    public function update(ProjectOptionRequest $request, string $kind, string $option): ProjectOptionResource
+    public function update(UpdateProjectOptionRequest $request, string $kind, string $option): ProjectOptionResource
     {
         Gate::authorize('manage', ProjectOption::class);
         $found = self::find($kind, $option);
         $this->options->update($found, $request->name(), $request->hidden(), self::actorId($request));
-        $found->setAttribute('usage', $this->options->usage($found));
 
-        return new ProjectOptionResource($found);
+        return new ProjectOptionResource(new OptionView($found, $this->options->usage($found)));
     }
 
     /**

@@ -6989,7 +6989,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ProjectOptionRequest"
+                                "$ref": "#/components/schemas/CreateProjectOptionRequest"
                             }
                         }
                     }
@@ -7090,11 +7090,10 @@
                     }
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ProjectOptionRequest"
+                                "$ref": "#/components/schemas/UpdateProjectOptionRequest"
                             }
                         }
                     }
@@ -11451,49 +11450,54 @@
             },
             "ChecklistItemRequest": {
                 "type": "object",
-                "description": "Tick or untick an item: the value wanted, never \"flip\" (P2-01, D7). The item key in the address\nmust be one of the 27 (422 otherwise).",
+                "description": "Tick or untick an item: the value wanted, never \"flip\" (P2-01, D7). The item key in the address\nmust be one of the 27 (422 on `itemKey` otherwise).",
                 "properties": {
                     "done": {
                         "type": "boolean"
+                    }
+                },
+                "required": [
+                    "done"
+                ],
+                "title": "ChecklistItemRequest"
+            },
+            "ChecklistTickResource": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
                     },
-                    "itemKey": {
-                        "type": "string",
-                        "enum": [
-                            "dev_deck",
-                            "dev_bible",
-                            "dev_script",
-                            "dev_rights",
-                            "dev_pkg",
-                            "fin_topsheet",
-                            "fin_budget",
-                            "fin_plan",
-                            "fin_deal",
-                            "fin_green",
-                            "pre_cast",
-                            "pre_crew",
-                            "pre_loc",
-                            "pre_equip",
-                            "pre_sched",
-                            "pre_legal",
-                            "prod_shoot",
-                            "prod_dailies",
-                            "post_edit",
-                            "post_sound",
-                            "post_music",
-                            "post_color",
-                            "post_vfx",
-                            "post_deliver",
-                            "post_mkt",
-                            "del_screen",
-                            "del_dist"
+                    "doneBy": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "doneAt": {
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     }
                 },
                 "required": [
-                    "done",
-                    "itemKey"
+                    "key",
+                    "doneBy",
+                    "doneAt"
                 ],
-                "title": "ChecklistItemRequest"
+                "title": "ChecklistTickResource"
             },
             "CommentRequest": {
                 "type": "object",
@@ -11838,6 +11842,21 @@
                 ],
                 "title": "CreateInvitationRequest"
             },
+            "CreateProjectOptionRequest": {
+                "type": "object",
+                "description": "Add a company's own format or genre (C7): a name of 1 to 60 characters.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 60
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "title": "CreateProjectOptionRequest"
+            },
             "InvitationResource": {
                 "type": "object",
                 "properties": {
@@ -11980,6 +11999,29 @@
                     "url"
                 ],
                 "title": "LinkRequest"
+            },
+            "LinkResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "label",
+                    "url"
+                ],
+                "title": "LinkResource"
             },
             "LoginRequest": {
                 "type": "object",
@@ -12664,14 +12706,10 @@
                         ],
                         "properties": {
                             "id": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": "string"
                             },
                             "name": {
-                                "type": "string",
-                                "const": ""
+                                "type": "string"
                             }
                         },
                         "required": [
@@ -12691,7 +12729,9 @@
                             },
                             "items": {
                                 "type": "array",
-                                "items": {}
+                                "items": {
+                                    "$ref": "#/components/schemas/ChecklistTickResource"
+                                }
                             }
                         },
                         "required": [
@@ -12702,7 +12742,9 @@
                     },
                     "links": {
                         "type": "array",
-                        "items": {}
+                        "items": {
+                            "$ref": "#/components/schemas/LinkResource"
+                        }
                     },
                     "commentCount": {
                         "type": "integer"
@@ -12770,24 +12812,6 @@
                 ],
                 "title": "ProjectDetailResource"
             },
-            "ProjectOptionRequest": {
-                "type": "object",
-                "description": "Add (POST: name) or change (PATCH: name, hidden) a company's own format or genre (C7).",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "pattern": "\\S",
-                        "maxLength": 60
-                    },
-                    "hidden": {
-                        "type": "boolean"
-                    }
-                },
-                "required": [
-                    "name"
-                ],
-                "title": "ProjectOptionRequest"
-            },
             "ProjectOptionResource": {
                 "type": "object",
                 "properties": {
@@ -12803,7 +12827,9 @@
                     "hidden": {
                         "type": "boolean"
                     },
-                    "usage": {}
+                    "usage": {
+                        "type": "integer"
+                    }
                 },
                 "required": [
                     "id",
@@ -14115,6 +14141,21 @@
                     "credits"
                 ],
                 "title": "UpdateProfileRequest"
+            },
+            "UpdateProjectOptionRequest": {
+                "type": "object",
+                "description": "Rename, hide or show a company's own format or genre (C7).",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 60
+                    },
+                    "hidden": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "UpdateProjectOptionRequest"
             },
             "UploadStateResource": {
                 "type": "object",

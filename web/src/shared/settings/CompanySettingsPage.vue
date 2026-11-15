@@ -30,6 +30,7 @@ import {
 } from '@/shared/design-system'
 import { useImageUpload } from '@/shared/files/useImageUpload'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
+import ProjectOptionsSettings from '@/doors/slate/ProjectOptionsSettings.vue'
 
 /*
  * Company settings (P1-04, D8, P15 = A; prototype Settings → Companies, 4218-4263): the current
@@ -177,6 +178,8 @@ async function removeLogo(): Promise<void> {
           @remove="removeLogo"
         />
       </PmCard>
+      <!-- P2-01 (C7): the company's own project formats and genres. -->
+      <ProjectOptionsSettings />
     </template>
   </div>
 </template>

@@ -185,7 +185,12 @@ export const useSicalaStore = defineStore('sicala', () => {
     }
   }
 
-  async function send(text: string, screen: string | null): Promise<void> {
+  /** `projectId`: the project on screen (P2-01, D8); the server adds it only if it is visible. */
+  async function send(
+    text: string,
+    screen: string | null,
+    projectId: string | null = null,
+  ): Promise<void> {
     const trimmed = text.trim()
     if (trimmed === '' || streaming.value) return
     const id = await ensureConversation()
@@ -203,7 +208,11 @@ export const useSicalaStore = defineStore('sicala', () => {
         toolRuns: [],
       },
     ]
-    await stream(`${base.value}/conversations/${id}/messages`, { text: trimmed, screen })
+    await stream(`${base.value}/conversations/${id}/messages`, {
+      text: trimmed,
+      screen,
+      ...(projectId ? { projectId } : {}),
+    })
     void loadConversations()
   }
 

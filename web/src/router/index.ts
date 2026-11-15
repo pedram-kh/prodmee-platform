@@ -97,6 +97,27 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             name: 'company-settings',
             component: () => import('@/shared/settings/CompanySettingsPage.vue'),
           },
+          // The Slate (P2-01, D5, D6, P6 = A): the board, the list, a project's page and its edit page.
+          {
+            path: 'slate',
+            name: 'slate-board',
+            component: () => import('@/doors/slate/BoardPage.vue'),
+          },
+          {
+            path: 'projects',
+            name: 'projects',
+            component: () => import('@/doors/slate/ProjectsListPage.vue'),
+          },
+          {
+            path: 'projects/:projectId',
+            name: 'project',
+            component: () => import('@/doors/slate/ProjectPage.vue'),
+          },
+          {
+            path: 'projects/:projectId/edit',
+            name: 'project-edit',
+            component: () => import('@/doors/slate/ProjectEditPage.vue'),
+          },
           // Sícala settings and usage (P1-06, D12): owners and admins.
           {
             path: 'company/sicala',

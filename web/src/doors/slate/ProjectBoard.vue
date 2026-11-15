@@ -1,0 +1,332 @@
+<script setup lang="ts">
+import { computed, nextTick, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import type { ProjectResource } from '@/api/generated/prodmee'
+import { useIsPhone } from '@/shared/layout/useIsPhone'
+import ProjectCard from './ProjectCard.vue'
+import { useSlateLabels } from './labels'
+
+/*
+ * The stage board (prototype viewBoard, 1683-1692; P2-01, D5): one column per stage with its dot,
+ * label and count, "— Empty —" when empty; within a column the most recently moved card first
+ * (P3 = A). Three ways to move a card, each emitting `move`:
+ * - drag and drop (native, desktop: the prototype's onDragStart/onColDrop, 2143-2167);
+ * - the keyboard: Space picks a focused card up, Left and Right choose a column, Space or Enter
+ *   drops, Escape cancels; every step is announced (`announce`);
+ * - the card's ⋯ menu (every device; the only one on a phone).
+ * On a phone the columns scroll sideways and snap; the stage strip jumps to a column (P11 = A).
+ */
+const props = defineProps<{ projects: ProjectResource[]; stages: string[]; canMove: boolean }>()
+const emit = defineEmits<{
+  move: [project: ProjectResource, stage: string]
+  announce: [message: string]
+}>()
+const { t } = useI18n()
+const labels = useSlateLabels()
+const isPhone = useIsPhone()
+
+const columns = computed(() =>
+  props.stages.map((stage) => ({
+    stage,
+    cards: props.projects
+      .filter((p) => p.stage === stage)
+      .sort((a, b) =>
+        a.stageChangedAt < b.stageChangedAt
+          ? 1
+          : a.stageChangedAt > b.stageChangedAt
+            ? -1
+            : a.id < b.id
+              ? 1
+              : -1,
+      ),
+  })),
+)
+
+// --- Drag and drop (desktop) --------------------------------------------------------------------
+const dragging = ref<string | null>(null)
+const over = ref<string | null>(null)
+
+function dragStart(project: ProjectResource, event: DragEvent): void {
+  if (!props.canMove || isPhone.value) return
+  dragging.value = project.id
+  event.dataTransfer?.setData('text/plain', project.id)
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
+}
+function dragOver(stage: string, event: DragEvent): void {
+  if (!dragging.value) return
+  event.preventDefault()
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+  over.value = stage
+}
+function drop(stage: string, event: DragEvent): void {
+  event.preventDefault()
+  const project = props.projects.find((p) => p.id === dragging.value)
+  dragging.value = null
+  over.value = null
+  if (project && project.stage !== stage) emit('move', project, stage)
+}
+function dragEnd(): void {
+  dragging.value = null
+  over.value = null
+}
+
+// --- Keyboard -------------------------------------------------------------------------------------
+const picked = ref<{ id: string; from: string; target: string } | null>(null)
+
+function focusCard(id: string): void {
+  void nextTick(() => {
+    document.querySelector<HTMLElement>(`[data-project="${id}"] [data-test="card-link"]`)?.focus()
+  })
+}
+
+function keydown(project: ProjectResource, event: KeyboardEvent): void {
+  if (!props.canMove) return
+  const p = picked.value
+  if (!p || p.id !== project.id) {
+    if (event.key === ' ') {
+      event.preventDefault()
+      picked.value = { id: project.id, from: project.stage, target: project.stage }
+      emit(
+        'announce',
+        t('slate.board.a11y.pickedUp', {
+          title: project.title,
+          stage: labels.stage(project.stage),
+        }),
+      )
+    }
+    return
+  }
+  const index = props.stages.indexOf(p.target)
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault()
+    const next = props.stages[index + (event.key === 'ArrowRight' ? 1 : -1)]
+    if (next) {
+      p.target = next
+      emit('announce', t('slate.board.a11y.over', { stage: labels.stage(next) }))
+    }
+  } else if (event.key === ' ' || event.key === 'Enter') {
+    event.preventDefault()
+    picked.value = null
+    if (p.target === p.from) {
+      emit('announce', t('slate.board.a11y.cancelled', { title: project.title }))
+    } else {
+      emit('move', project, p.target)
+      focusCard(project.id)
+    }
+  } else if (event.key === 'Escape' || event.key === 'Tab') {
+    if (event.key === 'Escape') event.preventDefault()
+    picked.value = null
+    emit('announce', t('slate.board.a11y.cancelled', { title: project.title }))
+  }
+}
+
+function menuMove(project: ProjectResource, stage: string): void {
+  emit('move', project, stage)
+  focusCard(project.id)
+}
+
+// --- Phone: jump to a column ----------------------------------------------------------------------
+const board = ref<HTMLElement | null>(null)
+function jump(stage: string): void {
+  board.value
+    ?.querySelector<HTMLElement>(`[data-column="${stage}"]`)
+    ?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' })
+}
+</script>
+
+<template>
+  <div class="board-wrap">
+    <p id="board-instructions" class="visually-hidden">{{ t('slate.board.a11y.instructions') }}</p>
+    <nav
+      v-if="isPhone"
+      class="strip"
+      :aria-label="t('slate.board.stageStrip')"
+      data-test="stage-strip"
+    >
+      <button
+        v-for="col in columns"
+        :key="col.stage"
+        type="button"
+        class="strip__item"
+        :data-test="`strip-${col.stage}`"
+        @click="jump(col.stage)"
+      >
+        <span class="dot" :class="`dot--${col.stage}`" aria-hidden="true" />
+        {{ labels.stage(col.stage) }} · {{ col.cards.length }}
+      </button>
+    </nav>
+    <div ref="board" class="board" data-test="board">
+      <section
+        v-for="col in columns"
+        :key="col.stage"
+        class="col"
+        :class="{ 'col--target': over === col.stage || (picked && picked.target === col.stage) }"
+        :data-column="col.stage"
+        :data-test="`column-${col.stage}`"
+        :aria-labelledby="`col-${col.stage}`"
+        @dragover="dragOver(col.stage, $event)"
+        @dragleave="over === col.stage && (over = null)"
+        @drop="drop(col.stage, $event)"
+      >
+        <header class="col__head">
+          <span class="dot" :class="`dot--${col.stage}`" aria-hidden="true" />
+          <h2 :id="`col-${col.stage}`" class="col__title mono">{{ labels.stage(col.stage) }}</h2>
+          <span class="col__count mono" :data-test="`count-${col.stage}`">{{
+            col.cards.length
+          }}</span>
+        </header>
+        <ul class="col__cards">
+          <li
+            v-for="project in col.cards"
+            :key="project.id"
+            :class="{ dragging: dragging === project.id }"
+          >
+            <ProjectCard
+              :project="project"
+              :stages="stages"
+              :can-move="canMove"
+              :draggable="canMove && !isPhone"
+              :picked="picked?.id === project.id"
+              @move="menuMove(project, $event)"
+              @dragstart="dragStart(project, $event)"
+              @dragend="dragEnd"
+              @keydown="keydown(project, $event)"
+            />
+          </li>
+        </ul>
+        <p v-if="col.cards.length === 0" class="col__empty mono">
+          {{ t('slate.board.emptyColumn') }}
+        </p>
+      </section>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.board-wrap {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.board {
+  display: flex;
+  gap: var(--sp-5);
+  overflow-x: auto;
+  padding-bottom: var(--sp-3);
+  scroll-snap-type: x mandatory;
+}
+.col {
+  display: flex;
+  flex: 0 0 var(--board-col-w);
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: var(--board-col-min-h);
+  padding: var(--sp-4);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  scroll-snap-align: start;
+  transition:
+    border-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.col--target {
+  border-color: var(--red);
+  box-shadow: var(--ring-1) var(--red-glow2);
+}
+.col__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.col__title {
+  flex: 1;
+  margin: 0;
+  color: var(--text2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+.col__count {
+  padding: 0 var(--sp-2);
+  border: var(--hairline) solid var(--border2);
+  border-radius: var(--r-pill);
+  color: var(--text3);
+  font-size: var(--fs-2xs);
+}
+.col__cards {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.col__empty {
+  margin: 0;
+  padding: var(--sp-5) 0;
+  border: var(--hairline) dashed var(--border2);
+  border-radius: var(--r-md);
+  color: var(--text3);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+.dragging {
+  opacity: var(--dragging-opacity);
+}
+.dot {
+  width: var(--stage-dot);
+  height: var(--stage-dot);
+  flex: none;
+  border-radius: var(--r-round);
+}
+.dot--idea {
+  background: var(--stage-idea);
+}
+.dot--development {
+  background: var(--stage-development);
+}
+.dot--packaging {
+  background: var(--stage-packaging);
+}
+.dot--financing {
+  background: var(--stage-financing);
+}
+.dot--preproduction {
+  background: var(--stage-preproduction);
+}
+.dot--production {
+  background: var(--stage-production);
+}
+.dot--postproduction {
+  background: var(--stage-postproduction);
+}
+.dot--delivered {
+  background: var(--stage-delivered);
+}
+.strip {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+}
+.strip__item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--sp-4);
+  border: var(--hairline) solid var(--border2);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--text2);
+  font: inherit;
+  font-size: var(--fs-xs);
+}
+@media (max-width: 760px) {
+  .col {
+    flex-basis: var(--board-col-w-phone);
+  }
+}
+</style>

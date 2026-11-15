@@ -93,7 +93,8 @@ async function submit(text?: string): Promise<void> {
   const message = (text ?? draft.value).trim()
   if (!message || sicala.streaming) return
   draft.value = ''
-  await sicala.send(message, typeof route.name === 'string' ? route.name : null)
+  const projectId = typeof route.params.projectId === 'string' ? route.params.projectId : null
+  await sicala.send(message, typeof route.name === 'string' ? route.name : null, projectId)
 }
 
 function onKey(e: KeyboardEvent): void {

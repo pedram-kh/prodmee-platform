@@ -20,3 +20,8 @@ export function fullDate(iso: string, locale: string): string {
     new Date(iso),
   )
 }
+
+/** "12 Nov" / "12 nov" (P2-01: a checklist tick, a list row). */
+export function shortDate(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(iso))
+}

@@ -1,11 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { History, House, Settings, ShieldCheck, Sparkles, UserRound, Users } from '@lucide/vue'
+import {
+  FolderKanban,
+  History,
+  House,
+  KanbanSquare,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
+  Users,
+} from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import { PmIcon } from '@/shared/design-system'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import { useDoors } from './useDoors'
 
 /*
  * Main navigation: only features that exist (D5). Team is for owners, admins and members of the
@@ -14,6 +25,11 @@ import { useCompanyStore } from '@/shared/company/companyStore'
 const { t } = useI18n()
 const company = useCompanyStore()
 const showTeam = computed(() => company.active !== null && company.active.role !== 'external')
+// The Slate (P2-01, D10): for anyone with the Slate door (an active company membership). An
+// external sees Projects only, with "no projects yet" until P2-02 (P7 = A); no board.
+const doors = useDoors()
+const showSlate = computed(() => doors.value.includes('slate') && company.active !== null)
+const showBoard = computed(() => showSlate.value && company.active?.role !== 'external')
 // The platform admin console (P1-07, D2): only for platform admins; the API is 404 for others.
 const auth = useAuthStore()
 const showAdmin = computed(() => auth.user?.platformRole === 'admin')
@@ -36,6 +52,28 @@ const showSettings = computed(
         >
           <PmIcon :icon="House" size="sm" />
           <span>{{ t('shell.nav.home') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showBoard">
+        <RouterLink
+          to="/slate"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-board"
+        >
+          <PmIcon :icon="KanbanSquare" size="sm" />
+          <span>{{ t('shell.nav.board') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showSlate">
+        <RouterLink
+          to="/projects"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-projects"
+        >
+          <PmIcon :icon="FolderKanban" size="sm" />
+          <span>{{ t('shell.nav.projects') }}</span>
         </RouterLink>
       </li>
       <li v-if="showTeam">

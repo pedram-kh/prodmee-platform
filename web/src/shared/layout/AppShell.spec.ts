@@ -145,9 +145,11 @@ describe('AppShell', () => {
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Ana García')
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Owner')
     // P1-04: My profile for everyone; Settings for owners and admins. P1-05: Activity too.
-    // P1-06: Sícala settings for owners and admins.
+    // P1-06: Sícala settings for owners and admins. P2-01: the Slate's Board and Projects.
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
+      'Board',
+      'Projects',
       'Team',
       'Activity',
       'Sícala',
@@ -179,9 +181,10 @@ describe('AppShell', () => {
   it('hides Team from an external, and shows no company switcher without a company', async () => {
     companies([{ id: ACME, name: 'Acme Films', role: 'external' }])
     const external = await mountShell('/')
+    // P2-01 (P7 = A): an external has the Slate door: Projects (empty until P2-02), no Board.
     expect(
       external.wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text()),
-    ).toEqual(['Home', 'My profile'])
+    ).toEqual(['Home', 'Projects', 'My profile'])
     external.wrapper.unmount()
 
     setActivePinia(createPinia())
@@ -278,6 +281,7 @@ describe('AppShell', () => {
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('External')
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
+      'Projects',
       'My profile',
     ])
   })

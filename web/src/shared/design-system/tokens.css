@@ -167,4 +167,28 @@
   --sicala-panel-w: 440px;
   --sicala-bubble-max: 88%;
   --sicala-input-max-h: 160px;
+
+  /*
+   * The Slate (P2-01): stage dots (the prototype's STAGES colours, 1342-1350; decorative, never
+   * text), the board's columns (min-width 256px, 240px on phones, 703-726), the card's progress bar.
+   */
+  --stage-idea: #6b8299;
+  --stage-development: #5599dd;
+  --stage-packaging: #ccbb44;
+  --stage-financing: #d98a44;
+  --stage-preproduction: #8a86e0;
+  --stage-production: #3fb6c9;
+  --stage-postproduction: #46c0a0;
+  --stage-delivered: #5fcf6f;
+  --stage-dot: 8px;
+  --board-col-w: 256px;
+  --board-col-w-phone: 240px;
+  --board-col-min-h: 120px;
+  --card-progress-h: 3px;
+  --dragging-opacity: 0.4;
+  --project-hero-min-h: 160px;
+  --form-w: 760px;
+  --checklist-col-min: 220px;
+  --search-min-w: 240px;
+  --ring-1: 0 0 0 1px;
 }

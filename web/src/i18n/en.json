@@ -150,7 +150,9 @@
     "rateLimited": "Too many invitations. Please wait and try again.",
     "forbidden": "You are not allowed to do this.",
     "invalid": "Check the fields and try again.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "projectArchived": "This project is archived. Restore it first.",
+    "optionInUse": "Projects use this option, so it cannot be deleted. Hide it instead."
   },
   "ui": {
     "close": "Close",
@@ -176,7 +178,9 @@
       "settings": "Settings",
       "activity": "Activity",
       "sicala": "Sícala",
-      "admin": "Admin"
+      "admin": "Admin",
+      "board": "Board",
+      "projects": "Projects"
     },
     "doors": {
       "label": "Doors",
@@ -372,7 +376,23 @@
       "default_locale": "default language",
       "default_currency": "default currency",
       "ai_model": "AI model",
-      "ai_monthly_cap": "monthly AI budget"
+      "ai_monthly_cap": "monthly AI budget",
+      "title": "title",
+      "format": "format",
+      "genre": "genre",
+      "origin": "origin",
+      "budget_tier": "budget",
+      "language": "language",
+      "episodes": "episodes",
+      "territory": "territory",
+      "logline": "logline",
+      "tagline": "tagline",
+      "concept": "concept",
+      "why_now": "why now",
+      "references": "references",
+      "participants": "cast & talent",
+      "packaging": "packaging",
+      "notes": "internal notes"
     },
     "logo": {
       "set": "set a new logo",
@@ -409,6 +429,24 @@
         "tool_executed": "Sícala did for {actor}: {tool}",
         "tool_rejected": "Not done for {actor}: {tool} ({reason})",
         "tool_failed": "Sícala could not do for {actor}: {tool} ({reason})"
+      },
+      "project": {
+        "created": "{actor} created {subject}",
+        "updated": "{actor} changed the {fields} of {subject}",
+        "stage_changed": "{actor} moved {subject} from {from} to {to}",
+        "archived": "{actor} archived {subject}",
+        "restored": "{actor} restored {subject}",
+        "checklist_changed": "{actor} {done} “{item}” on {subject}",
+        "comment_deleted": "{actor} deleted a comment on {subject}",
+        "link_added": "{actor} added a link to {subject}",
+        "link_removed": "{actor} removed a link from {subject}"
+      },
+      "slate": {
+        "option_created": "{actor} added the {kind} {subject}",
+        "option_renamed": "{actor} renamed a {kind} to {subject}",
+        "option_hidden": "{actor} hid the {kind} {subject}",
+        "option_shown": "{actor} showed the {kind} {subject} again",
+        "option_deleted": "{actor} deleted a {kind}"
       }
     },
     "eventNames": {
@@ -442,13 +480,33 @@
         "tool_executed": "Sícala change done",
         "tool_rejected": "Sícala change not done",
         "tool_failed": "Sícala change failed"
+      },
+      "project": {
+        "created": "Project created",
+        "updated": "Project changed",
+        "stage_changed": "Project moved",
+        "archived": "Project archived",
+        "restored": "Project restored",
+        "checklist_changed": "Checklist changed",
+        "comment_deleted": "Comment deleted",
+        "link_added": "Link added",
+        "link_removed": "Link removed"
+      },
+      "slate": {
+        "option_created": "Format or genre added",
+        "option_renamed": "Format or genre renamed",
+        "option_hidden": "Format or genre hidden",
+        "option_shown": "Format or genre shown",
+        "option_deleted": "Format or genre deleted"
       }
     },
     "tools": {
       "get_my_profile": "read their profile",
       "list_team_members": "looked up the team",
       "update_my_profile": "update their profile",
-      "invite_member": "invite a member"
+      "invite_member": "invite a member",
+      "search_projects": "searched the projects",
+      "get_project": "read a project"
     },
     "reasons": {
       "person": "rejected",
@@ -457,6 +515,14 @@
       "policy": "not allowed",
       "invalid": "invalid details",
       "error": "refused"
+    },
+    "checklist": {
+      "ticked": "ticked",
+      "unticked": "unticked"
+    },
+    "kinds": {
+      "format": "format",
+      "genre": "genre"
     }
   },
   "signIns": {
@@ -808,5 +874,256 @@
     "leaveText": "You lose access to {name} at once. An owner can invite you again.",
     "left": "You left {name}.",
     "lastOwner": "You are the last owner: make someone else an owner before you leave."
+  },
+  "slate": {
+    "stage": {
+      "idea": "Idea",
+      "development": "Development",
+      "packaging": "Packaging",
+      "financing": "Financing",
+      "preproduction": "Pre-production",
+      "production": "Production",
+      "postproduction": "Post-production",
+      "delivered": "Delivered"
+    },
+    "format": {
+      "series": "Series",
+      "film": "Film",
+      "vertical": "Vertical",
+      "reality": "Reality",
+      "docuseries": "Docuseries",
+      "docufollow": "Docufollow",
+      "documentary": "Documentary",
+      "other": "Other"
+    },
+    "genre": {
+      "action": "Action",
+      "adventure": "Adventure",
+      "animation": "Animation",
+      "anthology": "Anthology",
+      "biopic": "Biopic",
+      "comedy": "Comedy",
+      "coming_of_age": "Coming of age",
+      "crime": "Crime",
+      "documentary": "Documentary",
+      "drama": "Drama",
+      "family": "Family",
+      "fantasy": "Fantasy",
+      "historical": "Historical",
+      "horror": "Horror",
+      "musical": "Musical",
+      "mystery": "Mystery",
+      "romance": "Romance",
+      "sci_fi": "Sci-Fi",
+      "sports": "Sports",
+      "suspense": "Suspense",
+      "thriller": "Thriller",
+      "war": "War",
+      "western": "Western",
+      "other": "Other"
+    },
+    "origin": {
+      "internal": "Internal (own idea)",
+      "external": "External (brought by a collaborator)"
+    },
+    "checklist": {
+      "title": "Production checklist",
+      "progress": "{done}/{total} · {percent}%",
+      "doneBy": "{name} · {date}",
+      "phase": {
+        "development": "Development",
+        "financing": "Financing",
+        "preproduction": "Pre-production",
+        "production": "Production",
+        "postproduction": "Post-production",
+        "delivery": "Delivery"
+      },
+      "item": {
+        "dev_deck": "Deck",
+        "dev_bible": "Bible",
+        "dev_script": "Script / pilot",
+        "dev_rights": "Rights / option / chain of title",
+        "dev_pkg": "Packaging (showrunner/director + talent)",
+        "fin_topsheet": "Preliminary budget (top-sheet)",
+        "fin_budget": "Detailed budget / line budget",
+        "fin_plan": "Financing plan (incentives, co-pro)",
+        "fin_deal": "Platform / network deal",
+        "fin_green": "Greenlight",
+        "pre_cast": "Cast",
+        "pre_crew": "Crew + HODs",
+        "pre_loc": "Locations + permits",
+        "pre_equip": "Equipment",
+        "pre_sched": "Breakdown & shooting schedule",
+        "pre_legal": "Contracts / clearances / E&O",
+        "prod_shoot": "Principal photography",
+        "prod_dailies": "Dailies / continuity",
+        "post_edit": "Editing",
+        "post_sound": "Sound & mix",
+        "post_music": "Music / score",
+        "post_color": "Color",
+        "post_vfx": "VFX / titles",
+        "post_deliver": "QC & deliverables / localization",
+        "post_mkt": "Marketing (key art, trailer)",
+        "del_screen": "Screening",
+        "del_dist": "Distribution / festivals / release"
+      }
+    },
+    "board": {
+      "title": "Development slate",
+      "count": "{count} project | {count} projects",
+      "emptyColumn": "— Empty —",
+      "tooMany": "Only the first {count} projects are shown. Use the filters or the list to find the others.",
+      "move": "Move {title}",
+      "moveHeading": "Move to",
+      "moveTo": "{stage}",
+      "moved": "Moved",
+      "conflict": "Someone moved {title} to {stage} before you. It is shown there now.",
+      "moveFailed": "The project could not be moved. It is back where it was.",
+      "stageStrip": "Jump to a stage",
+      "a11y": {
+        "instructions": "To move a project with the keyboard, press Space, choose a stage with the Left and Right arrows, then press Space again. Escape cancels.",
+        "pickedUp": "Picked up {title}, in {stage}. Left and Right choose a stage, Space drops, Escape cancels.",
+        "over": "Over {stage}.",
+        "moved": "{title} moved to {stage}.",
+        "cancelled": "{title} was not moved."
+      }
+    },
+    "filters": {
+      "search": "Search by title or logline…",
+      "format": "Format",
+      "genre": "Genre",
+      "origin": "Origin",
+      "budget": "Budget",
+      "stage": "Stage",
+      "archived": "Archived only",
+      "allFormats": "All formats",
+      "allGenres": "All genres",
+      "anyOrigin": "Any origin",
+      "anyBudget": "Any budget",
+      "anyStage": "Any stage",
+      "clear": "Clear",
+      "shown": "{count} shown | {count} shown",
+      "noMatches": "No projects match these filters."
+    },
+    "list": {
+      "title": "Projects",
+      "more": "Load more",
+      "columns": {
+        "title": "Title",
+        "stage": "Stage",
+        "format": "Format",
+        "genre": "Genre",
+        "budget": "Budget",
+        "updated": "Updated"
+      }
+    },
+    "project": {
+      "page": "Project",
+      "new": "New project",
+      "newHint": "Add it to the slate at the Idea stage. You can fill in the rest later.",
+      "create": "Create project",
+      "created": "{title} was added to the slate.",
+      "edit": "Edit",
+      "editTitle": "Edit {title}",
+      "save": "Save changes",
+      "saved": "Changes saved.",
+      "back": "Slate",
+      "archive": "Archive",
+      "archiveTitle": "Archive this project?",
+      "archiveConfirm": "{title} leaves the board and the list. Nothing is deleted: an owner or admin can restore it from Projects → Archived.",
+      "archived": "{title} was archived.",
+      "archivedBadge": "Archived",
+      "archivedNotice": "This project is archived. Restore it to work on it again.",
+      "archivedNoticeMember": "This project is archived. An owner or admin can restore it.",
+      "archivedNoEdit": "This project is archived and cannot be edited. Restore it first.",
+      "restore": "Restore",
+      "restored": "{title} is back on the slate.",
+      "notFound": "This project isn't here",
+      "notFoundText": "It may belong to another company, or you may not have access to it.",
+      "loadFailed": "The project could not be loaded.",
+      "retry": "Try again",
+      "externalEmpty": "You do not have access to any project yet",
+      "externalEmptyText": "The team will give you access when you collaborate on a project.",
+      "fields": {
+        "title": "Title",
+        "logline": "Logline",
+        "tagline": "Tagline",
+        "format": "Format",
+        "genre": "Genre",
+        "origin": "Origin",
+        "budgetTier": "Budget",
+        "language": "Language",
+        "episodes": "Episodes / runtime",
+        "territory": "Territory",
+        "concept": "Concept",
+        "whyNow": "Why now",
+        "references": "References",
+        "participants": "Cast & talent",
+        "packaging": "Packaging & production",
+        "notes": "Internal notes"
+      },
+      "hints": {
+        "references": "Separate titles with commas."
+      },
+      "sections": {
+        "concept": "The concept",
+        "whyNow": "Why now",
+        "references": "References",
+        "cast": "Cast & talent",
+        "format": "Format",
+        "packaging": "Packaging & production",
+        "stage": "Stage",
+        "budget": "Budget",
+        "notes": "Internal notes"
+      }
+    },
+    "comments": {
+      "title": "Internal comments",
+      "hint": "Only visible to your team — never shown on a shared link.",
+      "label": "Comment",
+      "placeholder": "Add a comment for the team…",
+      "post": "Post",
+      "delete": "Delete comment",
+      "deleteTitle": "Delete this comment?",
+      "deleteConfirm": "It will no longer be shown.",
+      "deletedUser": "Deleted user",
+      "empty": "No comments yet.",
+      "loadMore": "Load more"
+    },
+    "links": {
+      "title": "Links · {count}",
+      "label": "Label",
+      "labelHint": "For example: Trailer",
+      "url": "Web address",
+      "add": "Add link",
+      "remove": "Remove {label}",
+      "empty": "No links yet."
+    },
+    "options": {
+      "title": "Project formats and genres",
+      "intro": "Add your company's own formats and genres. They appear next to the built-in ones in your project forms and filters, exactly as you type them.",
+      "formats": "Formats",
+      "genres": "Genres",
+      "builtIn": "Built in",
+      "yours": "Your own",
+      "empty": "None yet.",
+      "name": "Name",
+      "add": "Add",
+      "add_formats": "New format",
+      "add_genres": "New genre",
+      "added": "{name} was added.",
+      "rename": "Rename {name}",
+      "save": "Save",
+      "hide": "Hide {name}",
+      "show": "Show {name}",
+      "hidden": "Hidden",
+      "hiddenName": "{name} (hidden)",
+      "delete": "Delete",
+      "deleteNamed": "Delete {name}",
+      "deleteTitle": "Delete this option?",
+      "deleteConfirm": "{name} will be removed. No project uses it.",
+      "usedBy": "Used by {count} project | Used by {count} projects",
+      "hideInstead": "In use: hide it to stop offering it."
+    }
   }
 }

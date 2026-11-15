@@ -1,0 +1,154 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { Plus } from '@lucide/vue'
+import { useI18n } from 'vue-i18n'
+
+import { v1ProjectsIndex, type ProjectResource } from '@/api/generated/prodmee'
+import { useCompanyStore } from '@/shared/company/companyStore'
+import {
+  PmBadge,
+  PmButton,
+  PmEmptyState,
+  PmPageHeader,
+  PmSkeleton,
+  PmTable,
+  type Column,
+} from '@/shared/design-system'
+import { shortDate } from '@/shared/time'
+import NewProjectDialog from './NewProjectDialog.vue'
+import ProjectFilterBar from './ProjectFilterBar.vue'
+import { useSlateLabels } from './labels'
+import { useSlateStore } from './slateStore'
+import { filterParams, useProjectFilters } from './useProjectFilters'
+
+/*
+ * Every project in a table (P2-01, D6; not in the prototype, whose Slate is the board only): the
+ * board's filters plus stage and "Archived" (the only place archived projects are listed). 50 a
+ * page, newest moves first. An external sees "no projects yet" (P7 = A).
+ */
+const { t, locale } = useI18n()
+const company = useCompanyStore()
+const slate = useSlateStore()
+const labels = useSlateLabels()
+const { filters, set, clear } = useProjectFilters()
+
+const rows = ref<ProjectResource[]>([])
+const cursor = ref<string | null>(null)
+const loading = ref(true)
+const creating = ref(false)
+const external = computed(() => company.active?.role === 'external')
+
+const columns = computed<Column[]>(() => [
+  { key: 'title', label: t('slate.list.columns.title') },
+  { key: 'stage', label: t('slate.list.columns.stage') },
+  { key: 'format', label: t('slate.list.columns.format') },
+  { key: 'genre', label: t('slate.list.columns.genre') },
+  { key: 'budget', label: t('slate.list.columns.budget') },
+  { key: 'updated', label: t('slate.list.columns.updated') },
+])
+
+let request = 0
+async function load(more = false): Promise<void> {
+  if (!company.activeId || external.value) {
+    loading.value = false
+    return
+  }
+  const mine = ++request
+  if (!more) loading.value = true
+  await slate.load()
+  const response = await v1ProjectsIndex({
+    ...filterParams(filters.value),
+    limit: 50,
+    ...(more && cursor.value ? { cursor: cursor.value } : {}),
+  })
+  if (mine !== request || response.status !== 200) return
+  rows.value = more ? [...rows.value, ...response.data.data] : response.data.data
+  cursor.value = response.data.meta.nextCursor
+  loading.value = false
+}
+
+onMounted(() => load())
+watch(
+  () => [company.activeId, filters.value],
+  () => load(),
+  { deep: true },
+)
+
+const asRow = (p: ProjectResource) => p as unknown as Record<string, unknown>
+const project = (row: Record<string, unknown>) => row as unknown as ProjectResource
+</script>
+
+<template>
+  <div class="projects">
+    <PmPageHeader :title="t('slate.list.title')">
+      <template #actions>
+        <PmButton
+          v-if="!external"
+          variant="primary"
+          :icon="Plus"
+          data-test="new-project"
+          @click="creating = true"
+          >{{ t('slate.project.new') }}</PmButton
+        >
+      </template>
+    </PmPageHeader>
+    <PmEmptyState
+      v-if="external"
+      :title="t('slate.project.externalEmpty')"
+      :text="t('slate.project.externalEmptyText')"
+      data-test="slate-external"
+    />
+    <template v-else>
+      <ProjectFilterBar
+        :filters="filters"
+        :shown="rows.length"
+        with-stage
+        @change="set"
+        @clear="clear"
+      />
+      <PmSkeleton v-if="loading" :lines="4" />
+      <PmTable
+        v-else
+        :columns="columns"
+        :rows="rows.map(asRow)"
+        :row-key="(r) => String(r.id)"
+        :row-test="(r) => `project-row-${String(r.id)}`"
+        :caption="t('slate.list.title')"
+        :empty="t('slate.filters.noMatches')"
+      >
+        <template #cell-title="{ row }">
+          <RouterLink
+            :to="{ name: 'project', params: { projectId: String(row.id) } }"
+            class="projects__title"
+            >{{ project(row).title }}</RouterLink
+          >
+          <PmBadge v-if="project(row).archivedAt" tone="neutral">{{
+            t('slate.project.archivedBadge')
+          }}</PmBadge>
+        </template>
+        <template #cell-stage="{ row }">{{ labels.stage(project(row).stage) }}</template>
+        <template #cell-format="{ row }">{{ labels.format(project(row).format) }}</template>
+        <template #cell-genre="{ row }">{{ labels.genre(project(row).genre) }}</template>
+        <template #cell-budget="{ row }">{{ labels.budget(project(row).budgetTier) }}</template>
+        <template #cell-updated="{ row }">{{ shortDate(project(row).updatedAt, locale) }}</template>
+      </PmTable>
+      <PmButton v-if="cursor" data-test="projects-more" @click="load(true)">{{
+        t('slate.list.more')
+      }}</PmButton>
+      <NewProjectDialog v-model:open="creating" />
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.projects {
+  display: grid;
+  gap: var(--sp-5);
+  min-width: 0;
+}
+.projects__title {
+  margin-right: var(--sp-2);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+</style>

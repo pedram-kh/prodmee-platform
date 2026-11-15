@@ -4,16 +4,14 @@ namespace App\Domain\Slate\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Add (POST: name) or change (PATCH: name, hidden) a company's own format or genre (C7). */
-final class ProjectOptionRequest extends FormRequest
+/** Rename, hide or show a company's own format or genre (C7). */
+final class UpdateProjectOptionRequest extends FormRequest
 {
     /** @return array<string, list<string>> */
     public function rules(): array
     {
-        $creating = $this->isMethod('post');
-
         return [
-            'name' => [$creating ? 'required' : 'sometimes', 'string', 'max:60', 'regex:/\S/'],
+            'name' => ['sometimes', 'string', 'max:60', 'regex:/\S/'],
             'hidden' => ['sometimes', 'boolean'],
         ];
     }
