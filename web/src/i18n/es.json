@@ -1020,7 +1020,11 @@
       "origins": {
         "internal": "Interno",
         "external": "Externo"
-      }
+      },
+      "people": "Personas",
+      "peopleCount": "Personas · {count}",
+      "peopleHint": "Proyectos con todas las personas marcadas",
+      "noPeople": "Todavía no hay nadie por quien filtrar."
     },
     "list": {
       "title": "Proyectos",
@@ -1031,7 +1035,8 @@
         "format": "Formato",
         "genre": "Género",
         "budget": "Presupuesto",
-        "updated": "Actualizado"
+        "updated": "Actualizado",
+        "people": "Personas"
       }
     },
     "project": {
@@ -1093,7 +1098,8 @@
         "details": "Detalles"
       },
       "backToBoard": "Volver al tablero",
-      "backToProjects": "Volver a proyectos"
+      "backToProjects": "Volver a proyectos",
+      "externalNotice": "Ves este proyecto como colaborador externo: solo lectura. No se muestran el presupuesto, las notas internas ni los comentarios."
     },
     "comments": {
       "title": "Comentarios internos",
@@ -1142,6 +1148,22 @@
       "deleteConfirm": "{name} se eliminará. Ningún proyecto la usa.",
       "usedBy": "En {count} proyecto | En {count} proyectos",
       "hideInstead": "En uso: ocúltala para dejar de ofrecerla."
+    },
+    "people": {
+      "title": "Personas · {count}",
+      "onProject": "{count} persona en el proyecto: {names} | {count} personas en el proyecto: {names}",
+      "external": "Externo",
+      "none": "Todavía no hay nadie en este proyecto.",
+      "loadFailed": "No se pudieron cargar las personas de este proyecto.",
+      "addLabel": "Añadir a una persona",
+      "choose": "Elige a un miembro…",
+      "add": "Añadir",
+      "added": "{name} añadido al proyecto",
+      "remove": "Quitar",
+      "removeLabel": "Quitar a {name} del proyecto",
+      "removeTitle": "¿Quitar del proyecto?",
+      "removeConfirm": "{name} dejará de ver «{title}», salvo que sea propietario o administrador.",
+      "removed": "{name} quitado del proyecto"
     }
   }
 }

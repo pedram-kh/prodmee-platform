@@ -17,6 +17,7 @@ import {
 } from '@/shared/design-system'
 import { shortDate } from '@/shared/time'
 import NewProjectDialog from './NewProjectDialog.vue'
+import PeopleStack from './PeopleStack.vue'
 import ProjectFilterBar from './ProjectFilterBar.vue'
 import { useSlateLabels } from './labels'
 import { useSlateStore } from './slateStore'
@@ -25,13 +26,14 @@ import { filterParams, useProjectFilters } from './useProjectFilters'
 /*
  * Every project in a table (P2-01, D6; not in the prototype, whose Slate is the board only): the
  * board's filters plus stage and "Archived" (the only place archived projects are listed). 50 a
- * page, newest moves first. An external sees "no projects yet" (P7 = A).
+ * page, newest moves first. P2-02: a People column; an external sees the projects they are on,
+ * without the budget column or filters, and "no projects yet" when there are none.
  */
 const { t, locale } = useI18n()
 const company = useCompanyStore()
 const slate = useSlateStore()
 const labels = useSlateLabels()
-const { filters, set, clear } = useProjectFilters()
+const { filters, active, set, clear } = useProjectFilters()
 // Walk F5: a project opened from here comes back here, with the same filters.
 const route = useRoute()
 watch(
@@ -46,18 +48,21 @@ const loading = ref(true)
 const creating = ref(false)
 const external = computed(() => company.active?.role === 'external')
 
-const columns = computed<Column[]>(() => [
-  { key: 'title', label: t('slate.list.columns.title') },
-  { key: 'stage', label: t('slate.list.columns.stage') },
-  { key: 'format', label: t('slate.list.columns.format') },
-  { key: 'genre', label: t('slate.list.columns.genre') },
-  { key: 'budget', label: t('slate.list.columns.budget') },
-  { key: 'updated', label: t('slate.list.columns.updated') },
-])
+const columns = computed<Column[]>(() =>
+  [
+    { key: 'title', label: t('slate.list.columns.title') },
+    { key: 'stage', label: t('slate.list.columns.stage') },
+    { key: 'format', label: t('slate.list.columns.format') },
+    { key: 'genre', label: t('slate.list.columns.genre') },
+    { key: 'budget', label: t('slate.list.columns.budget') },
+    { key: 'people', label: t('slate.list.columns.people') },
+    { key: 'updated', label: t('slate.list.columns.updated') },
+  ].filter((c) => !(external.value && c.key === 'budget')),
+)
 
 let request = 0
 async function load(more = false): Promise<void> {
-  if (!company.activeId || external.value) {
+  if (!company.activeId) {
     loading.value = false
     return
   }
@@ -101,7 +106,7 @@ const project = (row: Record<string, unknown>) => row as unknown as ProjectResou
       </template>
     </PmPageHeader>
     <PmEmptyState
-      v-if="external"
+      v-if="external && !loading && rows.length === 0 && !active"
       :title="t('slate.project.externalEmpty')"
       :text="t('slate.project.externalEmptyText')"
       data-test="slate-external"
@@ -111,6 +116,7 @@ const project = (row: Record<string, unknown>) => row as unknown as ProjectResou
         :filters="filters"
         :shown="rows.length"
         with-stage
+        :external="external"
         @change="set"
         @clear="clear"
       />
@@ -138,12 +144,15 @@ const project = (row: Record<string, unknown>) => row as unknown as ProjectResou
         <template #cell-format="{ row }">{{ labels.format(project(row).format) }}</template>
         <template #cell-genre="{ row }">{{ labels.genre(project(row).genre) }}</template>
         <template #cell-budget="{ row }">{{ labels.budget(project(row).budgetTier) }}</template>
+        <template #cell-people="{ row }"
+          ><PeopleStack :people="project(row).people" :count="project(row).peopleCount"
+        /></template>
         <template #cell-updated="{ row }">{{ shortDate(project(row).updatedAt, locale) }}</template>
       </PmTable>
       <PmButton v-if="cursor" data-test="projects-more" @click="load(true)">{{
         t('slate.list.more')
       }}</PmButton>
-      <NewProjectDialog v-model:open="creating" />
+      <NewProjectDialog v-if="!external" v-model:open="creating" />
     </template>
   </div>
 </template>

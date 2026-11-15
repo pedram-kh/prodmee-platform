@@ -24,12 +24,13 @@ import { useProjectMove } from './useProjectMove'
 /*
  * The development slate (prototype 1674-1692; P2-01, D5): the filter bar and the stage board.
  * One request per filter change, following the cursor up to 500 projects (P10 = A); above that a
- * notice. An external sees the prototype's "no projects yet" (1595), with no board (P7 = A).
+ * notice. P2-02: an external sees the projects they are on, read-only (no moving, no New project,
+ * no origin or budget filter), and the prototype's "no projects yet" (1595) when there are none.
  */
 const { t } = useI18n()
 const company = useCompanyStore()
 const slate = useSlateStore()
-const { filters, set, clear } = useProjectFilters()
+const { filters, active, set, clear } = useProjectFilters()
 // Walk F5: a project opened from here comes back here, with the same filters.
 const route = useRoute()
 watch(
@@ -48,7 +49,7 @@ const { move } = useProjectMove(projects, (message) => (announcement.value = mes
 
 let request = 0
 async function load(): Promise<void> {
-  if (!company.activeId || external.value) {
+  if (!company.activeId) {
     loading.value = false
     return
   }
@@ -82,9 +83,7 @@ watch(() => [company.activeId, filters.value], load, { deep: true })
   <div class="slate">
     <PmPageHeader
       :title="t('slate.board.title')"
-      :count="
-        external ? undefined : t('slate.board.count', { count: projects.length }, projects.length)
-      "
+      :count="t('slate.board.count', { count: projects.length }, projects.length)"
     >
       <template #actions>
         <PmButton
@@ -98,13 +97,19 @@ watch(() => [company.activeId, filters.value], load, { deep: true })
       </template>
     </PmPageHeader>
     <PmEmptyState
-      v-if="external"
+      v-if="external && !loading && projects.length === 0 && !active"
       :title="t('slate.project.externalEmpty')"
       :text="t('slate.project.externalEmptyText')"
       data-test="slate-external"
     />
     <template v-else>
-      <ProjectFilterBar :filters="filters" :shown="projects.length" @change="set" @clear="clear" />
+      <ProjectFilterBar
+        :filters="filters"
+        :shown="projects.length"
+        :external="external"
+        @change="set"
+        @clear="clear"
+      />
       <PmNotice v-if="tooMany" tone="warn" data-test="board-too-many">{{
         t('slate.board.tooMany', { count: slate.meta?.limits.board ?? 500 })
       }}</PmNotice>
@@ -113,11 +118,11 @@ watch(() => [company.activeId, filters.value], load, { deep: true })
         v-else
         :projects="projects"
         :stages="slate.meta?.stages ?? []"
-        :can-move="true"
+        :can-move="!external"
         @move="move"
         @announce="announcement = $event"
       />
-      <NewProjectDialog v-model:open="creating" />
+      <NewProjectDialog v-if="!external" v-model:open="creating" />
     </template>
     <PmLiveRegion :message="announcement" />
   </div>

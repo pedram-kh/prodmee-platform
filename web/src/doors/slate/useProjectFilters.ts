@@ -12,9 +12,11 @@ export interface ProjectFilters {
   budget: string
   stage: string
   archived: boolean
+  /** P2-02 (D12): user ids; a project must have every one of them (AND). In the address as `people=a,b`. */
+  people: string[]
 }
 
-const KEYS = ['q', 'format', 'genre', 'origin', 'budget', 'stage', 'archived'] as const
+const KEYS = ['q', 'format', 'genre', 'origin', 'budget', 'stage', 'archived', 'people'] as const
 
 function text(query: LocationQuery, key: string): string {
   const value = query[key]
@@ -33,9 +35,15 @@ export function useProjectFilters() {
     budget: text(route.query, 'budget'),
     stage: text(route.query, 'stage'),
     archived: text(route.query, 'archived') === '1',
+    people: text(route.query, 'people').split(',').filter(Boolean),
   }))
 
-  const active = computed(() => KEYS.some((k) => Boolean(filters.value[k])))
+  const active = computed(() =>
+    KEYS.some((k) => {
+      const value = filters.value[k]
+      return Array.isArray(value) ? value.length > 0 : Boolean(value)
+    }),
+  )
 
   function set(patch: Partial<ProjectFilters>): void {
     const next: Record<string, string> = {}
@@ -44,6 +52,8 @@ export function useProjectFilters() {
       const value = merged[key]
       if (key === 'archived') {
         if (value) next[key] = '1'
+      } else if (Array.isArray(value)) {
+        if (value.length) next[key] = value.join(',')
       } else if (typeof value === 'string' && value !== '') {
         next[key] = value
       }
@@ -60,7 +70,7 @@ export function useProjectFilters() {
 
 /** The list request's parameters for a set of filters. */
 export function filterParams(f: ProjectFilters): V1ProjectsIndexParams {
-  const params: Record<string, string> = {}
+  const params: Record<string, string | string[]> = {}
   if (f.q.trim()) params['filter[q]'] = f.q.trim()
   if (f.format) params['filter[format]'] = f.format
   if (f.genre) params['filter[genre]'] = f.genre
@@ -68,5 +78,6 @@ export function filterParams(f: ProjectFilters): V1ProjectsIndexParams {
   if (f.budget) params['filter[budgetTier]'] = f.budget
   if (f.stage) params['filter[stage]'] = f.stage
   if (f.archived) params['filter[archived]'] = 'only'
+  if (f.people.length) params['filter[people][]'] = f.people
   return params as V1ProjectsIndexParams
 }

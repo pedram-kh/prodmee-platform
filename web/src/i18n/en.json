@@ -1020,7 +1020,11 @@
       "origins": {
         "internal": "Internal",
         "external": "External"
-      }
+      },
+      "people": "People",
+      "peopleCount": "People · {count}",
+      "peopleHint": "Projects with everyone ticked",
+      "noPeople": "No one to filter by yet."
     },
     "list": {
       "title": "Projects",
@@ -1031,7 +1035,8 @@
         "format": "Format",
         "genre": "Genre",
         "budget": "Budget",
-        "updated": "Updated"
+        "updated": "Updated",
+        "people": "People"
       }
     },
     "project": {
@@ -1093,7 +1098,8 @@
         "details": "Details"
       },
       "backToBoard": "Back to board",
-      "backToProjects": "Back to projects"
+      "backToProjects": "Back to projects",
+      "externalNotice": "You see this project as an external collaborator: read only. Budget, internal notes and comments are not shown."
     },
     "comments": {
       "title": "Internal comments",
@@ -1142,6 +1148,22 @@
       "deleteConfirm": "{name} will be removed. No project uses it.",
       "usedBy": "Used by {count} project | Used by {count} projects",
       "hideInstead": "In use: hide it to stop offering it."
+    },
+    "people": {
+      "title": "People · {count}",
+      "onProject": "{count} person on the project: {names} | {count} people on the project: {names}",
+      "external": "External",
+      "none": "No one is on this project yet.",
+      "loadFailed": "The people on this project could not be loaded.",
+      "addLabel": "Add a person",
+      "choose": "Choose a member…",
+      "add": "Add",
+      "added": "{name} added to the project",
+      "remove": "Remove",
+      "removeLabel": "Remove {name} from the project",
+      "removeTitle": "Remove from the project?",
+      "removeConfirm": "{name} will no longer see “{title}” unless they are an owner or an admin.",
+      "removed": "{name} removed from the project"
     }
   }
 }

@@ -24,6 +24,7 @@ import {
 import ProjectChecklist from './ProjectChecklist.vue'
 import ProjectComments from './ProjectComments.vue'
 import ProjectLinks from './ProjectLinks.vue'
+import ProjectPeople from './ProjectPeople.vue'
 import { useSlateLabels } from './labels'
 import { useSlateStore } from './slateStore'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
@@ -33,7 +34,9 @@ import { useIsPhone } from '@/shared/layout/useIsPhone'
  * P6 = A: a page with its own address, not a modal). The hero (format, stage, title), the hook,
  * concept, why now, references, cast and talent, format details, packaging, the internal strip
  * (stage, budget, notes), then the checklist, links and comments. Edit for those who may; Archive
- * and Restore for owners and admins (the server's `can`).
+ * and Restore for owners and admins (the server's `can`). P2-02: the people on it (owners and
+ * admins manage them); an external reads it without budget, notes or comments (the server sends
+ * none) and changes nothing.
  *
  * States (C3): loading; not here (a project of another company, one an external cannot see, or a
  * wrong address: the API's 404 does not say which); archived (a notice, Restore, nothing
@@ -54,6 +57,7 @@ const project = ref<ProjectDetailResource | null>(null)
 const state = ref<'loading' | 'ready' | 'missing' | 'error'>('loading')
 const busy = ref(false)
 const id = computed(() => String(route.params.projectId ?? ''))
+const external = computed(() => project.value?.audience === 'external')
 // Walk F5: back to the board or the list the person came from (with its filters); the board on a
 // direct load.
 const back = computed(() =>
@@ -203,6 +207,9 @@ async function restore(): Promise<void> {
     </template>
 
     <template v-else-if="project">
+      <PmNotice v-if="external" tone="info" data-test="project-external">{{
+        t('slate.project.externalNotice')
+      }}</PmNotice>
       <PmNotice v-if="project.archivedAt" tone="warn" data-test="project-archived">{{
         project.can.restore
           ? t('slate.project.archivedNotice')
@@ -265,11 +272,11 @@ async function restore(): Promise<void> {
               <dt class="mono">{{ t('slate.project.sections.stage') }}</dt>
               <dd>{{ labels.stage(project.stage) }}</dd>
             </div>
-            <div>
+            <div v-if="!external">
               <dt class="mono">{{ t('slate.project.sections.budget') }}</dt>
               <dd class="sheet__budget">{{ labels.budget(project.budgetTier) || '—' }}</dd>
             </div>
-            <div class="sheet__notes">
+            <div v-if="!external" class="sheet__notes">
               <dt class="mono">{{ t('slate.project.sections.notes') }}</dt>
               <dd>{{ project.notes ?? '—' }}</dd>
             </div>
@@ -277,9 +284,10 @@ async function restore(): Promise<void> {
         </div>
       </article>
 
+      <ProjectPeople :project="project" />
       <ProjectChecklist :project="project" @changed="project = $event" />
       <ProjectLinks :project="project" @changed="project = $event" />
-      <ProjectComments :project="project" />
+      <ProjectComments v-if="project.can.comment" :project="project" />
     </template>
   </div>
 </template>

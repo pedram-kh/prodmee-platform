@@ -114,7 +114,7 @@ const authorName = (c: CommentResource) =>
       t('slate.comments.loadMore')
     }}</PmButton>
     <form
-      v-if="project.can.update"
+      v-if="project.can.comment"
       class="comments__form"
       data-test="comment-form"
       @submit.prevent="post"

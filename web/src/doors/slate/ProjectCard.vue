@@ -5,14 +5,15 @@ import { useI18n } from 'vue-i18n'
 
 import type { ProjectResource } from '@/api/generated/prodmee'
 import { PmButton, PmMenu, type MenuItem } from '@/shared/design-system'
+import PeopleStack from './PeopleStack.vue'
 import { useSlateLabels } from './labels'
 
 /*
  * A card on the board (prototype cardHTML, 1694-1715): format and genre, title, tagline (else
  * logline, two lines), budget, and the checklist bar once an item is done. The card is a link to
  * the project. Moving: drag it (desktop), Space then arrows (keyboard, handled by the board), or
- * the ⋯ menu (every device; the only way on a phone, P11 = A). Later chunks add the cover, people,
- * "Coprod" and the shared-link icon.
+ * the ⋯ menu (every device; the only way on a phone, P11 = A). P2-02: the people on it (four
+ * avatars and "+N"). Later chunks add the cover, "Coprod" and the shared-link icon.
  */
 const props = defineProps<{
   project: ProjectResource
@@ -78,6 +79,7 @@ const items = computed<MenuItem[]>(() =>
         <span v-if="project.budgetTier" class="card__budget mono">{{
           labels.budget(project.budgetTier)
         }}</span>
+        <PeopleStack :people="project.people" :count="project.peopleCount" />
         <span v-if="project.checklist.done > 0" class="card__progress" data-test="card-progress">
           <span class="card__bar"
             ><span class="card__fill" :style="{ '--pm-fill': `${progress}%` }"

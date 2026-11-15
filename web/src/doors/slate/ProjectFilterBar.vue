@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { Search } from '@lucide/vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { Search, Users } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
+import { v1ProjectsPeople, type ProjectPersonResource } from '@/api/generated/prodmee'
+import { useCompanyStore } from '@/shared/company/companyStore'
 import {
+  PmAvatar,
   PmButton,
   PmCheckbox,
   PmIcon,
   PmInput,
+  PmPopover,
   PmSelect,
   type SelectOption,
 } from '@/shared/design-system'
@@ -17,16 +21,39 @@ import type { ProjectFilters } from './useProjectFilters'
 
 /*
  * The filter bar of the board and the list (prototype filterBar, 2376-2401): search, format,
- * genre, origin, budget, Clear, "N shown". The list adds stage and "Archived". The prototype's
- * co-production and people filters wait for P2-02 (tech debt). Format and genre list the built-in
+ * genre, origin, budget, people, Clear, "N shown". The list adds stage and "Archived". People
+ * (prototype peopleFilterHTML, 2404-2443; P2-02 D12, P9 = A): everyone on the projects you can see;
+ * a project must have every person ticked (AND). An external has no origin or budget filter (D5).
+ * The co-production filter waits for half 2. Format and genre list the built-in
  * items, then the company's own (C7). Search waits 300 ms after typing. Walk F3: every control has
  * one height (the inputs' --control-h) and each select is as wide as its content.
  */
-const props = defineProps<{ filters: ProjectFilters; shown: number; withStage?: boolean }>()
+const props = defineProps<{
+  filters: ProjectFilters
+  shown: number
+  withStage?: boolean
+  external?: boolean
+}>()
 const emit = defineEmits<{ change: [patch: Partial<ProjectFilters>]; clear: [] }>()
 const { t } = useI18n()
 const slate = useSlateStore()
 const labels = useSlateLabels()
+const company = useCompanyStore()
+
+const people = ref<ProjectPersonResource[]>([])
+async function loadPeople(): Promise<void> {
+  const id = company.activeId
+  if (!id) return
+  const response = await v1ProjectsPeople()
+  if (company.activeId === id && response.status === 200) people.value = response.data.data
+}
+onMounted(loadPeople)
+watch(() => company.activeId, loadPeople)
+const picked = computed(() => new Set(props.filters.people))
+function togglePerson(id: string, on: boolean): void {
+  const next = props.filters.people.filter((p) => p !== id)
+  emit('change', { people: on ? [...next, id] : next })
+}
 
 const q = ref(props.filters.q)
 watch(
@@ -104,7 +131,7 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         @update:model-value="choose('genre', $event)"
       />
     </label>
-    <label class="filters__item">
+    <label v-if="!external" class="filters__item">
       <span class="visually-hidden">{{ t('slate.filters.origin') }}</span>
       <PmSelect
         :model-value="filters.origin"
@@ -113,7 +140,7 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         @update:model-value="choose('origin', $event)"
       />
     </label>
-    <label class="filters__item">
+    <label v-if="!external" class="filters__item">
       <span class="visually-hidden">{{ t('slate.filters.budget') }}</span>
       <PmSelect
         :model-value="filters.budget"
@@ -122,6 +149,37 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         @update:model-value="choose('budget', $event)"
       />
     </label>
+    <PmPopover :label="t('slate.filters.people')">
+      <template #trigger>
+        <PmButton :icon="Users" data-test="filter-people">{{
+          filters.people.length
+            ? t('slate.filters.peopleCount', { count: filters.people.length })
+            : t('slate.filters.people')
+        }}</PmButton>
+      </template>
+      <div class="filters__people" data-test="filter-people-list">
+        <p class="filters__peopleTitle mono">{{ t('slate.filters.peopleHint') }}</p>
+        <p v-if="people.length === 0" class="filters__none">{{ t('slate.filters.noPeople') }}</p>
+        <div
+          v-for="p in people"
+          :key="p.id"
+          class="filters__person"
+          :data-test="`filter-person-${p.id}`"
+        >
+          <PmAvatar
+            :name="p.name"
+            :src="p.photo?.sm ?? null"
+            :tone="p.external ? 'external' : 'internal'"
+            size="sm"
+          />
+          <PmCheckbox
+            :model-value="picked.has(p.id)"
+            :label="p.name"
+            @update:model-value="togglePerson(p.id, Boolean($event))"
+          />
+        </div>
+      </div>
+    </PmPopover>
     <label v-if="withStage" class="filters__item">
       <span class="visually-hidden">{{ t('slate.filters.stage') }}</span>
       <PmSelect
@@ -169,6 +227,30 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
 }
 .filters__item :deep(select) {
   width: auto;
+}
+.filters__people {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: var(--search-min-w);
+  max-height: var(--people-filter-max-h);
+  overflow-y: auto;
+}
+.filters__peopleTitle {
+  margin: 0;
+  color: var(--text3);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+.filters__none {
+  margin: 0;
+  color: var(--text3);
+  font-size: var(--fs-md);
+}
+.filters__person {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
 }
 .filters__shown {
   margin-left: auto;
