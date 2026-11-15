@@ -275,3 +275,174 @@ By Claude, read-only:
 - Push held for Claude's clearance and Pedram's go. Half 2 (S7–S13) waits for its addendum.
 
 Provenance: drafted by Claude Code, reviewed by Claude.
+
+---
+
+# Half 2: co-productions — review draft
+
+Status: **Draft for review (half 2)** · 2026-11-15 · Author: Claude Code · Branch
+`chunk/p2-02-access`, not pushed (`main` and `origin/main` at `50ed732`) · Tip: see "Half 2 commits".
+
+PROD-DATA RISK: NONE. No environment exists. Three new, empty tables (`company_partner_codes`,
+`project_companies`, `partner_project_members`); no migration writes a row; no existing table is
+altered.
+
+## What we built and why (half 2)
+
+A company can now co-produce a project with another company:
+- **A partner code** in Company settings (owners and admins). Nobody can search for companies; a
+  partner is invited with the code its owners give out.
+- **Invite** (the owner company's owners and admins), with **read** or **edit** access. An unknown
+  code says so and creates nothing; 10 attempts an hour per company. A pending or declined
+  invitation never names the company.
+- **Accept, decline, leave** (the partner's owners and admins, not its members). Before accepting
+  they see only who invites, the project's title, who sent it, the access and the date (C9).
+- **On the partner's board**, a shared project shows "Coprod" and the owner's name. The partner's
+  owners and admins see it; its members only when the partner puts them on it (members only, never
+  externals).
+- **Read** partners see the creative fields, links, checklist, budget and people; **edit** partners
+  also change fields, the checklist, links and the stage, and take part in the comments. Neither
+  ever sees internal notes, origin or emails, and neither can archive, restore, manage people or
+  partners.
+- **The owner keeps control:** changing the access or removing a partner ends access at once, even
+  for a write in flight (C2). Archiving keeps the partnership and tells the partner (C5). A
+  suspended owner's shared projects disappear from the partner (C8).
+- **Every partner write** is in the owner's activity log with the person and the partner company;
+  partnership events are in both companies' logs; the partner's own people only in the partner's.
+
+### Prototype coverage (as built, half 2)
+
+Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23).
+
+| Feature or screen | Coverage | As built |
+|---|---|---|
+| Co-producing companies on a project | Partly | **Matches** "Ticked companies see this project in their own slate too. The owner above keeps control of it." (2569). **Differs (D7, D8):** invited by company code, accepted by the partner's owners or admins first, read or edit; the prototype ticks any company with no consent (1483–1485, 1761) |
+| A partner's own people | Partly | **Matches** members see a shared project only if listed (1485). **Differs (D9, P16 = B):** the partner's owners and admins choose, members only, in the partner's own table |
+| Shared project on the partner's board | In the prototype | `inCompany` 1476–1477; the owner's name (`card-co`, 1708) on every shared card |
+| Owner × Partner on the one-pager | In the prototype | `_coLine` 2472, on the partner's view; the owner sees "Coprod" under the title |
+| "Coprod" badge and filter | Partly | **Differs (D12):** one meaning, a partner company (the prototype's filter meant externals, 2352–2354) |
+| Company code in Settings | Not in the prototype | D7 |
+| Invitations: accept, decline, remove, leave | Not in the prototype | D7, C9 |
+| Notifications for partnerships | Not in the prototype | P17 = A, P20 = A |
+| Activity for partner writes | Not in the prototype | P13 = A: `as_company_id` |
+| The cross-company door (X5) | Not in the prototype | D15: `PartnerAccess` (X5a–X5d), setter S7 |
+
+## Half 2 commits
+
+| SHA | Commit |
+|---|---|
+| `8f78765` | P2-02: half 2 addendum |
+| `49be30d` | P2-02: half 2 rulings and conditions (P19–P21 A; C8–C11) |
+| `7708e13` | S7 tenancy rows S7 and X5a–X5e, the co-production tables, PartnerAccess, setter S7 |
+| `3d93d47` | S8 partner codes, invitations, accept, decline, access, remove, leave |
+| `fdaac9f` | S9 partner reads: the binding, board and list, children, audiences, filters |
+| `1a451a1` | S10 partner writes through setter S7, with the grant re-read (C2) |
+| `4fee2aa` | S11 partner people (members only) and Sícala for partners |
+| `a515548` | S12 web: partner code, partners, invitations, the shared project, shared cards |
+| `4c460b4` | S13 e2e co-production by a partner with no owner membership; two fixes it found |
+| `821f117` | the company settings spec mocks the partner code (first half 2 board) |
+| (next) | P2-02: half 2 review draft, break-reverts, gate boards, walk list (docs only) |
+
+## Conditions and rulings, and how each was met
+
+| Item | How it was met | Where |
+|---|---|---|
+| C1 the `partner` role, bound to the granted project | Inside `asPartner`, `role()` is `'partner'`; `partnerRole()` keeps the person's role at the partner; `partnerGrant()` the grant; `ProjectAccess::visible`/`sees` see only the granted project; nested `asPartner` and `runAs` refused; restored on exit. Tests: a partner owner with edit inside S7 cannot archive, restore, manage people, options, members, invitations, delete another's comment, or find another project; by route, the same (PartnerWritesTest C1) | `CurrentCompany.php`, `ProjectAccess.php`; `PartnerSetterTest`, `PartnerWritesTest` |
+| C1 finding | `MembershipPolicy`, `InvitationPolicy`, `CompanyPolicy` used `CompanyRole::from` on the current role (a 500 for `'partner'`); now `tryFrom` (refused) | the three policies; `PartnerSetterTest` |
+| C2 the grant re-read in the write's transaction | `PartnerWrite::run`: transaction, `lockActiveGrant` (`FOR SHARE`; active; owner active; the person still on it), 404 if gone, 403 if read, then `asPartner` around the unchanged action. Two-process tests: removal and edit → read while the write waits | `PartnerWrite.php`; `ConcurrentPartnerWriteTest` |
+| C5 archived projects and partnerships | Partnerships kept on archive; the partner told (in-app); read-only and "Archived only" for the partner; writes 409; invite 409; accepting waits for a restore, declining allowed; removing and leaving allowed; adding partner people 409, removing allowed | `ManagePartnerships`, `ManagePartnerPeople`, `ArchiveProject` |
+| C8 company status | A suspended partner: refused at its own door (`SetCurrentCompany.php:62-63`), tested. A suspended owner: `PartnerAccess` requires `owner.status = active` in every grant read and in C2's re-read; its invitations are hidden and cannot be accepted | `PartnerAccess.php`; `PartnerReadsTest`, `PartnershipsTest`, `PartnerSetterTest` |
+| C9 pending invitation fields | Exactly `id, ownerCompany, projectTitle, invitedBy, access, invitedAt`; asserted key by key; logline and notes absent | `PartnerInvitationResource`; `PartnershipsTest` C9 |
+| C10 refused fields | `ProjectRequest` prohibits `notes` and `origin` for a partner: 422, nothing written (also a mixed body) | `ProjectRequest.php`; `PartnerWritesTest` C10 |
+| C11 e2e by a non-member | Gamma Pictures' owner, never in Acme: makes the code, accepts, edits, is narrowed to read, leaves | `slate-coproduction.spec.ts` |
+| D7 (a) unknown code | `422 code_not_recognised`, nothing created, `project.partner_code_failed` in the owner's log (no code), logged without it; 10 attempts an hour per owner company (P21 = A) | `ManagePartnerships::invite` |
+| D7 (b) the partner's owners and admins | `coproduce` = owner or admin of the current company; members 403 (accept, decline, leave, invitations, partner people) | `ProjectPolicy::coproduce` |
+| P6 = A | The owner's list names the partner only once accepted; a decline notification names nobody | `ProjectPartnersController` |
+| P11 = A | Edit moves the stage, through S7 | `ProjectsController::move` |
+| P12 = A | People lists show both companies' people, names and photos only | `PartnerAccess::people` |
+| P13 = A | Partner writes carry `as_company_id` in the owner's log | `Activity::company` |
+| P14 = A | One query over own and shared projects, the same sort and cap | `PartnerAccess::boardQuery` |
+| P16 = B | A partner adds its members only; an external is 422 | `ManagePartnerPeople` |
+| P17 = A, P20 = A | Invited, accepted, declined, removed, left; archived and restored in-app only | `NotificationType`, `config/prodmee/notifications.php` |
+| P19 = A | Partner people in the partner's log only | `ManagePartnerPeople` |
+| D11 origin | A partner sees the budget, never origin or notes; an origin filter ignores shared rows | resources, `ProjectQuery` |
+
+## Tests (half 2)
+
+New API test files (`tests/Feature/Coproduction/`): `PartnerSetterTest` (setter S7, grants, C1, C2,
+C8), `CoproductionSchemaTest`, `PartnerCodesTest`, `PartnershipsTest` (D7 a/b, P6, C5, C8, C9,
+P17, P20), `PartnerReadsTest` (D9–D12, P12, P14, C5, C8, the third company), `PartnerWritesTest`
+(D8, P11, P13, C1, C5, C10), `PartnerPeopleTest` (D9, P16, P19, C5, C6); `Concurrency/
+ConcurrentPartnerWriteTest` (C2, two processes); `Sicala/SlateToolsTest` (D16, the third company).
+Changed: `OpenApiTest` (37 company operations), `TenancyArchTest` (asPartner, the new models),
+the `can` shape in three half 1 assertions.
+
+Web: `doors/slate/partners.spec.ts` (partner code, Partners section, invitations, shared project
+panel, shared cards, no Move on a read-only card, the empty board as a focusable region), with
+axe. e2e: `slate-coproduction.spec.ts` (C11), desktop EN and phone ES.
+
+## Gate board (half 2)
+
+`P2-02-gate-board-half2.txt`, at `821f117` with a clean tree: **19 of 19 commands exit 0.** API 849
+tests (5081 assertions), Larastan max, Pint, composer audit; web typecheck, lint, format, 204 unit
+tests (48 files) with no errors, i18n parity, npm audit; contract; e2e **30 passed, 4 skipped by
+design** on the production build and on the dev server; web and image smoke tests.
+
+**The first half 2 board, at `4c460b4`, was red** and is kept as `P2-02-gate-board-half2-run1.txt`:
+its web unit step exited 1. All 204 tests passed, but the run ended with 3 unhandled errors:
+`CompanySettingsPage` now mounts the partner code, whose request its spec did not mock (fixed in
+`821f117`). My own earlier `npm run test | grep` had shown "204 passed" and hidden it, which is
+the trap recorded in Resumption; the board caught it.
+
+Before the boards, the first e2e run of the new spec failed on both projects (kept whole in
+`web/test-results/runs/2026-11-15T16-30-44-093Z`): axe `scrollable-region-focusable` on Gamma's empty
+board, a real defect fixed in `4c460b4` (see "Deviations" 1b).
+
+## Break-reverts (half 2)
+
+`P2-02-break-reverts.md`, "Half 2 break-reverts", at `4c460b4`: **22 of 22 mutations failed their
+named tests, 22 of 22 reverted clean**, with one honest note: **BR28 (a read-only partner's write
+allowed by the policy) survived its first run**, because `PartnerWrite` also refuses a read grant on
+every write route; with the page test that asserts the policy's `can.update` named as well, it
+fails (run again at `821f117`).
+
+## Deviations and honest limits (half 2)
+
+1. **Two defects found by the e2e, fixed in `4c460b4`.** (a) The edit page sent `origin` and
+   `notes` for a partner, which C10 refuses, so a partner could never save it; the page now hides
+   and omits both for any audience other than internal. (b) axe `scrollable-region-focusable` on
+   an **empty** board (a P2-01 latent issue: every e2e board so far had cards): it is now a labelled
+   region that takes focus when it has no cards (spec added).
+2. **The same-person journey (Acme ↔ Beta) was not written.** C11 allowed it as a second journey; the
+   Gamma journey covers acceptance, edit, read and leave by a non-member. The read-only partner's
+   board (no Move) is covered by the web spec and the walk (H16).
+3. **Notifications for partnerships open nothing yet.** Only `added_to_project` has a target (half 1,
+   R2). A `coproduction_invited` notification is about the owner company, and the person's partner
+   company is not stored in it, so it cannot open the board in the right company; the invitation
+   appears on the board when that company is active. **For Claude:** add the partner company id to
+   the notification's data so it opens the board there, or keep.
+4. **The edit page's format and genre lists are the partner's own options.** A shared project with
+   one of the owner's own formats keeps it when saved (sent as its id and resolved inside S7), but
+   the partner cannot choose another of the owner's own formats; built-in ones work.
+5. **Partner reads go through `PartnerAccess` only (X5a–X5d), not through S7.** The addendum named
+   S7 for writes; reads of a shared project's children are `PartnerAccess::rows()` and
+   `loadOptions()`, each scoped to the owner and the granted project id. `Companies` (Tenancy) is
+   listed under X5b, X5c and X5e for the roles and managers it reads in the other company.
+6. **`Activity` accepts `as_company_id` (uuid) on any company event.** It is added only inside S7;
+   a caller could add it elsewhere, but every value is checked as a uuid.
+7. **Live-ai not run by me.** The offline contract test passes with the tools' new `sharedBy` and
+   partner fields. For Pedram, before clearance:
+
+   ```
+   cd api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
+   ```
+
+8. **Docs (D19) for half 2 are not in this draft:** `03-DATA-MODEL.md` (the three tables),
+   `MIGRATION-PLAN.md` (the old platform has no partner companies), tech debt (TD-053 closes with the
+   co-production filter), the change log entry. `tenancy.md` v2.0 and `pii-map.md` v1.8 are done
+   (S7).
+
+## Walk (half 2)
+
+`P2-02-walk.md`, "Half 2 walk": H1–H25, two companies, owner, admin and member on each side, read
+and edit partners, desktop and phone, EN and ES.

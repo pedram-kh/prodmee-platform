@@ -598,3 +598,498 @@ Received: "Gus Guest"
 ```
 
 - Restored from a byte copy taken before the mutation (the work was uncommitted); byte-identical after: `True`
+
+---
+
+# Half 2 break-reverts (co-productions)
+
+Status: run 2026-11-15 at `4c460b4` (BR28 run again at `821f117`, below) · Author: Claude Code
+
+The same runner (`br3.py`, this chunk's half 2 list), the same rules: one exact replacement in one
+file, the named tests run, the runner's filter of their output unedited, then `git checkout`, and
+the file must be clean.
+
+**Result: 22 of 22 mutations made the named tests fail (BR28 on its second run, see below); 22 of
+22 reverted clean.**
+
+Notes:
+- **BR28 survived its first run.** A read grant is refused in two places: the policy (`update` =
+  edits) and `PartnerWrite`'s re-read (403 for a read grant). The test first named for it,
+  "a read-only partner cannot write", exercises the write routes, where `PartnerWrite` still
+  refused every write, so the mutated policy went unnoticed. The policy is visible directly in the
+  project page's `can.update`, which "partner_read: …" asserts; with that test named too, the
+  mutation fails (run again at `821f117`, which changes only a web spec). Both layers stay.
+- BR26 and BR27 exit 2 (errors, not assertion failures): BR26 throws the `ValueError` that
+  `tryFrom` prevents (the 500 a 'partner' role would have caused); BR27's write never waits on the
+  partnership row, because without the re-read there is no `FOR SHARE`, so the concurrency test's
+  wait times out. Both are the failures intended.
+- The addendum's list, and what became of each line: the grant's status (BR17); the partner table's
+  composite key (BR21); S7 outside a listed action (BR22); a read-only partner's write (BR28);
+  comments for a read-only partner (BR29); the code-attempt limit (BR32); a partner's member
+  accepting (BR33); a third company through `PartnerAccess` (BR19); C1's checks (BR23 role, BR24
+  binding, BR25 nested `runAs`, BR26 the policies); C2 (BR27); C5 (BR35); C8 (BR18); C9 (BR34);
+  C10 (BR31). Added: BR20 (D9), BR30 (origin), BR36 (P16 = B), BR37 and BR38 (web).
+
+### BR17 — The grant's `status = active` removed: an invited, declined or removed partnership gives access
+
+- File: `api/app/Domain/Slate/Services/PartnerAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerReadsTest.php --filter='nothing is shared'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerReadsTest
+  ⨯ nothing is shared before acceptance, after a decline, a removal or leaving with ('invited')                  0.57s
+  ⨯ nothing is shared before acceptance, after a decline, a removal or leaving with ('declined')                 0.05s
+  ⨯ nothing is shared before acceptance, after a decline, a removal or leaving with ('removed')                  0.05s
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > nothing is shared before acceptance, after a decline, a rem…
+  Failed asserting that two arrays are identical.
+  ➜ 128▕     expect(boardTitles($s['bea'], $s['beta']))->toBe([]);
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > nothing is shared before acceptance, after a decline, a rem…
+  Failed asserting that two arrays are identical.
+  ➜ 128▕     expect(boardTitles($s['bea'], $s['beta']))->toBe([]);
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > nothing is shared before acceptance, after a decline, a rem…
+  Failed asserting that two arrays are identical.
+  ➜ 128▕     expect(boardTitles($s['bea'], $s['beta']))->toBe([]);
+  Tests:    3 failed (6 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/PartnerAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR18 — C8: the owner company's status condition removed from the grant
+
+- File: `api/app/Domain/Slate/Services/PartnerAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerReadsTest.php tests/Feature/Coproduction/PartnerSetterTest.php --filter='C8'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerReadsTest
+  ⨯ C8: a suspended owner's shared project leaves the partner's board and its page is 404; a suspended partner…  0.56s
+   FAIL  Tests\Feature\Coproduction\PartnerSetterTest
+  ✓ PartnerAccess grants only active partnerships of an active owner company (C8) with ('active owner')          0.03s
+  ⨯ PartnerAccess grants only active partnerships of an active owner company (C8) with ('suspended owner')       0.03s
+  ✓ PartnerAccess grants only active partnerships of an active owner company (C8) with ('invited')               0.02s
+  ✓ PartnerAccess grants only active partnerships of an active owner company (C8) with ('declined')              0.02s
+  ✓ PartnerAccess grants only active partnerships of an active owner company (C8) with ('removed')               0.02s
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > C8: a suspended owner's shared project leaves the partner's…
+  Failed asserting that two arrays are identical.
+  ➜ 150▕     expect(boardTitles($s['bea'], $s['beta']))->toBe([]);
+   FAILED  Tests\Feature\Coproduction\PartnerSetterTest > PartnerAccess grants only active partnerships of an active…
+  Failed asserting that '01a1e017-7e59-71a5-a22f-261132c04e43' is identical to null.
+  ➜ 155▕     expect($found?->partnerGrant?->grantId)->toBe($case === 'active owner' ? $row->id : null);
+  Tests:    2 failed, 4 passed (7 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/PartnerAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR19 — A third company through PartnerAccess: the partner company condition removed
+
+- File: `api/app/Domain/Slate/Services/PartnerAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerReadsTest.php --filter='third company'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerReadsTest
+  ⨯ a third company sees nothing of a shared project                                                             0.57s
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > a third company sees nothing of a shared project
+  Failed asserting that two arrays are identical.
+  ➜ 140▕     expect(boardTitles($carl, $third))->toBe([])
+    141▕         ->and(getJson('/api/v1/projects/people', $headers)->assertOk()->json('data'))->toBe([]);
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/PartnerAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR20 — A partner member sees every shared project (the partner-people rule removed, D9)
+
+- File: `api/app/Domain/Slate/Services/PartnerAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerReadsTest.php --filter='partner member sees'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerReadsTest
+  ⨯ a partner member sees a shared project only when the partner put them on it; an external of the partner nev… 0.58s
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > a partner member sees a shared project only when the partne…
+  Failed asserting that two arrays are identical.
+    114▕     expect(boardTitles($on, $s['beta']))->toBe(['The Border']);
+  ➜ 116▕     expect(boardTitles($off, $s['beta']))->toBe([]);
+  Tests:    1 failed (4 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/PartnerAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR21 — The partner table's composite key on the partnership dropped
+
+- File: `api/database/migrations/2026_11_15_300003_create_partner_project_members_table.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/CoproductionSchemaTest.php --filter='own company'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\CoproductionSchemaTest
+  ⨯ a partner people row must point at a partnership of its own company (23503)                                  0.52s
+   FAILED  Tests\Feature\Coproduction\CoproductionSchemaTest > a partner people row must point at a partnership of i…
+  Failed asserting that two strings are identical.
+  ➜  20▕     expect($insert($third->id))->toBe('23503')
+     21▕         ->and($insert($owner->id))->toBe('23503')
+     22▕         ->and($insert($partner->id))->toBe('ok')
+     23▕         ->and($insert($partner->id))->toBe('23505');
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/database/migrations/2026_11_15_300003_create_partner_project_members_table.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR22 — S7 used outside a listed action
+
+- File: `api/app/Domain/Slate/Services/ProjectPages.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Tenancy/TenancyArchTest.php --filter='setters listed'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Tenancy\TenancyArchTest
+  ⨯ the current company is set only by the setters listed in tenancy.md                                          0.51s
+   FAILED  Tests\Feature\Tenancy\TenancyArchTest > the current company is set only by the setters listed in tenancy.…
+  Failed asserting that two arrays are identical.
+  ➜ 146▕     expect($offences)->toBe([]);
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/ProjectPages.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR23 — C1: inside S7 role() is the person's role at the partner, not 'partner'
+
+- File: `api/app/Support/Tenancy/CurrentCompany.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerSetterTest.php --filter='inside S7'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerSetterTest
+  ⨯ inside S7 only the granted project is visible, its audience comes from the grant, and nothing internal is a… 0.53s
+   FAILED  Tests\Feature\Coproduction\PartnerSetterTest > inside S7 only the granted project is visible, its audienc…
+  Failed asserting that two arrays are identical.
+  ➜ 108▕     expect($seen)->toBe([
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Support/Tenancy/CurrentCompany.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR24 — C1: visible() inside S7 not bound to the granted project
+
+- File: `api/app/Domain/Slate/Services/ProjectAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerSetterTest.php --filter='inside S7'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerSetterTest
+  ⨯ inside S7 only the granted project is visible, its audience comes from the grant, and nothing internal is a… 0.52s
+   FAILED  Tests\Feature\Coproduction\PartnerSetterTest > inside S7 only the granted project is visible, its audienc…
+  Failed asserting that two arrays are identical.
+  ➜ 108▕     expect($seen)->toBe([
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/ProjectAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR25 — C1: runAs allowed inside asPartner
+
+- File: `api/app/Support/Tenancy/CurrentCompany.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerSetterTest.php --filter='refuses nesting'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerSetterTest
+  ⨯ asPartner refuses nesting, runAs inside it, and a start outside the grant's partner company                  0.53s
+   FAILED  Tests\Feature\Coproduction\PartnerSetterTest > asPartner refuses nesting, runAs inside it, and a start ou…
+  Failed asserting that two arrays are identical.
+  ➜  78▕     expect([$nested, $runAsInside, $elsewhere])->toBe([LogicException::class, LogicException::class, CompanyMismatch::class]);
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Support/Tenancy/CurrentCompany.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR26 — C1: the Tenancy policies back to CompanyRole::from (a 'partner' role fails instead of being refused)
+
+- File: `api/app/Domain/Tenancy/Policies/MembershipPolicy.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerSetterTest.php --filter='Tenancy policies|inside S7'`
+- Exit code with the mutation: 2 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerSetterTest
+  ⨯ inside S7 only the granted project is visible, its audience comes from the grant, and nothing internal is a… 0.52s
+  ⨯ the Tenancy policies refuse an unknown role instead of failing (C1: CompanyRole::tryFrom)                    0.02s
+   FAILED  Tests\Feature\Coproduction\PartnerSetterTest > inside S7 only the granted project is visible,…  ValueError
+   FAILED  Tests\Feature\Coproduction\PartnerSetterTest > the Tenancy policies refuse an unknown role in…  ValueError
+  Tests:    2 failed (0 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Tenancy/Policies/MembershipPolicy.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR27 — C2: the grant re-read removed (the binding's grant is used)
+
+- File: `api/app/Domain/Slate/Actions/PartnerWrite.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Concurrency/ConcurrentPartnerWriteTest.php`
+- Exit code with the mutation: 2 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Concurrency\ConcurrentPartnerWriteTest
+  ⨯ the owner removes the partner while its write waits: the write is refused and writes nothing                11.04s
+  ⨯ the owner narrows edit to read while a checklist tick waits: the tick is refused (403) and writes nothing   10.93s
+   FAILED  Tests\Feature\Concurrency\ConcurrentPartnerWriteTest > the owner removes the partner wh…  RuntimeException
+   FAILED  Tests\Feature\Concurrency\ConcurrentPartnerWriteTest > the owner narrows edit to read w…  RuntimeException
+  Tests:    2 failed (0 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Actions/PartnerWrite.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR28 — A read-only partner's write allowed
+
+- File: `api/app/Domain/Slate/Policies/ProjectPolicy.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerWritesTest.php --filter='read-only partner'`
+- Exit code with the mutation: 0 (PASSED — the mutation survived)
+
+```
+   PASS  Tests\Feature\Coproduction\PartnerWritesTest
+  ✓ a read-only partner cannot write: every write route is 403 and nothing changes                               0.59s
+  Tests:    1 passed (8 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Policies/ProjectPolicy.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR29 — Comments shown to a read-only partner
+
+- File: `api/app/Domain/Slate/Services/ProjectAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerReadsTest.php --filter='partner_read'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerReadsTest
+  ⨯ partner_read: creative fields, links, checklist, budget, people; never notes, origin, comments or emails     0.58s
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > partner_read: creative fields, links, checklist, budget, pe…
+  Failed asserting that 1 is identical to 0.
+     84▕         ->and($page->json('data.partnership'))->toBe(['id' => $s['row']->id, 'access' => 'read'])
+     85▕         ->and($page->json('data.budgetTier'))->toBe('5_10m')
+     86▕         ->and($page->json('data.notes'))->toBeNull()
+     87▕         ->and($page->json('data.origin'))->toBeNull()
+  ➜  88▕         ->and($page->json('data.commentCount'))->toBe(0)
+     89▕         ->and($page->json('data.links.0.label'))->toBe('Bible')
+     90▕         ->and($page->json('data.checklist.items.0.doneBy.name'))->toBe('Ana')
+     91▕         ->and($page->json('data.can'))->toBe(['update' => false, 'comment' => false, 'managePeople' => false, 'managePartners' => false, 'managePartnerPeople' => true, 'leave' => true, 'archive' => false, 'restore' => false])
+     92▕         ->and($people->collect('data')->pluck('name')->all())->toBe(['Ana'])
+  Tests:    1 failed (9 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/ProjectAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR30 — Origin shown to a partner on its board
+
+- File: `api/app/Domain/Slate/Http/Resources/ProjectResource.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerReadsTest.php --filter='on its board'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerReadsTest
+  ⨯ the partner sees a shared project on its board with the owner's name and "Coprod"; the owner's card is mark… 0.58s
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > the partner sees a shared project on its board with the own…
+  Failed asserting that 'external' is null.
+     60▕         ->and(data_get($partnerCards, 'The Border.sharedBy'))->toBe(['id' => $s['acme']->id, 'name' => 'Acme'])
+     61▕         ->and(data_get($partnerCards, 'The Border.coprod'))->toBeTrue()
+     62▕         ->and(data_get($partnerCards, 'The Border.audience'))->toBe('partner_read')
+     63▕         ->and(data_get($partnerCards, 'The Border.budgetTier'))->toBe('5_10m')
+  ➜  64▕         ->and(data_get($partnerCards, 'The Border.origin'))->toBeNull()
+     65▕         ->and(data_get($partnerCards, 'The Border.format.name'))->toBe('Telenovela')
+     66▕         ->and(data_get($partnerCards, 'The Border.checklist.done'))->toBe(1)
+     67▕         ->and(data_get($partnerCards, 'Beta own.coprod'))->toBeFalse()
+     68▕         ->and(data_get($partnerCards, 'Beta own.sharedBy'))->toBeNull()
+  Tests:    1 failed (8 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Http/Resources/ProjectResource.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR31 — C10: a partner's update accepts notes
+
+- File: `api/app/Domain/Slate/Http/Requests/ProjectRequest.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerWritesTest.php --filter='C10'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerWritesTest
+  ⨯ C10: a partner's update with notes or origin is 422 and writes nothing, even with an allowed field with dat… 0.57s
+  ✓ C10: a partner's update with notes or origin is 422 and writes nothing, even with an allowed field with dat… 0.04s
+  ⨯ C10: a partner's update with notes or origin is 422 and writes nothing, even with an allowed field with dat… 0.04s
+   FAILED  Tests\Feature\Coproduction\PartnerWritesTest > C10: a partner's update with notes or origin is 422 and wr…
+  Expected response status code [422] but received 200.
+Failed asserting that 200 is identical to 422.
+     60▕     expect([$row->title, $row->notes, $row->origin])->toBe(['The Border', 'Secret note', 'external'])
+   FAILED  Tests\Feature\Coproduction\PartnerWritesTest > C10: a partner's update with notes or origin is 422 and wr…
+  Expected response status code [422] but received 200.
+Failed asserting that 200 is identical to 422.
+     60▕     expect([$row->title, $row->notes, $row->origin])->toBe(['The Border', 'Secret note', 'external'])
+  Tests:    2 failed, 1 passed (8 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Http/Requests/ProjectRequest.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR32 — The code-attempt rate limit removed
+
+- File: `api/app/Domain/Slate/Actions/ManagePartnerships.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnershipsTest.php --filter='10 code attempts'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnershipsTest
+  ⨯ 10 code attempts an hour per company, valid or not; the 11th is 429 with Retry-After (P7, P21 = A)           0.68s
+   FAILED  Tests\Feature\Coproduction\PartnershipsTest > 10 code attempts an hour per company, valid or not; the 11t…
+  Expected response status code [429] but received 409.
+Failed asserting that 409 is identical to 429.
+  Tests:    1 failed (11 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Actions/ManagePartnerships.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR33 — A partner's member allowed to accept, decline and leave (D7 b)
+
+- File: `api/app/Domain/Slate/Policies/ProjectPolicy.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnershipsTest.php --filter='accept|leave'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnershipsTest
+  ✓ the partner's owners and admins accept (D7 b); its members cannot; the owner is told and now sees its name…  0.59s
+  ✓ the partner's owners and admins accept (D7 b); its members cannot; the owner is told and now sees its name…  0.06s
+  ⨯ the partner's owners and admins accept (D7 b); its members cannot; the owner is told and now sees its name…  0.05s
+  ✓ C8: a suspended owner company's invitations are not shown and cannot be accepted; reactivated, they are bac… 0.04s
+  ✓ the partner's owners and admins leave; its members cannot; the owner is told (D7 b) with ('owner')           0.05s
+  ✓ the partner's owners and admins leave; its members cannot; the owner is told (D7 b) with ('admin')           0.05s
+  ⨯ the partner's owners and admins leave; its members cannot; the owner is told (D7 b) with ('member')          0.05s
+   FAILED  Tests\Feature\Coproduction\PartnershipsTest > the partner's owners and admins accept (D7 b); its members…
+  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+    150▕         expect($row->refresh()->status)->toBe('invited');
+   FAILED  Tests\Feature\Coproduction\PartnershipsTest > the partner's owners and admins leave; its members cannot;…
+  Expected response status code [403] but received 204.
+Failed asserting that 204 is identical to 403.
+    243▕         expect($row->refresh()->status)->toBe('active');
+  Tests:    2 failed, 5 passed (30 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Policies/ProjectPolicy.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR34 — C9: the pending invitation returns one more field of the project
+
+- File: `api/app/Domain/Slate/Http/Resources/PartnerInvitationResource.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnershipsTest.php --filter='C9'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnershipsTest
+  ⨯ C9: a pending invitation shows the partner exactly the inviting company, the title, the inviter, the access… 0.59s
+   FAILED  Tests\Feature\Coproduction\PartnershipsTest > C9: a pending invitation shows the partner exactly the invi…
+  Failed asserting that two arrays are identical.
+  ➜ 124▕     expect(array_keys($invitation))->toBe(['id', 'ownerCompany', 'projectTitle', 'invitedBy', 'access', 'invitedAt'])
+    125▕         ->and($response->json('data.0.ownerCompany'))->toBe(['id' => $acme->id, 'name' => 'Acme'])
+    126▕         ->and($response->json('data.0.projectTitle'))->toBe('The Border')
+    127▕         ->and($response->json('data.0.invitedBy'))->toBe(['id' => $ana->id, 'name' => 'Ana'])
+    128▕         ->and($response->json('data.0.access'))->toBe('edit')
+  Tests:    1 failed (3 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Http/Resources/PartnerInvitationResource.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR35 — C5: archiving a shared project ends its partnerships
+
+- File: `api/app/Domain/Slate/Actions/ManagePartnerships.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnershipsTest.php --filter='C5, P20'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnershipsTest
+  ⨯ C5, P20: archiving and restoring a shared project keeps the partnership and tells the partner in the app on… 0.56s
+   FAILED  Tests\Feature\Coproduction\PartnershipsTest > C5, P20: archiving and restoring a shared project keeps the…
+  Failed asserting that two strings are identical.
+  ➜ 263▕     expect($row->refresh()->status)->toBe('active')
+    264▕         ->and(Notification::query()->where('user_id', $bea->id)->orderBy('created_at')->pluck('type')->all())->toBe(['coproduction_archived', 'coproduction_restored'])
+    265▕         ->and(Notification::query()->where('user_id', $bea->id)->whereNotNull('emailed_at')->count())->toBe(0);
+  Tests:    1 failed (3 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Actions/ManagePartnerships.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR36 — P16 = B: a partner's external can be put on a shared project
+
+- File: `api/app/Domain/Slate/Actions/ManagePartnerPeople.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerPeopleTest.php --filter='P16'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerPeopleTest
+  ⨯ a partner member cannot manage the partner's people; an external of the partner cannot be added (P16 = B);…  0.59s
+   FAILED  Tests\Feature\Coproduction\PartnerPeopleTest > a partner member cannot manage the partner's people; an ex…
+  Expected response status code [422] but received 200.
+Failed asserting that 200 is identical to 422.
+     52▕     expect(inCompany($beta, fn () => PartnerProjectMember::query()->count()))->toBe(1);
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Actions/ManagePartnerPeople.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR37 — The web board offers a move on a read-only shared card
+
+- File: `web/src/doors/slate/ProjectBoard.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/partners.spec.ts -t board"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+     × the board does not offer a move for a project shared read-only; edit can move it (P11) 25ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 7 skipped (9)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/partners.spec.ts > shared cards > the board does not offer a move for a project shared read-only; edit can move it (P11)
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/ProjectBoard.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BR38 — The web names a pending partner
+
+- File: `web/src/doors/slate/ProjectPartners.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/partners.spec.ts -t names"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+     × names a partner only once accepted, invites by code and shows why a code is refused 23ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/partners.spec.ts > ProjectPartners (the owner) > names a partner only once accepted, invites by code and shows why a code is refused
+AssertionError: expected 'pc2PendingAccess for pc2Can readCan e…' to contain 'Invitation pending'
+Expected: "Invitation pending"
+Received: "pc2PendingAccess for pc2Can readCan edit"
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/ProjectPartners.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BR28 — run again at `821f117` with the page test named
+
+### BR28 — A read-only partner's write allowed
+
+- File: `api/app/Domain/Slate/Policies/ProjectPolicy.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerWritesTest.php tests/Feature/Coproduction/PartnerReadsTest.php --filter='read-only partner|partner_read'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   PASS  Tests\Feature\Coproduction\PartnerWritesTest
+  ✓ a read-only partner cannot write: every write route is 403 and nothing changes                               0.59s
+   FAIL  Tests\Feature\Coproduction\PartnerReadsTest
+  ⨯ partner_read: creative fields, links, checklist, budget, people; never notes, origin, comments or emails     0.06s
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > partner_read: creative fields, links, checklist, budget, pe…
+  Failed asserting that two arrays are identical.
+     87▕         ->and($page->json('data.origin'))->toBeNull()
+     88▕         ->and($page->json('data.commentCount'))->toBe(0)
+     89▕         ->and($page->json('data.links.0.label'))->toBe('Bible')
+     90▕         ->and($page->json('data.checklist.items.0.doneBy.name'))->toBe('Ana')
+  ➜  91▕         ->and($page->json('data.can'))->toBe(['update' => false, 'comment' => false, 'managePeople' => false, 'managePartners' => false, 'managePartnerPeople' => true, 'leave' => true, 'archive' => false, 'restore' => false])
+     92▕         ->and($people->collect('data')->pluck('name')->all())->toBe(['Ana'])
+  Tests:    1 failed, 1 passed (20 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Policies/ProjectPolicy.php`; `git status --short -- <file>` after: `(clean)`

@@ -157,3 +157,55 @@ assertions); Larastan no errors; Vitest 195 passed (47 files); contract unchange
 | W9 | External | Projects (not the Board) as corrected |
 
 **Re-walk by Pedram at `827c0d6`: passed** (F1, F3, F6, R2, W16, phone width, Spanish).
+
+---
+
+## Half 2 walk (co-productions)
+
+Status: **Ready to walk** · 2026-11-15 · To walk: Pedram · Written by: Claude Code · Branch
+`chunk/p2-02-access`, not pushed (half 2 built at `4c460b4`).
+
+PROD-DATA RISK: NONE. Local stack only. Three new tables, empty until you use them; no existing
+row is written. Run `php artisan migrate` on your dev database first.
+
+### Before you start
+
+- Two companies, each with **an owner, an admin and a member**, in separate browsers or private
+  windows: **Acme Films** (the owner company) and a second company, **Beta Studio** or a new one
+  (the partner). For a clean partner, use a person who is **not** a member of Acme (C11).
+- Mailpit (http://localhost:8030) has the invitation emails; `mail.outbound` must be on for email
+  (the bell works either way).
+- Walk on **desktop and phone** (375 px), in **English and Spanish**.
+
+### What to walk
+
+| # | As | What to do | What should happen |
+|---|---|---|---|
+| H1 | Partner owner | Company settings → Partner code → "Make a code" | A code `XXXX-XXXX-XXXX`. "Replace the code" asks first; the old code then stops working |
+| H2 | Partner member | Company settings | No partner code section (owners and admins only) |
+| H3 | Acme owner | A project → "Co-producing companies" → invite with a wrong code | "No company has this code." Nothing is listed |
+| H4 | Acme owner | Invite with the partner's code, **Can edit** | A row "Invitation pending", **no company name** (P6). The partner's owners and admins get a bell notification and an email |
+| H5 | Acme member | The same project | No "Co-producing companies" section |
+| H6 | Partner owner and admin | Board | A blue notice: "Acme Films invites you to co-produce "…" (Can edit) · sent by … on …". **Nothing else** of the project (C9) |
+| H7 | Partner member | Board | No invitation notice (D7 b) |
+| H8 | Partner owner | Accept | The project appears on the board with **Coprod** and **ACME FILMS**; Acme's owner is told and now sees the partner's name |
+| H9 | Partner owner | Open the shared project | "Shared by Acme Films · you can edit it", "Acme Films × <partner>" under the title. Budget shown; **no internal notes, no origin**. Comments visible (edit) |
+| H10 | Partner owner | Edit → change the logline → Save | Saved. The form has **no Origin and no Internal notes** fields |
+| H11 | Partner owner | Tick a checklist item, add a link, post a comment, delete your own comment, move the card on the board | All work (P11). Acme's activity log shows each one with your name |
+| H12 | Partner owner | Try to delete Acme's comment | No delete button on it |
+| H13 | Partner owner | Paste the address of another Acme project | "This project is not here" |
+| H14 | Partner owner | "Your people on this project" → add a member | Only your **members** are offered (no externals, no owners); the member is told and then sees the project |
+| H15 | Partner member not added | Board | The shared project is not there |
+| H16 | Acme owner | Change the partner's access to **Can read** | The partner's page now says "you can read it"; no Edit, no comments section, no Move on the card |
+| H17 | Acme owner | Archive the project, then restore it | The partner's owners get "archived" and "restored" in the bell (no email). While archived, the partner sees it only with "Archived only", read-only |
+| H18 | Acme owner | Invite a second time while one is open | "That company is already invited or co-producing this project." |
+| H19 | Partner owner | Decline an invitation (invite again from another project) | Acme sees "Invitation declined" without your name, and is told without it |
+| H20 | Partner owner | On the shared project: "Leave co-production" → confirm | Back to the board; the project is gone; Acme's owner is told; Acme's row says "Ended" |
+| H21 | Acme owner | Remove a partner (invite, accept, then remove) | The partner's access ends at once; its owners are told |
+| H22 | Third company owner | Paste a shared project's address | "This project is not here" |
+| H23 | Acme owner | Board filter "Co-production" → "Co-productions" / "Own only" | Only shared projects, or only those without a partner |
+| H24 | Sícala (partner owner) | "What projects do we co-produce?", "Tell me about <shared project>" | Found, with the budget and who shares it; no notes or origin; comments only with edit |
+| H25 | Platform admin | Suspend Acme, then reactivate it | While suspended the shared project leaves the partner's board and its page says "not here"; after reactivation it is back (C8) |
+
+Phone: the Partners section, the invite form, the invitations notice and "Your people" fit at 375 px
+with no sideways scroll.
