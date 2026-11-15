@@ -18,6 +18,9 @@ vi.mock('@/api/generated/prodmee', async (original) => ({
   v1CompanyLogoUploadsConfirm: vi.fn(),
   v1CompanyLogoUploadsShow: vi.fn(),
   v1CompanyLogoDestroy: vi.fn(),
+  // P2-01 (C7): the page includes the company's own project formats and genres.
+  v1SlateMeta: vi.fn(),
+  v1SlateOptionsIndex: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
@@ -51,6 +54,26 @@ beforeEach(() => {
   setActivePinia(createPinia())
   setToken('uuid|prodmee_t')
   vi.clearAllMocks()
+  vi.mocked(api.v1SlateMeta).mockResolvedValue({
+    status: 200,
+    data: {
+      data: {
+        stages: [],
+        formats: ['series'],
+        genres: ['drama'],
+        budgetTiers: [],
+        origins: [],
+        checklist: [],
+        limits: { linksPerProject: 50, optionsPerKind: 50, board: 500 },
+      },
+    },
+    headers: new Headers(),
+  } as never)
+  vi.mocked(api.v1SlateOptionsIndex).mockResolvedValue({
+    status: 200,
+    data: { data: { formats: [], genres: [] } },
+    headers: new Headers(),
+  } as never)
 })
 
 describe('CompanySettingsPage', () => {
