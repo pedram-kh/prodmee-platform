@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import { v1AdminUsage, type V1AdminUsage200Data } from '@/api/generated/prodmee'
 import { PmButton, PmCard, PmIcon, PmTable } from '@/shared/design-system'
 import AdminGate from './AdminGate.vue'
+import { useAdminReady, useAdminStore } from './adminStore'
 import { MODEL_LABELS, count, money } from './format'
 
 /*
  * Sícala across the platform (P1-07, D4, TD-038): per company and model for a month, at list
  * prices. "Prodmee's cost" is the platform key's spend; a company's own key is theirs.
  */
+const admin = useAdminStore()
 const { t, locale } = useI18n()
 const usage = ref<V1AdminUsage200Data | null>(null)
 const month = ref(new Date().toISOString().slice(0, 7))
@@ -24,7 +26,7 @@ const label = computed(() =>
 )
 
 async function load(): Promise<void> {
-  const response = await v1AdminUsage({ month: month.value })
+  const response = await admin.read(() => v1AdminUsage({ month: month.value }))
   if (response.status === 200) usage.value = response.data.data
 }
 function shift(delta: number): void {
@@ -33,7 +35,8 @@ function shift(delta: number): void {
   month.value = d.toISOString().slice(0, 7)
   void load()
 }
-onMounted(load)
+// TD-052: load when the console is open on this device, never before the code.
+useAdminReady(() => load())
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import {
@@ -20,7 +20,7 @@ import {
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 import { fullDate } from '@/shared/time'
 import AdminGate from './AdminGate.vue'
-import { useAdminStore } from './adminStore'
+import { useAdminReady, useAdminStore } from './adminStore'
 
 /*
  * The console's companies (P1-07, D4; the prototype's Settings → Companies, 4218-4255): find a
@@ -38,17 +38,20 @@ const form = reactive({ name: '', ownerEmail: '', ownerName: '', locale: 'en' })
 const creating = ref(false)
 
 async function load(more = false): Promise<void> {
-  const response = await v1AdminCompaniesIndex({
-    limit: 50,
-    ...(search.value.trim() ? { query: search.value.trim() } : {}),
-    ...(more && cursor.value ? { cursor: cursor.value } : {}),
-  })
+  const response = await admin.read(() =>
+    v1AdminCompaniesIndex({
+      limit: 50,
+      ...(search.value.trim() ? { query: search.value.trim() } : {}),
+      ...(more && cursor.value ? { cursor: cursor.value } : {}),
+    }),
+  )
   if (response.status !== 200) return
   companies.value = more ? [...companies.value, ...response.data.data] : response.data.data
   cursor.value = response.data.meta.nextCursor
 }
 
-onMounted(() => load())
+// TD-052: load when the console is open on this device, never before the code.
+useAdminReady(() => load())
 
 async function create(): Promise<void> {
   creating.value = true

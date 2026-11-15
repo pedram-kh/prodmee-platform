@@ -1,33 +1,38 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { v1AdminUsersIndex, type V1AdminUsersIndex200DataItem } from '@/api/generated/prodmee'
 import { PmBadge, PmButton, PmCard, PmField, PmInput, PmTable } from '@/shared/design-system'
 import { fullDate } from '@/shared/time'
 import AdminGate from './AdminGate.vue'
+import { useAdminReady, useAdminStore } from './adminStore'
 
 /*
  * The console's accounts (P1-07, D4; the prototype's Settings → Users, 4113-4169): find an account
  * by name or email and open it. No role, company or delete controls: owners manage their own
  * members, and erasure is TD-042.
  */
+const admin = useAdminStore()
 const { t, locale } = useI18n()
 const users = ref<V1AdminUsersIndex200DataItem[]>([])
 const cursor = ref<string | null>(null)
 const search = ref('')
 
 async function load(more = false): Promise<void> {
-  const response = await v1AdminUsersIndex({
-    limit: 50,
-    ...(search.value.trim() ? { query: search.value.trim() } : {}),
-    ...(more && cursor.value ? { cursor: cursor.value } : {}),
-  })
+  const response = await admin.read(() =>
+    v1AdminUsersIndex({
+      limit: 50,
+      ...(search.value.trim() ? { query: search.value.trim() } : {}),
+      ...(more && cursor.value ? { cursor: cursor.value } : {}),
+    }),
+  )
   if (response.status !== 200) return
   users.value = more ? [...users.value, ...response.data.data] : response.data.data
   cursor.value = response.data.meta.nextCursor
 }
-onMounted(() => load())
+// TD-052: load when the console is open on this device, never before the code.
+useAdminReady(() => load())
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import {
   v1AdminSecondFactorConfirm,
@@ -47,6 +47,32 @@ export const useAdminStore = defineStore('admin', () => {
 
   const passed = () =>
     status.value?.verifiedUntil != null && new Date(status.value.verifiedUntil) > new Date()
+
+  /**
+   * The console is open on this device: a platform admin, enrolled, with a pass (TD-052). Pages
+   * load when this becomes true (useAdminReady), so nothing is requested while the gate still asks
+   * for the code, and everything is requested again once the code is accepted.
+   */
+  const open = computed(
+    () => access.value === 'admin' && status.value?.enrolled === true && passed(),
+  )
+
+  /**
+   * Runs a console read (TD-052, second form). A read refused with `second_factor_required` means
+   * this device's pass has ended (12 hours, or the server forgot it): the device is marked not
+   * passed, so the gate asks for the code again, and the page reloads once it is accepted.
+   */
+  async function read<T extends ApiResult>(run: () => Promise<T>): Promise<T> {
+    const result = await run()
+    if (
+      result.status === 403 &&
+      errorCode(result.data) === 'second_factor_required' &&
+      status.value !== null
+    ) {
+      status.value = { ...status.value, verifiedUntil: null }
+    }
+    return result
+  }
 
   /** Verifies this device with an app code or a recovery code; returns the error code, or null. */
   async function verify(code: string, recovery = false): Promise<string | null> {
@@ -113,6 +139,8 @@ export const useAdminStore = defineStore('admin', () => {
     status,
     access,
     prompt,
+    open,
+    read,
     load,
     passed,
     verify,
@@ -124,3 +152,19 @@ export const useAdminStore = defineStore('admin', () => {
     reset,
   }
 })
+
+/**
+ * Loads a console page's data whenever the console opens on this device (TD-052): at once if it is
+ * already open, after the code is accepted, and again after a pass that ended is renewed. The one
+ * mechanism every console page uses instead of loading in onMounted.
+ */
+export function useAdminReady(load: () => unknown): void {
+  const admin = useAdminStore()
+  watch(
+    () => admin.open,
+    (isOpen) => {
+      if (isOpen) void load()
+    },
+    { immediate: true },
+  )
+}

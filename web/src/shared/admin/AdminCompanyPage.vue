@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
@@ -14,7 +14,7 @@ import { PmBadge, PmButton, PmCard, PmSwitch, PmTable, useToast } from '@/shared
 import { useConfirm } from '@/shared/design-system/confirm'
 import { fullDate } from '@/shared/time'
 import AdminGate from './AdminGate.vue'
-import { useAdminStore } from './adminStore'
+import { useAdminReady, useAdminStore } from './adminStore'
 import { MODEL_LABELS, count, money } from './format'
 
 /*
@@ -31,10 +31,11 @@ const company = ref<V1AdminCompaniesShow200Data | null>(null)
 const busy = ref(false)
 
 async function load(): Promise<void> {
-  const response = await v1AdminCompaniesShow(String(route.params.companyId))
+  const response = await admin.read(() => v1AdminCompaniesShow(String(route.params.companyId)))
   company.value = response.status === 200 ? response.data.data : null
 }
-onMounted(load)
+// TD-052: load when the console is open on this device, never before the code.
+useAdminReady(() => load())
 
 async function setSuspended(suspend: boolean): Promise<void> {
   if (!company.value) return

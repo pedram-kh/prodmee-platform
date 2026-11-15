@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import {
@@ -9,7 +9,7 @@ import {
 } from '@/api/generated/prodmee'
 import { PmCard, PmSwitch, useToast } from '@/shared/design-system'
 import AdminGate from './AdminGate.vue'
-import { useAdminStore } from './adminStore'
+import { useAdminReady, useAdminStore } from './adminStore'
 
 /*
  * Feature flags (P1-07, D4): a global flag is switched here, and a company flag for each company,
@@ -23,10 +23,11 @@ const toast = useToast()
 const flags = ref<V1AdminFlagsIndex200DataItem[]>([])
 
 async function load(): Promise<void> {
-  const response = await v1AdminFlagsIndex()
+  const response = await admin.read(() => v1AdminFlagsIndex())
   if (response.status === 200) flags.value = response.data.data
 }
-onMounted(load)
+// TD-052: load when the console is open on this device, never before the code.
+useAdminReady(() => load())
 
 const busy = ref<string | null>(null)
 

@@ -291,7 +291,9 @@ describe('useProjectMove (C2)', () => {
     const h1 = harness()
     await h1.move('financing')
     expect(h1.projects.value[0]?.stage).toBe('packaging')
-    expect(h1.said[h1.said.length - 1]).toBe('The project could not be moved. It is back where it was.')
+    expect(h1.said[h1.said.length - 1]).toBe(
+      'The project could not be moved. It is back where it was.',
+    )
   })
 })
 

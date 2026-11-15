@@ -71,7 +71,8 @@ describe('the admin gate (P1-07, D2, D5)', () => {
     const wrapper = mountUi(AdminFlagsPage)
     await flushPromises()
     expect(wrapper.find('[data-test="admin-not-found"]').exists()).toBe(true)
-    expect(api.v1AdminFlagsIndex).toHaveBeenCalled()
+    // TD-052: a page asks for its data only once the console is open on this device.
+    expect(api.v1AdminFlagsIndex).not.toHaveBeenCalled()
     expect(wrapper.find('[data-test="admin-tab-companies"]').exists()).toBe(false)
   })
 

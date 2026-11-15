@@ -1,27 +1,32 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { v1AdminActivity, type V1AdminActivity200DataItem } from '@/api/generated/prodmee'
 import { PmButton, PmCard, PmEmptyState } from '@/shared/design-system'
 import { fullDate, relativeTime } from '@/shared/time'
 import AdminGate from './AdminGate.vue'
+import { useAdminReady, useAdminStore } from './adminStore'
 
 /* The platform's activity log (P1-07, D4): who did what on the platform, newest first. */
+const admin = useAdminStore()
 const { t, locale } = useI18n()
 const entries = ref<V1AdminActivity200DataItem[]>([])
 const cursor = ref<string | null>(null)
 
 async function load(more = false): Promise<void> {
-  const response = await v1AdminActivity({
-    limit: 50,
-    ...(more && cursor.value ? { cursor: cursor.value } : {}),
-  })
+  const response = await admin.read(() =>
+    v1AdminActivity({
+      limit: 50,
+      ...(more && cursor.value ? { cursor: cursor.value } : {}),
+    }),
+  )
   if (response.status !== 200) return
   entries.value = more ? [...entries.value, ...response.data.data] : response.data.data
   cursor.value = response.data.meta.nextCursor
 }
-onMounted(() => load())
+// TD-052: load when the console is open on this device, never before the code.
+useAdminReady(() => load())
 </script>
 
 <template>

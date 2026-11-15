@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
@@ -13,7 +13,7 @@ import { errorCode } from '@/api/errors'
 import { PmBadge, PmButton, PmCard, PmNotice, PmTable, useToast } from '@/shared/design-system'
 import { useConfirm } from '@/shared/design-system/confirm'
 import AdminGate from './AdminGate.vue'
-import { useAdminStore } from './adminStore'
+import { useAdminReady, useAdminStore } from './adminStore'
 
 /*
  * One account in the console (P1-07, D4): its companies, owned first, so the admin sees what
@@ -33,10 +33,11 @@ const busy = ref(false)
 const refusal = ref<string | null>(null)
 
 async function load(): Promise<void> {
-  const response = await v1AdminUsersShow(String(route.params.userId))
+  const response = await admin.read(() => v1AdminUsersShow(String(route.params.userId)))
   user.value = response.status === 200 ? response.data.data : null
 }
-onMounted(load)
+// TD-052: load when the console is open on this device, never before the code.
+useAdminReady(() => load())
 
 async function setDisabled(disable: boolean): Promise<void> {
   if (!user.value) return
