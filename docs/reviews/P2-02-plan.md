@@ -679,3 +679,51 @@ partnership's company dropped".
 - A) **Per owner company** (10 an hour, as P7), plus the existing per-IP limits. (Recommended: a
   company's people cannot be used to probe codes faster by spreading across devices.)
 - B) Per person.
+
+### Half 2 rulings and conditions (2026-11-15, addendum audit at `8f78765`)
+
+**Cleared with conditions by Claude.** PROD-DATA RISK: NONE — new empty tables; no existing row
+written.
+
+**Rulings (Pedram):** **P19 A** (the partner's own people on a shared project are recorded in the
+partner's log only) · **P20 A** (archive and restore of a shared project: in-app to the partner's
+owners and admins, email off by default) · **P21 A** (the code-attempt limit is per owner company,
+10 an hour, beside the per-IP limits).
+
+**C8 — company status on the partner path.**
+- **A suspended partner company:** its people are refused at their own company door, as today.
+  The partner is the company in `X-Company`, and `SetCurrentCompany` refuses a company that is not
+  active (`api/app/Domain/Tenancy/Http/Middleware/SetCurrentCompany.php:62-63`,
+  `company_suspended`, 403) before any project query. Nothing new is needed; a test proves it for a
+  partner request (board, project, a write, the partner people).
+- **A suspended owner company:** not on that path, because the partner's request never enters the
+  owner through the door. So **`PartnerAccess` joins `companies` and requires the owner company's
+  `status = active`** in every read (the binding's grant lookup, the board and list union, the
+  children) **and in C2's re-read inside the write's transaction**. A suspended owner's shared
+  projects are neither readable nor writable through X5: they leave the partner's board and list,
+  their pages answer 404 (as any project the person cannot see), and a waiting write is refused.
+  When the owner is reactivated, the partnership gives access again (nothing was changed).
+- Invitations from a suspended owner: the partner's list does not show them, and accepting answers
+  404; declining is allowed.
+- Tests: each case above, for the partner's owner and a partner member; break-revert: the owner's
+  status condition removed from `PartnerAccess` (the read and the write tests fail).
+
+**C9 — what a pending invitation shows the partner.** Before acceptance, the partner's owners and
+admins see **exactly**: `id`, `ownerCompany` (`{id, name}`), `projectTitle`, `invitedBy` (`{id,
+name}` or null when the account is gone), `access` (`read` | `edit`) and `invitedAt`. No other field
+of the project: no stage, format, logline, people or counts. Test: the resource's keys asserted
+exactly (and that the project's logline and notes are absent from the body); break-revert: the
+invitation resource returns the project's logline.
+
+**C10 — a partner's field update refuses what its audience cannot see.** A partner with edit sends
+`notes` or `origin` (or `budgetTier` for `partner_read`, which cannot write at all) → **`422`**
+(`validation_failed`, the field named), and nothing is written: no column change, no activity row.
+The partner's update request has its own field list (D8 minus `notes` and `origin`), so the rule is
+the request's, not a silent drop. Test (each refused field, and a mixed body with an allowed field
+refused as a whole); break-revert: the partner request accepts `notes`.
+
+**C11 — e2e by a person with no membership in the owner company.** The seed adds, per project
+(desktop, phone), a third company **Gamma Pictures** owned by a new person who is never a member of
+Acme. That person signs in (the helper waits out the code limit), accepts Acme's invitation, sees
+the shared project on Gamma's board, edits it (an edit grant), and cannot see Acme's other projects.
+The same-person company-switch journey (Acme ↔ Beta Studio) stays as a second journey.
