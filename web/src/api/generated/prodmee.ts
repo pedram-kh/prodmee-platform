@@ -354,6 +354,40 @@ export interface MemberResource {
   profile: MemberResourceProfile
 }
 
+export type MoveStageRequestFrom = (typeof MoveStageRequestFrom)[keyof typeof MoveStageRequestFrom]
+
+export const MoveStageRequestFrom = {
+  idea: 'idea',
+  development: 'development',
+  packaging: 'packaging',
+  financing: 'financing',
+  preproduction: 'preproduction',
+  production: 'production',
+  postproduction: 'postproduction',
+  delivered: 'delivered',
+} as const
+
+export type MoveStageRequestTo = (typeof MoveStageRequestTo)[keyof typeof MoveStageRequestTo]
+
+export const MoveStageRequestTo = {
+  idea: 'idea',
+  development: 'development',
+  packaging: 'packaging',
+  financing: 'financing',
+  preproduction: 'preproduction',
+  production: 'production',
+  postproduction: 'postproduction',
+  delivered: 'delivered',
+} as const
+
+/**
+ * A stage move (P2-01, D4): the stage the person saw, and the one they want.
+ */
+export interface MoveStageRequest {
+  from: MoveStageRequestFrom
+  to: MoveStageRequestTo
+}
+
 export interface NotificationPreferenceResource {
   type: string
   inApp: boolean
@@ -4569,6 +4603,54 @@ export type V1ProjectsUpdate409Error = {
 
 export type V1ProjectsUpdate409 = {
   error: V1ProjectsUpdate409Error
+}
+
+export type V1ProjectsStage200 = {
+  data: ProjectDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsStage403ErrorCode =
+  (typeof V1ProjectsStage403ErrorCode)[keyof typeof V1ProjectsStage403ErrorCode]
+
+export const V1ProjectsStage403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsStage403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsStage403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsStage403 = {
+  error: V1ProjectsStage403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsStage409ErrorCode =
+  (typeof V1ProjectsStage409ErrorCode)[keyof typeof V1ProjectsStage409ErrorCode]
+
+export const V1ProjectsStage409ErrorCode = {
+  stage_conflict: 'stage_conflict',
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsStage409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsStage409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsStage409 = {
+  error: V1ProjectsStage409Error
 }
 
 export type V1ProjectsArchive200 = {
@@ -9649,6 +9731,91 @@ export const v1ProjectsUpdate = async (
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(projectRequest),
+  })
+}
+
+export type v1ProjectsStageResponse200 = {
+  data: V1ProjectsStage200
+  status: 200
+}
+
+export type v1ProjectsStageResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsStageResponse403 = {
+  data: V1ProjectsStage403
+  status: 403
+}
+
+export type v1ProjectsStageResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsStageResponse409 = {
+  data: V1ProjectsStage409
+  status: 409
+}
+
+export type v1ProjectsStageResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsStageResponseSuccess = v1ProjectsStageResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsStageResponseError = (
+  | v1ProjectsStageResponse401
+  | v1ProjectsStageResponse403
+  | v1ProjectsStageResponse404
+  | v1ProjectsStageResponse409
+  | v1ProjectsStageResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsStageResponse = v1ProjectsStageResponseSuccess | v1ProjectsStageResponseError
+
+export const getV1ProjectsStageUrl = (project: string) => {
+  return `/api/v1/projects/${project}/stage`
+}
+
+/**
+ * @summary Move a project to another stage. `from` is the stage you saw: if someone moved it first, the
+answer is 409 stage_conflict and nothing changes (read the project for where it is now)
+ */
+export const v1ProjectsStage = async (
+  project: string,
+  moveStageRequest: MoveStageRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsStageResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsStageResponse>(getV1ProjectsStageUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(moveStageRequest),
   })
 }
 

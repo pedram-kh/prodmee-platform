@@ -35,8 +35,12 @@ return [
     'present' => 'The :attribute field must be present.',
     'boolean' => 'The :attribute field must be true or false.',
     'uuid' => 'The :attribute field must be a valid UUID.',
+    'different' => 'The :attribute field and :other must be different.',
+
     'attributes' => [
         // P2-01: projects and the Slate's lists.
+        'from' => 'current stage',
+        'to' => 'new stage',
         'filter' => 'filters',
         'filter.q' => 'search',
         'filter.stage' => 'stage',

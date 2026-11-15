@@ -4,9 +4,12 @@ namespace App\Domain\Slate\Http\Controllers;
 
 use App\Domain\Slate\Actions\ArchiveProject;
 use App\Domain\Slate\Actions\CreateProject;
+use App\Domain\Slate\Actions\MoveProjectStage;
 use App\Domain\Slate\Actions\UpdateProject;
 use App\Domain\Slate\Exceptions\ProjectArchived;
+use App\Domain\Slate\Exceptions\StageConflict;
 use App\Domain\Slate\Http\Requests\ListProjectsRequest;
+use App\Domain\Slate\Http\Requests\MoveStageRequest;
 use App\Domain\Slate\Http\Requests\ProjectRequest;
 use App\Domain\Slate\Http\Resources\ProjectDetailResource;
 use App\Domain\Slate\Http\Resources\ProjectResource;
@@ -79,6 +82,22 @@ final class ProjectsController extends SlateController
         $update($project, $request->columns($choices, $project), self::actorId($request));
 
         return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
+    }
+
+    /**
+     * Move a project to another stage. `from` is the stage you saw: if someone moved it first, the
+     * answer is 409 stage_conflict and nothing changes (read the project for where it is now).
+     */
+    #[ApiErrors(StageConflict::class, ProjectArchived::class)]
+    public function move(MoveStageRequest $request, Project $project, MoveProjectStage $move): ProjectDetailResource
+    {
+        Gate::authorize('update', $project);
+        if ($project->trashed()) {
+            throw new ProjectArchived;
+        }
+        $moved = $move($project, $request->string('from')->toString(), $request->string('to')->toString(), self::actorId($request));
+
+        return new ProjectDetailResource($this->pages->detail($moved, self::user($request)));
     }
 
     /**

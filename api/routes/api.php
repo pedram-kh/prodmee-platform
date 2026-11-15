@@ -157,6 +157,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/projects', [ProjectsController::class, 'store'])->name('projects.store');
         Route::get('/projects/{project}', [ProjectsController::class, 'show'])->whereUuid('project')->name('projects.show');
         Route::patch('/projects/{project}', [ProjectsController::class, 'update'])->whereUuid('project')->name('projects.update');
+        Route::post('/projects/{project}/stage', [ProjectsController::class, 'move'])->whereUuid('project')->name('projects.stage');
         Route::post('/projects/{project}/archive', [ProjectsController::class, 'archive'])->whereUuid('project')->name('projects.archive');
         Route::post('/projects/{project}/restore', [ProjectsController::class, 'restore'])->whereUuid('project')->name('projects.restore');
     });

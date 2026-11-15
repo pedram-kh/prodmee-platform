@@ -7793,6 +7793,144 @@
                 ]
             }
         },
+        "/projects/{project}/stage": {
+            "post": {
+                "operationId": "v1.projects.stage",
+                "summary": "Move a project to another stage. `from` is the stage you saw: if someone moved it first, the\nanswer is 409 stage_conflict and nothing changes (read the project for where it is now)",
+                "tags": [
+                    "Projects"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "description": "The project ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MoveStageRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ProjectDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProjectDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "409": {
+                        "description": "The project is no longer at the stage the move started from; or The project is archived; restore it first",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "stage_conflict",
+                                                        "project_archived"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
         "/projects/{project}/archive": {
             "post": {
                 "operationId": "v1.projects.archive",
@@ -11063,6 +11201,43 @@
                     "profile"
                 ],
                 "title": "MemberResource"
+            },
+            "MoveStageRequest": {
+                "type": "object",
+                "description": "A stage move (P2-01, D4): the stage the person saw, and the one they want.",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "enum": [
+                            "idea",
+                            "development",
+                            "packaging",
+                            "financing",
+                            "preproduction",
+                            "production",
+                            "postproduction",
+                            "delivered"
+                        ]
+                    },
+                    "to": {
+                        "type": "string",
+                        "enum": [
+                            "idea",
+                            "development",
+                            "packaging",
+                            "financing",
+                            "preproduction",
+                            "production",
+                            "postproduction",
+                            "delivered"
+                        ]
+                    }
+                },
+                "required": [
+                    "from",
+                    "to"
+                ],
+                "title": "MoveStageRequest"
             },
             "NotificationPreferenceResource": {
                 "type": "object",
