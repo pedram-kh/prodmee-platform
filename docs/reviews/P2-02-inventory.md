@@ -442,3 +442,29 @@ build has no counterpart**: the company switcher lists only the person's members
   only owners and admins reach them; any new reader must go through `ProjectAccess`.
 - The e2e suite needs a second, non-owner person in a company for member and external journeys.
 - A company picker for partners (I12) does not exist; its shape depends on Q6.
+
+---
+
+## Rulings (Pedram, 2026-11-15)
+
+| Q | Ruling |
+|---|---|
+| Q1 | A — owners and admins see every project; members and externals only the projects they are on |
+| Q2 | A — the creator is put on the project as a member |
+| Q3 | A — owners and admins only add and remove people |
+| Q4 | A — externals never see internal notes, budget tier, origin, internal comments or emails |
+| Q5 | A — externals are read-only |
+| Q6 | B — the partner's owners accept first; **the partner is found by a company code** (kickoff D7), not by name |
+| Q7 | A — read-only by default; the owner may grant edit (Pedram: partners can edit when the owner grants it) |
+| Q8 | A — the partner's owners and admins, and members they put on the project |
+| Q9 | A — on the partner's board and list, with the owner company's name and a co-production mark |
+| Q10 | A — "Coprod" means a partner company |
+| Q11 | A — in-app and email by preference, behind `mail.outbound` |
+| Q12 | A — owned by the owner company, `partner_company_id`, no owner row |
+| Q13 | **B** — the partner's people on a shared project live in a partner-owned table (kickoff D9) |
+| Q14 | A — rows kept, giving nothing while the membership is inactive |
+| Q15 | Partners **with edit** see and post comments; **read-only partners see none** |
+| Q16 | A — the people filter for everyone who sees the board, AND |
+| Q17 | A — changing the owner company is not in P2-02 |
+| Q18 | A — one chunk in two halves; **half 1 reviewed and pushed before half 2 starts** |
+| Q19 | Added by Claude: what a partner sees (kickoff D11) |
