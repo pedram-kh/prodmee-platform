@@ -419,7 +419,8 @@
         "role_changed": "{actor} cambió el rol de {subject} de {from} a {to}",
         "disabled": "{actor} desactivó a {subject}",
         "enabled": "{actor} reactivó a {subject}",
-        "left": "{actor} dejó la empresa"
+        "left": "{actor} dejó la empresa",
+        "added": "{subject} se añadió como {role}"
       },
       "flag": {
         "changed": "{actor} puso {flag} en {state}"
@@ -470,7 +471,8 @@
         "role_changed": "Rol cambiado",
         "disabled": "Miembro desactivado",
         "enabled": "Miembro reactivado",
-        "left": "Miembro salió"
+        "left": "Miembro salió",
+        "added": "Miembro añadido"
       },
       "flag": {
         "changed": "Función cambiada"

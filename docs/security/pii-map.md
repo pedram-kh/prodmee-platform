@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v1.6 · 2026-11-15 (P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v1.7 · 2026-11-15 (P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -58,6 +58,7 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | project_checklist_items.done_by, done_at | Who ticked a checklist item, and when (P2-01, D7) | No (the company's record) | `done_by` set null when the account is deleted | 2 |
 | project_comments.author_id, author_name, body, deleted_by | Internal comments: the author (id; a name only for imported comments whose author is gone), the text, who deleted it (P2-01, P8 = A) | Yes (own) | Author shown as "Deleted user" (`author_id` set null); body kept (company record) | 2 |
 | project_links.created_by | Who added a link (id) | No | Set null when the account is deleted | 2 |
+| project_members.user_id, added_by | Who is on a project, and who put them there (ids; P2-02) | Yes (own: the projects one is on) | Rows kept while the account exists (they give nothing without an active membership); the account's erasure decides (TD-042) | 2 |
 | company_project_formats.created_by | Who added a company's own format (id; C7) | No | Set null when the account is deleted | 2 |
 | company_project_genres.created_by | Who added a company's own genre (id; C7) | No | Set null when the account is deleted | 2 |
 | distribution_contacts.name, email | Third-party contacts | Company export | Company decides | 2 |
@@ -103,3 +104,4 @@ must be added to one of the two tables.
 | project_links.id, company_id, project_id, label, url, position, created_at, updated_at, deleted_at | A project's link (a trailer, a bible): company content, not about a person |
 | company_project_formats.id, company_id, name, hidden_at, created_at, updated_at | A company's own format: its name and visibility (C7) |
 | company_project_genres.id, company_id, name, hidden_at, created_at, updated_at | A company's own genre: its name and visibility (C7) |
+| project_members.id, company_id, project_id, created_at, updated_at | Identifier, company, project, row timestamps (P2-02) |

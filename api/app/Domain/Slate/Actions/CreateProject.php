@@ -5,11 +5,13 @@ namespace App\Domain\Slate\Actions;
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\ProjectMember;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Create a project (P2-01, D6): stage `idea`, the creator recorded, project.created in the same
- * transaction. The policy and the request have decided; format and genre are resolved (C7).
+ * transaction. P2-02 D3: the creator is put on the project in the same transaction, so a member never
+ * loses the project they just made. The policy and the request have decided; format and genre are resolved (C7).
  */
 final class CreateProject
 {
@@ -24,6 +26,7 @@ final class CreateProject
             $project->stage_changed_at = now();
             $project->created_by = $actorId;
             $project->save();
+            ProjectMember::query()->create(['project_id' => $project->id, 'user_id' => $actorId, 'added_by' => $actorId]);
             $this->activity->company(ActivityEvent::ProjectCreated, $actorId, 'project', $project->id);
 
             return $project;

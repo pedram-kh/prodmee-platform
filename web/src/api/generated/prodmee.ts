@@ -2222,6 +2222,7 @@ export const V1CompanyActivityEvent = {
   companysuspended: 'company.suspended',
   companyreactivated: 'company.reactivated',
   memberleft: 'member.left',
+  memberadded: 'member.added',
   projectcreated: 'project.created',
   projectupdated: 'project.updated',
   projectstage_changed: 'project.stage_changed',

@@ -4,6 +4,7 @@ namespace App\Domain\Tenancy;
 
 use App\Domain\Platform\Services\Files;
 use App\Domain\Tenancy\Actions\CompanyLogo;
+use App\Domain\Tenancy\Console\AddMemberCommand;
 use App\Domain\Tenancy\Console\CreateCompanyCommand;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\Invitation;
@@ -49,7 +50,7 @@ class TenancyServiceProvider extends ServiceProvider
         $files->referencedBy(CompanyLogo::COLLECTION, fn (array $fileIds) => $this->app->make(CompanyLogo::class)->inUse($fileIds));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateCompanyCommand::class]);
+            $this->commands([CreateCompanyCommand::class, AddMemberCommand::class]);
         }
     }
 }

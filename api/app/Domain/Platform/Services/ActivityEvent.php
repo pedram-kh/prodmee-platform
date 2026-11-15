@@ -45,6 +45,8 @@ enum ActivityEvent: string
     case AccountEnabled = 'auth.enabled';
     case DeviceSignedOut = 'auth.device_signed_out';
     case MemberLeft = 'member.left';
+    // P2-02: a membership added by company:add-member (seeds and tests only).
+    case MemberAdded = 'member.added';
     // P2-01: projects (the Slate). Ids and codes only; the project's title is read when shown.
     case ProjectCreated = 'project.created';
     case ProjectUpdated = 'project.updated';
@@ -98,7 +100,7 @@ enum ActivityEvent: string
             self::DeviceSignedOut => ['scope' => 'enum:one,others', 'count' => 'int'],
             self::CompanySettingsChanged => ['fields' => 'list:name,default_locale,default_currency,ai_model,ai_monthly_cap'],
             self::CompanyLogoChanged => ['change' => 'enum:set,removed'],
-            self::InvitationCreated, self::InvitationResent, self::InvitationRevoked, self::InvitationAccepted => ['role' => self::ROLES],
+            self::InvitationCreated, self::InvitationResent, self::InvitationRevoked, self::InvitationAccepted, self::MemberAdded => ['role' => self::ROLES],
             self::MemberRoleChanged => ['from' => self::ROLES, 'to' => self::ROLES],
             self::ProfileVisibilityChanged => ['from' => 'enum:public,connections,private', 'to' => 'enum:public,connections,private'],
             self::FlagChanged => ['flag' => 'enum:mail.outbound,sicala.enabled', 'from' => 'bool', 'to' => 'bool'],

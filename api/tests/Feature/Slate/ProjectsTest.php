@@ -3,6 +3,7 @@
 use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Slate\Models\CompanyProjectFormat;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\ProjectMember;
 use Illuminate\Support\Facades\DB;
 
 use function Pest\Laravel\getJson;
@@ -236,4 +237,13 @@ test('a company option can be chosen and is shown with its name', function () {
 
     postJson('/api/v1/projects', newProject(['format' => ['optionId' => $option->id]]), actingInCompany($member, $company))
         ->assertCreated()->assertJsonPath('data.format', ['code' => null, 'optionId' => $option->id, 'name' => 'Telenovela', 'hidden' => false]);
+});
+
+test('P2-02 D3: the creator is on the project they create, in the same transaction', function () {
+    $company = makeCompany();
+    $member = memberOf($company);
+
+    $id = jsonString(postJson('/api/v1/projects', newProject(), actingInCompany($member, $company))->assertCreated(), 'data.id');
+
+    expect(inCompany($company, fn () => ProjectMember::query()->where('project_id', $id)->pluck('user_id')->all()))->toBe([$member->id]);
 });

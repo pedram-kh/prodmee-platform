@@ -149,3 +149,19 @@ test('every Slate model fails closed without a current company', function (strin
     /** @var class-string<Model> $model */
     expect(fn () => $model::query()->count())->toThrow(NoCurrentCompany::class);
 })->with([Project::class, ProjectComment::class, ProjectChecklistItem::class, ProjectLink::class, CompanyProjectFormat::class, CompanyProjectGenre::class]);
+
+test('P2-02: a person is on a project once, and only on a project of that company', function () {
+    $a = makeCompany();
+    $b = makeCompany();
+    $person = memberOf($a);
+    $projectOfB = makeProject($b);
+    $projectOfA = makeProject($a);
+    $insert = fn (string $companyId, string $projectId) => sqlState(
+        'insert into project_members (id, company_id, project_id, user_id, created_at, updated_at) values (?, ?, ?, ?, now(), now())',
+        [(string) Str::uuid7(), $companyId, $projectId, $person->id],
+    );
+
+    expect($insert($a->id, $projectOfB->id))->toBe('23503')
+        ->and($insert($a->id, $projectOfA->id))->toBe('ok')
+        ->and($insert($a->id, $projectOfA->id))->toBe('23505');
+});

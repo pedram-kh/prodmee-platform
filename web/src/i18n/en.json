@@ -419,7 +419,8 @@
         "role_changed": "{actor} changed {subject}'s role from {from} to {to}",
         "disabled": "{actor} disabled {subject}",
         "enabled": "{actor} enabled {subject} again",
-        "left": "{actor} left the company"
+        "left": "{actor} left the company",
+        "added": "{subject} was added as {role}"
       },
       "flag": {
         "changed": "{actor} turned {flag} {state}"
@@ -470,7 +471,8 @@
         "role_changed": "Role changed",
         "disabled": "Member disabled",
         "enabled": "Member enabled",
-        "left": "Member left"
+        "left": "Member left",
+        "added": "Member added"
       },
       "flag": {
         "changed": "Feature changed"

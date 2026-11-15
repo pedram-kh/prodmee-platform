@@ -25,6 +25,7 @@ export const COMPANY_EVENTS = [
   'company.suspended',
   'company.reactivated',
   'member.left',
+  'member.added',
   'project.created',
   'project.updated',
   'project.stage_changed',
