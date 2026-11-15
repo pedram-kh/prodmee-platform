@@ -374,7 +374,9 @@ describe('the project page sections', () => {
 
   it('a reader without the right to change sees no forms', async () => {
     await signedIn('member')
-    const project = detail({ can: { update: false, archive: false, restore: false } })
+    const project = detail({
+      can: { update: false, comment: true, managePeople: false, archive: false, restore: false },
+    })
     vi.mocked(api.v1ProjectsCommentsIndex).mockResolvedValue(
       reply(200, { data: [], meta: { nextCursor: null } }),
     )

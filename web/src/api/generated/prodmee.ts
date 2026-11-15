@@ -630,6 +630,14 @@ export type ProjectDetailResourceGenre = {
   hidden: boolean
 } | null
 
+export type ProjectDetailResourceAudience =
+  (typeof ProjectDetailResourceAudience)[keyof typeof ProjectDetailResourceAudience]
+
+export const ProjectDetailResourceAudience = {
+  internal: 'internal',
+  external: 'external',
+} as const
+
 /**
  * @nullable
  */
@@ -646,6 +654,8 @@ export type ProjectDetailResourceChecklist = {
 
 export type ProjectDetailResourceCan = {
   update: boolean
+  comment: boolean
+  managePeople: boolean
   archive: boolean
   restore: boolean
 }
@@ -659,7 +669,9 @@ export interface ProjectDetailResource {
   genre: ProjectDetailResourceGenre
   stage: string
   stageChangedAt: string
-  origin: string
+  audience: ProjectDetailResourceAudience
+  /** @nullable */
+  origin: string | null
   /** @nullable */
   budgetTier: string | null
   /** @nullable */
@@ -890,6 +902,14 @@ export type ProjectResourceGenre = {
   hidden: boolean
 } | null
 
+export type ProjectResourceAudience =
+  (typeof ProjectResourceAudience)[keyof typeof ProjectResourceAudience]
+
+export const ProjectResourceAudience = {
+  internal: 'internal',
+  external: 'external',
+} as const
+
 export type ProjectResourceChecklist = {
   done: number
   total: 27
@@ -904,7 +924,9 @@ export interface ProjectResource {
   genre: ProjectResourceGenre
   stage: string
   stageChangedAt: string
-  origin: string
+  audience: ProjectResourceAudience
+  /** @nullable */
+  origin: string | null
   /** @nullable */
   budgetTier: string | null
   /** @nullable */
@@ -4577,7 +4599,6 @@ export type V1ProjectsCommentsIndex403ErrorCode =
   (typeof V1ProjectsCommentsIndex403ErrorCode)[keyof typeof V1ProjectsCommentsIndex403ErrorCode]
 
 export const V1ProjectsCommentsIndex403ErrorCode = {
-  forbidden: 'forbidden',
   company_access_denied: 'company_access_denied',
 } as const
 
@@ -9993,7 +10014,7 @@ export const getV1ProjectsCommentsIndexUrl = (
 }
 
 /**
- * @summary The project's internal comments, newest first (20 a page)
+ * @summary The project's internal comments, newest first (20 a page). An external is told nothing (404)
  */
 export const v1ProjectsCommentsIndex = async (
   project: string,

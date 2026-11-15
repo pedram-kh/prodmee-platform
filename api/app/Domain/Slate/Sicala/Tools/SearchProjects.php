@@ -8,6 +8,7 @@ use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolRisk;
 use App\Domain\Slate\Models\CompanyProjectFormat;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Services\ProjectAccess;
 use App\Domain\Slate\Services\ProjectQuery;
 use App\Domain\Slate\Services\SlateLabels;
 use App\Domain\Slate\Services\SlateLists;
@@ -15,7 +16,8 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Find projects of the current company (P2-01, D8): the list route's own query, so the same
- * visibility rule (an external finds nothing until P2-02). Read only. Stages, formats and genres
+ * visibility rule (P2-02: the projects the person is on; owners and admins all; no budget for an
+ * external, D5). Read only. Stages, formats and genres
  * come back as labels in the person's language; a company's own format or genre as typed (C7).
  * A format is matched exactly (code, label or a company format's name), never fuzzily.
  */
@@ -26,6 +28,7 @@ final class SearchProjects implements Tool
         private readonly SlateLists $lists,
         private readonly SlateLabels $labels,
         private readonly Accounts $accounts,
+        private readonly ProjectAccess $access,
     ) {}
 
     public function name(): string
@@ -103,6 +106,7 @@ final class SearchProjects implements Tool
             'archived' => ($arguments['archived'] ?? false) === true ? 'only' : null,
         ], '-stageChangedAt', is_string($arguments['cursor'] ?? null) ? $arguments['cursor'] : null, is_int($arguments['limit'] ?? null) ? $arguments['limit'] : 10);
 
+        $internal = $this->access->audience() === ProjectAccess::INTERNAL;
         $rows = [];
         foreach ($page->items() as $project) {
             $done = $project->getAttribute('checklist_done');
@@ -113,7 +117,7 @@ final class SearchProjects implements Tool
                 'format' => $this->labels->format($project, $locale),
                 'genre' => $this->labels->genre($project, $locale),
                 'logline' => $project->logline,
-                'budget' => $this->labels->budget($project->budget_tier),
+                'budget' => $internal ? $this->labels->budget($project->budget_tier) : null,
                 'checklist' => (is_numeric($done) ? (int) $done : 0).'/27',
                 'archived' => $project->trashed(),
             ];

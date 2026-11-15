@@ -14,7 +14,7 @@ use function Pest\Laravel\travel;
 test('a move records one activity row with the from and to codes only', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company, ['stage' => 'packaging']);
+    $project = makeProject($company, ['people' => [$member], 'stage' => 'packaging']);
 
     postJson("/api/v1/projects/{$project->id}/stage", ['from' => 'packaging', 'to' => 'financing'], actingInCompany($member, $company))
         ->assertOk()->assertJsonPath('data.stage', 'financing');
@@ -29,8 +29,8 @@ test('a move records one activity row with the from and to codes only', function
 test('a move puts the card first in its new column', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $older = makeProject($company, ['title' => 'Older', 'stage' => 'financing']);
-    $moved = makeProject($company, ['title' => 'Moved', 'stage' => 'packaging']);
+    $older = makeProject($company, ['people' => [$member], 'title' => 'Older', 'stage' => 'financing']);
+    $moved = makeProject($company, ['people' => [$member], 'title' => 'Moved', 'stage' => 'packaging']);
     travel(1)->minutes();
 
     postJson("/api/v1/projects/{$moved->id}/stage", ['from' => 'packaging', 'to' => 'financing'], actingInCompany($member, $company))->assertOk();
@@ -41,7 +41,7 @@ test('a move puts the card first in its new column', function () {
 test('a move from a stage the project is not in is 409 stage_conflict, and writes nothing', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company, ['stage' => 'financing']);
+    $project = makeProject($company, ['people' => [$member], 'stage' => 'financing']);
     $before = inCompany($company, fn () => Project::query()->findOrFail($project->id)->stage_changed_at->toIso8601String());
 
     postJson("/api/v1/projects/{$project->id}/stage", ['from' => 'packaging', 'to' => 'production'], actingInCompany($member, $company))
@@ -56,7 +56,7 @@ test('a move from a stage the project is not in is 409 stage_conflict, and write
 test('the same move twice answers 200 both times and records one row', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company, ['stage' => 'idea']);
+    $project = makeProject($company, ['people' => [$member], 'stage' => 'idea']);
     $headers = actingInCompany($member, $company);
 
     postJson("/api/v1/projects/{$project->id}/stage", ['from' => 'idea', 'to' => 'development'], $headers)->assertOk();
@@ -68,7 +68,7 @@ test('the same move twice answers 200 both times and records one row', function 
 test('from equal to to, and unknown stages, are 422', function (array $body) {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
 
     postJson("/api/v1/projects/{$project->id}/stage", $body, actingInCompany($member, $company))->assertStatus(422);
 })->with([
@@ -81,7 +81,7 @@ test('from equal to to, and unknown stages, are 422', function (array $body) {
 test('an archived project cannot be moved (409 project_archived)', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
     inCompany($company, fn () => Project::query()->find($project->id)?->delete());
 
     postJson("/api/v1/projects/{$project->id}/stage", ['from' => 'idea', 'to' => 'development'], actingInCompany($member, $company))

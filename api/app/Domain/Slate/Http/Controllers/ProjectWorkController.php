@@ -48,11 +48,13 @@ final class ProjectWorkController extends SlateController
     }
 
     /**
-     * The project's internal comments, newest first (20 a page).
+     * The project's internal comments, newest first (20 a page). An external is told nothing (404).
      */
     public function comments(Request $request, Project $project, Accounts $accounts, Profiles $profiles): AnonymousResourceCollection
     {
-        Gate::authorize('view', $project);
+        if (Gate::denies('comment', $project)) {
+            throw new NotFoundHttpException;
+        }
         $request->validate(['cursor' => ['sometimes', 'string', 'max:500'], 'limit' => ['sometimes', 'integer', 'min:1', 'max:50']]);
         $page = ProjectComment::query()->where('project_id', $project->id)
             ->orderByDesc('created_at')->orderByDesc('id')
@@ -68,7 +70,7 @@ final class ProjectWorkController extends SlateController
     #[ApiErrors(ProjectArchived::class)]
     public function comment(CommentRequest $request, Project $project, ManageComments $comments, Accounts $accounts, Profiles $profiles): JsonResponse
     {
-        Gate::authorize('update', $project);
+        Gate::authorize('comment', $project);
         $comment = $comments->add($project, $request->string('body')->toString(), self::actorId($request));
 
         return (new CommentResource($this->views([$comment], $project, self::user($request), $accounts, $profiles)[0]))->response()->setStatusCode(201);

@@ -22,13 +22,13 @@ final class SicalaStream
     public static function response(Closure $work): StreamedResponse
     {
         $current = app(CurrentCompany::class);
-        $seat = $current->id() === null ? null : [$current->id(), (string) $current->membershipId(), (string) $current->role()];
+        $seat = $current->id() === null ? null : [$current->id(), (string) $current->membershipId(), (string) $current->role(), (string) $current->userId()];
 
         return new StreamedResponse(function () use ($work, $seat): void {
             ignore_user_abort(true);
             $current = app(CurrentCompany::class);
             if ($seat !== null) {
-                $current->enterAsMember($seat[0], $seat[1], $seat[2]);
+                $current->enterAsMember($seat[0], $seat[1], $seat[2], $seat[3]);
             }
             try {
                 $work(new SseEmitter);

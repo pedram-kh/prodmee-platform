@@ -63,7 +63,7 @@ final class SetCurrentCompany
             $this->deny('company_suspended');
         }
 
-        $this->current->enterAsMember($membership->company_id, $membership->id, $membership->role->value);
+        $this->current->enterAsMember($membership->company_id, $membership->id, $membership->role->value, $membership->user_id);
         Context::add('company_id', $membership->company_id);
 
         try {

@@ -19,7 +19,7 @@ use function Pest\Laravel\putJson;
 test('ticking records who and when; unticking clears them; activity says which item and the value', function () {
     $company = makeCompany();
     $member = memberOf($company, 'member', ['name' => 'Ana']);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
     $headers = actingInCompany($member, $company);
 
     putJson("/api/v1/projects/{$project->id}/checklist/dev_deck", ['done' => true], $headers)->assertOk()
@@ -38,7 +38,7 @@ test('ticking records who and when; unticking clears them; activity says which i
 test('setting the same value twice changes nothing and records nothing; unticking an untouched item writes no row', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
     $headers = actingInCompany($member, $company);
 
     putJson("/api/v1/projects/{$project->id}/checklist/fin_plan", ['done' => true], $headers)->assertOk();
@@ -52,7 +52,7 @@ test('setting the same value twice changes nothing and records nothing; untickin
 test('an unknown item key or a missing value is 422', function (string $key, array $body) {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
 
     putJson("/api/v1/projects/{$project->id}/checklist/$key", $body, actingInCompany($member, $company))->assertStatus(422);
 })->with([['not_an_item', ['done' => true]], ['dev_deck', []], ['dev_deck', ['done' => 'flip']]]);
@@ -60,7 +60,7 @@ test('an unknown item key or a missing value is 422', function (string $key, arr
 test('the list counts ticked items for the card', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
     $headers = actingInCompany($member, $company);
     foreach (['dev_deck', 'dev_bible', 'del_dist'] as $key) {
         putJson("/api/v1/projects/{$project->id}/checklist/$key", ['done' => true], $headers)->assertOk();
@@ -73,7 +73,7 @@ test('the list counts ticked items for the card', function () {
 test('comments are newest first, paged, with the author read from the account', function () {
     $company = makeCompany();
     $member = memberOf($company, 'member', ['name' => 'Ana']);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
     $headers = actingInCompany($member, $company);
     foreach (['first', 'second', 'third'] as $i => $body) {
         postJson("/api/v1/projects/{$project->id}/comments", ['body' => "  $body  "], $headers)->assertCreated();
@@ -93,7 +93,7 @@ test('comments are newest first, paged, with the author read from the account', 
 test('a comment whose author is gone has no author; an imported one keeps its name', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
     inCompany($company, function () use ($project) {
         ProjectComment::query()->create(['project_id' => $project->id, 'author_id' => null, 'body' => 'orphan']);
     });
@@ -109,11 +109,12 @@ test('a comment whose author is gone has no author; an imported one keeps its na
 test('only the author, an owner or an admin can delete a comment; it is kept, hidden', function () {
     $company = makeCompany();
     $author = memberOf($company);
-    $project = makeProject($company);
+    $other = memberOf($company);
+    $project = makeProject($company, ['people' => [$author, $other]]);
     $id = jsonString(postJson("/api/v1/projects/{$project->id}/comments", ['body' => 'mine'], actingInCompany($author, $company))->assertCreated(), 'data.id');
 
-    // Another member: eligible in every way but authorship.
-    deleteJson("/api/v1/projects/{$project->id}/comments/$id", [], actingInCompany(memberOf($company), $company))->assertForbidden();
+    // Another member on the project: eligible in every way but authorship.
+    deleteJson("/api/v1/projects/{$project->id}/comments/$id", [], actingInCompany($other, $company))->assertForbidden();
     app('auth')->forgetGuards();
     deleteJson("/api/v1/projects/{$project->id}/comments/$id", [], actingInCompany($author, $company))->assertNoContent();
 
@@ -125,7 +126,7 @@ test('only the author, an owner or an admin can delete a comment; it is kept, hi
 test('an owner and an admin can delete anyone\'s comment', function (string $role) {
     $company = makeCompany();
     $author = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$author]]);
     $id = jsonString(postJson("/api/v1/projects/{$project->id}/comments", ['body' => 'theirs'], actingInCompany($author, $company))->assertCreated(), 'data.id');
     app('auth')->forgetGuards();
 
@@ -145,7 +146,7 @@ test('a comment of another project cannot be deleted through this one (404)', fu
 test('a blank or too long comment is refused', function (string $body) {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
 
     postJson("/api/v1/projects/{$project->id}/comments", ['body' => $body], actingInCompany($member, $company))->assertStatus(422);
 })->with(['   ', str_repeat('a', 5001)]);
@@ -153,7 +154,7 @@ test('a blank or too long comment is refused', function (string $body) {
 test('a link without a scheme gets https; label optional; removal keeps the row', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
     $headers = actingInCompany($member, $company);
 
     postJson("/api/v1/projects/{$project->id}/links", ['label' => 'Reel', 'url' => 'vimeo.com/123'], $headers)->assertOk()
@@ -170,7 +171,7 @@ test('a link without a scheme gets https; label optional; removal keeps the row'
 test('javascript:, data:, ftp: and addresses without a host are refused', function (string $url) {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
 
     postJson("/api/v1/projects/{$project->id}/links", ['url' => $url], actingInCompany($member, $company))
         ->assertStatus(422)->assertJsonStructure(['error' => ['fields' => ['url']]]);
@@ -179,7 +180,7 @@ test('javascript:, data:, ftp: and addresses without a host are refused', functi
 test('the 51st link is refused', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
     inCompany($company, function () use ($project) {
         foreach (range(1, 50) as $i) {
             ProjectLink::query()->create(['project_id' => $project->id, 'url' => "https://example.test/$i", 'position' => $i]);

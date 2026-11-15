@@ -14,6 +14,7 @@ use App\Domain\Sicala\Models\Message;
 use App\Domain\Sicala\Provider\FakeProvider;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\ProjectMember;
 use App\Domain\Tenancy\Mail\InvitationMail;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
@@ -191,7 +192,7 @@ function asMemberOf(Company $company, User $user, Closure $callback): mixed
 {
     $membership = membershipOf($company, $user);
     $current = app(CurrentCompany::class);
-    $current->enterAsMember($company->id, $membership->id, $membership->role->value);
+    $current->enterAsMember($company->id, $membership->id, $membership->role->value, $user->id);
     try {
         return $callback();
     } finally {
@@ -422,6 +423,7 @@ function sqlState(string $sql, array $bindings = []): string
 
 /**
  * A project in a company (P2-01), written as the action would: stage idea, stage_changed_at now.
+ * `people` (P2-02): accounts put on the project (members and externals see only projects they are on).
  *
  * @param  array<string, mixed>  $attributes
  */
@@ -433,7 +435,21 @@ function makeProject(Company $company, array $attributes = []): Project
         $project->stage_changed_at = now();
         $project->created_by = is_string($attributes['created_by'] ?? null) ? $attributes['created_by'] : null;
         $project->save();
+        foreach (is_array($attributes['people'] ?? null) ? $attributes['people'] : [] as $person) {
+            assert($person instanceof User);
+            ProjectMember::query()->create(['project_id' => $project->id, 'user_id' => $person->id]);
+        }
 
         return $project;
+    });
+}
+
+/** Put people on a project (P2-02), as the people endpoint would, without the activity row. */
+function onProject(Project $project, User ...$people): void
+{
+    inCompany($project->company_id, function () use ($project, $people) {
+        foreach ($people as $person) {
+            ProjectMember::query()->create(['project_id' => $project->id, 'user_id' => $person->id]);
+        }
     });
 }

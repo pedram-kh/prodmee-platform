@@ -21,6 +21,9 @@ final class CurrentCompany
 
     private ?string $role = null;
 
+    /** The signed-in member's user id, set with the membership (P2-02: the project access rule). */
+    private ?string $userId = null;
+
     public function id(): ?string
     {
         return $this->companyId;
@@ -38,6 +41,12 @@ final class CurrentCompany
         return $this->membershipId;
     }
 
+    /** The signed-in member's user id in the current company, when set by the middleware or a stream. */
+    public function userId(): ?string
+    {
+        return $this->userId;
+    }
+
     /** The signed-in member's role in the current company, when set by the middleware. */
     public function role(): ?string
     {
@@ -45,11 +54,12 @@ final class CurrentCompany
     }
 
     /** Setter S1 (SetCurrentCompany only): the membership has already been checked. */
-    public function enterAsMember(string $companyId, string $membershipId, string $role): void
+    public function enterAsMember(string $companyId, string $membershipId, string $role, string $userId): void
     {
         $this->companyId = self::uuid($companyId);
         $this->membershipId = $membershipId;
         $this->role = $role;
+        $this->userId = $userId;
     }
 
     /**
@@ -63,15 +73,16 @@ final class CurrentCompany
      */
     public function runAs(?string $companyId, Closure $callback): mixed
     {
-        $previous = [$this->companyId, $this->membershipId, $this->role];
+        $previous = [$this->companyId, $this->membershipId, $this->role, $this->userId];
         $this->companyId = $companyId === null ? null : self::uuid($companyId);
         $this->membershipId = null;
         $this->role = null;
+        $this->userId = null;
 
         try {
             return $callback();
         } finally {
-            [$this->companyId, $this->membershipId, $this->role] = $previous;
+            [$this->companyId, $this->membershipId, $this->role, $this->userId] = $previous;
         }
     }
 
@@ -80,6 +91,7 @@ final class CurrentCompany
         $this->companyId = null;
         $this->membershipId = null;
         $this->role = null;
+        $this->userId = null;
     }
 
     private static function uuid(string $id): string

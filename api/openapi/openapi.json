@@ -7427,7 +7427,7 @@
         "/projects/{project}/comments": {
             "get": {
                 "operationId": "v1.projects.comments.index",
-                "summary": "The project's internal comments, newest first (20 a page)",
+                "summary": "The project's internal comments, newest first (20 a page). An external is told nothing (404)",
                 "tags": [
                     "ProjectWork"
                 ],
@@ -7497,17 +7497,17 @@
                             }
                         }
                     },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
                     "403": {
-                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7520,7 +7520,6 @@
                                                     "type": "string",
                                                     "description": "Stable machine-readable error code.",
                                                     "enum": [
-                                                        "forbidden",
                                                         "company_access_denied"
                                                     ]
                                                 },
@@ -12629,8 +12628,18 @@
                     "stageChangedAt": {
                         "type": "string"
                     },
+                    "audience": {
+                        "type": "string",
+                        "enum": [
+                            "internal",
+                            "external"
+                        ]
+                    },
                     "origin": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "budgetTier": {
                         "type": [
@@ -12772,6 +12781,12 @@
                             "update": {
                                 "type": "boolean"
                             },
+                            "comment": {
+                                "type": "boolean"
+                            },
+                            "managePeople": {
+                                "type": "boolean"
+                            },
                             "archive": {
                                 "type": "boolean"
                             },
@@ -12781,6 +12796,8 @@
                         },
                         "required": [
                             "update",
+                            "comment",
+                            "managePeople",
                             "archive",
                             "restore"
                         ]
@@ -12793,6 +12810,7 @@
                     "genre",
                     "stage",
                     "stageChangedAt",
+                    "audience",
                     "origin",
                     "budgetTier",
                     "language",
@@ -13122,8 +13140,18 @@
                     "stageChangedAt": {
                         "type": "string"
                     },
+                    "audience": {
+                        "type": "string",
+                        "enum": [
+                            "internal",
+                            "external"
+                        ]
+                    },
                     "origin": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "budgetTier": {
                         "type": [
@@ -13179,6 +13207,7 @@
                     "genre",
                     "stage",
                     "stageChangedAt",
+                    "audience",
                     "origin",
                     "budgetTier",
                     "logline",

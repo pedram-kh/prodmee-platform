@@ -47,7 +47,7 @@ test('a member creates a project at the Idea stage, recorded as project.created'
         ->and($response->json('data.budgetTier'))->toBe('5_10m')
         ->and($response->json('data.createdBy'))->toBe(['id' => $member->id, 'name' => 'Elena'])
         ->and($response->json('data.checklist'))->toBe(['done' => 0, 'total' => 27, 'items' => []])
-        ->and($response->json('data.can'))->toBe(['update' => true, 'archive' => false, 'restore' => false])
+        ->and($response->json('data.can'))->toBe(['update' => true, 'comment' => true, 'managePeople' => false, 'archive' => false, 'restore' => false])
         ->and(companyEvents($company->id))->toBe(['project.created']);
 });
 
@@ -74,7 +74,7 @@ test('a title and a format are required, and the stage cannot be given', functio
 test('PATCH changes only the given fields, records their names, and refuses the stage', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company, ['title' => 'Old', 'logline' => 'Keep me']);
+    $project = makeProject($company, ['people' => [$member], 'title' => 'Old', 'logline' => 'Keep me']);
     $headers = actingInCompany($member, $company);
 
     patchJson("/api/v1/projects/{$project->id}", ['title' => 'New', 'whyNow' => 'Because', 'genre' => ['code' => 'drama']], $headers)
@@ -92,9 +92,9 @@ test('PATCH changes only the given fields, records their names, and refuses the 
 test('the list shows the company\'s live projects, the most recently moved first', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $first = makeProject($company, ['title' => 'First']);
-    $second = makeProject($company, ['title' => 'Second']);
-    $archived = makeProject($company, ['title' => 'Archived']);
+    $first = makeProject($company, ['people' => [$member], 'title' => 'First']);
+    $second = makeProject($company, ['people' => [$member], 'title' => 'Second']);
+    $archived = makeProject($company, ['people' => [$member], 'title' => 'Archived']);
     inCompany($company, function () use ($first, $archived) {
         DB::table('projects')->where('id', $first->id)->update(['stage_changed_at' => now()->addMinute()]);
         Project::query()->find($archived->id)?->delete();
@@ -108,8 +108,8 @@ test('the list shows the company\'s live projects, the most recently moved first
 test('archived projects are listed only with filter[archived]=only', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    makeProject($company, ['title' => 'Live']);
-    $archived = makeProject($company, ['title' => 'Gone']);
+    makeProject($company, ['people' => [$member], 'title' => 'Live']);
+    $archived = makeProject($company, ['people' => [$member], 'title' => 'Gone']);
     inCompany($company, fn () => Project::query()->find($archived->id)?->delete());
 
     $response = getJson('/api/v1/projects?filter[archived]=only', actingInCompany($member, $company))->assertOk();
@@ -121,9 +121,9 @@ test('archived projects are listed only with filter[archived]=only', function ()
 test('each filter narrows the list', function (string $query, array $expected) {
     $company = makeCompany();
     $member = memberOf($company);
-    makeProject($company, ['title' => 'Alpha', 'format' => 'film', 'genre' => 'drama', 'origin' => 'external', 'budget_tier' => '1_3m', 'stage' => 'packaging']);
-    makeProject($company, ['title' => 'Beta', 'format' => 'series', 'genre' => 'comedy', 'logline' => 'A heist in Lisbon']);
-    makeProject($company, ['title' => 'Gamma', 'format' => 'series', 'tagline' => 'Lisbon nights']);
+    makeProject($company, ['people' => [$member], 'title' => 'Alpha', 'format' => 'film', 'genre' => 'drama', 'origin' => 'external', 'budget_tier' => '1_3m', 'stage' => 'packaging']);
+    makeProject($company, ['people' => [$member], 'title' => 'Beta', 'format' => 'series', 'genre' => 'comedy', 'logline' => 'A heist in Lisbon']);
+    makeProject($company, ['people' => [$member], 'title' => 'Gamma', 'format' => 'series', 'tagline' => 'Lisbon nights']);
 
     $titles = getJson("/api/v1/projects?$query&sort=title", actingInCompany($member, $company))->assertOk()->collect('data')->pluck('title')->all();
 
@@ -143,9 +143,9 @@ test('each filter narrows the list', function (string $query, array $expected) {
 test('a % or _ in the search is taken literally', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    makeProject($company, ['title' => '100% Real']);
-    makeProject($company, ['title' => 'Plain']);
-    makeProject($company, ['title' => 'snake_case']);
+    makeProject($company, ['people' => [$member], 'title' => '100% Real']);
+    makeProject($company, ['people' => [$member], 'title' => 'Plain']);
+    makeProject($company, ['people' => [$member], 'title' => 'snake_case']);
 
     $headers = actingInCompany($member, $company);
     expect(getJson('/api/v1/projects?filter[q]='.urlencode('%'), $headers)->collect('data')->pluck('title')->all())->toBe(['100% Real'])
@@ -156,7 +156,7 @@ test('the cursor pages without repeats', function () {
     $company = makeCompany();
     $member = memberOf($company);
     foreach (range(1, 5) as $i) {
-        makeProject($company, ['title' => "P$i"]);
+        makeProject($company, ['people' => [$member], 'title' => "P$i"]);
     }
     $headers = actingInCompany($member, $company);
 
@@ -178,7 +178,7 @@ test('an owner archives and restores a project; it keeps its stage; each is reco
     $headers = actingInCompany($owner, $company);
 
     postJson("/api/v1/projects/{$project->id}/archive", [], $headers)->assertOk()
-        ->assertJsonPath('data.can', ['update' => false, 'archive' => false, 'restore' => true]);
+        ->assertJsonPath('data.can', ['update' => false, 'comment' => true, 'managePeople' => false, 'archive' => false, 'restore' => true]);
     postJson("/api/v1/projects/{$project->id}/archive", [], $headers)->assertOk();
     getJson("/api/v1/projects/{$project->id}", $headers)->assertOk()->assertJsonPath('data.stage', 'financing');
     postJson("/api/v1/projects/{$project->id}/restore", [], $headers)->assertOk()
@@ -190,7 +190,7 @@ test('an owner archives and restores a project; it keeps its stage; each is reco
 test('an archived project is readable and refuses changes (409 project_archived)', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    $project = makeProject($company);
+    $project = makeProject($company, ['people' => [$member]]);
     inCompany($company, fn () => Project::query()->find($project->id)?->delete());
 
     $headers = actingInCompany($member, $company);

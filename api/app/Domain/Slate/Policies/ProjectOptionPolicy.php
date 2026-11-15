@@ -15,7 +15,7 @@ final class ProjectOptionPolicy
 
     public function viewAny(Authenticatable $user): bool
     {
-        return $this->access->seesProjects();
+        return $this->access->internal();
     }
 
     public function manage(Authenticatable $user): bool

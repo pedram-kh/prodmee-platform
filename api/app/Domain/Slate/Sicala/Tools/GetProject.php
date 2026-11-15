@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\Gate;
  * Everything about one project of the current company (P2-01, D8): the one-pager, the checklist
  * (done and pending items), links and the last 10 internal comments. Read only. Resolved through
  * ProjectAccess and the project page's own policy: a project the person cannot see, of another
- * company, or a made-up id are the same `not_found`. Labels, not codes (C7).
+ * company, or a made-up id are the same `not_found`. Labels, not codes (C7). For an external
+ * (P2-02 D5, D16): no internal notes, budget, origin or comments.
  */
 final class GetProject implements Tool
 {
@@ -87,7 +88,8 @@ final class GetProject implements Tool
         /** @var list<string> $done */
         $done = ProjectChecklistItem::query()->where('project_id', $project->id)->where('done', true)->orderBy('item_key')->pluck('item_key')->all();
         $pending = array_values(array_diff($this->lists->checklistKeys(), $done));
-        $comments = array_values(ProjectComment::query()->where('project_id', $project->id)->orderByDesc('created_at')->orderByDesc('id')->limit(10)->get()->all());
+        $internal = $this->access->audience() === ProjectAccess::INTERNAL;
+        $comments = ! $internal ? [] : array_values(ProjectComment::query()->where('project_id', $project->id)->orderByDesc('created_at')->orderByDesc('id')->limit(10)->get()->all());
         $authors = $this->accounts->summaries(array_values(array_unique(array_filter(array_map(fn (ProjectComment $c) => $c->author_id, $comments), 'is_string'))));
 
         return ['project' => [
@@ -97,8 +99,8 @@ final class GetProject implements Tool
             'stage' => $this->labels->stage($project->stage, $locale),
             'format' => $this->labels->format($project, $locale),
             'genre' => $this->labels->genre($project, $locale),
-            'origin' => $project->origin,
-            'budget' => $this->labels->budget($project->budget_tier),
+            'origin' => $internal ? $project->origin : null,
+            'budget' => $internal ? $this->labels->budget($project->budget_tier) : null,
             'language' => $project->language,
             'episodes' => $project->episodes,
             'territory' => $project->territory,
@@ -109,7 +111,7 @@ final class GetProject implements Tool
             'references' => $project->references_text,
             'castAndTalent' => $project->participants,
             'packaging' => $project->packaging,
-            'internalNotes' => $project->notes,
+            'internalNotes' => $internal ? $project->notes : null,
             'checklist' => [
                 'done' => count($done),
                 'total' => 27,

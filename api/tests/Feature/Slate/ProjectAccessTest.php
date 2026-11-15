@@ -7,14 +7,15 @@ use function Pest\Laravel\patchJson;
 use function Pest\Laravel\postJson;
 
 /*
-| Who may do what with projects (P2-01, D3; STANDARDS §3.4). Each refusal is "eligible in every way
-| but one": the same company, the same project, a different role, membership state or company.
+| Who may do what with projects (P2-01, D3; P2-02, D2–D5; STANDARDS §3.4). Each refusal is "eligible
+| in every way but one": the same company, the same project, a different role, project row,
+| membership state or company.
 */
 
-test('an owner, an admin and a member see, create and change projects', function (string $role) {
+test('an owner, an admin and a member on the project see, create and change projects', function (string $role) {
     $company = makeCompany();
     $person = memberOf($company, $role);
-    $project = makeProject($company, ['title' => 'Seen']);
+    $project = makeProject($company, ['title' => 'Seen', 'people' => [$person]]);
     $headers = actingInCompany($person, $company);
 
     expect(getJson('/api/v1/projects', $headers)->assertOk()->collect('data')->pluck('title')->all())->toBe(['Seen']);
@@ -23,7 +24,7 @@ test('an owner, an admin and a member see, create and change projects', function
     patchJson("/api/v1/projects/{$project->id}", ['title' => 'Changed'], $headers)->assertOk();
 })->with(['owner', 'admin', 'member']);
 
-test('an external sees an empty list, 404 for every project and 403 for create', function () {
+test('an external on no project sees an empty list, 404 for every project and 403 for create', function () {
     $company = makeCompany();
     $external = memberOf($company, 'external');
     $project = makeProject($company);
@@ -47,8 +48,8 @@ test('a disabled member is refused at the company door', function () {
 test('a member cannot archive or restore; an owner and an admin can', function (string $role, int $status) {
     $company = makeCompany();
     $person = memberOf($company, $role);
-    $live = makeProject($company);
-    $archived = makeProject($company);
+    $live = makeProject($company, ['people' => [$person]]);
+    $archived = makeProject($company, ['people' => [$person]]);
     inCompany($company, fn () => Project::query()->find($archived->id)?->delete());
     $headers = actingInCompany($person, $company);
 

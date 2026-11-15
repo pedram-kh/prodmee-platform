@@ -5,6 +5,7 @@ use App\Domain\Sicala\Provider\FakeProvider;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolFailed;
 use App\Domain\Slate\Models\CompanyProjectGenre;
+use App\Domain\Slate\Models\ProjectComment;
 use App\Domain\Slate\Sicala\Tools\GetProject;
 use App\Domain\Slate\Sicala\Tools\SearchProjects;
 use App\Domain\Tenancy\Models\Company;
@@ -66,8 +67,8 @@ test('search_projects finds the company\'s projects with labels in the person\'s
     $company = makeCompany();
     $member = memberOf($company, 'member', ['locale' => 'es']);
     $genre = inCompany($company, fn () => CompanyProjectGenre::query()->create(['name' => 'Wuxia']));
-    makeProject($company, ['title' => 'La frontera', 'stage' => 'packaging', 'format' => 'film', 'genre' => 'crime', 'budget_tier' => '5_10m']);
-    makeProject($company, ['title' => 'Espadas', 'format' => 'series', 'genre_option_id' => $genre->id]);
+    makeProject($company, ['people' => [$member], 'title' => 'La frontera', 'stage' => 'packaging', 'format' => 'film', 'genre' => 'crime', 'budget_tier' => '5_10m']);
+    makeProject($company, ['people' => [$member], 'title' => 'Espadas', 'format' => 'series', 'genre_option_id' => $genre->id]);
 
     $result = foundProjects($member, $company, ['query' => 'frontera']);
     $all = foundProjects($member, $company)->keyBy('title');
@@ -81,8 +82,8 @@ test('search_projects finds the company\'s projects with labels in the person\'s
 test('search_projects matches a format by code, label or company name, exactly', function () {
     $company = makeCompany();
     $member = memberOf($company);
-    makeProject($company, ['title' => 'A film', 'format' => 'film']);
-    makeProject($company, ['title' => 'A series', 'format' => 'series']);
+    makeProject($company, ['people' => [$member], 'title' => 'A film', 'format' => 'film']);
+    makeProject($company, ['people' => [$member], 'title' => 'A series', 'format' => 'series']);
 
     $titles = fn (string $format) => foundProjects($member, $company, ['format' => $format])->pluck('title')->all();
 
@@ -95,7 +96,7 @@ test('search_projects matches a format by code, label or company name, exactly',
 test('get_project returns the one-pager, the checklist as labels, links and recent comments', function () {
     $company = makeCompany();
     $member = memberOf($company, 'member', ['name' => 'Ana']);
-    $project = makeProject($company, ['title' => 'The Border', 'concept' => 'A thriller', 'notes' => 'Find a showrunner']);
+    $project = makeProject($company, ['people' => [$member], 'title' => 'The Border', 'concept' => 'A thriller', 'notes' => 'Find a showrunner']);
     $headers = actingInCompany($member, $company);
     putJson("/api/v1/projects/{$project->id}/checklist/dev_deck", ['done' => true], $headers)->assertOk();
     postJson("/api/v1/projects/{$project->id}/comments", ['body' => 'Strong logline'], $headers)->assertCreated();
@@ -116,7 +117,38 @@ test('get_project returns the one-pager, the checklist as labels, links and rece
         ->and(data_get($p, 'recentComments.0.text'))->toBe('Strong logline');
 });
 
-test('an external gets an empty search and not_found', function () {
+test('P2-02: search_projects and get_project for a member, an external and an owner', function () {
+    $company = makeCompany();
+    $owner = memberOf($company, 'owner', ['name' => 'Olga']);
+    $member = memberOf($company);
+    $external = memberOf($company, 'external');
+    $shared = makeProject($company, ['title' => 'Shared', 'notes' => 'Secret note', 'budget_tier' => '5_10m', 'origin' => 'external', 'people' => [$member, $external]]);
+    makeProject($company, ['title' => 'Owners only', 'budget_tier' => '1_3m']);
+    inCompany($company, fn () => ProjectComment::query()->create(['project_id' => $shared->id, 'author_id' => $owner->id, 'body' => 'internal']));
+
+    $titles = fn (User $u) => foundProjects($u, $company)->pluck('title')->sort()->values()->all();
+    expect($titles($owner))->toBe(['Owners only', 'Shared'])
+        ->and($titles($member))->toBe(['Shared'])
+        ->and($titles($external))->toBe(['Shared'])
+        ->and(foundProjects($member, $company)->first()['budget'] ?? null)->toBe('$5–10M')
+        ->and(foundProjects($external, $company)->first())->toHaveKey('budget', null);
+
+    $inside = readProject($member, $company, $shared->id);
+    $outside = readProject($external, $company, $shared->id);
+    expect(data_get($inside, 'internalNotes'))->toBe('Secret note')
+        ->and(data_get($inside, 'recentComments'))->toHaveCount(1)
+        ->and(data_get($outside, 'title'))->toBe('Shared')
+        ->and(data_get($outside, 'internalNotes'))->toBeNull()
+        ->and(data_get($outside, 'budget'))->toBeNull()
+        ->and(data_get($outside, 'origin'))->toBeNull()
+        ->and(data_get($outside, 'recentComments'))->toBe([])
+        ->and(json_encode($outside))->not->toContain('Secret note');
+    $ownersOnly = makeProject($company, ['title' => 'Later']);
+    expect(fn () => readProject($member, $company, $ownersOnly->id))->toThrow(ToolFailed::class, 'sicala.tool.not_found')
+        ->and(data_get(readProject($owner, $company, $ownersOnly->id), 'title'))->toBe('Later');
+});
+
+test('an external on no project gets an empty search and not_found', function () {
     $company = makeCompany();
     $external = memberOf($company, 'external');
     $project = makeProject($company);
@@ -148,11 +180,11 @@ function contextOfFirstRequest(FakeProvider $fake): mixed
     return json_decode(substr($text, (int) strpos($text, '{')), true);
 }
 
-test('the context includes currentProject only when the person can see it', function (string $role, bool $sees) {
+test('the context includes currentProject only when the person can see it', function (string $role, bool $on, bool $sees) {
     $fake = sicalaReady()->queue(['blocks' => [['text' => 'Noted.']]]);
     $company = makeCompany();
     $person = memberOf($company, $role);
-    $project = makeProject($company, ['title' => 'On screen', 'stage' => 'financing']);
+    $project = makeProject($company, ['title' => 'On screen', 'stage' => 'financing', 'people' => $on ? [$person] : []]);
     $headers = actingInCompany($person, $company);
     $id = sicalaConversation($headers, '/api/v1/company/sicala');
 
@@ -160,7 +192,13 @@ test('the context includes currentProject only when the person can see it', func
 
     expect(data_get(contextOfFirstRequest($fake), 'currentProject'))
         ->toBe($sees ? ['id' => $project->id, 'title' => 'On screen', 'stage' => 'financing', 'archived' => false] : null);
-})->with([['member', true], ['external', false]]);
+})->with([
+    'member on it' => ['member', true, true],
+    'member not on it' => ['member', false, false],
+    'external on it' => ['external', true, true],
+    'external not on it' => ['external', false, false],
+    'owner not on it' => ['owner', false, true],
+]);
 
 test('another company\'s project id in the message adds nothing to the context', function () {
     $fake = sicalaReady()->queue(['blocks' => [['text' => 'Noted.']]]);

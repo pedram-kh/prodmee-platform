@@ -8,15 +8,15 @@ use App\Domain\Slate\Services\ProjectAccess;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
- * Projects (P2-01, D3, D7). Visibility is ProjectAccess's one rule; every ability below starts from
- * it, so P2-02 narrows them all at once. Changing a project needs it to be live (not archived);
- * the actions answer 409 project_archived for an archived one, after the policy.
+ * Projects (P2-01, D3, D7; P2-02, D2–D5). Every ability on a project starts from ProjectAccess's
+ * one rule (the person sees this project); externals only read. Changing a project needs it to be
+ * live (not archived); the actions answer 409 project_archived for an archived one, after the policy.
  */
 final class ProjectPolicy
 {
     public function __construct(private readonly ProjectAccess $access) {}
 
-    /** Everyone with a membership may ask; an external gets an empty list (P7 = A). */
+    /** Everyone with a membership may ask; each sees the projects they are on (owners and admins: all). */
     public function viewAny(Authenticatable $user): bool
     {
         return true;
@@ -24,23 +24,36 @@ final class ProjectPolicy
 
     public function view(Authenticatable $user, Project $project): bool
     {
-        return $this->access->seesProjects();
+        return $this->access->sees($project);
     }
 
+    /** Owners, admins and members; the creator is put on the project (D3). */
     public function create(Authenticatable $user): bool
     {
-        return $this->access->seesProjects();
+        return $this->access->internal();
     }
 
-    /** Edit fields, move the stage, tick the checklist, comment, add and remove links. */
+    /** Edit fields, move the stage, tick the checklist, add and remove links: anyone internal on it. */
     public function update(Authenticatable $user, Project $project): bool
     {
-        return $this->access->seesProjects();
+        return $this->access->internal() && $this->access->sees($project);
+    }
+
+    /** Read and post internal comments: never an external (P3: the list answers 404 to them). */
+    public function comment(Authenticatable $user, Project $project): bool
+    {
+        return $this->update($user, $project);
+    }
+
+    /** Add and remove the project's people (D4). */
+    public function managePeople(Authenticatable $user, Project $project): bool
+    {
+        return $this->access->manages() && $this->access->sees($project);
     }
 
     public function archive(Authenticatable $user, Project $project): bool
     {
-        return $this->access->seesProjects() && $this->access->manages();
+        return $this->access->manages() && $this->access->sees($project);
     }
 
     public function restore(Authenticatable $user, Project $project): bool
@@ -48,10 +61,10 @@ final class ProjectPolicy
         return $this->archive($user, $project);
     }
 
-    /** The author, or an owner or admin (P9 = A). */
+    /** The author, or an owner or admin (P9 = A); internal and on the project either way. */
     public function deleteComment(Authenticatable $user, Project $project, ProjectComment $comment): bool
     {
-        return $this->access->seesProjects()
+        return $this->comment($user, $project)
             && ($comment->author_id === $user->getAuthIdentifier() || $this->access->manages());
     }
 }
