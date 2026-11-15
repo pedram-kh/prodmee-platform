@@ -13124,7 +13124,9 @@
                         "type": "string",
                         "enum": [
                             "internal",
-                            "external"
+                            "external",
+                            "partner_read",
+                            "partner_edit"
                         ]
                     },
                     "origin": {

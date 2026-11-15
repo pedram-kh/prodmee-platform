@@ -35,6 +35,6 @@ final class CompanyPolicy
     {
         $role = $this->current->role();
 
-        return $this->current->id() === $company->id && $role !== null ? CompanyRole::from($role) : null;
+        return $this->current->id() === $company->id && $role !== null ? CompanyRole::tryFrom($role) : null;
     }
 }

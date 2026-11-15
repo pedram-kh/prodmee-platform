@@ -1,5 +1,8 @@
 <?php
 
+use App\Domain\Slate\Models\PartnerProjectMember;
+use App\Domain\Slate\Models\ProjectCompany;
+use App\Domain\Tenancy\Models\CompanyPartnerCode;
 use App\Domain\Tenancy\Models\CompanySettings;
 use App\Domain\Tenancy\Models\Invitation;
 use App\Domain\Tenancy\Models\Membership;
@@ -135,7 +138,7 @@ test('the current company is set only by the setters listed in tenancy.md', func
     $allowed = [...tenancyListedFiles('Who sets the current company'), 'app/Support/Tenancy/CurrentCompany.php'];
     $offences = [];
     foreach (appSources() as $path => $source) {
-        if (preg_match('/->\s*(runAs|enterAsMember)\s*\(/', $source) === 1 && ! in_array($path, $allowed, true)) {
+        if (preg_match('/->\s*(runAs|enterAsMember|asPartner)\s*\(/', $source) === 1 && ! in_array($path, $allowed, true)) {
             $offences[] = $path;
         }
     }
@@ -159,7 +162,7 @@ test('quiet writes and builder escapes appear only in files listed under Write p
 });
 
 test('every company-owned model queries through CompanyBuilder', function () {
-    foreach ([Membership::class, Invitation::class, CompanySettings::class] as $class) {
+    foreach ([Membership::class, Invitation::class, CompanySettings::class, CompanyPartnerCode::class, ProjectCompany::class, PartnerProjectMember::class] as $class) {
         expect((new $class)->newQueryWithoutScopes())->toBeInstanceOf(CompanyBuilder::class);
     }
 });

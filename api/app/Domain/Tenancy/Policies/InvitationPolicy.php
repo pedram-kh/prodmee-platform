@@ -41,6 +41,6 @@ final class InvitationPolicy
     {
         $role = $this->current->role();
 
-        return $role === null ? null : CompanyRole::from($role);
+        return $role === null ? null : CompanyRole::tryFrom($role);
     }
 }

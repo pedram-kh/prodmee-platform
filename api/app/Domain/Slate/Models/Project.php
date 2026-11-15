@@ -3,6 +3,7 @@
 namespace App\Domain\Slate\Models;
 
 use App\Support\Tenancy\BelongsToCompany;
+use App\Support\Tenancy\PartnerGrant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,12 @@ use Illuminate\Support\Carbon;
 class Project extends Model
 {
     use BelongsToCompany, HasUuids, SoftDeletes;
+
+    /**
+     * P2-02 half 2: set by PartnerAccess on a project another company shares with the current one
+     * (never stored). Null for the current company's own projects.
+     */
+    public ?PartnerGrant $partnerGrant = null;
 
     /** The fields a person edits (UpdateProject); never stage, company or author. */
     public const EDITABLE = [

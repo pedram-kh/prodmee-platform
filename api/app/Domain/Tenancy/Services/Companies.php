@@ -6,6 +6,7 @@ use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
 use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Queries\MyCompanies;
+use App\Support\Tenancy\CompanyScope;
 
 /**
  * Companies, as other domains may read them (STANDARDS §5.1). `companies` is a platform-level table
@@ -105,6 +106,44 @@ final class Companies
         }
 
         return $roles;
+    }
+
+    /**
+     * Active roles of people in **another** company (P2-02 half 2, tenancy.md X5b, X5c): the owner's
+     * people on a shared project, seen by the partner, and the partner's people, seen by the owner.
+     * Only `company_user` (user id, role) of active memberships; no other column.
+     *
+     * @param  list<string>  $userIds
+     * @return array<string, string> user id => role
+     */
+    public function activeRolesIn(string $companyId, array $userIds): array
+    {
+        if ($userIds === []) {
+            return [];
+        }
+        $roles = [];
+        foreach (Membership::query()->withoutGlobalScope(CompanyScope::class)->where('company_id', $companyId)
+            ->whereIn('user_id', $userIds)->where('status', 'active')->get(['user_id', 'role']) as $m) {
+            $roles[$m->user_id] = $m->role->value;
+        }
+
+        return $roles;
+    }
+
+    /**
+     * The active owners and admins of **another** company (P2-02 half 2, tenancy.md X5e): who is told
+     * about a partnership on the other side.
+     *
+     * @return list<string> user ids
+     */
+    public function managerIdsOf(string $companyId): array
+    {
+        /** @var list<string> $ids */
+        $ids = Membership::query()->withoutGlobalScope(CompanyScope::class)->where('company_id', $companyId)
+            ->whereIn('role', ['owner', 'admin'])->where('status', 'active')
+            ->orderBy('created_at')->pluck('user_id')->all();
+
+        return $ids;
     }
 
     /**

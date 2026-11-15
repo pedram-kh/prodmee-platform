@@ -1,0 +1,338 @@
+<?php
+
+namespace App\Domain\Slate\Services;
+
+use App\Domain\Slate\Models\CompanyProjectFormat;
+use App\Domain\Slate\Models\CompanyProjectGenre;
+use App\Domain\Slate\Models\PartnerProjectMember;
+use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\ProjectCompany;
+use App\Domain\Slate\Models\ProjectMember;
+use App\Domain\Tenancy\Services\Companies;
+use App\Support\Tenancy\CompanyScope;
+use App\Support\Tenancy\CurrentCompany;
+use App\Support\Tenancy\PartnerGrant;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Database\Query\JoinClause;
+
+/**
+ * The co-production door (P2-02 half 2, tenancy.md X5a–X5d): the **only** reads of another
+ * company's rows for co-productions. Everything starts from an **active** grant of the current
+ * (partner) company, of an **active** owner company (C8); a partner's owners and admins see every
+ * project granted to it, its members only those they are on (D9), its externals none (P16 = B).
+ * Then only that project's row and its children, by the granted project id.
+ *
+ * It also gives the owner its partners' people on its own projects (X5c), and the partner its
+ * pending invitations (X5d, the C9 fields only).
+ */
+final class PartnerAccess
+{
+    private const PARTNER_MANAGERS = ['owner', 'admin'];
+
+    /** @var array<string, PartnerGrant>|null this request's grants, by project id */
+    private ?array $grants = null;
+
+    private ?string $grantsFor = null;
+
+    public function __construct(private readonly CurrentCompany $current, private readonly Companies $companies) {}
+
+    /**
+     * The current person's active grants, by project id (X5a). Empty inside setter S7, with no
+     * company, or for a role that has none (an external of the partner).
+     *
+     * @return array<string, PartnerGrant>
+     */
+    public function grants(): array
+    {
+        $key = $this->current->id().'|'.$this->current->userId().'|'.$this->current->role();
+        if ($this->grants !== null && $this->grantsFor === $key) {
+            return $this->grants;
+        }
+        $grants = [];
+        foreach ($this->activeGrants()->get() as $row) {
+            $grants[$row->project_id] = self::grantOf($row);
+        }
+        $this->grantsFor = $key;
+
+        return $this->grants = $grants;
+    }
+
+    /** The active grant for one project, or null (X5a). */
+    public function grantFor(string $projectId): ?PartnerGrant
+    {
+        return $this->grants()[strtolower($projectId)] ?? null;
+    }
+
+    /**
+     * C2: the grant read again inside the write's transaction, `FOR SHARE`, with the same rules
+     * (active, owner active, the person still on it). Null when it is gone.
+     */
+    public function lockActiveGrant(PartnerGrant $grant): ?PartnerGrant
+    {
+        $row = $this->activeGrants()->where('project_companies.id', $grant->grantId)->sharedLock()->first();
+
+        return $row === null ? null : self::grantOf($row);
+    }
+
+    /** A project shared with the current person, by id (archived included), carrying its grant; or null. */
+    public function find(string $id): ?Project
+    {
+        if (! preg_match('/^[0-9a-f-]{36}$/i', $id) || ($grant = $this->grantFor($id)) === null) {
+            return null;
+        }
+        $project = Project::query()->withoutGlobalScope(CompanyScope::class)->withTrashed()
+            ->where('company_id', $grant->ownerCompanyId)->whereKey($grant->projectId)->first();
+        if ($project !== null) {
+            $project->partnerGrant = $grant;
+        }
+
+        return $project;
+    }
+
+    /**
+     * The board and the list (P14 = A): the current company's projects the person may see, and the
+     * projects shared with them, in one query. Format and genre names and the checklist count are
+     * read with each row's own company (X5b).
+     *
+     * @return Builder<Project>
+     */
+    public function boardQuery(ProjectAccess $access): Builder
+    {
+        $companyId = $this->current->require();
+        $shared = array_keys($this->grants());
+
+        return Project::query()->withoutGlobalScope(CompanyScope::class)
+            ->where(function (Builder $q) use ($access, $companyId, $shared): void {
+                $q->where(fn (Builder $own) => $access->visible($own->where('projects.company_id', $companyId)));
+                if ($shared !== []) {
+                    $q->orWhereIn('projects.id', $shared);
+                }
+            })
+            ->with([
+                'formatOption' => fn ($q) => $q->withoutGlobalScope(CompanyScope::class),
+                'genreOption' => fn ($q) => $q->withoutGlobalScope(CompanyScope::class),
+            ])
+            ->withCount(['checklistItems as checklist_done' => fn (Builder $q) => $q->withoutGlobalScope(CompanyScope::class)->where('done', true)]);
+    }
+
+    /**
+     * Put the grant on each shared project of a page (rows of the board query).
+     *
+     * @param  iterable<Project>  $projects
+     */
+    public function attach(iterable $projects): void
+    {
+        $grants = $this->grants();
+        foreach ($projects as $project) {
+            if ($project->company_id !== $this->current->id() && isset($grants[$project->id])) {
+                $project->partnerGrant = $grants[$project->id];
+            }
+        }
+    }
+
+    /**
+     * A project's child rows (X5b): the current company's own as usual; for a shared project, the
+     * owner's rows of that project only.
+     *
+     * @template TModel of Model
+     *
+     * @param  class-string<TModel>  $model
+     * @return Builder<TModel>
+     */
+    public function rows(Project $project, string $model): Builder
+    {
+        $grant = $project->partnerGrant;
+        if ($grant === null) {
+            return $model::query()->where('project_id', $project->id);
+        }
+        $table = (new $model)->getTable();
+
+        return $model::query()->withoutGlobalScope(CompanyScope::class)
+            ->where($table.'.company_id', $grant->ownerCompanyId)->where($table.'.project_id', $grant->projectId);
+    }
+
+    /** A shared project's own format and genre options (their names; X5b). */
+    public function loadOptions(Project $project): void
+    {
+        $grant = $project->partnerGrant;
+        if ($grant === null) {
+            $project->loadMissing(['formatOption', 'genreOption']);
+
+            return;
+        }
+        $project->setRelation('formatOption', $project->format_option_id === null ? null
+            : CompanyProjectFormat::query()->withoutGlobalScope(CompanyScope::class)->where('company_id', $grant->ownerCompanyId)->find($project->format_option_id));
+        $project->setRelation('genreOption', $project->genre_option_id === null ? null
+            : CompanyProjectGenre::query()->withoutGlobalScope(CompanyScope::class)->where('company_id', $grant->ownerCompanyId)->find($project->genre_option_id));
+    }
+
+    /**
+     * Everyone on these projects, both companies (P12 = A), in the order they were added:
+     * [projectId => list of [userId, role]] for people with an active membership of their own
+     * company. Own projects: the company's people and its active partners' people (X5c). Shared
+     * projects: the owner's people (X5b) and the partner's own people on that partnership.
+     *
+     * @param  list<Project>  $projects
+     * @return array<string, list<array{userId: string, role: string}>>
+     */
+    public function people(array $projects): array
+    {
+        $own = [];
+        $shared = [];
+        foreach ($projects as $p) {
+            if ($p->partnerGrant === null) {
+                $own[] = $p->id;
+            } else {
+                $shared[] = $p;
+            }
+        }
+        /** @var list<array{projectId: string, userId: string, companyId: string, at: string}> $rows */
+        $rows = [];
+        if ($own !== []) {
+            foreach (ProjectMember::query()->whereIn('project_id', $own)->get(['project_id', 'user_id', 'company_id', 'created_at']) as $r) {
+                $rows[] = ['projectId' => $r->project_id, 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at];
+            }
+            foreach (PartnerProjectMember::query()->withoutGlobalScope(CompanyScope::class)
+                ->join('project_companies', 'project_companies.id', '=', 'partner_project_members.partnership_id')
+                ->where('project_companies.company_id', $this->current->require())
+                ->whereIn('project_companies.project_id', $own)->where('project_companies.status', 'active')
+                ->get(['project_companies.project_id', 'partner_project_members.user_id', 'partner_project_members.company_id', 'partner_project_members.created_at']) as $r) {
+                $rows[] = ['projectId' => self::text($r->getAttribute('project_id')), 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at];
+            }
+        }
+        foreach ($shared as $p) {
+            $grant = $p->partnerGrant;
+            assert($grant !== null);
+            foreach (ProjectMember::query()->withoutGlobalScope(CompanyScope::class)->where('company_id', $grant->ownerCompanyId)
+                ->where('project_id', $grant->projectId)->get(['user_id', 'company_id', 'created_at']) as $r) {
+                $rows[] = ['projectId' => $p->id, 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at];
+            }
+            foreach (PartnerProjectMember::query()->where('partnership_id', $grant->grantId)->get(['user_id', 'company_id', 'created_at']) as $r) {
+                $rows[] = ['projectId' => $p->id, 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at];
+            }
+        }
+        usort($rows, fn (array $a, array $b) => strcmp($a['at'], $b['at']));
+
+        $byCompany = [];
+        foreach ($rows as $r) {
+            $byCompany[$r['companyId']][$r['userId']] = $r['userId'];
+        }
+        $roles = [];
+        foreach ($byCompany as $companyId => $userIds) {
+            $roles[$companyId] = $companyId === $this->current->id()
+                ? $this->companies->activeRoles(array_values($userIds))
+                : $this->companies->activeRolesIn($companyId, array_values($userIds));
+        }
+
+        $people = [];
+        foreach ($rows as $r) {
+            $role = $roles[$r['companyId']][$r['userId']] ?? null;
+            if ($role !== null) {
+                $people[$r['projectId']][$r['userId']] = ['userId' => $r['userId'], 'role' => $role];
+            }
+        }
+
+        return array_map(fn (array $list) => array_values($list), $people);
+    }
+
+    /**
+     * The current company's pending invitations (X5d): only what C9 allows before acceptance.
+     *
+     * @return list<array{id: string, ownerCompanyId: string, projectTitle: string, invitedBy: string|null, access: string, invitedAt: string}>
+     */
+    public function pendingInvitations(): array
+    {
+        $rows = ProjectCompany::query()->withoutGlobalScope(CompanyScope::class)
+            ->join('companies as owner', 'owner.id', '=', 'project_companies.company_id')
+            ->join('projects', fn (JoinClause $j) => $j->on('projects.id', '=', 'project_companies.project_id')->on('projects.company_id', '=', 'project_companies.company_id'))
+            ->where('project_companies.partner_company_id', $this->current->require())
+            ->where('project_companies.status', 'invited')->where('owner.status', 'active')
+            ->orderByDesc('project_companies.created_at')->orderByDesc('project_companies.id')
+            ->get(['project_companies.id', 'project_companies.company_id', 'projects.title', 'project_companies.invited_by', 'project_companies.access', 'project_companies.created_at']);
+
+        $list = [];
+        foreach ($rows as $r) {
+            $list[] = [
+                'id' => $r->id,
+                'ownerCompanyId' => $r->company_id,
+                'projectTitle' => self::text($r->getAttribute('title')),
+                'invitedBy' => $r->invited_by,
+                'access' => $r->access,
+                'invitedAt' => $r->created_at->toIso8601ZuluString(),
+            ];
+        }
+
+        return $list;
+    }
+
+    /**
+     * One pending invitation of the current company, locked for the decision (X5d), or null.
+     */
+    public function pendingInvitation(string $id): ?ProjectCompany
+    {
+        if (! preg_match('/^[0-9a-f-]{36}$/i', $id)) {
+            return null;
+        }
+
+        return ProjectCompany::query()->withoutGlobalScope(CompanyScope::class)
+            ->join('companies as owner', 'owner.id', '=', 'project_companies.company_id')
+            ->where('project_companies.partner_company_id', $this->current->require())
+            ->where('owner.status', 'active')
+            ->whereKey($id)->lockForUpdate()->first(['project_companies.*']);
+    }
+
+    /** Whether the project behind a partnership is archived (X5d: accepting waits for a restore, C5). */
+    public function projectArchived(ProjectCompany $partnership): bool
+    {
+        $deleted = Project::query()->withoutGlobalScope(CompanyScope::class)->withTrashed()
+            ->where('company_id', $partnership->company_id)->whereKey($partnership->project_id)->value('deleted_at');
+
+        return $deleted !== null;
+    }
+
+    /**
+     * The current company's own partnership for a shared project, locked (leaving, C2), or null.
+     */
+    public function lockPartnership(PartnerGrant $grant): ?ProjectCompany
+    {
+        return ProjectCompany::query()->withoutGlobalScope(CompanyScope::class)
+            ->where('partner_company_id', $this->current->require())->whereKey($grant->grantId)->lockForUpdate()->first();
+    }
+
+    /** @return Builder<ProjectCompany> */
+    private function activeGrants(): Builder
+    {
+        $companyId = $this->current->id();
+        $userId = $this->current->userId();
+        $role = $this->current->role();
+        $query = ProjectCompany::query()->withoutGlobalScope(CompanyScope::class)
+            ->join('companies as owner', 'owner.id', '=', 'project_companies.company_id')
+            ->where('project_companies.status', 'active')->where('owner.status', 'active')
+            ->select('project_companies.*');
+        if ($companyId === null || $userId === null || $this->current->partnerGrant() !== null
+            || ! in_array($role, ['owner', 'admin', 'member'], true)) {
+            return $query->whereRaw('false');
+        }
+        $query->where('project_companies.partner_company_id', $companyId);
+        if (! in_array($role, self::PARTNER_MANAGERS, true)) {
+            $query->whereExists(fn (QueryBuilder $on) => $on->from('partner_project_members')
+                ->where('partner_project_members.company_id', $companyId)
+                ->whereColumn('partner_project_members.partnership_id', 'project_companies.id')
+                ->where('partner_project_members.user_id', $userId));
+        }
+
+        return $query;
+    }
+
+    private static function text(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
+    }
+
+    private static function grantOf(ProjectCompany $row): PartnerGrant
+    {
+        return new PartnerGrant($row->id, $row->company_id, $row->project_id, $row->partner_company_id, $row->access);
+    }
+}

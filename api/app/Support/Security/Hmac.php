@@ -22,6 +22,12 @@ final class Hmac
         return self::make('login-code|'.$normalisedEmail.'|'.$code);
     }
 
+    /** HMAC of a normalised company partner code (P2-02 half 2, D7): the code is never stored in clear. */
+    public static function partnerCode(string $normalisedCode): string
+    {
+        return self::make('partner-code|'.$normalisedCode);
+    }
+
     private static function make(string $message): string
     {
         return hash_hmac('sha256', $message, self::key());

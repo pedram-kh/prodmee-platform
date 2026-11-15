@@ -654,6 +654,8 @@ export type ProjectDetailResourceAudience =
 export const ProjectDetailResourceAudience = {
   internal: 'internal',
   external: 'external',
+  partner_read: 'partner_read',
+  partner_edit: 'partner_edit',
 } as const
 
 /**

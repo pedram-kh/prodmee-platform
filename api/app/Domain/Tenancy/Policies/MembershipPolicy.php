@@ -62,6 +62,6 @@ final class MembershipPolicy
     {
         $role = $this->current->role();
 
-        return $role === null ? null : CompanyRole::from($role);
+        return $role === null ? null : CompanyRole::tryFrom($role);
     }
 }

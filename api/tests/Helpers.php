@@ -13,7 +13,9 @@ use App\Domain\Platform\Storage\ObjectStore;
 use App\Domain\Sicala\Models\Message;
 use App\Domain\Sicala\Provider\FakeProvider;
 use App\Domain\Sicala\Services\ToolContext;
+use App\Domain\Slate\Models\PartnerProjectMember;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\ProjectCompany;
 use App\Domain\Slate\Models\ProjectMember;
 use App\Domain\Tenancy\Mail\InvitationMail;
 use App\Domain\Tenancy\Models\Company;
@@ -452,4 +454,24 @@ function onProject(Project $project, User ...$people): void
             ProjectMember::query()->create(['project_id' => $project->id, 'user_id' => $person->id]);
         }
     });
+}
+
+/**
+ * A partnership on a project (P2-02 half 2), written as the accept action would leave it: the owner
+ * company owns the row. `people`: the partner's own people on it (partner_project_members).
+ *
+ * @param  list<User>  $people
+ */
+function makePartnership(Project $project, Company $partner, string $access = 'read', string $status = 'active', array $people = []): ProjectCompany
+{
+    $row = inCompany($project->company_id, fn () => ProjectCompany::query()->create([
+        'project_id' => $project->id, 'partner_company_id' => $partner->id, 'access' => $access, 'status' => $status,
+    ]));
+    inCompany($partner, function () use ($row, $people) {
+        foreach ($people as $person) {
+            PartnerProjectMember::query()->create(['partnership_id' => $row->id, 'user_id' => $person->id]);
+        }
+    });
+
+    return $row;
 }

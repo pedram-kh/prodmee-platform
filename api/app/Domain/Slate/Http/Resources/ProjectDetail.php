@@ -18,7 +18,7 @@ final readonly class ProjectDetail
      * @param  list<ProjectChecklistItem>  $checklist
      * @param  list<ProjectLink>  $links
      * @param  array<string, AccountRef>  $people
-     * @param  'internal'|'external'  $audience
+     * @param  'internal'|'external'|'partner_read'|'partner_edit'  $audience
      * @param  array{update: bool, comment: bool, managePeople: bool, archive: bool, restore: bool}  $can
      */
     public function __construct(

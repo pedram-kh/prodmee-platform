@@ -26,6 +26,11 @@ final class ProjectAccess
 
     public const EXTERNAL = 'external';
 
+    /** P2-02 half 2 (D11): a co-producing company's audiences, only ever from a grant, never from a role. */
+    public const PARTNER_READ = 'partner_read';
+
+    public const PARTNER_EDIT = 'partner_edit';
+
     private const INTERNAL_ROLES = ['owner', 'admin', 'member'];
 
     private const MANAGERS = ['owner', 'admin'];
@@ -43,6 +48,12 @@ final class ProjectAccess
      */
     public function visible(Builder $query): Builder
     {
+        // Setter S7 (C1): bound to the granted project; nothing else of the owner company.
+        if (($grant = $this->current->partnerGrant()) !== null) {
+            $query->where('projects.id', $grant->projectId);
+
+            return $query;
+        }
         if ($this->manages()) {
             return $query;
         }
@@ -66,6 +77,9 @@ final class ProjectAccess
         if ($project->company_id !== $this->current->id()) {
             return false;
         }
+        if (($grant = $this->current->partnerGrant()) !== null) {
+            return $project->id === $grant->projectId;
+        }
         if ($this->manages()) {
             return true;
         }
@@ -79,16 +93,40 @@ final class ProjectAccess
     /**
      * How the current person sees a project they can see: `internal` (owner, admin, a member on it)
      * or `external` (an external on it: read-only, no notes, budget, origin or comments; D5).
-     * Half 2 adds the partner audiences.
+     * A shared project (half 2) is `partner_read` or `partner_edit`, **from its grant only**: the
+     * grant PartnerAccess put on the project, or the one setter S7 runs under.
      *
      * Fails closed (P2-02 review R1): only owner, admin and member are internal. Any other or
-     * missing role gets the most restrictive audience.
+     * missing role, `partner` included, gets the most restrictive audience.
      *
-     * @return 'internal'|'external'
+     * @return 'internal'|'external'|'partner_read'|'partner_edit'
      */
-    public function audience(): string
+    public function audience(?Project $project = null): string
     {
+        $grant = $this->current->partnerGrant() ?? $project?->partnerGrant;
+        if ($grant !== null && ($project === null || $project->id === $grant->projectId)) {
+            return $grant->edits() ? self::PARTNER_EDIT : self::PARTNER_READ;
+        }
+
         return in_array($this->current->role(), self::INTERNAL_ROLES, true) ? self::INTERNAL : self::EXTERNAL;
+    }
+
+    /** Internal notes and origin: the project's own company only (D5, D11). */
+    public static function seesNotes(string $audience): bool
+    {
+        return $audience === self::INTERNAL;
+    }
+
+    /** Budget tier: the company and its partners, never externals (D5, D11). */
+    public static function seesBudget(string $audience): bool
+    {
+        return in_array($audience, [self::INTERNAL, self::PARTNER_READ, self::PARTNER_EDIT], true);
+    }
+
+    /** Comments: the company and partners with edit (D11). */
+    public static function seesComments(string $audience): bool
+    {
+        return in_array($audience, [self::INTERNAL, self::PARTNER_EDIT], true);
     }
 
     /** Owners, admins and members (not externals): create projects and read the company's formats and genres. */
