@@ -1,6 +1,6 @@
 # P2-02 plan — project access and co-productions
 
-Status: Plan, awaiting Claude's clearance and Pedram's rulings on P1–P18 · 2026-11-15 · Author:
+Status: **Half 1 cleared with conditions** (C6, C7); half 2 cleared in outline only (addendum after half 1 is pushed: C1, C2, C5) · 2026-11-15 · Author:
 Claude Code · Branch `chunk/p2-02-access` · Inventory and rulings Q1–Q19: `P2-02-inventory.md`
 
 PROD-DATA RISK: NONE — no environment exists; new empty tables only; no existing row written; no
@@ -134,11 +134,23 @@ existing table altered (the company code lives in a new table, P5).
 **`project_members`** (C): `id`, `company_id`, `project_id`, `user_id`, `added_by?` → users (null on
 delete), `created_at`, `updated_at`.
 - (`company_id`, `project_id`) → `projects(company_id, id)` restrict (as comments and links).
-- (`company_id`, `user_id`) → `company_user(company_id, user_id)` restrict: **the database refuses a
-  person who is not a membership of that company** (D4). Active status is the action's check, and
-  the visibility rule only ever runs for an active membership (the company door refuses others, D6).
+- `user_id` → `users` (restrict). **Not** a composite key to `company_user` (C6, below): the add
+  action checks that the person has an **active** membership of the company (D4), and the visibility
+  rule only ever runs for an active membership, because the company door refuses everyone else (D6).
 - Unique (`project_id`, `user_id`); index (`company_id`, `user_id`, `project_id`) for "my projects".
 - **No `relation` column** (P1): `member` or `external` is the membership's role, read when needed.
+- **C6 — when a `company_user` row is deleted.** Memberships **are** hard-deleted: leaving a company
+  deletes the row (`api/app/Domain/Tenancy/Actions/LeaveCompany.php:45`; `Membership` has no soft
+  delete, `api/app/Domain/Tenancy/Models/Membership.php:24`). A composite key from `project_members`
+  to `company_user` would therefore make leaving fail (restrict) for anyone on a project, or delete
+  their rows (cascade), which D6 forbids. So: no key to `company_user`; the person's
+  `project_members` rows **stay** when they leave and give nothing (they cannot enter the company).
+  If they join the company again, the rows give access again (D6's intent). Disabling a membership
+  keeps both the membership and the rows (`SetCurrentCompany.php:59-60` refuses the person). Tests:
+  `a person who leaves keeps their project rows, which give nothing; rejoining restores access`;
+  `a disabled membership's rows give nothing; re-enabled, they give access again`. A person from
+  another company still cannot be added: the action requires an active membership of this company
+  (API 422), tested "same person, other company".
 - Removing a person deletes the row (P2) and records `project.person_removed`.
 
 ### The rule
@@ -303,7 +315,9 @@ $project)` helper), so it keeps testing what it tested; the visibility change ge
 - Sícala: `search_projects and get_project for a member, an external and an owner`.
 
 **Half 2:**
-- `an unknown code and a valid code answer the same way; nothing is created for an unknown code`;
+- `an unknown code answers 422 code_not_recognised and creates nothing; a valid code creates one
+  invitation; failed attempts are logged and limited to 10 per company per hour` (D7 amendment a);
+- `the partner's owners and admins accept, decline and leave; its members cannot` (D7 amendment b);
 - `a partner sees nothing before acceptance, after decline, after removal and after leaving`;
 - `a third company sees nothing of a shared project` (API, tools, context);
 - `a read-only partner cannot write (each write route); a partner with edit can edit fields,
@@ -327,8 +341,9 @@ Half 1: the member clause of `visible` removed; the policy back to role-only; no
 externals; the comments route open to externals; the creator not added; a member allowed to manage
 people; the composite key to `company_user` dropped. Half 2: the grant's `status = active` removed;
 the partner table's composite key on the partnership dropped; S7 used outside a listed action; a
-read-only partner's write allowed; comments shown to a read-only partner; the code response
-different for an unknown code; a third company's request through `PartnerAccess`.
+read-only partner's write allowed; comments shown to a read-only partner; the code-attempt rate limit
+removed; a partner's member allowed to accept; a third company's request through `PartnerAccess`;
+and C1's one break-revert per internal check (below).
 
 ## Translation keys (EN and ES, about 90)
 
@@ -423,7 +438,9 @@ subjects and bodies), `activity.events.project.person_added|person_removed`,
   (Recommended.)
 - B) Shared projects in a separate column or list.
 
-**P15 — Seeding a member and an external for tests and e2e.**
+**P15 — Seeding a member and an external for tests and e2e.** (C7: the command refuses to run when
+the environment is production, `RuntimeException` before any query; test `company:add-member
+refuses in production`.)
 - A) **`company:add-member` (an existing account; `--dry-run`), for seeds only.** (Recommended:
   STANDARDS §2.3; the invitation flow stays the product's way.)
 - B) The e2e invites through the UI each run.
@@ -454,3 +471,37 @@ subjects and bodies), `activity.events.project.person_added|person_removed`,
 - A partner's members on a shared project's comments are one thread with the owner's (Q15).
 - TD-054 (500 cap) now covers a partner's union too.
 - TD-053 closes with half 1 (the people filter) and half 2 (the co-prod filter).
+
+---
+
+## Rulings and conditions (2026-11-15)
+
+**Rulings (Pedram):** P1–P15 A · **P16 B** (a partner adds its members only, not its externals) ·
+P17 A · P18 A.
+
+**Amendments to D7 (Claude):**
+- (a) An unknown code may answer `422 code_not_recognised`; the protection is the 60-bit code and the
+  rate limit (P7); failed attempts are logged.
+- (b) The partner's owners **and admins** accept, decline and leave.
+- P6 = A stays: no company name on a pending or declined invitation.
+
+**Conditions:**
+- **C6 (half 1)** — what happens to `project_members` when a `company_user` row is deleted: answered
+  in the half 1 design above (memberships are hard-deleted on leave; no key to `company_user`; rows
+  kept, giving nothing).
+- **C7 (half 1)** — `company:add-member` refuses to run in production, with a test: answered under P15.
+- **C1 (half 2 addendum)** — inside `asPartner`, `CurrentCompany::role()` returns a distinct `partner`
+  value that no internal check accepts (`ProjectAccess::seesProjects`, `manages`, every policy); the
+  person's role at the partner is a separate accessor. The setter is bound to the granted project id.
+  Tests: a partner owner with edit, inside S7, cannot archive, manage people or options, delete
+  another's comment, or reach any other project of the owner company. One break-revert for each.
+- **C2 (half 2 addendum)** — the grant (status active; access edit for a write) is re-read inside the
+  write's transaction; a test where the owner removes the partner while a write waits.
+- **C5 (half 2 addendum)** — what a partner sees of an archived project; what archive and restore do
+  to a partnership.
+
+The kickoff message named C1, C2, C5, C6 and C7 and asked for "the half 2 test and break-revert lines
+that C3 changes"; C3's text (and C4's) was not in the message. I took C3 to be D7 amendment (a) — the
+unknown-code answer — and changed the half 2 test and break-revert lines for it above. Claude to
+confirm or send C3 and C4.
+
