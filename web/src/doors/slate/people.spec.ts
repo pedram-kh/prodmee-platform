@@ -64,6 +64,7 @@ const filters = (patch: Partial<ProjectFilters> = {}): ProjectFilters => ({
   budget: '',
   stage: '',
   archived: false,
+  coprod: '',
   people: [],
   ...patch,
 })

@@ -24,7 +24,9 @@ import {
 import ProjectChecklist from './ProjectChecklist.vue'
 import ProjectComments from './ProjectComments.vue'
 import ProjectLinks from './ProjectLinks.vue'
+import ProjectPartners from './ProjectPartners.vue'
 import ProjectPeople from './ProjectPeople.vue'
+import SharedProjectPanel from './SharedProjectPanel.vue'
 import { useSlateLabels } from './labels'
 import { useSlateStore } from './slateStore'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
@@ -58,6 +60,12 @@ const state = ref<'loading' | 'ready' | 'missing' | 'error'>('loading')
 const busy = ref(false)
 const id = computed(() => String(route.params.projectId ?? ''))
 const external = computed(() => project.value?.audience === 'external')
+// P2-02 half 2 (D11): a partner company sees the budget, never notes or origin.
+const internal = computed(() => project.value?.audience === 'internal')
+// "Owner × Partner" under the title (prototype _coLine, 2472).
+const coLine = computed(() =>
+  project.value?.sharedBy ? `${project.value.sharedBy.name} × ${company.active?.name ?? ''}` : '',
+)
 // Walk F5: back to the board or the list the person came from (with its filters); the board on a
 // direct load.
 const back = computed(() =>
@@ -226,6 +234,10 @@ async function restore(): Promise<void> {
             <PmBadge v-if="project.archivedAt">{{ t('slate.project.archivedBadge') }}</PmBadge>
           </p>
           <h2 class="sheet__title">{{ project.title }}</h2>
+          <p v-if="coLine" class="sheet__co mono" data-test="project-coline">{{ coLine }}</p>
+          <PmBadge v-else-if="project.coprod" tone="info" data-test="project-coprod">{{
+            t('partners.coprod')
+          }}</PmBadge>
         </header>
         <div class="sheet__body">
           <blockquote v-if="project.tagline || project.logline" class="sheet__hook">
@@ -276,7 +288,7 @@ async function restore(): Promise<void> {
               <dt class="mono">{{ t('slate.project.sections.budget') }}</dt>
               <dd class="sheet__budget">{{ labels.budget(project.budgetTier) || '—' }}</dd>
             </div>
-            <div v-if="!external" class="sheet__notes">
+            <div v-if="internal" class="sheet__notes">
               <dt class="mono">{{ t('slate.project.sections.notes') }}</dt>
               <dd>{{ project.notes ?? '—' }}</dd>
             </div>
@@ -284,7 +296,9 @@ async function restore(): Promise<void> {
         </div>
       </article>
 
+      <SharedProjectPanel v-if="project.sharedBy" :project="project" />
       <ProjectPeople :project="project" />
+      <ProjectPartners v-if="project.can.managePartners" :project="project" @changed="load" />
       <ProjectChecklist :project="project" @changed="project = $event" />
       <ProjectLinks :project="project" @changed="project = $event" />
       <ProjectComments v-if="project.can.comment" :project="project" />
@@ -335,6 +349,13 @@ async function restore(): Promise<void> {
   font-size: var(--fs-2xl);
   font-weight: var(--fw-heavy);
   line-height: var(--lh-tight);
+}
+.sheet__co {
+  margin: 0;
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
 }
 .sheet__body {
   display: grid;

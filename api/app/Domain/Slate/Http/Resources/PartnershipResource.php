@@ -23,11 +23,22 @@ final class PartnershipResource extends JsonResource
             'id' => $r->id,
             'status' => $r->status,
             'access' => $r->access,
-            'partner' => $v->partnerName === null ? null : ['id' => $r->partner_company_id, 'name' => $v->partnerName],
+            'partner' => self::partner($v),
             'invitedAt' => $r->created_at->toIso8601ZuluString(),
             'decidedAt' => $r->decided_at?->toIso8601ZuluString(),
             'endedAt' => $r->ended_at?->toIso8601ZuluString(),
             'endedBy' => $r->ended_by,
         ];
+    }
+
+    /** @return array{id: string, name: string}|null */
+    private static function partner(PartnershipView $v): ?array
+    {
+        $name = $v->partnerName;
+        if ($name === null) {
+            return null;
+        }
+
+        return ['id' => $v->row->partner_company_id, 'name' => $name];
     }
 }

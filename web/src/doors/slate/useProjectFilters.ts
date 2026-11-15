@@ -12,11 +12,23 @@ export interface ProjectFilters {
   budget: string
   stage: string
   archived: boolean
+  /** P2-02 half 2 (D12): `yes` co-productions only, `no` your own without a partner. */
+  coprod: string
   /** P2-02 (D12): user ids; a project must have every one of them (AND). In the address as `people=a,b`. */
   people: string[]
 }
 
-const KEYS = ['q', 'format', 'genre', 'origin', 'budget', 'stage', 'archived', 'people'] as const
+const KEYS = [
+  'q',
+  'format',
+  'genre',
+  'origin',
+  'budget',
+  'stage',
+  'archived',
+  'coprod',
+  'people',
+] as const
 
 function text(query: LocationQuery, key: string): string {
   const value = query[key]
@@ -35,6 +47,7 @@ export function useProjectFilters() {
     budget: text(route.query, 'budget'),
     stage: text(route.query, 'stage'),
     archived: text(route.query, 'archived') === '1',
+    coprod: text(route.query, 'coprod'),
     people: text(route.query, 'people').split(',').filter(Boolean),
   }))
 
@@ -78,6 +91,7 @@ export function filterParams(f: ProjectFilters): V1ProjectsIndexParams {
   if (f.budget) params['filter[budgetTier]'] = f.budget
   if (f.stage) params['filter[stage]'] = f.stage
   if (f.archived) params['filter[archived]'] = 'only'
+  if (f.coprod) params['filter[coprod]'] = f.coprod
   if (f.people.length) params['filter[people][]'] = f.people
   return params as V1ProjectsIndexParams
 }

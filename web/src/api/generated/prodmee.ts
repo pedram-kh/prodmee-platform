@@ -602,8 +602,7 @@ export interface PartnerInvitationResource {
  */
 export type PartnershipResourcePartner = {
   id: string
-  /** @nullable */
-  name: string | null
+  name: string
 } | null
 
 export interface PartnershipResource {

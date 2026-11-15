@@ -1058,7 +1058,11 @@
       "people": "Personas",
       "peopleCount": "Personas · {count}",
       "peopleHint": "Proyectos con todas las personas marcadas",
-      "noPeople": "Todavía no hay nadie por quien filtrar."
+      "noPeople": "Todavía no hay nadie por quien filtrar.",
+      "coprod": "Coproducción",
+      "anyCoprod": "Propios y compartidos",
+      "coprodYes": "Coproducciones",
+      "coprodNo": "Solo propios"
     },
     "list": {
       "title": "Proyectos",
@@ -1199,5 +1203,68 @@
       "removeConfirm": "{name} dejará de ver «{title}», salvo que sea propietario o administrador.",
       "removed": "{name} quitado del proyecto"
     }
+  },
+  "partners": {
+    "title": "Empresas coproductoras",
+    "text": "Invita a una empresa con el código de socio que te den sus propietarios. No se comparte nada hasta que lo acepten; tú mantienes el control del proyecto.",
+    "loadFailed": "No se pudieron cargar las empresas socias.",
+    "none": "Ninguna empresa coproduce este proyecto.",
+    "pendingName": "Invitación pendiente",
+    "declinedName": "Invitación rechazada",
+    "invite": "Invitar",
+    "invited": "Invitación enviada. La empresa la verá cuando sus propietarios abran Prodmee.",
+    "notRecognised": "Ninguna empresa tiene este código. Compruébalo con la empresa.",
+    "alreadyOn": "Esa empresa ya está invitada o coproduce este proyecto.",
+    "tooMany": "Demasiados códigos probados. Vuelve a intentarlo dentro de una hora.",
+    "withdraw": "Retirar",
+    "withdrawTitle": "¿Retirar la invitación?",
+    "withdrawConfirm": "La empresa ya no podrá aceptarla.",
+    "withdrawLabel": "Retirar la invitación",
+    "remove": "Quitar",
+    "removeTitle": "¿Quitar a la empresa socia?",
+    "removeConfirm": "{name} dejará de ver «{title}» de inmediato.",
+    "removeLabel": "Quitar a {name}",
+    "accessFor": "Acceso de {name}",
+    "coprod": "Coprod",
+    "status": {
+      "invited": "Pendiente",
+      "active": "Activa",
+      "declined": "Rechazada",
+      "removed": "Terminada"
+    },
+    "access": {
+      "label": "Acceso",
+      "read": "Puede leer",
+      "edit": "Puede editar"
+    },
+    "code": {
+      "title": "Código de socio",
+      "text": "Da este código a una empresa que quiera invitar a la tuya a coproducir un proyecto. Nadie puede buscar empresas en Prodmee.",
+      "loadFailed": "No se pudo cargar el código.",
+      "make": "Crear un código",
+      "rotate": "Cambiar el código",
+      "rotateTitle": "¿Cambiar el código de socio?",
+      "rotateConfirm": "El código actual dejará de funcionar. Las invitaciones ya enviadas siguen.",
+      "made": "Nuevo código de socio listo",
+      "label": "Código de socio"
+    },
+    "sharedRead": "Compartido por {owner} · puedes leerlo",
+    "sharedEdit": "Compartido por {owner} · puedes editarlo",
+    "leave": "Dejar la coproducción",
+    "leaveTitle": "¿Dejar esta coproducción?",
+    "leaveConfirm": "Tu empresa dejará de ver «{title}». {owner} puede volver a invitarte.",
+    "left": "Dejaste la coproducción de «{title}»",
+    "yourPeople": "Tu gente en este proyecto",
+    "yourPeopleNone": "Tus propietarios y administradores lo ven; añade a los miembros que trabajan en él.",
+    "addYourPerson": "Añadir a uno de tus miembros",
+    "invitationsTitle": "{count} invitación de coproducción | {count} invitaciones de coproducción",
+    "invitationLine": "{owner} te invita a coproducir «{title}» ({access}) · enviada por {by} el {date}",
+    "someone": "alguien",
+    "accept": "Aceptar",
+    "accepted": "«{title}» ya está en tu tablero",
+    "acceptArchived": "Este proyecto está archivado. Podrás aceptarlo cuando se restaure.",
+    "decline": "Rechazar",
+    "declineTitle": "¿Rechazar la invitación?",
+    "declineConfirm": "No se compartirá nada de «{title}». {owner} verá que se rechazó."
   }
 }

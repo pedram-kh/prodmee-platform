@@ -1058,7 +1058,11 @@
       "people": "People",
       "peopleCount": "People · {count}",
       "peopleHint": "Projects with everyone ticked",
-      "noPeople": "No one to filter by yet."
+      "noPeople": "No one to filter by yet.",
+      "coprod": "Co-production",
+      "anyCoprod": "Own and shared",
+      "coprodYes": "Co-productions",
+      "coprodNo": "Own only"
     },
     "list": {
       "title": "Projects",
@@ -1199,5 +1203,68 @@
       "removeConfirm": "{name} will no longer see “{title}” unless they are an owner or an admin.",
       "removed": "{name} removed from the project"
     }
+  },
+  "partners": {
+    "title": "Co-producing companies",
+    "text": "Invite a company with the partner code its owners give you. Nothing is shared until its owners accept; you keep control of the project.",
+    "loadFailed": "The partner companies could not be loaded.",
+    "none": "No company co-produces this project.",
+    "pendingName": "Invitation pending",
+    "declinedName": "Invitation declined",
+    "invite": "Invite",
+    "invited": "Invitation sent. The company sees it once its owners open Prodmee.",
+    "notRecognised": "No company has this code. Check it with the company.",
+    "alreadyOn": "That company is already invited or co-producing this project.",
+    "tooMany": "Too many codes tried. Try again in an hour.",
+    "withdraw": "Withdraw",
+    "withdrawTitle": "Withdraw the invitation?",
+    "withdrawConfirm": "The company will no longer be able to accept it.",
+    "withdrawLabel": "Withdraw the invitation",
+    "remove": "Remove",
+    "removeTitle": "Remove the partner?",
+    "removeConfirm": "{name} will stop seeing “{title}” at once.",
+    "removeLabel": "Remove {name}",
+    "accessFor": "Access for {name}",
+    "coprod": "Coprod",
+    "status": {
+      "invited": "Pending",
+      "active": "Active",
+      "declined": "Declined",
+      "removed": "Ended"
+    },
+    "access": {
+      "label": "Access",
+      "read": "Can read",
+      "edit": "Can edit"
+    },
+    "code": {
+      "title": "Partner code",
+      "text": "Give this code to a company that wants to invite yours to co-produce a project. Nobody can search for companies on Prodmee.",
+      "loadFailed": "The code could not be loaded.",
+      "make": "Make a code",
+      "rotate": "Replace the code",
+      "rotateTitle": "Replace the partner code?",
+      "rotateConfirm": "The current code will stop working. Invitations already sent stay.",
+      "made": "New partner code ready",
+      "label": "Partner code"
+    },
+    "sharedRead": "Shared by {owner} · you can read it",
+    "sharedEdit": "Shared by {owner} · you can edit it",
+    "leave": "Leave co-production",
+    "leaveTitle": "Leave this co-production?",
+    "leaveConfirm": "Your company will stop seeing “{title}”. {owner} can invite you again.",
+    "left": "You left the co-production of “{title}”",
+    "yourPeople": "Your people on this project",
+    "yourPeopleNone": "Your owners and admins see it; add members who work on it.",
+    "addYourPerson": "Add one of your members",
+    "invitationsTitle": "{count} co-production invitation | {count} co-production invitations",
+    "invitationLine": "{owner} invites you to co-produce “{title}” ({access}) · sent by {by} on {date}",
+    "someone": "someone",
+    "accept": "Accept",
+    "accepted": "“{title}” is now on your board",
+    "acceptArchived": "This project is archived. You can accept once it is restored.",
+    "decline": "Decline",
+    "declineTitle": "Decline the invitation?",
+    "declineConfirm": "Nothing of “{title}” will be shared. {owner} will see that it was declined."
   }
 }

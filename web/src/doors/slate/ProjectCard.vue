@@ -72,7 +72,15 @@ const items = computed<MenuItem[]>(() =>
       @blur="emit('blur')"
       @pointerdown="emit('pointerdown')"
     >
-      <span v-if="kind" class="card__kind mono">{{ kind }}</span>
+      <span v-if="kind || project.coprod" class="card__kind mono"
+        >{{ kind
+        }}<span v-if="project.coprod" class="card__coprod" data-test="card-coprod">{{
+          t('partners.coprod')
+        }}</span></span
+      >
+      <span v-if="project.sharedBy" class="card__owner mono" data-test="card-owner">{{
+        project.sharedBy.name
+      }}</span>
       <span class="card__title">{{ project.title }}</span>
       <span v-if="hook" class="card__hook">{{ hook }}</span>
       <span class="card__foot">
@@ -163,6 +171,19 @@ const items = computed<MenuItem[]>(() =>
   line-height: var(--lh-body);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+.card__coprod {
+  margin-left: var(--sp-2);
+  padding: 0 var(--sp-1);
+  border: var(--hairline) solid var(--info);
+  border-radius: var(--r-sm);
+  color: var(--info);
+}
+.card__owner {
+  color: var(--text2);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
 }
 .card__foot {
   display: flex;

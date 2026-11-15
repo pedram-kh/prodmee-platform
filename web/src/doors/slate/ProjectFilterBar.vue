@@ -91,6 +91,11 @@ const budgets = computed<SelectOption[]>(() => [
   all(t('slate.filters.anyBudget')),
   ...(slate.meta?.budgetTiers ?? []).map((code) => ({ value: code, label: labels.budget(code) })),
 ])
+const coprods = computed<SelectOption[]>(() => [
+  all(t('slate.filters.anyCoprod')),
+  { value: 'yes', label: t('slate.filters.coprodYes') },
+  { value: 'no', label: t('slate.filters.coprodNo') },
+])
 const stages = computed<SelectOption[]>(() => [
   all(t('slate.filters.anyStage')),
   ...(slate.meta?.stages ?? []).map((code) => ({ value: code, label: labels.stage(code) })),
@@ -147,6 +152,15 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         :options="budgets"
         data-test="filter-budget"
         @update:model-value="choose('budget', $event)"
+      />
+    </label>
+    <label class="filters__item">
+      <span class="visually-hidden">{{ t('slate.filters.coprod') }}</span>
+      <PmSelect
+        :model-value="filters.coprod"
+        :options="coprods"
+        data-test="filter-coprod"
+        @update:model-value="choose('coprod', $event)"
       />
     </label>
     <PmPopover :label="t('slate.filters.people')">

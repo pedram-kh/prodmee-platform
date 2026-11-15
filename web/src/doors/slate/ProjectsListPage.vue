@@ -139,6 +139,12 @@ const project = (row: Record<string, unknown>) => row as unknown as ProjectResou
           <PmBadge v-if="project(row).archivedAt" tone="neutral">{{
             t('slate.project.archivedBadge')
           }}</PmBadge>
+          <PmBadge v-if="project(row).coprod" tone="info" data-test="row-coprod">{{
+            t('partners.coprod')
+          }}</PmBadge>
+          <span v-if="project(row).sharedBy" class="projects__owner mono">{{
+            project(row).sharedBy?.name
+          }}</span>
         </template>
         <template #cell-stage="{ row }">{{ labels.stage(project(row).stage) }}</template>
         <template #cell-format="{ row }">{{ labels.format(project(row).format) }}</template>
@@ -162,6 +168,12 @@ const project = (row: Record<string, unknown>) => row as unknown as ProjectResou
   display: grid;
   gap: var(--sp-5);
   min-width: 0;
+}
+.projects__owner {
+  margin-left: var(--sp-2);
+  color: var(--text2);
+  font-size: var(--fs-2xs);
+  text-transform: uppercase;
 }
 .projects__title {
   margin-right: var(--sp-2);

@@ -15,6 +15,7 @@ import {
   PmSkeleton,
 } from '@/shared/design-system'
 import NewProjectDialog from './NewProjectDialog.vue'
+import PartnerInvitations from './PartnerInvitations.vue'
 import ProjectBoard from './ProjectBoard.vue'
 import ProjectFilterBar from './ProjectFilterBar.vue'
 import { useSlateStore } from './slateStore'
@@ -103,6 +104,7 @@ watch(() => [company.activeId, filters.value], load, { deep: true })
       data-test="slate-external"
     />
     <template v-else>
+      <PartnerInvitations @accepted="load" />
       <ProjectFilterBar
         :filters="filters"
         :shown="projects.length"

@@ -18,6 +18,8 @@ import { useSlateLabels } from './labels'
  * On a phone the columns scroll sideways and snap; the stage strip jumps to a column (P11 = A).
  */
 const props = defineProps<{ projects: ProjectResource[]; stages: string[]; canMove: boolean }>()
+// P2-02 half 2: a project shared read-only is not moved here (D8; P11: edit moves the stage).
+const movable = (project: ProjectResource) => props.canMove && project.audience !== 'partner_read'
 const emit = defineEmits<{
   move: [project: ProjectResource, stage: string]
   announce: [message: string]
@@ -48,7 +50,7 @@ const dragging = ref<string | null>(null)
 const over = ref<string | null>(null)
 
 function dragStart(project: ProjectResource, event: DragEvent): void {
-  if (!props.canMove || isPhone.value) return
+  if (!movable(project) || isPhone.value) return
   dragging.value = project.id
   event.dataTransfer?.setData('text/plain', project.id)
   if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
@@ -81,7 +83,7 @@ function focusIn(project: ProjectResource): void {
   pressed.value = null
 }
 function hintFor(project: ProjectResource): string | undefined {
-  if (!props.canMove || focused.value !== project.id) return undefined
+  if (!movable(project) || focused.value !== project.id) return undefined
   return picked.value?.id === project.id ? t('slate.board.hint.picked') : t('slate.board.hint.idle')
 }
 
@@ -92,7 +94,7 @@ function focusCard(id: string): void {
 }
 
 function keydown(project: ProjectResource, event: KeyboardEvent): void {
-  if (!props.canMove) return
+  if (!movable(project)) return
   const p = picked.value
   if (!p || p.id !== project.id) {
     if (event.key === ' ') {
@@ -197,8 +199,8 @@ function jump(stage: string): void {
               <ProjectCard
                 :project="project"
                 :stages="stages"
-                :can-move="canMove"
-                :draggable="canMove && !isPhone"
+                :can-move="movable(project)"
+                :draggable="movable(project) && !isPhone"
                 :picked="picked?.id === project.id"
                 :hint="hintFor(project)"
                 @move="menuMove(project, $event)"

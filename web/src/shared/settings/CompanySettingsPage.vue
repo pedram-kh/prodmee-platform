@@ -30,6 +30,7 @@ import {
 } from '@/shared/design-system'
 import { useImageUpload } from '@/shared/files/useImageUpload'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
+import PartnerCodeSettings from '@/doors/slate/PartnerCodeSettings.vue'
 import ProjectOptionsSettings from '@/doors/slate/ProjectOptionsSettings.vue'
 
 /*
@@ -182,6 +183,8 @@ async function removeLogo(): Promise<void> {
       </PmCard>
       <!-- P2-01 (C7): the company's own project formats and genres. -->
       <ProjectOptionsSettings />
+      <!-- P2-02 half 2 (D7): the company's partner code, for co-productions. -->
+      <PartnerCodeSettings v-if="manages" />
     </template>
   </div>
 </template>
