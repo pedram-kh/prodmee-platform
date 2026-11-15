@@ -6,6 +6,7 @@ use App\Domain\Identity\Services\Accounts;
 use App\Domain\Identity\Services\Profiles;
 use App\Domain\Slate\Actions\ManageComments;
 use App\Domain\Slate\Actions\ManageLinks;
+use App\Domain\Slate\Actions\PartnerWrite;
 use App\Domain\Slate\Actions\SetChecklistItem;
 use App\Domain\Slate\Exceptions\ProjectArchived;
 use App\Domain\Slate\Http\Requests\ChecklistItemRequest;
@@ -34,7 +35,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class ProjectWorkController extends SlateController
 {
-    public function __construct(private readonly ProjectPages $pages, private readonly PartnerAccess $partners) {}
+    public function __construct(private readonly ProjectPages $pages, private readonly PartnerAccess $partners, private readonly PartnerWrite $writes) {}
 
     /**
      * Tick or untick a checklist item; answers the project's page.
@@ -43,7 +44,7 @@ final class ProjectWorkController extends SlateController
     public function checklist(ChecklistItemRequest $request, Project $project, string $itemKey, SetChecklistItem $set): ProjectDetailResource
     {
         Gate::authorize('update', $project);
-        $set($project, $itemKey, $request->boolean('done'), self::actorId($request));
+        $this->writes->run($project, fn () => $set($project, $itemKey, $request->boolean('done'), self::actorId($request)));
 
         return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
     }
@@ -73,7 +74,7 @@ final class ProjectWorkController extends SlateController
     public function comment(CommentRequest $request, Project $project, ManageComments $comments, Accounts $accounts, Profiles $profiles): JsonResponse
     {
         Gate::authorize('comment', $project);
-        $comment = $comments->add($project, $request->string('body')->toString(), self::actorId($request));
+        $comment = $this->writes->run($project, fn () => $comments->add($project, $request->string('body')->toString(), self::actorId($request)));
 
         return (new CommentResource($this->views([$comment], $project, self::user($request), $accounts, $profiles)[0]))->response()->setStatusCode(201);
     }
@@ -84,9 +85,9 @@ final class ProjectWorkController extends SlateController
     #[ApiErrors(ProjectArchived::class)]
     public function deleteComment(Request $request, Project $project, string $comment, ManageComments $comments): Response
     {
-        $found = ProjectComment::query()->where('project_id', $project->id)->whereKey($comment)->first() ?? throw new NotFoundHttpException;
+        $found = $this->partners->rows($project, ProjectComment::class)->whereKey($comment)->first() ?? throw new NotFoundHttpException;
         Gate::authorize('deleteComment', [$project, $found]);
-        $comments->delete($project, $found, self::actorId($request));
+        $this->writes->run($project, fn () => $comments->delete($project, $found, self::actorId($request)));
 
         return response()->noContent();
     }
@@ -99,7 +100,7 @@ final class ProjectWorkController extends SlateController
     {
         Gate::authorize('update', $project);
         $label = $request->input('label');
-        $links->add($project, is_string($label) ? $label : null, $request->string('url')->toString(), self::actorId($request));
+        $this->writes->run($project, fn () => $links->add($project, is_string($label) ? $label : null, $request->string('url')->toString(), self::actorId($request)));
 
         return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
     }
@@ -111,8 +112,8 @@ final class ProjectWorkController extends SlateController
     public function unlink(Request $request, Project $project, string $link, ManageLinks $links): ProjectDetailResource
     {
         Gate::authorize('update', $project);
-        $found = ProjectLink::query()->where('project_id', $project->id)->whereKey($link)->first() ?? throw new NotFoundHttpException;
-        $links->remove($project, $found, self::actorId($request));
+        $found = $this->partners->rows($project, ProjectLink::class)->whereKey($link)->first() ?? throw new NotFoundHttpException;
+        $this->writes->run($project, fn () => $links->remove($project, $found, self::actorId($request)));
 
         return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
     }

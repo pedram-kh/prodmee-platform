@@ -5,6 +5,7 @@ namespace App\Domain\Slate\Http\Controllers;
 use App\Domain\Slate\Actions\ArchiveProject;
 use App\Domain\Slate\Actions\CreateProject;
 use App\Domain\Slate\Actions\MoveProjectStage;
+use App\Domain\Slate\Actions\PartnerWrite;
 use App\Domain\Slate\Actions\UpdateProject;
 use App\Domain\Slate\Exceptions\ProjectArchived;
 use App\Domain\Slate\Exceptions\StageConflict;
@@ -104,13 +105,15 @@ final class ProjectsController extends SlateController
      * Change a project's fields (never its stage: use the move).
      */
     #[ApiErrors(ProjectArchived::class)]
-    public function update(ProjectRequest $request, Project $project, OptionChoices $choices, UpdateProject $update): ProjectDetailResource
+    public function update(ProjectRequest $request, Project $project, OptionChoices $choices, UpdateProject $update, PartnerWrite $writes): ProjectDetailResource
     {
         Gate::authorize('update', $project);
         if ($project->trashed()) {
             throw new ProjectArchived;
         }
-        $update($project, $request->columns($choices, $project), self::actorId($request));
+        // P2-02 half 2: a partner's write runs through setter S7 after the grant is re-read (C2);
+        // the owner's options resolve inside it.
+        $writes->run($project, fn () => $update($project, $request->columns($choices, $project), self::actorId($request)));
 
         return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
     }
@@ -120,13 +123,14 @@ final class ProjectsController extends SlateController
      * answer is 409 stage_conflict and nothing changes (read the project for where it is now).
      */
     #[ApiErrors(StageConflict::class, ProjectArchived::class)]
-    public function move(MoveStageRequest $request, Project $project, MoveProjectStage $move): ProjectDetailResource
+    public function move(MoveStageRequest $request, Project $project, MoveProjectStage $move, PartnerWrite $writes): ProjectDetailResource
     {
         Gate::authorize('update', $project);
         if ($project->trashed()) {
             throw new ProjectArchived;
         }
-        $moved = $move($project, $request->string('from')->toString(), $request->string('to')->toString(), self::actorId($request));
+        $moved = $writes->run($project, fn () => $move($project, $request->string('from')->toString(), $request->string('to')->toString(), self::actorId($request)));
+        $moved->partnerGrant = $project->partnerGrant;
 
         return new ProjectDetailResource($this->pages->detail($moved, self::user($request)));
     }

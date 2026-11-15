@@ -29,6 +29,9 @@ final class ProjectRequest extends FormRequest
     {
         $lists = app(SlateLists::class);
         $creating = $this->isMethod('post');
+        // P2-02 half 2, C10: a partner cannot write what its audience cannot see (422, nothing written).
+        $project = $this->route('project');
+        $partner = $project instanceof Project && $project->partnerGrant !== null;
 
         return [
             'title' => [$creating ? 'required' : 'sometimes', 'string', 'max:200', 'regex:/\S/'],
@@ -39,7 +42,7 @@ final class ProjectRequest extends FormRequest
             'genre.code' => ['nullable', 'string', Rule::in($lists->genres())],
             'genre.optionId' => ['nullable', 'uuid'],
             'stage' => ['prohibited'],
-            'origin' => ['sometimes', 'string', Rule::in($lists->origins())],
+            'origin' => $partner ? ['prohibited'] : ['sometimes', 'string', Rule::in($lists->origins())],
             'budgetTier' => ['sometimes', 'nullable', 'string', Rule::in($lists->budgetTiers())],
             'language' => ['sometimes', 'nullable', 'string', 'max:120'],
             'episodes' => ['sometimes', 'nullable', 'string', 'max:120'],
@@ -51,7 +54,7 @@ final class ProjectRequest extends FormRequest
             'references' => ['sometimes', 'nullable', 'string', 'max:10000'],
             'participants' => ['sometimes', 'nullable', 'string', 'max:10000'],
             'packaging' => ['sometimes', 'nullable', 'string', 'max:10000'],
-            'notes' => ['sometimes', 'nullable', 'string', 'max:10000'],
+            'notes' => $partner ? ['prohibited'] : ['sometimes', 'nullable', 'string', 'max:10000'],
         ];
     }
 

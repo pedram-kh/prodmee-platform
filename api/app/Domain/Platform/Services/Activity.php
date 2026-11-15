@@ -6,6 +6,7 @@ use App\Domain\Platform\Models\AccountActivity;
 use App\Domain\Platform\Models\ActivityRecord;
 use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Platform\Models\PlatformActivity;
+use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -23,6 +24,11 @@ final class Activity
      */
     public function company(ActivityEvent $event, ?string $actorId, ?string $subjectType = null, ?string $subjectId = null, array $properties = []): void
     {
+        // P2-02 half 2 (P13 = A): a partner's write, inside setter S7, names the partner company.
+        $grant = app(CurrentCompany::class)->partnerGrant();
+        if ($grant !== null) {
+            $properties['as_company_id'] = $grant->partnerCompanyId;
+        }
         $this->write(new CompanyActivity, 'company', $event, $actorId, $properties, ['subject_type' => $subjectType, 'subject_id' => $subjectId]);
     }
 
@@ -61,7 +67,8 @@ final class Activity
      */
     public static function checked(ActivityEvent $event, array $properties): array
     {
-        $rules = $event->properties();
+        // P13 = A: any company event a partner can cause may carry the partner company (setter S7).
+        $rules = $event->properties() + ['as_company_id' => 'uuid'];
         foreach ($properties as $key => $value) {
             $rule = $rules[$key] ?? throw new InvalidArgumentException("{$event->value} has no property '{$key}'.");
             [$kind, $allowed] = array_pad(explode(':', $rule, 2), 2, '');
