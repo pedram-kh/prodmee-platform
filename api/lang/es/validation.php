@@ -29,6 +29,7 @@ return [
     'string' => 'El campo :attribute debe ser texto.',
 
     'array' => 'El campo :attribute debe ser una lista.',
+    'list' => 'El campo :attribute debe ser una lista.',
     'distinct' => 'El campo :attribute tiene un valor duplicado.',
     'link_host' => 'El campo :attribute debe ser un enlace https de :host.',
     'present' => 'El campo :attribute debe estar presente.',
@@ -56,6 +57,8 @@ return [
         'filter.origin' => 'origen',
         'filter.budgetTier' => 'presupuesto',
         'filter.archived' => 'archivados',
+        'filter.people' => 'personas',
+        'filter.people.*' => 'persona',
         'sort' => 'orden',
         'hidden' => 'oculto',
         'budgetTier' => 'presupuesto',

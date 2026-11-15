@@ -11,11 +11,14 @@ use App\Domain\Slate\Exceptions\StageConflict;
 use App\Domain\Slate\Http\Requests\ListProjectsRequest;
 use App\Domain\Slate\Http\Requests\MoveStageRequest;
 use App\Domain\Slate\Http\Requests\ProjectRequest;
+use App\Domain\Slate\Http\Resources\ProjectCard;
 use App\Domain\Slate\Http\Resources\ProjectDetailResource;
+use App\Domain\Slate\Http\Resources\ProjectPersonResource;
 use App\Domain\Slate\Http\Resources\ProjectResource;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Services\OptionChoices;
 use App\Domain\Slate\Services\ProjectPages;
+use App\Domain\Slate\Services\ProjectPeople;
 use App\Domain\Slate\Services\ProjectQuery;
 use App\Support\Api\Attributes\ApiErrors;
 use Illuminate\Http\JsonResponse;
@@ -34,18 +37,32 @@ final class ProjectsController extends SlateController
 
     /**
      * The projects you can see: search, filters, sort, cursor pages (the board and the list).
-     * An external gets an empty list until P2-02.
+     * Owners and admins see every project; members and externals the ones they are on. Each card
+     * has its first four people and their count.
      */
-    public function index(ListProjectsRequest $request, ProjectQuery $projects): AnonymousResourceCollection
+    public function index(ListProjectsRequest $request, ProjectQuery $projects, ProjectPeople $people): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Project::class);
-        $filters = [];
+        $filters = ['people' => $request->people()];
         foreach (['q', 'stage', 'format', 'genre', 'origin', 'budgetTier', 'archived'] as $name) {
             $filters[$name] = $request->filter($name);
         }
         $page = $projects->page($filters, $request->sort(), $request->string('cursor')->toString() ?: null, $request->limit());
+        $items = array_values($page->items());
+        $onCards = $people->forMany(array_map(fn (Project $p) => $p->id, $items));
+        $cards = array_map(fn (Project $p) => new ProjectCard($p, array_slice($onCards[$p->id] ?? [], 0, 4), count($onCards[$p->id] ?? [])), $items);
 
-        return ProjectResource::collection($page->items())->additional(['meta' => ['nextCursor' => $page->nextCursor()?->encode()]]);
+        return ProjectResource::collection($cards)->additional(['meta' => ['nextCursor' => $page->nextCursor()?->encode()]]);
+    }
+
+    /**
+     * Everyone on the live projects you can see, by name: the people filter's choices (never emails).
+     */
+    public function people(ProjectPeople $people): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', Project::class);
+
+        return ProjectPersonResource::collection($people->onVisibleProjects());
     }
 
     /**

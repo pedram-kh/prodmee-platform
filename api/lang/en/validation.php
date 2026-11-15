@@ -30,6 +30,7 @@ return [
     'string' => 'The :attribute field must be a string.',
 
     'array' => 'The :attribute field must be a list.',
+    'list' => 'The :attribute field must be a list.',
     'distinct' => 'The :attribute field has a duplicate value.',
     'link_host' => 'The :attribute must be an https link on :host.',
     'present' => 'The :attribute field must be present.',
@@ -57,6 +58,8 @@ return [
         'filter.origin' => 'origin',
         'filter.budgetTier' => 'budget',
         'filter.archived' => 'archived',
+        'filter.people' => 'people',
+        'filter.people.*' => 'person',
         'sort' => 'sort',
         'hidden' => 'hidden',
         'budgetTier' => 'budget',

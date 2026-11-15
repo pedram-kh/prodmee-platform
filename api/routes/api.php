@@ -156,6 +156,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/slate/options/{kind}/{option}', [ProjectOptionsController::class, 'destroy'])->whereIn('kind', ['formats', 'genres'])->whereUuid('option')->name('slate.options.destroy');
 
         Route::get('/projects', [ProjectsController::class, 'index'])->name('projects.index');
+        Route::get('/projects/people', [ProjectsController::class, 'people'])->name('projects.people');
         Route::post('/projects', [ProjectsController::class, 'store'])->name('projects.store');
         Route::get('/projects/{project}', [ProjectsController::class, 'show'])->whereUuid('project')->name('projects.show');
         Route::patch('/projects/{project}', [ProjectsController::class, 'update'])->whereUuid('project')->name('projects.update');

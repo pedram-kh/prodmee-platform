@@ -4,6 +4,7 @@ namespace App\Domain\Slate\Services;
 
 use App\Domain\Identity\Services\Profiles;
 use App\Domain\Slate\Http\Resources\ProjectPerson;
+use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectMember;
 use App\Domain\Tenancy\Services\Companies;
 
@@ -14,7 +15,29 @@ use App\Domain\Tenancy\Services\Companies;
  */
 final class ProjectPeople
 {
-    public function __construct(private readonly Companies $companies, private readonly Profiles $profiles) {}
+    public function __construct(private readonly Companies $companies, private readonly Profiles $profiles, private readonly ProjectAccess $access) {}
+
+    /**
+     * Everyone on a live project the current person can see, by name (P2-02, P9 = A: the people
+     * filter's choices; nobody learns of people they share no project with).
+     *
+     * @return list<ProjectPerson>
+     */
+    public function onVisibleProjects(): array
+    {
+        /** @var list<string> $projectIds */
+        $projectIds = $this->access->visible(Project::query())->pluck('id')->all();
+        $unique = [];
+        foreach ($this->forMany($projectIds) as $people) {
+            foreach ($people as $person) {
+                $unique[$person->id] = $person;
+            }
+        }
+        $list = array_values($unique);
+        usort($list, fn (ProjectPerson $a, ProjectPerson $b) => strcasecmp($a->name, $b->name) ?: strcmp($a->id, $b->id));
+
+        return $list;
+    }
 
     /** @return list<ProjectPerson> in the order they were added */
     public function of(string $projectId): array

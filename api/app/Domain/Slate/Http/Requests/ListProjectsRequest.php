@@ -8,8 +8,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * The projects list and the board (P2-01, D6; 04-API-DESIGN filters): search, stage, format and
- * genre (a built-in code or an option id), origin, budget, archived; sort; cursor pages of at most
- * 100.
+ * genre (a built-in code or an option id), origin, budget, archived, people (P2-02: user ids, all
+ * of them on the project, at most 10); sort; cursor pages of at most 100.
  */
 final class ListProjectsRequest extends FormRequest
 {
@@ -26,7 +26,7 @@ final class ListProjectsRequest extends FormRequest
         }];
 
         return [
-            'filter' => ['sometimes', 'array:q,stage,format,genre,origin,budgetTier,archived'],
+            'filter' => ['sometimes', 'array:q,stage,format,genre,origin,budgetTier,archived,people'],
             'filter.q' => ['sometimes', 'string', 'max:200'],
             'filter.stage' => ['sometimes', 'string', Rule::in($lists->stages())],
             'filter.format' => $codeOrUuid($lists->formats()),
@@ -34,6 +34,8 @@ final class ListProjectsRequest extends FormRequest
             'filter.origin' => ['sometimes', 'string', Rule::in(['internal', 'external', 'content'])],
             'filter.budgetTier' => ['sometimes', 'string', Rule::in($lists->budgetTiers())],
             'filter.archived' => ['sometimes', 'string', Rule::in(['only'])],
+            'filter.people' => ['sometimes', 'array', 'list', 'max:10'],
+            'filter.people.*' => ['string', 'uuid'],
             'sort' => ['sometimes', 'string', Rule::in(self::SORTS)],
             'cursor' => ['sometimes', 'string', 'max:500'],
             'limit' => ['sometimes', 'integer', 'min:1', 'max:100'],
@@ -45,6 +47,14 @@ final class ListProjectsRequest extends FormRequest
         $value = $this->input("filter.$name");
 
         return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /** @return list<string> */
+    public function people(): array
+    {
+        $value = $this->input('filter.people');
+
+        return is_array($value) ? array_values(array_unique(array_filter($value, 'is_string'))) : [];
     }
 
     public function sort(): string

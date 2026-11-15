@@ -8441,7 +8441,7 @@
         "/projects": {
             "get": {
                 "operationId": "v1.projects.index",
-                "summary": "The projects you can see: search, filters, sort, cursor pages (the board and the list).\nAn external gets an empty list until P2-02",
+                "summary": "The projects you can see: search, filters, sort, cursor pages (the board and the list).\nOwners and admins see every project; members and externals the ones they are on. Each card\nhas its first four people and their count",
                 "tags": [
                     "Projects"
                 ],
@@ -8522,6 +8522,18 @@
                             "enum": [
                                 "only"
                             ]
+                        }
+                    },
+                    {
+                        "name": "filter[people][]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "maxItems": 10
                         }
                     },
                     {
@@ -8682,6 +8694,83 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/projects/people": {
+            "get": {
+                "operationId": "v1.projects.people",
+                "summary": "Everyone on the live projects you can see, by name: the people filter's choices (never emails)",
+                "tags": [
+                    "Projects"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ProjectPersonResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ProjectPersonResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     },
                     "403": {
                         "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
@@ -13607,6 +13696,15 @@
                             "total"
                         ]
                     },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectPersonResource"
+                        }
+                    },
+                    "peopleCount": {
+                        "type": "integer"
+                    },
                     "createdAt": {
                         "type": "string"
                     },
@@ -13633,6 +13731,8 @@
                     "logline",
                     "tagline",
                     "checklist",
+                    "people",
+                    "peopleCount",
                     "createdAt",
                     "updatedAt",
                     "archivedAt"

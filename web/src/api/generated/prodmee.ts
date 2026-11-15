@@ -957,6 +957,8 @@ export interface ProjectResource {
   /** @nullable */
   tagline: string | null
   checklist: ProjectResourceChecklist
+  people: ProjectPersonResource[]
+  peopleCount: number
   createdAt: string
   updatedAt: string
   /** @nullable */
@@ -4954,6 +4956,8 @@ export type V1ProjectsIndexParams = {
   'filter[origin]'?: V1ProjectsIndexFilterOrigin
   'filter[budgetTier]'?: V1ProjectsIndexFilterBudgetTier
   'filter[archived]'?: V1ProjectsIndexFilterArchived
+  /** @maxItems 10 */
+  'filter[people][]'?: string[]
   sort?: V1ProjectsIndexSort
   /** @maxLength 500 */
   cursor?: string
@@ -5071,6 +5075,32 @@ export type V1ProjectsStore403Error = {
 
 export type V1ProjectsStore403 = {
   error: V1ProjectsStore403Error
+}
+
+export type V1ProjectsPeople200 = {
+  data: ProjectPersonResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPeople403ErrorCode =
+  (typeof V1ProjectsPeople403ErrorCode)[keyof typeof V1ProjectsPeople403ErrorCode]
+
+export const V1ProjectsPeople403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPeople403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPeople403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPeople403 = {
+  error: V1ProjectsPeople403Error
 }
 
 export type V1ProjectsShow200 = {
@@ -10692,6 +10722,15 @@ export const getV1ProjectsIndexUrl = (params?: V1ProjectsIndexParams) => {
   const normalizedParams = new URLSearchParams()
 
   Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ['filter[people][]']
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v))
+      })
+      return
+    }
+
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
     }
@@ -10704,7 +10743,8 @@ export const getV1ProjectsIndexUrl = (params?: V1ProjectsIndexParams) => {
 
 /**
  * @summary The projects you can see: search, filters, sort, cursor pages (the board and the list).
-An external gets an empty list until P2-02
+Owners and admins see every project; members and externals the ones they are on. Each card
+has its first four people and their count
  */
 export const v1ProjectsIndex = async (
   params?: V1ProjectsIndexParams,
@@ -10782,6 +10822,49 @@ export const v1ProjectsStore = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(projectRequest),
+  })
+}
+
+export type v1ProjectsPeopleResponse200 = {
+  data: V1ProjectsPeople200
+  status: 200
+}
+
+export type v1ProjectsPeopleResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPeopleResponse403 = {
+  data: V1ProjectsPeople403
+  status: 403
+}
+
+export type v1ProjectsPeopleResponseSuccess = v1ProjectsPeopleResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPeopleResponseError = (
+  v1ProjectsPeopleResponse401 | v1ProjectsPeopleResponse403
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPeopleResponse =
+  v1ProjectsPeopleResponseSuccess | v1ProjectsPeopleResponseError
+
+export const getV1ProjectsPeopleUrl = () => {
+  return `/api/v1/projects/people`
+}
+
+/**
+ * @summary Everyone on the live projects you can see, by name: the people filter's choices (never emails)
+ */
+export const v1ProjectsPeople = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPeopleResponse> => {
+  return apiFetch<v1ProjectsPeopleResponse>(getV1ProjectsPeopleUrl(), {
+    ...options,
+    method: 'GET',
   })
 }
 

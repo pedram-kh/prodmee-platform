@@ -16,6 +16,8 @@ export function card(overrides: Partial<ProjectResource> = {}): ProjectResource 
     logline: 'A prosecutor pulls one thread.',
     tagline: null,
     checklist: { done: 0, total: 27 },
+    people: [],
+    peopleCount: 0,
     createdAt: '2026-11-15T10:00:00Z',
     updatedAt: '2026-11-15T10:00:00Z',
     archivedAt: null,
