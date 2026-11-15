@@ -1,6 +1,6 @@
 # 07 — Testing
 
-Status: v1.5 · 2026-11-14 (P1-07: the console's access matrix, TOTP, devices) · Owner: Claude (CTO)
+Status: v1.6 · 2026-11-15 (P2-01: the Slate) · v1.5 2026-11-14 (P1-07) · Owner: Claude (CTO)
 
 | Layer | Tool | What it covers |
 |---|---|---|
@@ -115,6 +115,18 @@ Status: v1.5 · 2026-11-14 (P1-07: the console's access matrix, TOTP, devices) �
     sign-ins, as the seed does, because the suite already uses P1-01's six codes a minute.
   - The Sícala panel on desktop is checked with `expectBeside` (not modal, the page not covered and
     not inert); on phones with `expectOverlay`.
+- **The Slate (since P2-01):**
+  - What the database enforces (check constraints, composite keys across companies, restrict on a
+    used option) is tested with raw SQL in savepoints (`SchemaTest`), so it holds without the
+    actions' own checks.
+  - Two simultaneous stage moves are tested with two real processes: this process holds the row with
+    a competing, uncommitted change, and `tests/Fixtures/stage-move-worker.php` (the test
+    environment, never `api/.env`) runs `MoveProjectStage`, which must wait and then re-check
+    (`ConcurrentStageMoveTest`; it waits until `pg_stat_activity` shows the worker blocked).
+  - The e2e moves a card by drag (desktop), by keyboard (announced in the live region) and with the
+    Move menu (phone). Native drag does not run in a second headless context (TD-056), so the C2
+    conflict test drags on one device and uses the menu on the other.
+  - Every Slate code in `contracts/slate-meta.json` has an EN and ES label (`slate.spec.ts`).
 - Mail: rendered for real in tests; only sending is faked.
 - Coverage is not a target; every rule in a spec has at least one test that names it.
 - **Where tests run (since P0-02):** locally against `docker compose up -d --wait`, and in CI

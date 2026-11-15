@@ -4,6 +4,34 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P2-01 — Projects, the stage board, checklist, comments and links — Proposed
+- Why: the first chunk of phase 2 (Slate): producers keep their development slate in Prodmee.
+- What:
+  - **Projects** (company-owned): create, edit, the one-pager page, archive and restore (owners and
+    admins); the list with search and filters; one visibility rule (`ProjectAccess`) that P2-02
+    narrows.
+  - **The board:** eight stages; move by drag, keyboard (announced) or the ⋯ menu (the phone's
+    way); a stage move names its `from` stage and the database applies only the first of two
+    simultaneous moves (`409 stage_conflict`, shown and announced); every move in the activity log.
+  - **Checklist** (27 items, who and when), **internal comments**, **links**.
+  - **Formats and genres:** 8 and 24 built-in codes (EN/ES) plus each company's own, by composite
+    keys, never free text (C7).
+  - **Sícala:** `search_projects` and `get_project` (read), the project on screen in the context.
+  - **TD-052 closed** (both forms, seven console pages); Company settings' direct-load defect (F1).
+- Touched: `api/app/Domain/Slate` (new), Sicala (context, prompt, request), Platform (activity
+  events), Tenancy (activity labels), lang, six migrations; `web/src/doors/slate` (new), admin pages,
+  settings, nav, router, i18n, tokens, `PmLiveRegion`; `contracts/slate-meta.json`; docs.
+  Migrations: `create_company_project_formats_table`, `create_company_project_genres_table`,
+  `create_projects_table`, `create_project_checklist_items_table`, `create_project_comments_table`,
+  `create_project_links_table` (structure only) · Flag: none · Package: none
+- Decisions recorded (Pedram, 2026-11-15): phase 2 in six chunks; **A14** — no staging in phase 2,
+  staging its own phase before phase 5 at the latest (twelve tech-debt rows re-pointed; phase 3 and 4
+  exits).
+- PROD-DATA RISK: NONE — no environment exists; new empty tables; no migration writes a row
+- Deploy obligation: none
+- Commits: `e37be63` … `3fa90ff` (feature), docs commit · CI: not pushed
+- Review: docs/reviews/P2-01-review.md
+
 ### P1-07 — Admin screens, platform-admin second factor, account security — Landed
 - Why: Prodmee's staff need to operate the platform (companies, accounts, usage, flags) without
   seeing inside customers' companies, behind a second factor; everyone needs to see and end their

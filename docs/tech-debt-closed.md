@@ -2,6 +2,28 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-052 — The console's first page is empty right after the code is accepted
+- Where: `web/src/shared/admin/AdminGate.vue`, the admin pages' `onMounted` loads (seen on
+  `AdminCompaniesPage.vue`)
+- What we accepted: 2026-11-15 (P1-07 re-walk at `6deb61a`; deferred by Pedram's decision). Right
+  after the second-factor code is accepted, the Companies table is empty until the page is
+  refreshed.
+- Likely cause: the page requests its list when it mounts, while the gate still shows the code
+  prompt. That request is refused (`403 second_factor_required`), and nothing requests the list
+  again once the gate opens (`CodeForm` emits `passed`; the page is not told).
+- Risk: none to data or access; the admin sees an empty table once and refreshes.
+- Mitigation today: a refresh, or opening another tab and coming back.
+- Triggered by: the first chunk of phase 2 (P2-01).
+- Resolution: the gate renders the page only once the device has passed (so the page mounts, and
+  loads, after the pass), or tells the page to load again; a web test that the list is shown right
+  after the code.
+- Owner: Claude Code
+- Status: **closed 2026-11-15 (P2-01, D9, C4).** Both forms fixed on all seven console pages with
+  one mechanism: pages load through `useAdminReady` when the console is open on the device (never
+  before the code), and every console read goes through `adminStore.read`, which on
+  `second_factor_required` brings the code prompt back; the page reloads once it is accepted.
+  Tests: `web/src/shared/admin/td052.spec.ts` (14), the e2e step in `admin.spec.ts`.
+
 ### TD-015 — No per-device token list or revocation in the UI
 - Where: `personal_access_tokens`, the profile screens (not built)
 - What we accepted: 2026-11-12, P1-01 (inventory premise 5). `05-SECURITY.md` says tokens are revocable
@@ -216,7 +238,7 @@ Closed entries keep their full text with a dated closing note. Newest first.
 - Closing note (2026-11-12, P0-03 S3): `GET /api/v1/live` returns `200 {"data":{"status":"ok"}}`
   and touches no dependency (`LiveTest`: still 200 with database, Redis and storage all broken;
   break-revert BR6). The image smoke test checks it stays 200 with Redis down. The load balancer
-  path is set in Terraform at the Staging chunk.
+  path is set in Terraform at the Staging phase.
 
 ### TD-001 — Hand-written health client
 - Where: `web/src/api/health.ts`

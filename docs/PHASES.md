@@ -1,12 +1,12 @@
 # Phases
 
-Status: Draft v1.1 · 2026-11-12 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: Draft v1.2 · 2026-11-15 (phase 2 in six chunks; staging becomes its own phase, decision A14) · Owner: Claude (CTO) · Decision-maker: Pedram
 
-The build is split into nine phases. Only the phase named in `ACTIVE-PHASE.md` is built; the others are
-reference. Phases 0 and 1 end with something complete and **proven locally and in CI**. Phase 2 ends
-with the **Staging** chunk, which creates staging (decision A13); from then on each phase ends with
-something complete and usable on **staging**. Production is created in phase 8, when the old
-platform's data is imported and users move over.
+The build is split into nine phases, plus a **Staging** phase started when Pedram says, before phase 5
+at the latest (decision A14, which supersedes A13). Only the phase named in `ACTIVE-PHASE.md` is
+built; the others are reference. Every phase ends with something complete and **proven locally and in
+CI**; once staging exists, each later phase is also shown **on staging**. Production is created in
+phase 8, when the old platform's data is imported and users move over.
 
 Order rule: each phase only depends on phases before it. Inside a phase, work is split into numbered
 chunks (`P<phase>-<nn>`, for example `P1-04`), each following the loop in `PROCESS.md`.
@@ -16,7 +16,7 @@ chunks (`P<phase>-<nn>`, for example `P1-04`), each following the loop in `PROCE
 ## Phase 0 — Setup
 
 **Goal:** an empty but real platform before any feature code: repository, local stack, CI gates, and
-the production image built and smoke-tested in CI. No cloud environment yet (decision A13).
+the production image built and smoke-tested in CI. No cloud environment yet (decisions A13, A14).
 
 - Repository `prodmee-platform` with `api/`, `web/`, `infra/`, `docs/`, `CLAUDE.md` (P0-01)
 - Local stack in Docker Compose: Postgres 16, Redis, SeaweedFS (S3), Mailpit (P0-01, P0-02)
@@ -28,8 +28,8 @@ the production image built and smoke-tested in CI. No cloud environment yet (dec
 
 **Exit:** a commit on `main` passes every gate in CI, including the image smoke test.
 
-Moved to the **Staging** chunk at the end of phase 2 (decision A13): Terraform for staging, the first
-staging deploy, the restore rehearsal, error tracking and log retention.
+Moved to the **Staging** phase (decision A14; first A13 put it at the end of phase 2): Terraform for
+staging, the first staging deploy, the restore rehearsal, error tracking and log retention.
 
 ## Phase 1 — Foundation
 
@@ -77,16 +77,34 @@ project-depth features from the later prototypes.
   pre-production lists and document buckets, production documents with a current version, distribution
   list and "notify cast and crew" email, post and delivery buckets, decks, media
 - **Sícala tools** for all of the above
-- **Staging (last chunk of phase 2, decision A13):** Terraform for staging (VPC, RDS, ElastiCache, S3,
-  CloudFront, ECS `api` and `worker` from the P0-03 image, SES, Secrets Manager); the first deploy;
-  one database restore rehearsed and recorded; error tracking and log retention chosen
-  (`services.md`); the health route rate limit (TD-004); the real bucket's CORS rule (TD-007); an
-  image vulnerability scan (TD-009); trusted proxies behind the load balancer (TD-010). Phase 3 does
-  not start until staging serves the phase 2 build.
 
-**Exit (proven locally and in CI; the Staging chunk then on staging):** every feature in the
-production build works; the depth features match vJul23; staging serves the build and a restore has
-been done once and logged.
+**Chunks** (Pedram, 2026-11-15):
+
+| Chunk | Scope |
+|---|---|
+| P2-01 | Projects, the stage board, checklist, comments, links (and a company's own formats and genres, C7) |
+| P2-02 | Project access and co-productions |
+| P2-03 | Documents, cover, auto-fill, Sícala attachments |
+| P2-04 | Buyers, pitches, share links, showcases |
+| P2-05 | Depth: budget plan, talent shortlist, pre-production, production documents, distribution list and notify, post and delivery |
+| P2-06 | Sícala's Slate tools |
+
+**Exit (proven locally and in CI):** every feature in the production build works; the depth features
+match vJul23. No staging in phase 2 (decision A14).
+
+## Staging (its own phase; decision A14)
+
+**Started when Pedram says, and before phase 5 at the latest.**
+
+**Goal:** a staging environment that serves the current build, with its operations proven once.
+
+- Terraform for staging (VPC, RDS, ElastiCache, S3, CloudFront, ECS `api`, `worker` and `scheduler`
+  from the P0-03 image, SES, Secrets Manager); the first deploy
+- One database restore rehearsed and recorded; error tracking and log retention chosen (`services.md`)
+- The twelve tech-debt rows waiting for it: TD-004, 007, 009, 010, 013, 016, 019, 023, 027, 037,
+  045, 046 (`tech-debt.md`)
+
+**Exit:** staging serves the build of the phase before it, and a restore has been done once and logged.
 
 ## Phase 3 — Greenlight
 
@@ -99,7 +117,7 @@ been done once and logged.
   needs development, reopen, reconsider, decision log, feed announcements
 - **Sícala tools** for the greenlight flow
 
-**Exit:** a project goes from submission to greenlit on staging, every rule covered by tests.
+**Exit (proven locally and in CI; on staging too if the Staging phase has run, A14):** a project goes from submission to greenlit, every rule covered by tests.
 
 ## Phase 4 — Content marketplace
 
@@ -112,7 +130,7 @@ been done once and logged.
 - Accepted deal creates a project in the producer's company, linked to the story
 - **Sícala:** writer-door assistant and producer marketplace tools
 
-**Exit:** a writer and a producer complete a deal end to end on staging, each from their own door.
+**Exit (proven locally and in CI; on staging too if the Staging phase has run, A14):** a writer and a producer complete a deal end to end, each from their own door.
 
 ## Phase 5 — Social
 

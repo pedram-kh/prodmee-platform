@@ -1,6 +1,6 @@
 # Migration plan — old platform to new
 
-Status: Draft v1 · 2026-11-11 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: Draft v1.1 · 2026-11-15 (P2-01: formats, genres, checklist, comments) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 How the data on the current production platform (`content.prodmee`: `prodmee-slate-api` and
 `prodmee-slate-web`) moves to the new platform. The import happens **once, at the end of the full
@@ -59,6 +59,20 @@ old S3 bucket ──(server-side copy)──────────> new S3 buc
   `enviado` → `sent`, `revision` → `in_review`, `negociacion` → `negotiation`, `cerrado` → `closed`,
   `pasado` → `passed`); origin (`interno` → `internal`, `externo` → `external`); file slot → collection;
   cost decimals → minor units.
+- **Format and genre (P2-01, C7).** The old server stores any string. Each old value is matched,
+  ignoring case, against the built-in English labels and the Spanish words the old filter knew
+  (`prodmee-slate-web/src/views/SlateView.vue:15-46`). A value that matches nothing becomes one of
+  the import company's own formats or genres (one per distinct value, trimmed, unique ignoring case),
+  never free text and never a note. The reconciliation report lists each option created and how many
+  projects use it.
+- **Budget tier.** `$0–1M` … `$20M+` map to `0_1m` … `20m_plus`; anything else is listed in the
+  report (no free text exists for it).
+- **Lengths.** `title` ≤ 200, `logline` ≤ 600, `tagline` ≤ 300, `language`, `episodes`, `territory`
+  ≤ 120. The dry run counts old values over a limit; Pedram decides each before cutover.
+- **Checklist, comments, links.** Item keys are the same 27; `done_by` is null and `done_at` is the
+  old `updated_at`. A comment keeps `author_id` when its user is imported, otherwise
+  `author_name`. Link `position` follows the old ids; old URLs are already http(s).
+- **Card order.** `stage_changed_at` is the old `updated_at`.
 - S3: objects are copied with server-side copy into the new bucket's key layout; the old bucket is
   never modified. Checksums compared after copy.
 - **Old file keys are not trusted (P1-04 inventory I1, TD-030).** The old platform stored whatever

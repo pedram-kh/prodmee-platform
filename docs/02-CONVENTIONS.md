@@ -1,6 +1,6 @@
 # 02 — Conventions
 
-Status: v1.1 · 2026-11-13 (P1-04: popover, uploads, field errors) · Owner: Claude (CTO)
+Status: v1.2 · 2026-11-15 (re-read at the phase 2 boundary; P2-01: the Slate door, live region) · v1.1 2026-11-13 (P1-04) · Owner: Claude (CTO)
 
 ## Repository and git
 
@@ -77,6 +77,13 @@ src/
   - **Forms show the server's own field messages** under their fields (`useFieldErrors`).
   - **Country and language names** come from `Intl.DisplayNames`; the codes are fixed lists that
     match the API's (`codes.spec.ts`).
+- **Since P2-01:**
+  - The first door folder: `src/doors/slate/` (pages, components, the `slateStore`, composables).
+  - `PmLiveRegion`: a polite, visually hidden status region for announcements (the board).
+  - A value set at runtime through `:style` is a `--pm-…` custom property (tokens.spec.ts allows only
+    those outside tokens.css).
+  - A page that depends on the active company's role loads again when the role becomes known (on a
+    direct load the company list arrives after mount; the TD-052 lesson).
 - **Tests:** every component spec ends with an axe check (`src/test/axe.ts`); colour contrast is
   checked by `tokens.spec.ts` and by Playwright.
 

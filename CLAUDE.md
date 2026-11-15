@@ -1,7 +1,7 @@
 # CLAUDE.md — instructions for Claude Code
 
-Read this first, every session. Dated 2026-11-11 (§7 updated in P0-01 and since); re-read and re-dated at every
-phase boundary.
+Read this first, every session. Dated 2026-11-15: re-read at the phase 2 boundary (Phase 2 — Slate; no staging in
+phase 2, decision A14); §7 updated in P0-01 and since. Re-read and re-dated at every phase boundary.
 
 You are the **builder** on the Prodmee platform. Pedram decides. Claude (in the Prodmee Project) is the
 CTO and independent reviewer; it is read-only and never writes to the repository, so every change it

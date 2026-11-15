@@ -1,6 +1,6 @@
 # 04 — API design
 
-Status: v1.1 · 2026-11-14 (P1-07: the console, devices, leaving) · Owner: Claude (CTO)
+Status: v1.2 · 2026-11-15 (P2-01: projects) · v1.1 2026-11-14 (P1-07) · Owner: Claude (CTO)
 
 ## Basics
 
@@ -68,6 +68,27 @@ The model, budget and on/off switch are company settings on `PATCH /company` (`a
 `403 sicala_disabled`, `409 sicala_busy`, `422 sicala_cap_reached`, `429 rate_limited`,
 `503 sicala_not_configured`.
 
+## Projects (as built in P2-01)
+
+With `X-Company`, inside the company (the `company` middleware). A project you cannot see, of another
+company, or an unknown id: `404`. An archived project is readable; changing it: `409 project_archived`.
+
+- `GET /slate/meta`: the built-in codes (stages, formats, genres, budget tiers, origins, the
+  checklist by phase) and the limits. The same JSON is `contracts/slate-meta.json`, checked from both
+  sides.
+- `GET /projects?filter[q|stage|format|genre|origin|budgetTier|archived]=&sort=&cursor=&limit=`;
+  `POST /projects`; `GET` and `PATCH /projects/{id}` (never the stage); `POST
+  /projects/{id}/archive` and `/restore` (owners and admins).
+- `POST /projects/{id}/stage {from, to}`: `409 stage_conflict` when the project is no longer at
+  `from` (read the project for where it is); the same move twice is `200`.
+- `PUT /projects/{id}/checklist/{itemKey} {done}`; `GET` and `POST /projects/{id}/comments`,
+  `DELETE /projects/{id}/comments/{commentId}`; `POST /projects/{id}/links`, `DELETE
+  /projects/{id}/links/{linkId}`.
+- `format` and `genre` are `{code}` or `{optionId}` in requests, and `{code, optionId, name, hidden}`
+  in responses (C7).
+- A company's own formats and genres: `GET /slate/options`; `POST /slate/options/{formats|genres}`,
+  `PATCH` and `DELETE /slate/options/{kind}/{id}` (owners and admins; `409 option_in_use`).
+
 ## Public endpoints
 
 No auth, read-only, sanitized: `/api/v1/public/share/{token}`, `/api/v1/public/showcase/{token}`,
@@ -102,7 +123,7 @@ below.
 ## Liveness endpoint (since P0-03)
 
 `GET /api/v1/live` returns `200 {"data":{"status":"ok"}}` and touches no database, Redis or storage.
-It only shows that the API process is up, for the load balancer (configured in the Staging chunk).
+It only shows that the API process is up, for the load balancer (configured in the Staging phase).
 Readiness of the dependencies is `/api/v1/health` (above). Keeping them separate means a short Redis
 or storage outage doesn't drain every API task. Both are public and in the spec.
 

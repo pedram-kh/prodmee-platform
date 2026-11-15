@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1 · 2026-11-15 (P1-07 walk: TD-051, TD-052)
+Status: v1.1 · 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -8,21 +8,21 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 
 | ID | Title | Status | Trigger |
 |---|---|---|---|
-| TD-004 | Health route rate limit | open | Staging chunk (end of phase 2) |
+| TD-004 | Health route rate limit | open | Staging phase (A14; before phase 5 at the latest) |
 | TD-006 | Moderate npm advisories in web dev tooling | open | A cleared dependency update, or a high or critical advisory |
-| TD-007 | Real S3 bucket CORS rule not yet set or proven | open | Staging chunk (end of phase 2) |
+| TD-007 | Real S3 bucket CORS rule not yet set or proven | open | Staging phase (A14; before phase 5 at the latest) |
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
-| TD-009 | No vulnerability scan of the API image | open | Staging chunk (end of phase 2), before the first deploy |
-| TD-010 | Trusted proxies / forwarded headers not configured | open | Staging chunk (end of phase 2), behind the load balancer |
+| TD-009 | No vulnerability scan of the API image | open | Staging phase (A14; before phase 5 at the latest), before the first deploy |
+| TD-010 | Trusted proxies / forwarded headers not configured | open | Staging phase (A14), behind the load balancer |
 | TD-012 | Web token in localStorage; cookie mode not revisited | open | The production domain is decided (MIGRATION-PLAN M4) |
-| TD-013 | Content-Security-Policy is a meta tag, not a header | open | Staging chunk (end of phase 2) |
+| TD-013 | Content-Security-Policy is a meta tag, not a header | open | Staging phase (A14; before phase 5 at the latest) |
 | TD-014 | Anyone who knows an email can burn its sign-in attempts | open | First report of abuse, or before open sign-up |
-| TD-016 | Sanctum writes `last_used_at` on every authenticated request | open | Staging chunk: measure under load |
+| TD-016 | Sanctum writes `last_used_at` on every authenticated request | open | Staging phase (A14): measure under load |
 | TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
-| TD-019 | No Postgres row-level security under the tenancy scope | open | Staging chunk (database roles), before phase 8 data |
-| TD-023 | End-to-end tests run in Chromium only | open | Staging chunk (real devices) |
+| TD-019 | No Postgres row-level security under the tenancy scope | open | Staging phase (A14; database roles), before phase 8 data |
+| TD-023 | End-to-end tests run in Chromium only | open | Staging phase (A14; real devices) |
 | TD-024 | EP and Crew prototype styles not inventoried beyond the shared tokens | open | Phases 6 and 7 |
-| TD-027 | No bucket lifecycle rule for abandoned `*/incoming` uploads | open | Staging chunk (Terraform, with TD-007) |
+| TD-027 | No bucket lifecycle rule for abandoned `*/incoming` uploads | open | Staging phase (A14; Terraform, with TD-007) |
 | TD-028 | No virus scanning of uploads | open | The first document collection (phase 2) |
 | TD-029 | No crop tool for photos (centre-cropped) | open | User feedback |
 | TD-030 | Old platform: the browser chooses the S3 key (Recorded decision, not debt) | decision | Ends at the phase 8 cutover |
@@ -31,20 +31,23 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-034 | No Horizon dashboard for operators | open | First production incident needing queue insight |
 | TD-035 | One unexplained e2e failure in P1-05 (1 of 14, cause lost) | open | Its next occurrence: STOP and investigate before anything else |
 | TD-036 | A Sícala stream cannot be resumed after the web container restarts mid-turn | open | Phase 5 (Reverb), or the first report of a lost reply |
-| TD-037 | Sícala stream capacity unmeasured (threads per stream; load balancer idle timeout and buffering) | open | Staging chunk |
+| TD-037 | Sícala stream capacity unmeasured (threads per stream; load balancer idle timeout and buffering) | open | Staging phase (A14) |
 | TD-039 | Model prices are loaded from config; a price change needs `sicala:prices` with a new date | open | An Anthropic price change, or the first billing reconciliation |
 | TD-040 | `laravel/ai` not used; re-evaluate at its next major version | open | `laravel/ai` 2.0, or before writing a second provider |
 | TD-041 | No server-side refusal fallback: a refused request is not retried on another model | open | The first refusals seen in production usage |
 | TD-042 | No account export or erasure command yet; Sícala's rules are stated in pii-map | open | The account export and erasure work (PHASES.md "account export and erasure working") |
 | TD-043 | Sícala's streamed events are a shared JSON contract, not a formal schema in the OpenAPI spec | open | A second streaming endpoint, or a client generated from a schema for streams |
-| TD-045 | A Sícala turn already streaming finishes after its company is suspended | open | The Staging chunk, or the first real suspension |
-| TD-046 | A suspended company's queued jobs still run | open | The Staging chunk, or the first real suspension |
-| TD-047 | No Sícala navigation tool (PHASES phase 1: "profile and navigation") | open | Phase 2 (projects to navigate to) |
+| TD-045 | A Sícala turn already streaming finishes after its company is suspended | open | The Staging phase (A14), or the first real suspension |
+| TD-046 | A suspended company's queued jobs still run | open | The Staging phase (A14), or the first real suspension |
+| TD-047 | No Sícala navigation tool (PHASES phase 1: "profile and navigation") | open | P2-06, Sícala's Slate tools (P2-01 P13 = A) |
 | TD-048 | Sícala attachments moved to phase 2 (P1-06 P8), recorded only now | open | The first document collection (phase 2, with TD-028) |
 | TD-049 | One Sícala prompt: per-door prompts wait for their doors | open | The Content door (phase 4) |
 | TD-050 | Files have no `visibility` column yet | open | The first document collection (phase 2) |
 | TD-051 | The Flags tab lists every company, unpaged | open | About 200 companies, or the Flags tab loading slowly |
-| TD-052 | The console's first page is empty right after the code is accepted | open | The first chunk of phase 2 (P2-01) |
+| TD-053 | No "by person" or co-production filter on the board and the list | open | P2-02 (project access and co-productions) |
+| TD-054 | The board shows at most 500 projects | open | A company with 500 live projects, or the board loading slowly |
+| TD-055 | The board is not live: another person's move shows after a refresh | open | Phase 5 (Reverb), or user feedback |
+| TD-056 | Native drag and drop is proven in e2e in one browser context only | open | A drag defect reported, or a change to the board's drag code |
 
 ## Entry template
 
@@ -76,9 +79,9 @@ a ritual that was skipped, named.
 - Risk: none while no environment exists. On a public host, an unthrottled route that reaches three
   services.
 - Mitigation today: no public environment. Liveness (`/api/v1/live`) touches nothing.
-- Triggered by: the Staging chunk (end of phase 2), before staging is reachable.
+- Triggered by: the Staging phase (A14; before phase 5 at the latest), before staging is reachable.
 - Resolution: throttle `/api/v1/health` per client IP (needs trusted proxies, TD-010), with a test.
-- Owner: Claude Code (Staging chunk)
+- Owner: Claude Code (Staging phase)
 - Status: open
 
 ### TD-006 — Moderate npm advisories in web dev tooling
@@ -110,12 +113,12 @@ a ritual that was skipped, named.
   shipped by mistake.
 - Mitigation today: no environment exists. SeaweedFS's permissive global default is overridden by the
   bucket rule in tests, so the tests cannot pass on the default alone.
-- Triggered by: the Staging chunk (end of phase 2), when the staging files bucket is created
+- Triggered by: the Staging phase (A14; before phase 5 at the latest), when the staging files bucket is created
   (re-triggered 2026-11-12, decision A13).
 - Resolution: set the CORS rule in Terraform with the staging web origin only. Prove it on staging
   with a preflight from the web origin (allowed) and from another origin (refused), recorded in the
   P0-03 review.
-- Owner: Claude Code (Staging chunk)
+- Owner: Claude Code (Staging phase)
 - Status: open
 
 ### TD-008 — `main` not protected by GitHub (Free plan)
@@ -141,21 +144,21 @@ a ritual that was skipped, named.
 - Mitigation today: base images are pinned by digest to current releases (FrankenPHP 1.13.5 / PHP
   8.4.27, Debian trixie); `composer audit --no-dev` and `npm audit --omit=dev` gate the application
   dependencies.
-- Triggered by: the Staging chunk (end of phase 2), before the first deploy.
+- Triggered by: the Staging phase (A14; before phase 5 at the latest), before the first deploy.
 - Resolution: add an image scan step (for example Trivy or Grype, pinned) to the `image` job with a
   severity threshold decided then. Also schedule base image bumps.
 - Owner: Claude Code
 - Status: open
 
 ### TD-010 — Trusted proxies / forwarded headers not configured
-- Where: `api/bootstrap/app.php` (middleware), the Staging chunk's load balancer
+- Where: `api/bootstrap/app.php` (middleware), the Staging phase (A14)'s load balancer
 - What we accepted: 2026-11-12, P0-03, condition C3. With no load balancer, the app trusts no proxy.
   Behind the ALB, Laravel would see the balancer's address as the client and `http` as the scheme
   unless `X-Forwarded-*` from the balancer is trusted.
 - Risk on staging: wrong client IPs in logs and rate limits (TD-004), wrong scheme in generated URLs.
   Trusting every proxy would let clients spoof their IP.
 - Mitigation today: no environment.
-- Triggered by: the Staging chunk (end of phase 2).
+- Triggered by: the Staging phase (A14; before phase 5 at the latest).
 - Resolution: trust only the VPC's balancer range for `X-Forwarded-For/-Proto/-Port`, with a test,
   and prove it on staging (the logged client IP is the caller's).
 - Owner: Claude Code
@@ -183,10 +186,10 @@ a ritual that was skipped, named.
 - Risk: a meta CSP cannot set `frame-ancestors` (clickjacking), `report-to`, or protect responses
   other than the page itself.
 - Mitigation today: `default-src 'self'`, `script-src 'self'`, no inline scripts, `object-src 'none'`.
-- Triggered by: the Staging chunk (CloudFront response headers policy).
+- Triggered by: the Staging phase (A14) (CloudFront response headers policy).
 - Resolution: send the same policy, plus `frame-ancestors 'none'` and HSTS, as response headers from
   CloudFront. Remove the meta tag. Keep the smoke check on the header instead.
-- Owner: Claude Code (Staging chunk)
+- Owner: Claude Code (Staging phase)
 - Status: open
 
 ### TD-014 — Anyone who knows an email can burn its sign-in attempts (honest limit)
@@ -210,7 +213,7 @@ a ritual that was skipped, named.
   authenticated API call.
 - Risk: write load and row churn at scale.
 - Mitigation today: negligible at current scale.
-- Triggered by: the Staging chunk (measure), or noticeable database load.
+- Triggered by: the Staging phase (A14) (measure), or noticeable database load.
 - Resolution: throttle the update (for example once per minute per token), or drop `last_used_at`
   tracking if TD-015 doesn't need it.
 - Owner: Claude Code
@@ -240,7 +243,7 @@ a ritual that was skipped, named.
 - Risk: a query that escapes both Eloquent and the arch test (for example SQL built in a way the
   test's pattern misses) is not stopped by the database.
 - Mitigation today: the arch tests; no data exists; every company-owned model has isolation tests.
-- Triggered by: the Staging chunk (it creates the database roles RLS needs: a non-owner application
+- Triggered by: the Staging phase (A14) (it creates the database roles RLS needs: a non-owner application
   role, a migration role, grants), and in any case before the phase-8 import brings real data.
 - Resolution: `ENABLE` and `FORCE ROW LEVEL SECURITY` with a `company_id = current_setting(...)`
   policy, set per transaction; tests run as the non-owner role; allowlist rows get SQL bypasses.
@@ -249,8 +252,8 @@ a ritual that was skipped, named.
   table owner (`ALTER TABLE … DISABLE TRIGGER`, `DROP TRIGGER`). Locally the `prodmee` role is
   both. The same database roles close it: the application role is neither superuser nor table
   owner, and is granted only `SELECT, INSERT` on `company_activity`, `account_activity` and
-  `platform_activity`. The Staging chunk proves it with a test run as that role.
-- Owner: Claude Code (Staging chunk)
+  `platform_activity`. The Staging phase proves it with a test run as that role.
+- Owner: Claude Code (Staging phase)
 - Status: open
 
 ### TD-023 — End-to-end tests run in Chromium only
@@ -259,7 +262,7 @@ a ritual that was skipped, named.
 - Risk: a Safari- or Firefox-only rendering or behaviour difference is not caught.
 - Mitigation today: the flows, CSP and axe checks are engine-independent; components use native
   controls and Reka UI, which target every evergreen browser.
-- Triggered by: the Staging chunk (real devices), or the first engine-specific bug report.
+- Triggered by: the Staging phase (A14; real devices), or the first engine-specific bug report.
 - Resolution: add a WebKit project (phone) and Firefox (desktop) to the same suite.
 - Owner: Claude Code
 - Status: open
@@ -276,14 +279,14 @@ a ritual that was skipped, named.
 - Status: open
 
 ### TD-027 — No bucket lifecycle rule for abandoned `*/incoming` uploads
-- Where: the files bucket (Terraform, Staging chunk); keys `user-files/*/*/incoming`,
+- Where: the files bucket (Terraform, Staging phase); keys `user-files/*/*/incoming`,
   `company-files/*/*/incoming`
 - What we accepted: 2026-11-13, P1-04 (plan T1). An upload that is asked for and never confirmed
   leaves its `incoming` object until `files:prune` removes it (after 24 hours).
 - Risk: unconfirmed uploads cost storage until pruned.
 - Mitigation today: the POST policy caps each upload at the collection's size (8 MB or 2 MB) and
   20 requests per user per hour.
-- Triggered by: the Staging chunk, with TD-007 (the bucket's CORS rule).
+- Triggered by: the Staging phase (A14), with TD-007 (the bucket's CORS rule).
 - Resolution: a lifecycle rule expiring `incoming` objects after 1 day, proven on staging.
 - Owner: Claude Code
 - Status: open
@@ -415,13 +418,13 @@ a ritual that was skipped, named.
 - Status: open
 
 ### TD-037 — Sícala stream capacity unmeasured
-- Where: the web role (FrankenPHP classic mode) and the load balancer (Staging chunk)
+- Where: the web role (FrankenPHP classic mode) and the load balancer (Staging phase)
 - What we accepted: 2026-11-14, P1-06 inventory I5. Each open stream holds a PHP thread for its
   length. The load balancer must keep idle connections longer than the 15 s keep-alive and must not
   buffer `text/event-stream`.
 - Risk: many simultaneous chats could take the web threads that ordinary requests need.
 - Mitigation today: turns are short; rate limits (10 a minute per person).
-- Triggered by: the Staging chunk.
+- Triggered by: the Staging phase (A14).
 - Resolution: measure, then set FrankenPHP's thread count and the ALB idle timeout (60 s or more,
   buffering off); move generation to a job (TD-036) if needed.
 - Owner: Claude Code
@@ -503,7 +506,7 @@ a ritual that was skipped, named.
 - Risk: one reply, and any read tool it calls, completes after the suspension. A write still needs a
   confirmation, which is a new request and is refused.
 - Mitigation today: no environment exists; the turn is short and bounded.
-- Triggered by: the Staging chunk, or the first real suspension.
+- Triggered by: the Staging phase (A14), or the first real suspension.
 - Resolution: check the company's status before each provider call inside the stream.
 - Owner: Claude Code
 - Status: open
@@ -514,7 +517,7 @@ a ritual that was skipped, named.
   inside it whatever the company's status: image processing and its notifications, a Sícala title.
 - Risk: work queued before a suspension completes after it (seconds to minutes).
 - Mitigation today: no environment exists; jobs are short.
-- Triggered by: the Staging chunk, or the first real suspension.
+- Triggered by: the Staging phase (A14), or the first real suspension.
 - Resolution: `WithCompany` skips (and logs) a job whose company is suspended, or the job checks.
 - Owner: Claude Code
 - Status: open
@@ -524,8 +527,9 @@ a ritual that was skipped, named.
 - What we accepted: 2026-11-14, P1-07 P15 = B. Phase 1 has six pages; a tool that links to one adds
   little. Built: profile and team tools (P1-06 C6).
 - Risk: none.
-- Triggered by: phase 2, where projects give Sícala somewhere to navigate to.
-- Resolution: an `open_page` read tool (a page the web opens as a link), with projects.
+- Triggered by: P2-06, Sícala's Slate tools (re-pointed 2026-11-15, P2-01 P13 = A: P2-01 builds two
+  read tools only, D8).
+- Resolution: an `open_page` read tool (a page the web opens as a link), with the Slate's tools.
 - Owner: Claude Code
 - Status: open
 
@@ -572,20 +576,49 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-052 — The console's first page is empty right after the code is accepted
-- Where: `web/src/shared/admin/AdminGate.vue`, the admin pages' `onMounted` loads (seen on
-  `AdminCompaniesPage.vue`)
-- What we accepted: 2026-11-15 (P1-07 re-walk at `6deb61a`; deferred by Pedram's decision). Right
-  after the second-factor code is accepted, the Companies table is empty until the page is
-  refreshed.
-- Likely cause: the page requests its list when it mounts, while the gate still shows the code
-  prompt. That request is refused (`403 second_factor_required`), and nothing requests the list
-  again once the gate opens (`CodeForm` emits `passed`; the page is not told).
-- Risk: none to data or access; the admin sees an empty table once and refreshes.
-- Mitigation today: a refresh, or opening another tab and coming back.
-- Triggered by: the first chunk of phase 2 (P2-01).
-- Resolution: the gate renders the page only once the device has passed (so the page mounts, and
-  loads, after the pass), or tells the page to load again; a web test that the list is shown right
-  after the code.
+### TD-053 — No "by person" or co-production filter on the board and the list
+- Where: `web/src/doors/slate/ProjectFilterBar.vue`, `api/app/Domain/Slate/Services/ProjectQuery.php`
+- What we accepted: 2026-11-15, P2-01 (D6). The prototype filters by people (`peopleFilterHTML`,
+  2404–2443) and by co-production (2376–2401). Both need project members and partner companies,
+  which P2-02 adds.
+- Risk: none; the controls are not shown (no dead controls).
+- Triggered by: P2-02 (project access and co-productions).
+- Resolution: `filter[people][]` (every selected person on the project, the AND rule) and
+  `filter[coprod]`, with the bar's two controls.
+- Owner: Claude Code
+- Status: open
+
+### TD-054 — The board shows at most 500 projects
+- Where: `web/src/doors/slate/BoardPage.vue` (P10 = A), `config/prodmee/slate.php` `board_limit`
+- What we accepted: 2026-11-15, P2-01. The board follows the list's cursor (100 a page) up to 500
+  live projects that match the filters, then shows a notice pointing to the filters and the list.
+- Risk: a company with more than 500 live projects sees an incomplete board (the notice says so).
+- Mitigation today: filters narrow the board; the list pages without a limit.
+- Triggered by: a company with 500 live projects, or the board loading slowly.
+- Resolution: per-column paging, or a lighter card endpoint.
+- Owner: Claude Code
+- Status: open
+
+### TD-055 — The board is not live: another person's move shows after a refresh
+- Where: the board (P2-01 plan, "What it does not do yet")
+- What we accepted: 2026-11-15, P2-01. Phases 1–4 poll only notifications (architecture §13); the
+  board loads when it opens and when its filters change.
+- Risk: a stale board. A move from a stale board is refused and the card shown where it really is
+  (D4, C2), so nothing is overwritten.
+- Triggered by: phase 5 (Reverb), or user feedback.
+- Resolution: a private company channel announcing stage moves, or polling while the board is visible.
+- Owner: Claude Code
+- Status: open
+
+### TD-056 — Native drag and drop is proven in e2e in one browser context only
+- Where: `web/e2e/slate.spec.ts` (the C2 conflict test)
+- What we accepted: 2026-11-15, P2-01. In headless Chromium, native drag and drop does not run in a
+  second browser context (tried with the page brought to the front). The conflict test therefore
+  drags on the first device and uses the Move menu on the second. All three move paths (drag,
+  keyboard, menu) go through the same `useProjectMove`, and the conflict handling is also covered by
+  unit tests.
+- Risk: none known; the drag path itself is proven on the first device.
+- Triggered by: a drag defect reported, or a change to the board's drag code.
+- Resolution: a pointer-event drag driven by Playwright's mouse, if native drag ever needs it.
 - Owner: Claude Code
 - Status: open

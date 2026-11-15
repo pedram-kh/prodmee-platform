@@ -72,7 +72,7 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
   column.
 - Policies decide roles (owner, admin, member, external); a company keeps at least one active owner,
   checked under a `FOR UPDATE` lock on the company row.
-- Postgres row-level security is deferred to the Staging chunk (TD-019).
+- Postgres row-level security is deferred to the Staging phase (TD-019).
 
 **The platform admin console (P1-07):**
 - Only `users.platform_role = admin` on an active account, checked on every request; `404` for
@@ -127,7 +127,7 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
   Since P1-01 the production build carries `default-src 'self'; script-src 'self'; style-src 'self';
   img-src 'self' data:; font-src 'self'; connect-src 'self' [API origin]; base-uri 'self';
   form-action 'self'; object-src 'none'` as a meta tag (checked by `scripts/smoke-web.sh`). The
-  Staging chunk sends it as a header, with `frame-ancestors` (TD-013).
+  Staging phase sends it as a header, with `frame-ancestors` (TD-013).
   Since P1-03:
   - fonts are self-hosted and never inlined as `data:` URIs;
   - no static inline styles (lint);

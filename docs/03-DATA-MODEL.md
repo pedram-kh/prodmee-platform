@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1.4 · 2026-11-14 (P1-07: second factor and device columns as built) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.5 · 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -189,6 +189,34 @@ with an optional `company_id`) broke the C-or-P rule, so each is a pair sharing 
 Files on projects use `files` with collections: `cover`, `script`, `bible`, `budget_doc`, `deck`,
 `media`, `general`.
 
+**As built in P2-01** (rulings P1–P14, C7 and its addendum; `docs/reviews/P2-01-plan.md`):
+- `projects` (C): as above, except
+  - `format` / `format_option_id`: a built-in code (`series`, `film`, `vertical`, `reality`,
+    `docuseries`, `docufollow`, `documentary`, `other`) **or** a company option, exactly one
+    (`num_nonnulls(…) = 1`); `genre` / `genre_option_id`: 24 built-in codes or a company option, at
+    most one. Never free text (check constraints). The option keys are (`company_id`,
+    `*_option_id`) → the option's (`company_id`, `id`), **on delete restrict**;
+  - `stage_changed_at` added: a column's order (P3 = A); `stage` changes only through
+    `MoveProjectStage` (`UPDATE … WHERE stage = :from`, D4);
+  - `budget_tier` codes `0_1m`, `1_3m`, `3_5m`, `5_10m`, `10_20m`, `20m_plus`; `origin`
+    `internal`, `external`, `content` (the API accepts the first two);
+  - `language`, `episodes`, `territory` free text (≤ 120); `logline` ≤ 600, `tagline` ≤ 300; the
+    long fields text (≤ 10,000 by validation); `created_by?`; `deleted_at` = archived (P5 = A);
+  - not built: `cover_file_id` (P2-03), `story_id` (phase 4); unique (`company_id`, `id`) for the
+    child keys.
+- `company_project_formats`, `company_project_genres` (C): `name` (≤ 60, unique per company in any
+  case), `hidden_at?`, `created_by?` (C7).
+- `project_checklist_items` (C): sparse; `item_key` in the 27 keys (check), `done`, `done_by?`,
+  `done_at?`; unique (`project_id`, `item_key`). **The template tables are not built** (P1 = A): the
+  default checklist is `config/prodmee/slate.php`; a company's own copy will be a C table.
+- `project_comments` (C): `author_id?`, `author_name?` (import only, P8 = A), `body`, `deleted_at?`,
+  `deleted_by?`.
+- `project_links` (C): `label?` (≤ 120), `url` (http or https, ≤ 2048, check), `position`,
+  `created_by?`, `deleted_at?`.
+- Every child refers to its project by (`company_id`, `project_id`) → `projects(company_id, id)`.
+- Not built from §6: `project_companies`, `project_members` (P2-02), `buyers`, `pitches`,
+  `project_share_links`, `showcases`, `showcase_projects` (P2-04).
+
 ## 7. Project depth (phase 2)
 
 | Table | Scope | Columns | Notes |
@@ -311,12 +339,12 @@ Used by the import at the end of the build. Full procedure in `MIGRATION-PLAN.md
 |---|---|---|
 | `users` | `users`, `profiles`, `company_user` | Every user joins the one imported company. Old `admin` → `owner` for the seeded admin, `admin` for others; `member` → `member`; `external` → `external` |
 | `invitations` | `invitations` | Accepted ones kept for history |
-| `projects` | `projects`, `project_share_links`, `files` (cover) | Stage ids mapped (`desarrollo` → `development`, …); `origin` `interno`/`externo` → `internal`/`external`; `share_token` kept as-is so links keep working |
+| `projects` | `projects`, `project_share_links`, `files` (cover) | Stage ids mapped (`desarrollo` → `development`, …); `origin` `interno`/`externo` → `internal`/`external`; `share_token` kept as-is so links keep working. Format and genre: a built-in code when the old value matches one, otherwise one of the import company's own options (P2-01, C7); `stage_changed_at` from the old `updated_at` |
 | `project_user` | `project_members` | |
 | `project_files` | `files` | S3 objects copied to the new bucket; slot → collection |
 | `project_links` | `project_links` | |
-| `project_checklist` | `project_checklist_items` | Same item keys |
-| `comments` | `project_comments` | |
+| `project_checklist` | `project_checklist_items` | Same item keys; `done_by` null, `done_at` the old `updated_at` |
+| `comments` | `project_comments` | `author_id` from the old `user_id`; `author_name` only when that user is gone (P2-01, P8 = A) |
 | `buyers`, `pitches` | `buyers`, `pitches` | Pitch status ids mapped (`preparando` → `preparing`, …) |
 | `showcases`, `showcase_project` | `showcases`, `showcase_projects` | Tokens kept |
 | `usage_events` | `usage_events` | Cost converted to minor units |

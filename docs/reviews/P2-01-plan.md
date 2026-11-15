@@ -1,6 +1,6 @@
 # P2-01 plan — projects, the stage board, checklist, comments and links
 
-Status: Cleared with conditions C1–C7 (2026-11-15); C7 addendum awaiting clearance · Author: Claude Code · Branch `chunk/p2-01-projects` ·
+Status: Cleared with conditions C1–C7 (2026-11-15); C7 addendum cleared (2026-11-15); built · Author: Claude Code · Branch `chunk/p2-01-projects` ·
 Inventory: `P2-01-inventory.md`
 
 PROD-DATA RISK: NONE — no environment exists; four new empty tables; no migration writes a row; no
@@ -841,3 +841,10 @@ No new packages, variables, image or CI changes.
   `an expired pass brings back the code prompt, then reloads`; e2e (`admin.spec.ts`): enter the
   code, the Companies list is shown without a reload. Break-revert BR14 stays; BR22: `adminStore.read`
   ignores `second_factor_required` → the expired-pass test fails.
+
+**The C7 addendum, cleared 2026-11-15:**
+- Claude clears the storage design (A2) as written: two company option tables, the composite keys,
+  the two check constraints, on delete restrict, hidden options, the API shape, activity events with
+  ids only, the import rule.
+- Pedram confirms the lists (A1) and the four choices as proposed: the English terms kept in
+  Spanish; "Suspense"; "Policíaco"; Documentary kept as both a format and a genre.

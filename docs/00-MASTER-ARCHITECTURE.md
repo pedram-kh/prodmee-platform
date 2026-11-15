@@ -1,6 +1,6 @@
 # 00 — Master Architecture
 
-Status: Draft v1.4 · 2026-11-14 (§6–8 as built in P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.5 · 2026-11-15 (phase 2 re-read; A14: staging is its own phase; Slate as built in P2-01) · was v1.4 2026-11-14 (§6–8 as built in P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 This document is the technical foundation for the new Prodmee platform. It describes the system
 we are building to its final shape (the vJul23 prototype), even though we build it one phase at a
@@ -121,6 +121,12 @@ keeps the code organized like separate services without the cost of running them
 | **Crew** | Crew profiles, availability, applications from the crew side, invitations, crew directory | 7 |
 
 See `PHASES.md` for what each phase delivers.
+
+**As built in P2-01 (Slate):** projects, the stage board, checklist, comments and links, and a
+company's own formats and genres, in `App\Domain\Slate`. Which projects a person sees is one rule
+(`Slate\Services\ProjectAccess`), so P2-02 narrows it to per-project access without changing its
+callers. A stage move is one action whose `UPDATE … WHERE stage = :from` decides, in the database,
+which of two simultaneous moves wins.
 
 ## 6. Tenancy model
 
@@ -343,8 +349,9 @@ remote state with locking, no secret values in Terraform state). The old Terrafo
 
 **Environments:** local (Docker Compose with Postgres, Redis, SeaweedFS for S3, Mailpit), CI,
 **staging** (same shape as production, smaller), **production**. Every deploy goes to staging first.
-Staging is created by the Staging chunk at the end of phase 2, not in phase 0 (decision A13); until
-then the production image is built and smoke-tested in CI on every push (P0-03).
+Staging is created by its own **Staging phase**, started when Pedram says and before phase 5 at the
+latest (decision A14, superseding A13's "end of phase 2"); until then the production image is built
+and smoke-tested in CI on every push (P0-03).
 
 **Deploys** are a separate, deliberate step: a push never deploys production. Staging deploys are
 triggered manually from CI; production deploys follow a runbook and are recorded in `deploy-log.md`.
@@ -381,3 +388,4 @@ and cutover steps: `MIGRATION-PLAN.md`.
 | A11 | Tests on Postgres from day one | SQLite hid real failures on Catalyst | SQLite in CI |
 | A12 | Import at the end of the full build | The old platform is never disturbed; the import is tested against the final schema | Import after the foundation phase |
 | A13 | No AWS until the end of phase 2 (Pedram, 2026-11-12). Phases 0–2 are proven locally and in CI; the Staging chunk (last of phase 2) builds staging before phase 3, long before phase 8 | An idle environment costs money every month while there is one developer and nothing to show. **Accepted risk:** deployment surprises (networking, IAM, secrets, load balancer) are found later. **Mitigation:** the production image is built and smoke-tested in CI on every push against real Postgres, Redis and S3 stand-ins (P0-03); SES and the AWS account are opened weeks ahead (`services.md`) | Staging in phase 0 (as first planned) |
+| A14 | **No staging in phase 2** (Pedram, 2026-11-15). Staging becomes its own phase, started when Pedram says and before phase 5 at the latest. Supersedes A13's "Staging chunk at the end of phase 2"; phase 2's exit is "proven locally and in CI" | Phase 2 is six feature chunks; an environment would idle while they are built. **Accepted risk:** twelve staging-triggered tech-debt rows wait (TD-004, 007, 009, 010, 013, 016, 019, 023, 027, 037, 045, 046), and nothing has run on real infrastructure. **Mitigation:** the image job (the production image built and smoke-tested on every push against real Postgres, Redis and S3 stand-ins, P0-03) | Staging as the last chunk of phase 2 (A13) |
