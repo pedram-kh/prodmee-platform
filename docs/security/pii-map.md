@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v1.5 · 2026-11-14 (P1-07: second factor, devices; P1-06 rows were added without a version bump) · Owner: Claude (CTO)
+Status: v1.6 · 2026-11-15 (P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -53,7 +53,13 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | user_ai_messages.* | A person's own chat content | Yes | Deleted with the conversation | 1 |
 | company_ai_tool_runs.arguments, result, decided_by | What Sícala proposed or ran (for an invitation: the invitee's email and name) and who decided | Yes (own) | Deleted with the conversation | 1 |
 | user_ai_tool_runs.* | What Sícala proposed or ran in a person's own conversations | Yes | Deleted with the conversation | 1 |
-| project_comments.author_name, body | Comments | Yes (own) | Author "Deleted user"; body kept (company record) | 2 |
+| projects.created_by | Who created a project (id; P2-01) | No (the company's record) | Set null when the account is deleted | 2 |
+| projects.participants, notes, packaging, concept, why_now, references_text, logline, tagline, title, language, episodes, territory | A project's one-pager text: company content that may name third parties (cast, crew, partners) (P2-01) | Company export | Company decides (not erased with a user) | 2 |
+| project_checklist_items.done_by, done_at | Who ticked a checklist item, and when (P2-01, D7) | No (the company's record) | `done_by` set null when the account is deleted | 2 |
+| project_comments.author_id, author_name, body, deleted_by | Internal comments: the author (id; a name only for imported comments whose author is gone), the text, who deleted it (P2-01, P8 = A) | Yes (own) | Author shown as "Deleted user" (`author_id` set null); body kept (company record) | 2 |
+| project_links.created_by | Who added a link (id) | No | Set null when the account is deleted | 2 |
+| company_project_formats.created_by | Who added a company's own format (id; C7) | No | Set null when the account is deleted | 2 |
+| company_project_genres.created_by | Who added a company's own genre (id; C7) | No | Set null when the account is deleted | 2 |
 | distribution_contacts.name, email | Third-party contacts | Company export | Company decides | 2 |
 | buyers.contact | Third-party contact | Company export | Company decides | 2 |
 | talent_shortlist.name, note | Third-party names | Company export | Company decides | 2 |
@@ -91,3 +97,9 @@ must be added to one of the two tables.
 | company_ai_tool_runs.id, company_id, conversation_id, message_id, tool_use_id, tool, risk, status, reason, error_code, decided_at, executed_at, created_at, updated_at | Identifier, company, conversation and message, the model's call id, tool name, risk, state and reason, error code, times |
 | company_api_keys.id, company_id, provider, key_encrypted, last4, created_at, updated_at | A company's provider key: a secret of the company, encrypted, never returned (last four only); not personal data |
 | company_files.id, company_id, collection, status, rejection_reason, declared_type, declared_bytes, s3_key, mime_type, size_bytes, meta, processed_at, purged_at, deleted_at, created_at, updated_at | A company's file (its logo): identifier, company, kind, processing state, sizes, server-built storage key, image dimensions, row timestamps |
+| projects.id, company_id, format, format_option_id, genre, genre_option_id, stage, stage_changed_at, origin, budget_tier, created_at, updated_at, deleted_at | A project's identifier, company, codes and option ids, stage, budget band, row timestamps (P2-01) |
+| project_checklist_items.id, company_id, project_id, item_key, done, created_at, updated_at | Identifier, company, project, item code, state, row timestamps |
+| project_comments.id, company_id, project_id, created_at, updated_at, deleted_at | Identifier, company, project, row timestamps |
+| project_links.id, company_id, project_id, label, url, position, created_at, updated_at, deleted_at | A project's link (a trailer, a bible): company content, not about a person |
+| company_project_formats.id, company_id, name, hidden_at, created_at, updated_at | A company's own format: its name and visibility (C7) |
+| company_project_genres.id, company_id, name, hidden_at, created_at, updated_at | A company's own genre: its name and visibility (C7) |

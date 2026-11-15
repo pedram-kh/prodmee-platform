@@ -13,12 +13,15 @@ use App\Domain\Platform\Storage\ObjectStore;
 use App\Domain\Sicala\Models\Message;
 use App\Domain\Sicala\Provider\FakeProvider;
 use App\Domain\Sicala\Services\ToolContext;
+use App\Domain\Slate\Models\Project;
 use App\Domain\Tenancy\Mail\InvitationMail;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
 use App\Domain\Tenancy\Models\Membership;
 use App\Support\Tenancy\CurrentCompany;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -399,4 +402,38 @@ function jsonStrings(TestResponse $response, string $path): array
     $value = $response->json($path);
 
     return is_array($value) ? array_values(array_filter($value, 'is_string')) : [];
+}
+
+/**
+ * Runs one statement in a savepoint and returns its SQLSTATE, or 'ok' (P1-05; shared since P2-01).
+ *
+ * @param  list<mixed>  $bindings
+ */
+function sqlState(string $sql, array $bindings = []): string
+{
+    try {
+        DB::transaction(fn () => DB::statement($sql, $bindings));
+
+        return 'ok';
+    } catch (QueryException $e) {
+        return (string) $e->getCode();
+    }
+}
+
+/**
+ * A project in a company (P2-01), written as the action would: stage idea, stage_changed_at now.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function makeProject(Company $company, array $attributes = []): Project
+{
+    return inCompany($company, function () use ($attributes) {
+        $project = new Project(array_intersect_key($attributes + ['title' => 'A project', 'format' => 'series'], array_flip(Project::EDITABLE)));
+        $project->stage = is_string($attributes['stage'] ?? null) ? $attributes['stage'] : 'idea';
+        $project->stage_changed_at = now();
+        $project->created_by = is_string($attributes['created_by'] ?? null) ? $attributes['created_by'] : null;
+        $project->save();
+
+        return $project;
+    });
 }

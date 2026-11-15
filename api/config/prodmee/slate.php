@@ -1,0 +1,44 @@
+<?php
+
+/*
+| The Slate's fixed lists (P2-01, P1 = A, C7). Codes are English and stored; labels are translation
+| keys on the web (slate.stage.*, slate.format.*, slate.genre.*, slate.checklist.*) and in
+| lang/<locale>/slate.php for Sícala. Sources: the vJul23 prototype (STAGES 1342–1350, FMT_LABELS
+| 1363, GENRES 1373, BUDGETS 1384, CHECKLIST 3481–3498) and the old platform's config/slate.php,
+| which agree. "other" is new in both lists (C7). The database repeats each list as a check
+| constraint; SlateConfigTest keeps the two equal.
+*/
+
+return [
+    // Board order. The colour is a design token on the web (--stage-<code>).
+    'stages' => ['idea', 'development', 'packaging', 'financing', 'preproduction', 'production', 'postproduction', 'delivered'],
+
+    'formats' => ['series', 'film', 'vertical', 'reality', 'docuseries', 'docufollow', 'documentary', 'other'],
+
+    'genres' => [
+        'action', 'adventure', 'animation', 'anthology', 'biopic', 'comedy', 'coming_of_age', 'crime',
+        'documentary', 'drama', 'family', 'fantasy', 'historical', 'horror', 'musical', 'mystery',
+        'romance', 'sci_fi', 'sports', 'suspense', 'thriller', 'war', 'western', 'other',
+    ],
+
+    // Shown as written ($0–1M …); not translated.
+    'budget_tiers' => ['0_1m', '1_3m', '3_5m', '5_10m', '10_20m', '20m_plus'],
+
+    'origins' => ['internal', 'external'],
+
+    // The default production checklist: 27 items in six phases (the same keys as the old platform,
+    // so the phase 8 import maps project_checklist.item_id one to one).
+    'checklist' => [
+        'development' => ['dev_deck', 'dev_bible', 'dev_script', 'dev_rights', 'dev_pkg'],
+        'financing' => ['fin_topsheet', 'fin_budget', 'fin_plan', 'fin_deal', 'fin_green'],
+        'preproduction' => ['pre_cast', 'pre_crew', 'pre_loc', 'pre_equip', 'pre_sched', 'pre_legal'],
+        'production' => ['prod_shoot', 'prod_dailies'],
+        'postproduction' => ['post_edit', 'post_sound', 'post_music', 'post_color', 'post_vfx', 'post_deliver', 'post_mkt'],
+        'delivery' => ['del_screen', 'del_dist'],
+    ],
+
+    // Limits (P2-01 plan, addendum A2).
+    'links_per_project' => 50,
+    'options_per_kind' => 50,
+    'board_limit' => 500,
+];

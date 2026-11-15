@@ -7,7 +7,6 @@ use App\Domain\Platform\Models\PlatformActivity;
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
 use App\Support\Tenancy\NoCurrentCompany;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /*
@@ -18,18 +17,6 @@ use Illuminate\Support\Facades\DB;
 function activity(): Activity
 {
     return app(Activity::class);
-}
-
-/** Runs one statement in a savepoint and returns its SQLSTATE, or 'ok'. */
-function sqlState(string $sql): string
-{
-    try {
-        DB::transaction(fn () => DB::statement($sql));
-
-        return 'ok';
-    } catch (QueryException $e) {
-        return (string) $e->getCode();
-    }
 }
 
 test('the database refuses UPDATE, DELETE and TRUNCATE on every activity table', function () {

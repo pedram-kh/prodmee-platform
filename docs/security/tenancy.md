@@ -1,6 +1,6 @@
 # Tenancy contract
 
-Status: v1.7 · 2026-11-14 (P1-07 walk F4: X7b also says which companies block disabling an account; v1.6: the platform admin console, X7a–X7e and setter S6, written before their code) · Owner: Claude (CTO)
+Status: v1.8 · 2026-11-15 (P2-01: the Slate tables, scope C, no new cross-tenant read; v1.7 P1-07 walk F4: X7b also says which companies block disabling an account; v1.6: the platform admin console, X7a–X7e and setter S6, written before their code) · Owner: Claude (CTO)
 
 ## Contract
 
@@ -57,6 +57,18 @@ Status: v1.7 · 2026-11-14 (P1-07 walk F4: X7b also says which companies block d
      verified company (setter S5).
    - The context message lists the person's own companies through the switcher's query (X10). No
      new cross-tenant read.
+
+   **As built in P2-01 (Slate):**
+   - `projects`, `project_checklist_items`, `project_comments`, `project_links`,
+     `company_project_formats` and `company_project_genres` are scope C (`BelongsToCompany`).
+   - The child tables refer to their project by (`company_id`, `project_id`) →
+     `projects(company_id, id)`, and a project to a company format or genre by (`company_id`,
+     `*_option_id`) → the option's (`company_id`, `id`): the database refuses a row that points
+     into another company (`SchemaTest`).
+   - Which of its company's projects a person sees is one rule, `Slate\Services\ProjectAccess`
+     (P2-02 narrows it to per-project access). A project outside it, or of another company,
+     answers 404.
+   - No new cross-tenant read.
 
    Company files: `CompanyFile` uses `BelongsToCompany`; its processing job declares its company
    (`RunsInCompany`); another company's upload or file answers 404
