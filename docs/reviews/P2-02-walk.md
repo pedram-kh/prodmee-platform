@@ -141,6 +141,10 @@ After `3d3870f`, `person.id` was typed as a string in the spec and the client (i
 inside `person`; a row about no person has `person: null`): the resource builds `person` in a typed
 method. That change is in the commit the board was run at.
 
+Result at `ddc9374` (clean tree): **every gate green** (17 of 17 exit 0). Pest 778 passed (4611
+assertions); Larastan no errors; Vitest 195 passed (47 files); contract unchanged; e2e 28 passed
+(preview) and 28 passed (dev server); web and image smoke tests passed; actionlint ok.
+
 ## Re-walk, after `P2-02: walk fixes (half 1)`
 
 | # | As | What to check |
