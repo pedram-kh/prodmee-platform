@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P2-02 half 1 — Project access: members and externals — Proposed
+### P2-02 half 1 — Project access: members and externals — Landed (half 1)
 - Why: members and externals should see only the projects they are on, and externals only what
   they need, before co-productions (half 2) share projects across companies.
 - What:
@@ -30,11 +30,12 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   Re-walk at `827c0d6` passed. Live-ai: 5 passed, 19 calls, US$0.00188.
 - PROD-DATA RISK: NONE — no environment exists; one new empty table; no migration writes a row
 - Deploy obligation: none
-- Review: approved with conditions by Claude; re-walk passed (Pedram, 2026-11-15); push held for
-  Claude's clearance and Pedram's go
+- Review: approved by Claude; re-walk passed (Pedram, 2026-11-15); push cleared by Claude at
+  `c1d0e18`, Pedram's go. Half 1 closed; half 2 (co-productions) not built, its addendum next
 - Commits: `6804843` … `fe836a7` (inventory, plan, S1–S6), `8c2e0a7` (review draft), `3d3870f` (walk
-  fixes), `ddc9374`, `827c0d6` (gate board at the walk-fix commit), `P2-02: half 1 review and close`
-  (docs) · Gate board: 19 of 19 exit 0 at `ddc9374` · CI: not pushed yet
+  fixes), `ddc9374`, `827c0d6` (gate board at the walk-fix commit), `c1d0e18` (half 1 review and
+  close, docs), `P2-02: half 1 CI run recorded` (docs) · Gate board: 19 of 19 exit 0 at `ddc9374` ·
+  CI: green at `c1d0e18`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43729056029
 
 ### P2-01 — Projects, the stage board, checklist, comments and links — Landed
 - Why: the first chunk of phase 2 (Slate): producers keep their development slate in Prodmee.

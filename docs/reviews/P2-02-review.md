@@ -1,8 +1,8 @@
 # P2-02 Project access and co-productions — review (half 1: members and externals)
 
-Status: **Approved with conditions — re-walk passed; push held for Claude's clearance and Pedram's
-go** · 2026-11-15 · Drafted by Claude Code, reviewed by Claude · Branch `chunk/p2-02-access`, not
-pushed (`main` and `origin/main` at `11c3ae7`) · Tip: see "Commits".
+Status: **Half 1 closed — approved** (2026-11-15; re-walk passed, push cleared by Claude at
+`c1d0e18`, Pedram's go) · Drafted by Claude Code, reviewed by Claude · Branch `chunk/p2-02-access`,
+pushed · Tip: see "Commits" · CI: green at `c1d0e18`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43729056029 (api, web, contract, image, e2e)
 Half 2 (co-productions, S7–S13) is cleared in outline only and not built: no half 2 code until its
 addendum is cleared after half 1 is pushed.
 
@@ -43,7 +43,7 @@ Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23
 
 ## Commits
 
-On `chunk/p2-02-access`, not pushed:
+On `chunk/p2-02-access`, pushed (`main` fast-forwarded after a green run at the close commit, TD-008):
 
 | SHA | Commit |
 |---|---|
@@ -61,7 +61,8 @@ On `chunk/p2-02-access`, not pushed:
 | `3d3870f` | P2-02: walk fixes (half 1): F1, F3, F6, R1, R2 and the DX1 test |
 | `ddc9374` | P2-02: `person.id` typed as a string; F4 and F5 recorded |
 | `827c0d6` | P2-02: gate board at the walk-fix commit (docs only) |
-| (this commit) | P2-02: half 1 review and close (docs only: this review, the walk, the D19 docs) |
+| `c1d0e18` | P2-02: half 1 review and close (docs only: this review, the walk, the D19 docs); **CI green**: https://github.com/pedram-kh/prodmee-platform/actions/runs/43729056029 |
+| (next) | P2-02: half 1 CI run recorded (docs only: this review, the change log, Resumption Part 2) |
 
 ## Decisions, rulings and conditions (half 1) and how each was met
 

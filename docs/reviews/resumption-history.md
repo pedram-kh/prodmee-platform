@@ -3,6 +3,50 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-15 (P2-01 closed)
+- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). Six chunks (Pedram, 2026-11-15): P2-01
+  projects, board, checklist, comments, links · P2-02 access and co-productions · P2-03 documents,
+  cover, auto-fill, Sícala attachments · P2-04 buyers, pitches, shares, showcases · P2-05 depth ·
+  P2-06 Sícala's Slate tools. **No staging in phase 2** (decision A14): staging is its own phase,
+  started when Pedram says, before phase 5 at the latest.
+- HEAD: `P2-01: CI run recorded` on `chunk/p2-01-projects`, pushed; `main` fast-forwarded to it
+  after a green CI run at that exact commit (TD-008). CI green at `b2fe66e`: https://github.com/pedram-kh/prodmee-platform/actions/runs/43675890685.
+- Walk at `4ee1005` (`P2-01-walk.md`): W1–W22 working, F1–F8 fixed (F6 a defect; F8 phase 1
+  behaviour: "Account disabled" on the Team page). Live-ai by Pedram: 5 passed, US$0.00195.
+- Done:
+  - P2-01 S1–S9: `App\Domain\Slate`; six tables (projects, checklist items, comments, links, the
+    company's own formats and genres); the stage move enforced in SQL with a two-process concurrency
+    test; the board (drag, keyboard with announcements, the ⋯ Move menu, phone strip), list, project
+    page, edit page, create dialog, archive and restore; Settings → formats and genres (C7); Sícala
+    `search_projects` and `get_project` with the project on screen; TD-052 closed (both forms).
+  - Gate board green at `3fa90ff` (`P2-01-gate-board.txt`); break-reverts BR1–BR22 all failing as
+    expected; screenshots in `P2-01-screenshots/`.
+  - Found while building: Company settings loaded nothing on a direct load (F1, P1-04 code); the link
+    field's `type=url` blocked addresses without a scheme (F2).
+- Open threads:
+  - P2-01 is closed (review "Closed — approved"). Nothing owed for it.
+  - Tech debt TD-053 (people and co-production filters, P2-02), TD-054 (board cap 500), TD-055 (board
+    not live), TD-056 (native drag in one e2e context); TD-047 → P2-06; twelve rows → the Staging
+    phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: P2-02 (project access and co-productions), not started; its kickoff waits for Claude and
+  Pedram.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A filtered test run hides its exit code.** `npm run test | grep` showed 182 passed while Vitest
+    exited 1 on unhandled errors; read the exit code, or let the gate board run the gate.
+  - **A page that checks the company role at mount sees nothing on a direct load:** the company list
+    arrives after mount. Load again when the role becomes known (the TD-052 pattern outside the
+    console).
+  - **Scramble types a nested list only through a resource collection**; `array_map` of arrays
+    becomes `unknown[]` in the client.
+  - **Postgres `jsonb` reorders keys:** compare activity properties as maps, not ordered arrays.
+  - **Laravel's auth guard keeps the first user across requests in one test:** forget the guards
+    before a request as another person.
+  - **Native drag and drop runs only in the focused headless page;** a second browser context needs
+    another way to move (TD-056).
+  - **`input type="url"` validates in the browser before the server can normalise.**
+
 ### Close — 2026-11-15 (P1-07; phase 1 closed)
 - Active phase: **2 — Slate** (`ACTIVE-PHASE.md`, changed 2026-11-15). Phase 1 — Foundation is
   closed (P1-01 to P1-07). Re-read and re-date CLAUDE.md at the start of phase 2.
