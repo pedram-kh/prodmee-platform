@@ -104,12 +104,18 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
     // Keyboard: Space, Right, Space → Packaging, announced.
     await cardIn(page, 'development', title).getByTestId('card-link').focus()
     await page.keyboard.press('Space')
-    await expect(page.getByTestId('live-region')).toContainText(`Picked up ${title}`)
+    await expect(page.getByTestId('live-region')).toContainText(
+      es ? `${title} seleccionado` : `Picked up ${title}`,
+    )
     await page.keyboard.press('ArrowRight')
-    await expect(page.getByTestId('live-region')).toHaveText('Over Packaging.')
+    await expect(page.getByTestId('live-region')).toHaveText(
+      es ? 'Sobre Empaquetado.' : 'Over Packaging.',
+    )
     await page.keyboard.press('Space')
     await expect(cardIn(page, 'packaging', title)).toBeVisible()
-    await expect(page.getByTestId('live-region')).toHaveText(`${title} moved to Packaging.`)
+    await expect(page.getByTestId('live-region')).toHaveText(
+      es ? `${title} movido a Empaquetado.` : `${title} moved to Packaging.`,
+    )
   } else {
     // Phone: the stage strip, and the Move menu (no touch dragging).
     await expect(page.getByTestId('stage-strip')).toBeVisible()
@@ -166,8 +172,9 @@ test('a stage conflict between two browser contexts is shown and announced (C2)'
   test.skip(info.project.name !== 'desktop', 'Desktop: dragging in two contexts.')
   const run = readRun()
   const checks = guard(page)
+  const es = String(info.project.metadata.locale) === 'es'
   const title = `Race ${run.id}`
-  await chooseAcme(page, false)
+  await chooseAcme(page, es)
 
   // The same owner on a second device, with the board open before the first device moves the card.
   const other = await browser.newContext({
@@ -176,7 +183,9 @@ test('a stage conflict between two browser contexts is shown and announced (C2)'
   })
   const stale = await other.newPage()
   await stale.goto('/')
-  await stale.getByTestId('company-switcher').selectOption({ label: 'Acme Films · Owner' })
+  await stale
+    .getByTestId('company-switcher')
+    .selectOption({ label: es ? 'Acme Films · Propietario' : 'Acme Films · Owner' })
 
   await page.goto('/slate')
   await page.getByTestId('new-project').click()
@@ -200,7 +209,9 @@ test('a stage conflict between two browser contexts is shown and announced (C2)'
   await cardIn(stale, 'idea', title).getByTestId('card-move').click()
   await stale.getByTestId('menu-production').click()
   await refused
-  const message = `Someone moved ${title} to Financing before you. It is shown there now.`
+  const message = es
+    ? `Alguien movió ${title} a Financiación antes que tú. Ahora se muestra allí.`
+    : `Someone moved ${title} to Financing before you. It is shown there now.`
   await expect(cardIn(stale, 'financing', title)).toBeVisible()
   await expect(stale.getByTestId('live-region')).toHaveText(message)
   await expect(stale.getByText(message).first()).toBeVisible()
@@ -250,7 +261,7 @@ test("the company's own formats: add in Settings, use, rename, hide (C7)", async
   const format = `Telenovela ${run.id}`
   const renamed = `Telenovela clásica ${run.id}`
   const title = `Own format ${run.id}`
-  await chooseAcme(page, false)
+  await chooseAcme(page, String(info.project.metadata.locale) === 'es')
 
   await page.goto('/company/settings')
   await page.getByTestId('option-add-formats').fill(format)
