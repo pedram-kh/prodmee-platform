@@ -18,7 +18,9 @@ use App\Domain\Sicala\Http\Controllers\CompanyKeyController;
 use App\Domain\Sicala\Http\Controllers\ConversationsController;
 use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
+use App\Domain\Slate\Http\Controllers\PartnerInvitationsController;
 use App\Domain\Slate\Http\Controllers\ProjectOptionsController;
+use App\Domain\Slate\Http\Controllers\ProjectPartnersController;
 use App\Domain\Slate\Http\Controllers\ProjectPeopleController;
 use App\Domain\Slate\Http\Controllers\ProjectsController;
 use App\Domain\Slate\Http\Controllers\ProjectWorkController;
@@ -31,6 +33,7 @@ use App\Domain\Tenancy\Http\Controllers\InvitationsController;
 use App\Domain\Tenancy\Http\Controllers\LeaveCompanyController;
 use App\Domain\Tenancy\Http\Controllers\MembersController;
 use App\Domain\Tenancy\Http\Controllers\MyCompaniesController;
+use App\Domain\Tenancy\Http\Controllers\PartnerCodeController;
 use App\Http\Controllers\V1\HealthController;
 use App\Http\Controllers\V1\LiveController;
 use Illuminate\Support\Facades\Route;
@@ -108,6 +111,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/', [CompanyController::class, 'update'])->name('update');
         // Leave this company yourself (P1-07, D6; TD-022).
         Route::post('/leave', LeaveCompanyController::class)->name('leave');
+        // P2-02 half 2 (D7): the company's partner code; co-production invitations received; leaving one.
+        Route::get('/partner-code', [PartnerCodeController::class, 'show'])->name('partner-code.show');
+        Route::post('/partner-code', [PartnerCodeController::class, 'rotate'])->name('partner-code.rotate');
+        Route::get('/partner-invitations', [PartnerInvitationsController::class, 'index'])->name('partner-invitations.index');
+        Route::post('/partner-invitations/{invitation}/accept', [PartnerInvitationsController::class, 'accept'])->whereUuid('invitation')->name('partner-invitations.accept');
+        Route::post('/partner-invitations/{invitation}/decline', [PartnerInvitationsController::class, 'decline'])->whereUuid('invitation')->name('partner-invitations.decline');
+        Route::post('/partnerships/{partnership}/leave', [PartnerInvitationsController::class, 'leave'])->whereUuid('partnership')->name('partnerships.leave');
 
         // Sícala, company conversations (P1-06, D7): inside the current company.
         Route::get('/sicala', StatusController::class)->name('sicala.status');
@@ -173,6 +183,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/projects/{project}/people', [ProjectPeopleController::class, 'index'])->whereUuid('project')->name('projects.people.index');
         Route::post('/projects/{project}/people', [ProjectPeopleController::class, 'store'])->whereUuid('project')->name('projects.people.store');
         Route::delete('/projects/{project}/people/{user}', [ProjectPeopleController::class, 'destroy'])->whereUuid(['project', 'user'])->name('projects.people.destroy');
+        // P2-02 half 2 (D7, D8): the companies co-producing a project (its owner's owners and admins).
+        Route::get('/projects/{project}/partners', [ProjectPartnersController::class, 'index'])->whereUuid('project')->name('projects.partners.index');
+        Route::post('/projects/{project}/partners', [ProjectPartnersController::class, 'store'])->whereUuid('project')->name('projects.partners.store');
+        Route::patch('/projects/{project}/partners/{partnership}', [ProjectPartnersController::class, 'update'])->whereUuid(['project', 'partnership'])->name('projects.partners.update');
+        Route::delete('/projects/{project}/partners/{partnership}', [ProjectPartnersController::class, 'destroy'])->whereUuid(['project', 'partnership'])->name('projects.partners.destroy');
     });
 
     // Accepting an invitation, by its link token: no X-Company yet (tenancy.md X11).

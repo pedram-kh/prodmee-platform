@@ -337,7 +337,14 @@
       "company_suspended": "Prodmee suspendió {company}",
       "company_reactivated": "{company} vuelve a estar activa",
       "member_left": "{actor} dejó {company}",
-      "added_to_project": "{actor} te añadió a un proyecto en {company}"
+      "added_to_project": "{actor} te añadió a un proyecto en {company}",
+      "coproduction_invited": "{company} invitó a tu empresa a coproducir un proyecto",
+      "coproduction_accepted": "{company} aceptó tu invitación de coproducción",
+      "coproduction_declined": "Se rechazó una invitación de coproducción",
+      "coproduction_removed": "{company} terminó una coproducción con tu empresa",
+      "coproduction_left": "{company} dejó una coproducción de tu proyecto",
+      "coproduction_archived": "{company} archivó un proyecto que comparte contigo",
+      "coproduction_restored": "{company} restauró un proyecto que comparte contigo"
     },
     "unreadLabel": "Notificaciones sin leer:"
   },
@@ -358,7 +365,14 @@
       "company_suspended": "Se suspende una empresa de la que eres propietario",
       "company_reactivated": "Se reactiva una empresa de la que eres propietario",
       "member_left": "Alguien deja una empresa de la que eres propietario",
-      "added_to_project": "Alguien te añade a un proyecto"
+      "added_to_project": "Alguien te añade a un proyecto",
+      "coproduction_invited": "Te invitan a coproducir un proyecto",
+      "coproduction_accepted": "Una empresa acepta tu invitación de coproducción",
+      "coproduction_declined": "Una empresa rechaza tu invitación de coproducción",
+      "coproduction_removed": "Una empresa termina una coproducción con la tuya",
+      "coproduction_left": "Una empresa socia deja una coproducción",
+      "coproduction_archived": "Se archiva un proyecto compartido",
+      "coproduction_restored": "Se restaura un proyecto compartido"
     }
   },
   "activity": {
@@ -409,7 +423,8 @@
         "ai_key_set": "{actor} configuró la clave de IA propia de la empresa",
         "ai_key_removed": "{actor} quitó la clave de IA propia de la empresa",
         "suspended": "Prodmee suspendió la empresa",
-        "reactivated": "Prodmee reactivó la empresa"
+        "reactivated": "Prodmee reactivó la empresa",
+        "partner_code_rotated": "{actor} creó o cambió el código de socio"
       },
       "invitation": {
         "created": "{actor} invitó a {subject} como {role}",
@@ -445,7 +460,16 @@
         "link_added": "{actor} añadió un enlace a {subject}",
         "link_removed": "{actor} quitó un enlace de {subject}",
         "person_added": "{actor} añadió a {person} a {subject}",
-        "person_removed": "{actor} quitó a {person} de {subject}"
+        "person_removed": "{actor} quitó a {person} de {subject}",
+        "partner_invited": "{actor} invitó a una empresa a coproducir {subject}",
+        "partner_access_changed": "{actor} cambió el acceso de una empresa socia a {subject}",
+        "partner_removed": "{actor} terminó una coproducción de {subject}",
+        "partner_accepted": "{actor} aceptó una coproducción de {subject}",
+        "partner_declined": "{actor} rechazó una coproducción de {subject}",
+        "partner_left": "{actor} dejó una coproducción de {subject}",
+        "partner_code_failed": "{actor} introdujo un código de socio que no corresponde a ninguna empresa para {subject}",
+        "partner_person_added": "{actor} añadió a una persona a una coproducción",
+        "partner_person_removed": "{actor} quitó a una persona de una coproducción"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -463,7 +487,8 @@
         "ai_key_set": "Clave de IA configurada",
         "ai_key_removed": "Clave de IA quitada",
         "suspended": "Empresa suspendida",
-        "reactivated": "Empresa reactivada"
+        "reactivated": "Empresa reactivada",
+        "partner_code_rotated": "Código de socio cambiado"
       },
       "invitation": {
         "created": "Invitación enviada",
@@ -499,7 +524,16 @@
         "link_added": "Enlace añadido",
         "link_removed": "Enlace quitado",
         "person_added": "Persona añadida a un proyecto",
-        "person_removed": "Persona quitada de un proyecto"
+        "person_removed": "Persona quitada de un proyecto",
+        "partner_invited": "Empresa socia invitada",
+        "partner_access_changed": "Acceso de socio cambiado",
+        "partner_removed": "Socio quitado",
+        "partner_accepted": "Coproducción aceptada",
+        "partner_declined": "Coproducción rechazada",
+        "partner_left": "Socio salió",
+        "partner_code_failed": "Código de socio no reconocido",
+        "partner_person_added": "Persona añadida a una coproducción",
+        "partner_person_removed": "Persona quitada de una coproducción"
       },
       "slate": {
         "option_created": "Formato o género añadido",

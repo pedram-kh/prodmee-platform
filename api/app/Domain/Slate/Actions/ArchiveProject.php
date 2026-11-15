@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ArchiveProject
 {
-    public function __construct(private readonly Activity $activity) {}
+    public function __construct(private readonly Activity $activity, private readonly ManagePartnerships $partnerships) {}
 
     public function archive(Project $project, string $actorId): Project
     {
@@ -21,6 +21,8 @@ final class ArchiveProject
             DB::transaction(function () use ($project, $actorId): void {
                 $project->delete();
                 $this->activity->company(ActivityEvent::ProjectArchived, $actorId, 'project', $project->id);
+                // C5: partnerships are kept as they are; the partners are told (P20 = A).
+                $this->partnerships->projectArchivedOrRestored($project, true, $actorId);
             });
         }
 
@@ -33,6 +35,7 @@ final class ArchiveProject
             DB::transaction(function () use ($project, $actorId): void {
                 $project->restore();
                 $this->activity->company(ActivityEvent::ProjectRestored, $actorId, 'project', $project->id);
+                $this->partnerships->projectArchivedOrRestored($project, false, $actorId);
             });
         }
 

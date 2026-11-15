@@ -51,6 +51,21 @@ final class ProjectPolicy
         return $this->access->manages() && $this->access->sees($project);
     }
 
+    /** Invite partner companies, change their access, remove them: the owner's owners and admins (D7). */
+    public function managePartners(Authenticatable $user, Project $project): bool
+    {
+        return $project->partnerGrant === null && $this->access->manages() && $this->access->sees($project);
+    }
+
+    /**
+     * The partner side (D7 amendment b): see and decide invitations, leave, choose the partner's own
+     * people. The partner company's owners and admins (outside setter S7, where the role is theirs).
+     */
+    public function coproduce(Authenticatable $user): bool
+    {
+        return $this->access->manages();
+    }
+
     public function archive(Authenticatable $user, Project $project): bool
     {
         return $this->access->manages() && $this->access->sees($project);

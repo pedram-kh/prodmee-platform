@@ -100,6 +100,12 @@ company table, `runAs()`, `enterAsMember()`, or a quiet write or builder escape 
 `api/app/Support/Tenancy/CurrentCompany.php` defines these methods and is the only other file
 that may contain them.
 
+**Partnership actions that write in both companies (P2-02 half 2).** Inviting, accepting,
+declining, removing and leaving record the event in the owner's log and in the partner's log. The
+second write runs inside the other company with `runAs` (setter S4: only the company of the
+partnership row the action has just validated), in `api/app/Domain/Slate/Actions/ManagePartnerships.php`
+(`PartnershipsTest`).
+
 
 **The member's user id (P2-02 half 1).** With the company, `CurrentCompany` now carries the
 verified member's **user id** (`userId()`), beside the membership id and role. It is set only where

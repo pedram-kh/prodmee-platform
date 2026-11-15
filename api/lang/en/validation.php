@@ -47,6 +47,8 @@ return [
         'url' => 'web address',
         // P2-02: a project's people.
         'membershipId' => 'person',
+        // P2-02 half 2: co-productions.
+        'access' => 'access',
         'label' => 'label',
         'from' => 'current stage',
         'to' => 'new stage',

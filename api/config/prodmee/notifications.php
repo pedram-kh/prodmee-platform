@@ -16,6 +16,13 @@ return [
         'company_reactivated' => ['in_app' => true, 'email' => true],
         'member_left' => ['in_app' => true, 'email' => false],
         'added_to_project' => ['in_app' => true, 'email' => true],
+        'coproduction_invited' => ['in_app' => true, 'email' => true],
+        'coproduction_accepted' => ['in_app' => true, 'email' => true],
+        'coproduction_declined' => ['in_app' => true, 'email' => false],
+        'coproduction_removed' => ['in_app' => true, 'email' => true],
+        'coproduction_left' => ['in_app' => true, 'email' => true],
+        'coproduction_archived' => ['in_app' => true, 'email' => false],
+        'coproduction_restored' => ['in_app' => true, 'email' => false],
     ],
 
     'retention' => [

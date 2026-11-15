@@ -19,6 +19,15 @@ enum NotificationType: string
     case MemberLeft = 'member_left';
     // P2-02 (D13): someone put you on a project; `project` is its id (the title is not stored).
     case AddedToProject = 'added_to_project';
+    // P2-02 half 2 (D13, P17 = A, P20 = A): partnerships, both ways. `project` is the owner's project
+    // id (no title is stored); the company named is the other side, except a decline (P6: no name).
+    case CoproductionInvited = 'coproduction_invited';
+    case CoproductionAccepted = 'coproduction_accepted';
+    case CoproductionDeclined = 'coproduction_declined';
+    case CoproductionRemoved = 'coproduction_removed';
+    case CoproductionLeft = 'coproduction_left';
+    case CoproductionArchived = 'coproduction_archived';
+    case CoproductionRestored = 'coproduction_restored';
 
     /** @return array<string, list<string>|'uuid'> data key => allowed values, or 'uuid' for an id */
     public function data(): array
@@ -27,7 +36,8 @@ enum NotificationType: string
 
         return match ($this) {
             self::RoleChanged, self::AddedToCompany, self::InvitationAccepted => ['role' => $roles],
-            self::AddedToProject => ['project' => 'uuid'],
+            self::AddedToProject, self::CoproductionAccepted, self::CoproductionDeclined, self::CoproductionLeft,
+            self::CoproductionInvited, self::CoproductionRemoved, self::CoproductionArchived, self::CoproductionRestored => ['project' => 'uuid'],
             default => [],
         };
     }

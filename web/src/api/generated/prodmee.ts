@@ -362,6 +362,23 @@ export interface InvitationTokenRequest {
   token: string
 }
 
+export type InvitePartnerRequestAccess =
+  (typeof InvitePartnerRequestAccess)[keyof typeof InvitePartnerRequestAccess]
+
+export const InvitePartnerRequestAccess = {
+  read: 'read',
+  edit: 'edit',
+} as const
+
+/**
+ * Invite a company to co-produce a project by its code (P2-02 half 2, D7): read or edit access.
+ */
+export interface InvitePartnerRequest {
+  /** @maxLength 30 */
+  code: string
+  access: InvitePartnerRequestAccess
+}
+
 export interface LastOwnerOfCompanies {
   errorCode: string
   status: number
@@ -540,6 +557,68 @@ export interface NotificationResource {
   /** @nullable */
   company: NotificationResourceCompany
   data: NotificationResourceData
+}
+
+export type PartnerAccessRequestAccess =
+  (typeof PartnerAccessRequestAccess)[keyof typeof PartnerAccessRequestAccess]
+
+export const PartnerAccessRequestAccess = {
+  read: 'read',
+  edit: 'edit',
+} as const
+
+/**
+ * Change a partner's access (P2-02 half 2, D8).
+ */
+export interface PartnerAccessRequest {
+  access: PartnerAccessRequestAccess
+}
+
+export type PartnerInvitationResourceOwnerCompany = {
+  id: string
+  name: string
+}
+
+/**
+ * @nullable
+ */
+export type PartnerInvitationResourceInvitedBy = {
+  id: string
+  name: string
+} | null
+
+export interface PartnerInvitationResource {
+  id: string
+  ownerCompany: PartnerInvitationResourceOwnerCompany
+  projectTitle: string
+  /** @nullable */
+  invitedBy: PartnerInvitationResourceInvitedBy
+  access: string
+  invitedAt: string
+}
+
+/**
+ * @nullable
+ */
+export type PartnershipResourcePartner = {
+  id: string
+  /** @nullable */
+  name: string | null
+} | null
+
+export interface PartnershipResource {
+  id: string
+  status: string
+  access: string
+  /** @nullable */
+  partner: PartnershipResourcePartner
+  invitedAt: string
+  /** @nullable */
+  decidedAt: string | null
+  /** @nullable */
+  endedAt: string | null
+  /** @nullable */
+  endedBy: string | null
 }
 
 export type ProfilePhotoUploadRequestContentType =
@@ -1164,6 +1243,13 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   company_reactivated: 'company_reactivated',
   member_left: 'member_left',
   added_to_project: 'added_to_project',
+  coproduction_invited: 'coproduction_invited',
+  coproduction_accepted: 'coproduction_accepted',
+  coproduction_declined: 'coproduction_declined',
+  coproduction_removed: 'coproduction_removed',
+  coproduction_left: 'coproduction_left',
+  coproduction_archived: 'coproduction_archived',
+  coproduction_restored: 'coproduction_restored',
 } as const
 
 export type UpdateNotificationPreferencesRequestPreferencesItem = {
@@ -2295,6 +2381,16 @@ export const V1CompanyActivityEvent = {
   projectlink_removed: 'project.link_removed',
   projectperson_added: 'project.person_added',
   projectperson_removed: 'project.person_removed',
+  projectpartner_invited: 'project.partner_invited',
+  projectpartner_access_changed: 'project.partner_access_changed',
+  projectpartner_removed: 'project.partner_removed',
+  projectpartner_accepted: 'project.partner_accepted',
+  projectpartner_declined: 'project.partner_declined',
+  projectpartner_left: 'project.partner_left',
+  projectpartner_code_failed: 'project.partner_code_failed',
+  projectpartner_person_added: 'project.partner_person_added',
+  projectpartner_person_removed: 'project.partner_person_removed',
+  companypartner_code_rotated: 'company.partner_code_rotated',
   slateoption_created: 'slate.option_created',
   slateoption_renamed: 'slate.option_renamed',
   slateoption_hidden: 'slate.option_hidden',
@@ -4244,6 +4340,188 @@ export type V1MeNotificationPreferencesUpdate200 = {
   data: NotificationPreferenceResource[]
 }
 
+export type V1CompanyPartnerCodeShow200Data = {
+  /** @nullable */
+  code: string | null
+}
+
+export type V1CompanyPartnerCodeShow200 = {
+  data: V1CompanyPartnerCodeShow200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyPartnerCodeShow403ErrorCode =
+  (typeof V1CompanyPartnerCodeShow403ErrorCode)[keyof typeof V1CompanyPartnerCodeShow403ErrorCode]
+
+export const V1CompanyPartnerCodeShow403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyPartnerCodeShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyPartnerCodeShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyPartnerCodeShow403 = {
+  error: V1CompanyPartnerCodeShow403Error
+}
+
+export type V1CompanyPartnerCodeRotate200Data = {
+  code: string
+}
+
+export type V1CompanyPartnerCodeRotate200 = {
+  data: V1CompanyPartnerCodeRotate200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyPartnerCodeRotate403ErrorCode =
+  (typeof V1CompanyPartnerCodeRotate403ErrorCode)[keyof typeof V1CompanyPartnerCodeRotate403ErrorCode]
+
+export const V1CompanyPartnerCodeRotate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyPartnerCodeRotate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyPartnerCodeRotate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyPartnerCodeRotate403 = {
+  error: V1CompanyPartnerCodeRotate403Error
+}
+
+export type V1CompanyPartnerInvitationsIndex200 = {
+  data: PartnerInvitationResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyPartnerInvitationsIndex403ErrorCode =
+  (typeof V1CompanyPartnerInvitationsIndex403ErrorCode)[keyof typeof V1CompanyPartnerInvitationsIndex403ErrorCode]
+
+export const V1CompanyPartnerInvitationsIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyPartnerInvitationsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyPartnerInvitationsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyPartnerInvitationsIndex403 = {
+  error: V1CompanyPartnerInvitationsIndex403Error
+}
+
+export type V1CompanyPartnerInvitationsAccept200 = {
+  data: PartnerInvitationResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyPartnerInvitationsAccept403ErrorCode =
+  (typeof V1CompanyPartnerInvitationsAccept403ErrorCode)[keyof typeof V1CompanyPartnerInvitationsAccept403ErrorCode]
+
+export const V1CompanyPartnerInvitationsAccept403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyPartnerInvitationsAccept403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyPartnerInvitationsAccept403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyPartnerInvitationsAccept403 = {
+  error: V1CompanyPartnerInvitationsAccept403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyPartnerInvitationsAccept409ErrorCode =
+  (typeof V1CompanyPartnerInvitationsAccept409ErrorCode)[keyof typeof V1CompanyPartnerInvitationsAccept409ErrorCode]
+
+export const V1CompanyPartnerInvitationsAccept409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1CompanyPartnerInvitationsAccept409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyPartnerInvitationsAccept409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyPartnerInvitationsAccept409 = {
+  error: V1CompanyPartnerInvitationsAccept409Error
+}
+
+export type V1CompanyPartnerInvitationsDecline200 = {
+  data: PartnerInvitationResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyPartnerInvitationsDecline403ErrorCode =
+  (typeof V1CompanyPartnerInvitationsDecline403ErrorCode)[keyof typeof V1CompanyPartnerInvitationsDecline403ErrorCode]
+
+export const V1CompanyPartnerInvitationsDecline403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyPartnerInvitationsDecline403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyPartnerInvitationsDecline403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyPartnerInvitationsDecline403 = {
+  error: V1CompanyPartnerInvitationsDecline403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyPartnershipsLeave403ErrorCode =
+  (typeof V1CompanyPartnershipsLeave403ErrorCode)[keyof typeof V1CompanyPartnershipsLeave403ErrorCode]
+
+export const V1CompanyPartnershipsLeave403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyPartnershipsLeave403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyPartnershipsLeave403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyPartnershipsLeave403 = {
+  error: V1CompanyPartnershipsLeave403Error
+}
+
 export type V1AdminActivityParams = {
   /**
    * @maxLength 120
@@ -4564,6 +4842,182 @@ export type V1SlateOptionsDestroy409Error = {
 
 export type V1SlateOptionsDestroy409 = {
   error: V1SlateOptionsDestroy409Error
+}
+
+export type V1ProjectsPartnersIndex200 = {
+  data: PartnershipResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnersIndex403ErrorCode =
+  (typeof V1ProjectsPartnersIndex403ErrorCode)[keyof typeof V1ProjectsPartnersIndex403ErrorCode]
+
+export const V1ProjectsPartnersIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPartnersIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnersIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnersIndex403 = {
+  error: V1ProjectsPartnersIndex403Error
+}
+
+export type V1ProjectsPartnersStore201 = {
+  data: PartnershipResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnersStore403ErrorCode =
+  (typeof V1ProjectsPartnersStore403ErrorCode)[keyof typeof V1ProjectsPartnersStore403ErrorCode]
+
+export const V1ProjectsPartnersStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPartnersStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnersStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnersStore403 = {
+  error: V1ProjectsPartnersStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnersStore409ErrorCode =
+  (typeof V1ProjectsPartnersStore409ErrorCode)[keyof typeof V1ProjectsPartnersStore409ErrorCode]
+
+export const V1ProjectsPartnersStore409ErrorCode = {
+  partner_already_on: 'partner_already_on',
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsPartnersStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnersStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnersStore409 = {
+  error: V1ProjectsPartnersStore409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnersStore422ErrorCode =
+  (typeof V1ProjectsPartnersStore422ErrorCode)[keyof typeof V1ProjectsPartnersStore422ErrorCode]
+
+export const V1ProjectsPartnersStore422ErrorCode = {
+  validation_failed: 'validation_failed',
+  code_not_recognised: 'code_not_recognised',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1ProjectsPartnersStore422ErrorFields = { [key: string]: string[] }
+
+export type V1ProjectsPartnersStore422Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnersStore422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1ProjectsPartnersStore422ErrorFields
+}
+
+export type V1ProjectsPartnersStore422 = {
+  error: V1ProjectsPartnersStore422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnersStore429ErrorCode =
+  (typeof V1ProjectsPartnersStore429ErrorCode)[keyof typeof V1ProjectsPartnersStore429ErrorCode]
+
+export const V1ProjectsPartnersStore429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1ProjectsPartnersStore429Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnersStore429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnersStore429 = {
+  error: V1ProjectsPartnersStore429Error
+}
+
+export type V1ProjectsPartnersUpdate200 = {
+  data: PartnershipResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnersUpdate403ErrorCode =
+  (typeof V1ProjectsPartnersUpdate403ErrorCode)[keyof typeof V1ProjectsPartnersUpdate403ErrorCode]
+
+export const V1ProjectsPartnersUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPartnersUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnersUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnersUpdate403 = {
+  error: V1ProjectsPartnersUpdate403Error
+}
+
+export type V1ProjectsPartnersDestroy200 = {
+  data: PartnershipResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnersDestroy403ErrorCode =
+  (typeof V1ProjectsPartnersDestroy403ErrorCode)[keyof typeof V1ProjectsPartnersDestroy403ErrorCode]
+
+export const V1ProjectsPartnersDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPartnersDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnersDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnersDestroy403 = {
+  error: V1ProjectsPartnersDestroy403Error
 }
 
 export type V1ProjectsPeopleIndex200 = {
@@ -9408,6 +9862,300 @@ export const v1MeNotificationPreferencesUpdate = async (
   )
 }
 
+export type v1CompanyPartnerCodeShowResponse200 = {
+  data: V1CompanyPartnerCodeShow200
+  status: 200
+}
+
+export type v1CompanyPartnerCodeShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyPartnerCodeShowResponse403 = {
+  data: V1CompanyPartnerCodeShow403
+  status: 403
+}
+
+export type v1CompanyPartnerCodeShowResponseSuccess = v1CompanyPartnerCodeShowResponse200 & {
+  headers: Headers
+}
+export type v1CompanyPartnerCodeShowResponseError = (
+  v1CompanyPartnerCodeShowResponse401 | v1CompanyPartnerCodeShowResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanyPartnerCodeShowResponse =
+  v1CompanyPartnerCodeShowResponseSuccess | v1CompanyPartnerCodeShowResponseError
+
+export const getV1CompanyPartnerCodeShowUrl = () => {
+  return `/api/v1/company/partner-code`
+}
+
+/**
+ * @summary The code, or null before one is made
+ */
+export const v1CompanyPartnerCodeShow = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyPartnerCodeShowResponse> => {
+  return apiFetch<v1CompanyPartnerCodeShowResponse>(getV1CompanyPartnerCodeShowUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanyPartnerCodeRotateResponse200 = {
+  data: V1CompanyPartnerCodeRotate200
+  status: 200
+}
+
+export type v1CompanyPartnerCodeRotateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyPartnerCodeRotateResponse403 = {
+  data: V1CompanyPartnerCodeRotate403
+  status: 403
+}
+
+export type v1CompanyPartnerCodeRotateResponseSuccess = v1CompanyPartnerCodeRotateResponse200 & {
+  headers: Headers
+}
+export type v1CompanyPartnerCodeRotateResponseError = (
+  v1CompanyPartnerCodeRotateResponse401 | v1CompanyPartnerCodeRotateResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanyPartnerCodeRotateResponse =
+  v1CompanyPartnerCodeRotateResponseSuccess | v1CompanyPartnerCodeRotateResponseError
+
+export const getV1CompanyPartnerCodeRotateUrl = () => {
+  return `/api/v1/company/partner-code`
+}
+
+/**
+ * @summary Make the code, or replace it with a new one (the old code stops working; invitations already
+made stay)
+ */
+export const v1CompanyPartnerCodeRotate = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyPartnerCodeRotateResponse> => {
+  return apiFetch<v1CompanyPartnerCodeRotateResponse>(getV1CompanyPartnerCodeRotateUrl(), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1CompanyPartnerInvitationsIndexResponse200 = {
+  data: V1CompanyPartnerInvitationsIndex200
+  status: 200
+}
+
+export type v1CompanyPartnerInvitationsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyPartnerInvitationsIndexResponse403 = {
+  data: V1CompanyPartnerInvitationsIndex403
+  status: 403
+}
+
+export type v1CompanyPartnerInvitationsIndexResponseSuccess =
+  v1CompanyPartnerInvitationsIndexResponse200 & {
+    headers: Headers
+  }
+export type v1CompanyPartnerInvitationsIndexResponseError = (
+  v1CompanyPartnerInvitationsIndexResponse401 | v1CompanyPartnerInvitationsIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanyPartnerInvitationsIndexResponse =
+  v1CompanyPartnerInvitationsIndexResponseSuccess | v1CompanyPartnerInvitationsIndexResponseError
+
+export const getV1CompanyPartnerInvitationsIndexUrl = () => {
+  return `/api/v1/company/partner-invitations`
+}
+
+/**
+ * @summary Pending invitations: the inviting company, the project's title, who invited, the access offered
+and when. Nothing else of the project before you accept
+ */
+export const v1CompanyPartnerInvitationsIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyPartnerInvitationsIndexResponse> => {
+  return apiFetch<v1CompanyPartnerInvitationsIndexResponse>(
+    getV1CompanyPartnerInvitationsIndexUrl(),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1CompanyPartnerInvitationsAcceptResponse200 = {
+  data: V1CompanyPartnerInvitationsAccept200
+  status: 200
+}
+
+export type v1CompanyPartnerInvitationsAcceptResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyPartnerInvitationsAcceptResponse403 = {
+  data: V1CompanyPartnerInvitationsAccept403
+  status: 403
+}
+
+export type v1CompanyPartnerInvitationsAcceptResponse409 = {
+  data: V1CompanyPartnerInvitationsAccept409
+  status: 409
+}
+
+export type v1CompanyPartnerInvitationsAcceptResponseSuccess =
+  v1CompanyPartnerInvitationsAcceptResponse200 & {
+    headers: Headers
+  }
+export type v1CompanyPartnerInvitationsAcceptResponseError = (
+  | v1CompanyPartnerInvitationsAcceptResponse401
+  | v1CompanyPartnerInvitationsAcceptResponse403
+  | v1CompanyPartnerInvitationsAcceptResponse409
+) & {
+  headers: Headers
+}
+
+export type v1CompanyPartnerInvitationsAcceptResponse =
+  v1CompanyPartnerInvitationsAcceptResponseSuccess | v1CompanyPartnerInvitationsAcceptResponseError
+
+export const getV1CompanyPartnerInvitationsAcceptUrl = (invitation: string) => {
+  return `/api/v1/company/partner-invitations/${invitation}/accept`
+}
+
+/**
+ * @summary Accept: the project appears on your board with the inviting company's name. An archived
+project can be accepted once it is restored (409 project_archived)
+ */
+export const v1CompanyPartnerInvitationsAccept = async (
+  invitation: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyPartnerInvitationsAcceptResponse> => {
+  return apiFetch<v1CompanyPartnerInvitationsAcceptResponse>(
+    getV1CompanyPartnerInvitationsAcceptUrl(invitation),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
+export type v1CompanyPartnerInvitationsDeclineResponse200 = {
+  data: V1CompanyPartnerInvitationsDecline200
+  status: 200
+}
+
+export type v1CompanyPartnerInvitationsDeclineResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyPartnerInvitationsDeclineResponse403 = {
+  data: V1CompanyPartnerInvitationsDecline403
+  status: 403
+}
+
+export type v1CompanyPartnerInvitationsDeclineResponseSuccess =
+  v1CompanyPartnerInvitationsDeclineResponse200 & {
+    headers: Headers
+  }
+export type v1CompanyPartnerInvitationsDeclineResponseError = (
+  v1CompanyPartnerInvitationsDeclineResponse401 | v1CompanyPartnerInvitationsDeclineResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanyPartnerInvitationsDeclineResponse =
+  | v1CompanyPartnerInvitationsDeclineResponseSuccess
+  | v1CompanyPartnerInvitationsDeclineResponseError
+
+export const getV1CompanyPartnerInvitationsDeclineUrl = (invitation: string) => {
+  return `/api/v1/company/partner-invitations/${invitation}/decline`
+}
+
+/**
+ * @summary Decline: nothing is shared; the inviting company sees "Declined" without your name
+ */
+export const v1CompanyPartnerInvitationsDecline = async (
+  invitation: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyPartnerInvitationsDeclineResponse> => {
+  return apiFetch<v1CompanyPartnerInvitationsDeclineResponse>(
+    getV1CompanyPartnerInvitationsDeclineUrl(invitation),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
+export type v1CompanyPartnershipsLeaveResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1CompanyPartnershipsLeaveResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyPartnershipsLeaveResponse403 = {
+  data: V1CompanyPartnershipsLeave403
+  status: 403
+}
+
+export type v1CompanyPartnershipsLeaveResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1CompanyPartnershipsLeaveResponseSuccess = v1CompanyPartnershipsLeaveResponse204 & {
+  headers: Headers
+}
+export type v1CompanyPartnershipsLeaveResponseError = (
+  | v1CompanyPartnershipsLeaveResponse401
+  | v1CompanyPartnershipsLeaveResponse403
+  | v1CompanyPartnershipsLeaveResponse404
+) & {
+  headers: Headers
+}
+
+export type v1CompanyPartnershipsLeaveResponse =
+  v1CompanyPartnershipsLeaveResponseSuccess | v1CompanyPartnershipsLeaveResponseError
+
+export const getV1CompanyPartnershipsLeaveUrl = (partnership: string) => {
+  return `/api/v1/company/partnerships/${partnership}/leave`
+}
+
+/**
+ * @summary Leave a co-production: your company stops seeing the project at once
+ */
+export const v1CompanyPartnershipsLeave = async (
+  partnership: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyPartnershipsLeaveResponse> => {
+  return apiFetch<v1CompanyPartnershipsLeaveResponse>(
+    getV1CompanyPartnershipsLeaveUrl(partnership),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
 export type v1AdminActivityResponse200 = {
   data: V1AdminActivity200
   status: 200
@@ -10055,6 +10803,287 @@ export const v1SlateOptionsDestroy = async (
     ...options,
     method: 'DELETE',
   })
+}
+
+export type v1ProjectsPartnersIndexResponse200 = {
+  data: V1ProjectsPartnersIndex200
+  status: 200
+}
+
+export type v1ProjectsPartnersIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPartnersIndexResponse403 = {
+  data: V1ProjectsPartnersIndex403
+  status: 403
+}
+
+export type v1ProjectsPartnersIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPartnersIndexResponseSuccess = v1ProjectsPartnersIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPartnersIndexResponseError = (
+  | v1ProjectsPartnersIndexResponse401
+  | v1ProjectsPartnersIndexResponse403
+  | v1ProjectsPartnersIndexResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPartnersIndexResponse =
+  v1ProjectsPartnersIndexResponseSuccess | v1ProjectsPartnersIndexResponseError
+
+export const getV1ProjectsPartnersIndexUrl = (project: string) => {
+  return `/api/v1/projects/${project}/partners`
+}
+
+/**
+ * @summary The project's partnerships, newest first (open ones first)
+ */
+export const v1ProjectsPartnersIndex = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPartnersIndexResponse> => {
+  return apiFetch<v1ProjectsPartnersIndexResponse>(getV1ProjectsPartnersIndexUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsPartnersStoreResponse201 = {
+  data: V1ProjectsPartnersStore201
+  status: 201
+}
+
+export type v1ProjectsPartnersStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPartnersStoreResponse403 = {
+  data: V1ProjectsPartnersStore403
+  status: 403
+}
+
+export type v1ProjectsPartnersStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPartnersStoreResponse409 = {
+  data: V1ProjectsPartnersStore409
+  status: 409
+}
+
+export type v1ProjectsPartnersStoreResponse422 = {
+  data: V1ProjectsPartnersStore422
+  status: 422
+}
+
+export type v1ProjectsPartnersStoreResponse429 = {
+  data: V1ProjectsPartnersStore429
+  status: 429
+}
+
+export type v1ProjectsPartnersStoreResponseSuccess = v1ProjectsPartnersStoreResponse201 & {
+  headers: Headers
+}
+export type v1ProjectsPartnersStoreResponseError = (
+  | v1ProjectsPartnersStoreResponse401
+  | v1ProjectsPartnersStoreResponse403
+  | v1ProjectsPartnersStoreResponse404
+  | v1ProjectsPartnersStoreResponse409
+  | v1ProjectsPartnersStoreResponse422
+  | v1ProjectsPartnersStoreResponse429
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPartnersStoreResponse =
+  v1ProjectsPartnersStoreResponseSuccess | v1ProjectsPartnersStoreResponseError
+
+export const getV1ProjectsPartnersStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/partners`
+}
+
+/**
+ * @summary Invite a company by its partner code with read or edit access. An unknown code is 422
+code_not_recognised and creates nothing; 10 attempts an hour per company
+ */
+export const v1ProjectsPartnersStore = async (
+  project: string,
+  invitePartnerRequest: InvitePartnerRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPartnersStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsPartnersStoreResponse>(getV1ProjectsPartnersStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(invitePartnerRequest),
+  })
+}
+
+export type v1ProjectsPartnersUpdateResponse200 = {
+  data: V1ProjectsPartnersUpdate200
+  status: 200
+}
+
+export type v1ProjectsPartnersUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPartnersUpdateResponse403 = {
+  data: V1ProjectsPartnersUpdate403
+  status: 403
+}
+
+export type v1ProjectsPartnersUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPartnersUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsPartnersUpdateResponseSuccess = v1ProjectsPartnersUpdateResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPartnersUpdateResponseError = (
+  | v1ProjectsPartnersUpdateResponse401
+  | v1ProjectsPartnersUpdateResponse403
+  | v1ProjectsPartnersUpdateResponse404
+  | v1ProjectsPartnersUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPartnersUpdateResponse =
+  v1ProjectsPartnersUpdateResponseSuccess | v1ProjectsPartnersUpdateResponseError
+
+export const getV1ProjectsPartnersUpdateUrl = (project: string, partnership: string) => {
+  return `/api/v1/projects/${project}/partners/${partnership}`
+}
+
+/**
+ * @summary Change a partner's access (read or edit)
+ */
+export const v1ProjectsPartnersUpdate = async (
+  project: string,
+  partnership: string,
+  partnerAccessRequest: PartnerAccessRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPartnersUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsPartnersUpdateResponse>(
+    getV1ProjectsPartnersUpdateUrl(project, partnership),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(partnerAccessRequest),
+    },
+  )
+}
+
+export type v1ProjectsPartnersDestroyResponse200 = {
+  data: V1ProjectsPartnersDestroy200
+  status: 200
+}
+
+export type v1ProjectsPartnersDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPartnersDestroyResponse403 = {
+  data: V1ProjectsPartnersDestroy403
+  status: 403
+}
+
+export type v1ProjectsPartnersDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPartnersDestroyResponseSuccess = v1ProjectsPartnersDestroyResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPartnersDestroyResponseError = (
+  | v1ProjectsPartnersDestroyResponse401
+  | v1ProjectsPartnersDestroyResponse403
+  | v1ProjectsPartnersDestroyResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPartnersDestroyResponse =
+  v1ProjectsPartnersDestroyResponseSuccess | v1ProjectsPartnersDestroyResponseError
+
+export const getV1ProjectsPartnersDestroyUrl = (project: string, partnership: string) => {
+  return `/api/v1/projects/${project}/partners/${partnership}`
+}
+
+/**
+ * @summary Remove a partner, or withdraw a pending invitation. Its access ends at once
+ */
+export const v1ProjectsPartnersDestroy = async (
+  project: string,
+  partnership: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPartnersDestroyResponse> => {
+  return apiFetch<v1ProjectsPartnersDestroyResponse>(
+    getV1ProjectsPartnersDestroyUrl(project, partnership),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
 }
 
 export type v1ProjectsPeopleIndexResponse200 = {

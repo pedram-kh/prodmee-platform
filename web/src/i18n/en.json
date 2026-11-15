@@ -337,7 +337,14 @@
       "company_suspended": "{company} was suspended by Prodmee",
       "company_reactivated": "{company} is active again",
       "member_left": "{actor} left {company}",
-      "added_to_project": "{actor} added you to a project in {company}"
+      "added_to_project": "{actor} added you to a project in {company}",
+      "coproduction_invited": "{company} invited your company to co-produce a project",
+      "coproduction_accepted": "{company} accepted your co-production invitation",
+      "coproduction_declined": "A co-production invitation was declined",
+      "coproduction_removed": "{company} ended a co-production with your company",
+      "coproduction_left": "{company} left a co-production of your project",
+      "coproduction_archived": "{company} archived a project it shares with you",
+      "coproduction_restored": "{company} restored a project it shares with you"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -358,7 +365,14 @@
       "company_suspended": "A company you own is suspended",
       "company_reactivated": "A company you own is reactivated",
       "member_left": "Someone leaves a company you own",
-      "added_to_project": "Someone puts you on a project"
+      "added_to_project": "Someone puts you on a project",
+      "coproduction_invited": "You are invited to co-produce a project",
+      "coproduction_accepted": "A company accepts your co-production invitation",
+      "coproduction_declined": "A company declines your co-production invitation",
+      "coproduction_removed": "A company ends a co-production with yours",
+      "coproduction_left": "A partner company leaves a co-production",
+      "coproduction_archived": "A shared project is archived",
+      "coproduction_restored": "A shared project is restored"
     }
   },
   "activity": {
@@ -409,7 +423,8 @@
         "ai_key_set": "{actor} set the company's own AI key",
         "ai_key_removed": "{actor} removed the company's own AI key",
         "suspended": "Prodmee suspended the company",
-        "reactivated": "Prodmee reactivated the company"
+        "reactivated": "Prodmee reactivated the company",
+        "partner_code_rotated": "{actor} made or changed the partner code"
       },
       "invitation": {
         "created": "{actor} invited {subject} as {role}",
@@ -445,7 +460,16 @@
         "link_added": "{actor} added a link to {subject}",
         "link_removed": "{actor} removed a link from {subject}",
         "person_added": "{actor} added {person} to {subject}",
-        "person_removed": "{actor} removed {person} from {subject}"
+        "person_removed": "{actor} removed {person} from {subject}",
+        "partner_invited": "{actor} invited a company to co-produce {subject}",
+        "partner_access_changed": "{actor} changed a partner's access to {subject}",
+        "partner_removed": "{actor} ended a co-production of {subject}",
+        "partner_accepted": "{actor} accepted a co-production of {subject}",
+        "partner_declined": "{actor} declined a co-production of {subject}",
+        "partner_left": "{actor} left a co-production of {subject}",
+        "partner_code_failed": "{actor} entered a partner code that matched no company for {subject}",
+        "partner_person_added": "{actor} added a person to a co-production",
+        "partner_person_removed": "{actor} removed a person from a co-production"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -463,7 +487,8 @@
         "ai_key_set": "AI key set",
         "ai_key_removed": "AI key removed",
         "suspended": "Company suspended",
-        "reactivated": "Company reactivated"
+        "reactivated": "Company reactivated",
+        "partner_code_rotated": "Partner code changed"
       },
       "invitation": {
         "created": "Invitation sent",
@@ -499,7 +524,16 @@
         "link_added": "Link added",
         "link_removed": "Link removed",
         "person_added": "Person added to a project",
-        "person_removed": "Person removed from a project"
+        "person_removed": "Person removed from a project",
+        "partner_invited": "Partner invited",
+        "partner_access_changed": "Partner access changed",
+        "partner_removed": "Partner removed",
+        "partner_accepted": "Co-production accepted",
+        "partner_declined": "Co-production declined",
+        "partner_left": "Partner left",
+        "partner_code_failed": "Partner code not recognised",
+        "partner_person_added": "Person added to a co-production",
+        "partner_person_removed": "Person removed from a co-production"
       },
       "slate": {
         "option_created": "Format or genre added",

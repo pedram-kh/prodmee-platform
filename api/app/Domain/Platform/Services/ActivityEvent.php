@@ -60,6 +60,20 @@ enum ActivityEvent: string
     // P2-02 (D4): a person put on or taken off a project; `person` is their user id.
     case ProjectPersonAdded = 'project.person_added';
     case ProjectPersonRemoved = 'project.person_removed';
+    // P2-02 half 2 (D7, D8): partnerships. In the owner's log the subject is the project; in the
+    // partner's log the partnership (the partner cannot read the owner's project title there).
+    case ProjectPartnerInvited = 'project.partner_invited';
+    case ProjectPartnerAccessChanged = 'project.partner_access_changed';
+    case ProjectPartnerRemoved = 'project.partner_removed';
+    case ProjectPartnerAccepted = 'project.partner_accepted';
+    case ProjectPartnerDeclined = 'project.partner_declined';
+    case ProjectPartnerLeft = 'project.partner_left';
+    // D7 amendment (a): a code that matched no company (no code stored).
+    case ProjectPartnerCodeFailed = 'project.partner_code_failed';
+    // P19 = A: the partner's own people on a shared project, in the partner's log only.
+    case ProjectPartnerPersonAdded = 'project.partner_person_added';
+    case ProjectPartnerPersonRemoved = 'project.partner_person_removed';
+    case CompanyPartnerCodeRotated = 'company.partner_code_rotated';
     // P2-01 (C7): a company's own formats and genres. Kind and id only, never the name.
     case SlateOptionCreated = 'slate.option_created';
     case SlateOptionRenamed = 'slate.option_renamed';
@@ -112,6 +126,10 @@ enum ActivityEvent: string
             self::SicalaToolRejected, self::SicalaToolFailed => ['tool' => self::TOOLS, 'reason' => 'enum:superseded,expired,policy,invalid,error,person'],
             self::ProjectUpdated => ['fields' => self::PROJECT_FIELDS],
             self::ProjectPersonAdded, self::ProjectPersonRemoved => ['person' => 'uuid'],
+            self::ProjectPartnerInvited => ['partnership' => 'uuid', 'access' => 'enum:read,edit'],
+            self::ProjectPartnerAccessChanged => ['partnership' => 'uuid', 'from' => 'enum:read,edit', 'to' => 'enum:read,edit'],
+            self::ProjectPartnerRemoved, self::ProjectPartnerAccepted, self::ProjectPartnerDeclined, self::ProjectPartnerLeft => ['partnership' => 'uuid'],
+            self::ProjectPartnerPersonAdded, self::ProjectPartnerPersonRemoved => ['partnership' => 'uuid', 'person' => 'uuid'],
             self::ProjectStageChanged => ['from' => self::slateEnum('stages'), 'to' => self::slateEnum('stages')],
             self::ProjectChecklistChanged => ['item' => self::slateEnum('checklist'), 'done' => 'bool'],
             self::SlateOptionCreated, self::SlateOptionRenamed, self::SlateOptionHidden, self::SlateOptionShown, self::SlateOptionDeleted => ['kind' => 'enum:format,genre'],

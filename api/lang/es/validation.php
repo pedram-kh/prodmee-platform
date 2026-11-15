@@ -46,6 +46,8 @@ return [
         'url' => 'dirección web',
         // P2-02: las personas de un proyecto.
         'membershipId' => 'persona',
+        // P2-02 half 2: co-productions.
+        'access' => 'acceso',
         'label' => 'etiqueta',
         'from' => 'etapa actual',
         'to' => 'nueva etapa',
