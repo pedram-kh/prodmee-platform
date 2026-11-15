@@ -4559,6 +4559,102 @@ export type V1CompanyPartnershipsLeave403 = {
   error: V1CompanyPartnershipsLeave403Error
 }
 
+export type V1ProjectsPartnerPeopleIndex200 = {
+  data: ProjectPersonResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnerPeopleIndex403ErrorCode =
+  (typeof V1ProjectsPartnerPeopleIndex403ErrorCode)[keyof typeof V1ProjectsPartnerPeopleIndex403ErrorCode]
+
+export const V1ProjectsPartnerPeopleIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPartnerPeopleIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnerPeopleIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnerPeopleIndex403 = {
+  error: V1ProjectsPartnerPeopleIndex403Error
+}
+
+export type V1ProjectsPartnerPeopleStore200 = {
+  data: ProjectPersonResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnerPeopleStore403ErrorCode =
+  (typeof V1ProjectsPartnerPeopleStore403ErrorCode)[keyof typeof V1ProjectsPartnerPeopleStore403ErrorCode]
+
+export const V1ProjectsPartnerPeopleStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPartnerPeopleStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnerPeopleStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnerPeopleStore403 = {
+  error: V1ProjectsPartnerPeopleStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnerPeopleStore409ErrorCode =
+  (typeof V1ProjectsPartnerPeopleStore409ErrorCode)[keyof typeof V1ProjectsPartnerPeopleStore409ErrorCode]
+
+export const V1ProjectsPartnerPeopleStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsPartnerPeopleStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnerPeopleStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnerPeopleStore409 = {
+  error: V1ProjectsPartnerPeopleStore409Error
+}
+
+export type V1ProjectsPartnerPeopleDestroy200 = {
+  data: ProjectPersonResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPartnerPeopleDestroy403ErrorCode =
+  (typeof V1ProjectsPartnerPeopleDestroy403ErrorCode)[keyof typeof V1ProjectsPartnerPeopleDestroy403ErrorCode]
+
+export const V1ProjectsPartnerPeopleDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPartnerPeopleDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPartnerPeopleDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPartnerPeopleDestroy403 = {
+  error: V1ProjectsPartnerPeopleDestroy403Error
+}
+
 export type V1AdminActivityParams = {
   /**
    * @maxLength 120
@@ -10198,6 +10294,206 @@ export const v1CompanyPartnershipsLeave = async (
     {
       ...options,
       method: 'POST',
+    },
+  )
+}
+
+export type v1ProjectsPartnerPeopleIndexResponse200 = {
+  data: V1ProjectsPartnerPeopleIndex200
+  status: 200
+}
+
+export type v1ProjectsPartnerPeopleIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPartnerPeopleIndexResponse403 = {
+  data: V1ProjectsPartnerPeopleIndex403
+  status: 403
+}
+
+export type v1ProjectsPartnerPeopleIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPartnerPeopleIndexResponseSuccess =
+  v1ProjectsPartnerPeopleIndexResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsPartnerPeopleIndexResponseError = (
+  | v1ProjectsPartnerPeopleIndexResponse401
+  | v1ProjectsPartnerPeopleIndexResponse403
+  | v1ProjectsPartnerPeopleIndexResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPartnerPeopleIndexResponse =
+  v1ProjectsPartnerPeopleIndexResponseSuccess | v1ProjectsPartnerPeopleIndexResponseError
+
+export const getV1ProjectsPartnerPeopleIndexUrl = (project: string) => {
+  return `/api/v1/projects/${project}/partner-people`
+}
+
+/**
+ * @summary Your people on the shared project, in the order they were added
+ */
+export const v1ProjectsPartnerPeopleIndex = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPartnerPeopleIndexResponse> => {
+  return apiFetch<v1ProjectsPartnerPeopleIndexResponse>(
+    getV1ProjectsPartnerPeopleIndexUrl(project),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1ProjectsPartnerPeopleStoreResponse200 = {
+  data: V1ProjectsPartnerPeopleStore200
+  status: 200
+}
+
+export type v1ProjectsPartnerPeopleStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPartnerPeopleStoreResponse403 = {
+  data: V1ProjectsPartnerPeopleStore403
+  status: 403
+}
+
+export type v1ProjectsPartnerPeopleStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPartnerPeopleStoreResponse409 = {
+  data: V1ProjectsPartnerPeopleStore409
+  status: 409
+}
+
+export type v1ProjectsPartnerPeopleStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsPartnerPeopleStoreResponseSuccess =
+  v1ProjectsPartnerPeopleStoreResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsPartnerPeopleStoreResponseError = (
+  | v1ProjectsPartnerPeopleStoreResponse401
+  | v1ProjectsPartnerPeopleStoreResponse403
+  | v1ProjectsPartnerPeopleStoreResponse404
+  | v1ProjectsPartnerPeopleStoreResponse409
+  | v1ProjectsPartnerPeopleStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPartnerPeopleStoreResponse =
+  v1ProjectsPartnerPeopleStoreResponseSuccess | v1ProjectsPartnerPeopleStoreResponseError
+
+export const getV1ProjectsPartnerPeopleStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/partner-people`
+}
+
+/**
+ * @summary Put one of your active members on the shared project (never an external); they are told
+ */
+export const v1ProjectsPartnerPeopleStore = async (
+  project: string,
+  addProjectPersonRequest: AddProjectPersonRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPartnerPeopleStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsPartnerPeopleStoreResponse>(
+    getV1ProjectsPartnerPeopleStoreUrl(project),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(addProjectPersonRequest),
+    },
+  )
+}
+
+export type v1ProjectsPartnerPeopleDestroyResponse200 = {
+  data: V1ProjectsPartnerPeopleDestroy200
+  status: 200
+}
+
+export type v1ProjectsPartnerPeopleDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPartnerPeopleDestroyResponse403 = {
+  data: V1ProjectsPartnerPeopleDestroy403
+  status: 403
+}
+
+export type v1ProjectsPartnerPeopleDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPartnerPeopleDestroyResponseSuccess =
+  v1ProjectsPartnerPeopleDestroyResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsPartnerPeopleDestroyResponseError = (
+  | v1ProjectsPartnerPeopleDestroyResponse401
+  | v1ProjectsPartnerPeopleDestroyResponse403
+  | v1ProjectsPartnerPeopleDestroyResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPartnerPeopleDestroyResponse =
+  v1ProjectsPartnerPeopleDestroyResponseSuccess | v1ProjectsPartnerPeopleDestroyResponseError
+
+export const getV1ProjectsPartnerPeopleDestroyUrl = (project: string, user: string) => {
+  return `/api/v1/projects/${project}/partner-people/${user}`
+}
+
+/**
+ * @summary Take one of your people off the shared project
+ */
+export const v1ProjectsPartnerPeopleDestroy = async (
+  project: string,
+  user: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPartnerPeopleDestroyResponse> => {
+  return apiFetch<v1ProjectsPartnerPeopleDestroyResponse>(
+    getV1ProjectsPartnerPeopleDestroyUrl(project, user),
+    {
+      ...options,
+      method: 'DELETE',
     },
   )
 }

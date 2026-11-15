@@ -152,6 +152,40 @@ test('P2-02: search_projects and get_project for a member, an external and an ow
         ->and(data_get(readProject($owner, $company, $ownersOnly->id), 'title'))->toBe('Later');
 });
 
+test('P2-02 half 2: a partner finds and reads a shared project, with the budget, without notes or comments (read) and with them (edit, comments only)', function (string $access) {
+    $acme = makeCompany(['name' => 'Acme']);
+    $beta = makeCompany();
+    $bea = memberOf($beta, 'owner');
+    $shared = makeProject($acme, ['title' => 'Shared', 'notes' => 'Secret note', 'origin' => 'external', 'budget_tier' => '5_10m']);
+    makeProject($acme, ['title' => 'Acme only']);
+    inCompany($acme, fn () => ProjectComment::query()->create(['project_id' => $shared->id, 'body' => 'internal']));
+    makePartnership($shared, $beta, $access);
+
+    $found = foundProjects($bea, $beta);
+    $read = readProject($bea, $beta, $shared->id);
+
+    expect($found->pluck('title')->all())->toBe(['Shared'])
+        ->and($found->first())->toHaveKey('budget', '$5–10M')
+        ->and($found->first())->toHaveKey('sharedBy', 'Acme')
+        ->and(array_keys($read))->toContain('budget')
+        ->and(array_key_exists('internalNotes', $read) || array_key_exists('origin', $read))->toBeFalse()
+        ->and(data_get($read, 'sharedBy'))->toBe('Acme')
+        ->and(array_key_exists('recentComments', $read))->toBe($access === 'edit')
+        ->and(json_encode($read))->not->toContain('Secret note');
+})->with(['read', 'edit']);
+
+test('P2-02 half 2: a third company\'s search and get find nothing of a shared project', function () {
+    $acme = makeCompany();
+    $beta = makeCompany();
+    $third = makeCompany();
+    $carl = memberOf($third, 'owner');
+    $shared = makeProject($acme, ['title' => 'Shared']);
+    makePartnership($shared, $beta, 'edit');
+
+    expect(foundProjects($carl, $third)->all())->toBe([])
+        ->and(fn () => readProject($carl, $third, $shared->id))->toThrow(ToolFailed::class, 'sicala.tool.not_found');
+});
+
 test('an external on no project gets an empty search and not_found', function () {
     $company = makeCompany();
     $external = memberOf($company, 'external');

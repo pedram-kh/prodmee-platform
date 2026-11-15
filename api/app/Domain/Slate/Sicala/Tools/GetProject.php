@@ -12,10 +12,12 @@ use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectChecklistItem;
 use App\Domain\Slate\Models\ProjectComment;
 use App\Domain\Slate\Models\ProjectLink;
+use App\Domain\Slate\Services\PartnerAccess;
 use App\Domain\Slate\Services\ProjectAccess;
 use App\Domain\Slate\Services\ProjectPeople;
 use App\Domain\Slate\Services\SlateLabels;
 use App\Domain\Slate\Services\SlateLists;
+use App\Domain\Tenancy\Services\Companies;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -25,7 +27,9 @@ use Illuminate\Support\Facades\Gate;
  * company, or a made-up id are the same `not_found`. Labels, not codes (C7). For an external
  * (P2-02 D5, D16): no internal notes, budget, origin or comments. Those keys are left out, not null
  * (walk F6), so Sícala never reports them as empty. `people`: names and whether each is external
- * (never emails).
+ * (never emails). P2-02 half 2 (D16): a project shared with the company is found too; a partner's
+ * answer has the budget but no notes or origin, and comments only with edit (D11); `sharedBy` names
+ * the owner company.
  */
 final class GetProject implements Tool
 {
@@ -35,6 +39,8 @@ final class GetProject implements Tool
         private readonly SlateLabels $labels,
         private readonly Accounts $accounts,
         private readonly ProjectPeople $people,
+        private readonly PartnerAccess $partners,
+        private readonly Companies $companies,
     ) {}
 
     public function name(): string
@@ -84,18 +90,19 @@ final class GetProject implements Tool
 
     public function run(array $arguments, ToolContext $context): array
     {
-        $project = $this->access->find(is_string($arguments['projectId'] ?? null) ? $arguments['projectId'] : '');
+        $id = is_string($arguments['projectId'] ?? null) ? $arguments['projectId'] : '';
+        $project = $this->access->find($id) ?? $this->partners->find($id);
         if ($project === null || Gate::forUser($context->user)->denies('view', $project)) {
             throw new ToolFailed('not_found');
         }
-        $project->loadMissing(['formatOption', 'genreOption']);
+        $this->partners->loadOptions($project);
         $locale = $this->accounts->findById($context->userId)->locale ?? 'en';
 
         /** @var list<string> $done */
-        $done = ProjectChecklistItem::query()->where('project_id', $project->id)->where('done', true)->orderBy('item_key')->pluck('item_key')->all();
+        $done = $this->partners->rows($project, ProjectChecklistItem::class)->where('done', true)->orderBy('item_key')->pluck('item_key')->all();
         $pending = array_values(array_diff($this->lists->checklistKeys(), $done));
-        $internal = $this->access->audience() === ProjectAccess::INTERNAL;
-        $comments = ! $internal ? [] : array_values(ProjectComment::query()->where('project_id', $project->id)->orderByDesc('created_at')->orderByDesc('id')->limit(10)->get()->all());
+        $audience = $this->access->audience($project);
+        $comments = ! ProjectAccess::seesComments($audience) ? [] : array_values($this->partners->rows($project, ProjectComment::class)->orderByDesc('created_at')->orderByDesc('id')->limit(10)->get()->all());
         $authors = $this->accounts->summaries(array_values(array_unique(array_filter(array_map(fn (ProjectComment $c) => $c->author_id, $comments), 'is_string'))));
 
         $fields = [
@@ -125,7 +132,7 @@ final class GetProject implements Tool
                 'doneItems' => array_map(fn (string $k) => $this->labels->checklistItem($k, $locale), $done),
                 'pendingItems' => array_map(fn (string $k) => $this->labels->checklistItem($k, $locale), $pending),
             ],
-            'links' => array_values(array_map(fn (ProjectLink $l) => ['label' => $l->label, 'url' => $l->url], ProjectLink::query()->where('project_id', $project->id)->orderBy('position')->get()->all())),
+            'links' => array_values(array_map(fn (ProjectLink $l) => ['label' => $l->label, 'url' => $l->url], $this->partners->rows($project, ProjectLink::class)->orderBy('position')->get()->all())),
             'recentComments' => array_map(fn (ProjectComment $c) => [
                 'author' => $c->author_id !== null ? ($authors[$c->author_id]->name ?? null) : $c->author_name,
                 'date' => $c->created_at->toDateString(),
@@ -134,8 +141,17 @@ final class GetProject implements Tool
         ];
         // An external's answer leaves the hidden fields out (walk F6): a null reads to the model as
         // "empty", and it would report a budget or notes that are only hidden. The HTTP API is unchanged.
-        if (! $internal) {
-            unset($fields['origin'], $fields['budget'], $fields['internalNotes'], $fields['recentComments']);
+        if (! ProjectAccess::seesNotes($audience)) {
+            unset($fields['origin'], $fields['internalNotes']);
+        }
+        if (! ProjectAccess::seesBudget($audience)) {
+            unset($fields['budget']);
+        }
+        if (! ProjectAccess::seesComments($audience)) {
+            unset($fields['recentComments']);
+        }
+        if ($project->partnerGrant !== null) {
+            $fields['sharedBy'] = $this->companies->names([$project->company_id])[$project->company_id] ?? null;
         }
 
         return ['project' => $fields];

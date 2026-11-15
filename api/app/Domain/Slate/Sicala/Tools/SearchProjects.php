@@ -8,10 +8,12 @@ use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolRisk;
 use App\Domain\Slate\Models\CompanyProjectFormat;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Services\PartnerAccess;
 use App\Domain\Slate\Services\ProjectAccess;
 use App\Domain\Slate\Services\ProjectQuery;
 use App\Domain\Slate\Services\SlateLabels;
 use App\Domain\Slate\Services\SlateLists;
+use App\Domain\Tenancy\Services\Companies;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -29,6 +31,8 @@ final class SearchProjects implements Tool
         private readonly SlateLabels $labels,
         private readonly Accounts $accounts,
         private readonly ProjectAccess $access,
+        private readonly PartnerAccess $partners,
+        private readonly Companies $companies,
     ) {}
 
     public function name(): string
@@ -106,9 +110,12 @@ final class SearchProjects implements Tool
             'archived' => ($arguments['archived'] ?? false) === true ? 'only' : null,
         ], '-stageChangedAt', is_string($arguments['cursor'] ?? null) ? $arguments['cursor'] : null, is_int($arguments['limit'] ?? null) ? $arguments['limit'] : 10);
 
-        $internal = $this->access->audience() === ProjectAccess::INTERNAL;
+        // P2-02 half 2 (D16): shared projects carry their grant; a partner sees their budget (D11).
+        $items = array_values($page->items());
+        $this->partners->attach($items);
+        $owners = $this->companies->names(array_values(array_unique(array_map(fn (Project $p) => $p->company_id, array_filter($items, fn (Project $p) => $p->partnerGrant !== null)))));
         $rows = [];
-        foreach ($page->items() as $project) {
+        foreach ($items as $project) {
             $done = $project->getAttribute('checklist_done');
             $rows[] = [
                 'id' => $project->id,
@@ -122,8 +129,11 @@ final class SearchProjects implements Tool
                 'archived' => $project->trashed(),
             ];
             // An external's rows leave the budget out (walk F6), rather than a null that reads as "none".
-            if (! $internal) {
+            if (! ProjectAccess::seesBudget($this->access->audience($project))) {
                 unset($rows[array_key_last($rows)]['budget']);
+            }
+            if ($project->partnerGrant !== null) {
+                $rows[array_key_last($rows)]['sharedBy'] = $owners[$project->company_id] ?? null;
             }
         }
 

@@ -92,5 +92,6 @@ return [
         'link_limit' => 'Un proyecto puede tener como máximo 50 enlaces.',
         'person_not_member' => 'Elige a un miembro activo de esta empresa.',
         'person_already_on' => 'Esta persona ya está en el proyecto.',
+        'partner_person_not_member' => 'Elige a un miembro activo de tu empresa (no un externo).',
     ],
 ];

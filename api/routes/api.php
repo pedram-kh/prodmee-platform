@@ -19,6 +19,7 @@ use App\Domain\Sicala\Http\Controllers\ConversationsController;
 use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
 use App\Domain\Slate\Http\Controllers\PartnerInvitationsController;
+use App\Domain\Slate\Http\Controllers\PartnerPeopleController;
 use App\Domain\Slate\Http\Controllers\ProjectOptionsController;
 use App\Domain\Slate\Http\Controllers\ProjectPartnersController;
 use App\Domain\Slate\Http\Controllers\ProjectPeopleController;
@@ -188,6 +189,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/projects/{project}/partners', [ProjectPartnersController::class, 'store'])->whereUuid('project')->name('projects.partners.store');
         Route::patch('/projects/{project}/partners/{partnership}', [ProjectPartnersController::class, 'update'])->whereUuid(['project', 'partnership'])->name('projects.partners.update');
         Route::delete('/projects/{project}/partners/{partnership}', [ProjectPartnersController::class, 'destroy'])->whereUuid(['project', 'partnership'])->name('projects.partners.destroy');
+        // The partner's own people on a shared project (D9, P16 = B): its owners and admins.
+        Route::get('/projects/{project}/partner-people', [PartnerPeopleController::class, 'index'])->whereUuid('project')->name('projects.partner-people.index');
+        Route::post('/projects/{project}/partner-people', [PartnerPeopleController::class, 'store'])->whereUuid('project')->name('projects.partner-people.store');
+        Route::delete('/projects/{project}/partner-people/{user}', [PartnerPeopleController::class, 'destroy'])->whereUuid(['project', 'user'])->name('projects.partner-people.destroy');
     });
 
     // Accepting an invitation, by its link token: no X-Company yet (tenancy.md X11).

@@ -9,7 +9,7 @@ namespace App\Domain\Slate\Services;
  */
 final class CurrentProject
 {
-    public function __construct(private readonly ProjectAccess $access) {}
+    public function __construct(private readonly ProjectAccess $access, private readonly PartnerAccess $partners) {}
 
     /** @return array{id: string, title: string, stage: string, archived: bool}|null */
     public function summary(?string $projectId): ?array
@@ -17,7 +17,8 @@ final class CurrentProject
         if ($projectId === null) {
             return null;
         }
-        $project = $this->access->find($projectId);
+        // P2-02 half 2 (D16): a project shared with the company too.
+        $project = $this->access->find($projectId) ?? $this->partners->find($projectId);
 
         return $project === null ? null : ['id' => $project->id, 'title' => $project->title, 'stage' => $project->stage, 'archived' => $project->trashed()];
     }
