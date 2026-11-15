@@ -47,22 +47,24 @@ function callTool(string $name, array $input, ToolContext $context, ?Company $co
     return $company === null || $user === null ? $call() : asMemberOf($company, $user, $call);
 }
 
-test('four tools only: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
+test('six tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
     $company = makeCompany();
     $owner = memberOf($company, 'owner');
     $admin = memberOf($company, 'admin');
     $member = memberOf($company, 'member');
     $external = memberOf($company, 'external');
 
+    // P2-01 (D8): the Slate's two read tools join the four of P1-06.
     expect(array_map(fn (Tool $t) => $t->name(), app(ToolRegistry::class)->all()))
-        ->toBe(['get_my_profile', 'invite_member', 'list_team_members', 'update_my_profile']);
+        ->toBe(['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'search_projects', 'update_my_profile']);
 
-    expect(offeredTo($owner, $company))->toBe(['get_my_profile', 'invite_member', 'list_team_members', 'update_my_profile'])
-        ->and(offeredTo($admin, $company))->toBe(['get_my_profile', 'invite_member', 'list_team_members', 'update_my_profile'])
+    expect(offeredTo($owner, $company))->toBe(['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'search_projects', 'update_my_profile'])
+        ->and(offeredTo($admin, $company))->toBe(['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'search_projects', 'update_my_profile'])
         // One thing different: a member may not invite.
-        ->and(offeredTo($member, $company))->toBe(['get_my_profile', 'list_team_members', 'update_my_profile'])
-        // One thing different: an external may not see the team (the member-list rule).
-        ->and(offeredTo($external, $company))->toBe(['get_my_profile', 'update_my_profile'])
+        ->and(offeredTo($member, $company))->toBe(['get_my_profile', 'get_project', 'list_team_members', 'search_projects', 'update_my_profile'])
+        // One thing different: an external may not see the team (the member-list rule). The project
+        // tools are offered, as the list route is: they find nothing until P2-02 (SlateToolsTest).
+        ->and(offeredTo($external, $company))->toBe(['get_my_profile', 'get_project', 'search_projects', 'update_my_profile'])
         // One thing different: no company, so no company tools.
         ->and(offeredTo($owner))->toBe(['get_my_profile', 'update_my_profile']);
 });

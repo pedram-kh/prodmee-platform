@@ -7,6 +7,8 @@ use App\Domain\Slate\Models\ProjectOption;
 use App\Domain\Slate\Policies\ProjectOptionPolicy;
 use App\Domain\Slate\Policies\ProjectPolicy;
 use App\Domain\Slate\Services\ProjectAccess;
+use App\Domain\Slate\Sicala\Tools\GetProject;
+use App\Domain\Slate\Sicala\Tools\SearchProjects;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -18,7 +20,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 class SlateServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        // Sícala's Slate tools (P2-01, D8): read only; write tools are P2-06's.
+        $this->app->tag([SearchProjects::class, GetProject::class], 'sicala.tools');
+    }
 
     public function boot(): void
     {

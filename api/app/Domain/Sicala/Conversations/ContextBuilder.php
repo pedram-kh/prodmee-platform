@@ -4,6 +4,7 @@ namespace App\Domain\Sicala\Conversations;
 
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Sicala\Support\Scope;
+use App\Domain\Slate\Services\CurrentProject;
 use App\Domain\Tenancy\Services\Companies;
 
 /**
@@ -16,10 +17,10 @@ use App\Domain\Tenancy\Services\Companies;
  */
 final class ContextBuilder
 {
-    public function __construct(private readonly Accounts $accounts, private readonly Companies $companies) {}
+    public function __construct(private readonly Accounts $accounts, private readonly Companies $companies, private readonly CurrentProject $projects) {}
 
     /** @return list<array<string, mixed>> the context message's content blocks */
-    public function blocks(Scope $scope, ?string $screen): array
+    public function blocks(Scope $scope, ?string $screen, ?string $projectId = null): array
     {
         $account = $this->accounts->findById($scope->userId);
         $companies = $this->companies->membershipsOf($scope->userId);
@@ -36,6 +37,8 @@ final class ContextBuilder
             'currentCompany' => $current,
             'door' => $scope->isCompany() ? 'slate' : 'personal',
             'screen' => $screen,
+            // P2-01 (D8): the project on screen, only in a company and only if the person sees it.
+            'currentProject' => $scope->isCompany() ? $this->projects->summary($projectId) : null,
             'today' => now()->utc()->toDateString(),
         ];
 

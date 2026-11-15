@@ -978,6 +978,11 @@ export interface SendMessageRequest {
    * @pattern ^[a-z0-9._-]+$
    */
   screen?: string | null
+  /**
+   * P2-01 (D8): the project on screen; the server adds it to the context only if visible.
+   * @nullable
+   */
+  projectId?: string | null
 }
 
 /**

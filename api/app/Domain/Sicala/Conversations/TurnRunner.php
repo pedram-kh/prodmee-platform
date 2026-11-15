@@ -102,16 +102,16 @@ final class TurnRunner
         $conversation->save();
     }
 
-    public function send(Scope $scope, ToolContext $context, Conversation $conversation, string $text, ?string $screen, ApiKey $key, Emitter $out): void
+    public function send(Scope $scope, ToolContext $context, Conversation $conversation, string $text, ?string $screen, ApiKey $key, Emitter $out, ?string $projectId = null): void
     {
-        $this->guarded($conversation, $out, function () use ($scope, $context, $conversation, $text, $screen, $key, $out): void {
+        $this->guarded($conversation, $out, function () use ($scope, $context, $conversation, $text, $screen, $key, $out, $projectId): void {
             // Open proposals end when the person moves on; their tool calls still need results, in
             // the same message as the new text, results first.
             $closed = $this->runs->supersede($scope, $conversation);
             $content = $closed === [] ? [] : $this->resultsFor($conversation, $closed[0]->message_id);
             $content[] = ['type' => 'text', 'text' => $text];
             $message = $this->conversations->addMessage($conversation, MessageRole::User, $content);
-            $this->conversations->addMessage($conversation, MessageRole::Context, $this->context->blocks($scope, $screen));
+            $this->conversations->addMessage($conversation, MessageRole::Context, $this->context->blocks($scope, $screen, $projectId));
             $out->event('message.start', ['conversationId' => $conversation->id, 'messageId' => $message->id]);
 
             $this->loop($scope, $context, $conversation, $key, $out);

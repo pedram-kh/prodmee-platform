@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 use function Pest\Laravel\patchJson;
 use function Pest\Laravel\postJson;
+use function Pest\Laravel\putJson;
 
 /*
 | P1-06 D13, widened by the walk fixes (item 3): the tests that call Anthropic for real, for what the
@@ -156,6 +157,26 @@ test('read tools round trip: a call with no arguments and one with arguments, th
     $again = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Thanks. In one word: what is my role in this company?'], $headers));
     expect(mb_strtolower($again['text']))->toContain('owner');
     reportCost($company, 'read tools');
+})->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');
+
+test('a project look-up (P2-01, D8, C5): search_projects then get_project, the answer from the project, then a second message', function () {
+    [$headers, $id, $company] = liveCompany();
+    $project = makeProject($company, ['title' => 'The Invisible Border', 'stage' => 'packaging', 'format' => 'series', 'genre' => 'thriller', 'logline' => 'A prosecutor pulls one thread and unravels a conspiracy.', 'notes' => 'We need a showrunner by March.']);
+    putJson("/api/v1/projects/{$project->id}/checklist/dev_deck", ['done' => true], $headers)->assertOk();
+
+    $turn = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'First call search_projects with the query "Invisible". Then call get_project with the id you found. Then tell me, in one short sentence, its stage and what the internal notes say we need.'], $headers));
+    $calls = liveToolCalls($company, $id);
+    $names = array_column($calls, 'name');
+
+    expect($names)->toContain('search_projects')
+        ->and($names)->toContain('get_project')
+        ->and(collect($calls)->firstWhere('name', 'get_project')['input'] ?? null)->toBe(['projectId' => $project->id])
+        ->and(mb_strtolower($turn['text']))->toContain('showrunner');
+
+    // The project on screen is in the context: a question about "this project" needs no search.
+    $again = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'In one word: which stage is this project in?', 'screen' => 'project', 'projectId' => $project->id], $headers));
+    expect(mb_strtolower($again['text']))->toContain('packaging');
+    reportCost($company, 'project look-up');
 })->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');
 
 test('a real proposal, confirmed: the invitation is made, the model goes on, and a second message works', function () {

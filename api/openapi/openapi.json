@@ -13225,6 +13225,14 @@
                         ],
                         "pattern": "^[a-z0-9._-]+$",
                         "maxLength": 64
+                    },
+                    "projectId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "description": "P2-01 (D8): the project on screen; the server adds it to the context only if visible."
                     }
                 },
                 "required": [

@@ -118,8 +118,9 @@ final class ConversationsController extends Controller
         $key = $this->turns->prepare($scope, $found, [ConversationStatus::Idle, ConversationStatus::AwaitingConfirmation]);
         $text = $request->text();
         $screen = $request->screen();
+        $projectId = $request->projectId();
 
-        return SicalaStream::response(fn (Emitter $out) => $this->turns->send($scope, $context, $found, $text, $screen, $key, $out));
+        return SicalaStream::response(fn (Emitter $out) => $this->turns->send($scope, $context, $found, $text, $screen, $key, $out, $projectId));
     }
 
     /**

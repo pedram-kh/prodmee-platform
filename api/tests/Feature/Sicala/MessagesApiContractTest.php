@@ -92,6 +92,22 @@ test('first round, and a read tool without and with arguments, then the answer',
         ->and(problemsOf($fake, 'tools'))->toBe([]);
 });
 
+test('the Slate tools (P2-01, D8): a search with arguments and a project read, with the current project in the context', function () {
+    [$headers, $id, $company] = companyConversation();
+    $project = makeProject($company, ['title' => 'The Border', 'stage' => 'packaging']);
+    $fake = sicalaReady()->queue(
+        ['blocks' => [['tool' => 'search_projects', 'input' => ['query' => 'Border', 'stage' => 'packaging', 'limit' => 5]]]],
+        ['blocks' => [['tool' => 'get_project', 'input' => ['projectId' => $project->id]]]],
+        ['blocks' => [['text' => 'The Border is in Packaging.']]],
+    );
+    $names = ran(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Where is The Border?', 'screen' => 'project', 'projectId' => $project->id], $headers));
+
+    $offered = array_column($fake->requests[0]->tools, 'name');
+    expect($names)->toContain('tool.status')
+        ->and($offered)->toContain('search_projects')->toContain('get_project')
+        ->and(problemsOf($fake, 'slate tools'))->toBe([]);
+});
+
 test('after a rejection, a confirm and a superseded proposal', function () {
     $invite = ['blocks' => [['text' => 'I can invite her.'], ['tool' => 'invite_member', 'input' => ['email' => 'lucia@example.test', 'name' => 'Lucía', 'role' => 'member']]]];
     $fake = sicalaReady()->queue(

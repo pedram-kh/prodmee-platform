@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Domain\Slate\Services;
+
+/**
+ * The project on the person's screen, for Sícala's context (P2-01, D8): id, title and stage code,
+ * only when the person can see it (ProjectAccess); otherwise nothing. Small and stable, so it
+ * belongs in the context; everything else is get_project's (the P1-06 rule).
+ */
+final class CurrentProject
+{
+    public function __construct(private readonly ProjectAccess $access) {}
+
+    /** @return array{id: string, title: string, stage: string, archived: bool}|null */
+    public function summary(?string $projectId): ?array
+    {
+        if ($projectId === null) {
+            return null;
+        }
+        $project = $this->access->find($projectId);
+
+        return $project === null ? null : ['id' => $project->id, 'title' => $project->title, 'stage' => $project->stage, 'archived' => $project->trashed()];
+    }
+}

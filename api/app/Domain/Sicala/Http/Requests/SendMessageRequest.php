@@ -18,6 +18,8 @@ final class SendMessageRequest extends FormRequest
         return [
             'text' => ['required', 'string', 'min:1', 'max:'.(is_int($max) ? $max : 8000)],
             'screen' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[a-z0-9._-]+$/'],
+            // P2-01 (D8): the project on screen; the server adds it to the context only if visible.
+            'projectId' => ['sometimes', 'nullable', 'uuid'],
         ];
     }
 
@@ -29,5 +31,10 @@ final class SendMessageRequest extends FormRequest
     public function screen(): ?string
     {
         return $this->filled('screen') ? $this->string('screen')->toString() : null;
+    }
+
+    public function projectId(): ?string
+    {
+        return $this->filled('projectId') ? $this->string('projectId')->toString() : null;
     }
 }
