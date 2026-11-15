@@ -22,7 +22,7 @@ test('seed a fresh database with one owner per project and two companies each', 
   artisan('sicala:prices')
 
   const id = Date.now().toString(36)
-  const run: Run = { id, owners: {}, people: {} }
+  const run: Run = { id, owners: {}, people: {}, partners: {} }
   // Desktop runs in English and phone in Spanish (P10); screenshot runs can swap them.
   const swap = process.env.PRODMEE_E2E_SWAP_LOCALES === '1'
   for (const [project, locale, name] of [
@@ -52,6 +52,11 @@ test('seed a fresh database with one owner per project and two companies each', 
       member: person('member', 'Mia Moreno'),
       external: person('external', 'Gus Guerra'),
     }
+    // P2-02 half 2 (C11): Gamma Pictures and its owner, who is never a member of Acme.
+    const gamma = { email: `gamma-${project}-${id}@example.test`, name: 'Gala Ortiz', locale }
+    artisan('user:create', `--email=${gamma.email}`, `--name=${gamma.name}`, `--locale=${locale}`)
+    artisan('company:create', '--name=Gamma Pictures', `--owner-email=${gamma.email}`)
+    run.partners![project] = gamma
   }
   // A platform admin (P1-07): user:create --platform-admin opens second-factor enrolment for 24 hours.
   const admin = { email: `admin-${id}@example.test`, name: 'Ops Admin', locale: swap ? 'es' : 'en' }

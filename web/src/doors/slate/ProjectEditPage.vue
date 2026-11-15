@@ -114,6 +114,9 @@ const budgets = computed<SelectOption[]>(() => [
   ...(slate.meta?.budgetTiers ?? []).map((c) => ({ value: c, label: budgetLabel(c) })),
 ])
 
+// P2-02 half 2 (D11, C10): a partner company never sees or sends origin and internal notes.
+const internal = computed(() => project.value?.audience === 'internal')
+
 async function save(): Promise<void> {
   if (!project.value) return
   saving.value = true
@@ -136,8 +139,12 @@ async function save(): Promise<void> {
     participants: text(form.participants),
     packaging: text(form.packaging),
     notes: text(form.notes),
-  } as unknown as ProjectRequest
-  const response = await v1ProjectsUpdate(project.value.id, body)
+  } as Record<string, unknown>
+  if (!internal.value) {
+    delete body['origin']
+    delete body['notes']
+  }
+  const response = await v1ProjectsUpdate(project.value.id, body as unknown as ProjectRequest)
   saving.value = false
   if (response.status === 200) {
     toast.show(t('slate.project.saved'), 'ok')
@@ -217,7 +224,11 @@ async function save(): Promise<void> {
         <PmField :label="t('slate.project.fields.territory')" :error="fields.error('territory')">
           <PmInput v-model="form.territory" data-test="edit-territory" />
         </PmField>
-        <PmField :label="t('slate.project.fields.origin')" :error="fields.error('origin')">
+        <PmField
+          v-if="internal"
+          :label="t('slate.project.fields.origin')"
+          :error="fields.error('origin')"
+        >
           <PmSelect v-model="form.origin" :options="origins" data-test="edit-origin" />
         </PmField>
         <PmField :label="t('slate.project.fields.budgetTier')" :error="fields.error('budgetTier')">
@@ -260,6 +271,7 @@ async function save(): Promise<void> {
           <PmTextarea v-model="form.packaging" :rows="3" data-test="edit-packaging" />
         </PmField>
         <PmField
+          v-if="internal"
           class="edit__wide"
           :label="t('slate.project.fields.notes')"
           :error="fields.error('notes')"

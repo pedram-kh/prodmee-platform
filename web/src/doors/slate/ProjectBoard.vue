@@ -169,7 +169,16 @@ function jump(stage: string): void {
         {{ labels.stage(col.stage) }} · {{ col.cards.length }}
       </button>
     </nav>
-    <div ref="board" class="board" data-test="board">
+    <!-- P2-02 half 2 (found by the co-production e2e): an empty board still scrolls sideways, so it
+         takes focus itself (axe scrollable-region-focusable); with cards, the cards are focusable. -->
+    <div
+      ref="board"
+      class="board"
+      role="region"
+      :aria-label="t('slate.board.region')"
+      :tabindex="projects.length === 0 ? 0 : undefined"
+      data-test="board"
+    >
       <section
         v-for="col in columns"
         :key="col.stage"

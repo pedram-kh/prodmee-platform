@@ -1033,7 +1033,8 @@
       "hint": {
         "idle": "Espacio para tomarlo · luego ← → para elegir etapa · Espacio para soltar · Esc para cancelar",
         "picked": "← → elige la etapa · Espacio lo suelta aquí · Esc cancela"
-      }
+      },
+      "region": "Tablero de etapas"
     },
     "filters": {
       "search": "Buscar por título o logline…",

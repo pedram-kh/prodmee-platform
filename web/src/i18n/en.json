@@ -1033,7 +1033,8 @@
       "hint": {
         "idle": "Space to pick up · then ← → to choose a stage · Space to drop · Esc to cancel",
         "picked": "← → choose a stage · Space drops here · Esc cancels"
-      }
+      },
+      "region": "Stage board"
     },
     "filters": {
       "search": "Search by title or logline…",

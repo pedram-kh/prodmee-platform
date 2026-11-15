@@ -31,6 +31,8 @@ export interface Run {
       external: { email: string; name: string; locale: string }
     }
   >
+  /** P2-02 half 2 (C11): the owner of Gamma Pictures, a company with no tie to Acme, per project. */
+  partners?: Record<string, { email: string; name: string; locale: string }>
 }
 
 export function readRun(): Run {

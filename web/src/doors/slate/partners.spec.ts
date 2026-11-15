@@ -325,4 +325,20 @@ describe('shared cards', () => {
     expect(wrapper.find('[data-test="card-r"] [data-test="card-move"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="card-e"] [data-test="card-move"]').exists()).toBe(true)
   })
+
+  it('an empty board is a focusable labelled region (axe scrollable-region-focusable); with cards it adds no tab stop', async () => {
+    const empty = mountUi(ProjectBoard, {
+      props: { projects: [], stages: ['idea', 'development'], canMove: true },
+      ...named(),
+    })
+    expect(empty.get('[data-test="board"]').attributes('tabindex')).toBe('0')
+    expect(empty.get('[data-test="board"]').attributes('aria-label')).toBe('Stage board')
+    await expectNoA11yViolations(empty.element)
+
+    const full = mountUi(ProjectBoard, {
+      props: { projects: [card({ stage: 'idea' })], stages: ['idea'], canMove: true },
+      ...named(),
+    })
+    expect(full.get('[data-test="board"]').attributes('tabindex')).toBeUndefined()
+  })
 })
