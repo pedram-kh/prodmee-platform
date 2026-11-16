@@ -187,6 +187,10 @@ test('D7, P16: a partner with edit uploads (the owner\'s row, its company record
     inCompany($s['acme'], fn () => DB::table('project_companies')->update(['access' => 'read']));
     app('auth')->forgetGuards();
     expect(listedNames($s['project'], $bh))->toBe(['owner.pdf']);
+    // The policy itself says no (break-revert BR7); setter S7 would refuse the write too.
+    app('auth')->forgetGuards();
+    expect(array_column((array) getJson("/api/v1/projects/{$s['project']->id}/documents", $bh)->assertOk()->json('data'), 'can'))->toBe([['manage' => false, 'remove' => false]])
+        ->and(getJson("/api/v1/projects/{$s['project']->id}", $bh)->assertOk()->json('data.can.manageDocuments'))->toBeFalse();
     app('auth')->forgetGuards();
     postJson("/api/v1/projects/{$s['project']->id}/documents/uploads", ['collection' => 'general', 'contentType' => 'application/pdf', 'sizeBytes' => 10], $bh)->assertForbidden();
     expect(inCompany($s['acme'], fn () => CompanyFile::query()->withTrashed()->count()))->toBe(2);
