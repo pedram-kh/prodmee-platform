@@ -13,7 +13,8 @@ import { useSlateLabels } from './labels'
  * inspiration: line 1 the format (· genre) in small caps with "Coprod" beside it, and on a shared
  * project the owner company's name under it; the title, bold, up to two lines; the tagline (else
  * logline), up to two lines, muted; one row with the people (four avatars and "+N") on the left and
- * the budget on the right, never wrapping; and once a checklist item is done a full-width bar with
+ * the budget on the right (CI fix: when they do not fit, at any font width, the budget moves to its
+ * own line, right-aligned; nothing is clipped or overlaps); and once a checklist item is done a full-width bar with
  * the percentage at its right. On a narrow card (220 px, then 180 px) container queries tighten
  * the padding, the avatars and the budget so nothing is clipped. Externals and read-only partners get the same
  * card with what they may see. The card is a link to the project. Moving: drag it (desktop), Space
@@ -231,10 +232,10 @@ const items = computed<MenuItem[]>(() =>
 }
 .card__row {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--sp-1) var(--sp-3);
   min-width: 0;
   margin-top: var(--sp-2);
 }
@@ -289,7 +290,7 @@ const items = computed<MenuItem[]>(() =>
 /*
  * Narrow cards (walk G3): from 220 px, tighter side padding and a smaller budget; from 180 px (the
  * column at --board-col-min), avatars a little closer and the budget smaller again, so four avatars,
- * "+NN" and the widest budget ($10–20M) stay on one line inside the card's padding.
+ * "+NN" and the widest budget ($10–20M) usually stay on one line; the row's wrap is the guarantee.
  */
 @container card (max-width: 220px) {
   .card__link {

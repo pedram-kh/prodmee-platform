@@ -489,6 +489,13 @@ test('the board fills the viewport: eight columns at 1920 px, columns to the bot
     expect((await header.boundingBox())!.y).toBe(before.y)
   }
   await shot(page, info, '48-slate-board-1280')
+  // CI fix: the fullest card at phone width too (the phone column is 240 px).
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/slate')
+  await expect(
+    page.locator('[data-project]', { hasText: fullest }).getByTestId('people-more'),
+  ).toHaveText('+10')
+  await expectCardFits(page, fullest, '375')
   await page.unroute('**/api/v1/projects?*')
   await checks.assertClean()
 })

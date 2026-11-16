@@ -381,34 +381,61 @@ export async function expectBeside(page: Page, panel: Locator, main: Locator): P
 }
 
 /**
- * P2-02 half 2 walk G3: everything on a board card stays inside its padding (nothing clipped at the
- * column's right edge), and the people-and-budget row is one line.
+ * P2-02 half 2 walk G3, CI fix: everything on a board card stays inside its padding (nothing
+ * clipped at the column's right edge), and the budget never overlaps the people: on one line with
+ * them, or on its own line, right-aligned. Checked twice: with the page's own fonts, and with the
+ * budget and "+N" at least 10% wider (letter spacing), so the result does not depend on the fonts a
+ * machine happens to have.
  */
 export async function expectCardFits(page: Page, title: string, what: string): Promise<void> {
   const card = page.locator('[data-project]', { hasText: title }).first()
   await card.scrollIntoViewIfNeeded()
-  const problems = await card.evaluate((el) => {
-    const link = el.querySelector<HTMLElement>('[data-test="card-link"]')!
-    const box = link.getBoundingClientRect()
-    const right = box.right - parseFloat(getComputedStyle(link).paddingRight)
-    const left = box.left + parseFloat(getComputedStyle(link).paddingLeft)
-    const out: string[] = []
-    for (const child of Array.from(link.querySelectorAll<HTMLElement>('*'))) {
-      const b = child.getBoundingClientRect()
-      if (b.width <= 1 || child.closest('.visually-hidden')) continue
-      if (b.right > right + 0.5 || b.left < left - 0.5)
-        out.push(
-          `${child.className}: ${b.left.toFixed(1)}–${b.right.toFixed(1)} outside ${left.toFixed(1)}–${right.toFixed(1)}`,
-        )
-    }
-    const row = link.querySelector<HTMLElement>('[data-test="card-row"]')
-    if (row) {
-      if (row.scrollWidth > row.clientWidth + 1) out.push('the row overflows')
-      const tops = Array.from(row.children).map((c) => Math.round(c.getBoundingClientRect().top))
-      const heights = Array.from(row.children).map((c) => c.getBoundingClientRect().height)
-      if (Math.max(...tops) - Math.min(...tops) > Math.max(...heights)) out.push('the row wraps')
-    }
-    return out
-  })
-  expect(problems, `${what}: the card fits`).toEqual([])
+  const measure = () =>
+    card.evaluate((el) => {
+      const link = el.querySelector<HTMLElement>('[data-test="card-link"]')!
+      const box = link.getBoundingClientRect()
+      const right = box.right - parseFloat(getComputedStyle(link).paddingRight)
+      const left = box.left + parseFloat(getComputedStyle(link).paddingLeft)
+      const out: string[] = []
+      for (const child of Array.from(link.querySelectorAll<HTMLElement>('*'))) {
+        const b = child.getBoundingClientRect()
+        if (b.width <= 1 || child.closest('.visually-hidden')) continue
+        if (b.right > right + 0.5 || b.left < left - 0.5)
+          out.push(
+            `${child.className}: ${b.left.toFixed(1)}–${b.right.toFixed(1)} outside ${left.toFixed(1)}–${right.toFixed(1)}`,
+          )
+      }
+      const row = link.querySelector<HTMLElement>('[data-test="card-row"]')
+      const budget = link.querySelector<HTMLElement>('[data-test="card-budget"]')
+      const stack = row?.querySelector<HTMLElement>('[data-test="people-stack"]')
+      if (row && row.scrollWidth > row.clientWidth + 1) out.push('the row overflows')
+      if (budget && stack) {
+        const a = stack.getBoundingClientRect()
+        const b = budget.getBoundingClientRect()
+        const sameLine = b.top < a.bottom - 0.5 && a.top < b.bottom - 0.5
+        if (sameLine && b.left < a.right - 0.5) out.push('the budget overlaps the people')
+        if (!sameLine && Math.abs(b.right - right) > 1)
+          out.push('the budget on its own line is not right-aligned')
+      }
+      return { out, budget: budget?.getBoundingClientRect().width ?? 0 }
+    })
+  const normal = await measure()
+  expect(normal.out, `${what}: the card fits`).toEqual([])
+  // The page's CSP refuses a <style> tag; the elements' own style (CSSOM) is allowed.
+  const widen = (on: boolean) =>
+    card.evaluate(
+      (el, spacing) => {
+        for (const t of Array.from(
+          el.querySelectorAll<HTMLElement>('[data-test="card-budget"], .stack__more'),
+        ))
+          t.style.letterSpacing = spacing
+      },
+      on ? '0.25em' : '',
+    )
+  await widen(true)
+  const wider = await measure()
+  await widen(false)
+  if (normal.budget > 0)
+    expect(wider.budget / normal.budget, `${what}: the wider font`).toBeGreaterThanOrEqual(1.1)
+  expect(wider.out, `${what}: the card fits with a wider font`).toEqual([])
 }
