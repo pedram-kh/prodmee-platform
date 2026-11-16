@@ -1,6 +1,9 @@
 <?php
 
 use App\Domain\Identity\Models\User;
+use App\Domain\Platform\Models\CompanyActivity;
+use App\Domain\Platform\Services\Activity;
+use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectComment;
 use App\Domain\Slate\Models\ProjectCompany;
@@ -180,4 +183,32 @@ test('the Tenancy policies refuse an unknown role instead of failing (C1: Compan
     ]));
 
     expect($answers)->toBe([false, false, false]);
+});
+
+test('review R6: as_company_id is written only inside S7, and only as the grant\'s partner company', function () {
+    [$shared, , $grant, $person, $partner] = partnerOwnerWithEdit();
+    $current = app(CurrentCompany::class);
+    $activity = app(Activity::class);
+    $refused = function (Closure $write): string {
+        try {
+            $write();
+        } catch (InvalidArgumentException $e) {
+            return $e->getMessage();
+        }
+
+        return 'written';
+    };
+    $other = makeCompany()->id;
+
+    $outside = asMemberOf($partner, $person, fn () => $refused(fn () => $activity->company(ActivityEvent::ProjectUpdated, $person->id, 'project', $shared->id, ['fields' => ['title'], 'as_company_id' => $partner->id])));
+    $wrong = asMemberOf($partner, $person, fn () => $current->asPartner($grant, fn () => $refused(fn () => $activity->company(ActivityEvent::ProjectUpdated, $person->id, 'project', $shared->id, ['fields' => ['title'], 'as_company_id' => $other]))));
+    $right = asMemberOf($partner, $person, fn () => $current->asPartner($grant, fn () => $refused(fn () => $activity->company(ActivityEvent::ProjectUpdated, $person->id, 'project', $shared->id, ['fields' => ['title'], 'as_company_id' => $partner->id]))));
+    $account = $refused(fn () => $activity->account(ActivityEvent::SignedIn, $person->id, $person->id, ['as_company_id' => $partner->id]));
+
+    expect($outside)->toContain('only inside setter S7')
+        ->and($wrong)->toContain('only inside setter S7')
+        ->and($right)->toBe('written')
+        ->and($account)->toContain("has no property 'as_company_id'")
+        ->and(inCompany($partner, fn () => CompanyActivity::query()->count()))->toBe(0)
+        ->and(inCompany($shared->company_id, fn () => CompanyActivity::query()->where('properties->as_company_id', $partner->id)->count()))->toBe(1);
 });

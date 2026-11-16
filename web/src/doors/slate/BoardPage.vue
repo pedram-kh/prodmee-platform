@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
@@ -27,6 +27,10 @@ import { useProjectMove } from './useProjectMove'
  * One request per filter change, following the cursor up to 500 projects (P10 = A); above that a
  * notice. P2-02: an external sees the projects they are on, read-only (no moving, no New project,
  * no origin or budget filter), and the prototype's "no projects yet" (1595) when there are none.
+ *
+ * P2-01 P7 = A: an external has Projects, not the Board. The navigation hides it; P2-02 half 2
+ * review R7: opened by its address (or after switching to a company where they are external), the
+ * page sends them to Projects, as the navigation does, without loading the board.
  */
 const { t } = useI18n()
 const company = useCompanyStore()
@@ -46,11 +50,19 @@ const tooMany = ref(false)
 const creating = ref(false)
 const announcement = ref('')
 const external = computed(() => company.active?.role === 'external')
+const router = useRouter()
+watch(
+  external,
+  (yes) => {
+    if (yes) void router.replace('/projects')
+  },
+  { immediate: true },
+)
 const { move } = useProjectMove(projects, (message) => (announcement.value = message))
 
 let request = 0
 async function load(): Promise<void> {
-  if (!company.activeId) {
+  if (!company.activeId || external.value) {
     loading.value = false
     return
   }

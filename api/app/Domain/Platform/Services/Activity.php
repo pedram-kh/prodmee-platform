@@ -54,15 +54,21 @@ final class Activity
      */
     public function company(ActivityEvent $event, ?string $actorId, ?string $subjectType = null, ?string $subjectId = null, array $properties = []): void
     {
-        // P2-02 half 2 (P13 = A): a partner's write, inside setter S7, names the partner company.
+        // P2-02 half 2 (P13): a partner's write, inside setter S7, names the partner company. Review
+        // R6: `as_company_id` exists only there, and only as the grant's partner company; a caller
+        // that passes it anywhere else, or another value, is refused.
         $grant = app(CurrentCompany::class)->partnerGrant();
+        if (array_key_exists('as_company_id', $properties)
+            && ($grant === null || $properties['as_company_id'] !== $grant->partnerCompanyId)) {
+            throw new InvalidArgumentException("{$event->value}.as_company_id is set only inside setter S7, as the grant's partner company.");
+        }
         if ($grant !== null) {
             if ($this->partnerEchoes !== null) {
                 $this->partnerEchoes[] = ['event' => $event, 'actorId' => $actorId, 'properties' => $properties];
             }
             $properties['as_company_id'] = $grant->partnerCompanyId;
         }
-        $this->write(new CompanyActivity, 'company', $event, $actorId, $properties, ['subject_type' => $subjectType, 'subject_id' => $subjectId]);
+        $this->write(new CompanyActivity, 'company', $event, $actorId, $properties, ['subject_type' => $subjectType, 'subject_id' => $subjectId], $grant !== null);
     }
 
     /** @param  array<string, mixed>  $properties */
@@ -81,7 +87,7 @@ final class Activity
      * @param  array<string, mixed>  $properties
      * @param  array<string, string|null>  $columns
      */
-    private function write(ActivityRecord $row, string $table, ActivityEvent $event, ?string $actorId, array $properties, array $columns): void
+    private function write(ActivityRecord $row, string $table, ActivityEvent $event, ?string $actorId, array $properties, array $columns, bool $asPartner = false): void
     {
         if (! in_array($table, $event->tables(), true)) {
             throw new InvalidArgumentException("Event {$event->value} is not recorded in {$table}_activity.");
@@ -89,7 +95,7 @@ final class Activity
         $row->forceFill($columns + [
             'actor_id' => $actorId,
             'event' => $event->value,
-            'properties' => self::checked($event, $properties),
+            'properties' => self::checked($event, $properties, $asPartner),
         ]);
         $row->save();
     }
@@ -98,10 +104,10 @@ final class Activity
      * @param  array<string, mixed>  $properties
      * @return array<string, mixed>
      */
-    public static function checked(ActivityEvent $event, array $properties): array
+    public static function checked(ActivityEvent $event, array $properties, bool $asPartner = false): array
     {
-        // P13 = A: any company event a partner can cause may carry the partner company (setter S7).
-        $rules = $event->properties() + ['as_company_id' => 'uuid'];
+        // P13: a company event written inside setter S7 carries the partner company (R6: only there).
+        $rules = $event->properties() + ($asPartner ? ['as_company_id' => 'uuid'] : []);
         foreach ($properties as $key => $value) {
             $rule = $rules[$key] ?? throw new InvalidArgumentException("{$event->value} has no property '{$key}'.");
             [$kind, $allowed] = array_pad(explode(':', $rule, 2), 2, '');

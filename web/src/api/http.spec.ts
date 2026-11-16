@@ -147,4 +147,27 @@ describe('apiFetch', () => {
     )
     await expect(apiFetch('/api/v1/projects')).resolves.toMatchObject({ status: 502, data: {} })
   })
+
+  // Review R5: a 2xx is a success only with a body that can be read.
+  it('a 2xx whose body is not JSON, is empty or is cut off is a failure (status 0), never success with {}', async () => {
+    for (const reply of [
+      new Response('<html>ok</html>', { status: 200 }),
+      new Response('', { status: 201 }),
+      new Response('{"data": {"id"', { status: 200 }),
+    ]) {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply))
+      await expect(apiFetch('/api/v1/projects')).resolves.toMatchObject({ status: 0, data: {} })
+    }
+    const broken = new Response('{}', { status: 200 })
+    vi.spyOn(broken, 'text').mockRejectedValue(new TypeError('network error'))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(broken))
+    await expect(apiFetch('/api/v1/projects')).resolves.toMatchObject({ status: 0 })
+  })
+
+  it('204, 205 and 304 are unchanged: their status with an empty body', async () => {
+    for (const status of [204, 205, 304]) {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status })))
+      await expect(apiFetch('/api/v1/projects/p1')).resolves.toMatchObject({ status, data: {} })
+    }
+  })
 })
