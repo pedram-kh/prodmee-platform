@@ -30,6 +30,45 @@ final class ZipDirectory
      */
     public static function names(string $bytes, int $maxBytes, int $maxEntries): array
     {
+        return array_keys(self::entries($bytes, $maxBytes, $maxEntries));
+    }
+
+    /**
+     * One entry's contents, stored or deflated, at most $maxSize bytes once inflated (a larger one,
+     * or a zip bomb, is refused). P2-03 P4 = A: a spreadsheet's text for AI.
+     *
+     * @throws DocumentRejected
+     */
+    public static function read(string $bytes, string $name, int $maxBytes, int $maxEntries, int $maxSize): ?string
+    {
+        $entry = self::entries($bytes, $maxBytes, $maxEntries)[$name] ?? null;
+        if ($entry === null) {
+            return null;
+        }
+        if ($entry['size'] > $maxSize) {
+            throw new DocumentRejected(RejectionReason::TooLarge, 'entry too large');
+        }
+        $local = self::unpack('vnameLength/vextraLength', $bytes, $entry['offset'] + 26, 4);
+        $data = substr($bytes, $entry['offset'] + 30 + $local['nameLength'] + $local['extraLength'], $entry['compressedSize']);
+        $content = match ($entry['method']) {
+            0 => $data,
+            8 => @gzinflate($data, $maxSize),
+            default => false,
+        };
+        if (! is_string($content) || strlen($content) !== $entry['size']) {
+            throw new DocumentRejected(RejectionReason::Damaged, 'entry does not inflate to its size');
+        }
+
+        return $content;
+    }
+
+    /**
+     * @return array<string, array{method: int, compressedSize: int, size: int, offset: int}>
+     *
+     * @throws DocumentRejected
+     */
+    private static function entries(string $bytes, int $maxBytes, int $maxEntries): array
+    {
         $length = strlen($bytes);
         if ($length > $maxBytes) {
             throw new DocumentRejected(RejectionReason::TooLarge, 'archive over the size limit');
@@ -92,7 +131,7 @@ final class ZipDirectory
             $name = substr($bytes, $at + 46, $entry['nameLength']);
             self::checkName($name);
             self::checkLocal($bytes, $entry['localOffset'], $name, $end['cdOffset']);
-            $names[] = $name;
+            $names[$name] = ['method' => $entry['method'], 'compressedSize' => $entry['compressedSize'], 'size' => $entry['size'], 'offset' => $entry['localOffset']];
             $at = $next;
         }
         if ($at !== $eocd) {

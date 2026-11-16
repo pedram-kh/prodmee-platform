@@ -48,6 +48,7 @@ final class ProjectPages
             'restore' => $project->trashed() && $gate->allows('restore', $project),
             'manageDocuments' => $live && $gate->allows('manageDocuments', $project),
             'removeCover' => $live && $project->cover_file_id !== null && $gate->allows('removeCover', $project),
+            'autofill' => $live && $gate->allows('autofill', $project),
         ],
             $grant === null ? null : ['id' => $project->company_id, 'name' => $this->companies->names([$project->company_id])[$project->company_id] ?? ''],
             $grant === null ? null : ['id' => $grant->grantId, 'access' => $grant->access],

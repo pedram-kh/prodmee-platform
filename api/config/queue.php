@@ -73,6 +73,17 @@ return [
             'after_commit' => false,
         ],
 
+        // P2-03 P10 = A: AI jobs (auto-fill) on their own queue and connection, so a long call
+        // (timeout 150 s) is never handed to a second worker (retry_after 180 s).
+        'redis-ai' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'ai',
+            'retry_after' => 180,
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
         'deferred' => [
             'driver' => 'deferred',
         ],

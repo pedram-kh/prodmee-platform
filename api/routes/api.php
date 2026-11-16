@@ -20,6 +20,7 @@ use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
 use App\Domain\Slate\Http\Controllers\PartnerInvitationsController;
 use App\Domain\Slate\Http\Controllers\PartnerPeopleController;
+use App\Domain\Slate\Http\Controllers\ProjectAutofillController;
 use App\Domain\Slate\Http\Controllers\ProjectCoverController;
 use App\Domain\Slate\Http\Controllers\ProjectDocumentsController;
 use App\Domain\Slate\Http\Controllers\ProjectOptionsController;
@@ -189,6 +190,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/projects/{project}/documents/uploads/{upload}', [ProjectDocumentsController::class, 'uploadState'])->whereUuid(['project', 'upload'])->name('projects.documents.upload-state');
         Route::patch('/projects/{project}/documents/{document}', [ProjectDocumentsController::class, 'update'])->whereUuid(['project', 'document'])->name('projects.documents.update');
         Route::delete('/projects/{project}/documents/{document}', [ProjectDocumentsController::class, 'destroy'])->whereUuid(['project', 'document'])->name('projects.documents.destroy');
+        Route::post('/projects/{project}/autofill', [ProjectAutofillController::class, 'start'])->whereUuid('project')->name('projects.autofill.start');
+        Route::get('/projects/{project}/autofill/{run}', [ProjectAutofillController::class, 'show'])->whereUuid(['project', 'run'])->name('projects.autofill.show');
         Route::post('/projects/{project}/cover/uploads', [ProjectCoverController::class, 'upload'])->whereUuid('project')->name('projects.cover.upload');
         Route::post('/projects/{project}/cover/uploads/{upload}/confirm', [ProjectCoverController::class, 'confirm'])->whereUuid(['project', 'upload'])->name('projects.cover.confirm');
         Route::get('/projects/{project}/cover/uploads/{upload}', [ProjectCoverController::class, 'uploadState'])->whereUuid(['project', 'upload'])->name('projects.cover.upload-state');

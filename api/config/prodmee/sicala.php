@@ -31,6 +31,24 @@ return [
 
     'rate' => ['per_minute' => 10, 'per_day' => 200],
 
+    // Documents sent to the model (P2-03 C1), well inside Anthropic's limits read 2026-11-16 (128 MB
+    // a request; 600 PDF pages; 10 MB base64 and 8,000 px an image) and the worker's 256 MB:
+    // per Sícala turn and per auto-fill run. A document over a budget is skipped, never cut.
+    'documents' => [
+        'turn_blocks' => 5,
+        'autofill_blocks' => 3,
+        'max_bytes' => 24 * 1024 * 1024,
+        'max_pages' => 100,
+        'image_max_bytes' => 7_864_320,
+        'image_max_side' => 8000,
+        'text_max_chars' => 60_000,
+        // A PDF whose page count could not be read counts as the whole page budget (C1).
+        'unknown_pages' => 100,
+    ],
+
+    // Auto-fill (P2-03 D9): one short answer, a JSON object.
+    'autofill_max_tokens' => 2000,
+
     // Monthly caps in USD micros (P4 = A, confirmed by Pedram): $50 per company (platform key only;
     // a company's own key does not count), $5 for a person's own conversations. Warning at 80%.
     'company_cap_micros' => 50_000_000,

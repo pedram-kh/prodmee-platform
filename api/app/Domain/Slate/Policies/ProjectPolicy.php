@@ -72,6 +72,15 @@ final class ProjectPolicy
         return $grant === null || $document->added_as_company_id === $grant->partnerCompanyId;
     }
 
+    /**
+     * Auto-fill (P2-03 D9, C3): the owner company's internal people on the project only; never a
+     * partner (read or edit) or an external.
+     */
+    public function autofill(Authenticatable $user, Project $project): bool
+    {
+        return $project->partnerGrant === null && $this->access->internal() && $this->access->sees($project);
+    }
+
     /** Remove the cover (P2-03, D8): the owner company's people who manage documents; a partner sets one, never removes it. */
     public function removeCover(Authenticatable $user, Project $project): bool
     {

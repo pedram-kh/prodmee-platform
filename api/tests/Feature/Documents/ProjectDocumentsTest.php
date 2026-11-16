@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
-use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 use function Pest\Laravel\artisan;
@@ -32,26 +31,6 @@ afterEach(fn () => clearStoragePrefixes('company-files/'));
 
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-
-/**
- * Upload $bytes into a collection of $project as $user (in $company) through the routes.
- *
- * @param  array<string, string>  $headers
- * @return TestResponse<Response>
- */
-function uploadTo(Project $project, array $headers, string $collection, string $bytes, string $type = 'application/pdf', string $name = 'Guión.pdf', ?string $label = null): TestResponse
-{
-    $ticket = postJson("/api/v1/projects/{$project->id}/documents/uploads", ['collection' => $collection, 'contentType' => $type, 'sizeBytes' => strlen($bytes), 'name' => $name], $headers);
-    if ($ticket->status() !== 201) {
-        return $ticket;
-    }
-    /** @var array<string, string> $fields */
-    $fields = $ticket->json('data.fields');
-    expect(postUploadForm(jsonString($ticket, 'data.url'), $fields, $bytes, $type))->toBe(204);
-    app('auth')->forgetGuards();
-
-    return postJson("/api/v1/projects/{$project->id}/documents/uploads/".jsonString($ticket, 'data.id').'/confirm', ['collection' => $collection, 'label' => $label], $headers);
-}
 
 /** @return array{acme: Company, project: Project, owner: User, h: array<string, string>} */
 function acmeProject(): array

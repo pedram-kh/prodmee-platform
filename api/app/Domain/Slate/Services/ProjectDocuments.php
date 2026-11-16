@@ -27,11 +27,14 @@ final class ProjectDocuments
      * The documents of a project the person may see, with their files' facts (a rejected or missing
      * file is left out).
      *
+     * `$audience` is given by a job that runs with no role (auto-fill, internal people only, C3);
+     * otherwise it is the current person's.
+     *
      * @return list<array{document: ProjectDocument, file: DocumentFacts}>
      */
-    public function of(Project $project): array
+    public function of(Project $project, ?string $audience = null): array
     {
-        $collections = ProjectAccess::documentCollections($this->access->audience($project));
+        $collections = ProjectAccess::documentCollections($audience ?? $this->access->audience($project));
         /** @var list<ProjectDocument> $rows */
         $rows = $this->partners->rows($project, ProjectDocument::class)
             ->whereIn('project_documents.collection', $collections)

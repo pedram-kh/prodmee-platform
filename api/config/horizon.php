@@ -238,6 +238,19 @@ return [
             'timeout' => 60,
             'nice' => 0,
         ],
+        // P2-03 P10 = A: AI calls (auto-fill), timeout 150 s under the redis-ai connection's 180 s.
+        'ai' => [
+            'connection' => 'redis-ai',
+            'queue' => ['ai'],
+            'balance' => 'simple',
+            'processes' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 1,
+            'timeout' => 150,
+            'nice' => 0,
+        ],
         'images' => [
             'connection' => 'redis',
             'queue' => ['images'],
@@ -267,6 +280,7 @@ return [
             'critical' => [],
             'default' => [],
             'images' => [],
+            'ai' => [],
         ],
     ],
 

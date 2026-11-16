@@ -1,5 +1,13 @@
 <?php
 
+use App\Domain\Platform\Services\DocumentFacts;
+use App\Domain\Platform\Services\Files;
+use App\Domain\Slate\Models\Project;
+use App\Domain\Tenancy\Models\Company;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
+
 /*
 | Test builders for P2-03 documents: real, small files of every accepted type, and crafted ZIP
 | archives for each refusal of the plain-PHP ZIP reader (C7). Built here, not stored as binary blobs.
@@ -91,4 +99,67 @@ function pdfBytes(int $pages = 1, string $text = 'A co-production'): string
     }
 
     return $pdf.'trailer << /Size '.(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n".$xref."\n%%EOF\n";
+}
+
+/**
+ * A ready project document in $company's storage, uploaded through Platform's Files (P2-03).
+ */
+function storedDocument(Company $company, string $bytes, string $type, string $name = 'document'): DocumentFacts
+{
+    $user = memberOf($company, 'owner');
+
+    return inCompany($company, function () use ($bytes, $type, $user, $name) {
+        $files = app(Files::class);
+        $ticket = $files->requestUpload('project_document', $type, strlen($bytes), $user->id, $name);
+        expect(postUploadForm($ticket->url, $ticket->fields, $bytes, $type))->toBe(204);
+        $files->confirmUpload('project_document', $ticket->id, $user->id);
+
+        return $files->documents('project_document', [$ticket->id])[$ticket->id];
+    });
+}
+
+/**
+ * The same document with some facts changed (C1 boundary tests: a size or a page count at the limit).
+ *
+ * @param  array<string, mixed>  $changes
+ */
+function factsWith(DocumentFacts $facts, array $changes): DocumentFacts
+{
+    $values = get_object_vars($facts);
+    // A copy is another document (its own id); the bytes stay the original's (same key).
+    $changes += ['id' => (string) Str::uuid7()];
+
+    /** @phpstan-ignore-next-line argument.type (named arguments from an array) */
+    return new DocumentFacts(...array_merge($values, $changes));
+}
+
+/** A minimal XLSX workbook with shared strings and a first sheet. */
+function xlsxWithCells(): string
+{
+    return zipBytes([
+        '[Content_Types].xml' => '<?xml version="1.0"?><Types/>',
+        'xl/workbook.xml' => '<workbook/>',
+        'xl/sharedStrings.xml' => '<?xml version="1.0"?><sst><si><t>Item</t></si><si><t>Cast</t></si><si><r><t>Loca</t></r><r><t>tions</t></r></si></sst>',
+        'xl/worksheets/sheet1.xml' => '<?xml version="1.0"?><worksheet><sheetData><row><c t="s"><v>0</v></c><c t="inlineStr"><is><t>Amount</t></is></c></row><row><c t="s"><v>1</v></c><c><v>120000</v></c></row><row><c t="s"><v>2</v></c><c><v>45000</v></c></row></sheetData></worksheet>',
+    ]);
+}
+
+/**
+ * Upload $bytes into a collection of $project as $user (in $company) through the routes.
+ *
+ * @param  array<string, string>  $headers
+ * @return TestResponse<Response>
+ */
+function uploadTo(Project $project, array $headers, string $collection, string $bytes, string $type = 'application/pdf', string $name = 'Guión.pdf', ?string $label = null): TestResponse
+{
+    $ticket = Pest\Laravel\postJson("/api/v1/projects/{$project->id}/documents/uploads", ['collection' => $collection, 'contentType' => $type, 'sizeBytes' => strlen($bytes), 'name' => $name], $headers);
+    if ($ticket->status() !== 201) {
+        return $ticket;
+    }
+    /** @var array<string, string> $fields */
+    $fields = $ticket->json('data.fields');
+    expect(postUploadForm(jsonString($ticket, 'data.url'), $fields, $bytes, $type))->toBe(204);
+    app('auth')->forgetGuards();
+
+    return Pest\Laravel\postJson("/api/v1/projects/{$project->id}/documents/uploads/".jsonString($ticket, 'data.id').'/confirm', ['collection' => $collection, 'label' => $label], $headers);
 }

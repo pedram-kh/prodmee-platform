@@ -932,6 +932,7 @@ export type ProjectDetailResourceCan = {
   restore: boolean
   manageDocuments: boolean
   removeCover: boolean
+  autofill: boolean
 }
 
 export interface ProjectDetailResource {
@@ -5008,6 +5009,84 @@ export type V1MeProfilePhotoUploadsShow404 = {
 
 export type V1ProfilesShow200 = {
   data: ProfileResource
+}
+
+export type V1ProjectsAutofillStart202Data = {
+  runId: string
+  status: 'pending'
+}
+
+export type V1ProjectsAutofillStart202 = {
+  data: V1ProjectsAutofillStart202Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsAutofillStart403ErrorCode =
+  (typeof V1ProjectsAutofillStart403ErrorCode)[keyof typeof V1ProjectsAutofillStart403ErrorCode]
+
+export const V1ProjectsAutofillStart403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsAutofillStart403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsAutofillStart403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsAutofillStart403 = {
+  error: V1ProjectsAutofillStart403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsAutofillStart409ErrorCode =
+  (typeof V1ProjectsAutofillStart409ErrorCode)[keyof typeof V1ProjectsAutofillStart409ErrorCode]
+
+export const V1ProjectsAutofillStart409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsAutofillStart409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsAutofillStart409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsAutofillStart409 = {
+  error: V1ProjectsAutofillStart409Error
+}
+
+export type V1ProjectsAutofillShow200 = {
+  data: unknown[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsAutofillShow403ErrorCode =
+  (typeof V1ProjectsAutofillShow403ErrorCode)[keyof typeof V1ProjectsAutofillShow403ErrorCode]
+
+export const V1ProjectsAutofillShow403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsAutofillShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsAutofillShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsAutofillShow403 = {
+  error: V1ProjectsAutofillShow403Error
 }
 
 export type V1ProjectsCoverUpload201 = {
@@ -11734,6 +11813,117 @@ export const v1ProfilesShow = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1ProfilesShowResponse> => {
   return apiFetch<v1ProfilesShowResponse>(getV1ProfilesShowUrl(user), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsAutofillStartResponse202 = {
+  data: V1ProjectsAutofillStart202
+  status: 202
+}
+
+export type v1ProjectsAutofillStartResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsAutofillStartResponse403 = {
+  data: V1ProjectsAutofillStart403
+  status: 403
+}
+
+export type v1ProjectsAutofillStartResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsAutofillStartResponse409 = {
+  data: V1ProjectsAutofillStart409
+  status: 409
+}
+
+export type v1ProjectsAutofillStartResponseSuccess = v1ProjectsAutofillStartResponse202 & {
+  headers: Headers
+}
+export type v1ProjectsAutofillStartResponseError = (
+  | v1ProjectsAutofillStartResponse401
+  | v1ProjectsAutofillStartResponse403
+  | v1ProjectsAutofillStartResponse404
+  | v1ProjectsAutofillStartResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsAutofillStartResponse =
+  v1ProjectsAutofillStartResponseSuccess | v1ProjectsAutofillStartResponseError
+
+export const getV1ProjectsAutofillStartUrl = (project: string) => {
+  return `/api/v1/projects/${project}/autofill`
+}
+
+/**
+ * @summary Start auto-fill. Answers the run's id; poll it. Also answers Sícala's own refusals:
+`sicala_disabled` (403), `sicala_not_configured` (503) and `sicala_cap_reached` (422)
+ */
+export const v1ProjectsAutofillStart = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsAutofillStartResponse> => {
+  return apiFetch<v1ProjectsAutofillStartResponse>(getV1ProjectsAutofillStartUrl(project), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1ProjectsAutofillShowResponse200 = {
+  data: V1ProjectsAutofillShow200
+  status: 200
+}
+
+export type v1ProjectsAutofillShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsAutofillShowResponse403 = {
+  data: V1ProjectsAutofillShow403
+  status: 403
+}
+
+export type v1ProjectsAutofillShowResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsAutofillShowResponseSuccess = v1ProjectsAutofillShowResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsAutofillShowResponseError = (
+  | v1ProjectsAutofillShowResponse401
+  | v1ProjectsAutofillShowResponse403
+  | v1ProjectsAutofillShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsAutofillShowResponse =
+  v1ProjectsAutofillShowResponseSuccess | v1ProjectsAutofillShowResponseError
+
+export const getV1ProjectsAutofillShowUrl = (project: string, run: string) => {
+  return `/api/v1/projects/${project}/autofill/${run}`
+}
+
+/**
+ * @summary A run of yours: `pending`, `ready` with `fields` (only fields that were empty) and `skipped`
+documents with why, or `failed` with a `reason`
+ */
+export const v1ProjectsAutofillShow = async (
+  project: string,
+  run: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsAutofillShowResponse> => {
+  return apiFetch<v1ProjectsAutofillShowResponse>(getV1ProjectsAutofillShowUrl(project, run), {
     ...options,
     method: 'GET',
   })

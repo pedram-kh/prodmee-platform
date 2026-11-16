@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Domain\Sicala\Services;
+
+/**
+ * What DocumentBlocks built (P2-03 C1): the content blocks, the ids sent, and each document not sent
+ * with its reason (`too_large`, `too_many_pages`, `over_turn_budget`, `not_readable`, `no_access`,
+ * `removed`), so the person can be told.
+ */
+final readonly class DocumentSelection
+{
+    /**
+     * @param  list<array<string, mixed>>  $blocks
+     * @param  list<string>  $sent
+     * @param  list<array{id: string, name: string, reason: string}>  $skipped
+     */
+    public function __construct(
+        public array $blocks,
+        public array $sent,
+        public array $skipped,
+    ) {}
+}
