@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v1.8 · 2026-11-15 (P2-02 half 2: company_partner_codes, project_companies, partner_project_members; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v1.8 · 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.

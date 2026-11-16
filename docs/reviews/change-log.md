@@ -4,6 +4,49 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P2-02 half 2 — Co-productions — Proposed
+- Why: a company co-produces a project with another company, the owner keeping control, without
+  either seeing the other's rows beyond that one project.
+- What:
+  - **Partner code** (owners and admins) and **invitations** by code, read or edit; an unknown code
+    creates nothing (10 attempts an hour); a pending invitation shows only C9's fields and never
+    names the company until accepted (P6).
+  - **Accept, decline, leave** by the partner's owners and admins; **change access, remove** by the
+    owner's. Archiving keeps the partnership read-only (C5); a suspended owner's projects leave the
+    partner (C8).
+  - **The partner's board and project:** "Coprod" and the owner's name; read partners see creative
+    fields, budget and people; edit partners also write (fields, checklist, links, stage,
+    comments), each write through setter S7 with the grant re-read (C2); never notes, origin or
+    emails. The partner puts its own members on a shared project (P16 = B).
+  - **Logs:** partnership events in both companies' logs; a partner's write in the owner's log with
+    `as_company_id` and in the partner's own (P13 = B, walk G2; X5f).
+  - **Walk fixes:** People grouped by company (G1); the new card (G3); notifications open in the
+    recipient's company (G4); `apiFetch` never rejects (the unhandled-error warnings).
+  - **Review fixes:** R5 a 2xx with an unreadable body is a failure; R6 `as_company_id` only inside
+    S7; R7 an external opening the board's address is sent to Projects.
+  - TD-053 closed (the co-production filter); TD-058 recorded.
+- Touched: `api/app/Domain/Slate` (PartnerAccess, PartnerWrite, partnerships, partner people,
+  policy, resources, tools), Tenancy (`CurrentCompany::asPartner`, partner codes, activity),
+  Platform (activity, notification types); `web/src/doors/slate`, `web/src/api/http.ts`,
+  notifications, activity, i18n; e2e `slate-coproduction.spec.ts`; docs. Migrations:
+  `create_company_partner_codes_table`, `create_project_companies_table`,
+  `create_partner_project_members_table` (structure only) · Flag: none · Package: none
+- Decisions recorded (Pedram, 2026-11-16): P13 changed to B (both logs); **live-ai ruling**:
+  automated Sícala tests keep the recorded replies, a chunk's real-API evidence is Pedram's walk
+  (a Sícala step for each tool the chunk changes, on his dev server against the real service), and
+  the live-ai group is run by Pedram only when Sícala's core changes (streaming, proposals, usage
+  recording), as the kickoff says (`PROCESS.md` §3, `07-TESTING.md`).
+- Walk (Pedram, `d9941d4`): H1–H24 passed; G1–G4 fixed in `606cfc9`; re-walk passed; H25 walked
+  2026-11-16, passed. Live AI: H24 against the real service, passed; the live-ai group not run for
+  half 2, by the ruling.
+- PROD-DATA RISK: NONE — no environment exists; three new empty tables; no migration writes a row
+- Deploy obligation: none
+- Review: approved with conditions by Claude at `2327a18`; review fixes `f385183`; push held for
+  Claude's clearance and Pedram's go
+- Commits: `8f78765`, `49be30d` (addendum, rulings), `7708e13` … `4c460b4` (S7–S13), `821f117`,
+  `d9941d4` (review draft), `606cfc9`, `2327a18` (walk fixes), `f385183` (review fixes), `P2-02:
+  half 2 review and close` (docs) · Gate board: 19 of 19 exit 0 at `f385183` · CI: not pushed
+
 ### P2-02 half 1 — Project access: members and externals — Landed (half 1)
 - Why: members and externals should see only the projects they are on, and externals only what
   they need, before co-productions (half 2) share projects across companies.

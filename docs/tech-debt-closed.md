@@ -2,6 +2,23 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-053 — No "by person" or co-production filter on the board and the list
+- Where: `web/src/doors/slate/ProjectFilterBar.vue`, `api/app/Domain/Slate/Services/ProjectQuery.php`
+- What we accepted: 2026-11-15, P2-01 (D6). The prototype filters by people (`peopleFilterHTML`,
+  2404–2443) and by co-production (2376–2401). Both need project members and partner companies,
+  which P2-02 adds.
+- Risk: none; the controls are not shown (no dead controls).
+- Triggered by: P2-02 (project access and co-productions).
+- Resolution: `filter[people][]` (every selected person on the project, the AND rule) and
+  `filter[coprod]`, with the bar's two controls.
+- Owner: Claude Code
+- Status: **half closed, 2026-11-15 (P2-02 half 1):** the people filter is built (`filter[people][]`,
+  AND, for everyone; the choices are the people on the projects you can see; D12, P9). Still open:
+  the co-production filter, with half 2 (partner companies).
+- **Closed 2026-11-16 (P2-02 half 2):** `filter[coprod]` (yes: shared with the company, or own with an
+  active partner; no: own without one) and the bar's "Co-production" control (D12), with the people
+  filter from half 1. Walked by Pedram (H23).
+
 ### TD-052 — The console's first page is empty right after the code is accepted
 - Where: `web/src/shared/admin/AdminGate.vue`, the admin pages' `onMounted` loads (seen on
   `AdminCompaniesPage.vue`)

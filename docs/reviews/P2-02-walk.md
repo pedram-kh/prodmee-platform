@@ -162,8 +162,9 @@ assertions); Larastan no errors; Vitest 195 passed (47 files); contract unchange
 
 ## Half 2 walk (co-productions)
 
-Status: **Ready to walk** · 2026-11-15 · To walk: Pedram · Written by: Claude Code · Branch
-`chunk/p2-02-access`, not pushed (half 2 built at `4c460b4`).
+Status: **Walk and re-walk passed (Pedram, 2026-11-16)** · Written by: Claude Code · Branch
+`chunk/p2-02-access`, not pushed (half 2 built at `4c460b4`; walk fixes `606cfc9`; review fixes
+`f385183`).
 
 PROD-DATA RISK: NONE. Local stack only. Three new tables, empty until you use them; no existing
 row is written. Run `php artisan migrate` on your dev database first.
@@ -212,7 +213,8 @@ with no sideways scroll.
 
 ### Half 2 walk by Pedram, at `d9941d4`
 
-H1–H24 pass, desktop and phone. **H25 was not walked** (suspending Acme from the platform console;
+H1–H24 pass, desktop and phone. **H25 was not walked at first** (walked later the same day and
+passed, see below; suspending Acme from the platform console;
 C8 is covered by `PartnerReadsTest`, `PartnershipsTest` and `PartnerSetterTest`, not by a walk).
 **H2 as built:** a partner's member has no Company settings at all (members never had it), so
 there is no partner code section to see; the row's expectation holds.
@@ -276,3 +278,7 @@ while the page stays and expects "The partner companies could not be loaded."
 | G4 | Partner owner, Acme owner | Bell → "invited you" opens the partner's board (in the partner company even if Acme is active); "accepted", "left" open the project in Acme; after a removal, "removed" opens the partner's board |
 | — | Any | With the board open, stop `php artisan serve`, then open a project from the board: the page says it could not be loaded instead of staying blank; start the API again and it loads |
 | H25 | Platform admin | Optional: suspend Acme, then reactivate it (C8) |
+
+**Re-walk by Pedram after `2327a18`: passed** (G1–G4, the stopped-API check, Spanish, phone width).
+**H25 walked by Pedram (2026-11-16): passed.** H24 (Sícala as the partner owner, against the real
+service) is half 2's real-API evidence for Sícala (Pedram's ruling, 2026-11-16).

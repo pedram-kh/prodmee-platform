@@ -1,6 +1,6 @@
 # Migration plan — old platform to new
 
-Status: Draft v1.2 · 2026-11-15 (P2-02 half 1: project access) · v1.1 2026-11-15 (P2-01: formats, genres, checklist, comments) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: Draft v1.3 · 2026-11-16 (P2-02 half 2: co-productions, nothing to import) · v1.2 2026-11-15 (P2-02 half 1: project access) · v1.1 2026-11-15 (P2-01: formats, genres, checklist, comments) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 How the data on the current production platform (`content.prodmee`: `prodmee-slate-api` and
 `prodmee-slate-web`) moves to the new platform. The import happens **once, at the end of the full
@@ -79,6 +79,10 @@ old S3 bucket ──(server-side copy)──────────> new S3 buc
   decides (P1 = A). A row whose user is not imported, or whose project is not, is listed in the
   report. The old platform has **no partner companies**, so nothing maps to `project_companies`
   (half 2); co-productions start empty.
+- **Co-productions (P2-02 half 2).** Nothing is imported into `company_partner_codes`,
+  `project_companies` or `partner_project_members`: the old platform has no partner companies and
+  no company codes. The old prototype's "co-producing companies" ticks (vJul23 1483–1485) were never
+  stored by the old platform. Each company makes its partner code after cutover.
 - S3: objects are copied with server-side copy into the new bucket's key layout; the old bucket is
   never modified. Checksums compared after copy.
 - **Old file keys are not trusted (P1-04 inventory I1, TD-030).** The old platform stored whatever

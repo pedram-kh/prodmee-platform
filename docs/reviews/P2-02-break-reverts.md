@@ -1373,3 +1373,131 @@ Received: "Gala added a link to someone"
 ```
 
 - Reverted: `git checkout -- web/src/api/http.ts`; `git status --short -- <file>` after: `(clean)`
+
+---
+
+## Review fixes (half 2) break-reverts, at `f385183`
+
+Run with `br5.py` (scratchpad), as BR39–BR49.
+
+### BR50 — R5: a 2xx with a body that is not JSON is a success with {} again
+
+- File: `web/src/api/http.ts`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/api/http.spec.ts"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/api/http.spec.ts (12 tests | 1 failed) 9ms
+     × a 2xx whose body is not JSON, is empty or is cut off is a failure (status 0), never success with {} 3ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/http.spec.ts > apiFetch > a 2xx whose body is not JSON, is empty or is cut off is a failure (status 0), never success with {}
+AssertionError: expected { data: {}, status: 200, …(1) } to match object { status: +0, data: {} }
+- Expected
++ Received
+```
+
+- Reverted: `git checkout -- web/src/api/http.ts`; `git status --short -- <file>` after: `(clean)`
+
+### BR51 — R6: the as_company_id rule allowed for every event in every table again (account and platform rows included)
+
+- File: `api/app/Domain/Platform/Services/Activity.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerSetterTest.php --filter='R6'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerSetterTest
+  ⨯ review R6: as_company_id is written only inside S7, and only as the grant's partner company                  0.71s
+   FAILED  Tests\Feature\Coproduction\PartnerSetterTest > review R6: as_company_id is written only inside S7, and on…
+  Expected: written
+    208▕     expect($outside)->toContain('only inside setter S7')
+    210▕         ->and($right)->toBe('written')
+    212▕         ->and(inCompany($partner, fn () => CompanyActivity::query()->count()))->toBe(0)
+    213▕         ->and(inCompany($shared->company_id, fn () => CompanyActivity::query()->where('properties->as_company_id', $partner->id)->count()))->toBe(1);
+  Tests:    1 failed (4 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Services/Activity.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR52 — R6: inside S7, any as_company_id value accepted (not only the grant's partner company)
+
+- File: `api/app/Domain/Platform/Services/Activity.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerSetterTest.php --filter='R6'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerSetterTest
+  ⨯ review R6: as_company_id is written only inside S7, and only as the grant's partner company                  0.53s
+   FAILED  Tests\Feature\Coproduction\PartnerSetterTest > review R6: as_company_id is written only inside S7, and on…
+  Expected: written
+    208▕     expect($outside)->toContain('only inside setter S7')
+    210▕         ->and($right)->toBe('written')
+    212▕         ->and(inCompany($partner, fn () => CompanyActivity::query()->count()))->toBe(0)
+    213▕         ->and(inCompany($shared->company_id, fn () => CompanyActivity::query()->where('properties->as_company_id', $partner->id)->count()))->toBe(1);
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Services/Activity.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR53 — R7: the board's address works for an external again
+
+- File: `web/src/doors/slate/BoardPage.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/board-external.spec.ts"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/board-external.spec.ts (2 tests | 2 failed) 35ms
+     × an external opening the board by its address is sent to Projects; the board is not loaded 24ms
+     × a member stays on the board, and is sent to Projects on switching to a company where they are external 10ms
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/board-external.spec.ts > BoardPage and externals (R7) > an external opening the board by its address is sent to Projects; the board is not loaded
+AssertionError: expected '/' to be '/projects' // Object.is equality
+Expected: "/projects"
+Received: "/"
+     49|     expect(wrapper.vm.$router.currentRoute.value.path).toBe('/projects…
+ FAIL  src/doors/slate/board-external.spec.ts > BoardPage and externals (R7) > a member stays on the board, and is sent to Projects on switching to a company where they are external
+AssertionError: expected '/' to be '/projects' // Object.is equality
+Expected: "/projects"
+Received: "/"
+     65|     expect(wrapper.vm.$router.currentRoute.value.path).toBe('/projects…
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/BoardPage.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BR54 — R7 e2e: the board's address works for an external again
+
+- File: `web/src/doors/slate/BoardPage.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e:dev -- e2e/slate-people.spec.ts"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (184ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.6s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.8s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.6s)
+  ✘  5 [desktop] › e2e/slate-people.spec.ts:34:1 › people on a project: a member and an external, the card, the filter, read-only for the external (17.2s)
+  ✘  6 [phone] › e2e/slate-people.spec.ts:34:1 › people on a project: a member and an external, the card, the filter, read-only for the external (17.6s)
+    Error: expect(page).toHaveURL(expected) failed
+    Expected pattern: /\/projects$/
+    Received string:  "http://127.0.0.1:5189/slate"
+        24 × locator resolved to <html lang="en">…</html>
+      138 |   await expect(rowIn(shared)).toBeVisible()
+    test-results/runs/2026-11-16T00-53-31-027Z-dev/artifacts/slate-people-people-on-a-p-50ea9--read-only-for-the-external-desktop/test-failed-2.png
+    test-results/runs/2026-11-16T00-53-31-027Z-dev/artifacts/slate-people-people-on-a-p-50ea9--read-only-for-the-external-desktop/test-failed-1.png
+    test-results/runs/2026-11-16T00-53-31-027Z-dev/artifacts/slate-people-people-on-a-p-50ea9--read-only-for-the-external-desktop/test-failed-3.png
+    Error: expect(page).toHaveURL(expected) failed
+    Expected pattern: /\/projects$/
+    Received string:  "http://127.0.0.1:5189/slate"
+        24 × locator resolved to <html lang="es">…</html>
+      138 |   await expect(rowIn(shared)).toBeVisible()
+    test-results/runs/2026-11-16T00-53-31-027Z-dev/artifacts/slate-people-people-on-a-p-50ea9--read-only-for-the-external-phone/test-failed-1.png
+    test-results/runs/2026-11-16T00-53-31-027Z-dev/artifacts/slate-people-people-on-a-p-50ea9--read-only-for-the-external-phone/test-failed-2.png
+    test-results/runs/2026-11-16T00-53-31-027Z-dev/artifacts/slate-people-people-on-a-p-50ea9--read-only-for-the-external-phone/test-failed-3.png
+  2 failed
+  4 passed (45.5s)
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/BoardPage.vue`; `git status --short -- <file>` after: `(clean)`

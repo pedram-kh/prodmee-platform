@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1.2 · 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v1.3 · 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -44,11 +44,11 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-049 | One Sícala prompt: per-door prompts wait for their doors | open | The Content door (phase 4) |
 | TD-050 | Files have no `visibility` column yet | open | The first document collection (phase 2) |
 | TD-051 | The Flags tab lists every company, unpaged | open | About 200 companies, or the Flags tab loading slowly |
-| TD-053 | No co-production filter on the board and the list (the people filter is built, P2-02 half 1) | open (half closed) | P2-02 half 2 (co-productions) |
 | TD-054 | The board shows at most 500 projects | open | A company with 500 live projects, or the board loading slowly |
 | TD-055 | The board is not live: another person's move shows after a refresh | open | Phase 5 (Reverb), or user feedback |
 | TD-056 | Native drag and drop is proven in e2e in one browser context only | open | A drag defect reported, or a change to the board's drag code |
 | TD-057 | The Sícala panel shows Markdown raw (`**bold**`, lists): replies are plain text since P1-06 (P2-02 walk F7) | open | The next chunk that touches the Sícala panel, P2-06 at the latest |
+| TD-058 | A partner editing a shared project cannot choose the owner company's own formats or genres | open | A partner asks for it, or the next chunk that touches the edit page's option lists |
 
 ## Entry template
 
@@ -577,20 +577,6 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-053 — No "by person" or co-production filter on the board and the list
-- Where: `web/src/doors/slate/ProjectFilterBar.vue`, `api/app/Domain/Slate/Services/ProjectQuery.php`
-- What we accepted: 2026-11-15, P2-01 (D6). The prototype filters by people (`peopleFilterHTML`,
-  2404–2443) and by co-production (2376–2401). Both need project members and partner companies,
-  which P2-02 adds.
-- Risk: none; the controls are not shown (no dead controls).
-- Triggered by: P2-02 (project access and co-productions).
-- Resolution: `filter[people][]` (every selected person on the project, the AND rule) and
-  `filter[coprod]`, with the bar's two controls.
-- Owner: Claude Code
-- Status: **half closed, 2026-11-15 (P2-02 half 1):** the people filter is built (`filter[people][]`,
-  AND, for everyone; the choices are the people on the projects you can see; D12, P9). Still open:
-  the co-production filter, with half 2 (partner companies).
-
 ### TD-054 — The board shows at most 500 projects
 - Where: `web/src/doors/slate/BoardPage.vue` (P10 = A), `config/prodmee/slate.php` `board_limit`
 - What we accepted: 2026-11-15, P2-01. The board follows the list's cursor (100 a page) up to 500
@@ -637,5 +623,18 @@ a ritual that was skipped, named.
 - Resolution: render a small safe subset (paragraphs, line breaks, bold, italic, lists, inline code)
   with our own parser building Vue nodes: no `v-html`, no new dependency, with tests that markup and
   links in a reply stay text.
+- Owner: Claude Code
+- Status: open
+
+### TD-058 — A partner cannot choose the owner company's own formats or genres
+- Where: `web/src/doors/slate/ProjectEditPage.vue` (the format and genre lists), `api/app/Domain/Slate/Services/OptionChoices.php`
+- What we accepted: 2026-11-16, P2-02 half 2 (review deviation 4). On a shared project with edit
+  access, the edit page lists the partner's own company formats and genres, not the owner's. A
+  project that already has one of the owner's own formats keeps it when saved (sent as its id and
+  resolved inside setter S7); built-in formats and genres work.
+- Risk: low; a partner who wants another of the owner's own formats asks the owner.
+- Triggered by: a partner asking for it, or the next chunk that touches the edit page's option lists.
+- Resolution: list the owner's options for a shared project (a read through `PartnerAccess`, a new
+  X5 row) and resolve them inside S7 as today.
 - Owner: Claude Code
 - Status: open

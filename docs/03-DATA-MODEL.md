@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1.6 · 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.7 · 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -222,7 +222,31 @@ Files on projects use `files` with collections: `cover`, `script`, `bible`, `bud
   nothing while the person cannot enter the company; the add action allows only an active
   membership of this company. Removing a person deletes the row (P2 = A); the activity log keeps
   who and when.
-- Not built from §6: `project_companies` (P2-02 half 2), `buyers`, `pitches`,
+- **Co-productions (P2-02 half 2; D7–D9, C2, C5, C8, P16 = B).** The design's `project_companies`
+  row with an always-present `owner` row and a `relation` column is **not** what was built: the
+  owner is the project's own `company_id`, and only partners have rows.
+  - `company_partner_codes` (C): `company_id` (unique) → `companies`, `code_hmac` (64, unique; the
+    lookup), `code_encrypted` (APP_KEY; shown again to the company's owners and admins),
+    `rotated_by?` → `users` (set null), timestamps. One code per company; rotating replaces it.
+  - `project_companies` (C, the **owner** company's row): `company_id` → `companies`, `project_id`,
+    `partner_company_id` → `companies`, `access` (`read`, `edit`; check), `status` (`invited`,
+    `active`, `declined`, `removed`; check), `ended_by?` (`owner`, `partner`; check), `invited_by?`,
+    `decided_by?` → `users` (set null), `decided_at?`, `ended_at?`, timestamps. (`company_id`,
+    `project_id`) → `projects(company_id, id)` (restrict); check `partner_company_id <> company_id`;
+    partial unique (`project_id`, `partner_company_id`) where status is invited or active (one open
+    partnership per pair); unique (`id`, `partner_company_id`) for the partner's own key; indexes
+    (`company_id`, `project_id`) and (`partner_company_id`, `status`). Rows are never deleted: a
+    removal or a leave sets `status = removed` with `ended_by` and `ended_at`; archiving the project
+    keeps them (C5).
+  - `partner_project_members` (C, the **partner** company's row): `company_id` (the partner) →
+    `companies`, `partnership_id`, `user_id` → `users` (restrict), `added_by?` → `users` (set null),
+    timestamps; unique (`partnership_id`, `user_id`); index (`company_id`, `user_id`);
+    (`partnership_id`, `company_id`) → `project_companies(id, partner_company_id)` (restrict), so a
+    row can only name its own company's partnership. Members only (P16 = B; the action refuses
+    externals). Removing a person deletes the row.
+  - Reading across the two companies is only through `PartnerAccess` (tenancy.md X5a–X5f); a
+    partner's writes run inside setter S7 (`PartnerWrite`).
+- Not built from §6: `buyers`, `pitches`,
   `project_share_links`, `showcases`, `showcase_projects` (P2-04).
 
 ## 7. Project depth (phase 2)

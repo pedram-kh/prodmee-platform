@@ -278,10 +278,11 @@ Provenance: drafted by Claude Code, reviewed by Claude.
 
 ---
 
-# Half 2: co-productions — review draft
+# Half 2: co-productions — review
 
-Status: **Draft for review (half 2)** · 2026-11-15 · Author: Claude Code · Branch
-`chunk/p2-02-access`, not pushed (`main` and `origin/main` at `50ed732`) · Tip: see "Half 2 commits".
+Status: **Approved with conditions — re-walk passed; push held for Claude's clearance and Pedram's
+go** · 2026-11-16 · Drafted by Claude Code, reviewed by Claude · Branch `chunk/p2-02-access`, not
+pushed (`main` and `origin/main` at `50ed732`) · Tip: see "Half 2 commits".
 
 PROD-DATA RISK: NONE. No environment exists. Three new, empty tables (`company_partner_codes`,
 `project_companies`, `partner_project_members`); no migration writes a row; no existing table is
@@ -341,7 +342,11 @@ Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23
 | `a515548` | S12 web: partner code, partners, invitations, the shared project, shared cards |
 | `4c460b4` | S13 e2e co-production by a partner with no owner membership; two fixes it found |
 | `821f117` | the company settings spec mocks the partner code (first half 2 board) |
-| (next) | P2-02: half 2 review draft, break-reverts, gate boards, walk list (docs only) |
+| `d9941d4` | P2-02: half 2 review draft, break-reverts, gate boards, walk list (docs only) |
+| `606cfc9` | P2-02: walk fixes (half 2): G1–G4, the unhandled-error fix |
+| `2327a18` | P2-02: walk fixes (half 2): gate board, break-reverts, review, screenshots (docs only) |
+| `f385183` | P2-02: review fixes (half 2): R5, R6, R7 |
+| this commit | P2-02: half 2 review and close (docs only; with the live-ai ruling) |
 
 ## Conditions and rulings, and how each was met
 
@@ -383,6 +388,17 @@ axe. e2e: `slate-coproduction.spec.ts` (C11), desktop EN and phone ES.
 
 ## Gate board (half 2)
 
+Every half 2 board, each run at its commit with a clean tree:
+
+| Board | Commit | Result |
+|---|---|---|
+| `P2-02-gate-board-half2-run1.txt` | `4c460b4` | **Red**: the web unit step exited 1 (3 unhandled errors; fixed in `821f117`) |
+| `P2-02-gate-board-half2.txt` | `821f117` | 19 of 19 exit 0 |
+| `P2-02-gate-board-walkfix2.txt` | `606cfc9` | 19 of 19 exit 0; "Unhandled error" 32 → 0 |
+| `P2-02-gate-board-review2.txt` | `f385183` | 19 of 19 exit 0: API 857 tests (5137 assertions), web 220 unit tests (49 files), e2e 30 passed and 4 skipped by design on both builds, 0 "Unhandled error" |
+
+The first green board, in detail:
+
 `P2-02-gate-board-half2.txt`, at `821f117` with a clean tree: **19 of 19 commands exit 0.** API 849
 tests (5081 assertions), Larastan max, Pint, composer audit; web typecheck, lint, format, 204 unit
 tests (48 files) with no errors, i18n parity, npm audit; contract; e2e **30 passed, 4 skipped by
@@ -400,6 +416,13 @@ board, a real defect fixed in `4c460b4` (see "Deviations" 1b).
 
 ## Break-reverts (half 2)
 
+In all, **38 mutations, 38 failed their named tests, 38 reverted clean**: 22 from the build
+(BR17–BR38, at `4c460b4`; BR28 run again at `821f117`, see below), 11 for the walk fixes (BR39–BR49,
+at `606cfc9`) and 5 for the review fixes (BR50–BR54, at `f385183`: R5 one, R6 two, R7 one unit and
+one e2e).
+
+The build's 22:
+
 `P2-02-break-reverts.md`, "Half 2 break-reverts", at `4c460b4`: **22 of 22 mutations failed their
 named tests, 22 of 22 reverted clean**, with one honest note: **BR28 (a read-only partner's write
 allowed by the policy) survived its first run**, because `PartnerWrite` also refuses a read grant on
@@ -416,31 +439,25 @@ fails (run again at `821f117`).
 2. **The same-person journey (Acme ↔ Beta) was not written.** C11 allowed it as a second journey; the
    Gamma journey covers acceptance, edit, read and leave by a non-member. The read-only partner's
    board (no Move) is covered by the web spec and the walk (H16).
-3. **Notifications for partnerships open nothing yet.** Only `added_to_project` has a target (half 1,
-   R2). A `coproduction_invited` notification is about the owner company, and the person's partner
-   company is not stored in it, so it cannot open the board in the right company; the invitation
-   appears on the board when that company is active. **For Claude:** add the partner company id to
-   the notification's data so it opens the board there, or keep.
+3. **Notifications for partnerships open nothing yet.** Closed by walk fix G4 (`606cfc9`): they
+   store the recipient's company and open the project or the board there.
 4. **The edit page's format and genre lists are the partner's own options.** A shared project with
    one of the owner's own formats keeps it when saved (sent as its id and resolved inside S7), but
-   the partner cannot choose another of the owner's own formats; built-in ones work.
+   the partner cannot choose another of the owner's own formats; built-in ones work. Recorded as
+   **TD-058**.
 5. **Partner reads go through `PartnerAccess` only (X5a–X5d), not through S7.** The addendum named
    S7 for writes; reads of a shared project's children are `PartnerAccess::rows()` and
    `loadOptions()`, each scoped to the owner and the granted project id. `Companies` (Tenancy) is
    listed under X5b, X5c and X5e for the roles and managers it reads in the other company.
 6. **`Activity` accepts `as_company_id` (uuid) on any company event.** It is added only inside S7;
    a caller could add it elsewhere, but every value is checked as a uuid.
-7. **Live-ai not run by me.** The offline contract test passes with the tools' new `sharedBy` and
-   partner fields. For Pedram, before clearance:
-
-   ```
-   cd api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
-   ```
-
-8. **Docs (D19) for half 2 are not in this draft:** `03-DATA-MODEL.md` (the three tables),
-   `MIGRATION-PLAN.md` (the old platform has no partner companies), tech debt (TD-053 closes with the
-   co-production filter), the change log entry. `tenancy.md` v2.0 and `pii-map.md` v1.8 are done
-   (S7).
+7. **Live AI:** see "Live AI (half 2)" below.
+8. **Docs (D19) for half 2: done in the close commit:** `03-DATA-MODEL.md` v1.7 (the three tables as
+   built), `MIGRATION-PLAN.md` v1.3 (nothing to import), `tenancy.md` v2.2 (X5a–X5f and S7 checked
+   against the code; the listed test names corrected: `PartnerAccessTest` and
+   `PartnerIsolationTest` never existed, the tests are `PartnerReadsTest` and `PartnerSetterTest`),
+   `pii-map.md` v1.8 confirmed against the migrations, tech debt v1.3 (TD-053 closed, TD-058), the
+   change log (Proposed).
 
 ## Walk (half 2)
 
@@ -472,7 +489,8 @@ their named tests, 11 of 11 reverted clean.** BR49 failed on the missing "could 
 notice (the section stays empty), before `guard()` was reached.
 
 **Screenshots** refreshed in `P2-02-screenshots/` (board desktop EN and phone ES, the 1280 px board,
-the external's and the partner's boards), from an e2e run at `606cfc9`.
+the external's and the partner's boards), from an e2e run at `606cfc9`. The external's board
+shots were replaced by `47-external-projects` at `f385183` (R7).
 
 **Deviations, for Claude:**
 1. **The unhandled-error fix is central, not the per-component `attempt()` I proposed.** `apiFetch`
@@ -485,3 +503,60 @@ the external's and the partner's boards), from an e2e run at `606cfc9`.
 4. **The grouped People list has no e2e screenshot** (the e2e partner journey has no people list
    step with two companies); it is covered by the API and unit tests and by re-walk G1.
 5. Earlier half 2 deviation 3 (notifications open nothing) is closed by G4.
+
+## Review fixes (half 2), `f385183`
+
+Claude's review at `2327a18`: approved with conditions. Re-walk by Pedram passed (G1–G4, the
+stopped-API check, Spanish, phone width). PROD-DATA RISK: NONE (no table, no migration).
+
+| # | Condition | As built | Tests | Break-revert |
+|---|---|---|---|---|
+| R5 | A 2xx whose body cannot be read or parsed is a failure, not success with `{}`; 204, 205, 304 unchanged | `apiFetch`: a 2xx body that cannot be read, is empty or is not JSON returns status 0; 204, 205 and 304 keep their status with `{}`; any other status keeps its code with `{}` | `http.spec.ts` (HTML 200, empty 201, cut-off JSON 200, a body that fails to read; 204/205/304) | BR50 |
+| R6 | `as_company_id` only while `partnerGrant()` is set, equal to the grant's partner company | `Activity::company` refuses `as_company_id` outside S7 or with another value (`InvalidArgumentException`); the property's rule exists only for a write inside S7, so `account` and `platform` rows refuse it too | `PartnerSetterTest` "review R6" (outside S7, a wrong value, the right value, an account row) | BR51, BR52 |
+| R7 | Can an external open `/board` by address? | **Yes, it could.** The board's route is `/slate`; the navigation hides it for externals, but the address opened the board, and the e2e external journey used it (hence the screenshot's name). Now `BoardPage` sends an external to `/projects` as the navigation does, without loading the board, also after a switch to a company where they are external | `board-external.spec.ts` (external by address, member stays, switch to external); e2e `slate-people.spec.ts`: `/slate` → `/projects`, the external's list; screenshot renamed `47-external-projects` | BR53 (unit), BR54 (e2e) |
+
+R7: the server never gave an external more than the Projects list does (the board reads the same
+`GET /projects`, with the same audience rules); the defect was the page, not the data.
+
+## Claude's accepted deviations (half 2)
+
+1. **The central `apiFetch` change** for the unhandled errors (status 0 instead of a rejection),
+   with R5 for a 2xx whose body cannot be read.
+2. **X5f names a pending invitation's project** in the partner's log, as C9 already shows it.
+3. **Older notifications** (before `606cfc9`) have no `data.company` and lead to the notifications
+   page (local data only).
+4. **No screenshot of the grouped People list**; covered by the API and unit tests and the re-walk.
+5. **Partner reads go through `PartnerAccess` only** (X5a–X5f); setter S7 is for writes only.
+
+## Live AI (half 2)
+
+**Ruling (Pedram, 2026-11-16; `PROCESS.md` §3, `07-TESTING.md`):** automated Sícala tests keep the
+recorded replies; a chunk's real-API evidence is Pedram's walk, with a Sícala step for each tool the
+chunk changes, on his dev server against the real service; the live-ai group is run by Pedram only
+when Sícala's core changes (streaming, proposals, usage recording), and the kickoff says so.
+
+- **Half 2:** the evidence is **H24** (the partner owner, against the real service): passed. The
+  live-ai group was **not run** for half 2, by this ruling.
+- **Half 1:** W18, and the live-ai run at `827c0d6` (5 passed, 19 calls, US$0.00188).
+
+## H25
+
+Walked by Pedram (2026-11-16): **passed** (suspending Acme hides the shared project from the partner;
+reactivating brings it back; C8).
+
+## Spot-checks performed (half 2)
+
+By Claude, read-only:
+- git state at `d9941d4` and `2327a18`: clean, not pushed.
+- `CurrentCompany::asPartner` read in full: starts only in the grant's partner company, role
+  `partner`, nesting and `runAs` refused, restored on exit.
+- `PartnerWrite::run` and `PartnerAccess::activeGrants` read: active partnership, active owner
+  company, the caller's company is the partner, a partner member must be on it; the grant re-read
+  under a shared lock inside the transaction.
+- The `http.ts` change read; R5 raised from it.
+- Gate boards at `821f117` and `606cfc9`: header clean, every command `exit=0`, counts as reported;
+  "Unhandled error" 32 → 0 confirmed by count.
+- Break-reverts: every heading and exit line for BR17–BR49 read; BR28's second run noted.
+- Not checked: the web diffs line by line; the two-process tests were not re-run by Claude.
+
+Provenance: drafted by Claude Code, reviewed by Claude.

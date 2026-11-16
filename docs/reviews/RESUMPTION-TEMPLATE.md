@@ -18,7 +18,42 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-15 (P2-02 half 1 closed; pushed, CI green)
+### Close — 2026-11-16 (P2-02 half 2 reviewed; not pushed)
+- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 half 1 closed and on `main`; **half 2
+  (co-productions) built, walked, re-walked and reviewed**, approved with conditions, the
+  conditions met (R5–R7).
+- HEAD: `P2-02: half 2 review and close` on `chunk/p2-02-access`, **not pushed**; `main` and
+  `origin/main` at `50ed732`. Push held for Claude's clearance and Pedram's go; then CI at that
+  commit and `main` by fast-forward (TD-008).
+- Review (`P2-02-review.md`, half 2): "Approved with conditions — re-walk passed; push held".
+- Done:
+  - S7–S13: partner codes, invitations, accept/decline/leave, access and removal; the partner's
+    board and project through `PartnerAccess` (X5a–X5f); writes through setter S7 with the grant
+    re-read (C2); partner people (members only); Sícala for partners; the co-production filter.
+  - Walk fixes (`606cfc9`): G1 People by company, G2 both logs (P13 = B, X5f), G3 the card, G4
+    notifications in the recipient's company; `apiFetch` never rejects.
+  - Review fixes (`f385183`): R5, R6, R7. Gate board 19 of 19 at `f385183`; break-reverts 38 of 38
+    failed as expected and reverted clean.
+  - D19 docs: `03-DATA-MODEL.md` v1.7, `MIGRATION-PLAN.md` v1.3, `tenancy.md` v2.2, `pii-map.md`
+    v1.8 confirmed, tech debt v1.3 (TD-053 closed, TD-058), change log (Proposed).
+- Decisions recorded (Pedram, 2026-11-16): P13 = B; the **live-ai ruling** (`PROCESS.md` §3): the
+  walk's Sícala steps against the real service are the evidence; the live-ai group only when
+  Sícala's core changes, as the kickoff says.
+- Open threads:
+  - Push and CI for half 2; then the P2-02 close and `main` by fast-forward.
+  - Tech debt TD-054–TD-058; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: Claude's clearance and Pedram's go to push half 2.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **Vue scoped CSS compiles only one `:deep()` per selector:** `:deep(.a) + :deep(.b)` leaves
+    the second literal and the browser drops the rule; write `:deep(.a + .b)` (G3).
+  - **Postgres `jsonb` reorders keys:** compare stored JSON with `toEqual`, not `toBe`.
+  - **A geometry check finds what a screenshot hides:** `expectCardFits` caught a 4 px overflow
+    that looked fine.
+  - **Break-reverts revert with `git checkout`:** commit first, then run them on a clean tree.
+
+### Previous close — 2026-11-15 (P2-02 half 1 closed; pushed, CI green)
 - Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 is split: **half 1 (members and externals)
   closed**; half 2 (co-productions, S7–S13) not built: its addendum is written next on the chunk
   branch, and no half 2 code comes before Claude clears it.
@@ -42,41 +77,3 @@ to `resumption-history.md`._
   - **The e2e suite is near P1-01's per-IP code limit (6 a minute):** `signInByCode` waits out one
     `429`; a new spec should switch company rather than sign in another person.
 
-### Previous close — 2026-11-15 (P2-02 half 1 reviewed; not pushed)
-- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 is split: half 1 (members and externals)
-  built, walked and reviewed; half 2 (co-productions, S7–S13) cleared in outline only, not built.
-- HEAD: `P2-02: half 1 review and close` on `chunk/p2-02-access`, **not pushed**; `main` and
-  `origin/main` at `11c3ae7`. Push held for Claude's clearance and Pedram's go.
-- Review (`P2-02-review.md`): approved with conditions by Claude; re-walk by Pedram passed at
-  `827c0d6`. Live-ai by Pedram at `827c0d6`: 5 passed, 19 calls, US$0.00188.
-- Done:
-  - P2-02 half 1 S1–S6: `project_members` (no relation column; `user_id` → `users`); members and
-    externals see the projects they are on; externals read-only without notes, budget, origin or
-    comments; people added and removed by owners and admins, the person told; four avatars and
-    "+N"; the people filter (AND) for everyone; Sícala on the same rule.
-  - Walk fixes (`3d3870f`, `ddc9374`): F1 externals marked in the people filter; F3 activity names
-    the person; F6 Sícala leaves an external's hidden fields out; R1 `audience()` fails closed; R2
-    the notification opens the project; `person.id` typed as a string.
-  - Gate board green at `ddc9374`, run at the commit with a clean tree (`P2-02-gate-board-walk.txt`,
-    19 of 19); break-reverts 16 (build) + 8 (walk fixes), all failing as expected.
-  - D19 docs for half 1: `03-DATA-MODEL.md` v1.6, `tenancy.md` v1.9, `MIGRATION-PLAN.md` v1.2,
-    tech debt (TD-053 half closed, TD-057), change log (Proposed).
-- Decision recorded (Pedram, 2026-11-15): externals keep the Projects list and get no Board.
-- Open threads:
-  - Push and CI for half 1, then `main` by fast-forward after a green run at that commit (TD-008).
-  - Half 2 (co-productions): its addendum is cleared after half 1 is pushed; no half 2 code before.
-  - Tech debt TD-053 (co-production filter, half 2), TD-054–TD-056, TD-057 (Markdown in the Sícala
-    panel, P2-06 at the latest); TD-047 → P2-06; twelve rows → the Staging phase.
-  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
-- Next: Claude's clearance and Pedram's go to push half 1; then half 2's addendum.
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - **Run every gate board at a commit, with a clean tree.** A board on an uncommitted tree shows
-    the previous SHA and modified files in its header and is refused. Write it outside the
-    repository while it runs, then commit it.
-  - **The contract check compares the working tree with the index:** regenerated spec and client
-    must be staged (or committed) before it can pass.
-  - **Scramble does not narrow a ternary:** `is_string($x) ? ['id' => $x] : null` types the id as
-    nullable; build the shape in a method with a typed `@return`.
-  - **Break-reverts on uncommitted work restore from a byte copy,** never `git checkout`.
-  - **Pest `toHaveKey('k', null)` checks a present null;** `??` treats a null as missing.

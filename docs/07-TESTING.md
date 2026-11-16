@@ -1,6 +1,6 @@
 # 07 — Testing
 
-Status: v1.6 · 2026-11-15 (P2-01: the Slate) · v1.5 2026-11-14 (P1-07) · Owner: Claude (CTO)
+Status: v1.7 · 2026-11-16 (live-ai: when it runs, Pedram's ruling) · v1.6 2026-11-15 (P2-01: the Slate) · v1.5 2026-11-14 (P1-07) · Owner: Claude (CTO)
 
 | Layer | Tool | What it covers |
 |---|---|---|
@@ -98,8 +98,11 @@ Status: v1.6 · 2026-11-15 (P2-01: the Slate) · v1.5 2026-11-14 (P1-07) · Owne
     - a proposal rejected.
 
     A full run costs about US$0.01, and each test prints its own cost. `phpunit.xml` excludes the
-    group, so CI never runs it. It is run with a real key before a chunk that changes Sícala's
-    requests is cleared.
+    group, so CI never runs it. **When it runs (Pedram's ruling, 2026-11-16, PROCESS §3):** only
+    when Sícala's core changes (streaming, proposals, usage recording), by Pedram, and the kickoff
+    says so. For any other chunk the real-API evidence is the walk: a Sícala step for each tool the
+    chunk changes, on Pedram's dev server against the real service. Automated tests keep the
+    recorded replies.
 - **The platform admin console (since P1-07):**
   - `AdminAccessTest` walks every `/admin` route from the router, so a new one is covered without
     being listed: a company owner, admin, member, external and a person with no company each get

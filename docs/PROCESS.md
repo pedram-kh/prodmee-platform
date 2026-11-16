@@ -1,6 +1,6 @@
 # Process — how we work
 
-Status: v1.1 · 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.2 · 2026-11-16 (§3 Sícala evidence: the walk, Pedram's ruling) · v1.1 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 This is the one manual for how work moves on the Prodmee platform. The numbered rules live in
 `STANDARDS.md`. Adapted from the Catalyst operating system, with its "do better" lessons applied.
@@ -55,6 +55,12 @@ security-relevant.
 | 7 | Two commits: feature, then docs | Claude Code | Log entry Landed, tech-debt rows, resumption Part 2, deploy-log PENDING | Push held until Claude clears and Pedram says go |
 | 8 | Push and CI | Pedram | CI run URL in the review | CI green at the pushed commit; red reopens the chunk |
 | 9 | Deploy | Operator | `deploy-log.md` DEPLOYED, runbook filled | Read-backs recorded, or written "not read" |
+
+**Sícala evidence (Pedram's ruling, 2026-11-16).** Automated Sícala tests keep the recorded replies
+(the fake client). The real-API evidence for a chunk is Pedram's walk: every walk list has a Sícala
+step for each tool the chunk changes, run on his dev server against the real service. The live-ai
+group (`--group=live-ai`) is run by Pedram only when Sícala's core changes (streaming, proposals,
+usage recording), and the kickoff says so; a review never calls it "passed" before he reports it.
 
 ### Mode B — direct iteration
 
