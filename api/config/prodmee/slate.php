@@ -39,6 +39,20 @@ return [
 
     // Limits (P2-01 plan, addendum A2).
     'links_per_project' => 50,
+
+    // A project's documents (P2-03, D2, D3, Q2 = B): the five collections in their order on the page,
+    // and the types each accepts (all stored in the `project_document` file collection, P1 = A).
+    // Word and presentations are stored but never read by AI (D3).
+    'documents' => [
+        'per_collection' => 20,
+        'collections' => [
+            'pitch_deck' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.apple.keynote'],
+            'scripts' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            'bible' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            'budget' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
+            'general' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+        ],
+    ],
     'options_per_kind' => 50,
     'board_limit' => 500,
 ];

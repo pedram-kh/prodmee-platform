@@ -322,6 +322,132 @@ export interface CreateProjectOptionRequest {
   name: string
 }
 
+export type DocumentConfirmRequestCollection =
+  (typeof DocumentConfirmRequestCollection)[keyof typeof DocumentConfirmRequestCollection]
+
+export const DocumentConfirmRequestCollection = {
+  pitch_deck: 'pitch_deck',
+  scripts: 'scripts',
+  bible: 'bible',
+  budget: 'budget',
+  general: 'general',
+} as const
+
+/**
+ * Confirming a document upload (P2-03): the collection it goes into and an optional label.
+ */
+export interface DocumentConfirmRequest {
+  collection: DocumentConfirmRequestCollection
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  label?: string | null
+}
+
+/**
+ * @nullable
+ */
+export type DocumentResourceAddedBy = {
+  /** @nullable */
+  id: string | null
+  /** @nullable */
+  name: string | null
+} | null
+
+export type DocumentResourceCan = {
+  manage: boolean
+  remove: boolean
+}
+
+export interface DocumentResource {
+  id: string
+  collection: string
+  /** @nullable */
+  label: string | null
+  /** @nullable */
+  name: string | null
+  kind: string | 'file'
+  /** @nullable */
+  sizeBytes: number | null
+  /** @nullable */
+  pages: number | null
+  status: string
+  aiReadable: boolean
+  addedAt: string
+  /** @nullable */
+  addedBy: DocumentResourceAddedBy
+  can: DocumentResourceCan
+}
+
+export type DocumentUpdateRequestMove =
+  (typeof DocumentUpdateRequestMove)[keyof typeof DocumentUpdateRequestMove]
+
+export const DocumentUpdateRequestMove = {
+  up: 'up',
+  down: 'down',
+} as const
+
+/**
+ * A document's label (P2-03), or a move up or down in its collection (P14 = A).
+ */
+export interface DocumentUpdateRequest {
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  label?: string | null
+  move?: DocumentUpdateRequestMove
+}
+
+export type DocumentUploadRequestContentType =
+  (typeof DocumentUploadRequestContentType)[keyof typeof DocumentUploadRequestContentType]
+
+export const DocumentUploadRequestContentType = {
+  'application/pdf': 'application/pdf',
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'application/vndopenxmlformats-officedocumentwordprocessingmldocument':
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vndopenxmlformats-officedocumentspreadsheetmlsheet':
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vndopenxmlformats-officedocumentpresentationmlpresentation':
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vndapplekeynote': 'application/vnd.apple.keynote',
+  'text/csv': 'text/csv',
+} as const
+
+export type DocumentUploadRequestCollection =
+  (typeof DocumentUploadRequestCollection)[keyof typeof DocumentUploadRequestCollection]
+
+export const DocumentUploadRequestCollection = {
+  pitch_deck: 'pitch_deck',
+  scripts: 'scripts',
+  bible: 'bible',
+  budget: 'budget',
+  general: 'general',
+} as const
+
+/**
+ * Asking to upload a document (P2-03, D3): the collection, the type it accepts, the size within the
+ * type's limit (50 MB, images 20 MB) and the file's name as the person sees it.
+ */
+export interface DocumentUploadRequest {
+  contentType: DocumentUploadRequestContentType
+  /**
+   * @minimum 1
+   * @maximum 52428800
+   */
+  sizeBytes: number
+  collection: DocumentUploadRequestCollection
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  name?: string | null
+}
+
 export type InvitationResourceRole =
   (typeof InvitationResourceRole)[keyof typeof InvitationResourceRole]
 
@@ -2416,6 +2542,12 @@ export const V1CompanyActivityEvent = {
   projectcomment_deleted: 'project.comment_deleted',
   projectlink_added: 'project.link_added',
   projectlink_removed: 'project.link_removed',
+  projectdocument_added: 'project.document_added',
+  projectdocument_removed: 'project.document_removed',
+  projectdocument_relabelled: 'project.document_relabelled',
+  projectdocuments_reordered: 'project.documents_reordered',
+  projectcover_set: 'project.cover_set',
+  projectcover_removed: 'project.cover_removed',
   projectperson_added: 'project.person_added',
   projectperson_removed: 'project.person_removed',
   projectpartner_invited: 'project.partner_invited',
@@ -4833,6 +4965,381 @@ export type V1MeProfilePhotoUploadsShow404 = {
 
 export type V1ProfilesShow200 = {
   data: ProfileResource
+}
+
+export type V1ProjectsDocumentsIndex200MetaCollectionsItem = {
+  key: string
+  types: string
+}
+
+export type V1ProjectsDocumentsIndex200Meta = {
+  collections: V1ProjectsDocumentsIndex200MetaCollectionsItem[]
+  perCollection: string | 0
+}
+
+export type V1ProjectsDocumentsIndex200 = {
+  data: DocumentResource[]
+  meta: V1ProjectsDocumentsIndex200Meta
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsIndex403ErrorCode =
+  (typeof V1ProjectsDocumentsIndex403ErrorCode)[keyof typeof V1ProjectsDocumentsIndex403ErrorCode]
+
+export const V1ProjectsDocumentsIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsIndex403 = {
+  error: V1ProjectsDocumentsIndex403Error
+}
+
+export type V1ProjectsDocumentsUpload201 = {
+  data: UploadTicketResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsUpload403ErrorCode =
+  (typeof V1ProjectsDocumentsUpload403ErrorCode)[keyof typeof V1ProjectsDocumentsUpload403ErrorCode]
+
+export const V1ProjectsDocumentsUpload403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsUpload403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsUpload403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsUpload403 = {
+  error: V1ProjectsDocumentsUpload403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsUpload409ErrorCode =
+  (typeof V1ProjectsDocumentsUpload409ErrorCode)[keyof typeof V1ProjectsDocumentsUpload409ErrorCode]
+
+export const V1ProjectsDocumentsUpload409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsDocumentsUpload409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsUpload409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsUpload409 = {
+  error: V1ProjectsDocumentsUpload409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsUpload429ErrorCode =
+  (typeof V1ProjectsDocumentsUpload429ErrorCode)[keyof typeof V1ProjectsDocumentsUpload429ErrorCode]
+
+export const V1ProjectsDocumentsUpload429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1ProjectsDocumentsUpload429Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsUpload429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsUpload429 = {
+  error: V1ProjectsDocumentsUpload429Error
+}
+
+export type V1ProjectsDocumentsConfirm202 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsConfirm403ErrorCode =
+  (typeof V1ProjectsDocumentsConfirm403ErrorCode)[keyof typeof V1ProjectsDocumentsConfirm403ErrorCode]
+
+export const V1ProjectsDocumentsConfirm403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsConfirm403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsConfirm403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsConfirm403 = {
+  error: V1ProjectsDocumentsConfirm403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsConfirm404ErrorCode =
+  (typeof V1ProjectsDocumentsConfirm404ErrorCode)[keyof typeof V1ProjectsDocumentsConfirm404ErrorCode]
+
+export const V1ProjectsDocumentsConfirm404ErrorCode = {
+  not_found: 'not_found',
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1ProjectsDocumentsConfirm404Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsConfirm404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsConfirm404 = {
+  error: V1ProjectsDocumentsConfirm404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsConfirm409ErrorCode =
+  (typeof V1ProjectsDocumentsConfirm409ErrorCode)[keyof typeof V1ProjectsDocumentsConfirm409ErrorCode]
+
+export const V1ProjectsDocumentsConfirm409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsDocumentsConfirm409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsConfirm409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsConfirm409 = {
+  error: V1ProjectsDocumentsConfirm409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsConfirm422ErrorCode =
+  (typeof V1ProjectsDocumentsConfirm422ErrorCode)[keyof typeof V1ProjectsDocumentsConfirm422ErrorCode]
+
+export const V1ProjectsDocumentsConfirm422ErrorCode = {
+  validation_failed: 'validation_failed',
+  upload_missing: 'upload_missing',
+  upload_too_large: 'upload_too_large',
+  upload_wrong_type: 'upload_wrong_type',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1ProjectsDocumentsConfirm422ErrorFields = { [key: string]: string[] }
+
+export type V1ProjectsDocumentsConfirm422Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsConfirm422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1ProjectsDocumentsConfirm422ErrorFields
+}
+
+export type V1ProjectsDocumentsConfirm422 = {
+  error: V1ProjectsDocumentsConfirm422Error
+}
+
+export type V1ProjectsDocumentsUploadState200 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsUploadState403ErrorCode =
+  (typeof V1ProjectsDocumentsUploadState403ErrorCode)[keyof typeof V1ProjectsDocumentsUploadState403ErrorCode]
+
+export const V1ProjectsDocumentsUploadState403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsUploadState403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsUploadState403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsUploadState403 = {
+  error: V1ProjectsDocumentsUploadState403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsUploadState404ErrorCode =
+  (typeof V1ProjectsDocumentsUploadState404ErrorCode)[keyof typeof V1ProjectsDocumentsUploadState404ErrorCode]
+
+export const V1ProjectsDocumentsUploadState404ErrorCode = {
+  not_found: 'not_found',
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1ProjectsDocumentsUploadState404Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsUploadState404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsUploadState404 = {
+  error: V1ProjectsDocumentsUploadState404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsUpdate403ErrorCode =
+  (typeof V1ProjectsDocumentsUpdate403ErrorCode)[keyof typeof V1ProjectsDocumentsUpdate403ErrorCode]
+
+export const V1ProjectsDocumentsUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsUpdate403 = {
+  error: V1ProjectsDocumentsUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsUpdate409ErrorCode =
+  (typeof V1ProjectsDocumentsUpdate409ErrorCode)[keyof typeof V1ProjectsDocumentsUpdate409ErrorCode]
+
+export const V1ProjectsDocumentsUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsDocumentsUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsUpdate409 = {
+  error: V1ProjectsDocumentsUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsDestroy403ErrorCode =
+  (typeof V1ProjectsDocumentsDestroy403ErrorCode)[keyof typeof V1ProjectsDocumentsDestroy403ErrorCode]
+
+export const V1ProjectsDocumentsDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsDestroy403 = {
+  error: V1ProjectsDocumentsDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsDestroy409ErrorCode =
+  (typeof V1ProjectsDocumentsDestroy409ErrorCode)[keyof typeof V1ProjectsDocumentsDestroy409ErrorCode]
+
+export const V1ProjectsDocumentsDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsDocumentsDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsDestroy409 = {
+  error: V1ProjectsDocumentsDestroy409Error
+}
+
+export type V1ProjectsDocumentsUrlParams = {
+  download?: boolean
+}
+
+export type V1ProjectsDocumentsUrl200Data = {
+  url: string
+  expiresAt: string
+}
+
+export type V1ProjectsDocumentsUrl200 = {
+  data: V1ProjectsDocumentsUrl200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsUrl403ErrorCode =
+  (typeof V1ProjectsDocumentsUrl403ErrorCode)[keyof typeof V1ProjectsDocumentsUrl403ErrorCode]
+
+export const V1ProjectsDocumentsUrl403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsUrl403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsUrl403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsUrl403 = {
+  error: V1ProjectsDocumentsUrl403Error
 }
 
 export type V1SlateOptionsIndex200DataFormatsItem = {
@@ -10935,6 +11442,517 @@ export const v1ProfilesShow = async (
     ...options,
     method: 'GET',
   })
+}
+
+export type v1ProjectsDocumentsIndexResponse200 = {
+  data: V1ProjectsDocumentsIndex200
+  status: 200
+}
+
+export type v1ProjectsDocumentsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsIndexResponse403 = {
+  data: V1ProjectsDocumentsIndex403
+  status: 403
+}
+
+export type v1ProjectsDocumentsIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDocumentsIndexResponseSuccess = v1ProjectsDocumentsIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsDocumentsIndexResponseError = (
+  | v1ProjectsDocumentsIndexResponse401
+  | v1ProjectsDocumentsIndexResponse403
+  | v1ProjectsDocumentsIndexResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsIndexResponse =
+  v1ProjectsDocumentsIndexResponseSuccess | v1ProjectsDocumentsIndexResponseError
+
+export const getV1ProjectsDocumentsIndexUrl = (project: string) => {
+  return `/api/v1/projects/${project}/documents`
+}
+
+/**
+ * @summary The project's documents in the collections you may see, in the page's order. `meta.collections`
+lists those collections and the types each accepts; `meta.perCollection` the limit
+ */
+export const v1ProjectsDocumentsIndex = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsIndexResponse> => {
+  return apiFetch<v1ProjectsDocumentsIndexResponse>(getV1ProjectsDocumentsIndexUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsDocumentsUploadResponse201 = {
+  data: V1ProjectsDocumentsUpload201
+  status: 201
+}
+
+export type v1ProjectsDocumentsUploadResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsUploadResponse403 = {
+  data: V1ProjectsDocumentsUpload403
+  status: 403
+}
+
+export type v1ProjectsDocumentsUploadResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDocumentsUploadResponse409 = {
+  data: V1ProjectsDocumentsUpload409
+  status: 409
+}
+
+export type v1ProjectsDocumentsUploadResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsDocumentsUploadResponse429 = {
+  data: V1ProjectsDocumentsUpload429
+  status: 429
+}
+
+export type v1ProjectsDocumentsUploadResponseSuccess = v1ProjectsDocumentsUploadResponse201 & {
+  headers: Headers
+}
+export type v1ProjectsDocumentsUploadResponseError = (
+  | v1ProjectsDocumentsUploadResponse401
+  | v1ProjectsDocumentsUploadResponse403
+  | v1ProjectsDocumentsUploadResponse404
+  | v1ProjectsDocumentsUploadResponse409
+  | v1ProjectsDocumentsUploadResponse422
+  | v1ProjectsDocumentsUploadResponse429
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsUploadResponse =
+  v1ProjectsDocumentsUploadResponseSuccess | v1ProjectsDocumentsUploadResponseError
+
+export const getV1ProjectsDocumentsUploadUrl = (project: string) => {
+  return `/api/v1/projects/${project}/documents/uploads`
+}
+
+/**
+ * @summary Ask to upload a document into a collection. Post `fields` and then the file to `url`, then confirm
+ */
+export const v1ProjectsDocumentsUpload = async (
+  project: string,
+  documentUploadRequest: DocumentUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsUploadResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsDocumentsUploadResponse>(getV1ProjectsDocumentsUploadUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(documentUploadRequest),
+  })
+}
+
+export type v1ProjectsDocumentsConfirmResponse202 = {
+  data: V1ProjectsDocumentsConfirm202
+  status: 202
+}
+
+export type v1ProjectsDocumentsConfirmResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsConfirmResponse403 = {
+  data: V1ProjectsDocumentsConfirm403
+  status: 403
+}
+
+export type v1ProjectsDocumentsConfirmResponse404 = {
+  data: V1ProjectsDocumentsConfirm404
+  status: 404
+}
+
+export type v1ProjectsDocumentsConfirmResponse409 = {
+  data: V1ProjectsDocumentsConfirm409
+  status: 409
+}
+
+export type v1ProjectsDocumentsConfirmResponse422 = {
+  data: V1ProjectsDocumentsConfirm422
+  status: 422
+}
+
+export type v1ProjectsDocumentsConfirmResponseSuccess = v1ProjectsDocumentsConfirmResponse202 & {
+  headers: Headers
+}
+export type v1ProjectsDocumentsConfirmResponseError = (
+  | v1ProjectsDocumentsConfirmResponse401
+  | v1ProjectsDocumentsConfirmResponse403
+  | v1ProjectsDocumentsConfirmResponse404
+  | v1ProjectsDocumentsConfirmResponse409
+  | v1ProjectsDocumentsConfirmResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsConfirmResponse =
+  v1ProjectsDocumentsConfirmResponseSuccess | v1ProjectsDocumentsConfirmResponseError
+
+export const getV1ProjectsDocumentsConfirmUrl = (project: string, upload: string) => {
+  return `/api/v1/projects/${project}/documents/uploads/${upload}/confirm`
+}
+
+/**
+ * @summary Confirm a document reached storage: it is checked, added to the collection, then processed;
+poll the upload until `ready` (or `rejected`, when it is also taken off the list)
+ */
+export const v1ProjectsDocumentsConfirm = async (
+  project: string,
+  upload: string,
+  documentConfirmRequest: DocumentConfirmRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsConfirmResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsDocumentsConfirmResponse>(
+    getV1ProjectsDocumentsConfirmUrl(project, upload),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(documentConfirmRequest),
+    },
+  )
+}
+
+export type v1ProjectsDocumentsUploadStateResponse200 = {
+  data: V1ProjectsDocumentsUploadState200
+  status: 200
+}
+
+export type v1ProjectsDocumentsUploadStateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsUploadStateResponse403 = {
+  data: V1ProjectsDocumentsUploadState403
+  status: 403
+}
+
+export type v1ProjectsDocumentsUploadStateResponse404 = {
+  data: V1ProjectsDocumentsUploadState404
+  status: 404
+}
+
+export type v1ProjectsDocumentsUploadStateResponseSuccess =
+  v1ProjectsDocumentsUploadStateResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsDocumentsUploadStateResponseError = (
+  | v1ProjectsDocumentsUploadStateResponse401
+  | v1ProjectsDocumentsUploadStateResponse403
+  | v1ProjectsDocumentsUploadStateResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsUploadStateResponse =
+  v1ProjectsDocumentsUploadStateResponseSuccess | v1ProjectsDocumentsUploadStateResponseError
+
+export const getV1ProjectsDocumentsUploadStateUrl = (project: string, upload: string) => {
+  return `/api/v1/projects/${project}/documents/uploads/${upload}`
+}
+
+/**
+ * @summary Where your document upload stands: pending, processing, ready or rejected (with the reason)
+ */
+export const v1ProjectsDocumentsUploadState = async (
+  project: string,
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsUploadStateResponse> => {
+  return apiFetch<v1ProjectsDocumentsUploadStateResponse>(
+    getV1ProjectsDocumentsUploadStateUrl(project, upload),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1ProjectsDocumentsUpdateResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1ProjectsDocumentsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsUpdateResponse403 = {
+  data: V1ProjectsDocumentsUpdate403
+  status: 403
+}
+
+export type v1ProjectsDocumentsUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDocumentsUpdateResponse409 = {
+  data: V1ProjectsDocumentsUpdate409
+  status: 409
+}
+
+export type v1ProjectsDocumentsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsDocumentsUpdateResponseSuccess = v1ProjectsDocumentsUpdateResponse204 & {
+  headers: Headers
+}
+export type v1ProjectsDocumentsUpdateResponseError = (
+  | v1ProjectsDocumentsUpdateResponse401
+  | v1ProjectsDocumentsUpdateResponse403
+  | v1ProjectsDocumentsUpdateResponse404
+  | v1ProjectsDocumentsUpdateResponse409
+  | v1ProjectsDocumentsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsUpdateResponse =
+  v1ProjectsDocumentsUpdateResponseSuccess | v1ProjectsDocumentsUpdateResponseError
+
+export const getV1ProjectsDocumentsUpdateUrl = (project: string, document: string) => {
+  return `/api/v1/projects/${project}/documents/${document}`
+}
+
+/**
+ * @summary Relabel a document, or move it up or down in its collection
+ */
+export const v1ProjectsDocumentsUpdate = async (
+  project: string,
+  document: string,
+  documentUpdateRequest?: DocumentUpdateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsDocumentsUpdateResponse>(
+    getV1ProjectsDocumentsUpdateUrl(project, document),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(documentUpdateRequest),
+    },
+  )
+}
+
+export type v1ProjectsDocumentsDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1ProjectsDocumentsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsDestroyResponse403 = {
+  data: V1ProjectsDocumentsDestroy403
+  status: 403
+}
+
+export type v1ProjectsDocumentsDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDocumentsDestroyResponse409 = {
+  data: V1ProjectsDocumentsDestroy409
+  status: 409
+}
+
+export type v1ProjectsDocumentsDestroyResponseSuccess = v1ProjectsDocumentsDestroyResponse204 & {
+  headers: Headers
+}
+export type v1ProjectsDocumentsDestroyResponseError = (
+  | v1ProjectsDocumentsDestroyResponse401
+  | v1ProjectsDocumentsDestroyResponse403
+  | v1ProjectsDocumentsDestroyResponse404
+  | v1ProjectsDocumentsDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsDestroyResponse =
+  v1ProjectsDocumentsDestroyResponseSuccess | v1ProjectsDocumentsDestroyResponseError
+
+export const getV1ProjectsDocumentsDestroyUrl = (project: string, document: string) => {
+  return `/api/v1/projects/${project}/documents/${document}`
+}
+
+/**
+ * @summary Remove a document (kept 30 days, then its file is deleted)
+ */
+export const v1ProjectsDocumentsDestroy = async (
+  project: string,
+  document: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsDestroyResponse> => {
+  return apiFetch<v1ProjectsDocumentsDestroyResponse>(
+    getV1ProjectsDocumentsDestroyUrl(project, document),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
+export type v1ProjectsDocumentsUrlResponse200 = {
+  data: V1ProjectsDocumentsUrl200
+  status: 200
+}
+
+export type v1ProjectsDocumentsUrlResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsUrlResponse403 = {
+  data: V1ProjectsDocumentsUrl403
+  status: 403
+}
+
+export type v1ProjectsDocumentsUrlResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDocumentsUrlResponseSuccess = v1ProjectsDocumentsUrlResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsDocumentsUrlResponseError = (
+  | v1ProjectsDocumentsUrlResponse401
+  | v1ProjectsDocumentsUrlResponse403
+  | v1ProjectsDocumentsUrlResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsUrlResponse =
+  v1ProjectsDocumentsUrlResponseSuccess | v1ProjectsDocumentsUrlResponseError
+
+export const getV1ProjectsDocumentsUrlUrl = (
+  project: string,
+  document: string,
+  params?: V1ProjectsDocumentsUrlParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/projects/${project}/documents/${document}/url?${stringifiedParams}`
+    : `/api/v1/projects/${project}/documents/${document}/url`
+}
+
+/**
+ * @summary A URL to open (`inline`, PDF and images only) or download the document, valid 60 seconds
+ */
+export const v1ProjectsDocumentsUrl = async (
+  project: string,
+  document: string,
+  params?: V1ProjectsDocumentsUrlParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsUrlResponse> => {
+  return apiFetch<v1ProjectsDocumentsUrlResponse>(
+    getV1ProjectsDocumentsUrlUrl(project, document, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
 }
 
 export type v1SlateOptionsIndexResponse200 = {

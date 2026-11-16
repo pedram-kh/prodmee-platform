@@ -4,6 +4,7 @@ namespace App\Domain\Slate\Policies;
 
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectComment;
+use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Slate\Services\ProjectAccess;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -47,6 +48,28 @@ final class ProjectPolicy
         }
 
         return $this->access->internal() && $this->access->sees($project);
+    }
+
+    /**
+     * Upload, label, reorder and remove documents (P2-03, D7, Q16 = A): anyone internal on the project,
+     * and a partner with edit (through setter S7); never an external or a read-only partner.
+     */
+    public function manageDocuments(Authenticatable $user, Project $project): bool
+    {
+        return $this->update($user, $project);
+    }
+
+    /**
+     * Remove a document (D7, Q6 = A): as manageDocuments; a partner only what its own people added.
+     */
+    public function removeDocument(Authenticatable $user, Project $project, ProjectDocument $document): bool
+    {
+        if (! $this->manageDocuments($user, $project)) {
+            return false;
+        }
+        $grant = $project->partnerGrant;
+
+        return $grant === null || $document->added_as_company_id === $grant->partnerCompanyId;
     }
 
     /** Read and post internal comments: never an external (P3: the list answers 404 to them). */

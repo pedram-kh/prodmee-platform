@@ -38,6 +38,8 @@ return [
     'different' => 'El campo :attribute debe ser distinto de :other.',
 
     'attributes' => [
+        'collection' => 'colección',
+        'move' => 'movimiento',
         // P2-01: projects and the Slate's lists.
         'projectId' => 'proyecto',
         'done' => 'marcado',

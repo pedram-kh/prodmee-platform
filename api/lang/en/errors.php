@@ -21,7 +21,7 @@ return [
     'upload_not_pending' => 'This upload was already confirmed or refused.',
     'upload_missing' => 'The file did not finish uploading. Try again.',
     'upload_too_large' => 'The file is larger than allowed.',
-    'upload_wrong_type' => 'This file is not a JPEG, PNG or WebP image.',
+    'upload_wrong_type' => 'This file\'s content does not match its type.',
     // Sícala (P1-06).
     'sicala_proposal_closed' => 'This change was already decided, or is no longer valid.',
     'sicala_busy' => 'Sícala is still answering. Wait for it to finish.',

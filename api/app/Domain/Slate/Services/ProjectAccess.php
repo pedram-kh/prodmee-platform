@@ -129,6 +129,25 @@ final class ProjectAccess
         return in_array($audience, [self::INTERNAL, self::PARTNER_EDIT], true);
     }
 
+    /** Documents (P2-03, D6): every collection for every audience that sees the project, except budget documents for an external. */
+    public static function seesDocuments(string $audience, string $collection): bool
+    {
+        return $collection !== 'budget' || $audience !== self::EXTERNAL;
+    }
+
+    /**
+     * The collections an audience may see (D6), in their order on the page.
+     *
+     * @return list<string>
+     */
+    public static function documentCollections(string $audience): array
+    {
+        /** @var array<string, list<string>> $collections */
+        $collections = config('prodmee.slate.documents.collections');
+
+        return array_values(array_filter(array_keys($collections), fn (string $c) => self::seesDocuments($audience, $c)));
+    }
+
     /** Owners, admins and members (not externals): create projects and read the company's formats and genres. */
     public function internal(): bool
     {

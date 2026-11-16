@@ -57,6 +57,13 @@ enum ActivityEvent: string
     case ProjectCommentDeleted = 'project.comment_deleted';
     case ProjectLinkAdded = 'project.link_added';
     case ProjectLinkRemoved = 'project.link_removed';
+    // P2-03 (D15): documents and the cover; downloads are not recorded.
+    case ProjectDocumentAdded = 'project.document_added';
+    case ProjectDocumentRemoved = 'project.document_removed';
+    case ProjectDocumentRelabelled = 'project.document_relabelled';
+    case ProjectDocumentsReordered = 'project.documents_reordered';
+    case ProjectCoverSet = 'project.cover_set';
+    case ProjectCoverRemoved = 'project.cover_removed';
     // P2-02 (D4): a person put on or taken off a project; `person` is their user id.
     case ProjectPersonAdded = 'project.person_added';
     case ProjectPersonRemoved = 'project.person_removed';
@@ -131,6 +138,7 @@ enum ActivityEvent: string
             self::ProjectPartnerRemoved, self::ProjectPartnerAccepted, self::ProjectPartnerDeclined, self::ProjectPartnerLeft => ['partnership' => 'uuid'],
             self::ProjectPartnerPersonAdded, self::ProjectPartnerPersonRemoved => ['partnership' => 'uuid', 'person' => 'uuid'],
             self::ProjectStageChanged => ['from' => self::slateEnum('stages'), 'to' => self::slateEnum('stages')],
+            self::ProjectDocumentAdded, self::ProjectDocumentRemoved, self::ProjectDocumentRelabelled, self::ProjectDocumentsReordered => ['collection' => 'enum:pitch_deck,scripts,bible,budget,general'],
             self::ProjectChecklistChanged => ['item' => self::slateEnum('checklist'), 'done' => 'bool'],
             self::SlateOptionCreated, self::SlateOptionRenamed, self::SlateOptionHidden, self::SlateOptionShown, self::SlateOptionDeleted => ['kind' => 'enum:format,genre'],
             default => [],

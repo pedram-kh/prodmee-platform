@@ -2,12 +2,15 @@
 
 namespace App\Domain\Slate;
 
+use App\Domain\Platform\Services\Files;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Slate\Models\ProjectOption;
 use App\Domain\Slate\Policies\ProjectOptionPolicy;
 use App\Domain\Slate\Policies\ProjectPolicy;
 use App\Domain\Slate\Services\PartnerAccess;
 use App\Domain\Slate\Services\ProjectAccess;
+use App\Domain\Slate\Services\ProjectDocuments;
 use App\Domain\Slate\Sicala\Tools\GetProject;
 use App\Domain\Slate\Sicala\Tools\SearchProjects;
 use Illuminate\Support\Facades\Gate;
@@ -30,6 +33,21 @@ class SlateServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Project::class, ProjectPolicy::class);
+
+        // P2-03: project documents in Platform's files. The link is made at confirm; a refused file
+        // (at confirm or in the worker, which runs in the owner company) takes its link off the list;
+        // prune keeps a file while a live link or a cover names it.
+        $files = $this->app->make(Files::class);
+        $files->onReady(ProjectDocuments::FILES, fn () => null);
+        $files->onRejected(ProjectDocuments::FILES, function (string $fileId): void {
+            ProjectDocument::query()->where('file_id', $fileId)->first()?->delete();
+        });
+        $files->referencedBy(ProjectDocuments::FILES, function (array $fileIds): array {
+            /** @var list<string> $ids */
+            $ids = ProjectDocument::query()->whereIn('file_id', $fileIds)->pluck('file_id')->all();
+
+            return $ids;
+        });
         Gate::policy(ProjectOption::class, ProjectOptionPolicy::class);
 
         // {project} resolves through the one visibility rule (D3): a project you cannot see, of

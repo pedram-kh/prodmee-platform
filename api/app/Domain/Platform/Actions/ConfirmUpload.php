@@ -79,9 +79,11 @@ final class ConfirmUpload
             throw new UploadNotPending;
         }
 
+        // After the commit (P2-03): the job sees the claimed row, and a partner's confirm (setter S7,
+        // inside PartnerWrite's transaction) never runs the job inside S7, which refuses runAs.
         $file instanceof CompanyFile
-            ? ProcessCompanyFile::dispatch($file->company_id, $file->id)
-            : ProcessUserFile::dispatch($file->id);
+            ? ProcessCompanyFile::dispatch($file->company_id, $file->id)->afterCommit()
+            : ProcessUserFile::dispatch($file->id)->afterCommit();
 
         return $file->refresh();
     }

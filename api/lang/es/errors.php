@@ -21,7 +21,7 @@ return [
     'upload_not_pending' => 'Esta subida ya se confirmó o se rechazó.',
     'upload_missing' => 'El archivo no terminó de subirse. Inténtalo de nuevo.',
     'upload_too_large' => 'El archivo supera el tamaño permitido.',
-    'upload_wrong_type' => 'Este archivo no es una imagen JPEG, PNG o WebP.',
+    'upload_wrong_type' => 'El contenido de este archivo no coincide con su tipo.',
     // Sícala (P1-06).
     'sicala_proposal_closed' => 'Este cambio ya se decidió o ya no es válido.',
     'sicala_busy' => 'Sícala todavía está respondiendo. Espera a que termine.',

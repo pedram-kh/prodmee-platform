@@ -2,6 +2,8 @@
 
 namespace App\Domain\Slate\Services;
 
+use App\Domain\Platform\Services\DocumentFacts;
+use App\Domain\Platform\Services\Files;
 use App\Domain\Slate\Models\CompanyProjectFormat;
 use App\Domain\Slate\Models\CompanyProjectGenre;
 use App\Domain\Slate\Models\PartnerProjectMember;
@@ -37,7 +39,7 @@ final class PartnerAccess
 
     private ?string $grantsFor = null;
 
-    public function __construct(private readonly CurrentCompany $current, private readonly Companies $companies) {}
+    public function __construct(private readonly CurrentCompany $current, private readonly Companies $companies, private readonly Files $files) {}
 
     /**
      * The current person's active grants, by project id (X5a). Empty inside setter S7, with no
@@ -215,6 +217,24 @@ final class PartnerAccess
 
         return $model::query()->withoutGlobalScope(CompanyScope::class)
             ->where($table.'.company_id', $grant->ownerCompanyId)->where($table.'.project_id', $grant->projectId);
+    }
+
+    /**
+     * A shared project's files (P2-03, X5b): the owner company's rows of these ids, through Platform's
+     * Files::documentsIn, pinned to the grant's owner company. The caller read the project's links
+     * first (rows()), so the ids are the shared project's.
+     *
+     * @param  list<string>  $fileIds
+     * @return array<string, DocumentFacts>
+     */
+    public function documentFiles(Project $project, string $collection, array $fileIds): array
+    {
+        $grant = $project->partnerGrant;
+        if ($grant === null) {
+            return [];
+        }
+
+        return $this->files->documentsIn($grant->ownerCompanyId, $collection, $fileIds);
     }
 
     /** A shared project's own format and genre options (their names; X5b). */
