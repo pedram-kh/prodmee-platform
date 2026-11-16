@@ -1,6 +1,6 @@
 # Migration plan — old platform to new
 
-Status: Draft v1.3 · 2026-11-16 (P2-02 half 2: co-productions, nothing to import) · v1.2 2026-11-15 (P2-02 half 1: project access) · v1.1 2026-11-15 (P2-01: formats, genres, checklist, comments) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: Draft v1.4 · 2026-11-16 (P2-03: project documents, the binary Office decision) · v1.3 2026-11-16 (P2-02 half 2: co-productions, nothing to import) · v1.2 2026-11-15 (P2-02 half 1: project access) · v1.1 2026-11-15 (P2-01: formats, genres, checklist, comments) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 How the data on the current production platform (`content.prodmee`: `prodmee-slate-api` and
 `prodmee-slate-web`) moves to the new platform. The import happens **once, at the end of the full
@@ -83,6 +83,13 @@ old S3 bucket ──(server-side copy)──────────> new S3 buc
   `project_companies` or `partner_project_members`: the old platform has no partner companies and
   no company codes. The old prototype's "co-producing companies" ticks (vJul23 1483–1485) were never
   stored by the old platform. Each company makes its partner code after cutover.
+- **Project documents (P2-03; open decision for phase 8).** The old `project_files` rows (inventory
+  P2-03 I6) map to `company_files` + `project_documents` (`slot` → collection; `cover` → the
+  project's cover). The old platform accepted **`.doc`, `.ppt` and `.xls`** (scripts, bible, budget;
+  `W/src/components/ProjectFiles.vue:15-21`), which the new platform does not accept (P2-03 P3 = A:
+  only PDF, images, DOCX, PPTX, Keynote, XLSX and CSV). Phase 8 must decide for those files:
+  convert them, import them as files nobody can open in the app, or leave them out with a report.
+  Every old key is re-verified (TD-030) and every type re-checked by content before import.
 - S3: objects are copied with server-side copy into the new bucket's key layout; the old bucket is
   never modified. Checksums compared after copy.
 - **Old file keys are not trusted (P1-04 inventory I1, TD-030).** The old platform stored whatever
