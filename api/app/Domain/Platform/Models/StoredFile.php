@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * What user_files and company_files share (P1-04, P1 = A: two tables, one implementation).
  * Object keys are built by the server only: <s3_key>/incoming while uploading, then
- * <s3_key>/<variant>.webp. No part of a key comes from the client (D4).
+ * <s3_key>/<variant>.webp for an image, <s3_key>/original for a document (P2-03). No part of a key
+ * comes from the client (D4).
  */
 trait StoredFile
 {
@@ -41,6 +42,12 @@ trait StoredFile
         return $this->s3_key.'/incoming';
     }
 
+    /** A document kept as uploaded, after its checks (P2-03). */
+    public function originalKey(): string
+    {
+        return $this->s3_key.'/original';
+    }
+
     public function variantKey(string $variant): string
     {
         return $this->s3_key.'/'.$variant.'.webp';
@@ -57,6 +64,11 @@ trait StoredFile
     /** @return list<string> every key this file may have written */
     public function objectKeys(): array
     {
-        return [$this->incomingKey(), ...array_map(fn (string $v) => $this->variantKey($v), $this->variants())];
+        $keys = [$this->incomingKey(), ...array_map(fn (string $v) => $this->variantKey($v), $this->variants())];
+        if (($this->meta['original'] ?? false) === true) {
+            $keys[] = $this->originalKey();
+        }
+
+        return $keys;
     }
 }

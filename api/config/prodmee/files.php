@@ -3,9 +3,25 @@
 /*
 | File collections (P1-04, D6): what may be uploaded where, and how it is processed. Read by
 | App\Domain\Platform\Services\FileCollections. Images only in P1-04: JPEG, PNG and WebP (no SVG).
+| P2-03 (D3, D5): documents, kept as uploaded after a content check by type; never HTML, SVG or XML.
 */
 
 $images = ['image/jpeg', 'image/png', 'image/webp'];
+
+// Document types (P2-03, D3). `check` is how the worker proves the content; `inline` whether it may
+// open in the browser (D5: only PDF and images, everything else downloads); `zip_parts` the parts an
+// Office or Keynote package must contain.
+$documentTypes = [
+    'application/pdf' => ['check' => 'pdf', 'inline' => true, 'extension' => 'pdf'],
+    'image/jpeg' => ['check' => 'image', 'inline' => true, 'extension' => 'jpg'],
+    'image/png' => ['check' => 'image', 'inline' => true, 'extension' => 'png'],
+    'image/webp' => ['check' => 'image', 'inline' => true, 'extension' => 'webp'],
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['check' => 'zip', 'inline' => false, 'extension' => 'docx', 'zip_parts' => ['[Content_Types].xml', 'word/document.xml']],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ['check' => 'zip', 'inline' => false, 'extension' => 'xlsx', 'zip_parts' => ['[Content_Types].xml', 'xl/workbook.xml']],
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation' => ['check' => 'zip', 'inline' => false, 'extension' => 'pptx', 'zip_parts' => ['[Content_Types].xml', 'ppt/presentation.xml']],
+    'application/vnd.apple.keynote' => ['check' => 'zip', 'inline' => false, 'extension' => 'key', 'zip_parts' => ['Index/Document.iwa']],
+    'text/csv' => ['check' => 'csv', 'inline' => false, 'extension' => 'csv'],
+];
 
 return [
     'collections' => [
@@ -27,7 +43,27 @@ return [
             'max_side' => 8000,
             'variants' => ['lg' => [512, 'fit'], 'sm' => [128, 'fit']],
         ],
+        // A project's documents (Slate, P2-03 D2, D3; P1 = A: one storage collection, the kind on
+        // the link). 50 MB a document, 20 MB an image; kept as uploaded (P6 = A).
+        'project_document' => [
+            'owner' => 'company',
+            'kind' => 'document',
+            'types' => array_keys($documentTypes),
+            'max_bytes' => 50 * 1024 * 1024,
+            'type_max_bytes' => ['image/jpeg' => 20 * 1024 * 1024, 'image/png' => 20 * 1024 * 1024, 'image/webp' => 20 * 1024 * 1024],
+            'max_pixels' => 40_000_000,
+            'max_side' => 8000,
+            'variants' => [],
+        ],
     ],
+
+    'document_types' => $documentTypes,
+
+    // A document's download URL (P2-03 P7 = A): issued on Open or Download, valid this long.
+    'document_url_ttl_seconds' => 60,
+
+    // The ZIP reader refuses an archive with more entries than this (C7).
+    'zip_max_entries' => 10_000,
 
     // The signed upload form is valid this long (P2 = A).
     'upload_ttl_seconds' => 300,

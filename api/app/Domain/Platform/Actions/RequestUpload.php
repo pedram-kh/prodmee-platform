@@ -23,7 +23,7 @@ final class RequestUpload
         private readonly CurrentCompany $current,
     ) {}
 
-    public function __invoke(FileCollection $collection, string $type, int $bytes, string $actorId): UploadTicket
+    public function __invoke(FileCollection $collection, string $type, int $bytes, string $actorId, ?string $originalName = null): UploadTicket
     {
         $this->limits->hit($collection->name, $actorId);
 
@@ -37,6 +37,7 @@ final class RequestUpload
         if ($collection->ownedByCompany()) {
             $companyId = $this->current->require();
             $file = new CompanyFile($attributes + ['s3_key' => CompanyFile::baseKey('company', $companyId, $id)]);
+            $file->original_name = self::cleanName($originalName);
         } else {
             $file = new UserFile($attributes + ['user_id' => $actorId, 's3_key' => UserFile::baseKey('user', $actorId, $id)]);
         }
@@ -48,5 +49,18 @@ final class RequestUpload
         $form = $this->store->uploadForm($file->incomingKey(), $type, $bytes, $ttl);
 
         return new UploadTicket($file->id, $form['url'], $form['fields'], $bytes, now()->addSeconds($ttl)->toIso8601String());
+    }
+
+    /** P2-03: the name a document was uploaded under, without control characters or path parts. */
+    public static function cleanName(?string $name): ?string
+    {
+        if ($name === null) {
+            return null;
+        }
+        $name = preg_replace('/[\x00-\x1F\x7F]/u', '', $name) ?? '';
+        $name = trim(str_replace(['/', '\\'], '_', $name));
+        $name = mb_substr($name, 0, 200);
+
+        return $name === '' ? null : $name;
     }
 }

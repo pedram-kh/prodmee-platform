@@ -114,6 +114,18 @@ final class ObjectStore
         ]);
     }
 
+    /** A server-side copy with the checked type (P2-03: a document kept as uploaded). */
+    public function copy(string $from, string $to, string $type): void
+    {
+        $this->client()->copyObject([
+            'Bucket' => $this->bucket(),
+            'Key' => $to,
+            'CopySource' => $this->bucket().'/'.str_replace('%2F', '/', rawurlencode($from)),
+            'ContentType' => $type,
+            'MetadataDirective' => 'REPLACE',
+        ]);
+    }
+
     public function delete(string $key): void
     {
         $this->client()->deleteObject(['Bucket' => $this->bucket(), 'Key' => $key]);

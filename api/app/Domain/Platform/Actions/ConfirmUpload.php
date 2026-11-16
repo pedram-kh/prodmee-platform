@@ -14,14 +14,17 @@ use App\Domain\Platform\Services\Exceptions\UploadNotPending;
 use App\Domain\Platform\Services\Exceptions\UploadTooLarge;
 use App\Domain\Platform\Services\Exceptions\UploadWrongType;
 use App\Domain\Platform\Services\FileCollection;
+use App\Domain\Platform\Services\FileCollections;
 use App\Domain\Platform\Storage\ObjectStore;
 use Throwable;
 
 /**
  * Step 3 of an upload (P1-04): only the person who asked, only while pending. The object must
  * exist, be within the size declared (itself within the collection's maximum), and its first bytes
- * must be the declared image format: the stored Content-Type is only the uploader's claim
- * (inventory I4, premise 2). Then the worker processes it.
+ * must be the declared format: the stored Content-Type is only the uploader's claim
+ * (inventory I4, premise 2). Then the worker processes it. P2-03 (D3): documents too — PDF, the ZIP
+ * packages (DOCX, XLSX, PPTX, Keynote) and CSV (no NUL and valid UTF-8 in its first 4 KB); the
+ * worker then checks the whole file.
  */
 final class ConfirmUpload
 {
@@ -30,9 +33,17 @@ final class ConfirmUpload
         'image/jpeg' => ["\xFF\xD8\xFF", 0],
         'image/png' => ["\x89PNG\r\n\x1A\n", 0],
         'image/webp' => ['WEBP', 8],
+        'application/pdf' => ['%PDF-', 0],
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ["PK\x03\x04", 0],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ["PK\x03\x04", 0],
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => ["PK\x03\x04", 0],
+        'application/vnd.apple.keynote' => ["PK\x03\x04", 0],
     ];
 
-    public function __construct(private readonly ObjectStore $store) {}
+    /** CSV has no magic number: its first bytes must be text (P2-03). */
+    private const TEXT_PREFIX_BYTES = 4096;
+
+    public function __construct(private readonly ObjectStore $store, private readonly FileCollections $collections) {}
 
     public function __invoke(FileCollection $collection, string $uploadId, string $actorId): UserFile|CompanyFile
     {
@@ -53,7 +64,7 @@ final class ConfirmUpload
             $this->reject($file, RejectionReason::Missing);
             throw new UploadMissing;
         }
-        if ($head['size'] > $file->declared_bytes || $head['size'] > $collection->maxBytes) {
+        if ($head['size'] > $file->declared_bytes || $head['size'] > $collection->maxBytesFor($file->declared_type)) {
             $this->reject($file, RejectionReason::TooLarge);
             throw new UploadTooLarge;
         }
@@ -77,6 +88,16 @@ final class ConfirmUpload
 
     private function matchesDeclaredType(UserFile|CompanyFile $file): bool
     {
+        if ($file->declared_type === 'text/csv') {
+            $head = $this->store->firstBytes($file->incomingKey(), self::TEXT_PREFIX_BYTES);
+            // A multi-byte character may be cut at the end of the prefix: drop up to three bytes.
+            $valid = false;
+            for ($cut = 0; $cut <= 3 && ! $valid; $cut++) {
+                $valid = mb_check_encoding(substr($head, 0, strlen($head) - $cut), 'UTF-8');
+            }
+
+            return $head !== '' && ! str_contains($head, "\0") && $valid;
+        }
         [$magic, $offset] = self::MAGIC[$file->declared_type] ?? [null, 0];
         if ($magic === null) {
             return false;
@@ -97,5 +118,6 @@ final class ConfirmUpload
         } catch (Throwable) {
             // files:prune removes any leftover (C2).
         }
+        $this->collections->rejected($file->collection, $file->id);
     }
 }

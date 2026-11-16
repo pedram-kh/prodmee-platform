@@ -18,6 +18,9 @@ final class FileCollections
     /** @var array<string, Closure(list<string>): list<string>> collection => fn(fileIds): referenced ids */
     private array $referenceChecks = [];
 
+    /** @var array<string, Closure(string): void> collection => fn(fileId), called when an upload is rejected (P2-03) */
+    private array $rejectedHandlers = [];
+
     public function get(string $name): FileCollection
     {
         $config = config('prodmee.files.collections.'.$name);
@@ -25,7 +28,7 @@ final class FileCollections
             throw new InvalidArgumentException("Unknown file collection [$name].");
         }
 
-        /** @var array{owner: 'user'|'company', types: list<string>, max_bytes: int, max_pixels: int, max_side: int, variants: array<string, array{0: int, 1: 'cover'|'fit'}>} $config */
+        /** @var array{owner: 'user'|'company', types: list<string>, max_bytes: int, max_pixels: int, max_side: int, variants: array<string, array{0: int, 1: 'cover'|'fit'}>, kind?: 'image'|'document', type_max_bytes?: array<string, int>} $config */
         return new FileCollection(
             $name,
             $config['owner'],
@@ -34,6 +37,8 @@ final class FileCollections
             $config['max_pixels'],
             $config['max_side'],
             $config['variants'],
+            $config['kind'] ?? 'image',
+            $config['type_max_bytes'] ?? [],
         );
     }
 
@@ -62,6 +67,20 @@ final class FileCollections
     public function referencedBy(string $collection, Closure $check): void
     {
         $this->referenceChecks[$collection] = $check;
+    }
+
+    /** @param  Closure(string): void  $handler */
+    public function onRejected(string $collection, Closure $handler): void
+    {
+        $this->rejectedHandlers[$collection] = $handler;
+    }
+
+    /** Tells the owning domain an upload was refused (no handler: nothing to do). */
+    public function rejected(string $collection, string $fileId): void
+    {
+        if (isset($this->rejectedHandlers[$collection])) {
+            ($this->rejectedHandlers[$collection])($fileId);
+        }
     }
 
     public function ready(string $collection, string $fileId, string $ownerId, ?string $uploadedBy = null): void

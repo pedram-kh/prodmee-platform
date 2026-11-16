@@ -10,11 +10,16 @@ use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Models\UserFile;
 use App\Domain\Platform\Services\Exceptions\UploadNotFound;
 use App\Domain\Platform\Storage\ObjectStore;
+use App\Support\Tenancy\CompanyScope;
 use Closure;
 
 /**
  * Files, as other domains use them (STANDARDS §5.1). The caller has already authorized the action
  * with its own policy; a company collection works inside the current company only.
+ *
+ * P2-03 documents: facts about stored documents (never their URLs in lists), a download URL valid
+ * 60 seconds with the checked type and a forced disposition (D5, P7 = A), and the bytes for AI.
+ * `documentsIn` is the one read of another company's files (tenancy.md X5b), for PartnerAccess only.
  */
 final class Files
 {
@@ -30,9 +35,9 @@ final class Files
         return $this->collections->get($name);
     }
 
-    public function requestUpload(string $collection, string $type, int $bytes, string $actorId): UploadTicket
+    public function requestUpload(string $collection, string $type, int $bytes, string $actorId, ?string $originalName = null): UploadTicket
     {
-        return ($this->request)($this->collections->get($collection), $type, $bytes, $actorId);
+        return ($this->request)($this->collections->get($collection), $type, $bytes, $actorId, $originalName);
     }
 
     public function confirmUpload(string $collection, string $uploadId, string $actorId): UploadState
@@ -100,6 +105,72 @@ final class Files
         FileRows::query($this->collections->get($collection))->whereKey($fileId)->where('collection', $collection)->first()?->delete();
     }
 
+    /**
+     * Facts about the current company's documents (company scope), any status.
+     *
+     * @param  list<string>  $fileIds
+     * @return array<string, DocumentFacts>
+     */
+    public function documents(string $collection, array $fileIds): array
+    {
+        if ($fileIds === []) {
+            return [];
+        }
+        $rows = FileRows::query($this->collections->get($collection))
+            ->whereIn('id', array_values(array_unique($fileIds)))->where('collection', $collection)->whereNull('purged_at')->get();
+
+        return $this->facts($rows->all());
+    }
+
+    /**
+     * X5b (tenancy.md): facts about another company's documents, for a shared project only. Called by
+     * Slate's PartnerAccess after it read the grant and the project's links; pinned to that company.
+     *
+     * @param  list<string>  $fileIds
+     * @return array<string, DocumentFacts>
+     */
+    public function documentsIn(string $companyId, string $collection, array $fileIds): array
+    {
+        if ($fileIds === []) {
+            return [];
+        }
+        $rows = CompanyFile::query()->withoutGlobalScope(CompanyScope::class)
+            ->where('company_id', $companyId)->whereIn('id', array_values(array_unique($fileIds)))
+            ->where('collection', $collection)->whereNull('purged_at')->get();
+
+        return $this->facts($rows->all());
+    }
+
+    /**
+     * A download URL for a ready document (P2-03 D5, P7 = A): valid 60 seconds from now, with the
+     * checked type; `inline` only for PDF and images, `attachment` otherwise (and when asked).
+     */
+    public function documentUrl(DocumentFacts $document, bool $download): string
+    {
+        $ttl = config('prodmee.files.document_url_ttl_seconds');
+        /** @var array<string, array{inline: bool, extension: string}> $types */
+        $types = config('prodmee.files.document_types');
+        assert(is_int($ttl));
+        $type = $types[$document->mimeType] ?? throw new UploadNotFound;
+        $name = $document->originalName ?? ('document.'.$type['extension']);
+        $disposition = ($type['inline'] && ! $download ? 'inline' : 'attachment')
+            .'; filename="'.self::asciiName($name).'"; filename*=UTF-8\'\''.rawurlencode($name);
+
+        return $this->store->signedGet($document->key.'/original', $document->mimeType, $disposition, now()->getTimestamp(), $ttl);
+    }
+
+    /** A ready document's bytes (Sícala and auto-fill, in the worker or a turn), or null. */
+    public function documentBytes(DocumentFacts $document): ?string
+    {
+        return $document->ready() ? $this->store->get($document->key.'/original') : null;
+    }
+
+    /** @param  Closure(string): void  $handler  fn(fileId), called when an upload of the collection is rejected */
+    public function onRejected(string $collection, Closure $handler): void
+    {
+        $this->collections->onRejected($collection, $handler);
+    }
+
     /** @param  Closure(string, string, string|null): void  $handler  fn(fileId, ownerId, uploadedBy), called when a file becomes ready */
     public function onReady(string $collection, Closure $handler): void
     {
@@ -110,6 +181,47 @@ final class Files
     public function referencedBy(string $collection, Closure $check): void
     {
         $this->collections->referencedBy($collection, $check);
+    }
+
+    /**
+     * @param  array<int, mixed>  $rows
+     * @return array<string, DocumentFacts>
+     */
+    private function facts(array $rows): array
+    {
+        $facts = [];
+        foreach ($rows as $file) {
+            if (! $file instanceof CompanyFile) {
+                continue;
+            }
+            $meta = $file->meta;
+            $int = fn (string $k) => is_int($meta[$k] ?? null) ? $meta[$k] : null;
+            $facts[$file->id] = new DocumentFacts(
+                $file->id,
+                $file->company_id,
+                $file->status->value,
+                $file->mime_type ?? $file->declared_type,
+                $file->size_bytes,
+                $file->original_name,
+                $int('pages'),
+                ($meta['encrypted'] ?? false) === true,
+                $file->uploaded_by,
+                $file->s3_key,
+                $int('width'),
+                $int('height'),
+                $file->rejection_reason?->value,
+            );
+        }
+
+        return $facts;
+    }
+
+    /** The name for the plain `filename=` (ASCII only, no quotes); `filename*` carries the real one. */
+    private static function asciiName(string $name): string
+    {
+        $ascii = preg_replace('/[^\x20-\x7E]/', '_', $name) ?? 'document';
+
+        return str_replace(['"', '\\'], '_', $ascii);
     }
 
     private function state(UserFile|CompanyFile $file): UploadState

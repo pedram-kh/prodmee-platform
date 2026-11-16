@@ -10,4 +10,8 @@ enum RejectionReason: string
     case WrongType = 'wrong_type';
     case Undecodable = 'undecodable';
     case TooManyPixels = 'too_many_pixels';
+    // P2-03 documents: a damaged or inconsistent file, an Office file with macros, an encrypted archive.
+    case Damaged = 'damaged';
+    case Macros = 'macros';
+    case Encrypted = 'encrypted';
 }
