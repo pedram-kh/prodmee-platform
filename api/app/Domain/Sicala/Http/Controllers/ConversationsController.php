@@ -2,6 +2,7 @@
 
 namespace App\Domain\Sicala\Http\Controllers;
 
+use App\Domain\Sicala\Conversations\Attachments;
 use App\Domain\Sicala\Conversations\Conversations;
 use App\Domain\Sicala\Conversations\ToolRuns;
 use App\Domain\Sicala\Conversations\Transcript;
@@ -42,6 +43,7 @@ final class ConversationsController extends Controller
         private readonly ToolRuns $runs,
         private readonly TurnRunner $turns,
         private readonly Transcript $transcript,
+        private readonly Attachments $attachments,
     ) {}
 
     /**
@@ -115,12 +117,14 @@ final class ConversationsController extends Controller
         $scope = $this->scopes->scope($request);
         $context = $this->scopes->context($request, $scope);
         $found = $this->conversations->find($scope, $conversation);
-        $key = $this->turns->prepare($scope, $found, [ConversationStatus::Idle, ConversationStatus::AwaitingConfirmation]);
         $text = $request->text();
         $screen = $request->screen();
         $projectId = $request->projectId();
+        // P2-03 (D11): checked before the conversation is locked, so a refusal leaves it as it was.
+        $documents = $projectId !== null && $request->documentIds() !== [] && $scope->isCompany() ? $this->attachments->references($projectId, $request->documentIds()) : [];
+        $key = $this->turns->prepare($scope, $found, [ConversationStatus::Idle, ConversationStatus::AwaitingConfirmation]);
 
-        return SicalaStream::response(fn (Emitter $out) => $this->turns->send($scope, $context, $found, $text, $screen, $key, $out, $projectId));
+        return SicalaStream::response(fn (Emitter $out) => $this->turns->send($scope, $context, $found, $text, $screen, $key, $out, $projectId, $documents));
     }
 
     /**

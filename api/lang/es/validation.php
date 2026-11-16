@@ -8,6 +8,7 @@
 return [
     'email' => 'El campo :attribute debe ser una dirección de correo válida.',
     'in' => 'El valor seleccionado en :attribute no es válido.',
+    'required_with' => 'El campo :attribute es obligatorio cuando :values está presente.',
     'integer' => 'El campo :attribute debe ser un número entero.',
     'max' => [
         'array' => 'El campo :attribute no debe tener más de :max elementos.',
@@ -38,6 +39,8 @@ return [
     'different' => 'El campo :attribute debe ser distinto de :other.',
 
     'attributes' => [
+        'documentIds.*' => 'documento',
+        'documentIds' => 'documentos',
         'collection' => 'colección',
         'move' => 'movimiento',
         // P2-01: projects and the Slate's lists.

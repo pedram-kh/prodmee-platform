@@ -19,8 +19,19 @@ final class SendMessageRequest extends FormRequest
             'text' => ['required', 'string', 'min:1', 'max:'.(is_int($max) ? $max : 8000)],
             'screen' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[a-z0-9._-]+$/'],
             // P2-01 (D8): the project on screen; the server adds it to the context only if visible.
-            'projectId' => ['sometimes', 'nullable', 'uuid'],
+            'projectId' => ['sometimes', 'nullable', 'uuid', 'required_with:documentIds'],
+            // P2-03 (D11, P12 = A): documents of that project to read, at most five a message.
+            'documentIds' => ['sometimes', 'array', 'max:5'],
+            'documentIds.*' => ['uuid'],
         ];
+    }
+
+    /** @return list<string> */
+    public function documentIds(): array
+    {
+        $ids = $this->input('documentIds', []);
+
+        return is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
     }
 
     public function text(): string

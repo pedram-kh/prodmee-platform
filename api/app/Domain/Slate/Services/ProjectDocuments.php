@@ -75,6 +75,31 @@ final class ProjectDocuments
         return $file === null || ! in_array($file->status, ['ready', 'processing'], true) ? null : ['document' => $row, 'file' => $file];
     }
 
+    /**
+     * Documents Sícala may read for the current person (P2-03 D11, D6): the project as they see it
+     * (their own company's, or shared with it, X5a), and of the given ids only those in a collection
+     * their audience sees, in the order given. Null when the project is not theirs to see.
+     *
+     * @param  list<string>  $documentIds
+     * @return list<array{id: string, title: string, file: DocumentFacts}>|null
+     */
+    public function readable(string $projectId, array $documentIds): ?array
+    {
+        $project = $this->access->find($projectId) ?? $this->partners->find($projectId);
+        if ($project === null) {
+            return null;
+        }
+        $list = [];
+        foreach ($documentIds as $id) {
+            $found = $this->find($project, $id);
+            if ($found !== null) {
+                $list[] = ['id' => $found['document']->id, 'title' => $found['document']->label ?? $found['file']->originalName ?? 'document', 'file' => $found['file']];
+            }
+        }
+
+        return $list;
+    }
+
     /** Live links in one collection (the per-collection limit, D3). */
     public function count(Project $project, string $collection): int
     {

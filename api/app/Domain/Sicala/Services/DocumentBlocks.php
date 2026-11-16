@@ -27,6 +27,7 @@ final class DocumentBlocks
         $int = fn (string $k): int => is_int($limits[$k] ?? null) ? $limits[$k] : 0;
 
         $blocks = [];
+        $byDocument = [];
         $sent = [];
         $skipped = [];
         $bytes = 0;
@@ -63,14 +64,15 @@ final class DocumentBlocks
 
                 continue;
             }
-            $blocks[] = ['type' => 'text', 'text' => 'Attached document: '.$doc['title']];
-            $blocks[] = $block;
+            $pair = [['type' => 'text', 'text' => 'Attached document: '.$doc['title']], $block];
+            array_push($blocks, ...$pair);
+            $byDocument[$doc['id']] = $pair;
             $sent[] = $doc['id'];
             $bytes += $size;
             $pages += $docPages;
         }
 
-        return new DocumentSelection($blocks, $sent, $skipped);
+        return new DocumentSelection($blocks, $sent, $skipped, $byDocument);
     }
 
     /** Why a document is never sent, or null. */

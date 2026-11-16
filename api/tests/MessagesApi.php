@@ -27,6 +27,10 @@
 | - M12 tool_choice is auto or none (any and tool are 400s on Sonnet 5.5 and Opus 5.5);
 | - M13 output_config.effort is low, medium, high, xhigh or max;
 | - M14 at most 4 cache breakpoints (explicit cache_control blocks plus the top-level one).
+| - M15 (P2-03) a block type the API knows; never Prodmee's own `prodmee_document` reference;
+| - M16 (P2-03) an `image` or `document` block only in a `user` message, with a base64 source of a
+|       media type the API reads (images: JPEG, PNG, GIF, WebP; documents: PDF) and non-empty data
+|       without line breaks; each one follows a text block naming it as attached (C5).
 */
 
 use App\Domain\Sicala\Provider\AnthropicProvider;
@@ -198,6 +202,26 @@ function messagesApiProblems(string $raw): array
             $types[] = $type;
             if ($type === 'text' && jstr(jget($b, 'text')) === '') {
                 $p[] = "M6 messages.{$i}.content.{$j} is an empty text block";
+            }
+            // M15
+            if (! in_array($type, ['text', 'image', 'document', 'tool_use', 'tool_result', 'thinking', 'redacted_thinking'], true)) {
+                $p[] = "M15 messages.{$i}.content.{$j} has an unknown block type ".json_encode($type);
+            }
+            // M16
+            if ($type === 'image' || $type === 'document') {
+                $media = jstr(jget($b, 'source', 'media_type'));
+                $data = jstr(jget($b, 'source', 'data'));
+                $allowed = $type === 'image' ? ['image/jpeg', 'image/png', 'image/gif', 'image/webp'] : ['application/pdf'];
+                if ($role !== 'user') {
+                    $p[] = "M16 messages.{$i}.content.{$j} ({$type}) is not in a user message";
+                }
+                if (jget($b, 'source', 'type') !== 'base64' || ! in_array($media, $allowed, true) || $data === '' || str_contains($data, "\n")) {
+                    $p[] = "M16 messages.{$i}.content.{$j} ({$type}) has no valid base64 source";
+                }
+                $before = $blocks[$j - 1] ?? null;
+                if ($before === null || jget($before, 'type') !== 'text' || ! str_starts_with(jstr(jget($before, 'text')), 'Attached document: ')) {
+                    $p[] = "M16 messages.{$i}.content.{$j} ({$type}) does not follow its \"Attached document:\" text";
+                }
             }
         }
 

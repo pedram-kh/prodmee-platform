@@ -13,10 +13,12 @@ final readonly class DocumentSelection
      * @param  list<array<string, mixed>>  $blocks
      * @param  list<string>  $sent
      * @param  list<array{id: string, name: string, reason: string}>  $skipped
+     * @param  array<string, list<array<string, mixed>>>  $byDocument  each sent document's blocks
      */
     public function __construct(
         public array $blocks,
         public array $sent,
         public array $skipped,
+        public array $byDocument = [],
     ) {}
 }

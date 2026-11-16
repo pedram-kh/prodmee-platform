@@ -8,6 +8,7 @@
 
 return [
     'email' => 'The :attribute field must be a valid email address.',
+    'required_with' => 'The :attribute field is required when :values is present.',
     'in' => 'The selected :attribute is invalid.',
     'integer' => 'The :attribute field must be an integer.',
     'max' => [
@@ -39,6 +40,8 @@ return [
     'different' => 'The :attribute field and :other must be different.',
 
     'attributes' => [
+        'documentIds.*' => 'document',
+        'documentIds' => 'documents',
         'collection' => 'collection',
         'move' => 'move',
         // P2-01: projects and the Slate's lists.

@@ -141,7 +141,9 @@ final class FakeProvider implements ModelProvider
                 continue;
             }
             if (($message['role'] ?? null) === 'user' && is_array($message['content'] ?? null)) {
-                foreach ($message['content'] as $block) {
+                // The person's own text is the message's last text block (P2-03: attached documents
+                // and their "Attached document:" labels come before it).
+                foreach (array_reverse($message['content']) as $block) {
                     if (is_array($block) && ($block['type'] ?? null) === 'text' && is_string($block['text'] ?? null)) {
                         $text = $block['text'];
                         break 2;

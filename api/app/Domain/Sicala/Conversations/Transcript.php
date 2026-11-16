@@ -35,9 +35,12 @@ final class Transcript
                 continue;
             }
             $text = '';
+            $documents = [];
             foreach ($message->content as $block) {
                 if (($block['type'] ?? null) === 'text' && is_string($block['text'] ?? null)) {
                     $text .= $block['text'];
+                } elseif (($block['type'] ?? null) === Attachments::TYPE && is_string($block['document_id'] ?? null)) {
+                    $documents[] = ['id' => $block['document_id'], 'name' => is_string($block['name'] ?? null) ? $block['name'] : ''];
                 }
             }
             $runs = array_map(function (ToolRun $run) use ($context): TranscriptRunView {
@@ -62,6 +65,7 @@ final class Transcript
                 text: $text,
                 createdAt: $message->created_at->toIso8601String(),
                 toolRuns: $runs,
+                documents: $documents,
             );
         }
 

@@ -215,12 +215,18 @@ export interface ToolRunResource {
   summary: ToolRunResourceSummary
 }
 
+export type TranscriptItemResourceDocumentsItem = {
+  id: string
+  name: string
+}
+
 export interface TranscriptItemResource {
   id: string
   role: string
   text: string
   createdAt: string
   toolRuns: ToolRunResource[]
+  documents: TranscriptItemResourceDocumentsItem[]
 }
 
 export interface ConversationDetailResource {
@@ -1317,6 +1323,11 @@ export interface SendMessageRequest {
    * @nullable
    */
   projectId?: string | null
+  /**
+   * P2-03 (D11, P12 = A): documents of that project to read, at most five a message.
+   * @maxItems 5
+   */
+  documentIds?: string[]
 }
 
 /**

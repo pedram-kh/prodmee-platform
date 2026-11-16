@@ -59,7 +59,11 @@ final class TurnRunner
         private readonly UsageWatcher $watcher,
         private readonly TitleWriter $titles,
         private readonly Flags $flags,
+        private readonly Attachments $attachments,
     ) {}
+
+    /** The person is told once a turn which attached documents were not sent (C1). */
+    private bool $reportedNotSent = false;
 
     /**
      * Everything checked before a stream starts, as ordinary HTTP errors: the company's flag, a key,
@@ -102,13 +106,17 @@ final class TurnRunner
         $conversation->save();
     }
 
-    public function send(Scope $scope, ToolContext $context, Conversation $conversation, string $text, ?string $screen, ApiKey $key, Emitter $out, ?string $projectId = null): void
+    /** @param  list<array<string, string>>  $documents  reference blocks (P2-03: Attachments::references) */
+    public function send(Scope $scope, ToolContext $context, Conversation $conversation, string $text, ?string $screen, ApiKey $key, Emitter $out, ?string $projectId = null, array $documents = []): void
     {
-        $this->guarded($conversation, $out, function () use ($scope, $context, $conversation, $text, $screen, $key, $out, $projectId): void {
+        $this->reportedNotSent = false;
+        $this->guarded($conversation, $out, function () use ($scope, $context, $conversation, $text, $screen, $key, $out, $projectId, $documents): void {
             // Open proposals end when the person moves on; their tool calls still need results, in
-            // the same message as the new text, results first.
+            // the same message as the new text, results first. P2-03: attached documents (as
+            // references, expanded at every call) come before the text (C5).
             $closed = $this->runs->supersede($scope, $conversation);
             $content = $closed === [] ? [] : $this->resultsFor($conversation, $closed[0]->message_id);
+            array_push($content, ...$documents);
             $content[] = ['type' => 'text', 'text' => $text];
             $message = $this->conversations->addMessage($conversation, MessageRole::User, $content);
             $this->conversations->addMessage($conversation, MessageRole::Context, $this->context->blocks($scope, $screen, $projectId));
@@ -201,11 +209,17 @@ final class TurnRunner
         $window = config('prodmee.sicala.history_messages');
         $maxTokens = config('prodmee.sicala.max_tokens');
         $effort = config('prodmee.sicala.effort');
+        // P2-03 (D11, C1, C2): attached documents are expanded now, checked again for this person.
+        $expanded = $this->attachments->expand($this->conversations->history($conversation, is_int($window) ? $window : 40));
+        if ($expanded['notSent'] !== [] && ! $this->reportedNotSent) {
+            $out->event('documents.not_sent', ['documents' => $expanded['notSent']]);
+        }
+        $this->reportedNotSent = true;
         $request = new ProviderRequest(
             model: $model,
             key: $key,
             system: SystemPrompt::TEXT,
-            messages: $this->conversations->history($conversation, is_int($window) ? $window : 40),
+            messages: $expanded['messages'],
             tools: $this->tools->definitions($context),
             maxTokens: is_int($maxTokens) ? $maxTokens : 4096,
             effort: is_string($effort) ? $effort : null,
