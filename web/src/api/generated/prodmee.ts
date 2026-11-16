@@ -5354,12 +5354,12 @@ export type V1ProjectsCoverDestroy409 = {
 
 export type V1ProjectsDocumentsIndex200MetaCollectionsItem = {
   key: string
-  types: string
+  types: string | string[]
 }
 
 export type V1ProjectsDocumentsIndex200Meta = {
   collections: V1ProjectsDocumentsIndex200MetaCollectionsItem[]
-  perCollection: string | 0
+  perCollection: number
 }
 
 export type V1ProjectsDocumentsIndex200 = {

@@ -23,6 +23,7 @@ import {
 } from '@/shared/design-system'
 import ProjectChecklist from './ProjectChecklist.vue'
 import ProjectComments from './ProjectComments.vue'
+import ProjectDocuments from './ProjectDocuments.vue'
 import ProjectLinks from './ProjectLinks.vue'
 import ProjectPartners from './ProjectPartners.vue'
 import ProjectPeople from './ProjectPeople.vue'
@@ -225,7 +226,16 @@ async function restore(): Promise<void> {
       }}</PmNotice>
 
       <article class="sheet" data-test="one-pager">
-        <header class="sheet__hero">
+        <header
+          class="sheet__hero"
+          :class="{ 'sheet__hero--cover': project.cover }"
+          :style="
+            project.cover
+              ? { '--pm-cover': `url(${JSON.stringify(project.cover.hero)})` }
+              : undefined
+          "
+          data-test="project-hero"
+        >
           <p class="sheet__eyebrow mono">
             <span>{{ eyebrow }}</span>
             <PmBadge tone="info" dot data-test="project-stage">{{
@@ -300,6 +310,7 @@ async function restore(): Promise<void> {
       <ProjectPeople :project="project" />
       <ProjectPartners v-if="project.can.managePartners" :project="project" @changed="load" />
       <ProjectChecklist :project="project" @changed="project = $event" />
+      <ProjectDocuments :project="project" />
       <ProjectLinks :project="project" @changed="project = $event" />
       <ProjectComments v-if="project.can.comment" :project="project" />
     </template>
@@ -462,5 +473,17 @@ async function restore(): Promise<void> {
   .sheet__grid {
     grid-template-columns: 1fr;
   }
+}
+/* P2-03 (D8): the cover behind the hero, darkened so the title reads in both themes. */
+.sheet__hero--cover {
+  min-height: calc(var(--project-hero-min-h) * 1.4);
+  background:
+    linear-gradient(to top, var(--scrim), transparent),
+    var(--pm-cover) center / cover no-repeat;
+}
+.sheet__hero--cover .sheet__title,
+.sheet__hero--cover .sheet__eyebrow,
+.sheet__hero--cover .sheet__co {
+  color: var(--white);
 }
 </style>

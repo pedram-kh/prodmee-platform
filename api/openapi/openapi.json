@@ -8590,7 +8590,19 @@
                                                                 "type": "string"
                                                             },
                                                             "types": {
-                                                                "type": "string"
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "minItems": 0,
+                                                                        "maxItems": 0
+                                                                    }
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
@@ -8600,17 +8612,7 @@
                                                     }
                                                 },
                                                 "perCollection": {
-                                                    "anyOf": [
-                                                        {
-                                                            "type": "string"
-                                                        },
-                                                        {
-                                                            "type": "integer",
-                                                            "enum": [
-                                                                0
-                                                            ]
-                                                        }
-                                                    ]
+                                                    "type": "integer"
                                                 }
                                             },
                                             "required": [

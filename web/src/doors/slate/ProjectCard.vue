@@ -19,7 +19,7 @@ import { useSlateLabels } from './labels'
  * the padding, the avatars and the budget so nothing is clipped. Externals and read-only partners get the same
  * card with what they may see. The card is a link to the project. Moving: drag it (desktop), Space
  * then arrows (keyboard, handled by the board), or the ⋯ menu (every device; the only way on a
- * phone, P11 = A). Later chunks add the cover and the shared-link icon.
+ * phone, P11 = A). P2-03: the cover as a strip at the top. A later chunk adds the shared-link icon.
  */
 const props = defineProps<{
   project: ProjectResource
@@ -78,6 +78,14 @@ const items = computed<MenuItem[]>(() =>
       @blur="emit('blur')"
       @pointerdown="emit('pointerdown')"
     >
+      <img
+        v-if="project.cover"
+        :src="project.cover.card"
+        alt=""
+        class="card__cover"
+        loading="lazy"
+        data-test="card-cover"
+      />
       <span v-if="kind || project.coprod || project.sharedBy" class="card__head">
         <span v-if="kind || project.coprod" class="card__top">
           <span v-if="kind" class="card__kind mono" data-test="card-kind">{{ kind }}</span>
@@ -168,6 +176,17 @@ const items = computed<MenuItem[]>(() =>
 }
 .card__link[draggable='true'] {
   cursor: grab;
+}
+/* P2-03 (D8): the cover strip, 16:7 like the card variant (640 × 280), inside the card's padding. */
+.card__cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  border-radius: var(--r-md);
+  object-fit: cover;
+}
+.card--movable .card__link > .card__cover:first-child {
+  padding-right: 0;
 }
 .card__head {
   display: grid;

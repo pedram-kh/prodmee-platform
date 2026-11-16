@@ -70,15 +70,10 @@ final class ProjectDocumentsController extends SlateController
             Gate::forUser($user)->allows('removeDocument', [$project, $i['document']]),
         ), $list);
 
-        /** @var array<string, list<string>> $types */
-        $types = config('prodmee.slate.documents.collections');
-        $collections = [];
-        foreach (ProjectAccess::documentCollections($this->access->audience($project)) as $c) {
-            $collections[] = ['key' => $c, 'types' => $types[$c]];
-        }
-        $perCollection = config('prodmee.slate.documents.per_collection');
-
-        return DocumentResource::collection($views)->additional(['meta' => ['collections' => $collections, 'perCollection' => is_int($perCollection) ? $perCollection : 0]]);
+        return DocumentResource::collection($views)->additional(['meta' => [
+            'collections' => $this->collections($this->access->audience($project)),
+            'perCollection' => $this->perCollection(),
+        ]]);
     }
 
     /**
@@ -174,6 +169,30 @@ final class ProjectDocumentsController extends SlateController
             'url' => $this->files->documentUrl($found['file'], $request->boolean('download')),
             'expiresAt' => now()->addSeconds($ttl)->toIso8601ZuluString(),
         ]]);
+    }
+
+    /**
+     * The collections an audience sees, with the types each accepts (D2, D3, D6).
+     *
+     * @return list<array{key: string, types: list<string>}>
+     */
+    private function collections(string $audience): array
+    {
+        /** @var array<string, list<string>> $types */
+        $types = config('prodmee.slate.documents.collections');
+        $list = [];
+        foreach (ProjectAccess::documentCollections($audience) as $c) {
+            $list[] = ['key' => $c, 'types' => $types[$c] ?? []];
+        }
+
+        return $list;
+    }
+
+    private function perCollection(): int
+    {
+        $max = config('prodmee.slate.documents.per_collection');
+
+        return is_int($max) ? $max : 20;
     }
 
     private function found(Project $project, string $id): ProjectDocument

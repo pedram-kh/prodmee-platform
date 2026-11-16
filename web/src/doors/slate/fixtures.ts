@@ -20,6 +20,7 @@ export function card(overrides: Partial<ProjectResource> = {}): ProjectResource 
     checklist: { done: 0, total: 27 },
     people: [],
     peopleCount: 0,
+    cover: null,
     createdAt: '2026-11-15T10:00:00Z',
     updatedAt: '2026-11-15T10:00:00Z',
     archivedAt: null,
@@ -53,6 +54,9 @@ export function detail(overrides: Partial<ProjectDetailResource> = {}): ProjectD
       leave: false,
       archive: true,
       restore: false,
+      manageDocuments: false,
+      removeCover: false,
+      autofill: false,
     },
     ...overrides,
   } as ProjectDetailResource

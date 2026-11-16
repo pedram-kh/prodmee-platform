@@ -384,6 +384,9 @@ describe('the project page sections', () => {
         leave: false,
         archive: false,
         restore: false,
+        manageDocuments: false,
+        removeCover: false,
+        autofill: false,
       },
     })
     vi.mocked(api.v1ProjectsCommentsIndex).mockResolvedValue(

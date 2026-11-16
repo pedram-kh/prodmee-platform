@@ -46,6 +46,12 @@ export const COMPANY_EVENTS = [
   'project.partner_code_failed',
   'project.partner_person_added',
   'project.partner_person_removed',
+  'project.document_added',
+  'project.document_removed',
+  'project.document_relabelled',
+  'project.documents_reordered',
+  'project.cover_set',
+  'project.cover_removed',
   'company.partner_code_rotated',
   'slate.option_created',
   'slate.option_renamed',
@@ -85,5 +91,8 @@ export function activityText(e: ActivityEntryResource, t: T): string {
     item: typeof p['item'] === 'string' ? t(`slate.checklist.item.${p['item']}`) : '',
     done: p['done'] === true ? t('activity.checklist.ticked') : t('activity.checklist.unticked'),
     kind: typeof p['kind'] === 'string' ? t(`activity.kinds.${p['kind']}`) : '',
+    // P2-03: a document's collection.
+    collection:
+      typeof p['collection'] === 'string' ? t(`documents.collections.${p['collection']}`) : '',
   })
 }

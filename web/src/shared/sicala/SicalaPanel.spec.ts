@@ -155,7 +155,14 @@ describe('SicalaPanel', () => {
         data: {
           id: 'c1',
           items: [
-            { id: 'm1', role: 'user', text: 'Who is on my team?', createdAt: '', toolRuns: [] },
+            {
+              id: 'm1',
+              role: 'user',
+              text: 'Who is on my team?',
+              createdAt: '',
+              toolRuns: [],
+              documents: [],
+            },
             {
               id: 'm2',
               role: 'assistant',
@@ -207,6 +214,7 @@ describe('SicalaPanel', () => {
         text: 'I can invite her.',
         createdAt: '',
         toolRuns: [proposal] as never,
+        documents: [],
       },
     ]
     await flushPromises()
@@ -293,6 +301,41 @@ describe('SicalaPanel', () => {
     ;(panel().querySelector('[data-test="sicala-rename-save"]') as HTMLButtonElement).click()
     await flushPromises()
     expect(api.v1CompanySicalaConversationsUpdate).toHaveBeenCalledWith('c9', { title: 'Hiring' })
+    await expectNoA11yViolations(panel())
+  })
+})
+
+// P2-03 (D11, C1): attached documents in the panel.
+describe('SicalaPanel: documents', () => {
+  it('shows the attached documents as chips that can be removed, the documents on a sent message, and what was not sent', async () => {
+    await openPanel()
+    const sicala = useSicalaStore()
+    sicala.attach([{ id: 'd1', name: 'deck.pdf', projectId: 'p1' }])
+    sicala.items = [
+      {
+        id: 'm1',
+        role: 'user',
+        text: 'Read it',
+        createdAt: '',
+        toolRuns: [],
+        documents: [{ id: 'd0', name: 'script.pdf' }],
+      },
+    ]
+    sicala.notSent = [{ documentId: 'd9', name: 'big.pdf', reason: 'too_large' }]
+    await flushPromises()
+
+    expect(panel().querySelector('[data-test="sicala-attached"]')?.textContent).toContain(
+      'deck.pdf',
+    )
+    expect(panel().querySelector('[data-test="sicala-user-documents"]')?.textContent).toContain(
+      'script.pdf',
+    )
+    expect(panel().querySelector('[data-test="sicala-not-sent"]')?.textContent).toContain(
+      'Not sent with this message: big.pdf (too large).',
+    )
+    ;(panel().querySelector('[data-test="sicala-detach-d1"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(panel().querySelector('[data-test="sicala-attached"]')).toBeNull()
     await expectNoA11yViolations(panel())
   })
 })

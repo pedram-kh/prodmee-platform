@@ -99,3 +99,57 @@ describe('sicalaStore', () => {
     expect(sicala.status?.enabled).toBe(false)
   })
 })
+
+// P2-03 (D11, C1, C2): documents attached to a message.
+describe('sicalaStore: documents', () => {
+  it('sends the attached documents with their project, clears them, and keeps what was not sent', async () => {
+    vi.mocked(api.v1MeSicalaConversationsStore).mockResolvedValue(
+      reply(201, { data: { id: 'c1' } }),
+    )
+    vi.mocked(stream.streamSicala).mockImplementation(async (_url, _body, onEvent) => {
+      onEvent({
+        event: 'documents.not_sent',
+        data: { documents: [{ documentId: 'd2', name: 'b.pdf', reason: 'over_turn_budget' }] },
+      })
+      return { status: 200 }
+    })
+    vi.mocked(api.v1MeSicalaConversationsShow).mockResolvedValue(
+      reply(200, { data: { id: 'c1', items: [] } }),
+    )
+    const sicala = useSicalaStore()
+    sicala.attach([
+      { id: 'd1', name: 'a.pdf', projectId: 'p1' },
+      { id: 'd2', name: 'b.pdf', projectId: 'p1' },
+    ])
+
+    await sicala.send('Read both', 'project', null)
+
+    expect(vi.mocked(stream.streamSicala).mock.calls[0]![1]).toEqual({
+      text: 'Read both',
+      screen: 'project',
+      projectId: 'p1',
+      documentIds: ['d1', 'd2'],
+    })
+    expect(sicala.attached).toEqual([])
+    expect(sicala.notSent).toEqual([
+      { documentId: 'd2', name: 'b.pdf', reason: 'over_turn_budget' },
+    ])
+  })
+
+  it('keeps five documents of one project at a time; another project replaces them', () => {
+    const sicala = useSicalaStore()
+    const docs = (project: string, n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        id: `${project}${i}`,
+        name: `${i}`,
+        projectId: project,
+      }))
+
+    expect(sicala.attach(docs('a', 7))).toBe(2)
+    expect(sicala.attached).toHaveLength(5)
+    sicala.attach(docs('b', 1))
+    expect(sicala.attached.map((d) => d.projectId)).toEqual(['b'])
+    sicala.detach('b0')
+    expect(sicala.attached).toEqual([])
+  })
+})

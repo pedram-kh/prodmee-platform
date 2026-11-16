@@ -1,41 +1,108 @@
 {
-  "description": "Sícala's Server-Sent Events (P1-06 review fix F2): every event the API streams and its exact data. The OpenAPI spec cannot describe a text/event-stream, so this file is that contract. api/tests/Feature/Sicala/StreamContractTest.php proves the server emits exactly these events with exactly these fields; web/src/api/sicalaStream.spec.ts proves the client accepts exactly these. A new or changed event fails one side until this file and both sides agree. Types: string, string|null, object<string> (a JSON object whose values are strings).",
+  "description": "Sícala's Server-Sent Events (P1-06 review fix F2): every event the API streams and its exact data. The OpenAPI spec cannot describe a text/event-stream, so this file is that contract. api/tests/Feature/Sicala/StreamContractTest.php proves the server emits exactly these events with exactly these fields; web/src/api/sicalaStream.spec.ts proves the client accepts exactly these. A new or changed event fails one side until this file and both sides agree. Types: string, string|null, object<string> (a JSON object whose values are strings), list<object<string>> (a JSON array of such objects; P2-03).",
   "events": {
     "message.start": {
-      "fields": { "conversationId": "string", "messageId": "string|null" },
-      "example": { "conversationId": "019a8f2e-0000-7000-8000-000000000001", "messageId": "019a8f2e-0000-7000-8000-000000000002" }
+      "fields": {
+        "conversationId": "string",
+        "messageId": "string|null"
+      },
+      "example": {
+        "conversationId": "019a8f2e-0000-7000-8000-000000000001",
+        "messageId": "019a8f2e-0000-7000-8000-000000000002"
+      }
     },
     "text.delta": {
-      "fields": { "text": "string" },
-      "example": { "text": "Here is your team" }
+      "fields": {
+        "text": "string"
+      },
+      "example": {
+        "text": "Here is your team"
+      }
     },
     "tool.status": {
-      "fields": { "runId": "string", "tool": "string", "status": "string" },
-      "example": { "runId": "019a8f2e-0000-7000-8000-000000000003", "tool": "list_team_members", "status": "executed" }
+      "fields": {
+        "runId": "string",
+        "tool": "string",
+        "status": "string"
+      },
+      "example": {
+        "runId": "019a8f2e-0000-7000-8000-000000000003",
+        "tool": "list_team_members",
+        "status": "executed"
+      }
     },
     "tool.proposal": {
-      "fields": { "runId": "string", "tool": "string", "summary": "object<string>" },
+      "fields": {
+        "runId": "string",
+        "tool": "string",
+        "summary": "object<string>"
+      },
       "example": {
         "runId": "019a8f2e-0000-7000-8000-000000000004",
         "tool": "invite_member",
-        "summary": { "email": "lucia@example.test", "name": "Lucía Pérez", "role": "member", "company": "Acme" }
+        "summary": {
+          "email": "lucia@example.test",
+          "name": "Lucía Pérez",
+          "role": "member",
+          "company": "Acme"
+        }
       }
     },
     "tool.result": {
-      "fields": { "runId": "string", "tool": "string", "status": "string", "reason": "string|null", "error": "string|null" },
-      "example": { "runId": "019a8f2e-0000-7000-8000-000000000004", "tool": "invite_member", "status": "executed", "reason": null, "error": null }
+      "fields": {
+        "runId": "string",
+        "tool": "string",
+        "status": "string",
+        "reason": "string|null",
+        "error": "string|null"
+      },
+      "example": {
+        "runId": "019a8f2e-0000-7000-8000-000000000004",
+        "tool": "invite_member",
+        "status": "executed",
+        "reason": null,
+        "error": null
+      }
     },
     "conversation.title": {
-      "fields": { "conversationId": "string", "title": "string" },
-      "example": { "conversationId": "019a8f2e-0000-7000-8000-000000000001", "title": "Inviting Lucía" }
+      "fields": {
+        "conversationId": "string",
+        "title": "string"
+      },
+      "example": {
+        "conversationId": "019a8f2e-0000-7000-8000-000000000001",
+        "title": "Inviting Lucía"
+      }
+    },
+    "documents.not_sent": {
+      "fields": {
+        "documents": "list<object<string>>"
+      },
+      "example": {
+        "documents": [
+          {
+            "documentId": "019a8f2e-0000-7000-8000-000000000005",
+            "name": "budget.csv",
+            "reason": "over_turn_budget"
+          }
+        ]
+      }
     },
     "error": {
-      "fields": { "code": "string" },
-      "example": { "code": "sicala_cap_reached" }
+      "fields": {
+        "code": "string"
+      },
+      "example": {
+        "code": "sicala_cap_reached"
+      }
     },
     "message.end": {
-      "fields": { "status": "string" },
-      "example": { "status": "idle" }
+      "fields": {
+        "status": "string"
+      },
+      "example": {
+        "status": "idle"
+      }
     }
   }
 }

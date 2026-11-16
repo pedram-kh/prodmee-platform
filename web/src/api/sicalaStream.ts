@@ -12,7 +12,7 @@ import { getCompany, getRequestLocale, getToken, notifyUnauthorized, clearToken 
 // contracts/sicala-stream-events.json (P1-06 review fix F2). sicalaStream.spec.ts checks this table
 // against that file, and the API's StreamContractTest checks the server against it, so a new or
 // changed event fails one side until all three agree. The parser accepts nothing else.
-type FieldType = 'string' | 'string|null' | 'object<string>'
+type FieldType = 'string' | 'string|null' | 'object<string>' | 'list<object<string>>'
 
 export const SICALA_STREAM_EVENTS = {
   'message.start': { conversationId: 'string', messageId: 'string|null' },
@@ -27,6 +27,8 @@ export const SICALA_STREAM_EVENTS = {
     error: 'string|null',
   },
   'conversation.title': { conversationId: 'string', title: 'string' },
+  // P2-03 (C1): documents of the person's message that were not sent to Sícala, and why.
+  'documents.not_sent': { documents: 'list<object<string>>' },
   error: { code: 'string' },
   'message.end': { status: 'string' },
 } as const satisfies Record<string, Record<string, FieldType>>
@@ -52,6 +54,8 @@ function ofType(value: unknown, type: FieldType): boolean {
       return typeof value === 'string' || value === null
     case 'object<string>':
       return isObject(value) && Object.values(value).every((v) => typeof v === 'string')
+    case 'list<object<string>>':
+      return Array.isArray(value) && value.every((item) => ofType(item, 'object<string>'))
   }
 }
 

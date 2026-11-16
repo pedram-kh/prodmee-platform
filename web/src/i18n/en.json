@@ -470,7 +470,13 @@
         "partner_left": "{actor} left a co-production of {subject}",
         "partner_code_failed": "{actor} entered a partner code that matched no company for {subject}",
         "partner_person_added": "{actor} added a person to a co-production",
-        "partner_person_removed": "{actor} removed a person from a co-production"
+        "partner_person_removed": "{actor} removed a person from a co-production",
+        "document_added": "{actor} added a document to {collection} on {subject}",
+        "document_removed": "{actor} removed a document from {collection} on {subject}",
+        "document_relabelled": "{actor} renamed a document in {collection} on {subject}",
+        "documents_reordered": "{actor} reordered {collection} on {subject}",
+        "cover_set": "{actor} set the cover of {subject}",
+        "cover_removed": "{actor} removed the cover of {subject}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -534,7 +540,13 @@
         "partner_left": "Partner left",
         "partner_code_failed": "Partner code not recognised",
         "partner_person_added": "Person added to a co-production",
-        "partner_person_removed": "Person removed from a co-production"
+        "partner_person_removed": "Person removed from a co-production",
+        "document_added": "Document added",
+        "document_removed": "Document removed",
+        "document_relabelled": "Document renamed",
+        "documents_reordered": "Documents reordered",
+        "cover_set": "Cover set",
+        "cover_removed": "Cover removed"
       },
       "slate": {
         "option_created": "Format or genre added",
@@ -672,7 +684,21 @@
     },
     "capWarning": "You have used {percent}% of this month's Sícala budget.",
     "capReached": "This month's Sícala budget is used up. It resets on {date}.",
-    "notConfigured": "Sícala is not set up yet. An owner can add an AI key in Settings → Sícala."
+    "notConfigured": "Sícala is not set up yet. An owner can add an AI key in Settings → Sícala.",
+    "documents": {
+      "attached": "Attached documents",
+      "detach": "Remove {name}",
+      "unnamed": "Document",
+      "notSent": "Not sent with this message: {list}.",
+      "reasons": {
+        "over_turn_budget": "over this message’s limit",
+        "too_large": "too large",
+        "too_many_pages": "too many pages",
+        "not_readable": "Sícala cannot read this kind of file",
+        "no_access": "you can no longer open it",
+        "removed": "removed"
+      }
+    }
   },
   "sicalaSettings": {
     "title": "Sícala",
@@ -724,7 +750,8 @@
       "note": "Costs use Anthropic's list prices for each model, including cached tokens. Your invoice is the source of truth.",
       "features": {
         "sicala": "Sícala chat",
-        "sicala_title": "Conversation titles"
+        "sicala_title": "Conversation titles",
+        "autofill": "Auto-fill"
       },
       "deleted": "Deleted user"
     }
@@ -1269,5 +1296,104 @@
     "decline": "Decline",
     "declineTitle": "Decline the invitation?",
     "declineConfirm": "Nothing of “{title}” will be shared. {owner} will see that it was declined."
+  },
+  "documents": {
+    "title": "Documents",
+    "ask": "Ask Sícala ({count})",
+    "loadFailed": "The documents could not be loaded.",
+    "upload": "Upload",
+    "uploading": "Uploading… {percent}%",
+    "checking": "Checking the file…",
+    "processing": "Checking",
+    "uploaded": "{name} uploaded",
+    "removed": "{name} removed",
+    "removeTitle": "Remove this document?",
+    "removeConfirm": "“{name}” will be removed from the project. It is kept for 30 days, then deleted.",
+    "remove": "Remove",
+    "removeLabel": "Remove {name}",
+    "open": "Open {name}",
+    "download": "Download {name}",
+    "discuss": "Discuss {name} with Sícala",
+    "rename": "Rename {name}",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "labelField": "Label",
+    "save": "Save",
+    "cancel": "Cancel",
+    "unnamed": "Untitled document",
+    "pages": "{count} page | {count} pages",
+    "addedBy": "added by {name}",
+    "openFailed": "This document could not be opened. The list was refreshed.",
+    "askLeftOut": "{count} more document did not fit: Sícala reads five at a time. | {count} more documents did not fit: Sícala reads five at a time.",
+    "collections": {
+      "pitch_deck": "Pitch deck",
+      "scripts": "Scripts",
+      "bible": "Series bible",
+      "budget": "Budget",
+      "general": "Files"
+    },
+    "empty": {
+      "pitch_deck": "No pitch deck yet. PDF works best; PowerPoint and Keynote are stored but not read by Sícala.",
+      "scripts": "No scripts yet. One per episode for a series.",
+      "bible": "No series bible yet.",
+      "budget": "No budget documents yet. PDF, images, Excel or CSV.",
+      "general": "No files yet. PDFs and images."
+    },
+    "kinds": {
+      "pdf": "PDF",
+      "image": "IMG",
+      "word": "DOC",
+      "sheet": "XLS",
+      "slides": "PPT",
+      "keynote": "KEY",
+      "csv": "CSV",
+      "file": "FILE"
+    },
+    "errors": {
+      "type": "This collection does not take this kind of file.",
+      "size": "This file is too large (50 MB for a document, 20 MB for an image).",
+      "limit": "A collection can have at most {max} documents.",
+      "failed": "The upload did not go through. Try again.",
+      "timeout": "The file is taking long to check. Refresh the page in a minute.",
+      "rateLimited": "Too many uploads in the last hour. Try again later."
+    },
+    "rejected": {
+      "wrong_type": "This file’s content does not match its type.",
+      "damaged": "This file is damaged or incomplete.",
+      "macros": "Office files with macros are not accepted.",
+      "encrypted": "Encrypted files are not accepted.",
+      "too_large": "This file is too large.",
+      "undecodable": "This image could not be read.",
+      "too_many_pixels": "This image is too large (at most 8,000 pixels a side).",
+      "missing": "The file did not reach storage. Try again.",
+      "failed": "The file was refused."
+    }
+  },
+  "cover": {
+    "title": "Cover",
+    "hint": "JPEG, PNG or WebP, up to {size}. Shown on the board and at the top of the project.",
+    "upload": "Upload cover",
+    "replace": "Replace cover",
+    "remove": "Remove cover",
+    "saved": "Cover saved",
+    "removed": "Cover removed"
+  },
+  "autofill": {
+    "title": "Auto-fill from documents",
+    "text": "Sícala reads up to three of this project’s documents (the pitch deck first) and suggests the fields that are still empty. Review them, then save.",
+    "run": "Auto-fill",
+    "running": "Reading the documents…",
+    "filled": "{count} field filled from your documents. Review and save. | {count} fields filled from your documents. Review and save.",
+    "nothing": "Nothing to fill: the documents said nothing new for the empty fields.",
+    "skipped": "Not read: {name} ({reason})",
+    "errors": {
+      "sicala_disabled": "Sícala is off for this company.",
+      "sicala_not_configured": "Sícala is not set up yet.",
+      "sicala_cap_reached": "This month’s Sícala budget is used up.",
+      "project_archived": "This project is archived. Restore it first.",
+      "no_documents": "Upload a pitch deck, script, PDF or image to this project first.",
+      "failed": "Auto-fill did not work. You can fill the fields yourself.",
+      "timeout": "Auto-fill is taking long. Try again in a minute."
+    }
   }
 }

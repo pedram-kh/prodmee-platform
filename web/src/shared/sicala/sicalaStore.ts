@@ -43,6 +43,23 @@ export interface SicalaStatus {
 
 export type OrbState = 'idle' | 'thinking' | 'responding'
 
+/** A project document attached to the next message (P2-03 D11): sent as an id, read on the server. */
+export interface AttachedDocument {
+  id: string
+  name: string
+  projectId: string
+}
+
+/** A document of the latest message the server did not send to Sícala, and why (C1). */
+export interface NotSentDocument {
+  documentId: string
+  name: string
+  reason: string
+}
+
+/** At most five documents a message (P12 = A). */
+export const MAX_ATTACHED = 5
+
 export const useSicalaStore = defineStore('sicala', () => {
   const company = useCompanyStore()
   const open = ref(false)
@@ -57,6 +74,9 @@ export const useSicalaStore = defineStore('sicala', () => {
   const error = ref<string | null>(null)
   /** A reply finished while the panel was closed (the prototype's notif state). */
   const unseen = ref(false)
+  /** P2-03: the documents attached to the next message, and those of the last one not sent. */
+  const attached = ref<AttachedDocument[]>([])
+  const notSent = ref<NotSentDocument[]>([])
 
   const companyId = computed(() => company.activeId)
   const base = computed(() => (companyId.value ? '/api/v1/company/sicala' : '/api/v1/me/sicala'))
@@ -162,6 +182,9 @@ export const useSicalaStore = defineStore('sicala', () => {
       case 'error':
         error.value = typeof d.code === 'string' ? d.code : 'sicala_error'
         break
+      case 'documents.not_sent':
+        notSent.value = Array.isArray(d.documents) ? (d.documents as NotSentDocument[]) : []
+        break
     }
   }
 
@@ -169,6 +192,7 @@ export const useSicalaStore = defineStore('sicala', () => {
     streaming.value = true
     orb.value = 'thinking'
     error.value = null
+    notSent.value = []
     live.value = null
     try {
       const outcome = await streamSicala(url, body, onEvent)
@@ -198,6 +222,10 @@ export const useSicalaStore = defineStore('sicala', () => {
       error.value = 'sicala_error'
       return
     }
+    // P2-03: attached documents go with this message (their project, whatever is on screen).
+    const documents = attached.value
+    const project = documents[0]?.projectId ?? projectId
+    attached.value = []
     items.value = [
       ...items.value,
       {
@@ -206,12 +234,14 @@ export const useSicalaStore = defineStore('sicala', () => {
         text: trimmed,
         createdAt: new Date().toISOString(),
         toolRuns: [],
+        documents: documents.map((d) => ({ id: d.id, name: d.name })),
       },
     ]
     await stream(`${base.value}/conversations/${id}/messages`, {
       text: trimmed,
       screen,
-      ...(projectId ? { projectId } : {}),
+      ...(project ? { projectId: project } : {}),
+      ...(documents.length ? { documentIds: documents.map((d) => d.id) } : {}),
     })
     void loadConversations()
   }
@@ -224,6 +254,24 @@ export const useSicalaStore = defineStore('sicala', () => {
   function show(): void {
     open.value = true
     unseen.value = false
+  }
+
+  /**
+   * "Discuss with Sícala" and "Ask Sícala" (P2-03 D11): documents of one project for the next
+   * message, at most five; another project's documents replace them. Returns how many did not fit.
+   */
+  function attach(documents: AttachedDocument[]): number {
+    const sameProject = attached.value.filter((d) => d.projectId === documents[0]?.projectId)
+    const merged = [...sameProject]
+    for (const d of documents) if (!merged.some((m) => m.id === d.id)) merged.push(d)
+    attached.value = merged.slice(0, MAX_ATTACHED)
+    view.value = 'chat'
+    show()
+    return Math.max(0, merged.length - MAX_ATTACHED)
+  }
+
+  function detach(id: string): void {
+    attached.value = attached.value.filter((d) => d.id !== id)
   }
 
   function reset(): void {
@@ -246,6 +294,10 @@ export const useSicalaStore = defineStore('sicala', () => {
     orb,
     error,
     unseen,
+    attached,
+    notSent,
+    attach,
+    detach,
     loadStatus,
     loadConversations,
     openConversation,
@@ -266,6 +318,7 @@ function emptyLive(): TranscriptItemResource {
     text: '',
     createdAt: new Date().toISOString(),
     toolRuns: [],
+    documents: [],
   }
 }
 

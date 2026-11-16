@@ -10,7 +10,7 @@ import {
   DialogRoot,
   DialogTitle,
 } from 'reka-ui'
-import { Check, History, Pencil, Plus, Trash2, X, TriangleAlert } from '@lucide/vue'
+import { Check, FileText, History, Pencil, Plus, Trash2, X, TriangleAlert } from '@lucide/vue'
 
 import type { ToolRunResource, TranscriptItemResource } from '@/api/generated/prodmee'
 import { PmButton, PmIcon, PmNotice } from '@/shared/design-system'
@@ -294,6 +294,15 @@ async function remove(id: string): Promise<void> {
               class="sicala-bubble sicala-bubble--user"
               data-test="sicala-user"
             >
+              <span
+                v-if="item.documents?.length"
+                class="sicala-docs sicala-docs--sent"
+                data-test="sicala-user-documents"
+              >
+                <span v-for="d in item.documents" :key="d.id" class="sicala-doc">
+                  <PmIcon :icon="FileText" />{{ d.name || t('sicala.documents.unnamed') }}
+                </span>
+              </span>
               {{ item.text }}
             </div>
             <div v-else class="sicala-reply" data-test="sicala-reply">
@@ -334,7 +343,37 @@ async function remove(id: string): Promise<void> {
           <PmNotice v-if="sicala.error" tone="error" data-test="sicala-error">
             {{ t(`sicala.errors.${sicala.error}`) }}
           </PmNotice>
+          <PmNotice v-if="sicala.notSent.length" tone="warn" data-test="sicala-not-sent">
+            {{
+              t('sicala.documents.notSent', {
+                list: sicala.notSent
+                  .map((d) => `${d.name} (${t(`sicala.documents.reasons.${d.reason}`)})`)
+                  .join(', '),
+              })
+            }}
+          </PmNotice>
         </div>
+
+        <ul
+          v-if="sicala.view === 'chat' && sicala.attached.length"
+          class="sicala-docs sicala-panel__attached"
+          :aria-label="t('sicala.documents.attached')"
+          data-test="sicala-attached"
+        >
+          <li v-for="d in sicala.attached" :key="d.id" class="sicala-doc">
+            <PmIcon :icon="FileText" />
+            <span class="sicala-doc__name">{{ d.name }}</span>
+            <button
+              type="button"
+              class="sicala-doc__remove"
+              :aria-label="t('sicala.documents.detach', { name: d.name })"
+              :data-test="`sicala-detach-${d.id}`"
+              @click="sicala.detach(d.id)"
+            >
+              <PmIcon :icon="X" />
+            </button>
+          </li>
+        </ul>
 
         <form v-if="sicala.view === 'chat'" class="sicala-panel__input" @submit.prevent="submit()">
           <textarea
@@ -362,6 +401,46 @@ async function remove(id: string): Promise<void> {
 </template>
 
 <style>
+/* P2-03: attached documents (chips above the input, and on the person's sent message). */
+.sicala-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sicala-panel__attached {
+  padding: var(--sp-3) var(--sp-5) 0;
+}
+.sicala-docs--sent {
+  margin-bottom: var(--sp-2);
+}
+.sicala-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 100%;
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--hairline) solid var(--border2);
+  border-radius: var(--r-pill);
+  background: var(--card2);
+  color: var(--text2);
+  font-size: var(--fs-xs);
+}
+.sicala-doc__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sicala-doc__remove {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text3);
+  cursor: pointer;
+}
 .sicala-panel {
   position: fixed;
   top: 0;

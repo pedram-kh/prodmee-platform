@@ -470,7 +470,13 @@
         "partner_left": "{actor} dejó una coproducción de {subject}",
         "partner_code_failed": "{actor} introdujo un código de socio que no corresponde a ninguna empresa para {subject}",
         "partner_person_added": "{actor} añadió a una persona a una coproducción",
-        "partner_person_removed": "{actor} quitó a una persona de una coproducción"
+        "partner_person_removed": "{actor} quitó a una persona de una coproducción",
+        "document_added": "{actor} añadió un documento a {collection} en {subject}",
+        "document_removed": "{actor} quitó un documento de {collection} en {subject}",
+        "document_relabelled": "{actor} renombró un documento de {collection} en {subject}",
+        "documents_reordered": "{actor} reordenó {collection} en {subject}",
+        "cover_set": "{actor} puso la portada de {subject}",
+        "cover_removed": "{actor} quitó la portada de {subject}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -534,7 +540,13 @@
         "partner_left": "Socio salió",
         "partner_code_failed": "Código de socio no reconocido",
         "partner_person_added": "Persona añadida a una coproducción",
-        "partner_person_removed": "Persona quitada de una coproducción"
+        "partner_person_removed": "Persona quitada de una coproducción",
+        "document_added": "Documento añadido",
+        "document_removed": "Documento quitado",
+        "document_relabelled": "Documento renombrado",
+        "documents_reordered": "Documentos reordenados",
+        "cover_set": "Portada puesta",
+        "cover_removed": "Portada quitada"
       },
       "slate": {
         "option_created": "Formato o género añadido",
@@ -672,7 +684,21 @@
     },
     "capWarning": "Has usado el {percent} % del presupuesto de Sícala de este mes.",
     "capReached": "El presupuesto de Sícala de este mes se ha agotado. Se renueva el {date}.",
-    "notConfigured": "Sícala aún no está configurada. Un propietario puede añadir una clave de IA en Ajustes → Sícala."
+    "notConfigured": "Sícala aún no está configurada. Un propietario puede añadir una clave de IA en Ajustes → Sícala.",
+    "documents": {
+      "attached": "Documentos adjuntos",
+      "detach": "Quitar {name}",
+      "unnamed": "Documento",
+      "notSent": "No enviados con este mensaje: {list}.",
+      "reasons": {
+        "over_turn_budget": "supera el límite de este mensaje",
+        "too_large": "demasiado grande",
+        "too_many_pages": "demasiadas páginas",
+        "not_readable": "Sícala no puede leer este tipo de archivo",
+        "no_access": "ya no puedes abrirlo",
+        "removed": "quitado"
+      }
+    }
   },
   "sicalaSettings": {
     "title": "Sícala",
@@ -724,7 +750,8 @@
       "note": "Los costes usan los precios de Anthropic para cada modelo, incluidos los tokens en caché. Tu factura es la referencia.",
       "features": {
         "sicala": "Chat de Sícala",
-        "sicala_title": "Títulos de conversaciones"
+        "sicala_title": "Títulos de conversaciones",
+        "autofill": "Autocompletar"
       },
       "deleted": "Usuario eliminado"
     }
@@ -1269,5 +1296,104 @@
     "decline": "Rechazar",
     "declineTitle": "¿Rechazar la invitación?",
     "declineConfirm": "No se compartirá nada de «{title}». {owner} verá que se rechazó."
+  },
+  "documents": {
+    "title": "Documentos",
+    "ask": "Preguntar a Sícala ({count})",
+    "loadFailed": "No se pudieron cargar los documentos.",
+    "upload": "Subir",
+    "uploading": "Subiendo… {percent} %",
+    "checking": "Revisando el archivo…",
+    "processing": "Revisando",
+    "uploaded": "{name} subido",
+    "removed": "{name} quitado",
+    "removeTitle": "¿Quitar este documento?",
+    "removeConfirm": "«{name}» se quitará del proyecto. Se guarda 30 días y luego se elimina.",
+    "remove": "Quitar",
+    "removeLabel": "Quitar {name}",
+    "open": "Abrir {name}",
+    "download": "Descargar {name}",
+    "discuss": "Comentar {name} con Sícala",
+    "rename": "Renombrar {name}",
+    "moveUp": "Subir {name}",
+    "moveDown": "Bajar {name}",
+    "labelField": "Etiqueta",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "unnamed": "Documento sin título",
+    "pages": "{count} página | {count} páginas",
+    "addedBy": "añadido por {name}",
+    "openFailed": "No se pudo abrir este documento. La lista se ha actualizado.",
+    "askLeftOut": "{count} documento más no cabía: Sícala lee cinco a la vez. | {count} documentos más no cabían: Sícala lee cinco a la vez.",
+    "collections": {
+      "pitch_deck": "Dossier",
+      "scripts": "Guiones",
+      "bible": "Biblia de la serie",
+      "budget": "Presupuesto",
+      "general": "Archivos"
+    },
+    "empty": {
+      "pitch_deck": "Aún no hay dossier. Mejor en PDF; PowerPoint y Keynote se guardan, pero Sícala no los lee.",
+      "scripts": "Aún no hay guiones. Uno por episodio en una serie.",
+      "bible": "Aún no hay biblia de la serie.",
+      "budget": "Aún no hay documentos de presupuesto. PDF, imágenes, Excel o CSV.",
+      "general": "Aún no hay archivos. PDF e imágenes."
+    },
+    "kinds": {
+      "pdf": "PDF",
+      "image": "IMG",
+      "word": "DOC",
+      "sheet": "XLS",
+      "slides": "PPT",
+      "keynote": "KEY",
+      "csv": "CSV",
+      "file": "ARCH"
+    },
+    "errors": {
+      "type": "Esta colección no admite este tipo de archivo.",
+      "size": "Este archivo es demasiado grande (50 MB un documento, 20 MB una imagen).",
+      "limit": "Una colección puede tener como máximo {max} documentos.",
+      "failed": "La subida no se completó. Inténtalo de nuevo.",
+      "timeout": "La revisión del archivo tarda. Actualiza la página en un minuto.",
+      "rateLimited": "Demasiadas subidas en la última hora. Inténtalo más tarde."
+    },
+    "rejected": {
+      "wrong_type": "El contenido de este archivo no coincide con su tipo.",
+      "damaged": "Este archivo está dañado o incompleto.",
+      "macros": "No se admiten archivos de Office con macros.",
+      "encrypted": "No se admiten archivos cifrados.",
+      "too_large": "Este archivo es demasiado grande.",
+      "undecodable": "No se pudo leer esta imagen.",
+      "too_many_pixels": "Esta imagen es demasiado grande (como máximo 8000 píxeles por lado).",
+      "missing": "El archivo no llegó al almacenamiento. Inténtalo de nuevo.",
+      "failed": "El archivo fue rechazado."
+    }
+  },
+  "cover": {
+    "title": "Portada",
+    "hint": "JPEG, PNG o WebP, hasta {size}. Se ve en el tablero y arriba del proyecto.",
+    "upload": "Subir portada",
+    "replace": "Cambiar portada",
+    "remove": "Quitar portada",
+    "saved": "Portada guardada",
+    "removed": "Portada quitada"
+  },
+  "autofill": {
+    "title": "Autocompletar desde documentos",
+    "text": "Sícala lee hasta tres documentos del proyecto (primero el dossier) y propone los campos que siguen vacíos. Revísalos y guarda.",
+    "run": "Autocompletar",
+    "running": "Leyendo los documentos…",
+    "filled": "{count} campo completado desde tus documentos. Revisa y guarda. | {count} campos completados desde tus documentos. Revisa y guarda.",
+    "nothing": "Nada que completar: los documentos no decían nada nuevo para los campos vacíos.",
+    "skipped": "No leído: {name} ({reason})",
+    "errors": {
+      "sicala_disabled": "Sícala está desactivada en esta empresa.",
+      "sicala_not_configured": "Sícala aún no está configurada.",
+      "sicala_cap_reached": "El presupuesto de Sícala de este mes se ha agotado.",
+      "project_archived": "Este proyecto está archivado. Restáuralo primero.",
+      "no_documents": "Sube primero un dossier, un guion, un PDF o una imagen a este proyecto.",
+      "failed": "El autocompletado no funcionó. Puedes completar los campos tú.",
+      "timeout": "El autocompletado tarda. Inténtalo de nuevo en un minuto."
+    }
   }
 }

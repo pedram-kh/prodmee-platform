@@ -1,10 +1,13 @@
 <?php
 
 use App\Domain\Sicala\Provider\ProviderFailed;
+use App\Domain\Slate\Models\ProjectDocument;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 use function Pest\Laravel\postJson;
+
+afterEach(fn () => clearStoragePrefixes('company-files/'));
 
 /*
 | F2 (P1-06 review): the streamed events are a contract outside the OpenAPI spec. The one shared
@@ -61,6 +64,8 @@ function ofContractType(mixed $value, string $type): bool
         'string|null' => is_string($value) || $value === null,
         'object<string>' => $value instanceof stdClass
             && array_filter((array) $value, fn (mixed $v) => ! is_string($v)) === [],
+        'list<object<string>>' => is_array($value) && array_is_list($value)
+            && array_filter($value, fn (mixed $v) => ! ofContractType($v, 'object<string>')) === [],
         default => throw new RuntimeException("Unknown contract type {$type}"),
     };
 }
@@ -98,7 +103,7 @@ function contractProblems(array $contract, string $event, mixed $data): array
 
 test('the contract file is well formed: every example matches its own fields', function () {
     $contract = streamContract();
-    expect(array_keys($contract))->toBe(['message.start', 'text.delta', 'tool.status', 'tool.proposal', 'tool.result', 'conversation.title', 'error', 'message.end']);
+    expect(array_keys($contract))->toBe(['message.start', 'text.delta', 'tool.status', 'tool.proposal', 'tool.result', 'conversation.title', 'documents.not_sent', 'error', 'message.end']);
     foreach ($contract as $event => $spec) {
         $example = json_decode((string) json_encode($spec['example']), false);
         expect(contractProblems($contract, $event, $example))->toBe([]);
@@ -132,6 +137,15 @@ test('the server streams exactly the events and fields of the shared contract, a
     $send('Who is on my team?');
     $proposal = $send('Invite Lucía as a member');
     $read(postJson('/api/v1/company/sicala/tool-runs/'.proposalRunId($proposal).'/confirm', [], $headers));
+    // P2-03: a document over the turn's page budget: documents.not_sent.
+    config(['prodmee.sicala.documents.max_pages' => 0]);
+    $project = makeProject($company, ['people' => [$admin]]);
+    app('auth')->forgetGuards();
+    uploadTo($project, $headers, 'general', pdfBytes(), name: 'deck.pdf')->assertStatus(202);
+    $document = inCompany($company, fn () => ProjectDocument::query()->valueOrFail('id'));
+    $fake->queue(['blocks' => [['text' => 'I could not read it.']]]);
+    app('auth')->forgetGuards();
+    $read(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Read this', 'projectId' => $project->id, 'documentIds' => [$document]], $headers));
     // 4. A provider failure: error.
     $fake->failWith = new ProviderFailed('unavailable');
     $send('Again?');

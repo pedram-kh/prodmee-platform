@@ -22,8 +22,10 @@ const props = withDefaults(
     chooseLabel: string
     replaceLabel: string
     removeLabel: string
+    /** P2-03: false hides Remove (a partner sets a project's cover but never removes it). */
+    removable?: boolean
   }>(),
-  { src: null, shape: 'round', progress: 0, error: null, hint: undefined },
+  { src: null, shape: 'round', progress: 0, error: null, hint: undefined, removable: true },
 )
 const emit = defineEmits<{ select: [file: File]; remove: []; cancel: [] }>()
 const { t } = useI18n()
@@ -75,7 +77,7 @@ function onChange(event: Event): void {
           >{{ src ? replaceLabel : chooseLabel }}</PmButton
         >
         <PmButton
-          v-if="src && !busy"
+          v-if="src && !busy && removable"
           variant="ghost"
           size="sm"
           data-test="image-remove"

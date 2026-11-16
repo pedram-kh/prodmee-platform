@@ -28,12 +28,15 @@ import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 import { budgetLabel, choiceBody, choiceValue, useSlateLabels } from './labels'
 import { useChoiceOptions } from './useChoiceOptions'
 import { useSlateStore } from './slateStore'
+import ProjectAutofill from './ProjectAutofill.vue'
+import ProjectCoverEdit from './ProjectCoverEdit.vue'
 
 /*
  * Edit a project (prototype openEdit, 2532-2631), as a page: the one-pager's fields in the
  * prototype's order. The stage is moved on the board or with the Move menu, never here (D4).
- * Later chunks add the cover and auto-fill (P2-03), the owner and co-producing companies and access
- * (P2-02). An archived project cannot be edited (C3: its page says so).
+ * P2-03: auto-fill from documents (the owner's people; it fills only fields still empty in the form,
+ * nothing is saved until the person saves) and the cover, at the top as in the prototype (2542,
+ * 2547). An archived project cannot be edited (C3: its page says so).
  */
 const route = useRoute()
 const router = useRouter()
@@ -114,6 +117,46 @@ const budgets = computed<SelectOption[]>(() => [
   ...(slate.meta?.budgetTiers ?? []).map((c) => ({ value: c, label: budgetLabel(c) })),
 ])
 
+// P2-03 (D9): what auto-fill suggested goes only into fields still empty in the form.
+const filledCount = ref(0)
+const TEXT_FIELDS = [
+  'title',
+  'tagline',
+  'logline',
+  'language',
+  'episodes',
+  'territory',
+  'concept',
+  'whyNow',
+  'references',
+  'participants',
+  'packaging',
+] as const
+function applyFill(suggested: Record<string, string>): void {
+  let n = 0
+  for (const key of TEXT_FIELDS) {
+    const value = suggested[key]
+    if (value && form[key].trim() === '') {
+      form[key] = value
+      n++
+    }
+  }
+  for (const key of ['format', 'genre'] as const) {
+    const code = suggested[key]
+    if (code && form[key] === '') {
+      form[key] = `c:${code}`
+      n++
+    }
+  }
+  filledCount.value = n
+}
+
+/** The cover changed: the project again, the form as it is. */
+async function reloadProject(): Promise<void> {
+  const response = await v1ProjectsShow(id.value)
+  if (response.status === 200) project.value = response.data.data
+}
+
 // P2-02 half 2 (D11, C10): a partner company never sees or sends origin and internal notes.
 const internal = computed(() => project.value?.audience === 'internal')
 
@@ -174,6 +217,19 @@ async function save(): Promise<void> {
       t('slate.project.archivedNoEdit')
     }}</PmNotice>
     <PmCard v-else-if="project">
+      <div v-if="project.can.autofill || project.can.manageDocuments" class="edit__extras">
+        <ProjectAutofill
+          v-if="project.can.autofill"
+          :project-id="project.id"
+          :filled="filledCount"
+          @fill="applyFill"
+        />
+        <ProjectCoverEdit
+          v-if="project.can.manageDocuments"
+          :project="project"
+          @changed="reloadProject"
+        />
+      </div>
       <form class="edit__form" data-test="edit-form" @submit.prevent="save">
         <PmField
           class="edit__wide"
@@ -292,6 +348,11 @@ async function save(): Promise<void> {
 </template>
 
 <style scoped>
+.edit__extras {
+  display: grid;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-6);
+}
 .edit {
   display: grid;
   gap: var(--sp-5);
