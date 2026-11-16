@@ -728,3 +728,28 @@ the budget from them).
   column and 375 px.
 - 03-DATA-MODEL line 94 (the unified `files` design) should be marked superseded when the plan's
   data model lands.
+
+---
+
+## Rulings (Pedram, 2026-11-16)
+
+| Q | Ruling |
+|---|---|
+| Q1 | A — pitch deck, scripts, series bible, budget documents, general files, and the cover; the other buckets in P2-05 |
+| Q2 | **B** — as A, plus Word files (`.docx`) on scripts and the bible, stored but never read by AI |
+| Q3 | A — no versions in P2-03 |
+| Q4 | C — no scanner until the Staging phase; the mitigations are built now |
+| Q5 | A — the I10 table: everyone who sees the project sees every collection, except budget documents for externals |
+| Q6 | A — a partner with edit uploads through setter S7; removes only its own people's uploads; a read partner cannot upload |
+| Q7 | A — the cover is an image upload; a cover from a PDF page in P2-06 |
+| Q8 | A — a button only; empty fields only, format included; nothing saved until the person saves |
+| Q9 | A — the existing Sícala monthly cap and `sicala.enabled` |
+| Q10 | A — Sícala reads project documents only; the paperclip and `place_file` in P2-06 |
+| Q11 | A — a file reference in the message; the block built at send; attached across turns, with caching |
+| Q12 | A — a live-ai chunk |
+| Q13 | A — `project_documents` link table, `projects.cover_file_id`, the audience rule in code |
+| Q14 | A — soft removal; `files:prune` after the retention; archived projects keep their documents read-only |
+| Q15 | A — uploads, removals, label and cover changes logged; downloads not |
+| Q16 | A — owners, admins and members on the project manage documents; externals read |
+
+The kickoff's locked decisions D1–D17 are in `P2-03-plan.md`.
