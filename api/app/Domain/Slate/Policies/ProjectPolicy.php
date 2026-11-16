@@ -72,6 +72,12 @@ final class ProjectPolicy
         return $grant === null || $document->added_as_company_id === $grant->partnerCompanyId;
     }
 
+    /** Remove the cover (P2-03, D8): the owner company's people who manage documents; a partner sets one, never removes it. */
+    public function removeCover(Authenticatable $user, Project $project): bool
+    {
+        return $project->partnerGrant === null && $this->manageDocuments($user, $project);
+    }
+
     /** Read and post internal comments: never an external (P3: the list answers 404 to them). */
     public function comment(Authenticatable $user, Project $project): bool
     {

@@ -6,6 +6,7 @@ use App\Domain\Slate\Actions\ArchiveProject;
 use App\Domain\Slate\Actions\CreateProject;
 use App\Domain\Slate\Actions\MoveProjectStage;
 use App\Domain\Slate\Actions\PartnerWrite;
+use App\Domain\Slate\Actions\ProjectCover;
 use App\Domain\Slate\Actions\UpdateProject;
 use App\Domain\Slate\Exceptions\ProjectArchived;
 use App\Domain\Slate\Exceptions\StageConflict;
@@ -44,7 +45,7 @@ final class ProjectsController extends SlateController
      * Owners and admins see every project; members and externals the ones they are on. Each card
      * has its first four people and their count.
      */
-    public function index(ListProjectsRequest $request, ProjectQuery $projects, ProjectPeople $people, PartnerAccess $partners, ProjectAccess $access, Companies $companies): AnonymousResourceCollection
+    public function index(ListProjectsRequest $request, ProjectQuery $projects, ProjectPeople $people, PartnerAccess $partners, ProjectAccess $access, Companies $companies, ProjectCover $covers): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Project::class);
         $filters = ['people' => $request->people()];
@@ -65,6 +66,7 @@ final class ProjectsController extends SlateController
             $access->audience($p),
             $p->partnerGrant === null ? null : ['id' => $p->company_id, 'name' => $owners[$p->company_id] ?? ''],
             $p->partnerGrant !== null || isset($marked[$p->id]),
+            $covers->urls($p),
         ), $items);
 
         return ProjectResource::collection($cards)->additional(['meta' => ['nextCursor' => $page->nextCursor()?->encode()]]);

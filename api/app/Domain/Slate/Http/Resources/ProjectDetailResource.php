@@ -18,7 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ProjectDetailResource extends JsonResource
 {
-    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, partnership: array{id: string, access: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, language: string|null, episodes: string|null, territory: string|null, logline: string|null, tagline: string|null, concept: string|null, whyNow: string|null, references: string|null, participants: string|null, packaging: string|null, notes: string|null, createdBy: array{id: string, name: string}|null, checklist: array{done: int, total: int, items: AnonymousResourceCollection}, links: AnonymousResourceCollection, commentCount: int, createdAt: string, updatedAt: string, archivedAt: string|null, can: array{update: bool, comment: bool, managePeople: bool, managePartners: bool, managePartnerPeople: bool, leave: bool, archive: bool, restore: bool}} */
+    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, partnership: array{id: string, access: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, language: string|null, episodes: string|null, territory: string|null, logline: string|null, tagline: string|null, concept: string|null, whyNow: string|null, references: string|null, participants: string|null, packaging: string|null, notes: string|null, createdBy: array{id: string, name: string}|null, checklist: array{done: int, total: int, items: AnonymousResourceCollection}, links: AnonymousResourceCollection, commentCount: int, createdAt: string, updatedAt: string, archivedAt: string|null, cover: array{card: string, hero: string}|null, can: array{update: bool, comment: bool, managePeople: bool, managePartners: bool, managePartnerPeople: bool, leave: bool, archive: bool, restore: bool, manageDocuments: bool, removeCover: bool}} */
     public function toArray(Request $request): array
     {
         $d = $this->resource;
@@ -61,6 +61,7 @@ final class ProjectDetailResource extends JsonResource
             'createdAt' => $p->created_at->toIso8601ZuluString(),
             'updatedAt' => $p->updated_at->toIso8601ZuluString(),
             'archivedAt' => $p->deleted_at?->toIso8601ZuluString(),
+            'cover' => $d->cover === null ? null : ['card' => $d->cover->sm, 'hero' => $d->cover->lg],
             'can' => $d->can,
         ];
     }

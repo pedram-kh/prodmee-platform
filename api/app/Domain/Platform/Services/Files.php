@@ -35,9 +35,12 @@ final class Files
         return $this->collections->get($name);
     }
 
-    public function requestUpload(string $collection, string $type, int $bytes, string $actorId, ?string $originalName = null): UploadTicket
+    /**
+     * @param  array<string, string>  $context  given back to the collection's ready handler (P2-03: a cover's project)
+     */
+    public function requestUpload(string $collection, string $type, int $bytes, string $actorId, ?string $originalName = null, array $context = []): UploadTicket
     {
-        return ($this->request)($this->collections->get($collection), $type, $bytes, $actorId, $originalName);
+        return ($this->request)($this->collections->get($collection), $type, $bytes, $actorId, $originalName, $context);
     }
 
     public function confirmUpload(string $collection, string $uploadId, string $actorId): UploadState
@@ -171,7 +174,7 @@ final class Files
         $this->collections->onRejected($collection, $handler);
     }
 
-    /** @param  Closure(string, string, string|null): void  $handler  fn(fileId, ownerId, uploadedBy), called when a file becomes ready */
+    /** @param  Closure(string, string, string|null, array<string, string>): void  $handler  fn(fileId, ownerId, uploadedBy, context), called when a file becomes ready */
     public function onReady(string $collection, Closure $handler): void
     {
         $this->collections->onReady($collection, $handler);

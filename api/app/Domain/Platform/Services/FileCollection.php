@@ -12,7 +12,7 @@ final readonly class FileCollection
     /**
      * @param  'user'|'company'  $owner
      * @param  list<string>  $types
-     * @param  array<string, array{0: int, 1: 'cover'|'fit'}>  $variants
+     * @param  array<string, array{0: int, 1: 'cover'|'fit', 2?: int}>  $variants  [size, mode, box height?]
      * @param  'image'|'document'  $kind
      * @param  array<string, int>  $typeMaxBytes
      */

@@ -3,6 +3,7 @@
 namespace App\Domain\Slate\Http\Resources;
 
 use App\Domain\Identity\Services\AccountRef;
+use App\Domain\Platform\Services\ImageUrls;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectChecklistItem;
 use App\Domain\Slate\Models\ProjectLink;
@@ -19,7 +20,7 @@ final readonly class ProjectDetail
      * @param  list<ProjectLink>  $links
      * @param  array<string, AccountRef>  $people
      * @param  'internal'|'external'|'partner_read'|'partner_edit'  $audience
-     * @param  array{update: bool, comment: bool, managePeople: bool, managePartners: bool, managePartnerPeople: bool, leave: bool, archive: bool, restore: bool}  $can
+     * @param  array{update: bool, comment: bool, managePeople: bool, managePartners: bool, managePartnerPeople: bool, leave: bool, archive: bool, restore: bool, manageDocuments: bool, removeCover: bool}  $can
      * @param  array{id: string, name: string}|null  $sharedBy
      * @param  array{id: string, access: string}|null  $partnership
      */
@@ -34,5 +35,6 @@ final readonly class ProjectDetail
         public ?array $sharedBy = null,
         public ?array $partnership = null,
         public bool $coprod = false,
+        public ?ImageUrls $cover = null,
     ) {}
 }

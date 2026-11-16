@@ -71,11 +71,11 @@ final class ProcessUpload
         $file->forceFill([
             'status' => FileStatus::Ready,
             'mime_type' => 'image/webp',
-            'meta' => ['width' => $result['width'], 'height' => $result['height'], 'variants' => array_keys($result['variants'])],
+            'meta' => ['width' => $result['width'], 'height' => $result['height'], 'variants' => array_keys($result['variants'])] + self::context($file),
             'processed_at' => now(),
         ])->save();
 
-        $this->collections->ready($file->collection, $file->id, FileRows::ownerId($file), $file->uploaded_by);
+        $this->collections->ready($file->collection, $file->id, FileRows::ownerId($file), $file->uploaded_by, self::contextOf($file));
     }
 
     private function document(UserFile|CompanyFile $file, FileCollection $collection, string $bytes): void
@@ -97,11 +97,27 @@ final class ProcessUpload
             'mime_type' => $file->declared_type,
             'size_bytes' => strlen($bytes),
             'checksum' => hash('sha256', $bytes),
-            'meta' => ['original' => true] + $meta,
+            'meta' => ['original' => true] + $meta + self::context($file),
             'processed_at' => now(),
         ])->save();
 
-        $this->collections->ready($file->collection, $file->id, FileRows::ownerId($file), $file->uploaded_by);
+        $this->collections->ready($file->collection, $file->id, FileRows::ownerId($file), $file->uploaded_by, self::contextOf($file));
+    }
+
+    /** @return array{context?: array<string, string>} */
+    private static function context(UserFile|CompanyFile $file): array
+    {
+        $context = self::contextOf($file);
+
+        return $context === [] ? [] : ['context' => $context];
+    }
+
+    /** @return array<string, string> */
+    private static function contextOf(UserFile|CompanyFile $file): array
+    {
+        $context = $file->meta['context'] ?? [];
+
+        return is_array($context) ? array_filter($context, fn ($v, $k) => is_string($k) && is_string($v), ARRAY_FILTER_USE_BOTH) : [];
     }
 
     private function reject(UserFile|CompanyFile $file, RejectionReason $reason): void

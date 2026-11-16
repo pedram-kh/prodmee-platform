@@ -43,6 +43,16 @@ return [
             'max_side' => 8000,
             'variants' => ['lg' => [512, 'fit'], 'sm' => [128, 'fit']],
         ],
+        // A project's cover (Slate, P2-03 D8, P9 = A): `sm` the card's 640 × 280 strip (cropped), `lg`
+        // the one-pager's hero within 1,600 × 900. 20 MB.
+        'project_cover' => [
+            'owner' => 'company',
+            'types' => $images,
+            'max_bytes' => 20 * 1024 * 1024,
+            'max_pixels' => 40_000_000,
+            'max_side' => 8000,
+            'variants' => ['lg' => [1600, 'fit', 900], 'sm' => [640, 'cover', 280]],
+        ],
         // A project's documents (Slate, P2-03 D2, D3; P1 = A: one storage collection, the kind on
         // the link). 50 MB a document, 20 MB an image; kept as uploaded (P6 = A).
         'project_document' => [

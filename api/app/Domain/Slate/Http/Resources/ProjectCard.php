@@ -2,6 +2,7 @@
 
 namespace App\Domain\Slate\Http\Resources;
 
+use App\Domain\Platform\Services\ImageUrls;
 use App\Domain\Slate\Models\Project;
 
 /**
@@ -23,5 +24,6 @@ final readonly class ProjectCard
         public string $audience = 'internal',
         public ?array $sharedBy = null,
         public bool $coprod = false,
+        public ?ImageUrls $cover = null,
     ) {}
 }

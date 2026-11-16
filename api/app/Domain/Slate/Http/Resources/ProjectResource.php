@@ -11,13 +11,14 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * A project as a card or a row of the list (P2-01, D5, D6): what the board and the list show.
  * `checklist.done` counts ticked items; `archivedAt` is set for an archived project. For an
  * external (`audience: external`, P2-02 D5) `origin` and `budgetTier` are null. `people`: the
- * first four people on the project and `peopleCount` all of them (P8).
+ * first four people on the project and `peopleCount` all of them (P8). `cover` (P2-03): the card's
+ * strip and the hero image, short-lived URLs, or null.
  *
  * @property-read ProjectCard $resource
  */
 final class ProjectResource extends JsonResource
 {
-    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, createdAt: string, updatedAt: string, archivedAt: string|null} */
+    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, cover: array{card: string, hero: string}|null, createdAt: string, updatedAt: string, archivedAt: string|null} */
     public function toArray(Request $request): array
     {
         $card = $this->resource;
@@ -42,6 +43,7 @@ final class ProjectResource extends JsonResource
             'checklist' => ['done' => is_numeric($done) ? (int) $done : 0, 'total' => 27],
             'people' => ProjectPersonResource::collection($card->people),
             'peopleCount' => $card->peopleCount,
+            'cover' => $card->cover === null ? null : ['card' => $card->cover->sm, 'hero' => $card->cover->lg],
             'createdAt' => $p->created_at->toIso8601ZuluString(),
             'updatedAt' => $p->updated_at->toIso8601ZuluString(),
             'archivedAt' => $p->deleted_at?->toIso8601ZuluString(),

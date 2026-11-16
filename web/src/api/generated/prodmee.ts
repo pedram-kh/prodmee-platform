@@ -257,6 +257,27 @@ export interface ConversationResource {
   createdAt: string
 }
 
+export type CoverUploadRequestContentType =
+  (typeof CoverUploadRequestContentType)[keyof typeof CoverUploadRequestContentType]
+
+export const CoverUploadRequestContentType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const
+
+/**
+ * Asking to upload a project's cover: JPEG, PNG or WebP, up to 20 MB (P2-03, D8).
+ */
+export interface CoverUploadRequest {
+  contentType: CoverUploadRequestContentType
+  /**
+   * @minimum 1
+   * @maximum 20971520
+   */
+  sizeBytes: number
+}
+
 /**
  * @nullable
  */
@@ -892,6 +913,14 @@ export type ProjectDetailResourceChecklist = {
   items: ChecklistTickResource[]
 }
 
+/**
+ * @nullable
+ */
+export type ProjectDetailResourceCover = {
+  card: string
+  hero: string
+} | null
+
 export type ProjectDetailResourceCan = {
   update: boolean
   comment: boolean
@@ -901,6 +930,8 @@ export type ProjectDetailResourceCan = {
   leave: boolean
   archive: boolean
   restore: boolean
+  manageDocuments: boolean
+  removeCover: boolean
 }
 
 export interface ProjectDetailResource {
@@ -953,6 +984,8 @@ export interface ProjectDetailResource {
   updatedAt: string
   /** @nullable */
   archivedAt: string | null
+  /** @nullable */
+  cover: ProjectDetailResourceCover
   can: ProjectDetailResourceCan
 }
 
@@ -1190,6 +1223,14 @@ export type ProjectResourceChecklist = {
   total: 27
 }
 
+/**
+ * @nullable
+ */
+export type ProjectResourceCover = {
+  card: string
+  hero: string
+} | null
+
 export interface ProjectResource {
   id: string
   title: string
@@ -1214,6 +1255,8 @@ export interface ProjectResource {
   checklist: ProjectResourceChecklist
   people: ProjectPersonResource[]
   peopleCount: number
+  /** @nullable */
+  cover: ProjectResourceCover
   createdAt: string
   updatedAt: string
   /** @nullable */
@@ -4965,6 +5008,258 @@ export type V1MeProfilePhotoUploadsShow404 = {
 
 export type V1ProfilesShow200 = {
   data: ProfileResource
+}
+
+export type V1ProjectsCoverUpload201 = {
+  data: UploadTicketResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverUpload403ErrorCode =
+  (typeof V1ProjectsCoverUpload403ErrorCode)[keyof typeof V1ProjectsCoverUpload403ErrorCode]
+
+export const V1ProjectsCoverUpload403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsCoverUpload403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverUpload403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverUpload403 = {
+  error: V1ProjectsCoverUpload403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverUpload409ErrorCode =
+  (typeof V1ProjectsCoverUpload409ErrorCode)[keyof typeof V1ProjectsCoverUpload409ErrorCode]
+
+export const V1ProjectsCoverUpload409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsCoverUpload409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverUpload409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverUpload409 = {
+  error: V1ProjectsCoverUpload409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverUpload429ErrorCode =
+  (typeof V1ProjectsCoverUpload429ErrorCode)[keyof typeof V1ProjectsCoverUpload429ErrorCode]
+
+export const V1ProjectsCoverUpload429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1ProjectsCoverUpload429Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverUpload429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverUpload429 = {
+  error: V1ProjectsCoverUpload429Error
+}
+
+export type V1ProjectsCoverConfirm202 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverConfirm403ErrorCode =
+  (typeof V1ProjectsCoverConfirm403ErrorCode)[keyof typeof V1ProjectsCoverConfirm403ErrorCode]
+
+export const V1ProjectsCoverConfirm403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsCoverConfirm403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverConfirm403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverConfirm403 = {
+  error: V1ProjectsCoverConfirm403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverConfirm404ErrorCode =
+  (typeof V1ProjectsCoverConfirm404ErrorCode)[keyof typeof V1ProjectsCoverConfirm404ErrorCode]
+
+export const V1ProjectsCoverConfirm404ErrorCode = {
+  not_found: 'not_found',
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1ProjectsCoverConfirm404Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverConfirm404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverConfirm404 = {
+  error: V1ProjectsCoverConfirm404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverConfirm409ErrorCode =
+  (typeof V1ProjectsCoverConfirm409ErrorCode)[keyof typeof V1ProjectsCoverConfirm409ErrorCode]
+
+export const V1ProjectsCoverConfirm409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsCoverConfirm409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverConfirm409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverConfirm409 = {
+  error: V1ProjectsCoverConfirm409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverConfirm422ErrorCode =
+  (typeof V1ProjectsCoverConfirm422ErrorCode)[keyof typeof V1ProjectsCoverConfirm422ErrorCode]
+
+export const V1ProjectsCoverConfirm422ErrorCode = {
+  upload_missing: 'upload_missing',
+  upload_too_large: 'upload_too_large',
+  upload_wrong_type: 'upload_wrong_type',
+} as const
+
+export type V1ProjectsCoverConfirm422Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverConfirm422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverConfirm422 = {
+  error: V1ProjectsCoverConfirm422Error
+}
+
+export type V1ProjectsCoverUploadState200 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverUploadState403ErrorCode =
+  (typeof V1ProjectsCoverUploadState403ErrorCode)[keyof typeof V1ProjectsCoverUploadState403ErrorCode]
+
+export const V1ProjectsCoverUploadState403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsCoverUploadState403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverUploadState403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverUploadState403 = {
+  error: V1ProjectsCoverUploadState403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverUploadState404ErrorCode =
+  (typeof V1ProjectsCoverUploadState404ErrorCode)[keyof typeof V1ProjectsCoverUploadState404ErrorCode]
+
+export const V1ProjectsCoverUploadState404ErrorCode = {
+  not_found: 'not_found',
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1ProjectsCoverUploadState404Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverUploadState404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverUploadState404 = {
+  error: V1ProjectsCoverUploadState404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverDestroy403ErrorCode =
+  (typeof V1ProjectsCoverDestroy403ErrorCode)[keyof typeof V1ProjectsCoverDestroy403ErrorCode]
+
+export const V1ProjectsCoverDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsCoverDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverDestroy403 = {
+  error: V1ProjectsCoverDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverDestroy409ErrorCode =
+  (typeof V1ProjectsCoverDestroy409ErrorCode)[keyof typeof V1ProjectsCoverDestroy409ErrorCode]
+
+export const V1ProjectsCoverDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsCoverDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverDestroy409 = {
+  error: V1ProjectsCoverDestroy409Error
 }
 
 export type V1ProjectsDocumentsIndex200MetaCollectionsItem = {
@@ -11441,6 +11736,273 @@ export const v1ProfilesShow = async (
   return apiFetch<v1ProfilesShowResponse>(getV1ProfilesShowUrl(user), {
     ...options,
     method: 'GET',
+  })
+}
+
+export type v1ProjectsCoverUploadResponse201 = {
+  data: V1ProjectsCoverUpload201
+  status: 201
+}
+
+export type v1ProjectsCoverUploadResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsCoverUploadResponse403 = {
+  data: V1ProjectsCoverUpload403
+  status: 403
+}
+
+export type v1ProjectsCoverUploadResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsCoverUploadResponse409 = {
+  data: V1ProjectsCoverUpload409
+  status: 409
+}
+
+export type v1ProjectsCoverUploadResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsCoverUploadResponse429 = {
+  data: V1ProjectsCoverUpload429
+  status: 429
+}
+
+export type v1ProjectsCoverUploadResponseSuccess = v1ProjectsCoverUploadResponse201 & {
+  headers: Headers
+}
+export type v1ProjectsCoverUploadResponseError = (
+  | v1ProjectsCoverUploadResponse401
+  | v1ProjectsCoverUploadResponse403
+  | v1ProjectsCoverUploadResponse404
+  | v1ProjectsCoverUploadResponse409
+  | v1ProjectsCoverUploadResponse422
+  | v1ProjectsCoverUploadResponse429
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsCoverUploadResponse =
+  v1ProjectsCoverUploadResponseSuccess | v1ProjectsCoverUploadResponseError
+
+export const getV1ProjectsCoverUploadUrl = (project: string) => {
+  return `/api/v1/projects/${project}/cover/uploads`
+}
+
+/**
+ * @summary Ask to upload a new cover. Post `fields` and then the file to `url`, then confirm
+ */
+export const v1ProjectsCoverUpload = async (
+  project: string,
+  coverUploadRequest: CoverUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsCoverUploadResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsCoverUploadResponse>(getV1ProjectsCoverUploadUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(coverUploadRequest),
+  })
+}
+
+export type v1ProjectsCoverConfirmResponse202 = {
+  data: V1ProjectsCoverConfirm202
+  status: 202
+}
+
+export type v1ProjectsCoverConfirmResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsCoverConfirmResponse403 = {
+  data: V1ProjectsCoverConfirm403
+  status: 403
+}
+
+export type v1ProjectsCoverConfirmResponse404 = {
+  data: V1ProjectsCoverConfirm404
+  status: 404
+}
+
+export type v1ProjectsCoverConfirmResponse409 = {
+  data: V1ProjectsCoverConfirm409
+  status: 409
+}
+
+export type v1ProjectsCoverConfirmResponse422 = {
+  data: V1ProjectsCoverConfirm422
+  status: 422
+}
+
+export type v1ProjectsCoverConfirmResponseSuccess = v1ProjectsCoverConfirmResponse202 & {
+  headers: Headers
+}
+export type v1ProjectsCoverConfirmResponseError = (
+  | v1ProjectsCoverConfirmResponse401
+  | v1ProjectsCoverConfirmResponse403
+  | v1ProjectsCoverConfirmResponse404
+  | v1ProjectsCoverConfirmResponse409
+  | v1ProjectsCoverConfirmResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsCoverConfirmResponse =
+  v1ProjectsCoverConfirmResponseSuccess | v1ProjectsCoverConfirmResponseError
+
+export const getV1ProjectsCoverConfirmUrl = (project: string, upload: string) => {
+  return `/api/v1/projects/${project}/cover/uploads/${upload}/confirm`
+}
+
+/**
+ * @summary Confirm the cover reached storage. It is checked, then processed; poll until `ready`
+ */
+export const v1ProjectsCoverConfirm = async (
+  project: string,
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsCoverConfirmResponse> => {
+  return apiFetch<v1ProjectsCoverConfirmResponse>(getV1ProjectsCoverConfirmUrl(project, upload), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1ProjectsCoverUploadStateResponse200 = {
+  data: V1ProjectsCoverUploadState200
+  status: 200
+}
+
+export type v1ProjectsCoverUploadStateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsCoverUploadStateResponse403 = {
+  data: V1ProjectsCoverUploadState403
+  status: 403
+}
+
+export type v1ProjectsCoverUploadStateResponse404 = {
+  data: V1ProjectsCoverUploadState404
+  status: 404
+}
+
+export type v1ProjectsCoverUploadStateResponseSuccess = v1ProjectsCoverUploadStateResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsCoverUploadStateResponseError = (
+  | v1ProjectsCoverUploadStateResponse401
+  | v1ProjectsCoverUploadStateResponse403
+  | v1ProjectsCoverUploadStateResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsCoverUploadStateResponse =
+  v1ProjectsCoverUploadStateResponseSuccess | v1ProjectsCoverUploadStateResponseError
+
+export const getV1ProjectsCoverUploadStateUrl = (project: string, upload: string) => {
+  return `/api/v1/projects/${project}/cover/uploads/${upload}`
+}
+
+/**
+ * @summary Where your cover upload stands: pending, processing, ready or rejected
+ */
+export const v1ProjectsCoverUploadState = async (
+  project: string,
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsCoverUploadStateResponse> => {
+  return apiFetch<v1ProjectsCoverUploadStateResponse>(
+    getV1ProjectsCoverUploadStateUrl(project, upload),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1ProjectsCoverDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1ProjectsCoverDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsCoverDestroyResponse403 = {
+  data: V1ProjectsCoverDestroy403
+  status: 403
+}
+
+export type v1ProjectsCoverDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsCoverDestroyResponse409 = {
+  data: V1ProjectsCoverDestroy409
+  status: 409
+}
+
+export type v1ProjectsCoverDestroyResponseSuccess = v1ProjectsCoverDestroyResponse204 & {
+  headers: Headers
+}
+export type v1ProjectsCoverDestroyResponseError = (
+  | v1ProjectsCoverDestroyResponse401
+  | v1ProjectsCoverDestroyResponse403
+  | v1ProjectsCoverDestroyResponse404
+  | v1ProjectsCoverDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsCoverDestroyResponse =
+  v1ProjectsCoverDestroyResponseSuccess | v1ProjectsCoverDestroyResponseError
+
+export const getV1ProjectsCoverDestroyUrl = (project: string) => {
+  return `/api/v1/projects/${project}/cover`
+}
+
+/**
+ * @summary Remove the cover (the owner company's people)
+ */
+export const v1ProjectsCoverDestroy = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsCoverDestroyResponse> => {
+  return apiFetch<v1ProjectsCoverDestroyResponse>(getV1ProjectsCoverDestroyUrl(project), {
+    ...options,
+    method: 'DELETE',
   })
 }
 

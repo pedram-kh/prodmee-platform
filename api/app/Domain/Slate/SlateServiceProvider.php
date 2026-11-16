@@ -3,6 +3,7 @@
 namespace App\Domain\Slate;
 
 use App\Domain\Platform\Services\Files;
+use App\Domain\Slate\Actions\ProjectCover;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Slate\Models\ProjectOption;
@@ -42,6 +43,9 @@ class SlateServiceProvider extends ServiceProvider
         $files->onRejected(ProjectDocuments::FILES, function (string $fileId): void {
             ProjectDocument::query()->where('file_id', $fileId)->first()?->delete();
         });
+        $cover = $this->app->make(ProjectCover::class);
+        $files->onReady(ProjectCover::COLLECTION, $cover->ready(...));
+        $files->referencedBy(ProjectCover::COLLECTION, $cover->inUse(...));
         $files->referencedBy(ProjectDocuments::FILES, function (array $fileIds): array {
             /** @var list<string> $ids */
             $ids = ProjectDocument::query()->whereIn('file_id', $fileIds)->pluck('file_id')->all();

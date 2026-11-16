@@ -56,8 +56,8 @@ final class ImageProcessor
         $height = imagesy($image);
 
         $variants = [];
-        foreach ($collection->variants as $name => [$size, $mode]) {
-            $variants[$name] = $this->encode($this->resize($image, $size, $mode), $quality);
+        foreach ($collection->variants as $name => $variant) {
+            $variants[$name] = $this->encode($this->resize($image, $variant[0], $variant[1], $variant[2] ?? null), $quality);
         }
 
         return ['width' => $width, 'height' => $height, 'variants' => $variants];
@@ -98,12 +98,27 @@ final class ImageProcessor
         return $rotated instanceof GdImage ? $rotated : $image;
     }
 
-    /** cover: a centred square of at most $size; fit: within $size × $size, aspect kept. Never upscales. */
-    private function resize(GdImage $image, int $size, string $mode): GdImage
+    /**
+     * cover: a centred square of at most $size; fit: within $size × $size, aspect kept. With a box
+     * height (P2-03, a project's cover): cover crops the centred region of the box's aspect and
+     * scales it to at most $size × $boxHeight; fit stays within $size × $boxHeight. Never upscales.
+     */
+    private function resize(GdImage $image, int $size, string $mode, ?int $boxHeight = null): GdImage
     {
         $width = imagesx($image);
         $height = imagesy($image);
-        if ($mode === 'cover') {
+        if ($boxHeight !== null && $mode === 'cover') {
+            $aspect = $size / $boxHeight;
+            [$sw, $sh] = $width / $height > $aspect ? [(int) round($height * $aspect), $height] : [$width, (int) round($width / $aspect)];
+            [$sx, $sy] = [intdiv($width - $sw, 2), intdiv($height - $sh, 2)];
+            $tw = min($size, $sw);
+            $th = max(1, (int) round($tw / $aspect));
+        } elseif ($boxHeight !== null) {
+            $scale = min(1, $size / $width, $boxHeight / $height);
+            [$sx, $sy, $sw, $sh] = [0, 0, $width, $height];
+            $tw = max(1, (int) round($width * $scale));
+            $th = max(1, (int) round($height * $scale));
+        } elseif ($mode === 'cover') {
             $side = min($width, $height);
             $target = min($size, $side);
             [$sx, $sy, $sw, $sh, $tw, $th] = [intdiv($width - $side, 2), intdiv($height - $side, 2), $side, $side, $target, $target];

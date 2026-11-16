@@ -23,7 +23,8 @@ final class RequestUpload
         private readonly CurrentCompany $current,
     ) {}
 
-    public function __invoke(FileCollection $collection, string $type, int $bytes, string $actorId, ?string $originalName = null): UploadTicket
+    /** @param  array<string, string>  $context  kept in meta.context and given back when the file is ready */
+    public function __invoke(FileCollection $collection, string $type, int $bytes, string $actorId, ?string $originalName = null, array $context = []): UploadTicket
     {
         $this->limits->hit($collection->name, $actorId);
 
@@ -42,6 +43,9 @@ final class RequestUpload
             $file = new UserFile($attributes + ['user_id' => $actorId, 's3_key' => UserFile::baseKey('user', $actorId, $id)]);
         }
         $file->id = $id;
+        if ($context !== []) {
+            $file->meta = ['context' => $context];
+        }
         $file->save();
 
         $ttl = config('prodmee.files.upload_ttl_seconds');

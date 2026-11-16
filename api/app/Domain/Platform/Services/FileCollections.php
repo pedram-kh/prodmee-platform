@@ -12,7 +12,7 @@ use InvalidArgumentException;
  */
 final class FileCollections
 {
-    /** @var array<string, Closure(string, string, string|null): void> collection => fn(fileId, ownerId, uploadedBy) */
+    /** @var array<string, Closure(string, string, string|null, array<string, string>): void> collection => fn(fileId, ownerId, uploadedBy, context) */
     private array $readyHandlers = [];
 
     /** @var array<string, Closure(list<string>): list<string>> collection => fn(fileIds): referenced ids */
@@ -28,7 +28,7 @@ final class FileCollections
             throw new InvalidArgumentException("Unknown file collection [$name].");
         }
 
-        /** @var array{owner: 'user'|'company', types: list<string>, max_bytes: int, max_pixels: int, max_side: int, variants: array<string, array{0: int, 1: 'cover'|'fit'}>, kind?: 'image'|'document', type_max_bytes?: array<string, int>} $config */
+        /** @var array{owner: 'user'|'company', types: list<string>, max_bytes: int, max_pixels: int, max_side: int, variants: array<string, array{0: int, 1: 'cover'|'fit', 2?: int}>, kind?: 'image'|'document', type_max_bytes?: array<string, int>} $config */
         return new FileCollection(
             $name,
             $config['owner'],
@@ -57,7 +57,7 @@ final class FileCollections
         return $names;
     }
 
-    /** @param  Closure(string, string, string|null): void  $handler */
+    /** @param  Closure(string, string, string|null, array<string, string>): void  $handler */
     public function onReady(string $collection, Closure $handler): void
     {
         $this->readyHandlers[$collection] = $handler;
@@ -83,9 +83,10 @@ final class FileCollections
         }
     }
 
-    public function ready(string $collection, string $fileId, string $ownerId, ?string $uploadedBy = null): void
+    /** @param  array<string, string>  $context  what the owning domain gave the upload (P2-03: a cover's project) */
+    public function ready(string $collection, string $fileId, string $ownerId, ?string $uploadedBy = null, array $context = []): void
     {
-        ($this->readyHandlers[$collection] ?? throw new InvalidArgumentException("No ready handler for [$collection]."))($fileId, $ownerId, $uploadedBy);
+        ($this->readyHandlers[$collection] ?? throw new InvalidArgumentException("No ready handler for [$collection]."))($fileId, $ownerId, $uploadedBy, $context);
     }
 
     /**

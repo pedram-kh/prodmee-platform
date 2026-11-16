@@ -3,6 +3,7 @@
 namespace App\Domain\Slate\Services;
 
 use App\Domain\Identity\Services\Accounts;
+use App\Domain\Slate\Actions\ProjectCover;
 use App\Domain\Slate\Http\Resources\ProjectDetail;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectChecklistItem;
@@ -20,6 +21,7 @@ final class ProjectPages
         private readonly ProjectAccess $access,
         private readonly PartnerAccess $partners,
         private readonly Companies $companies,
+        private readonly ProjectCover $covers,
     ) {}
 
     public function detail(Project $project, Authenticatable $user): ProjectDetail
@@ -44,10 +46,13 @@ final class ProjectPages
             'leave' => $grant !== null && $gate->allows('coproduce', Project::class),
             'archive' => $live && $gate->allows('archive', $project),
             'restore' => $project->trashed() && $gate->allows('restore', $project),
+            'manageDocuments' => $live && $gate->allows('manageDocuments', $project),
+            'removeCover' => $live && $project->cover_file_id !== null && $gate->allows('removeCover', $project),
         ],
             $grant === null ? null : ['id' => $project->company_id, 'name' => $this->companies->names([$project->company_id])[$project->company_id] ?? ''],
             $grant === null ? null : ['id' => $grant->grantId, 'access' => $grant->access],
             $grant !== null || $this->partners->coproduced([$project->id]) !== [],
+            $this->covers->urls($project),
         );
     }
 }
