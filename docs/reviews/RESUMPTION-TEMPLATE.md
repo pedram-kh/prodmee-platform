@@ -18,7 +18,30 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-16 (P2-02 half 2 reviewed; not pushed)
+### Close — 2026-11-16 (P2-02 closed; pushed, CI green)
+- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). **P2-02 closed** (both halves: members and
+  externals; co-productions). Next chunk: **P2-03**, waiting for its inventory (Claude's questions).
+- HEAD: `P2-02: CI run recorded and close` on `chunk/p2-02-access`, pushed; `main` fast-forwarded
+  to it after a green CI run at that exact commit (TD-008). CI green at `ae074db`: https://github.com/pedram-kh/prodmee-platform/actions/runs/43785948088.
+- Review (`P2-02-review.md`): "Closed — approved" (both halves); change log "Landed".
+- Done: as the previous close, plus the CI fix: CI was red at `4104000` (the G3 card check at 1440
+  px with the runner's fonts, https://github.com/pedram-kh/prodmee-platform/actions/runs/43783482686); `10b7eb7` makes the card's people-and-budget row wrap and
+  checks the card with a font 10% wider (BR55).
+- Open threads:
+  - P2-03 inventory.
+  - Tech debt TD-054–TD-058; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: Claude writes the P2-03 inventory questions; Claude Code answers read-only.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A layout that fits by a few pixels fits only on the fonts it was measured with:** CI's Linux
+    fonts are wider than the Mac's. Let it wrap, and test it with a wider font (`expectCardFits`).
+  - **The production build's CSP refuses an injected `<style>`** (`page.addStyleTag`); change a
+    test's styles through the element's own style (CSSOM).
+  - **Run lint before committing, and stop the chain on its exit code.** A `;` after `npm run lint`
+    let a stylelint error into a commit (amended before any push).
+
+### Previous close — 2026-11-16 (P2-02 half 2 reviewed; not pushed)
 - Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 half 1 closed and on `main`; **half 2
   (co-productions) built, walked, re-walked and reviewed**, approved with conditions, the
   conditions met (R5–R7).
@@ -52,28 +75,4 @@ to `resumption-history.md`._
   - **A geometry check finds what a screenshot hides:** `expectCardFits` caught a 4 px overflow
     that looked fine.
   - **Break-reverts revert with `git checkout`:** commit first, then run them on a clean tree.
-
-### Previous close — 2026-11-15 (P2-02 half 1 closed; pushed, CI green)
-- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 is split: **half 1 (members and externals)
-  closed**; half 2 (co-productions, S7–S13) not built: its addendum is written next on the chunk
-  branch, and no half 2 code comes before Claude clears it.
-- HEAD: `P2-02: half 1 CI run recorded` on `chunk/p2-02-access`, pushed; `main` fast-forwarded to
-  it after a green CI run at that exact commit (TD-008). CI green at `c1d0e18`:
-  https://github.com/pedram-kh/prodmee-platform/actions/runs/43729056029.
-- Review (`P2-02-review.md`): "Half 1 closed — approved"; change log "Landed (half 1)".
-- Done: as the previous close (S1–S6, walk fixes, D19 docs for half 1), now pushed and on `main`.
-- Open threads:
-  - Half 2 addendum (C1 the `partner` role inside S7, bound to the granted project; C2 the grant
-    re-read in the write's transaction; C5 archived projects and partnerships; D7 amendments; P16 =
-    B; half 1's lessons), then its clearance.
-  - Tech debt TD-053 (co-production filter, half 2), TD-054–TD-056, TD-057 (P2-06 at the latest);
-    TD-047 → P2-06; twelve rows → the Staging phase.
-  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
-- Next: Claude reviews the half 2 addendum.
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - **A gate board's last `exit` is not its result:** read every step's `exit=`; the e2e step can
-    fail while the board ends on `exit 0` (P2-02's first board).
-  - **The e2e suite is near P1-01's per-IP code limit (6 a minute):** `signInByCode` waits out one
-    `429`; a new spec should switch company rather than sign in another person.
 

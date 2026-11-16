@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P2-02 half 2 — Co-productions — Proposed
+### P2-02 half 2 — Co-productions — Landed
 - Why: a company co-produces a project with another company, the owner keeping control, without
   either seeing the other's rows beyond that one project.
 - What:
@@ -41,11 +41,14 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   half 2, by the ruling.
 - PROD-DATA RISK: NONE — no environment exists; three new empty tables; no migration writes a row
 - Deploy obligation: none
-- Review: approved with conditions by Claude at `2327a18`; review fixes `f385183`; push held for
-  Claude's clearance and Pedram's go
+- Review: approved with conditions by Claude at `2327a18`; review fixes `f385183`; closed —
+  approved. Push cleared by Claude at `4104000`, Pedram's go
 - Commits: `8f78765`, `49be30d` (addendum, rulings), `7708e13` … `4c460b4` (S7–S13), `821f117`,
   `d9941d4` (review draft), `606cfc9`, `2327a18` (walk fixes), `f385183` (review fixes), `P2-02:
-  half 2 review and close` (docs) · Gate board: 19 of 19 exit 0 at `f385183` · CI: not pushed
+  half 2 review and close` (`4104000`, docs), `10b7eb7` (CI fix: the card's row wraps; the geometry
+  check with a wider font), `ae074db` (docs), `P2-02: CI run recorded and close` (docs) · Gate board:
+  19 of 19 exit 0 at `f385183` and at `10b7eb7` · CI: **red** at `4104000` (the card check at
+  1440 px, the runner's fonts), https://github.com/pedram-kh/prodmee-platform/actions/runs/43783482686; **green** at `ae074db`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43785948088
 
 ### P2-02 half 1 — Project access: members and externals — Landed (half 1)
 - Why: members and externals should see only the projects they are on, and externals only what

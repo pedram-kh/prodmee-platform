@@ -1,10 +1,10 @@
 # P2-02 Project access and co-productions — review (half 1: members and externals)
 
-Status: **Half 1 closed — approved** (2026-11-15; re-walk passed, push cleared by Claude at
-`c1d0e18`, Pedram's go) · Drafted by Claude Code, reviewed by Claude · Branch `chunk/p2-02-access`,
-pushed · Tip: see "Commits" · CI: green at `c1d0e18`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43729056029 (api, web, contract, image, e2e)
-Half 2 (co-productions, S7–S13) is cleared in outline only and not built: no half 2 code until its
-addendum is cleared after half 1 is pushed.
+Status: **Closed — approved** (both halves; 2026-11-16) · Half 1 closed 2026-11-15, CI green at
+`c1d0e18`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43729056029 · Half 2: push
+cleared by Claude at `4104000`, Pedram's go; CI red at `4104000`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43783482686; fixed in `10b7eb7`; CI
+green at `ae074db`, https://github.com/pedram-kh/prodmee-platform/actions/runs/43785948088 (api, web, contract, image, e2e) · Drafted by Claude Code, reviewed by
+Claude · Branch `chunk/p2-02-access`, pushed; `main` fast-forwarded after the green run (TD-008)
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`project_members`); no migration
 writes a row; no existing table is altered.
@@ -280,9 +280,9 @@ Provenance: drafted by Claude Code, reviewed by Claude.
 
 # Half 2: co-productions — review
 
-Status: **Approved with conditions — re-walk passed; push held for Claude's clearance and Pedram's
-go** · 2026-11-16 · Drafted by Claude Code, reviewed by Claude · Branch `chunk/p2-02-access`, not
-pushed (`main` and `origin/main` at `50ed732`) · Tip: see "Half 2 commits".
+Status: **Closed — approved** · 2026-11-16 · Drafted by Claude Code, reviewed by Claude · Branch
+`chunk/p2-02-access`, pushed · CI: red at `4104000` (https://github.com/pedram-kh/prodmee-platform/actions/runs/43783482686), green at `ae074db` after the CI fix
+(https://github.com/pedram-kh/prodmee-platform/actions/runs/43785948088) · Tip: see "Half 2 commits".
 
 PROD-DATA RISK: NONE. No environment exists. Three new, empty tables (`company_partner_codes`,
 `project_companies`, `partner_project_members`); no migration writes a row; no existing table is
@@ -348,7 +348,8 @@ Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23
 | `f385183` | P2-02: review fixes (half 2): R5, R6, R7 |
 | `4104000` | P2-02: half 2 review and close (docs only; with the live-ai ruling); **CI red** |
 | `10b7eb7` | P2-02: CI fix (half 2): the card's row wraps; the geometry check with a wider font |
-| this commit | P2-02: CI fix (half 2) recorded (docs only) |
+| `ae074db` | P2-02: CI fix (half 2) recorded (docs only); **CI green**: https://github.com/pedram-kh/prodmee-platform/actions/runs/43785948088 |
+| (next) | P2-02: CI run recorded and close (docs only: this review, the change log, Resumption Part 2) |
 
 ## Conditions and rulings, and how each was met
 

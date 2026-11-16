@@ -3,6 +3,30 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-15 (P2-02 half 1 closed; pushed, CI green)
+- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 is split: **half 1 (members and externals)
+  closed**; half 2 (co-productions, S7–S13) not built: its addendum is written next on the chunk
+  branch, and no half 2 code comes before Claude clears it.
+- HEAD: `P2-02: half 1 CI run recorded` on `chunk/p2-02-access`, pushed; `main` fast-forwarded to
+  it after a green CI run at that exact commit (TD-008). CI green at `c1d0e18`:
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/43729056029.
+- Review (`P2-02-review.md`): "Half 1 closed — approved"; change log "Landed (half 1)".
+- Done: as the previous close (S1–S6, walk fixes, D19 docs for half 1), now pushed and on `main`.
+- Open threads:
+  - Half 2 addendum (C1 the `partner` role inside S7, bound to the granted project; C2 the grant
+    re-read in the write's transaction; C5 archived projects and partnerships; D7 amendments; P16 =
+    B; half 1's lessons), then its clearance.
+  - Tech debt TD-053 (co-production filter, half 2), TD-054–TD-056, TD-057 (P2-06 at the latest);
+    TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: Claude reviews the half 2 addendum.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A gate board's last `exit` is not its result:** read every step's `exit=`; the e2e step can
+    fail while the board ends on `exit 0` (P2-02's first board).
+  - **The e2e suite is near P1-01's per-IP code limit (6 a minute):** `signInByCode` waits out one
+    `429`; a new spec should switch company rather than sign in another person.
+
 ### Close — 2026-11-15 (P2-02 half 1 reviewed; not pushed)
 - Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 is split: half 1 (members and externals)
   built, walked and reviewed; half 2 (co-productions, S7–S13) cleared in outline only, not built.
