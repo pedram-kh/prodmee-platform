@@ -9,11 +9,16 @@ import PeopleStack from './PeopleStack.vue'
 import { useSlateLabels } from './labels'
 
 /*
- * A card on the board (prototype cardHTML, 1694-1715): format and genre, title, tagline (else
- * logline, two lines), budget, and the checklist bar once an item is done. The card is a link to
- * the project. Moving: drag it (desktop), Space then arrows (keyboard, handled by the board), or
- * the ⋯ menu (every device; the only way on a phone, P11 = A). P2-02: the people on it (four
- * avatars and "+N"). Later chunks add the cover, "Coprod" and the shared-link icon.
+ * A card on the board (prototype cardHTML, 1694-1715). P2-02 half 2 walk G3, after Pedram's
+ * inspiration: line 1 the format (· genre) in small caps with "Coprod" beside it, and on a shared
+ * project the owner company's name under it; the title, bold, up to two lines; the tagline (else
+ * logline), up to two lines, muted; one row with the people (four avatars and "+N") on the left and
+ * the budget on the right, never wrapping; and once a checklist item is done a full-width bar with
+ * the percentage at its right. On a narrow card (220 px, then 180 px) container queries tighten
+ * the padding, the avatars and the budget so nothing is clipped. Externals and read-only partners get the same
+ * card with what they may see. The card is a link to the project. Moving: drag it (desktop), Space
+ * then arrows (keyboard, handled by the board), or the ⋯ menu (every device; the only way on a
+ * phone, P11 = A). Later chunks add the cover and the shared-link icon.
  */
 const props = defineProps<{
   project: ProjectResource
@@ -55,7 +60,7 @@ const items = computed<MenuItem[]>(() =>
 <template>
   <article
     class="card"
-    :class="{ 'card--picked': picked }"
+    :class="{ 'card--picked': picked, 'card--movable': canMove }"
     :data-project="project.id"
     :data-test="`card-${project.id}`"
   >
@@ -72,28 +77,34 @@ const items = computed<MenuItem[]>(() =>
       @blur="emit('blur')"
       @pointerdown="emit('pointerdown')"
     >
-      <span v-if="kind || project.coprod" class="card__kind mono"
-        >{{ kind
-        }}<span v-if="project.coprod" class="card__coprod" data-test="card-coprod">{{
-          t('partners.coprod')
-        }}</span></span
+      <span v-if="kind || project.coprod || project.sharedBy" class="card__head">
+        <span v-if="kind || project.coprod" class="card__top">
+          <span v-if="kind" class="card__kind mono" data-test="card-kind">{{ kind }}</span>
+          <span v-if="project.coprod" class="card__coprod mono" data-test="card-coprod">{{
+            t('partners.coprod')
+          }}</span>
+        </span>
+        <span v-if="project.sharedBy" class="card__owner mono" data-test="card-owner">{{
+          project.sharedBy.name
+        }}</span>
+      </span>
+      <span class="card__title" data-test="card-title">{{ project.title }}</span>
+      <span v-if="hook" class="card__hook" data-test="card-hook">{{ hook }}</span>
+      <span
+        v-if="project.peopleCount > 0 || project.budgetTier"
+        class="card__row"
+        data-test="card-row"
       >
-      <span v-if="project.sharedBy" class="card__owner mono" data-test="card-owner">{{
-        project.sharedBy.name
-      }}</span>
-      <span class="card__title">{{ project.title }}</span>
-      <span v-if="hook" class="card__hook">{{ hook }}</span>
-      <span class="card__foot">
-        <span v-if="project.budgetTier" class="card__budget mono">{{
+        <PeopleStack :people="project.people" :count="project.peopleCount" />
+        <span v-if="project.budgetTier" class="card__budget mono" data-test="card-budget">{{
           labels.budget(project.budgetTier)
         }}</span>
-        <PeopleStack :people="project.people" :count="project.peopleCount" />
-        <span v-if="project.checklist.done > 0" class="card__progress" data-test="card-progress">
-          <span class="card__bar"
-            ><span class="card__fill" :style="{ '--pm-fill': `${progress}%` }"
-          /></span>
-          <span class="mono">{{ progress }}%</span>
-        </span>
+      </span>
+      <span v-if="project.checklist.done > 0" class="card__progress" data-test="card-progress">
+        <span class="card__bar"
+          ><span class="card__fill" :style="{ '--pm-fill': `${progress}%` }"
+        /></span>
+        <span class="card__pct mono">{{ progress }}%</span>
       </span>
     </RouterLink>
     <!-- Walk F7: visible for sighted keyboard users; screen readers get #board-instructions. -->
@@ -123,8 +134,9 @@ const items = computed<MenuItem[]>(() =>
 <style scoped>
 .card {
   position: relative;
+  container: card / inline-size;
   border: var(--hairline) solid var(--border2);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   background: var(--card);
   transition: border-color var(--t-fast);
 }
@@ -136,13 +148,18 @@ const items = computed<MenuItem[]>(() =>
   box-shadow: var(--ring-1) var(--red);
 }
 .card__link {
-  display: grid;
-  gap: var(--sp-2);
-  padding: var(--sp-5);
-  padding-right: var(--sp-8);
-  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-6) var(--sp-6) var(--sp-5);
+  border-radius: var(--r-lg);
   color: inherit;
   text-decoration: none;
+}
+/* The ⋯ button sits over the top right corner: the first line keeps clear of it. */
+.card--movable .card__link > :first-child {
+  padding-right: var(--sp-8);
 }
 .card__link:focus-visible {
   box-shadow: var(--focus-ring);
@@ -151,58 +168,92 @@ const items = computed<MenuItem[]>(() =>
 .card__link[draggable='true'] {
   cursor: grab;
 }
+.card__head {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
 .card__kind {
-  color: var(--text3);
-  font-size: var(--fs-2xs);
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
-}
-.card__title {
-  color: var(--text);
-  font-size: var(--fs-input);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
-}
-.card__hook {
-  display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
-  color: var(--text2);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-body);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  color: var(--text3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-label);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 .card__coprod {
-  margin-left: var(--sp-2);
+  flex: none;
   padding: 0 var(--sp-1);
   border: var(--hairline) solid var(--info);
   border-radius: var(--r-sm);
   color: var(--info);
-}
-.card__owner {
-  color: var(--text2);
   font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
 }
-.card__foot {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  color: var(--text3);
-  font-size: var(--fs-xs);
+.card__owner {
+  overflow: hidden;
+  color: var(--text2);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-wide);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.card__foot:empty {
-  display: none;
+.card__title,
+.card__hook {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.card__title {
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+.card__hook {
+  color: var(--text2);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+}
+.card__row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-width: 0;
+  margin-top: var(--sp-2);
+}
+.card__row > :first-child {
+  flex: none;
 }
 .card__budget {
+  flex: none;
+  margin-left: auto;
   color: var(--red-text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
 }
 .card__progress {
   display: flex;
-  flex: 1;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
 }
 .card__bar {
   flex: 1;
@@ -215,7 +266,12 @@ const items = computed<MenuItem[]>(() =>
   display: block;
   width: var(--pm-fill);
   height: 100%;
-  background: var(--ok);
+  background: var(--red);
+}
+.card__pct {
+  flex: none;
+  color: var(--text3);
+  font-size: var(--fs-xs);
 }
 .card__hint {
   margin: 0;
@@ -229,5 +285,36 @@ const items = computed<MenuItem[]>(() =>
   position: absolute;
   top: var(--sp-2);
   right: var(--sp-2);
+}
+/*
+ * Narrow cards (walk G3): from 220 px, tighter side padding and a smaller budget; from 180 px (the
+ * column at --board-col-min), avatars a little closer and the budget smaller again, so four avatars,
+ * "+NN" and the widest budget ($10–20M) stay on one line inside the card's padding.
+ */
+@container card (max-width: 220px) {
+  .card__link {
+    padding-right: var(--sp-4);
+    padding-left: var(--sp-4);
+  }
+  .card__row {
+    gap: var(--sp-2);
+  }
+  .card__budget {
+    font-size: var(--fs-sm);
+  }
+}
+@container card (max-width: 180px) {
+  .card__row {
+    gap: var(--sp-1);
+  }
+  .card .card__row :deep(.pm-avatar + .pm-avatar) {
+    margin-left: calc(var(--sp-3) * -1);
+  }
+  .card .card__row :deep(.stack__more) {
+    margin-left: var(--sp-0);
+  }
+  .card__budget {
+    font-size: var(--fs-xs);
+  }
 }
 </style>

@@ -66,7 +66,10 @@ export function activityText(e: ActivityEntryResource, t: T): string {
     : ''
   return t(`activity.events.${e.event}`, {
     actor: e.actor?.name ?? t('activity.system'),
-    subject: e.subject?.label ?? t('activity.someone'),
+    // P2-02 half 2 walk G2: a partner's row about a partnership no longer pending or active.
+    subject:
+      e.subject?.label ??
+      (e.subject?.type === 'partnership' ? t('activity.noLongerShared') : t('activity.someone')),
     // P2-02 walk F3: the person a project row is about, named by the API at read time.
     person: e.person?.name ?? t('activity.someone'),
     role: role(p['role']),

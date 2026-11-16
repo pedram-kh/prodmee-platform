@@ -5,6 +5,7 @@ namespace App\Domain\Slate\Services;
 use App\Domain\Identity\Services\Profiles;
 use App\Domain\Slate\Http\Resources\ProjectPerson;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Tenancy\Services\Companies;
 
 /**
  * The people on projects (P2-02, D4, D5): name, photo and whether they are external; never an
@@ -13,7 +14,7 @@ use App\Domain\Slate\Models\Project;
  */
 final class ProjectPeople
 {
-    public function __construct(private readonly Profiles $profiles, private readonly ProjectAccess $access, private readonly PartnerAccess $partners) {}
+    public function __construct(private readonly Profiles $profiles, private readonly ProjectAccess $access, private readonly PartnerAccess $partners, private readonly Companies $companies) {}
 
     /**
      * Everyone on a live project the current person can see, by name (P2-02, P9 = A: the people
@@ -45,6 +46,21 @@ final class ProjectPeople
     }
 
     /**
+     * The companies whose people see this project (half 2 walk G1), the owner company first: for
+     * the owner, itself and its active partners; for a partner, the owner and itself (never another
+     * partner). With their names.
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    public function companiesOf(Project $project): array
+    {
+        $ids = $this->partners->companiesOf($project);
+        $names = $this->companies->names($ids);
+
+        return array_values(array_map(fn (string $id) => ['id' => $id, 'name' => $names[$id] ?? ''], array_filter($ids, fn (string $id) => isset($names[$id]))));
+    }
+
+    /**
      * People per project, both companies of a shared one (P12 = A), in a fixed number of queries.
      *
      * @param  list<Project>  $projects
@@ -69,7 +85,7 @@ final class ProjectPeople
             foreach ($list as $r) {
                 $card = $cards[$r['userId']] ?? null;
                 if ($card !== null) {
-                    $people[$projectId][] = new ProjectPerson($r['userId'], $card->displayName, $card->photo?->toArray(), $r['role'] === 'external');
+                    $people[$projectId][] = new ProjectPerson($r['userId'], $card->displayName, $card->photo?->toArray(), $r['role'] === 'external', $r['companyId']);
                 }
             }
         }

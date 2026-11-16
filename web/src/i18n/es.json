@@ -381,6 +381,7 @@
     "empty": "Aún no hay actividad.",
     "system": "El sistema",
     "someone": "alguien",
+    "noLongerShared": "un proyecto que ya no se comparte",
     "on": "activado",
     "off": "desactivado",
     "filters": {
@@ -1202,7 +1203,8 @@
       "removeLabel": "Quitar a {name} del proyecto",
       "removeTitle": "¿Quitar del proyecto?",
       "removeConfirm": "{name} dejará de ver «{title}», salvo que sea propietario o administrador.",
-      "removed": "{name} quitado del proyecto"
+      "removed": "{name} quitado del proyecto",
+      "managersSee": "Los propietarios y administradores de {company} también ven este proyecto."
     }
   },
   "partners": {

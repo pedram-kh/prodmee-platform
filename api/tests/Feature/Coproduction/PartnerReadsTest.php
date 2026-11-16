@@ -182,3 +182,38 @@ test('filters: coprod yes and no; origin ignores shared rows; the people filter 
         ->and(boardTitles($s['ana'], $s['acme'], '?filter[coprod]=yes'))->toBe(['The Border'])
         ->and(getJson("/api/v1/projects/{$s['project']->id}/people", actingInCompany($s['ana'], $s['acme']))->collect('data')->pluck('name')->count())->toBe(2);
 });
+
+test('walk G1: the people list names its companies, the owner first; each person carries their company; a partner never learns of another partner', function () {
+    $s = sharedBorder('edit');
+    $gamma = makeCompany(['name' => 'Gamma Pictures']);
+    $gala = memberOf($gamma, 'owner', ['name' => 'Gala']);
+    $beaMember = memberOf($s['beta'], 'member', ['name' => 'Berta']);
+    inCompany($s['beta'], fn () => PartnerProjectMember::query()->create(['partnership_id' => $s['row']->id, 'user_id' => $beaMember->id]));
+    makePartnership($s['project'], $gamma, 'read', 'active', [$gala]);
+
+    $owner = getJson("/api/v1/projects/{$s['project']->id}/people", actingInCompany($s['ana'], $s['acme']))->assertOk();
+    expect($owner->json('meta.companies'))->toBe([
+        ['id' => $s['acme']->id, 'name' => 'Acme'],
+        ['id' => $s['beta']->id, 'name' => 'Beta Studio'],
+        ['id' => $gamma->id, 'name' => 'Gamma Pictures'],
+    ])->and($owner->json('data.*.name'))->toBe(['Ana', 'Berta', 'Gala'])
+        ->and($owner->json('data.*.companyId'))->toBe([$s['acme']->id, $s['beta']->id, $gamma->id]);
+
+    app('auth')->forgetGuards();
+    $partner = getJson("/api/v1/projects/{$s['project']->id}/people", actingInCompany($s['bea'], $s['beta']))->assertOk();
+    expect($partner->json('meta.companies'))->toBe([
+        ['id' => $s['acme']->id, 'name' => 'Acme'],
+        ['id' => $s['beta']->id, 'name' => 'Beta Studio'],
+    ])->and($partner->collect('data')->pluck('name')->all())->toBe(['Ana', 'Berta'])
+        ->and((string) $partner->getContent())->not->toContain('Gamma')
+        ->and((string) $partner->getContent())->not->toContain('@');
+});
+
+test('walk G1: a project with no partner lists one company', function () {
+    $acme = makeCompany(['name' => 'Acme']);
+    $ana = memberOf($acme, 'owner', ['name' => 'Ana']);
+    $project = makeProject($acme, ['people' => [$ana]]);
+
+    expect(getJson("/api/v1/projects/{$project->id}/people", actingInCompany($ana, $acme))->assertOk()->json('meta.companies'))
+        ->toBe([['id' => $acme->id, 'name' => 'Acme']]);
+});

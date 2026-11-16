@@ -58,7 +58,9 @@ test('an owner or admin invites by code: one invited row, unnamed (P6), both log
         ->and(logOf($acme))->toBe(['project.partner_invited'])
         ->and(logOf($partner))->toBe(['project.partner_invited'])
         ->and(Notification::query()->where('type', 'coproduction_invited')->pluck('user_id')->sort()->values()->all())->toEqual(collect([$bea->id, $admin->id])->sort()->values()->all())
-        ->and(Notification::query()->where('type', 'coproduction_invited')->value('about_company_id'))->toBe($acme->id);
+        ->and(Notification::query()->where('type', 'coproduction_invited')->value('about_company_id'))->toBe($acme->id)
+        // Walk G4: it opens in the recipient's own company (the partner's board).
+        ->and(Notification::query()->where('type', 'coproduction_invited')->pluck('data')->all())->each->toEqual(['project' => $project->id, 'company' => $partner->id]);
 })->with(['owner', 'admin']);
 
 test('an unknown code, or the company\'s own, is 422 code_not_recognised: nothing created, the attempt logged (D7 a)', function (string $case) {
@@ -156,6 +158,7 @@ test('the partner\'s owners and admins accept (D7 b); its members cannot; the ow
     expect(inCompany($acme, fn () => ProjectCompany::query()->findOrFail($row->id)->status))->toBe('active')
         ->and(getJson("/api/v1/projects/{$project->id}/partners", actingInCompany($ana, $acme))->json('data.0.partner.name'))->toBe('Beta Studio')
         ->and(Notification::query()->where('user_id', $ana->id)->where('type', 'coproduction_accepted')->value('about_company_id'))->toBe($partner->id)
+        ->and(Notification::query()->where('user_id', $ana->id)->where('type', 'coproduction_accepted')->value('data'))->toEqual(['project' => $project->id, 'company' => $acme->id])
         ->and(logOf($acme))->toBe(['project.partner_accepted'])
         ->and(logOf($partner))->toContain('project.partner_accepted')
         ->and(asMemberOf($partner, $decider, fn () => array_keys(app(PartnerAccess::class)->grants())))->toBe([$project->id]);
@@ -174,7 +177,7 @@ test('declining shares nothing; the owner sees "declined" without the name, and 
     $listed = getJson("/api/v1/projects/{$project->id}/partners", actingInCompany($ana, $acme));
     $told = Notification::query()->where('user_id', $ana->id)->where('type', 'coproduction_declined')->sole();
     expect($listed->json('data.0.status'))->toBe('declined')->and($listed->json('data.0.partner'))->toBeNull()
-        ->and($told->about_company_id)->toBe($acme->id)->and($told->actor_id)->toBeNull()
+        ->and($told->about_company_id)->toBe($acme->id)->and($told->actor_id)->toBeNull()->and($told->data)->toEqual(['project' => $project->id, 'company' => $acme->id])
         ->and(asMemberOf($partner, $bea, fn () => app(PartnerAccess::class)->grants()))->toBe([]);
 });
 
@@ -224,7 +227,7 @@ test('the owner changes the access and removes a partner; the partner is told, a
     deleteJson("/api/v1/projects/{$project->id}/partners/{$row->id}", [], $headers)->assertNotFound();
 
     expect(asMemberOf($partner, $bea, fn () => app(PartnerAccess::class)->grants()))->toBe([])
-        ->and(Notification::query()->where('user_id', $bea->id)->where('type', 'coproduction_removed')->count())->toBe(1)
+        ->and(Notification::query()->where('user_id', $bea->id)->where('type', 'coproduction_removed')->sole()->data)->toEqual(['project' => $project->id, 'company' => $partner->id])
         ->and(logOf($acme))->toBe(['project.partner_access_changed', 'project.partner_removed']);
 });
 
@@ -246,7 +249,7 @@ test('the partner\'s owners and admins leave; its members cannot; the owner is t
     }
     $response->assertNoContent();
     expect(inCompany($acme, fn () => ProjectCompany::query()->findOrFail($row->id)->only(['status', 'ended_by'])))->toBe(['status' => 'removed', 'ended_by' => 'partner'])
-        ->and(Notification::query()->where('user_id', $ana->id)->where('type', 'coproduction_left')->count())->toBe(1);
+        ->and(Notification::query()->where('user_id', $ana->id)->where('type', 'coproduction_left')->sole()->data)->toEqual(['project' => $project->id, 'company' => $acme->id]);
 })->with(['owner', 'admin', 'member']);
 
 test('C5, P20: archiving and restoring a shared project keeps the partnership and tells the partner in the app only', function () {
@@ -262,5 +265,6 @@ test('C5, P20: archiving and restoring a shared project keeps the partnership an
 
     expect($row->refresh()->status)->toBe('active')
         ->and(Notification::query()->where('user_id', $bea->id)->orderBy('created_at')->pluck('type')->all())->toBe(['coproduction_archived', 'coproduction_restored'])
-        ->and(Notification::query()->where('user_id', $bea->id)->whereNotNull('emailed_at')->count())->toBe(0);
+        ->and(Notification::query()->where('user_id', $bea->id)->whereNotNull('emailed_at')->count())->toBe(0)
+        ->and(Notification::query()->where('user_id', $bea->id)->pluck('data')->all())->each->toEqual(['project' => $project->id, 'company' => $partner->id]);
 });

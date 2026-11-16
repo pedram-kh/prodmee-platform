@@ -43,7 +43,8 @@ const spoken = computed(() =>
   display: inline-flex;
   align-items: center;
 }
-.stack > :deep(.pm-avatar) + :deep(.pm-avatar) {
+/* P2-02 half 2 walk G3: one :deep() around both (a second :deep() is not compiled; the rule was dropped). */
+.stack :deep(.pm-avatar + .pm-avatar) {
   margin-left: calc(var(--sp-2) * -1);
 }
 .stack > :deep(.pm-avatar) {

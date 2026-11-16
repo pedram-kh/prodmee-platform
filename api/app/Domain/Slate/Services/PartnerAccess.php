@@ -25,7 +25,8 @@ use Illuminate\Database\Query\JoinClause;
  * Then only that project's row and its children, by the granted project id.
  *
  * It also gives the owner its partners' people on its own projects (X5c), and the partner its
- * pending invitations (X5d, the C9 fields only).
+ * pending invitations (X5d, the C9 fields only), and its own log the titles of its shared projects
+ * (X5f, walk G2).
  */
 final class PartnerAccess
 {
@@ -238,7 +239,7 @@ final class PartnerAccess
      * projects: the owner's people (X5b) and the partner's own people on that partnership.
      *
      * @param  list<Project>  $projects
-     * @return array<string, list<array{userId: string, role: string}>>
+     * @return array<string, list<array{userId: string, role: string, companyId: string}>>
      */
     public function people(array $projects): array
     {
@@ -293,11 +294,31 @@ final class PartnerAccess
         foreach ($rows as $r) {
             $role = $roles[$r['companyId']][$r['userId']] ?? null;
             if ($role !== null) {
-                $people[$r['projectId']][$r['userId']] = ['userId' => $r['userId'], 'role' => $role];
+                $people[$r['projectId']][$r['userId']] = ['userId' => $r['userId'], 'role' => $role, 'companyId' => $r['companyId']];
             }
         }
 
         return array_map(fn (array $list) => array_values($list), $people);
+    }
+
+    /**
+     * The companies whose people see a project (walk G1), the owner first: for the owner company's
+     * own project, itself and its active partners in the order they joined (X5c); for a shared
+     * project, the owner and the current company only (a partner never learns of another partner).
+     *
+     * @return list<string>
+     */
+    public function companiesOf(Project $project): array
+    {
+        $grant = $project->partnerGrant;
+        if ($grant !== null) {
+            return [$grant->ownerCompanyId, $grant->partnerCompanyId];
+        }
+        /** @var list<string> $partners */
+        $partners = ProjectCompany::query()->where('project_id', $project->id)->where('status', 'active')
+            ->orderBy('decided_at')->orderBy('id')->pluck('partner_company_id')->all();
+
+        return [$project->company_id, ...$partners];
     }
 
     /**
@@ -362,6 +383,37 @@ final class PartnerAccess
     {
         return ProjectCompany::query()->withoutGlobalScope(CompanyScope::class)
             ->where('partner_company_id', $this->current->require())->whereKey($grant->grantId)->lockForUpdate()->first();
+    }
+
+    /**
+     * The partner's own activity log (P2-02 half 2 walk G2, X5f): the title of the project behind
+     * each of the current company's partnerships, while the partnership is pending or active and
+     * its owner company active. Any other partnership has no title (the log says "a project no
+     * longer shared").
+     *
+     * @param  list<string>  $partnershipIds
+     * @return array<string, string> partnership id => project title
+     */
+    public function sharedTitles(array $partnershipIds): array
+    {
+        $ids = array_values(array_filter($partnershipIds, fn (string $id) => preg_match('/^[0-9a-f-]{36}$/i', $id) === 1));
+        if ($ids === []) {
+            return [];
+        }
+        $rows = ProjectCompany::query()->withoutGlobalScope(CompanyScope::class)
+            ->join('companies as owner', 'owner.id', '=', 'project_companies.company_id')
+            ->join('projects', fn (JoinClause $j) => $j->on('projects.id', '=', 'project_companies.project_id')->on('projects.company_id', '=', 'project_companies.company_id'))
+            ->where('project_companies.partner_company_id', $this->current->require())
+            ->whereIn('project_companies.status', ['invited', 'active'])->where('owner.status', 'active')
+            ->whereIn('project_companies.id', $ids)
+            ->get(['project_companies.id', 'projects.title']);
+
+        $titles = [];
+        foreach ($rows as $r) {
+            $titles[$r->id] = self::text($r->getAttribute('title'));
+        }
+
+        return $titles;
     }
 
     /** @return Builder<ProjectCompany> */

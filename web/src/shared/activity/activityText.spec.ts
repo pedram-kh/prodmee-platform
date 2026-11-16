@@ -56,4 +56,27 @@ describe('activityText: a project person row (P2-02 walk F3)', () => {
       'Olga added someone to La frontera',
     )
   })
+
+  // P2-02 half 2 walk G2: a partner's own row names the shared project while it is shared.
+  it('a partnership row with no title reads "a project no longer shared", in English and Spanish', () => {
+    for (const [locale, text] of [
+      ['en', 'a project no longer shared'],
+      ['es', 'un proyecto que ya no se comparte'],
+    ] as const) {
+      const t = createAppI18n(locale).global.t as (
+        key: string,
+        values?: Record<string, unknown>,
+      ) => string
+      const entry = {
+        id: 'a2',
+        event: 'project.link_added',
+        createdAt: '2026-11-16T10:00:00Z',
+        actor: { id: 'u1', name: 'Gala' },
+        subject: { type: 'partnership', id: 'g1', label: null },
+        person: null,
+        properties: {},
+      } as never
+      expect(activityText(entry, t)).toContain(text)
+    }
+  })
 })

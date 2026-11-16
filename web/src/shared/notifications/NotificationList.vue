@@ -4,14 +4,15 @@ import { useRoute, useRouter } from 'vue-router'
 
 import type { NotificationResource } from '@/api/generated/prodmee'
 import { fullDate, relativeTime } from '@/shared/time'
-import { notificationTarget } from './notificationTarget'
+import { leadsSomewhere, notificationTarget } from './notificationTarget'
 import { notificationText } from './notificationText'
 
 /*
  * Notification rows (P1-05; the prototype's message list, 5994-6036): a red dot when unread, the
  * sentence, and the relative time with the full date as its title. A row is a button: it marks the
  * notification read, and opens what it is about when it leads somewhere (P2-02 review R2: a project
- * you were added to, if you can still see it; otherwise the notifications page).
+ * you were added to, if you can still see it; otherwise the notifications page; half 2 walk G4: a
+ * co-production, in the recipient's own company).
  */
 defineProps<{ items: NotificationResource[] }>()
 const emit = defineEmits<{ read: [id: string]; navigated: [] }>()
@@ -20,7 +21,7 @@ const router = useRouter()
 const route = useRoute()
 
 function leads(n: NotificationResource): boolean {
-  return n.type === 'added_to_project'
+  return leadsSomewhere(n)
 }
 
 async function open(n: NotificationResource): Promise<void> {

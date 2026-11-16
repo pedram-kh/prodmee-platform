@@ -9,6 +9,7 @@ import type { Page } from '@playwright/test'
 import {
   expect,
   expectAccessible,
+  expectCardFits,
   expectOverlay,
   guard,
   openSidebar,
@@ -82,6 +83,19 @@ test('co-production: a partner with no Acme membership is invited by code, accep
   await expectAccessible(page)
   await shot(page, info, '51-partners-invited')
 
+  // P2-02 half 2 walk: a request that fails (here the partner list, cut off) is handled on the
+  // page, with its notice; guard() fails the test on an "Unhandled error" or an uncaught one.
+  await page.route('**/api/v1/projects/*/partners', (r) => r.abort('failed'))
+  await page.reload()
+  await expect(partners).toContainText(
+    es
+      ? 'No se pudieron cargar las empresas socias.'
+      : 'The partner companies could not be loaded.',
+  )
+  await page.unroute('**/api/v1/projects/*/partners')
+  await page.reload()
+  await expect(partners.getByTestId('partnership-status')).toHaveText(es ? 'Pendiente' : 'Pending')
+
   // Gamma's owner sees exactly the C9 fields, accepts, and finds the project on Gamma's board.
   await theirs.goto('/slate')
   const invitation = theirs.getByTestId('partner-invitations')
@@ -96,6 +110,7 @@ test('co-production: a partner with no Acme membership is invited by code, accep
   await expect(card.getByTestId('card-coprod')).toBeVisible()
   await expect(card.getByTestId('card-owner')).toHaveText('Acme Films')
   await expect(cardIn(theirs, hidden)).toHaveCount(0)
+  await expectCardFits(theirs, shared, `${project} partner`)
   await shot(theirs, info, '53-partner-board')
 
   // Gamma edits the shared project (edit access) and cannot open Acme's other project.

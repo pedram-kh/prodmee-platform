@@ -127,4 +127,24 @@ describe('apiFetch', () => {
     expect(getCompany()).toBe('0192f0c8-0000-7000-8000-00000000000a')
     expect(handler).not.toHaveBeenCalled()
   })
+
+  // P2-02 half 2 walk: a request that never got an answer is a status, never a rejection.
+  it('a failed or cancelled request resolves with status 0 instead of rejecting', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    await expect(apiFetch('/api/v1/projects')).resolves.toMatchObject({ status: 0, data: {} })
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new DOMException('The user aborted a request.', 'AbortError')),
+    )
+    await expect(apiFetch('/api/v1/projects')).resolves.toMatchObject({ status: 0 })
+  })
+
+  it('a body that is not JSON (a proxy error page) keeps the status with an empty body', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('<html>Bad gateway</html>', { status: 502 })),
+    )
+    await expect(apiFetch('/api/v1/projects')).resolves.toMatchObject({ status: 502, data: {} })
+  })
 })

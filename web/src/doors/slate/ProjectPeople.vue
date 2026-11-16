@@ -29,6 +29,11 @@ import { useFieldErrors } from '@/shared/forms/useFieldErrors'
  * Who is on the project (prototype "Project access", 2598-2607; P2-02 D4, D5): names and photos,
  * externals marked. Owners and admins add an active member or external of the company (the
  * company's member list; the server checks) and remove people. Never an email here.
+ *
+ * P2-02 half 2 walk G1: on a co-produced project the list is grouped by company, the owner company
+ * first, each with one line saying its owners and admins also see the project (they are not listed
+ * by name unless they are on it). A project with no partner keeps one plain list. Only the owner
+ * company's own people can be removed here (a partner's people are the partner's to manage).
  */
 const props = defineProps<{ project: ProjectDetailResource }>()
 const { t } = useI18n()
@@ -37,6 +42,16 @@ const confirm = useConfirm()
 const fields = useFieldErrors()
 
 const people = ref<ProjectPersonResource[]>([])
+const companies = ref<{ id: string; name: string }[]>([])
+const grouped = computed(() => companies.value.length > 1)
+const groups = computed(() =>
+  grouped.value
+    ? companies.value.map((c) => ({
+        ...c,
+        people: people.value.filter((p) => p.companyId === c.id),
+      }))
+    : [{ id: 'all', name: '', people: people.value }],
+)
 const state = ref<'loading' | 'ready' | 'error'>('loading')
 const members = ref<MemberResource[]>([])
 const choice = ref('')
@@ -62,6 +77,7 @@ async function load(): Promise<void> {
   const response = await v1ProjectsPeopleIndex(props.project.id)
   if (response.status === 200) {
     people.value = response.data.data
+    companies.value = response.data.meta.companies
     state.value = 'ready'
   } else state.value = 'error'
 }
@@ -92,6 +108,7 @@ async function add(): Promise<void> {
   if (response.status === 200) {
     const name = members.value.find((m) => m.id === choice.value)?.user.name ?? ''
     people.value = response.data.data
+    companies.value = response.data.meta.companies
     choice.value = ''
     toast.show(t('slate.people.added', { name }), 'ok')
     return
@@ -111,6 +128,7 @@ async function remove(person: ProjectPersonResource): Promise<void> {
   const response = await v1ProjectsPeopleDestroy(props.project.id, person.id)
   if (response.status === 200) {
     people.value = response.data.data
+    companies.value = response.data.meta.companies
     toast.show(t('slate.people.removed', { name: person.name }), 'ok')
   } else toast.show(t('errors.generic'), 'error')
 }
@@ -124,33 +142,44 @@ async function remove(person: ProjectPersonResource): Promise<void> {
     <PmNotice v-if="state === 'error'" tone="error" data-test="people-error">{{
       t('slate.people.loadFailed')
     }}</PmNotice>
-    <p v-else-if="state === 'ready' && people.length === 0" class="people__none">
+    <p v-else-if="state === 'ready' && people.length === 0 && !grouped" class="people__none">
       {{ t('slate.people.none') }}
     </p>
-    <ul v-if="people.length" class="people__list">
-      <li v-for="p in people" :key="p.id" class="people__row" :data-test="`person-${p.id}`">
-        <PmAvatar
-          :name="p.name"
-          :src="p.photo?.sm ?? null"
-          :tone="p.external ? 'external' : 'internal'"
-          size="sm"
-        />
-        <span class="people__name">{{ p.name }}</span>
-        <PmBadge v-if="p.external" tone="neutral" data-test="person-external">{{
-          t('slate.people.external')
-        }}</PmBadge>
-        <PmButton
-          v-if="manage"
-          size="sm"
-          variant="ghost"
-          :icon="X"
-          icon-only
-          :label="t('slate.people.removeLabel', { name: p.name })"
-          :data-test="`person-remove-${p.id}`"
-          @click="remove(p)"
-        />
-      </li>
-    </ul>
+    <div
+      v-for="g in groups"
+      :key="g.id"
+      class="people__company"
+      :data-test="grouped ? `people-company-${g.id}` : undefined"
+    >
+      <h3 v-if="grouped" class="people__co">{{ g.name }}</h3>
+      <ul v-if="g.people.length" class="people__list">
+        <li v-for="p in g.people" :key="p.id" class="people__row" :data-test="`person-${p.id}`">
+          <PmAvatar
+            :name="p.name"
+            :src="p.photo?.sm ?? null"
+            :tone="p.external ? 'external' : 'internal'"
+            size="sm"
+          />
+          <span class="people__name">{{ p.name }}</span>
+          <PmBadge v-if="p.external" tone="neutral" data-test="person-external">{{
+            t('slate.people.external')
+          }}</PmBadge>
+          <PmButton
+            v-if="manage && (g.id === 'all' || g.id === companies[0]?.id)"
+            size="sm"
+            variant="ghost"
+            :icon="X"
+            icon-only
+            :label="t('slate.people.removeLabel', { name: p.name })"
+            :data-test="`person-remove-${p.id}`"
+            @click="remove(p)"
+          />
+        </li>
+      </ul>
+      <p v-if="grouped" class="people__managers" data-test="people-managers">
+        {{ t('slate.people.managersSee', { company: g.name }) }}
+      </p>
+    </div>
     <form v-if="manage" class="people__add" data-test="people-add" @submit.prevent="add">
       <PmField :label="t('slate.people.addLabel')" :error="fields.error('membershipId')">
         <PmSelect v-model="choice" :options="choices" data-test="people-choice" />
@@ -208,6 +237,27 @@ async function remove(person: ProjectPersonResource): Promise<void> {
   font-size: var(--fs-md);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.people__company {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.people__company + .people__company {
+  padding-top: var(--sp-4);
+  border-top: var(--hairline) solid var(--border);
+}
+.people__co {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+}
+.people__managers {
+  margin: 0;
+  color: var(--text3);
+  font-size: var(--fs-sm);
 }
 .people__add {
   display: flex;

@@ -86,3 +86,73 @@ describe('NotificationList: added_to_project', () => {
     expect(navigated()).toBe(0)
   })
 })
+
+// P2-02 half 2 walk G4: co-production notifications open in the recipient's own company.
+describe('NotificationList: co-production', () => {
+  const coprod = (type: string) => ({
+    ...added('owner'),
+    id: 'n3',
+    type,
+    company: { id: 'owner', name: 'Acme Films' },
+    data: { project: 'p1', company: 'mine' },
+  })
+  const member = (company: ReturnType<typeof useCompanyStore>) => {
+    company.companies = [
+      { id: 'mine', name: 'Gamma Pictures', role: 'owner' },
+      { id: 'other', name: 'Other', role: 'owner' },
+    ] as never
+    company.select('other')
+  }
+
+  it("opens the project in the recipient's own company, not the company it is about", async () => {
+    vi.mocked(api.v1ProjectsShow).mockResolvedValue(reply(200, { data: { id: 'p1' } }))
+    const company = useCompanyStore()
+    member(company)
+    const { wrapper, router } = mountList([coprod('coproduction_accepted')])
+
+    await wrapper.get('[data-test="notification-coproduction_accepted"]').trigger('click')
+    await flushPromises()
+
+    expect(api.v1ProjectsShow).toHaveBeenCalledWith('p1', { headers: { 'X-Company': 'mine' } })
+    expect(router.currentRoute.value.path).toBe('/projects/p1')
+    expect(company.activeId).toBe('mine')
+  })
+
+  it('an invitation (the project not yet visible) opens the board of that company', async () => {
+    vi.mocked(api.v1ProjectsShow).mockResolvedValue(reply(404))
+    const company = useCompanyStore()
+    member(company)
+    const { wrapper, router } = mountList([coprod('coproduction_invited')])
+
+    await wrapper.get('[data-test="notification-coproduction_invited"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe('/slate')
+    expect(company.activeId).toBe('mine')
+  })
+
+  it('a company the person is no longer in leads to the notifications page', async () => {
+    vi.mocked(api.v1ProjectsShow).mockResolvedValue(reply(403))
+    const company = useCompanyStore()
+    company.select('other')
+    const { wrapper, router } = mountList([coprod('coproduction_removed')])
+
+    await wrapper.get('[data-test="notification-coproduction_removed"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe('/notifications')
+    expect(company.activeId).toBe('other')
+  })
+
+  it('a request that fails (status 0) is handled: the notifications page, nothing thrown', async () => {
+    vi.mocked(api.v1ProjectsShow).mockResolvedValue(reply(0))
+    const company = useCompanyStore()
+    company.select('other')
+    const { wrapper, router } = mountList([coprod('coproduction_left')])
+
+    await wrapper.get('[data-test="notification-coproduction_left"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe('/notifications')
+  })
+})

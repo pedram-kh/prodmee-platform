@@ -5,6 +5,7 @@ use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectChecklistItem;
 use App\Domain\Slate\Models\ProjectComment;
+use App\Domain\Slate\Models\ProjectCompany;
 use App\Domain\Slate\Models\ProjectLink;
 use App\Domain\Tenancy\Models\Company;
 
@@ -139,4 +140,94 @@ test('a third company cannot write to a shared project (404)', function () {
     $third = makeCompany();
 
     patchJson("/api/v1/projects/{$s['project']->id}", ['title' => 'X'], actingInCompany(memberOf($third, 'owner'), $third))->assertNotFound();
+});
+
+/*
+| Walk G2 (P13 = B): a partner's write is also recorded in the partner's own log, written in the
+| partner company after setter S7 (subject: the partnership); the title is read through PartnerAccess
+| (X5f) while the partnership is pending or active.
+*/
+
+/** @return list<array{event: string, actor_id: string|null, subject_type: string|null, subject_id: string|null, properties: mixed}> */
+function partnerLog(Company $company): array
+{
+    /** @var list<array{event: string, actor_id: string|null, subject_type: string|null, subject_id: string|null, properties: mixed}> */
+    return inCompany($company, fn () => CompanyActivity::query()->orderBy('created_at')->orderBy('id')->get()
+        ->map(fn ($r) => ['event' => $r->event, 'actor_id' => $r->actor_id, 'subject_type' => $r->subject_type, 'subject_id' => $r->subject_id, 'properties' => $r->properties])->all());
+}
+
+function grantId(Project $project): string
+{
+    $id = inCompany($project->company_id, fn () => ProjectCompany::query()->where('project_id', $project->id)->valueOrFail('id'));
+    assert(is_string($id));
+
+    return $id;
+}
+
+test('G2: a partner\'s write is in both logs: the owner\'s with the partner company, the partner\'s own about the partnership', function () {
+    $s = partnerWithGrant('edit');
+    $grant = grantId($s['project']);
+    $id = $s['project']->id;
+
+    patchJson("/api/v1/projects/$id", ['title' => 'La frontera'], $s['headers'])->assertOk();
+    postJson("/api/v1/projects/$id/stage", ['from' => 'packaging', 'to' => 'financing'], $s['headers'])->assertOk();
+
+    expect(array_column(ownerLog($s['acme']), 'event'))->toBe(['project.updated', 'project.stage_changed'])
+        ->and(partnerLog($s['beta']))->toEqual([
+            ['event' => 'project.updated', 'actor_id' => $s['bea']->id, 'subject_type' => 'partnership', 'subject_id' => $grant, 'properties' => ['fields' => ['title']]],
+            ['event' => 'project.stage_changed', 'actor_id' => $s['bea']->id, 'subject_type' => 'partnership', 'subject_id' => $grant, 'properties' => ['from' => 'packaging', 'to' => 'financing']],
+        ]);
+
+    // The partner's owners read it with the project's title (X5f), and nothing of the owner's log.
+    getJson('/api/v1/company/activity', $s['headers'])->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('data.0.event', 'project.stage_changed')
+        ->assertJsonPath('data.0.subject', ['type' => 'partnership', 'id' => $grant, 'label' => 'La frontera'])
+        ->assertJsonPath('data.0.actor.name', $s['bea']->name)
+        ->assertJsonPath('data.1.subject.label', 'La frontera');
+});
+
+test('G2: once the partnership has ended, or the owner is suspended, the partner\'s row has no title ("a project no longer shared")', function (string $how) {
+    $s = partnerWithGrant('edit');
+    $grant = grantId($s['project']);
+    patchJson("/api/v1/projects/{$s['project']->id}", ['title' => 'La frontera'], $s['headers'])->assertOk();
+
+    if ($how === 'removed') {
+        inCompany($s['acme'], fn () => ProjectCompany::query()->whereKey($grant)->update(['status' => 'removed', 'ended_by' => 'owner', 'ended_at' => now()]));
+    } else {
+        $s['acme']->forceFill(['status' => 'suspended'])->save();
+    }
+
+    getJson('/api/v1/company/activity', $s['headers'])->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.subject', ['type' => 'partnership', 'id' => $grant, 'label' => null]);
+})->with(['removed', 'owner suspended']);
+
+test('G2: a refused write (read grant) is in neither log; a third company\'s log has nothing', function () {
+    $s = partnerWithGrant('read');
+    $third = makeCompany();
+    $thirdOwner = memberOf($third, 'owner');
+
+    patchJson("/api/v1/projects/{$s['project']->id}", ['title' => 'X'], $s['headers'])->assertForbidden();
+    expect(ownerLog($s['acme']))->toBe([])->and(partnerLog($s['beta']))->toBe([]);
+
+    inCompany($s['acme'], fn () => ProjectCompany::query()->where('project_id', $s['project']->id)->update(['access' => 'edit']));
+    patchJson("/api/v1/projects/{$s['project']->id}", ['title' => 'La frontera'], $s['headers'])->assertOk();
+
+    expect(partnerLog($third))->toBe([])
+        ->and(count(partnerLog($s['beta'])))->toBe(1)
+        ->and(count(ownerLog($s['acme'])))->toBe(1);
+    getJson('/api/v1/company/activity', actingInCompany($thirdOwner, $third))->assertOk()->assertJsonCount(0, 'data');
+});
+
+test('G2: a partnership id in another company\'s log resolves no title (X5f reads the current company\'s partnerships only)', function () {
+    $s = partnerWithGrant('edit');
+    $grant = grantId($s['project']);
+    patchJson("/api/v1/projects/{$s['project']->id}", ['title' => 'La frontera'], $s['headers'])->assertOk();
+
+    $third = makeCompany();
+    $owner = memberOf($third, 'owner');
+    inCompany($third, fn () => CompanyActivity::query()->forceCreate(['actor_id' => $owner->id, 'event' => 'project.updated', 'subject_type' => 'partnership', 'subject_id' => $grant, 'properties' => ['fields' => ['title']]]));
+    getJson('/api/v1/company/activity', actingInCompany($owner, $third))->assertOk()
+        ->assertJsonPath('data.0.subject.label', null);
 });

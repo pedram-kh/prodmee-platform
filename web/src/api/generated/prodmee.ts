@@ -852,6 +852,7 @@ export interface ProjectPersonResource {
   /** @nullable */
   photo: ProjectPersonResourcePhoto
   external: boolean
+  companyId: string
 }
 
 /**
@@ -5152,8 +5153,18 @@ export type V1ProjectsPartnersDestroy403 = {
   error: V1ProjectsPartnersDestroy403Error
 }
 
+export type V1ProjectsPeopleIndex200MetaCompaniesItem = {
+  id: string
+  name: string
+}
+
+export type V1ProjectsPeopleIndex200Meta = {
+  companies: V1ProjectsPeopleIndex200MetaCompaniesItem[]
+}
+
 export type V1ProjectsPeopleIndex200 = {
   data: ProjectPersonResource[]
+  meta: V1ProjectsPeopleIndex200Meta
 }
 
 /**
@@ -5178,8 +5189,18 @@ export type V1ProjectsPeopleIndex403 = {
   error: V1ProjectsPeopleIndex403Error
 }
 
+export type V1ProjectsPeopleStore200MetaCompaniesItem = {
+  id: string
+  name: string
+}
+
+export type V1ProjectsPeopleStore200Meta = {
+  companies: V1ProjectsPeopleStore200MetaCompaniesItem[]
+}
+
 export type V1ProjectsPeopleStore200 = {
   data: ProjectPersonResource[]
+  meta: V1ProjectsPeopleStore200Meta
 }
 
 /**
@@ -5225,8 +5246,18 @@ export type V1ProjectsPeopleStore409 = {
   error: V1ProjectsPeopleStore409Error
 }
 
+export type V1ProjectsPeopleDestroy200MetaCompaniesItem = {
+  id: string
+  name: string
+}
+
+export type V1ProjectsPeopleDestroy200Meta = {
+  companies: V1ProjectsPeopleDestroy200MetaCompaniesItem[]
+}
+
 export type V1ProjectsPeopleDestroy200 = {
   data: ProjectPersonResource[]
+  meta: V1ProjectsPeopleDestroy200Meta
 }
 
 /**

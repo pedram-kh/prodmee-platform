@@ -74,7 +74,7 @@ final class ManagePartnerships
                 ]);
                 $this->bothLogs(ActivityEvent::ProjectPartnerInvited, $actorId, $row, ['access' => $access]);
                 foreach ($this->companies->managerIdsOf($partner) as $userId) {
-                    $this->notifications->notify(NotificationType::CoproductionInvited, $userId, $actorId, $row->company_id, ['project' => $row->project_id]);
+                    $this->notifications->notify(NotificationType::CoproductionInvited, $userId, $actorId, $row->company_id, ['project' => $row->project_id, 'company' => $partner]);
                 }
 
                 return $row;
@@ -113,7 +113,7 @@ final class ManagePartnerships
             $this->bothLogs(ActivityEvent::ProjectPartnerRemoved, $actorId, $row);
             if ($wasActive) {
                 foreach ($this->companies->managerIdsOf($row->partner_company_id) as $userId) {
-                    $this->notifications->notify(NotificationType::CoproductionRemoved, $userId, $actorId, $row->company_id, ['project' => $row->project_id]);
+                    $this->notifications->notify(NotificationType::CoproductionRemoved, $userId, $actorId, $row->company_id, ['project' => $row->project_id, 'company' => $row->partner_company_id]);
                 }
             }
 
@@ -143,7 +143,7 @@ final class ManagePartnerships
             $row->forceFill(['status' => 'removed', 'ended_by' => 'partner', 'ended_at' => now()])->save();
             $this->bothLogs(ActivityEvent::ProjectPartnerLeft, $actorId, $row);
             foreach ($this->companies->managerIdsOf($row->company_id) as $userId) {
-                $this->notifications->notify(NotificationType::CoproductionLeft, $userId, $actorId, $row->partner_company_id, ['project' => $row->project_id]);
+                $this->notifications->notify(NotificationType::CoproductionLeft, $userId, $actorId, $row->partner_company_id, ['project' => $row->project_id, 'company' => $row->company_id]);
             }
         });
     }
@@ -160,7 +160,7 @@ final class ManagePartnerships
                 continue;
             }
             foreach ($this->companies->managerIdsOf($partner) as $userId) {
-                $this->notifications->notify($archived ? NotificationType::CoproductionArchived : NotificationType::CoproductionRestored, $userId, $actorId, $project->company_id, ['project' => $project->id]);
+                $this->notifications->notify($archived ? NotificationType::CoproductionArchived : NotificationType::CoproductionRestored, $userId, $actorId, $project->company_id, ['project' => $project->id, 'company' => $partner]);
             }
         }
     }
@@ -181,7 +181,7 @@ final class ManagePartnerships
                 // P6 = A: a decline does not name the company that declined.
                 $this->notifications->notify(
                     $accept ? NotificationType::CoproductionAccepted : NotificationType::CoproductionDeclined,
-                    $userId, $accept ? $actorId : null, $accept ? $row->partner_company_id : $row->company_id, ['project' => $row->project_id],
+                    $userId, $accept ? $actorId : null, $accept ? $row->partner_company_id : $row->company_id, ['project' => $row->project_id, 'company' => $row->company_id],
                 );
             }
 

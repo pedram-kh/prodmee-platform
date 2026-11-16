@@ -8,6 +8,7 @@ import type { Page } from '@playwright/test'
 import {
   expect,
   expectAccessible,
+  expectCardFits,
   expectOverlay,
   guard,
   openSidebar,
@@ -382,6 +383,64 @@ test('the board fills the viewport: eight columns at 1920 px, columns to the bot
     }
   }, `Tall ${run.id}`)
 
+  // Walk G3: the fullest card (long title and tagline, every person, the widest budget, progress).
+  const fullest = `Fullest ${run.id} with a title long enough to need two lines on the card`
+  await page.evaluate(async (title) => {
+    const headers = {
+      Authorization: `Bearer ${localStorage.getItem('prodmee.token')}`,
+      'X-Company': localStorage.getItem('prodmee.company') ?? '',
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    }
+    const created = await fetch('/api/v1/projects', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        title,
+        format: { code: 'film' },
+        budgetTier: '10_20m',
+        tagline: 'A farewell party nobody wants to end, told over one long night in Madrid.',
+      }),
+    }).then((r) => r.json())
+    for (const item of ['dev_deck', 'dev_bible', 'dev_script', 'dev_rights']) {
+      await fetch(`/api/v1/projects/${created.data.id}/checklist/${item}`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ done: true }),
+      })
+    }
+    const members = await fetch('/api/v1/company/members?limit=100', { headers }).then((r) =>
+      r.json(),
+    )
+    for (const m of members.data as { id: string; status: string }[]) {
+      if (m.status !== 'active') continue
+      await fetch(`/api/v1/projects/${created.data.id}/people`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ membershipId: m.id }),
+      })
+    }
+  }, fullest)
+
+  // The e2e company has three people; the board's answer is widened so the card shows four
+  // avatars and "+10" (the most the row has to hold).
+  await page.route('**/api/v1/projects?*', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.json()) as {
+      data: { title: string; people: unknown[]; peopleCount: number }[]
+    }
+    for (const p of body.data) {
+      if (p.title === fullest && p.people.length > 0) {
+        p.people = [0, 1, 2, 3].map((i) => ({
+          ...(p.people[i % p.people.length] as object),
+          id: `0192f0c8-0000-7000-8000-00000000000${i}`,
+        }))
+        p.peopleCount = 14
+      }
+    }
+    await route.fulfill({ response, json: body })
+  })
+
   for (const [width, height] of [
     [1920, 1080],
     [1440, 900],
@@ -389,7 +448,11 @@ test('the board fills the viewport: eight columns at 1920 px, columns to the bot
   ] as const) {
     await page.setViewportSize({ width, height })
     await page.goto('/slate')
+    await expect(
+      page.locator('[data-project]', { hasText: fullest }).getByTestId('people-more'),
+    ).toHaveText('+10')
     await expect(column(page, 'delivered').locator('[data-project]').first()).toBeVisible()
+    await expectCardFits(page, fullest, `${width}`)
     const board = (await page.getByTestId('board').boundingBox())!
     // The board's bottom edge meets the viewport's, and the page itself does not scroll.
     expect(Math.abs(board.y + board.height - height), `${width}: board bottom`).toBeLessThan(2)
@@ -426,5 +489,6 @@ test('the board fills the viewport: eight columns at 1920 px, columns to the bot
     expect((await header.boundingBox())!.y).toBe(before.y)
   }
   await shot(page, info, '48-slate-board-1280')
+  await page.unroute('**/api/v1/projects?*')
   await checks.assertClean()
 })

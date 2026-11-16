@@ -3,6 +3,11 @@
 //
 // It adds the bearer token, Accept-Language and the active company (X-Company, P1-02 D9). It turns
 // any 401 into "signed out", and a 403 company_access_denied into "pick another company".
+//
+// P2-02 half 2 walk: it never rejects. A request that never got an answer (offline, or cancelled
+// because the page was left) is status 0, and a body that is not JSON is an empty one; every caller
+// already treats a status it does not expect as a failure, so nothing is left unhandled in a
+// component (the "Unhandled error during execution of mounted hook" warnings).
 
 import {
   clearCompany,
@@ -33,15 +38,19 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     headers.set('X-Company', company)
   }
 
-  const response = await fetch(url, { ...options, headers })
+  let response: Response
+  try {
+    response = await fetch(url, { ...options, headers })
+  } catch {
+    return { data: {}, status: 0, headers: new Headers() } as T
+  }
 
   if (response.status === 401 && token) {
     clearToken()
     notifyUnauthorized()
   }
 
-  const text = [204, 205, 304].includes(response.status) ? '' : await response.text()
-  const data: unknown = text ? JSON.parse(text) : {}
+  const data = [204, 205, 304].includes(response.status) ? {} : await body(response)
 
   if (
     response.status === 403 &&
@@ -54,4 +63,14 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   }
 
   return { data, status: response.status, headers: response.headers } as T
+}
+
+/** The JSON body, or {} when it cannot be read or is not JSON (a proxy's error page, a cut-off reply). */
+async function body(response: Response): Promise<unknown> {
+  try {
+    const text = await response.text()
+    return text ? (JSON.parse(text) as unknown) : {}
+  } catch {
+    return {}
+  }
 }

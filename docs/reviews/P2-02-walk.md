@@ -209,3 +209,70 @@ row is written. Run `php artisan migrate` on your dev database first.
 
 Phone: the Partners section, the invite form, the invitations notice and "Your people" fit at 375 px
 with no sideways scroll.
+
+### Half 2 walk by Pedram, at `d9941d4`
+
+H1–H24 pass, desktop and phone. **H25 was not walked** (suspending Acme from the platform console;
+C8 is covered by `PartnerReadsTest`, `PartnershipsTest` and `PartnerSetterTest`, not by a walk).
+**H2 as built:** a partner's member has no Company settings at all (members never had it), so
+there is no partner code section to see; the row's expectation holds.
+
+Findings and the fixes in `P2-02: walk fixes (half 2)`:
+
+| # | Finding | Kind | Fix |
+|---|---|---|---|
+| G1 | H9: the People list mixes both companies' people with nothing saying who is whose, and says nothing of the owners and admins who see the project without being on it | Change (Pedram) | The list is grouped by company, the owner company first, a heading each, its people under it, and under each company one line: "Owners and admins of {company} also see this project." / "Los propietarios y administradores de {company} también ven este proyecto." Nobody is listed by name who is not on the project; never an email. A partner sees the owner and itself, never another partner. A project with no partner keeps one list with no heading. The owner can remove only its own people here. The API adds `companyId` to each person and `meta.companies` (owner first) to the list. Card avatars unchanged |
+| G2 | H11: a partner person's writes appear only in the owner's log; the partner's own owners cannot see what their people did | Ruling P13 changed to B (Pedram) | Every partner write is recorded in **both** logs: the owner's as before (with `as_company_id`), and the partner's own, written in the partner company after setter S7 has ended (no cross-tenant write), in the same transaction, about the partnership. The partner's log names the project through `PartnerAccess` at read time (tenancy.md **X5f**), while the partnership is pending or active and the owner active; otherwise "a project no longer shared" / "un proyecto que ya no se comparte". A third company's log has nothing |
+| G3 | The project card, after Pedram's inspiration | Change (UI) | Line 1 the format (· genre) in small caps with "Coprod" beside it, the owner company's name under it on a shared project; the title bold, up to two lines; the tagline (else logline), up to two lines, muted; one row with four avatars and "+N" on the left and the budget on the right, never wrapping; a full-width bar with the percentage at its right once an item is done (red, 4 px, as the prototype). Container queries tighten the padding, avatars and budget on narrow cards so nothing is clipped at the 190 px column. Found while checking: the avatars never overlapped (P2-02 half 1: `PeopleStack`'s second `:deep()` was not compiled, so the browser dropped the rule); fixed |
+| G4 | Co-production notifications open nothing | Answer already given | Each co-production notification stores the recipient's own company (`data.company`); opening it shows the project in that company when they can see it there, otherwise that company's board (an invitation waits on the board); a company they are no longer in leads to the notifications page |
+| G5 | H2 and H25 | Record | Above |
+
+### The "Unhandled error during execution of mounted hook" warnings (Claude's first check)
+
+All 32 warnings in the half 2 gate board's e2e (14 in half 1's) were requests cut off by
+navigation: a section's `onMounted` request was still in flight when the test moved on, the browser
+aborted the `fetch`, and the rejection went unhandled in the component. None was a refusal: the
+only 4xx near any of them was `GET /projects/{id}` → 404 on the C3 "not here" page, which
+`ProjectPage` handles (in `apiFetch` a 4xx is a typed answer every caller checks).
+
+| Component | Request | Around (all as the owner company, internal) | Half 1 | Half 2 |
+|---|---|---|---|---|
+| `ProjectComments` | `GET /projects/{id}/comments` (200 on the server) | `newProject()` leaves the page at once | 5 | 9 |
+| `ProjectPartners` | `GET /projects/{id}/partners` (200) | the same | — | 7 |
+| `ProjectPeople` | `GET /company/members?limit=100` (200) | the same | 2 | 5 |
+| `PartnerInvitations` | `GET /company/partner-invitations` (on mount 2, on a company switch 2) | the board, then a company switch | — | 4 |
+| `BoardPage` | `GET /slate/options` (through `slate.load()`) | a company switch | 2 | 2 |
+| `ProjectFilterBar` | `GET /projects/people` | a company switch | 2 | 2 |
+| `MembersPage` | the member list | the switch-company spec | 2 | 2 |
+| `ProjectPage` | `slate.load()` and the project | a fast navigation | 1 | 1 |
+
+The production build records nothing for a page that is left (the document is gone). A real defect
+was behind them: when a section's request fails **while the page stays** (offline, a proxy's error
+page), the production build logs an uncaught `TypeError: Failed to fetch`, the dev server a page
+error, and the section stays empty with no error notice.
+
+**Fixed** in `apiFetch` (`web/src/api/http.ts`), the one place every request goes through: it no
+longer rejects. A request that got no answer is status 0 with an empty body, and a body that is not
+JSON is an empty one with its status; every caller already treats a status it does not expect as a
+failure (success is always a 2xx check), so every section shows its own error state instead of
+throwing. **This differs from the fix I proposed** (an `attempt()` helper in each of the eight
+components, then an audit of the other loaders): one change covers every loader and every button
+at once, and a forgotten component cannot bring it back. Its cost is that status 0 is not in the
+generated response types; no caller reaches a success branch without a 2xx check (checked: 62
+`=== 200`, 24 `!== 200`, the 201/202/204 checks, and the admin store's `!== 403`, which returns the
+answer to its caller). Tests that fail on an unhandled error: `http.spec.ts` (a rejected and an
+aborted `fetch` resolve with status 0; an HTML 502 keeps its status), `NotificationList.spec.ts`
+(a status 0 leads to the notifications page), and in the e2e `guard()` now fails on any
+"[Vue warn]: Unhandled error" warning, and `slate-coproduction.spec.ts` aborts `GET …/partners`
+while the page stays and expects "The partner companies could not be loaded."
+
+### Re-walk, after `P2-02: walk fixes (half 2)`
+
+| # | As | What to check |
+|---|---|---|
+| G1 | Acme owner, then partner owner, then partner member on the project | The shared project's People: "Acme Films" with its people, then the partner company with its people, each with "Owners and admins of … also see this project."; no remove button on the partner's people for Acme; the partner sees only Acme and itself (with a third company also on the project). A project with no partner: one list, no heading. EN and ES, desktop and phone 375 px |
+| G2 | Partner owner | Edit the shared project, tick an item, move the card; then Settings → Company activity: each one, about the project by its title. Acme removes the partner: the same rows read "a project no longer shared". Acme's log still shows each write with the partner person's name |
+| G3 | Owner, partner (edit and read), external | The board at 1280, 1440 and 1920 px and on the phone: the card's lines as in G3; four avatars and "+N" with the budget on one row; nothing cut at the right edge; the ⋯ Move menu still opens; a read-only partner and an external see the card without Move |
+| G4 | Partner owner, Acme owner | Bell → "invited you" opens the partner's board (in the partner company even if Acme is active); "accepted", "left" open the project in Acme; after a removal, "removed" opens the partner's board |
+| — | Any | With the board open, stop `php artisan serve`, then open a project from the board: the page says it could not be loaded instead of staying blank; start the API again and it loads |
+| H25 | Platform admin | Optional: suspend Acme, then reactivate it (C8) |

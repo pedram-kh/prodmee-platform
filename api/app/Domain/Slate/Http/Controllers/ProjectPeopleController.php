@@ -28,7 +28,7 @@ final class ProjectPeopleController extends SlateController
     {
         Gate::authorize('view', $project);
 
-        return ProjectPersonResource::collection($this->people->of($project));
+        return $this->list($project);
     }
 
     /**
@@ -41,7 +41,7 @@ final class ProjectPeopleController extends SlateController
         Gate::authorize('managePeople', $project);
         $manage->add($project, $request->string('membershipId')->toString(), self::actorId($request));
 
-        return ProjectPersonResource::collection($this->people->of($project));
+        return $this->list($project);
     }
 
     /**
@@ -53,6 +53,21 @@ final class ProjectPeopleController extends SlateController
         Gate::authorize('managePeople', $project);
         $manage->remove($project, $user, self::actorId($request));
 
-        return ProjectPersonResource::collection($this->people->of($project));
+        return $this->list($project);
+    }
+
+    /**
+     * The people, and (walk G1) the companies whose people see the project, the owner first, so the
+     * list is grouped by company.
+     */
+    private function list(Project $project): AnonymousResourceCollection
+    {
+        $companies = [];
+        foreach ($this->people->companiesOf($project) as $c) {
+            $companies[] = ['id' => $c['id'], 'name' => $c['name']];
+        }
+
+        return ProjectPersonResource::collection($this->people->of($project))
+            ->additional(['meta' => ['companies' => $companies]]);
     }
 }

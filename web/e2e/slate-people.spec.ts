@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test'
 
 import {
   expect,
+  expectCardFits,
   expectAccessible,
   expectOverlay,
   guard,
@@ -77,6 +78,7 @@ test('people on a project: a member and an external, the card, the filter, read-
   await page.goto('/slate')
   await expect(cardIn(page, shared).getByTestId('avatar')).toHaveCount(3)
   await expect(cardIn(page, hidden).getByTestId('avatar')).toHaveCount(1)
+  await expectCardFits(page, shared, project)
   const trigger = page.getByTestId('filter-people')
   await trigger.click()
   const popover = page.getByTestId('popover')

@@ -21,6 +21,7 @@ enum NotificationType: string
     case AddedToProject = 'added_to_project';
     // P2-02 half 2 (D13, P17 = A, P20 = A): partnerships, both ways. `project` is the owner's project
     // id (no title is stored); the company named is the other side, except a decline (P6: no name).
+    // P2-02 half 2 walk G4: `company` is the recipient's own company, where the notification opens.
     case CoproductionInvited = 'coproduction_invited';
     case CoproductionAccepted = 'coproduction_accepted';
     case CoproductionDeclined = 'coproduction_declined';
@@ -36,8 +37,9 @@ enum NotificationType: string
 
         return match ($this) {
             self::RoleChanged, self::AddedToCompany, self::InvitationAccepted => ['role' => $roles],
-            self::AddedToProject, self::CoproductionAccepted, self::CoproductionDeclined, self::CoproductionLeft,
-            self::CoproductionInvited, self::CoproductionRemoved, self::CoproductionArchived, self::CoproductionRestored => ['project' => 'uuid'],
+            self::AddedToProject => ['project' => 'uuid'],
+            self::CoproductionAccepted, self::CoproductionDeclined, self::CoproductionLeft,
+            self::CoproductionInvited, self::CoproductionRemoved, self::CoproductionArchived, self::CoproductionRestored => ['project' => 'uuid', 'company' => 'uuid'],
             default => [],
         };
     }

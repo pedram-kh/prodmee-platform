@@ -7,6 +7,7 @@ use App\Domain\Platform\Models\ActivityRecord;
 use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Platform\Models\PlatformActivity;
 use App\Support\Tenancy\CurrentCompany;
+use Closure;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -14,9 +15,38 @@ use InvalidArgumentException;
  * The one activity recorder (P1-05, D2). Called from actions, inside the action's transaction
  * (P14 = A): a committed change has its row, a rolled-back one has none. Controllers never call
  * it. Properties are checked against the event's rules (ActivityEvent::properties).
+ *
+ * Scoped (PlatformServiceProvider): P2-02 half 2 walk G2 (P13 = B) keeps, for the length of one
+ * partner write, the rows written in the owner's log inside setter S7, so PartnerWrite can record
+ * the same events in the partner's own log once S7 has ended (no cross-tenant write).
  */
 final class Activity
 {
+    /** @var list<array{event: ActivityEvent, actorId: string|null, properties: array<string, mixed>}>|null */
+    private ?array $partnerEchoes = null;
+
+    /**
+     * Runs a partner write and returns its result with the company events it recorded inside S7.
+     *
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $write
+     * @return array{0: TReturn, 1: list<array{event: ActivityEvent, actorId: string|null, properties: array<string, mixed>}>}
+     */
+    public function collectingPartnerEchoes(Closure $write): array
+    {
+        $previous = $this->partnerEchoes;
+        $this->partnerEchoes = [];
+        try {
+            $result = $write();
+            $echoes = $this->partnerEchoes ?? [];
+
+            return [$result, $echoes];
+        } finally {
+            $this->partnerEchoes = $previous;
+        }
+    }
+
     /**
      * In the current company (BelongsToCompany fills company_id; none set throws).
      *
@@ -27,6 +57,9 @@ final class Activity
         // P2-02 half 2 (P13 = A): a partner's write, inside setter S7, names the partner company.
         $grant = app(CurrentCompany::class)->partnerGrant();
         if ($grant !== null) {
+            if ($this->partnerEchoes !== null) {
+                $this->partnerEchoes[] = ['event' => $event, 'actorId' => $actorId, 'properties' => $properties];
+            }
             $properties['as_company_id'] = $grant->partnerCompanyId;
         }
         $this->write(new CompanyActivity, 'company', $event, $actorId, $properties, ['subject_type' => $subjectType, 'subject_id' => $subjectId]);

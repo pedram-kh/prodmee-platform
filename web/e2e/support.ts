@@ -103,6 +103,10 @@ export function guard(page: Page): { assertClean: () => Promise<void> } {
     // 4xx answers (a refused invitation, a lost company) are part of the flows; Chromium logs them.
     if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
       problems.push(`console: ${m.text()}`)
+    // P2-02 half 2 walk: the dev server's warning for a rejected promise in a component (a request
+    // that failed or was cancelled must be handled, never thrown).
+    if (m.type() === 'warning' && m.text().includes('Unhandled error'))
+      problems.push(`vue: ${m.text()}`)
   })
   page.on('response', (r) => {
     if (r.status() >= 500) problems.push(`${r.status()} ${r.url()}`)
@@ -374,4 +378,37 @@ export async function expectBeside(page: Page, panel: Locator, main: Locator): P
   // Nothing outside the panel is hidden from assistive technology or made inert.
   const hidden = await main.evaluate((el) => el.closest('[aria-hidden="true"], [inert]') !== null)
   expect(hidden, 'the page beside the panel is still usable').toBe(false)
+}
+
+/**
+ * P2-02 half 2 walk G3: everything on a board card stays inside its padding (nothing clipped at the
+ * column's right edge), and the people-and-budget row is one line.
+ */
+export async function expectCardFits(page: Page, title: string, what: string): Promise<void> {
+  const card = page.locator('[data-project]', { hasText: title }).first()
+  await card.scrollIntoViewIfNeeded()
+  const problems = await card.evaluate((el) => {
+    const link = el.querySelector<HTMLElement>('[data-test="card-link"]')!
+    const box = link.getBoundingClientRect()
+    const right = box.right - parseFloat(getComputedStyle(link).paddingRight)
+    const left = box.left + parseFloat(getComputedStyle(link).paddingLeft)
+    const out: string[] = []
+    for (const child of Array.from(link.querySelectorAll<HTMLElement>('*'))) {
+      const b = child.getBoundingClientRect()
+      if (b.width <= 1 || child.closest('.visually-hidden')) continue
+      if (b.right > right + 0.5 || b.left < left - 0.5)
+        out.push(
+          `${child.className}: ${b.left.toFixed(1)}–${b.right.toFixed(1)} outside ${left.toFixed(1)}–${right.toFixed(1)}`,
+        )
+    }
+    const row = link.querySelector<HTMLElement>('[data-test="card-row"]')
+    if (row) {
+      if (row.scrollWidth > row.clientWidth + 1) out.push('the row overflows')
+      const tops = Array.from(row.children).map((c) => Math.round(c.getBoundingClientRect().top))
+      const heights = Array.from(row.children).map((c) => c.getBoundingClientRect().height)
+      if (Math.max(...tops) - Math.min(...tops) > Math.max(...heights)) out.push('the row wraps')
+    }
+    return out
+  })
+  expect(problems, `${what}: the card fits`).toEqual([])
 }

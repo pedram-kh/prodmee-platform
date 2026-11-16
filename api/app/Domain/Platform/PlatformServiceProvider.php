@@ -9,6 +9,7 @@ use App\Domain\Platform\Console\PruneFilesCommand;
 use App\Domain\Platform\Console\PruneNotificationsCommand;
 use App\Domain\Platform\Console\SchedulerHeartbeatCommand;
 use App\Domain\Platform\Console\StorageCorsCommand;
+use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\FileCollections;
 use App\Domain\Platform\Services\Flags;
 use App\Support\Mail\OutboundMailGate;
@@ -27,6 +28,8 @@ class PlatformServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(FileCollections::class);
+        // P2-02 half 2 walk G2: holds one partner write's events; forgotten between jobs and requests.
+        $this->app->scoped(Activity::class);
     }
 
     public function boot(): void

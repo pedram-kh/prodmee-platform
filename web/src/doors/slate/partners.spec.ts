@@ -305,6 +305,72 @@ describe('shared cards', () => {
     expect(wrapper.get('[data-test="card-owner"]').text()).toBe('Acme Films')
   })
 
+  // P2-02 half 2 walk G3: the card's lines in order, after Pedram's inspiration.
+  it('the card: kind with Coprod beside it, the owner under it, title, hook, one row of people and budget, the bar with its percentage', () => {
+    const people = ['Gala Díaz', 'Juan M', 'Sara G', 'Sol T'].map((name, i) => ({
+      id: `u${i}`,
+      name,
+      photo: null,
+      external: false,
+      companyId: 'acme',
+    }))
+    const wrapper = mountUi(ProjectCard, {
+      props: {
+        project: card({
+          coprod: true,
+          sharedBy: { id: 'acme', name: 'Acme Films' },
+          audience: 'partner_edit',
+          tagline: 'Beautiful, and different.',
+          budgetTier: '10_20m',
+          people,
+          peopleCount: 11,
+          checklist: { done: 4, total: 27 },
+        }),
+        stages: ['idea', 'packaging'],
+        canMove: true,
+        draggable: false,
+        picked: false,
+      },
+      ...named(),
+    })
+
+    const link = wrapper.get('[data-test="card-link"]')
+    const order = link.element.querySelectorAll(':scope > [data-test], :scope > .card__head')
+    expect([...order].map((e) => e.getAttribute('data-test') ?? e.className)).toEqual([
+      'card__head',
+      'card-title',
+      'card-hook',
+      'card-row',
+      'card-progress',
+    ])
+    expect(wrapper.get('.card__top').text()).toBe('Series · ThrillerCoprod')
+    expect(wrapper.get('.card__head [data-test="card-owner"]').text()).toBe('Acme Films')
+    expect(wrapper.get('[data-test="card-hook"]').text()).toBe('Beautiful, and different.')
+    const row = wrapper.get('[data-test="card-row"]')
+    expect(row.findAll('[data-test="avatar"]')).toHaveLength(4)
+    expect(row.get('[data-test="people-more"]').text()).toBe('+7')
+    expect(row.get('[data-test="card-budget"]').text()).toBe('$10–20M')
+    expect(wrapper.get('[data-test="card-progress"]').text()).toBe('15%')
+    expect(wrapper.find('[data-test="card-move"]').exists()).toBe(true)
+  })
+
+  it('the card without people, budget or progress has no empty row or bar', () => {
+    const wrapper = mountUi(ProjectCard, {
+      props: {
+        project: card({ budgetTier: null, tagline: null, logline: null }),
+        stages: ['idea'],
+        canMove: false,
+        draggable: false,
+        picked: false,
+      },
+      ...named(),
+    })
+    expect(wrapper.find('[data-test="card-row"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="card-progress"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="card-hook"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="card-coprod"]').exists()).toBe(false)
+  })
+
   it('the board does not offer a move for a project shared read-only; edit can move it (P11)', async () => {
     vi.mocked(api.v1SlateMeta).mockResolvedValue(
       reply(200, { data: { stages: ['idea', 'development'] } as unknown as SlateMeta }),

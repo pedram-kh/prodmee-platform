@@ -381,6 +381,7 @@
     "empty": "Nothing recorded yet.",
     "system": "The system",
     "someone": "someone",
+    "noLongerShared": "a project no longer shared",
     "on": "on",
     "off": "off",
     "filters": {
@@ -1202,7 +1203,8 @@
       "removeLabel": "Remove {name} from the project",
       "removeTitle": "Remove from the project?",
       "removeConfirm": "{name} will no longer see “{title}” unless they are an owner or an admin.",
-      "removed": "{name} removed from the project"
+      "removed": "{name} removed from the project",
+      "managersSee": "Owners and admins of {company} also see this project."
     }
   },
   "partners": {

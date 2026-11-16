@@ -77,7 +77,7 @@ final class PartnerPeopleController extends SlateController
         $people = [];
         foreach ($ids as $id) {
             if (isset($cards[$id])) {
-                $people[] = new ProjectPerson($id, $cards[$id]->displayName, $cards[$id]->photo?->toArray(), false);
+                $people[] = new ProjectPerson($id, $cards[$id]->displayName, $cards[$id]->photo?->toArray(), false, $grant->partnerCompanyId);
             }
         }
 

@@ -33,12 +33,21 @@ const ACME = '0192f0c8-0000-7000-8000-00000000000a'
 const reply = (status: number, data?: unknown) =>
   ({ status, data, headers: new Headers() }) as never
 
-const person = (id: string, name: string, external = false): ProjectPersonResource => ({
+const person = (
+  id: string,
+  name: string,
+  external = false,
+  companyId = ACME,
+): ProjectPersonResource => ({
   id,
   name,
   photo: null,
   external,
+  companyId,
 })
+const ONE_COMPANY = { companies: [{ id: ACME, name: 'Acme' }] }
+const listed = (...people: ProjectPersonResource[]) =>
+  reply(200, { data: people, meta: ONE_COMPANY })
 const member = (
   id: string,
   userId: string,
@@ -91,7 +100,7 @@ beforeEach(() => {
 describe('ProjectPeople', () => {
   it('lists the people, marks externals, and offers no changes without managePeople', async () => {
     vi.mocked(api.v1ProjectsPeopleIndex).mockResolvedValue(
-      reply(200, { data: [person('u1', 'Ana García'), person('u2', 'Gus Guest', true)] }),
+      listed(person('u1', 'Ana García'), person('u2', 'Gus Guest', true)),
     )
     const project = detail({
       can: {
@@ -120,9 +129,7 @@ describe('ProjectPeople', () => {
   })
 
   it('an owner adds an active member who is not on it yet, and removes someone after confirming', async () => {
-    vi.mocked(api.v1ProjectsPeopleIndex).mockResolvedValue(
-      reply(200, { data: [person('u1', 'Ana García')] }),
-    )
+    vi.mocked(api.v1ProjectsPeopleIndex).mockResolvedValue(listed(person('u1', 'Ana García')))
     vi.mocked(api.v1CompanyMembersIndex).mockResolvedValue(
       reply(200, {
         data: [
@@ -135,11 +142,9 @@ describe('ProjectPeople', () => {
       }),
     )
     vi.mocked(api.v1ProjectsPeopleStore).mockResolvedValue(
-      reply(200, { data: [person('u1', 'Ana García'), person('u2', 'Mia Member')] }),
+      listed(person('u1', 'Ana García'), person('u2', 'Mia Member')),
     )
-    vi.mocked(api.v1ProjectsPeopleDestroy).mockResolvedValue(
-      reply(200, { data: [person('u2', 'Mia Member')] }),
-    )
+    vi.mocked(api.v1ProjectsPeopleDestroy).mockResolvedValue(listed(person('u2', 'Mia Member')))
     const wrapper = mountUi(ProjectPeople, { props: { project: detail() } })
     await flushPromises()
 
@@ -164,7 +169,7 @@ describe('ProjectPeople', () => {
   })
 
   it("shows the server's reason under the picker", async () => {
-    vi.mocked(api.v1ProjectsPeopleIndex).mockResolvedValue(reply(200, { data: [] }))
+    vi.mocked(api.v1ProjectsPeopleIndex).mockResolvedValue(listed())
     vi.mocked(api.v1CompanyMembersIndex).mockResolvedValue(
       reply(200, { data: [member('m2', 'u2', 'Mia Member')], meta: { nextCursor: null } }),
     )
@@ -184,6 +189,81 @@ describe('ProjectPeople', () => {
     await wrapper.get('[data-test="people-add"]').trigger('submit')
     await flushPromises()
     expect(wrapper.text()).toContain('Choose an active member of this company.')
+  })
+})
+
+// P2-02 half 2 walk G1: a co-produced project's people, grouped by company, the owner first.
+describe('ProjectPeople: grouped by company', () => {
+  const BETA = '0192f0c8-0000-7000-8000-00000000000b'
+  const twoCompanies = (...people: ProjectPersonResource[]) =>
+    reply(200, {
+      data: people,
+      meta: {
+        companies: [
+          { id: ACME, name: 'Acme Films' },
+          { id: BETA, name: 'Beta Studio' },
+        ],
+      },
+    })
+
+  it('a heading per company, its people under it, and the owners-and-admins line; removal only for the owner company', async () => {
+    vi.mocked(api.v1ProjectsPeopleIndex).mockResolvedValue(
+      twoCompanies(person('u1', 'Ana García'), person('u9', 'Berta Beta', false, BETA)),
+    )
+    vi.mocked(api.v1CompanyMembersIndex).mockResolvedValue(
+      reply(200, { data: [], meta: { nextCursor: null } }),
+    )
+    const wrapper = mountUi(ProjectPeople, { props: { project: detail() } })
+    await flushPromises()
+
+    const groups = wrapper.findAll('.people__company')
+    expect(groups.map((g) => g.get('h3').text())).toEqual(['Acme Films', 'Beta Studio'])
+    expect(groups[0]!.find('[data-test="person-u1"]').exists()).toBe(true)
+    expect(groups[1]!.find('[data-test="person-u9"]').exists()).toBe(true)
+    expect(wrapper.findAll('[data-test="people-managers"]').map((p) => p.text())).toEqual([
+      'Owners and admins of Acme Films also see this project.',
+      'Owners and admins of Beta Studio also see this project.',
+    ])
+    expect(wrapper.find('[data-test="person-remove-u1"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="person-remove-u9"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('@')
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('a company with nobody on it still has its heading and line; in Spanish', async () => {
+    vi.mocked(api.v1ProjectsPeopleIndex).mockResolvedValue(twoCompanies(person('u1', 'Ana García')))
+    const project = detail({
+      audience: 'partner_read',
+      can: {
+        update: false,
+        comment: false,
+        managePeople: false,
+        managePartners: false,
+        managePartnerPeople: true,
+        leave: true,
+        archive: false,
+        restore: false,
+      },
+    })
+    const wrapper = mountUi(ProjectPeople, { props: { project } }, 'es')
+    await flushPromises()
+
+    expect(wrapper.findAll('h3').map((h) => h.text())).toEqual(['Acme Films', 'Beta Studio'])
+    expect(wrapper.findAll('[data-test="people-managers"]')[1]!.text()).toBe(
+      'Los propietarios y administradores de Beta Studio también ven este proyecto.',
+    )
+    expect(wrapper.find('[data-test="people-add"]').exists()).toBe(false)
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('a project with no partner keeps one list with no heading', async () => {
+    vi.mocked(api.v1ProjectsPeopleIndex).mockResolvedValue(listed(person('u1', 'Ana García')))
+    const wrapper = mountUi(ProjectPeople, { props: { project: detail() } })
+    await flushPromises()
+
+    expect(wrapper.find('h3').exists()).toBe(false)
+    expect(wrapper.find('[data-test="people-managers"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="person-u1"]').exists()).toBe(true)
   })
 })
 
@@ -215,7 +295,7 @@ describe('the people filter (D12, AND)', () => {
   it('offers the people on visible projects; ticking adds them, unticking removes them', async () => {
     await signedIn()
     vi.mocked(api.v1ProjectsPeople).mockResolvedValue(
-      reply(200, { data: [person('u1', 'Ana García'), person('u2', 'Gus Guest', true)] }),
+      listed(person('u1', 'Ana García'), person('u2', 'Gus Guest', true)),
     )
     const wrapper = mountUi(ProjectFilterBar, {
       props: { filters: filters({ people: ['u1'] }), shown: 3 },
