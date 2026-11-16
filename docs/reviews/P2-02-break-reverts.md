@@ -1093,3 +1093,283 @@ Received: "pc2PendingAccess for pc2Can readCan edit"
 ```
 
 - Reverted: `git checkout -- api/app/Domain/Slate/Policies/ProjectPolicy.php`; `git status --short -- <file>` after: `(clean)`
+
+---
+
+## Walk fixes (half 2) break-reverts, at `606cfc9`
+
+Run with `br4.py` (scratchpad): one mutation at a time, the named tests, output kept verbatim, `git checkout` to revert.
+
+### BR39 — Walk G2: the partner's own row removed (the write is in the owner's log only)
+
+- File: `api/app/Domain/Slate/Actions/PartnerWrite.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerWritesTest.php --filter='G2'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerWritesTest
+  ⨯ G2: a partner's write is in both logs: the owner's with the partner company, the partner's own about the pa… 0.63s
+  ⨯ G2: once the partnership has ended, or the owner is suspended, the partner's row has no title ("a project n… 0.05s
+  ⨯ G2: once the partnership has ended, or the owner is suspended, the partner's row has no title ("a project n… 0.05s
+  ⨯ G2: a refused write (read grant) is in neither log; a third company's log has nothing                        0.05s
+  ✓ G2: a partnership id in another company's log resolves no title (X5f reads the current company's partnershi… 0.06s
+   FAILED  Tests\Feature\Coproduction\PartnerWritesTest > G2: a partner's write is in both logs: the owner's with th…
+  Failed asserting that two arrays are equal.
+    175▕     expect(array_column(ownerLog($s['acme']), 'event'))->toBe(['project.updated', 'project.stage_changed'])
+   FAILED  Tests\Feature\Coproduction\PartnerWritesTest > G2: once the partnership has ended, or the owner is suspen…
+Failed asserting that actual size 0 matches expected size 1.
+   FAILED  Tests\Feature\Coproduction\PartnerWritesTest > G2: once the partnership has ended, or the owner is suspen…
+Failed asserting that actual size 0 matches expected size 1.
+   FAILED  Tests\Feature\Coproduction\PartnerWritesTest > G2: a refused write (read grant) is in neither log; a thir…
+  Failed asserting that 0 is identical to 1.
+    217▕     expect(partnerLog($third))->toBe([])
+  ➜ 218▕         ->and(count(partnerLog($s['beta'])))->toBe(1)
+    219▕         ->and(count(ownerLog($s['acme'])))->toBe(1);
+  Tests:    4 failed, 1 passed (19 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Actions/PartnerWrite.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR40 — X5f: the partner's log names the project of an ended partnership
+
+- File: `api/app/Domain/Slate/Services/PartnerAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerWritesTest.php --filter='G2'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerWritesTest
+  ✓ G2: a partner's write is in both logs: the owner's with the partner company, the partner's own about the pa… 0.58s
+  ⨯ G2: once the partnership has ended, or the owner is suspended, the partner's row has no title ("a project n… 0.06s
+  ✓ G2: once the partnership has ended, or the owner is suspended, the partner's row has no title ("a project n… 0.05s
+  ✓ G2: a refused write (read grant) is in neither log; a third company's log has nothing                        0.06s
+  ✓ G2: a partnership id in another company's log resolves no title (X5f reads the current company's partnershi… 0.06s
+   FAILED  Tests\Feature\Coproduction\PartnerWritesTest > G2: once the partnership has ended, or the owner is suspen…
+  Failed asserting that two arrays are identical.
+  Tests:    1 failed, 4 passed (30 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/PartnerAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR41 — X5f: a partnership title readable through any company's partnership id
+
+- File: `api/app/Domain/Slate/Services/PartnerAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerWritesTest.php --filter='G2'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerWritesTest
+  ✓ G2: a partner's write is in both logs: the owner's with the partner company, the partner's own about the pa… 0.59s
+  ✓ G2: once the partnership has ended, or the owner is suspended, the partner's row has no title ("a project n… 0.05s
+  ✓ G2: once the partnership has ended, or the owner is suspended, the partner's row has no title ("a project n… 0.05s
+  ✓ G2: a refused write (read grant) is in neither log; a third company's log has nothing                        0.06s
+  ⨯ G2: a partnership id in another company's log resolves no title (X5f reads the current company's partnershi… 0.06s
+   FAILED  Tests\Feature\Coproduction\PartnerWritesTest > G2: a partnership id in another company's log resolves no…
+  Failed asserting that 'La frontera' is identical to null.
+  Tests:    1 failed, 4 passed (30 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/PartnerAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR42 — Walk G4: an invitation opens in the inviting company, not the recipient's
+
+- File: `api/app/Domain/Slate/Actions/ManagePartnerships.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnershipsTest.php --filter='invites by code'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnershipsTest
+  ⨯ an owner or admin invites by code: one invited row, unnamed (P6), both logs, the partner's managers told wi… 0.64s
+  ⨯ an owner or admin invites by code: one invited row, unnamed (P6), both logs, the partner's managers told wi… 0.07s
+   FAILED  Tests\Feature\Coproduction\PartnershipsTest > an owner or admin invites by code: one invited row, unnamed…
+  Failed asserting that two arrays are equal.
+     59▕         ->and(logOf($partner))->toBe(['project.partner_invited'])
+     61▕         ->and(Notification::query()->where('type', 'coproduction_invited')->value('about_company_id'))->toBe($acme->id)
+   FAILED  Tests\Feature\Coproduction\PartnershipsTest > an owner or admin invites by code: one invited row, unnamed…
+  Failed asserting that two arrays are equal.
+     59▕         ->and(logOf($partner))->toBe(['project.partner_invited'])
+     61▕         ->and(Notification::query()->where('type', 'coproduction_invited')->value('about_company_id'))->toBe($acme->id)
+  Tests:    2 failed (20 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Actions/ManagePartnerships.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR43 — Walk G1: a partner's people list names every partner company
+
+- File: `api/app/Domain/Slate/Services/PartnerAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Coproduction/PartnerReadsTest.php --filter='walk G1'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Coproduction\PartnerReadsTest
+  ⨯ walk G1: the people list names its companies, the owner first; each person carries their company; a partner… 0.59s
+  ✓ walk G1: a project with no partner lists one company                                                         0.04s
+   FAILED  Tests\Feature\Coproduction\PartnerReadsTest > walk G1: the people list names its companies, the owner fir…
+  Failed asserting that two arrays are identical.
+    200▕         ->and($owner->json('data.*.companyId'))->toBe([$s['acme']->id, $s['beta']->id, $gamma->id]);
+  ➜ 204▕     expect($partner->json('meta.companies'))->toBe([
+    207▕     ])->and($partner->collect('data')->pluck('name')->all())->toBe(['Ana', 'Berta'])
+  Tests:    1 failed, 1 passed (8 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/PartnerAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR44 — The unhandled-fetch fix: apiFetch rejects again on a failed request
+
+- File: `web/src/api/http.ts`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/api/http.spec.ts"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/api/http.spec.ts (10 tests | 1 failed) 8ms
+     × a failed or cancelled request resolves with status 0 instead of rejecting 2ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/http.spec.ts > apiFetch > a failed or cancelled request resolves with status 0 instead of rejecting
+AssertionError: promise rejected "TypeError: Failed to fetch" instead of resolving
+    132|   it('a failed or cancelled request resolves with status 0 instead of …
+Caused by: TypeError: Failed to fetch
+```
+
+- Reverted: `git checkout -- web/src/api/http.ts`; `git status --short -- <file>` after: `(clean)`
+
+### BR45 — Walk G4 (web): a co-production notification opens in the company it is about
+
+- File: `web/src/shared/notifications/notificationTarget.ts`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/shared/notifications -t co-production"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/shared/notifications/NotificationList.spec.ts (7 tests | 2 failed | 3 skipped) 35ms
+     × opens the project in the recipient's own company, not the company it is about 27ms
+     × an invitation (the project not yet visible) opens the board of that company 3ms
+ Test Files  1 failed | 2 skipped (3)
+      Tests  2 failed | 2 passed | 6 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/shared/notifications/NotificationList.spec.ts > NotificationList: co-production > opens the project in the recipient's own company, not the company it is about
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'p1', …(1) ]
+Received:
+    117|     expect(router.currentRoute.value.path).toBe('/projects/p1')
+    118|     expect(company.activeId).toBe('mine')
+ FAIL  src/shared/notifications/NotificationList.spec.ts > NotificationList: co-production > an invitation (the project not yet visible) opens the board of that company
+AssertionError: expected '/notifications' to be '/slate' // Object.is equality
+Expected: "/slate"
+Received: "/notifications"
+    130|     expect(router.currentRoute.value.path).toBe('/slate')
+    131|     expect(company.activeId).toBe('mine')
+```
+
+- Reverted: `git checkout -- web/src/shared/notifications/notificationTarget.ts`; `git status --short -- <file>` after: `(clean)`
+
+### BR46 — Walk G1 (web): the owner can remove a partner's person
+
+- File: `web/src/doors/slate/ProjectPeople.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/people.spec.ts -t grouped"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/people.spec.ts (10 tests | 1 failed | 7 skipped) 62ms
+     × a heading per company, its people under it, and the owners-and-admins line; removal only for the owner company 25ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 7 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/people.spec.ts > ProjectPeople: grouped by company > a heading per company, its people under it, and the owners-and-admins line; removal only for the owner company
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/ProjectPeople.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BR47 — Walk G2 (web): an ended partnership's row says "someone"
+
+- File: `web/src/shared/activity/activityText.ts`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/shared/activity -t 'no longer shared'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/shared/activity/activityText.spec.ts (4 tests | 1 failed | 3 skipped) 6ms
+     × a partnership row with no title reads "a project no longer shared", in English and Spanish 5ms
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/shared/activity/activityText.spec.ts > activityText: a project person row (P2-02 walk F3) > a partnership row with no title reads "a project no longer shared", in English and Spanish
+AssertionError: expected 'Gala added a link to someone' to contain 'a project no longer shared'
+Expected: "a project no longer shared"
+Received: "Gala added a link to someone"
+```
+
+- Reverted: `git checkout -- web/src/shared/activity/activityText.ts`; `git status --short -- <file>` after: `(clean)`
+
+### BR48 — Walk G3: the narrow-card container queries removed
+
+- File: `web/src/doors/slate/ProjectCard.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e:dev -- e2e/slate.spec.ts -g 'fills the viewport'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓   1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (171ms)
+  ✓   2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.5s)
+  ✓   3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.8s)
+  ✓   4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.6s)
+  ✓   5 [desktop] › e2e/slate.spec.ts:34:1 › the Slate: create, fill, move by drag, keyboard and menu, filter, archive and restore (5.3s)
+  ✓   6 [desktop] › e2e/slate.spec.ts:199:1 › a stage conflict between two browser contexts is shown and announced (C2) (2.6s)
+  ✓   7 [desktop] › e2e/slate.spec.ts:254:1 › a project of another company, or a wrong address, has its own page; switching company goes to the board (C3) (2.0s)
+  ✓   8 [desktop] › e2e/slate.spec.ts:286:1 › the company's own formats: add in Settings, use, rename, hide (C7) (3.8s)
+  ✘   9 [desktop] › e2e/slate.spec.ts:343:1 › the board fills the viewport: eight columns at 1920 px, columns to the bottom, a long column scrolls inside (walk F1, F2) (8.2s)
+  ✓  10 [phone] › e2e/slate.spec.ts:34:1 › the Slate: create, fill, move by drag, keyboard and menu, filter, archive and restore (9.8s)
+  ✓  12 [phone] › e2e/slate.spec.ts:254:1 › a project of another company, or a wrong address, has its own page; switching company goes to the board (C3) (2.1s)
+    Error: 1920: the card fits
+    - Expected  - 1
+    + Received  + 4
+    +   "card__budget mono: 397.0–443.2 outside 303.0–437.0",
+    +   "the row overflows",
+    test-results/runs/2026-11-16T00-27-38-667Z-dev/artifacts/slate-the-board-fills-the--bad8e--scrolls-inside-walk-F1-F2--desktop/test-failed-1.png
+  1 failed
+  10 passed (44.2s)
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/ProjectCard.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BR49 — The unhandled-fetch e2e: apiFetch rejects again (dev server)
+
+- File: `web/src/api/http.ts`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e:dev -- e2e/slate-coproduction.spec.ts --project=desktop"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (179ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.6s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.7s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.7s)
+  ✘  5 [desktop] › e2e/slate-coproduction.spec.ts:35:1 › co-production: a partner with no Acme membership is invited by code, accepts, edits, is narrowed to read, and leaves (15.8s)
+  ✘  6 [phone] › e2e/slate-coproduction.spec.ts:35:1 › co-production: a partner with no Acme membership is invited by code, accepts, edits, is narrowed to read, and leaves (14.7s)
+    Error: expect(locator).toContainText(expected) failed
+    Expected substring: "The partner companies could not be loaded."
+    Received string:    "Co-producing companiesInvite a company with the partner code its owners give you. Nothing is shared until its owners accept; you keep control of the project.Partner codeAccessCan readCan editInvite"
+        21 × locator resolved to <section class="partners" data-v-6409a3d3="" data-v-35db6c05="" data-test="project-partners">…</section>
+      88 |   await page.route('**/api/v1/projects/*/partners', (r) => r.abort('failed'))
+      93 |       : 'The partner companies could not be loaded.',
+    test-results/runs/2026-11-16T00-28-23-848Z-dev/artifacts/slate-coproduction-co-prod-53212-narrowed-to-read-and-leaves-desktop/test-failed-2.png
+    test-results/runs/2026-11-16T00-28-23-848Z-dev/artifacts/slate-coproduction-co-prod-53212-narrowed-to-read-and-leaves-desktop/test-failed-1.png
+    Error: expect(locator).toContainText(expected) failed
+    Expected substring: "No se pudieron cargar las empresas socias."
+    Received string:    "Empresas coproductorasInvita a una empresa con el código de socio que te den sus propietarios. No se comparte nada hasta que lo acepten; tú mantienes el control del proyecto.Código de socioAccesoPuede leerPuede editarInvitar"
+        21 × locator resolved to <section class="partners" data-v-6409a3d3="" data-v-35db6c05="" data-test="project-partners">…</section>
+      88 |   await page.route('**/api/v1/projects/*/partners', (r) => r.abort('failed'))
+      93 |       : 'The partner companies could not be loaded.',
+    test-results/runs/2026-11-16T00-28-23-848Z-dev/artifacts/slate-coproduction-co-prod-53212-narrowed-to-read-and-leaves-phone/test-failed-1.png
+    test-results/runs/2026-11-16T00-28-23-848Z-dev/artifacts/slate-coproduction-co-prod-53212-narrowed-to-read-and-leaves-phone/test-failed-2.png
+  2 failed
+  4 passed (41.3s)
+[web] 1:28:38 AM [vite] (client) [console.warn] [Vue warn]: Unhandled error during execution of mounted hook
+[web] 1:28:38 AM [vite] (client) [console.warn] [Vue warn]: Unhandled error during execution of mounted hook
+[web] 1:28:39 AM [vite] (client) [console.warn] [Vue warn]: Unhandled error during execution of mounted hook
+[web] 1:28:39 AM [vite] (client) [Unhandled rejection] TypeError: Failed to fetch
+[web] 1:28:53 AM [vite] (client) [console.warn] [Vue warn]: Unhandled error during execution of mounted hook
+[web] 1:28:53 AM [vite] (client) [console.warn] [Vue warn]: Unhandled error during execution of mounted hook
+[web] 1:28:55 AM [vite] (client) [console.warn] [Vue warn]: Unhandled error during execution of mounted hook
+[web] 1:28:55 AM [vite] (client) [Unhandled rejection] TypeError: Failed to fetch
+```
+
+- Reverted: `git checkout -- web/src/api/http.ts`; `git status --short -- <file>` after: `(clean)`

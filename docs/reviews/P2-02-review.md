@@ -446,3 +446,42 @@ fails (run again at `821f117`).
 
 `P2-02-walk.md`, "Half 2 walk": H1–H25, two companies, owner, admin and member on each side, read
 and edit partners, desktop and phone, EN and ES.
+
+## Walk fixes (half 2), `606cfc9`
+
+Pedram's walk at `d9941d4`: H1–H24 pass, desktop and phone; H25 not walked; H2 as built (members
+have no Company settings). Findings G1–G5, the fixes and the re-walk list are in `P2-02-walk.md`,
+"Half 2 walk by Pedram". PROD-DATA RISK: NONE (no new table, no migration; notification `data`
+gains `company` on new rows only).
+
+| # | What changed | Rule changed? | Tests |
+|---|---|---|---|
+| G1 | People grouped by company, owner first, "Owners and admins of {company} also see this project."; `companyId` per person and `meta.companies`; a partner never sees another partner; the owner removes only its own people | No (presentation; X5c as listed) | `PartnerReadsTest` (walk G1 ×2), `ProjectPeopleTest`, `people.spec.ts` (grouped ×3); BR43, BR46 |
+| G2 | **P13 = B**: a partner write is in both logs; the partner's row written in the partner company after S7, about the partnership; titles through **X5f** (tenancy.md v2.1); "a project no longer shared" after the end | Yes: ruling P13, new listed read X5f | `PartnerWritesTest` (G2 ×5), `activityText.spec.ts`; BR39–BR41, BR47 |
+| G3 | The card after the inspiration; container queries at 220 and 180 px; the `PeopleStack` overlap rule that was never applied (second `:deep()`), fixed; bar 4 px red | No | `partners.spec.ts` (card ×2), e2e `expectCardFits` at 1920/1440/1280 px with four avatars and "+10", the phone (people journey) and the partner's board; BR48 |
+| G4 | Co-production notifications store `data.company` (the recipient's company) and open the project there, else that company's board | Yes (notification data) | `PartnershipsTest` (each type's data), `NotificationList.spec.ts` (co-production ×4); BR42, BR45 |
+| — | Unhandled errors: `apiFetch` never rejects (status 0; a non-JSON body is empty); `guard()` fails on "[Vue warn]: Unhandled error"; an e2e abort step | Yes (client) | `http.spec.ts` ×2, the e2e step; BR44, BR49 |
+
+**Gate board** `P2-02-gate-board-walkfix2.txt`, at `606cfc9` with a clean tree: **19 of 19 exit 0.**
+API 856 tests (5131 assertions); Larastan max; Pint; web 216 unit tests (48 files) with no errors;
+i18n parity; contract; e2e **30 passed, 4 skipped by design** on the production build and on the dev
+server; **0 "Unhandled error" warnings** (32 at `821f117`); web and image smoke tests.
+
+**Break-reverts** (`P2-02-break-reverts.md`, "Walk fixes (half 2)"): **BR39–BR49, 11 of 11 failed
+their named tests, 11 of 11 reverted clean.** BR49 failed on the missing "could not be loaded"
+notice (the section stays empty), before `guard()` was reached.
+
+**Screenshots** refreshed in `P2-02-screenshots/` (board desktop EN and phone ES, the 1280 px board,
+the external's and the partner's boards), from an e2e run at `606cfc9`.
+
+**Deviations, for Claude:**
+1. **The unhandled-error fix is central, not the per-component `attempt()` I proposed.** `apiFetch`
+   resolves with status 0 instead of rejecting. Status 0 is not in the generated types; every caller
+   reaches success only through a 2xx check (audited), so it behaves as a failed answer.
+2. **X5f also names a pending invitation's project** (status invited), which C9 already shows the
+   partner; "no longer shared" covers ended, declined and removed rows and a suspended owner.
+3. **Notifications created before `606cfc9`** have no `data.company` and lead to the notifications
+   page (local data only).
+4. **The grouped People list has no e2e screenshot** (the e2e partner journey has no people list
+   step with two companies); it is covered by the API and unit tests and by re-walk G1.
+5. Earlier half 2 deviation 3 (notifications open nothing) is closed by G4.
