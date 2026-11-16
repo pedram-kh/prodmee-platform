@@ -39,6 +39,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $packaging
  * @property string|null $notes
  * @property string|null $created_by
+ * @property string|null $cover_file_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at

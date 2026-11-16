@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v1.8 · 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v1.9 · 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -39,6 +39,10 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | (queue) `SendInvitation` job payload | Company and invitation ids only; no email, no token (the token is generated inside the job) | No | Not stored | 1 |
 | user_files.* | A person's uploaded files (the profile photo: owner, uploader, sizes, image dimensions, storage key) | Yes (the image) | Objects removed (`files:prune` after soft delete); rows kept as purged | 1 |
 | company_files.uploaded_by | Who uploaded a company file (the logo) | No (the company's record) | Set null when the account is deleted | 1 |
+| company_files.original_name | The name a document was uploaded under; often names a person ("Ana_Garcia_CV.pdf") (P2-03) | Company export | Kept with the file; removed with the object by `files:prune` after the file's soft deletion | 2 |
+| company_files objects (`project_document`) | A project document's contents: scripts, budgets and decks name cast, crew, fees and third parties (P2-03) | Company export | The company decides (not erased with a user); removed by `files:prune` 30 days after removal | 2 |
+| project_documents.added_by, deleted_by | Who added or removed a project document (ids; P2-03) | Yes (own) | Set null when the account is deleted | 2 |
+| company_ai_messages / user_ai_messages content (`prodmee_document` blocks) | A reference to a document attached in a conversation (id only, never the content) (P2-03) | With the conversation | Deleted with the conversation (`sicala:prune`) | 2 |
 | account_activity.user_id, actor_id | A person's own security events (sign-ins, sign-outs, account and profile events): ids only, no IP or device (P1-05 P3) | Yes (own rows) | Kept: append-only, ids and codes only; the account row is anonymised | 1 |
 | company_activity.actor_id, subject_id | Who did what to whom in a company (ids) | Yes (own actions) | Kept as ids (append-only); names are resolved at read time | 1 |
 | platform_activity.actor_id, subject_id | Who changed a platform setting (ids) | No | Kept as ids (append-only) | 1 |
@@ -100,7 +104,9 @@ must be added to one of the two tables.
 | company_ai_messages.id, company_id, conversation_id, role, model, stop_reason, created_at | Identifier, company, conversation, message kind, model, stop reason, time |
 | company_ai_tool_runs.id, company_id, conversation_id, message_id, tool_use_id, tool, risk, status, reason, error_code, decided_at, executed_at, created_at, updated_at | Identifier, company, conversation and message, the model's call id, tool name, risk, state and reason, error code, times |
 | company_api_keys.id, company_id, provider, key_encrypted, last4, created_at, updated_at | A company's provider key: a secret of the company, encrypted, never returned (last four only); not personal data |
-| company_files.id, company_id, collection, status, rejection_reason, declared_type, declared_bytes, s3_key, mime_type, size_bytes, meta, processed_at, purged_at, deleted_at, created_at, updated_at | A company's file (its logo): identifier, company, kind, processing state, sizes, server-built storage key, image dimensions, row timestamps |
+| company_files.id, company_id, collection, checksum, status, rejection_reason, declared_type, declared_bytes, s3_key, mime_type, size_bytes, meta, processed_at, purged_at, deleted_at, created_at, updated_at | A company's file (its logo, a project's cover or document): identifier, company, kind, processing state, sizes, server-built storage key, image dimensions, row timestamps |
+| project_documents.id, company_id, project_id, file_id, collection, label, position, added_as_company_id, deleted_at, created_at, updated_at | A document's place on a project: which project, file and collection, its label and order, the partner company that added it (P2-03) |
+| projects.cover_file_id | The project's cover image file (P2-03) |
 | projects.id, company_id, format, format_option_id, genre, genre_option_id, stage, stage_changed_at, origin, budget_tier, created_at, updated_at, deleted_at | A project's identifier, company, codes and option ids, stage, budget band, row timestamps (P2-01) |
 | project_checklist_items.id, company_id, project_id, item_key, done, created_at, updated_at | Identifier, company, project, item code, state, row timestamps |
 | project_comments.id, company_id, project_id, created_at, updated_at, deleted_at | Identifier, company, project, row timestamps |

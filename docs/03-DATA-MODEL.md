@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1.7 · 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.8 · 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -246,6 +246,22 @@ Files on projects use `files` with collections: `cover`, `script`, `bible`, `bud
     externals). Removing a person deletes the row.
   - Reading across the two companies is only through `PartnerAccess` (tenancy.md X5a–X5f); a
     partner's writes run inside setter S7 (`PartnerWrite`).
+- **Documents and the cover (P2-03; D13, P1, P16).** The §6 note "files with collections `cover`,
+  `script`, `bible`, `budget_doc`, `deck`, `media`, `general`" became:
+  - `company_files` (C): collections `company_logo`, `project_cover`, `project_document` (check);
+    `original_name?` (200) and `checksum?` (SHA-256 hex) added; `declared_type` and `mime_type`
+    widened from 32 to 100 characters (Office MIME types are up to 73); unique (`company_id`, `id`)
+    for composite keys. `meta.pages` holds a PDF's page count. `visibility` is **not** a column: the
+    audience rule per collection is in code (TD-050 closed).
+  - `project_documents` (C, new): `company_id`, `project_id` → `projects(company_id, id)`,
+    `file_id` → `company_files(company_id, id)` (unique), `collection` (`pitch_deck`, `scripts`,
+    `bible`, `budget`, `general`; check), `label?` (120), `position`, `added_by?` → users (set null),
+    `added_as_company_id?` → companies (the partner that added it; never scopes), `deleted_at?`,
+    `deleted_by?` → users (set null), timestamps; index (`company_id`, `project_id`, `collection`,
+    `position`). No versions (P2-05).
+  - `projects.cover_file_id?` → `company_files(company_id, id)` (restrict; cleared by the action
+    before its file is removed).
+  - The unified `files` design at the top of §4 (owner_type/owner_id) is superseded.
 - Not built from §6: `buyers`, `pitches`,
   `project_share_links`, `showcases`, `showcase_projects` (P2-04).
 
