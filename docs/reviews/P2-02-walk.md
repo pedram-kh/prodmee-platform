@@ -282,3 +282,8 @@ while the page stays and expects "The partner companies could not be loaded."
 **Re-walk by Pedram after `2327a18`: passed** (G1–G4, the stopped-API check, Spanish, phone width).
 **H25 walked by Pedram (2026-11-16): passed.** H24 (Sícala as the partner owner, against the real
 service) is half 2's real-API evidence for Sícala (Pedram's ruling, 2026-11-16).
+
+**CI red at `4104000`** (run 43783482686): the G3 card check at 1440 px found the budget 1 px past
+the padding with the CI runner's fonts. Fixed in `10b7eb7`: the people-and-budget row wraps when
+they do not fit (the budget on its own line, right-aligned); nothing shown changes. Nothing to
+re-walk unless the budget is seen on its own line on a narrow card.

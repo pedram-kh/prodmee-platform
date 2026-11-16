@@ -1501,3 +1501,34 @@ Received: "/"
 ```
 
 - Reverted: `git checkout -- web/src/doors/slate/BoardPage.vue`; `git status --short -- <file>` after: `(clean)`
+
+---
+
+## CI fix (half 2) break-revert, at `10b7eb7`
+
+Run with `br6.py` (scratchpad), on the production build.
+
+### BR55 — CI fix: the card's people-and-budget row may not wrap (the wrap rule removed)
+
+- File: `web/src/doors/slate/ProjectCard.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e -- e2e/slate.spec.ts -g 'fills the viewport'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (169ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.5s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (889ms)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.4s)
+  ✘  5 [desktop] › e2e/slate.spec.ts:343:1 › the board fills the viewport: eight columns at 1920 px, columns to the bottom, a long column scrolls inside (walk F1, F2) (7.7s)
+    Error: 1920: the card fits with a wider font
+    - Expected  - 1
+    + Received  + 4
+    +   "card__budget mono: 397.5–463.0 outside 296.0–444.0",
+    +   "the row overflows",
+      439 |     expect(wider.budget / normal.budget, `${what}: the wider font`).toBeGreaterThanOrEqual(1.1)
+    test-results/runs/2026-11-16T01-22-24-104Z/artifacts/slate-the-board-fills-the--bad8e--scrolls-inside-walk-F1-F2--desktop/test-failed-1.png
+  1 failed
+  4 passed (21.1s)
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/ProjectCard.vue`; `git status --short -- <file>` after: `(clean)`

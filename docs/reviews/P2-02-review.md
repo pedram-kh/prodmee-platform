@@ -346,7 +346,9 @@ Lines are in `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` (vJul23
 | `606cfc9` | P2-02: walk fixes (half 2): G1–G4, the unhandled-error fix |
 | `2327a18` | P2-02: walk fixes (half 2): gate board, break-reverts, review, screenshots (docs only) |
 | `f385183` | P2-02: review fixes (half 2): R5, R6, R7 |
-| this commit | P2-02: half 2 review and close (docs only; with the live-ai ruling) |
+| `4104000` | P2-02: half 2 review and close (docs only; with the live-ai ruling); **CI red** |
+| `10b7eb7` | P2-02: CI fix (half 2): the card's row wraps; the geometry check with a wider font |
+| this commit | P2-02: CI fix (half 2) recorded (docs only) |
 
 ## Conditions and rulings, and how each was met
 
@@ -396,6 +398,7 @@ Every half 2 board, each run at its commit with a clean tree:
 | `P2-02-gate-board-half2.txt` | `821f117` | 19 of 19 exit 0 |
 | `P2-02-gate-board-walkfix2.txt` | `606cfc9` | 19 of 19 exit 0; "Unhandled error" 32 → 0 |
 | `P2-02-gate-board-review2.txt` | `f385183` | 19 of 19 exit 0: API 857 tests (5137 assertions), web 220 unit tests (49 files), e2e 30 passed and 4 skipped by design on both builds, 0 "Unhandled error" |
+| `P2-02-gate-board-cifix.txt` | `10b7eb7` | 19 of 19 exit 0: API 857, web 220 unit tests, e2e 30 passed and 4 skipped on both builds, 0 "Unhandled error" |
 
 The first green board, in detail:
 
@@ -416,10 +419,10 @@ board, a real defect fixed in `4c460b4` (see "Deviations" 1b).
 
 ## Break-reverts (half 2)
 
-In all, **38 mutations, 38 failed their named tests, 38 reverted clean**: 22 from the build
+In all, **39 mutations, 39 failed their named tests, 39 reverted clean**: 22 from the build
 (BR17–BR38, at `4c460b4`; BR28 run again at `821f117`, see below), 11 for the walk fixes (BR39–BR49,
-at `606cfc9`) and 5 for the review fixes (BR50–BR54, at `f385183`: R5 one, R6 two, R7 one unit and
-one e2e).
+at `606cfc9`) 5 for the review fixes (BR50–BR54, at `f385183`: R5 one, R6 two, R7 one unit and
+one e2e), and 1 for the CI fix (BR55, at `10b7eb7`).
 
 The build's 22:
 
@@ -560,3 +563,22 @@ By Claude, read-only:
 - Not checked: the web diffs line by line; the two-process tests were not re-run by Claude.
 
 Provenance: drafted by Claude Code, reviewed by Claude.
+
+## CI red at `4104000`, and the fix
+
+- **Run:** https://github.com/pedram-kh/prodmee-platform/actions/runs/43783482686: **failure**.
+  `api`, `web`, `contract` and `image` passed; `e2e` failed one test (desktop, 28 passed, 3 skipped
+  by design): `slate.spec.ts:343` "the board fills the viewport", at the walk G3 card check:
+  `1440: the card fits` → `card__budget mono: 390.0–439.0 outside 296.0–438.0`.
+- **Cause:** the narrow card fitted four avatars, "+10" and `$10–20M` on one line only with this
+  Mac's fonts; on the CI runner the mono budget is about 3 px wider and ended 1 px inside the
+  card's padding. The layout depended on the font's width.
+- **Fix (`10b7eb7`, Claude's constraint: no pixel breakpoint tuned):** the people-and-budget row
+  wraps; when they do not fit, at any font width, the budget moves to its own line, right-aligned.
+  Nothing shown changed. `expectCardFits` now also measures with the budget and "+N" at least 10%
+  wider (letter spacing through CSSOM: the CSP refuses a style tag) and checks that the budget never
+  overlaps the people and is right-aligned on its own line; the fullest card is checked at 1920,
+  1440, 1280 and 375 px. Gate board `P2-02-gate-board-cifix.txt` 19 of 19; BR55 (the wrap rule
+  removed) fails at `1920: the card fits with a wider font`.
+- **On the way:** the fix commit was first made with a stylelint error (`row-gap` overridden by
+  `gap`); it was amended before any board or push, so `10b7eb7` is the only fix commit.
