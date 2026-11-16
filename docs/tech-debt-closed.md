@@ -2,6 +2,31 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-048 — Sícala attachments moved to phase 2
+- Where: the Sícala panel and `api/app/Domain/Sicala` (prototype 1323, 3599–3614)
+- What we accepted: 2026-11-13, P1-06 P8 = A (recorded here in P1-07, P16 = A): attachments come
+  with document collections and the virus scan.
+- Risk: none; the panel has no attach button.
+- Triggered by: the first document collection (phase 2, with TD-028).
+- Resolution: images and PDFs as files in a collection, sent as document and image blocks.
+- Owner: Claude Code
+- Status: **Closed 2026-11-16 (P2-03, D11):** "Discuss with Sícala" and "Ask Sícala (N)" attach
+  project documents as references; PDFs and images are sent as document and image blocks, CSV and
+  XLSX as text, under C1's budgets, with the audience rule checked at every turn. The chat's
+  paperclip upload and filing a chat file into a project stay with P2-06.
+
+### TD-050 — Files have no `visibility` column yet
+- Where: `company_files`, `user_files` (03-DATA-MODEL §4, "as built")
+- What we accepted: 2026-11-14 (P1-07, P16 = A). Phase 1's collections (profile photo, company
+  logo) need none; PHASES phase 1 named "collections, visibility".
+- Risk: none for the current collections.
+- Triggered by: the first document collection (phase 2).
+- Resolution: a `visibility` column and its rules, with the first documents.
+- Owner: Claude Code
+- Status: **Closed 2026-11-16 (P2-03, D6, D13):** no `visibility` column; the audience rule in code
+  (`ProjectAccess::seesDocuments`) decides per collection, for lists, links and Sícala: an external
+  never sees budget documents. Share links (P2-04) add a client audience to the same rule.
+
 ### TD-053 — No "by person" or co-production filter on the board and the list
 - Where: `web/src/doors/slate/ProjectFilterBar.vue`, `api/app/Domain/Slate/Services/ProjectQuery.php`
 - What we accepted: 2026-11-15, P2-01 (D6). The prototype filters by people (`peopleFilterHTML`,

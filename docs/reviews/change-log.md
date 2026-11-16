@@ -4,6 +4,39 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P2-03 — Documents, cover, auto-fill, Sícala attachments — Proposed
+- Why: a project's pitch deck, scripts, bible, budget and files live with it; Sícala and auto-fill
+  read them; each audience sees only what it may, and documents served as uploaded are safe
+  without a virus scanner until the Staging phase.
+- What:
+  - **Documents** in five collections: upload (presigned POST), rename, move up and down, remove
+    (soft, 30 days); open (PDF and images) or download through 60-second links on demand.
+  - **Content checks:** a type allowlist per collection; first bytes at confirm; structure in the
+    worker (PDF trailer; ZIP directory read in plain PHP with C7's refusals; no macros or encryption);
+    the checked type and disposition forced.
+  - **Audiences:** externals never see budget documents (list, link, Sícala); partners see all;
+    a partner with edit uploads through setter S7 and removes only its own.
+  - **Cover** through the image path (card 640 × 280, hero within 1,600 × 900) on the card and the
+    one-pager.
+  - **Auto-fill**: a queued job on the new `ai` queue reads up to three documents and suggests the
+    empty fields, validated; internal people only; counted in the cap.
+  - **Sícala reads documents**: references stored, blocks built and access checked at every turn;
+    C1's budgets; C2's order; the `documents.not_sent` event; a partner's turn in the partner's cap.
+  - Activity: six events, both logs for a partner. TD-028 re-pointed to the Staging phase; TD-048
+    and TD-050 closed; TD-059.
+- Touched: `api/app/Domain/Platform` (Documents, upload pipeline, Files, activity events), `Slate` (documents,
+  cover, auto-fill, policy, resources), `Sicala` (Attachments, DocumentBlocks, OneShot, TurnRunner,
+  SystemPrompt); config `files`, `slate`, `sicala`, `queue`, `horizon`;
+  `contracts/sicala-stream-events.json`; `web/src/doors/slate`, `web/src/shared/sicala`, i18n; e2e
+  `slate-documents.spec.ts`; docs (tenancy v2.3, pii-map v1.9, 03-DATA-MODEL v1.8, MIGRATION-PLAN
+  v1.4, 05-SECURITY v1.5). Migrations: `2026_11_16_100001`–`100003` (structure only) · Flag: none ·
+  Package: none · Horizon: a new `ai` supervisor.
+- Review: `P2-03-review.md` (draft). Gate board 19 of 19 at `e71a4de`; break-reverts 21, 20 failed
+  at first, BR7 survived (a second layer refused) and fails after `e71a4de`'s test change.
+- Walk: `P2-03-walk.md`, for Pedram; then the live-ai group.
+
+---
+
 ### P2-02 half 2 — Co-productions — Landed
 - Why: a company co-produces a project with another company, the owner keeping control, without
   either seeing the other's rows beyond that one project.

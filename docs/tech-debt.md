@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1.3 · 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v1.4 · 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -23,7 +23,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-023 | End-to-end tests run in Chromium only | open | Staging phase (A14; real devices) |
 | TD-024 | EP and Crew prototype styles not inventoried beyond the shared tokens | open | Phases 6 and 7 |
 | TD-027 | No bucket lifecycle rule for abandoned `*/incoming` uploads | open | Staging phase (A14; Terraform, with TD-007) |
-| TD-028 | No virus scanning of uploads | open | The first document collection (phase 2) |
+| TD-028 | No virus scanning of uploads (documents are served as uploaded since P2-03) | open | Staging phase (A14; P2-03 D5), before the first real customer upload |
 | TD-029 | No crop tool for photos (centre-cropped) | open | User feedback |
 | TD-030 | Old platform: the browser chooses the S3 key (Recorded decision, not debt) | decision | Ends at the phase 8 cutover |
 | TD-031 | Dev-only "mounted hook" warning when leaving the Team page mid-load | open | The next change to `MembersPage` |
@@ -40,15 +40,14 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-045 | A Sícala turn already streaming finishes after its company is suspended | open | The Staging phase (A14), or the first real suspension |
 | TD-046 | A suspended company's queued jobs still run | open | The Staging phase (A14), or the first real suspension |
 | TD-047 | No Sícala navigation tool (PHASES phase 1: "profile and navigation") | open | P2-06, Sícala's Slate tools (P2-01 P13 = A) |
-| TD-048 | Sícala attachments moved to phase 2 (P1-06 P8), recorded only now | open | The first document collection (phase 2, with TD-028) |
 | TD-049 | One Sícala prompt: per-door prompts wait for their doors | open | The Content door (phase 4) |
-| TD-050 | Files have no `visibility` column yet | open | The first document collection (phase 2) |
 | TD-051 | The Flags tab lists every company, unpaged | open | About 200 companies, or the Flags tab loading slowly |
 | TD-054 | The board shows at most 500 projects | open | A company with 500 live projects, or the board loading slowly |
 | TD-055 | The board is not live: another person's move shows after a refresh | open | Phase 5 (Reverb), or user feedback |
 | TD-056 | Native drag and drop is proven in e2e in one browser context only | open | A drag defect reported, or a change to the board's drag code |
 | TD-057 | The Sícala panel shows Markdown raw (`**bold**`, lists): replies are plain text since P1-06 (P2-02 walk F7) | open | The next chunk that touches the Sícala panel, P2-06 at the latest |
 | TD-058 | A partner editing a shared project cannot choose the owner company's own formats or genres | open | A partner asks for it, or the next chunk that touches the edit page's option lists |
+| TD-059 | No total storage quota per company | open | Staging phase (real storage costs), or any company above 20 GB |
 
 ## Entry template
 
@@ -107,7 +106,7 @@ a ritual that was skipped, named.
 ### TD-007 — Real S3 bucket CORS rule not yet set or proven
 - Where: P0-03 Terraform (the files bucket), `api/tests/Feature/StorageContractTest.php`
 - What we accepted: 2026-11-12, P0-02, condition C3. The local and CI CORS tests set a bucket-level
-  rule (web origin only, `PUT`/`GET`, `content-type`) on the SeaweedFS stand-in and prove that the
+  rule (web origin only, `POST`/`GET`, `content-type`; `PUT` until P1-04 moved uploads to a POST policy, wording corrected in P2-03) on the SeaweedFS stand-in and prove that the
   rule's shape works: the listed origin is allowed and any other origin gets 403. They do not prove
   the real AWS bucket.
 - Risk: presigned browser uploads fail on staging (rule missing), or a too-wide rule (`*`) is
@@ -298,7 +297,12 @@ a ritual that was skipped, named.
   decoded and re-encoded by the worker: nothing of the original file is served.
 - Risk: none for images today; documents (phase 2) will be served as uploaded.
 - Mitigation today: no document collection exists.
-- Triggered by: the first document collection (phase 2: scripts, budgets, decks).
+- **Re-pointed 2026-11-16 (P2-03, D5):** documents are now served as uploaded. Built in place of a
+  scanner: a type allowlist per collection (never HTML, SVG or the old binary Office formats);
+  first bytes checked at confirm and the structure in the worker (PDF trailer, ZIP directory, no
+  macros, no encryption, C7's ZIP refusals); the checked type forced on every download;
+  `attachment` for everything but PDF and images; 60-second links on demand, none in lists.
+- Triggered by: the Staging phase (A14), before the first real customer upload.
 - Resolution: scan before a document becomes `ready` (a scanning service or ClamAV in the worker),
   as a step of the same confirm-then-process flow.
 - Owner: Claude Code
@@ -534,16 +538,6 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-048 — Sícala attachments moved to phase 2
-- Where: the Sícala panel and `api/app/Domain/Sicala` (prototype 1323, 3599–3614)
-- What we accepted: 2026-11-13, P1-06 P8 = A (recorded here in P1-07, P16 = A): attachments come
-  with document collections and the virus scan.
-- Risk: none; the panel has no attach button.
-- Triggered by: the first document collection (phase 2, with TD-028).
-- Resolution: images and PDFs as files in a collection, sent as document and image blocks.
-- Owner: Claude Code
-- Status: open
-
 ### TD-049 — One Sícala prompt: per-door prompts wait for their doors
 - Where: `api/app/Domain/Sicala/Conversations/SystemPrompt.php`
 - What we accepted: 2026-11-14 (P1-07, P16 = A). Only the Slate door exists; its prompt is the one
@@ -551,16 +545,6 @@ a ritual that was skipped, named.
 - Risk: none until a second door exists.
 - Triggered by: the Content door (phase 4).
 - Resolution: a prompt per door, chosen from the conversation's door.
-- Owner: Claude Code
-- Status: open
-
-### TD-050 — Files have no `visibility` column yet
-- Where: `company_files`, `user_files` (03-DATA-MODEL §4, "as built")
-- What we accepted: 2026-11-14 (P1-07, P16 = A). Phase 1's collections (profile photo, company
-  logo) need none; PHASES phase 1 named "collections, visibility".
-- Risk: none for the current collections.
-- Triggered by: the first document collection (phase 2).
-- Resolution: a `visibility` column and its rules, with the first documents.
 - Owner: Claude Code
 - Status: open
 
@@ -636,5 +620,18 @@ a ritual that was skipped, named.
 - Triggered by: a partner asking for it, or the next chunk that touches the edit page's option lists.
 - Resolution: list the owner's options for a shared project (a read through `PartnerAccess`, a new
   X5 row) and resolve them inside S7 as today.
+- Owner: Claude Code
+- Status: open
+
+### TD-059 — No total storage quota per company
+- Where: `api/app/Domain/Platform` (upload request), `config/prodmee/files.php`
+- What we accepted: 2026-11-16, P2-03 (D16 a, P8 = A). A company's documents are bounded per
+  project (50 MB × 20 per collection × 5 collections = 5 GB) and by the upload rate (20 document
+  upload requests per person per hour; all documents are one storage collection), not in total.
+- Risk: storage cost grows without a ceiling once real storage exists.
+- Mitigation today: no environment exists; the per-project bound and the rate limit.
+- Triggered by: the Staging phase (real storage costs), or any company above 20 GB.
+- Resolution: a quota per company in settings, checked at request time, with the usage shown to
+  owners.
 - Owner: Claude Code
 - Status: open

@@ -18,7 +18,36 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-16 (P2-02 closed; pushed, CI green)
+### Close — 2026-11-16 (P2-03 built; review draft, walk list; not pushed)
+- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 closed and on `main` (`2df8149`).
+  **P2-03 (documents, cover, auto-fill, Sícala attachments) built** (S1–S8) and its review package
+  drafted (S9): waiting for Claude's review, Pedram's walk and the live-ai group.
+- HEAD: `P2-03: review draft, break-reverts, gate board, walk list` on `chunk/p2-03-documents`,
+  **not pushed**; `main` and `origin/main` at `2df8149`.
+- Review (`P2-03-review.md`): "Draft for Claude's review"; change log "Proposed".
+- Done:
+  - S1–S8 (`c40cf12`…`2f765e9`); `e71a4de` the read-partner test checks the policy (after BR7).
+  - Gate board 19 of 19 at `e71a4de` (and at `2f765e9`); break-reverts 21 (BR7 survived at first:
+    S7 refused as a second layer; fixed in the test, re-run failed as expected).
+  - Docs: tenancy v2.3, pii-map v1.9, 03-DATA-MODEL v1.8, MIGRATION-PLAN v1.4, 05-SECURITY v1.5,
+    tech debt v1.4 (TD-028 → Staging, TD-048 and TD-050 closed, TD-059, TD-007's wording).
+- Open threads:
+  - Q-O1 (the toast stack over the phone's Sícala composer, `PmToaster`'s hover pause) and Q-O2
+    (TD-057's trigger fired: S7 touched the Sícala panel).
+  - Pedram's walk (`P2-03-walk.md`) and the live-ai group (nine tests).
+  - Tech debt TD-054–TD-059; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: Claude reviews the draft; Pedram walks; then clearance to push.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A hover pause can stick in e2e:** a full-page screenshot can fire `mouseenter` with no
+    `mouseleave`; a toast that pauses on hover then never closes. Pass the pointer over and off.
+  - **A second layer can hide a broken first one:** BR7's policy mutation survived because setter
+    S7 refused too. A test of a rule checks the rule's own answer, not only the final status.
+  - **`popup.url()` is empty right after a `noopener` `window.open`:** read the link from the API
+    response instead.
+
+### Previous close — 2026-11-16 (P2-02 closed; pushed, CI green)
 - Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). **P2-02 closed** (both halves: members and
   externals; co-productions). Next chunk: **P2-03**, waiting for its inventory (Claude's questions).
 - HEAD: `P2-02: CI run recorded and close` on `chunk/p2-02-access`, pushed; `main` fast-forwarded
@@ -40,39 +69,4 @@ to `resumption-history.md`._
     test's styles through the element's own style (CSSOM).
   - **Run lint before committing, and stop the chain on its exit code.** A `;` after `npm run lint`
     let a stylelint error into a commit (amended before any push).
-
-### Previous close — 2026-11-16 (P2-02 half 2 reviewed; not pushed)
-- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 half 1 closed and on `main`; **half 2
-  (co-productions) built, walked, re-walked and reviewed**, approved with conditions, the
-  conditions met (R5–R7).
-- HEAD: `P2-02: half 2 review and close` on `chunk/p2-02-access`, **not pushed**; `main` and
-  `origin/main` at `50ed732`. Push held for Claude's clearance and Pedram's go; then CI at that
-  commit and `main` by fast-forward (TD-008).
-- Review (`P2-02-review.md`, half 2): "Approved with conditions — re-walk passed; push held".
-- Done:
-  - S7–S13: partner codes, invitations, accept/decline/leave, access and removal; the partner's
-    board and project through `PartnerAccess` (X5a–X5f); writes through setter S7 with the grant
-    re-read (C2); partner people (members only); Sícala for partners; the co-production filter.
-  - Walk fixes (`606cfc9`): G1 People by company, G2 both logs (P13 = B, X5f), G3 the card, G4
-    notifications in the recipient's company; `apiFetch` never rejects.
-  - Review fixes (`f385183`): R5, R6, R7. Gate board 19 of 19 at `f385183`; break-reverts 38 of 38
-    failed as expected and reverted clean.
-  - D19 docs: `03-DATA-MODEL.md` v1.7, `MIGRATION-PLAN.md` v1.3, `tenancy.md` v2.2, `pii-map.md`
-    v1.8 confirmed, tech debt v1.3 (TD-053 closed, TD-058), change log (Proposed).
-- Decisions recorded (Pedram, 2026-11-16): P13 = B; the **live-ai ruling** (`PROCESS.md` §3): the
-  walk's Sícala steps against the real service are the evidence; the live-ai group only when
-  Sícala's core changes, as the kickoff says.
-- Open threads:
-  - Push and CI for half 2; then the P2-02 close and `main` by fast-forward.
-  - Tech debt TD-054–TD-058; TD-047 → P2-06; twelve rows → the Staging phase.
-  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
-- Next: Claude's clearance and Pedram's go to push half 2.
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - **Vue scoped CSS compiles only one `:deep()` per selector:** `:deep(.a) + :deep(.b)` leaves
-    the second literal and the browser drops the rule; write `:deep(.a + .b)` (G3).
-  - **Postgres `jsonb` reorders keys:** compare stored JSON with `toEqual`, not `toBe`.
-  - **A geometry check finds what a screenshot hides:** `expectCardFits` caught a 4 px overflow
-    that looked fine.
-  - **Break-reverts revert with `git checkout`:** commit first, then run them on a clean tree.
 

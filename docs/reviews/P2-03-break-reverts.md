@@ -1,0 +1,492 @@
+# P2-03 break-reverts
+
+Status: run 2026-11-16 by Claude Code · Branch `chunk/p2-03-documents`, not pushed.
+
+How each was run (`br7.py`, the P2-02 pattern):
+- one mutation applied to the committed code;
+- the named tests run;
+- the exit code and the test runner's result lines kept verbatim;
+- the file restored with `git checkout -- <file>`, and `git status --short` checked clean.
+
+Mutations 1–15 are the plan's list (P2-03-plan.md, "Break-reverts (planned)"). BR16 is C7's macro check, and BR17–BR21 are C1's boundaries.
+
+**Result: 21 mutations at `2f765e9`.**
+- 20 made the named tests fail.
+- **BR7 survived:** with the policy allowing a read partner, the upload was still refused (403) by
+  setter S7, which re-reads the grant and refuses a write under a read grant (P2-02 C2). The test
+  did not check which layer refused.
+- Fix in `e71a4de` (test only): the test now also checks the policy's own answer, the list's `can`
+  and the project's `can.manageDocuments`.
+- **BR7 re-run at `e71a4de`: failed as expected** (the last entry below).
+
+All 22 runs reverted clean.
+
+Plan item 6 named "the StorageContract test"; the test that covers the disposition is
+`DocumentFilesTest` ("a download URL carries the checked type…"), which BR6 runs.
+
+## At `2f765e9`
+
+### BR1 — The audience rule lets an external see budget documents
+
+- File: `api/app/Domain/Slate/Services/ProjectAccess.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/ProjectDocumentsTest.php tests/Feature/Documents/SicalaDocumentsTest.php --filter='D6, D17'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\ProjectDocumentsTest
+  ⨯ D6, D17: an external lists every collection but budget, and gets 404 for a budget document's URL; the scrip… 0.74s
+   FAIL  Tests\Feature\Documents\SicalaDocumentsTest
+  ⨯ D6, D17: an external cannot attach a budget document (422, the conversation stays usable); one attached bef… 0.16s
+   FAILED  Tests\Feature\Documents\ProjectDocumentsTest > D6, D17: an external lists every collection but budget, an…
+  Failed asserting that two arrays are identical.
+  ➜ 132▕     expect(array_column((array) $list->json('data'), 'collection'))->toBe(['scripts'])
+    133▕         ->and(array_column((array) $list->json('meta.collections'), 'key'))->toBe(['pitch_deck', 'scripts', 'bible', 'general'])
+    134▕         ->and($list->json('data.0.addedBy'))->toBeNull()
+    135▕         ->and($list->json('data.0.can'))->toBe(['manage' => false, 'remove' => false]);
+   FAILED  Tests\Feature\Documents\SicalaDocumentsTest > D6, D17: an external cannot attach a budget document (422,…
+  Expected response status code [422] but received 200.
+Failed asserting that 200 is identical to 422.
+  Tests:    2 failed (13 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/ProjectAccess.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR2 — The document lookup behind the URL endpoint skips the audience check
+
+- File: `api/app/Domain/Slate/Services/ProjectDocuments.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/ProjectDocumentsTest.php --filter='D6, D17'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\ProjectDocumentsTest
+  ⨯ D6, D17: an external lists every collection but budget, and gets 404 for a budget document's URL; the scrip… 0.70s
+   FAILED  Tests\Feature\Documents\ProjectDocumentsTest > D6, D17: an external lists every collection but budget, an…
+  Expected response status code [404] but received 200.
+Failed asserting that 200 is identical to 404.
+    133▕         ->and(array_column((array) $list->json('meta.collections'), 'key'))->toBe(['pitch_deck', 'scripts', 'bible', 'general'])
+    134▕         ->and($list->json('data.0.addedBy'))->toBeNull()
+    135▕         ->and($list->json('data.0.can'))->toBe(['manage' => false, 'remove' => false]);
+  Tests:    1 failed (10 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/ProjectDocuments.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR3 — The send-time check on a Sícala reference removed (readable() looks a document up without the audience rule)
+
+- File: `api/app/Domain/Slate/Services/ProjectDocuments.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/SicalaDocumentsTest.php --filter='D6, D17'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\SicalaDocumentsTest
+  ⨯ D6, D17: an external cannot attach a budget document (422, the conversation stays usable); one attached bef… 0.74s
+   FAILED  Tests\Feature\Documents\SicalaDocumentsTest > D6, D17: an external cannot attach a budget document (422,…
+  Expected response status code [422] but received 200.
+Failed asserting that 200 is identical to 422.
+  Tests:    1 failed (7 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/ProjectDocuments.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR4 — The confirm content check removed (the declared type trusted)
+
+- File: `api/app/Domain/Platform/Actions/ConfirmUpload.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Platform/DocumentFilesTest.php --filter='renamed as another type'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Platform\DocumentFilesTest
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.60s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.03s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.03s
+  ⨯ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+   FAILED  Tests\Feature\Platform\DocumentFilesTest > a file renamed as another type is refused, at confirm by its f…
+  Failed asserting that two strings are identical.
+     90▕     expect($file->status->value)->toBe('rejected')
+  ➜  91▕         ->and($file->rejection_reason?->value)->toBe($reason)
+     92▕         ->and(app(ObjectStore::class)->head($file->incomingKey()))->toBeNull()
+     93▕         ->and(app(ObjectStore::class)->head($file->originalKey()))->toBeNull();
+  Tests:    1 failed, 10 passed (53 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Actions/ConfirmUpload.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR5 — The worker's package check removed (a ZIP without its main part accepted)
+
+- File: `api/app/Domain/Platform/Documents/DocumentChecker.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Platform/DocumentFilesTest.php --filter='renamed as another type'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Platform\DocumentFilesTest
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.61s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ⨯ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ⨯ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ⨯ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.03s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.03s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+   FAILED  Tests\Feature\Platform\DocumentFilesTest > a file renamed as another type is refused, at confirm by its f…
+  Failed asserting that two strings are identical.
+  ➜  90▕     expect($file->status->value)->toBe('rejected')
+     91▕         ->and($file->rejection_reason?->value)->toBe($reason)
+     92▕         ->and(app(ObjectStore::class)->head($file->incomingKey()))->toBeNull()
+     93▕         ->and(app(ObjectStore::class)->head($file->originalKey()))->toBeNull();
+   FAILED  Tests\Feature\Platform\DocumentFilesTest > a file renamed as another type is refused, at confirm by its f…
+  Failed asserting that two strings are identical.
+  ➜  90▕     expect($file->status->value)->toBe('rejected')
+     91▕         ->and($file->rejection_reason?->value)->toBe($reason)
+     92▕         ->and(app(ObjectStore::class)->head($file->incomingKey()))->toBeNull()
+     93▕         ->and(app(ObjectStore::class)->head($file->originalKey()))->toBeNull();
+   FAILED  Tests\Feature\Platform\DocumentFilesTest > a file renamed as another type is refused, at confirm by its f…
+  Failed asserting that two strings are identical.
+  ➜  90▕     expect($file->status->value)->toBe('rejected')
+     91▕         ->and($file->rejection_reason?->value)->toBe($reason)
+     92▕         ->and(app(ObjectStore::class)->head($file->incomingKey()))->toBeNull()
+     93▕         ->and(app(ObjectStore::class)->head($file->originalKey()))->toBeNull();
+  Tests:    3 failed, 8 passed (46 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/DocumentChecker.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR6 — `attachment` disposition dropped for DOCX (every type served inline)
+
+- File: `api/app/Domain/Platform/Services/Files.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Platform/DocumentFilesTest.php --filter='a download URL carries'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Platform\DocumentFilesTest
+  ⨯ a download URL carries the checked type, inline only for PDF and images, attachment otherwise, valid 60 sec… 0.63s
+   FAILED  Tests\Feature\Platform\DocumentFilesTest > a download URL carries the checked type, inline only for PDF a…
+  Expected: response-content-type=application/vnd.openxmlformats-officedocument.wordprocessingml.document&response-content-disposition=inline; filename="Bible.docx"; filename*=UTF-8''Bible.docx&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=prodmee/20261116/us-east-1/s3/aws4_request&X-Amz-Date=20261116T032835Z&X-Amz-SignedHeaders=host&X-Amz-Expires=60&X-Amz-Signature=c59bd592ad6f1cec6227d9437d7646870c9df4368b6b380e960670a062cdf45e
+    172▕     expect($q['response-content-type'] ?? null)->toBe('application/pdf')
+    174▕         ->and($q['X-Amz-Expires'] ?? null)->toBe('60')
+    177▕         ->and(Http::get($inline)->header('Content-Type'))->toBe('application/pdf')
+  Tests:    1 failed (8 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Services/Files.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR7 — A read partner allowed to upload
+
+- File: `api/app/Domain/Slate/Policies/ProjectPolicy.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/ProjectDocumentsTest.php --filter='D7, P16'`
+- Exit code with the mutation: 0 (PASSED — the mutation survived)
+
+```
+   PASS  Tests\Feature\Documents\ProjectDocumentsTest
+  ✓ D7, P16: a partner with edit uploads (the owner's row, its company recorded), removes only its own; a read…  0.78s
+  Tests:    1 passed (22 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Policies/ProjectPolicy.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR8 — A partner allowed to remove another company's upload
+
+- File: `api/app/Domain/Slate/Policies/ProjectPolicy.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/ProjectDocumentsTest.php --filter='D7, P16'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\ProjectDocumentsTest
+  ⨯ D7, P16: a partner with edit uploads (the owner's row, its company recorded), removes only its own; a read…  0.68s
+   FAILED  Tests\Feature\Documents\ProjectDocumentsTest > D7, P16: a partner with edit uploads (the owner's row, its…
+  Failed asserting that two arrays are identical.
+    175▕     expect(array_column((array) $list->json('data'), 'addedBy'))->toBe([null, null])
+  ➜ 176▕         ->and(array_column((array) $list->json('data'), 'can'))->toBe([['manage' => true, 'remove' => false], ['manage' => true, 'remove' => true]]);
+  Tests:    1 failed (9 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Policies/ProjectPolicy.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR9 — `added_as_company_id` taken from input, not the grant
+
+- File: `api/app/Domain/Slate/Actions/ManageDocuments.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/ProjectDocumentsTest.php --filter='D7, P16'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\ProjectDocumentsTest
+  ⨯ D7, P16: a partner with edit uploads (the owner's row, its company recorded), removes only its own; a read…  0.68s
+   FAILED  Tests\Feature\Documents\ProjectDocumentsTest > D7, P16: a partner with edit uploads (the owner's row, its…
+  Failed asserting that two arrays are identical.
+  ➜ 170▕     expect([$file->company_id, $file->uploaded_by, $theirs->added_by, $theirs->added_as_company_id])->toBe([$s['acme']->id, $bea->id, $bea->id, $beta->id])
+    171▕         ->and(inCompany($beta, fn () => CompanyFile::query()->count()))->toBe(0);
+  Tests:    1 failed (5 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Actions/ManageDocuments.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR10 — The 20-per-collection limit removed
+
+- File: `api/app/Domain/Slate/Actions/ManageDocuments.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/ProjectDocumentsTest.php --filter='20 documents per collection'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\ProjectDocumentsTest
+  ⨯ 20 documents per collection: the 21st is refused at request and at confirm; another collection still takes…  0.65s
+   FAILED  Tests\Feature\Documents\ProjectDocumentsTest > 20 documents per collection: the 21st is refused at reques…
+  Expected response status code [422] but received 201.
+Failed asserting that 201 is identical to 422.
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Actions/ManageDocuments.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR11 — Auto-fill asks for (and fills) fields that are not empty
+
+- File: `api/app/Domain/Slate/Services/Autofill.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/AutofillTest.php --filter='asks only for the empty fields'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\AutofillTest
+  ⨯ a run reads the pitch deck first, asks only for the empty fields, and suggests them validated; nothing is w… 0.71s
+   FAILED  Tests\Feature\Documents\AutofillTest > a run reads the pitch deck first, asks only for the empty fields,…
+  Failed asserting that two arrays are identical.
+     61▕     expect($result->json('data.status'))->toBe('ready')
+  ➜  62▕         ->and($result->json('data.fields'))->toBe(['genre' => 'thriller', 'tagline' => 'One night in Madrid.', 'language' => 'Spanish'])
+     63▕         ->and($content[0])->toBe(['type' => 'text', 'text' => 'Attached document: deck.pdf'])
+     64▕         ->and($content[1]['type'] ?? null)->toBe('document')
+     65▕         ->and($content[2])->toBe(['type' => 'text', 'text' => 'Attached document: script.pdf'])
+  Tests:    1 failed (8 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/Autofill.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR12 — Auto-fill (one-shot calls) ignores the cap
+
+- File: `api/app/Domain/Sicala/Services/OneShot.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/AutofillTest.php --filter='the cap reached'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\AutofillTest
+  ⨯ the cap reached, Sícala off or an archived project refuse a run before any call                              0.71s
+   FAILED  Tests\Feature\Documents\AutofillTest > the cap reached, Sícala off or an archived project refuse a run be…
+  Expected response status code [422] but received 202.
+Failed asserting that 202 is identical to 422.
+  Tests:    1 failed (5 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/OneShot.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR13 — The `prodmee_document` reference sent on the wire
+
+- File: `api/app/Domain/Sicala/Conversations/Attachments.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/SicalaDocumentsTest.php --filter='an owner discusses a PDF'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\SicalaDocumentsTest
+  ⨯ an owner discusses a PDF and an image: blocks are built at send, the message stores only references, the tr… 0.76s
+   FAILED  Tests\Feature\Documents\SicalaDocumentsTest > an owner discusses a PDF and an image: blocks are built at…
+  Failed asserting that two arrays are identical.
+  ➜ 110▕         ->and(sentTexts($fake, 0))->toBe(['Attached document: deck.pdf', 'Attached document: still.png', 'What is this?'])
+    113▕         ->and(wireProblems($fake))->toBe([])
+  Tests:    1 failed (10 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Conversations/Attachments.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR14 — `files:prune` ignores live document links
+
+- File: `api/app/Domain/Slate/SlateServiceProvider.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/ProjectDocumentsTest.php --filter='D14'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\ProjectDocumentsTest
+  ⨯ D14: removal is soft; files:prune deletes the object after 30 days, and keeps a file a live link names       0.69s
+   FAILED  Tests\Feature\Documents\ProjectDocumentsTest > D14: removal is soft; files:prune deletes the object after…
+    287▕     expect(app(ObjectStore::class)->head($key($gone->file_id)))->toBeNull()
+  ➜ 288▕         ->and(app(ObjectStore::class)->head($key($kept->file_id)))->not->toBeNull()
+    289▕         ->and(inCompany($s['acme'], fn () => ProjectDocument::query()->withTrashed()->findOrFail($gone->id)->deleted_by))->toBe($s['owner']->id);
+  Tests:    1 failed (9 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/SlateServiceProvider.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR15 — The card's cover strip overflows (wider than the card)
+
+- File: `web/src/doors/slate/ProjectCard.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e -- e2e/slate-documents.spec.ts --project=desktop"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (167ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.5s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.0s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (910ms)
+  ✘  5 [desktop] › e2e/slate-documents.spec.ts:35:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget (22.0s)
+    Error: desktop cover: the card fits
+    - Expected  - 1
+    + Received  + 3
+    +   "card__cover: 296.0–494.8 outside 296.0–438.0",
+    test-results/runs/2026-11-16T03-28-42-858Z/artifacts/slate-documents-documents--eb32c--external-never-sees-Budget-desktop/test-failed-1.png
+  1 failed
+  4 passed (34.9s)
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/ProjectCard.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BR16 — C7: the macro check removed (a DOCX with vbaProject.bin accepted)
+
+- File: `api/app/Domain/Platform/Documents/DocumentChecker.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Platform/DocumentFilesTest.php --filter='renamed as another type'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Platform\DocumentFilesTest
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.60s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ⨯ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.03s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.04s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.03s
+  ✓ a file renamed as another type is refused, at confirm by its first bytes or in the worker by its content wi… 0.03s
+   FAILED  Tests\Feature\Platform\DocumentFilesTest > a file renamed as another type is refused, at confirm by its f…
+  Failed asserting that two strings are identical.
+  ➜  90▕     expect($file->status->value)->toBe('rejected')
+     91▕         ->and($file->rejection_reason?->value)->toBe($reason)
+     92▕         ->and(app(ObjectStore::class)->head($file->incomingKey()))->toBeNull()
+     93▕         ->and(app(ObjectStore::class)->head($file->originalKey()))->toBeNull();
+  Tests:    1 failed, 10 passed (52 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/DocumentChecker.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR17 — C1 boundary: 24 MB in total becomes exclusive (exactly 24 MB skipped)
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='24 MB in total'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ 24 MB in total is sent; one byte more is skipped; a smaller document after a skipped one still fits          0.63s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > 24 MB in total is sent; one byte more is skipped; a smaller…
+  Failed asserting that two arrays are identical.
+  ➜  50▕     expect($exact['sent'])->toBe(['exact'])
+     51▕         ->and($over['skipped'])->toBe(['over' => 'over_turn_budget'])
+     52▕         ->and($then['sent'])->toBe(['big', 'ten'])
+     53▕         ->and($then['skipped'])->toBe(['eleven' => 'over_turn_budget']);
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR18 — C1 boundary: 100 pages becomes exclusive (a 100-page PDF skipped)
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='100 PDF pages'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ 100 PDF pages are sent, 101 are not; an unknown page count takes the whole budget                            0.60s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > 100 PDF pages are sent, 101 are not; an unknown page count t…
+  Failed asserting that two arrays are identical.
+  ➜  59▕     expect(selection([factsWith($pdf, ['pages' => 100, 'originalName' => 'hundred'])])['sent'])->toBe(['hundred'])
+     60▕         ->and(selection([factsWith($pdf, ['pages' => 101, 'originalName' => 'more'])])['skipped'])->toBe(['more' => 'too_many_pages'])
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR19 — C1 boundary: the image byte limit becomes exclusive
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='an image of 8,000 px'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ an image of 8,000 px and 7.5 MB is sent; one more pixel or byte is not                                       0.62s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > an image of 8,000 px and 7.5 MB is sent; one more pixel or b…
+  Failed asserting that two arrays are identical.
+  ➜  70▕     expect(selection([factsWith($png, ['width' => 8000, 'sizeBytes' => 7_864_320, 'originalName' => 'edge'])])['sent'])->toBe(['edge'])
+     71▕         ->and(selection([factsWith($png, ['width' => 8001, 'originalName' => 'wide'])])['skipped'])->toBe(['wide' => 'too_large'])
+     72▕         ->and(selection([factsWith($png, ['sizeBytes' => 7_864_321, 'originalName' => 'heavy'])])['skipped'])->toBe(['heavy' => 'too_large']);
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR20 — C1 boundary: the text limit becomes exclusive (60,000 characters skipped)
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='a CSV of 60,000 characters'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ a CSV of 60,000 characters is sent whole; 60,001 is skipped; an XLSX is sent as its first sheet's rows       0.64s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > a CSV of 60,000 characters is sent whole; 60,001 is skipped;…
+  Failed asserting that two arrays are identical.
+  ➜  91▕     expect($s['sent'])->toBe(['fits', 'sheet'])
+     92▕         ->and($s['skipped'])->toBe(['long' => 'too_large'])
+     93▕         ->and(mb_strlen(is_string($s['blocks'][1]['text'] ?? null) ? $s['blocks'][1]['text'] : ''))->toBe(60_000)
+     94▕         ->and($s['blocks'][3]['text'] ?? null)->toBe("Item\tAmount\nCast\t120000\nLocations\t45000");
+  Tests:    1 failed (4 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### BR21 — C1: five blocks a turn becomes six
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='five documents a turn'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ five documents a turn: the sixth is dropped; three for auto-fill                                             0.61s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > five documents a turn: the sixth is dropped; three for auto-…
+  Failed asserting that two arrays are identical.
+  ➜  79▕     expect(selection($six)['sent'])->toBe(['d1', 'd2', 'd3', 'd4', 'd5'])
+     80▕         ->and(selection($six)['skipped'])->toBe(['d6' => 'over_turn_budget'])
+     81▕         ->and(selection($six, 3)['sent'])->toBe(['d1', 'd2', 'd3']);
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+## BR7 re-run at `e71a4de`
+
+### BR7 (re-run) — A read partner allowed to upload
+
+- File: `api/app/Domain/Slate/Policies/ProjectPolicy.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/ProjectDocumentsTest.php --filter='D7, P16'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\ProjectDocumentsTest
+  ⨯ D7, P16: a partner with edit uploads (the owner's row, its company recorded), removes only its own; a read…  0.72s
+   FAILED  Tests\Feature\Documents\ProjectDocumentsTest > D7, P16: a partner with edit uploads (the owner's row, its…
+  Failed asserting that two arrays are identical.
+    189▕     expect(listedNames($s['project'], $bh))->toBe(['owner.pdf']);
+  ➜ 192▕     expect(array_column((array) getJson("/api/v1/projects/{$s['project']->id}/documents", $bh)->assertOk()->json('data'), 'can'))->toBe([['manage' => false, 'remove' => false]])
+    193▕         ->and(getJson("/api/v1/projects/{$s['project']->id}", $bh)->assertOk()->json('data.can.manageDocuments'))->toBeFalse();
+    196▕     expect(inCompany($s['acme'], fn () => CompanyFile::query()->withTrashed()->count()))->toBe(2);
+  Tests:    1 failed (18 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Policies/ProjectPolicy.php`; `git status --short -- <file>` after: `(clean)`

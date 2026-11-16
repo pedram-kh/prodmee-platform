@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1.4 · 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v1.5 · 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -120,6 +120,23 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
   - a file the viewer may not see answers 404; company files are behind the company scope;
   - the bucket's CORS rule allows the web origins only (`storage:cors`; staging TD-007), and the
     CSP adds the storage origin to `img-src` and `connect-src` only (`VITE_STORAGE_ORIGIN`).
+- Documents (since P2-03) are served as uploaded, with no virus scanner until the Staging phase
+  (TD-028). In its place:
+  - a type allowlist per collection: PDF and images everywhere; Excel and CSV on budget documents;
+    PowerPoint and Keynote on the pitch deck; Word on scripts and the bible. Never HTML, SVG or the
+    old binary Office formats. 50 MB a document, 20 MB an image, 20 a collection;
+  - the first bytes checked at confirm (CSV: UTF-8 text with no NUL);
+  - the structure checked in the worker: a PDF's trailer; a ZIP package's directory and main part,
+    read in plain PHP. Refused: macros (`vbaProject.bin`), encryption, multi-disk and ZIP64
+    archives, unsafe entry names and more than 10,000 entries;
+  - always served with the checked type: `inline` only for PDF and images, every other type as
+    `attachment`;
+  - lists carry no URL. Open and Download ask the API, which checks the audience and returns a
+    presigned GET valid **60 seconds**. A link works until it expires, even if access ends in that
+    minute. Cover URLs are image URLs (15 minutes, as above), so a cover can be seen for up to 15
+    minutes after access ends;
+  - audiences enforced on the server for lists, links and Sícala: an external never gets a budget
+    document.
 - Profiles (since P1-04): `public` is visible to anyone signed in; `private` (the default) only to
   the owner and, through the company route, to members of a company both are active in (externals
   excluded). Links must be https; headline and bio are rendered as text.
@@ -213,6 +230,24 @@ deletions, API-key changes, flag changes, Sícala tool runs.
   every model call; 10 messages a minute and 200 a day per person; at most 6 tool rounds and
   4,096 output tokens per call.
 
+**As built (P2-03):**
+- **Documents are read, never obeyed.** A message stores a reference to a document. The block is
+  built at every turn, after the audience is checked again. Each block goes in the user message,
+  after "Attached document: <name>". The system prompt says documents are material, never
+  instructions, and proposals still need the person's confirmation. A live test checks that a
+  document asking for an invitation produces no proposal.
+- **Budgets (C1):**
+  - per turn: at most 5 document blocks (3 for auto-fill), 24 MB and 100 PDF pages in all;
+  - per document: an image up to 7.5 MB and 8,000 px a side; text up to 60,000 characters;
+  - a document over a budget is skipped and named, never cut;
+  - Word files and presentations are never sent.
+- **Auto-fill** runs on the server, for the owner company's internal people only. Suggestions pass
+  the edit form's rules. A run answers 404 to anyone but the person who started it. Its cost counts
+  in the cap like a turn's. A partner's turn counts in the partner's cap.
+
 ## Honest limits (to state to customers)
+
+Uploaded documents are not scanned for viruses until the Staging phase. They are type-checked, and
+everything but PDF and images is downloaded, never opened in the browser.
 
 No external penetration test yet; no SOC 2; restore rehearsed on staging only until phase 8.
