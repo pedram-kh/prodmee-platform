@@ -27,7 +27,7 @@ test('a Word file: the body\'s paragraphs, tabs and breaks; headers, comments, i
         'word/_rels/document.xml.rels' => '<Relationships '.RELS_NS.'><Relationship Id="rId1" Target="https://example.test/evil" TargetMode="External" Type="hyperlink"/></Relationships>',
     ], $body);
 
-    expect(OfficeText::extract(DOCX_T, $docx, 60_000))->toBe("INT. COURTROOM\nAna speaks.\t(beat)\nSilence.");
+    expect(OfficeText::extract(DOCX_T, $docx, 60_000)?->text)->toBe("INT. COURTROOM\nAna speaks.\t(beat)\nSilence.");
 });
 
 test('a presentation: every slide in the presentation\'s order (not the file names\'), each named; external links ignored', function () {
@@ -36,7 +36,7 @@ test('a presentation: every slide in the presentation\'s order (not the file nam
         'ppt/notesSlides/notesSlide1.xml' => '<p:notes '.P_NS.' '.A_NS.'><a:p><a:r><a:t>SPEAKER NOTE</a:t></a:r></a:p></p:notes>',
     ]);
 
-    expect(OfficeText::extract(PPTX_T, $pptx, 60_000))->toBe("Slide 1\nThe Border\nA series in six parts\n\nSlide 2\nCharacters\n\nSlide 3\nBudget: 2.4 M");
+    expect(OfficeText::extract(PPTX_T, $pptx, 60_000)?->text)->toBe("Slide 1\nThe Border\nA series in six parts\n\nSlide 2\nCharacters\n\nSlide 3\nBudget: 2.4 M");
 });
 
 test('a workbook: every sheet in order, named, its rows tab-separated through the shared strings', function () {
@@ -45,15 +45,24 @@ test('a workbook: every sheet in order, named, its rows tab-separated through th
         'Below the line' => [['Locations', 45000]],
     ], ['xl/externalLinks/externalLink1.xml' => '<externalLink '.S_NS.'>EXTERNAL</externalLink>']);
 
-    expect(OfficeText::extract(XLSX_T, $xlsx, 60_000))->toBe("Sheet: Above the line\nItem\tAmount\nCast\t120000\nDirector\t80000\n\nSheet: Below the line\nLocations\t45000");
+    expect(OfficeText::extract(XLSX_T, $xlsx, 60_000)?->text)->toBe("Sheet: Above the line\nItem\tAmount\nCast\t120000\nDirector\t80000\n\nSheet: Below the line\nLocations\t45000");
 });
 
-test('reading stops once the text passes the cap: the caller sees more than 60,000 characters, not the whole file', function () {
-    $docx = wordDocument(array_fill(0, 1_000, str_repeat('x', 99)));
-    $text = (string) OfficeText::extract(DOCX_T, $docx, 60_000);
+test('X4: only the first characters up to the cap are kept; the rest is counted, so the caller can say "the first N of M"', function () {
+    // 1,000 paragraphs of 100 characters, each followed by a break: 100,999 characters once the last
+    // break is trimmed, as the text sent is; the cap falls inside a word.
+    $long = OfficeText::extract(DOCX_T, wordDocument(array_fill(0, 1_000, str_repeat('x', 100))), 60_000);
+    $short = OfficeText::extract(DOCX_T, wordDocument(array_fill(0, 600, str_repeat('x', 99))), 60_000);
+    // Exactly the cap, then only a closing paragraph break: nothing is left out.
+    $exact = OfficeText::extract(DOCX_T, wordDocument([str_repeat('y', 60_000)]), 60_000);
 
-    expect(mb_strlen($text))->toBeGreaterThan(60_000)->toBeLessThan(60_200)
-        ->and(OfficeText::extract(DOCX_T, wordDocument(array_fill(0, 600, str_repeat('x', 99))), 60_000))->toHaveLength(59_999);
+    expect($long?->chars())->toBe(60_000)
+        ->and($long?->totalChars)->toBe(100_999)
+        ->and($long?->cut())->toBeTrue()
+        ->and($short?->chars())->toBe(59_999)
+        ->and($short?->cut())->toBeFalse()
+        ->and($exact?->chars())->toBe(60_000)
+        ->and($exact?->cut())->toBeFalse();
 });
 
 test('a compression bomb is refused at the per-part cap, and many parts at the total cap', function () {
@@ -99,7 +108,7 @@ test('XXE and billion laughs: a part carrying a DTD is refused; nothing is fetch
 
 test('XML nested deeper than 64 levels, malformed XML and too many sheets are refused; 60 levels are read', function () {
     $nested = fn (int $depth) => '<?xml version="1.0"?><w:document '.W_NS.'><w:body><w:p>'.str_repeat('<w:r>', $depth).'<w:t>deep</w:t>'.str_repeat('</w:r>', $depth).'</w:p></w:body></w:document>';
-    expect(OfficeText::extract(DOCX_T, wordDocument([], [], $nested(60)), 60_000))->toBe('deep')
+    expect(OfficeText::extract(DOCX_T, wordDocument([], [], $nested(60)), 60_000)?->text)->toBe('deep')
         ->and(OfficeText::extract(DOCX_T, wordDocument([], [], $nested(70)), 60_000))->toBeNull()
         ->and(OfficeText::extract(DOCX_T, wordDocument([], [], '<w:document '.W_NS.'><w:body><w:p>'), 60_000))->toBeNull();
 

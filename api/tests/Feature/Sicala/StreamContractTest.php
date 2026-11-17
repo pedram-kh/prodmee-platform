@@ -103,7 +103,7 @@ function contractProblems(array $contract, string $event, mixed $data): array
 
 test('the contract file is well formed: every example matches its own fields', function () {
     $contract = streamContract();
-    expect(array_keys($contract))->toBe(['message.start', 'text.delta', 'tool.status', 'tool.proposal', 'tool.result', 'conversation.title', 'documents.not_sent', 'error', 'message.end']);
+    expect(array_keys($contract))->toBe(['message.start', 'text.delta', 'tool.status', 'tool.proposal', 'tool.result', 'conversation.title', 'documents.not_sent', 'documents.cut', 'error', 'message.end']);
     foreach ($contract as $event => $spec) {
         $example = json_decode((string) json_encode($spec['example']), false);
         expect(contractProblems($contract, $event, $example))->toBe([]);
@@ -146,6 +146,14 @@ test('the server streams exactly the events and fields of the shared contract, a
     $fake->queue(['blocks' => [['text' => 'I could not read it.']]]);
     app('auth')->forgetGuards();
     $read(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Read this', 'projectId' => $project->id, 'documentIds' => [$document]], $headers));
+    // Re-walk fix X4: a text document longer than the cap is sent in part: documents.cut.
+    config(['prodmee.sicala.documents.text_max_chars' => 10]);
+    app('auth')->forgetGuards();
+    uploadTo($project, $headers, 'budget', "item,amount\nCast,100\n", 'text/csv', 'budget.csv')->assertStatus(202);
+    $csv = inCompany($company, fn () => ProjectDocument::query()->where('collection', 'budget')->valueOrFail('id'));
+    $fake->queue(['blocks' => [['text' => 'I read the start.']]]);
+    app('auth')->forgetGuards();
+    $read(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'And this', 'projectId' => $project->id, 'documentIds' => [$csv]], $headers));
     // 4. A provider failure: error.
     $fake->failWith = new ProviderFailed('unavailable');
     $send('Again?');

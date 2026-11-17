@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { v1ProjectsAutofillShow, v1ProjectsAutofillStart } from '@/api/generated/prodmee'
 import { errorCode } from '@/api/errors'
 import { PmButton, PmNotice } from '@/shared/design-system'
+import { documentCut, documentReason } from '@/shared/sicala/documentReason'
 
 /*
  * Auto-fill from documents on the edit page (P2-03 D9; prototype 2542-2546, 2642-2687): a button,
@@ -15,18 +16,37 @@ import { PmButton, PmNotice } from '@/shared/design-system'
  */
 const emit = defineEmits<{ fill: [fields: Record<string, string>] }>()
 const props = defineProps<{ projectId: string; filled: number }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+/** Re-walk fix X2: what was read, and every document not read once with its own reason. */
+interface Skipped {
+  id: string
+  name: string
+  reason: string
+  pages?: number
+  limit?: number
+}
+interface Cut {
+  id: string
+  name: string
+  sent: number
+  total: number
+}
 
 const phase = ref<'idle' | 'running' | 'done' | 'error'>('idle')
 const message = ref('')
-const skipped = ref<{ name: string; reason: string }[]>([])
+const read = ref<{ id: string; name: string }[]>([])
+const skipped = ref<Skipped[]>([])
+const cut = ref<Cut[]>([])
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function run(): Promise<void> {
   phase.value = 'running'
   message.value = ''
+  read.value = []
   skipped.value = []
+  cut.value = []
   const started = await v1ProjectsAutofillStart(props.projectId)
   if (started.status !== 202) {
     return fail(errorCode(started.data) ?? 'failed')
@@ -40,13 +60,17 @@ async function run(): Promise<void> {
         data: {
           status: string
           fields?: Record<string, string>
-          skipped?: { name: string; reason: string }[]
+          read?: { id: string; name: string }[]
+          skipped?: Skipped[]
+          cut?: Cut[]
           reason?: string
         }
       }
     ).data
     if (data.status === 'ready') {
+      read.value = data.read ?? []
       skipped.value = data.skipped ?? []
+      cut.value = data.cut ?? []
       if (data.reason === 'no_documents') return fail('no_documents')
       emit('fill', data.fields ?? {})
       phase.value = 'done'
@@ -89,15 +113,19 @@ function fail(reason: string): void {
     >
       {{ filled > 0 ? t('autofill.filled', { count: filled }, filled) : t('autofill.nothing') }}
     </p>
+    <p v-if="phase === 'done' && read.length" class="autofill__read" data-test="autofill-read">
+      {{ t('autofill.read', { list: read.map((r) => r.name).join(', ') }) }}
+    </p>
     <ul
-      v-if="phase === 'done' && skipped.length"
+      v-if="phase === 'done' && (skipped.length || cut.length)"
       class="autofill__skipped"
       data-test="autofill-skipped"
     >
-      <li v-for="s in skipped" :key="s.name">
-        {{
-          t('autofill.skipped', { name: s.name, reason: t(`sicala.documents.reasons.${s.reason}`) })
-        }}
+      <li v-for="c in cut" :key="`cut-${c.id}`" data-test="autofill-cut">
+        {{ t('sicala.documents.cut', { list: documentCut(t, locale, c) }) }}
+      </li>
+      <li v-for="s in skipped" :key="s.id">
+        {{ t('autofill.skipped', { name: s.name, reason: documentReason(t, locale, s) }) }}
       </li>
     </ul>
     <PmNotice v-if="phase === 'error'" tone="error" data-test="autofill-error">{{
@@ -128,6 +156,7 @@ function fail(reason: string): void {
   font-weight: var(--fw-bold);
 }
 .autofill__text,
+.autofill__read,
 .autofill__status {
   margin: 0;
   color: var(--text2);

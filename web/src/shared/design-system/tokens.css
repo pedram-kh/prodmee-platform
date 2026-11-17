@@ -51,6 +51,16 @@
   --danger-text: #ec7a77;
   --danger-glow: rgb(224 82 79 / 14%);
 
+  /*
+   * Suggested by Sícala (P2-03 re-walk fix X1): a value auto-fill proposed, not yet edited or saved.
+   * The border is 3.4:1 or more on every surface and the control (non-text, WCAG 1.4.11); the tag's
+   * text is lifted to 6.1:1 on --card (AA). There is no light theme. Never colour alone: the field
+   * also carries the tag "Suggested by Sícala", read by screen readers.
+   */
+  --suggested: #8b5cf6;
+  --suggested-text: #a78bfa;
+  --suggested-glow: rgb(139 92 246 / 28%);
+
   /* Type */
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;

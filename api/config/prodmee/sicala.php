@@ -31,19 +31,25 @@ return [
 
     'rate' => ['per_minute' => 10, 'per_day' => 200],
 
-    // Documents sent to the model (P2-03 C1), well inside Anthropic's limits read 2026-11-16 (128 MB
-    // a request; 600 PDF pages; 10 MB base64 and 8,000 px an image) and the worker's 256 MB:
-    // per Sícala turn and per auto-fill run. A document over a budget is skipped, never cut.
+    // Documents sent to the model (P2-03 C1), well inside Anthropic's limits read 2026-11-16 and
+    // 2026-11-17 (128 MB a request; 600 PDF pages, Sonnet 5.5 having a 1M-token context; 10 MB base64
+    // and 8,000 px an image) and the worker's 256 MB: per Sícala turn and per auto-fill run. A
+    // document over a budget is skipped, except a long text document, sent up to `text_max_chars`
+    // with a line saying so (re-walk fix X4). Worst case a turn: 120 pages (about 540k tokens) and
+    // 400,000 characters of text (about 160k tokens) under the 1M context, with the history.
     'documents' => [
         'turn_blocks' => 5,
         'autofill_blocks' => 3,
         'max_bytes' => 24 * 1024 * 1024,
-        'max_pages' => 100,
+        // Re-walk fix X5: a 120-page feature script fits (about 4.5k tokens a page at most).
+        'max_pages' => 120,
         'image_max_bytes' => 7_864_320,
         'image_max_side' => 8000,
-        'text_max_chars' => 60_000,
+        // Re-walk fix X4: one document's text (about 80k tokens), and all text documents of a turn.
+        'text_max_chars' => 200_000,
+        'turn_text_chars' => 400_000,
         // A PDF whose page count could not be read counts as the whole page budget (C1).
-        'unknown_pages' => 100,
+        'unknown_pages' => 120,
     ],
 
     // Auto-fill (P2-03 D9): one short answer, a JSON object.

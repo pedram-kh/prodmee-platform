@@ -29,6 +29,7 @@ import { budgetLabel, choiceBody, choiceValue, useSlateLabels } from './labels'
 import { useChoiceOptions } from './useChoiceOptions'
 import { useSlateStore } from './slateStore'
 import ProjectAutofill from './ProjectAutofill.vue'
+import { useSuggestions } from './useSuggestions'
 import ProjectCoverEdit from './ProjectCoverEdit.vue'
 
 /*
@@ -132,12 +133,24 @@ const TEXT_FIELDS = [
   'participants',
   'packaging',
 ] as const
+type FillKey = (typeof TEXT_FIELDS)[number] | 'format' | 'genre'
+
+/*
+ * Re-walk fix X1: a field auto-fill filled shows "Suggested by Sícala" (the violet border and the
+ * tag) while it still holds the suggested value; editing it or saving clears the mark.
+ */
+const suggestions = useSuggestions<FillKey>(form)
+function suggestedTag(key: FillKey): string | undefined {
+  return suggestions.is(key) ? t('autofill.suggested') : undefined
+}
+
 function applyFill(suggested: Record<string, string>): void {
   let n = 0
   for (const key of TEXT_FIELDS) {
     const value = suggested[key]
     if (value && form[key].trim() === '') {
       form[key] = value
+      suggestions.mark(key, value)
       n++
     }
   }
@@ -145,6 +158,7 @@ function applyFill(suggested: Record<string, string>): void {
     const code = suggested[key]
     if (code && form[key] === '') {
       form[key] = `c:${code}`
+      suggestions.mark(key, `c:${code}`)
       n++
     }
   }
@@ -164,6 +178,7 @@ async function save(): Promise<void> {
   if (!project.value) return
   saving.value = true
   fields.clear()
+  suggestions.clear()
   const text = (v: string) => (v.trim() === '' ? null : v.trim())
   const body = {
     title: form.title.trim(),
@@ -236,6 +251,7 @@ async function save(): Promise<void> {
           :label="t('slate.project.fields.title')"
           :error="fields.error('title')"
           required
+          :suggested="suggestedTag('title')"
         >
           <PmInput v-model="form.title" data-test="edit-title" />
         </PmField>
@@ -243,6 +259,7 @@ async function save(): Promise<void> {
           class="edit__wide"
           :label="t('slate.project.fields.tagline')"
           :error="fields.error('tagline')"
+          :suggested="suggestedTag('tagline')"
         >
           <PmInput v-model="form.tagline" data-test="edit-tagline" />
         </PmField>
@@ -250,6 +267,7 @@ async function save(): Promise<void> {
           class="edit__wide"
           :label="t('slate.project.fields.logline')"
           :error="fields.error('logline')"
+          :suggested="suggestedTag('logline')"
         >
           <PmTextarea v-model="form.logline" :rows="2" data-test="edit-logline" />
         </PmField>
@@ -257,6 +275,7 @@ async function save(): Promise<void> {
           :label="t('slate.project.fields.format')"
           :error="fields.anyUnder('format')"
           required
+          :suggested="suggestedTag('format')"
         >
           <PmSelect
             v-model="form.format"
@@ -264,20 +283,36 @@ async function save(): Promise<void> {
             data-test="edit-format"
           />
         </PmField>
-        <PmField :label="t('slate.project.fields.genre')" :error="fields.anyUnder('genre')">
+        <PmField
+          :label="t('slate.project.fields.genre')"
+          :error="fields.anyUnder('genre')"
+          :suggested="suggestedTag('genre')"
+        >
           <PmSelect
             v-model="form.genre"
             :options="choices.genres(project.genre)"
             data-test="edit-genre"
           />
         </PmField>
-        <PmField :label="t('slate.project.fields.language')" :error="fields.error('language')">
+        <PmField
+          :label="t('slate.project.fields.language')"
+          :error="fields.error('language')"
+          :suggested="suggestedTag('language')"
+        >
           <PmInput v-model="form.language" data-test="edit-language" />
         </PmField>
-        <PmField :label="t('slate.project.fields.episodes')" :error="fields.error('episodes')">
+        <PmField
+          :label="t('slate.project.fields.episodes')"
+          :error="fields.error('episodes')"
+          :suggested="suggestedTag('episodes')"
+        >
           <PmInput v-model="form.episodes" data-test="edit-episodes" />
         </PmField>
-        <PmField :label="t('slate.project.fields.territory')" :error="fields.error('territory')">
+        <PmField
+          :label="t('slate.project.fields.territory')"
+          :error="fields.error('territory')"
+          :suggested="suggestedTag('territory')"
+        >
           <PmInput v-model="form.territory" data-test="edit-territory" />
         </PmField>
         <PmField
@@ -294,6 +329,7 @@ async function save(): Promise<void> {
           class="edit__wide"
           :label="t('slate.project.fields.concept')"
           :error="fields.error('concept')"
+          :suggested="suggestedTag('concept')"
         >
           <PmTextarea v-model="form.concept" data-test="edit-concept" />
         </PmField>
@@ -301,6 +337,7 @@ async function save(): Promise<void> {
           class="edit__wide"
           :label="t('slate.project.fields.whyNow')"
           :error="fields.error('whyNow')"
+          :suggested="suggestedTag('whyNow')"
         >
           <PmTextarea v-model="form.whyNow" :rows="3" data-test="edit-why-now" />
         </PmField>
@@ -309,6 +346,7 @@ async function save(): Promise<void> {
           :label="t('slate.project.fields.references')"
           :hint="t('slate.project.hints.references')"
           :error="fields.error('references')"
+          :suggested="suggestedTag('references')"
         >
           <PmInput v-model="form.references" data-test="edit-references" />
         </PmField>
@@ -316,6 +354,7 @@ async function save(): Promise<void> {
           class="edit__wide"
           :label="t('slate.project.fields.participants')"
           :error="fields.error('participants')"
+          :suggested="suggestedTag('participants')"
         >
           <PmTextarea v-model="form.participants" :rows="3" data-test="edit-participants" />
         </PmField>
@@ -323,6 +362,7 @@ async function save(): Promise<void> {
           class="edit__wide"
           :label="t('slate.project.fields.packaging')"
           :error="fields.error('packaging')"
+          :suggested="suggestedTag('packaging')"
         >
           <PmTextarea v-model="form.packaging" :rows="3" data-test="edit-packaging" />
         </PmField>

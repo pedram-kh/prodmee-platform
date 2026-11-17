@@ -691,14 +691,19 @@
       "unnamed": "Documento",
       "notSent": "No enviados con este mensaje: {list}.",
       "reasons": {
-        "over_turn_budget": "supera el límite de este mensaje",
+        "over_turn_budget": "demasiado para leerlo junto con los demás documentos",
         "too_large": "demasiado grande",
         "too_many_pages": "demasiadas páginas",
         "not_readable": "Sícala no puede leer este tipo de archivo",
         "unreadable": "no se pudo leer",
         "no_access": "ya no puedes abrirlo",
-        "removed": "quitado"
-      }
+        "removed": "quitado",
+        "over_block_limit": "Sícala lee cinco documentos por mensaje",
+        "too_many_pages_count": "{pages} páginas; Sícala lee hasta {limit}",
+        "autofill_limit": "Autocompletar lee tres documentos cada vez"
+      },
+      "cut": "Leído en parte: {list}.",
+      "cutItem": "{name} (los primeros {sent} de {total} caracteres)"
     }
   },
   "sicalaSettings": {
@@ -1395,6 +1400,8 @@
       "no_documents": "Sube primero un dossier, un guion, un PDF o una imagen a este proyecto.",
       "failed": "El autocompletado no funcionó. Puedes completar los campos tú.",
       "timeout": "El autocompletado tarda. Inténtalo de nuevo en un minuto."
-    }
+    },
+    "read": "Leídos: {list}.",
+    "suggested": "Sugerido por Sícala"
   }
 }

@@ -21,6 +21,7 @@ import SicalaOrb from './SicalaOrb.vue'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
 import { useSicalaStore } from './sicalaStore'
 import { formatReply } from './formatReply'
+import { documentCut, documentReason } from './documentReason'
 
 /*
  * The Sícala panel (P1-06, D12, C7; the prototype's #asstPanel, 1314-1331): header with the orb,
@@ -395,8 +396,15 @@ async function remove(id: string): Promise<void> {
             {{
               t('sicala.documents.notSent', {
                 list: sicala.notSent
-                  .map((d) => `${d.name} (${t(`sicala.documents.reasons.${d.reason}`)})`)
+                  .map((d) => `${d.name} (${documentReason(t, locale, d)})`)
                   .join(', '),
+              })
+            }}
+          </PmNotice>
+          <PmNotice v-if="sicala.cut.length" tone="info" data-test="sicala-cut">
+            {{
+              t('sicala.documents.cut', {
+                list: sicala.cut.map((d) => documentCut(t, locale, d)).join(', '),
               })
             }}
           </PmNotice>

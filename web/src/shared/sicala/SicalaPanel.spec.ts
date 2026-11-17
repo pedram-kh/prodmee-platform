@@ -364,4 +364,30 @@ describe('SicalaPanel: documents', () => {
     expect((window as unknown as { hacked?: number }).hacked).toBeUndefined()
     await expectNoA11yViolations(panel())
   })
+
+  // Re-walk fixes X4, X5: a PDF over the page limit says its pages and the limit; a long text
+  // document sent in part says how much.
+  it('says how many pages a PDF has and how much of a long document was read', async () => {
+    await openPanel()
+    const sicala = useSicalaStore()
+    sicala.notSent = [
+      {
+        documentId: 'd1',
+        name: 'feature.pdf',
+        reason: 'too_many_pages',
+        pages: '143',
+        limit: '120',
+      },
+    ]
+    sicala.cut = [{ documentId: 'd2', name: 'script.docx', sent: '200000', total: '251234' }]
+    await flushPromises()
+
+    expect(panel().querySelector('[data-test="sicala-not-sent"]')?.textContent).toContain(
+      'Not sent with this message: feature.pdf (143 pages; Sícala reads up to 120).',
+    )
+    expect(panel().querySelector('[data-test="sicala-cut"]')?.textContent).toContain(
+      'Read in part: script.docx (the first 200,000 of 251,234 characters).',
+    )
+    await expectNoA11yViolations(panel())
+  })
 })

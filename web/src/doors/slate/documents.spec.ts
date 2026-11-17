@@ -358,6 +358,50 @@ describe('auto-fill', () => {
     await expectNoA11yViolations(wrapper.element)
   })
 
+  // Re-walk fix X2 (Pedram's set) and X4, X5: the documents read are named; each one not read is
+  // listed once, with its own reason; one read in part says how much.
+  it('names the documents read and lists each one not read once, with its own reason', async () => {
+    vi.mocked(api.v1ProjectsAutofillStart).mockResolvedValue(
+      reply(202, { data: { runId: 'r1', status: 'pending' } }),
+    )
+    vi.mocked(api.v1ProjectsAutofillShow).mockResolvedValue(
+      reply(200, {
+        data: {
+          runId: 'r1',
+          status: 'ready',
+          fields: {},
+          read: [
+            { id: 'd1', name: 'deck.pptx' },
+            { id: 'd2', name: 'script.pdf' },
+            { id: 'd3', name: 'series-bible.docx' },
+          ],
+          skipped: [
+            { id: 'd4', name: 'episode.docx', reason: 'autofill_limit' },
+            { id: 'd5', name: 'episode.docx', reason: 'autofill_limit' },
+            { id: 'd6', name: 'feature.pdf', reason: 'too_many_pages', pages: 143, limit: 120 },
+          ],
+          cut: [{ id: 'd3', name: 'series-bible.docx', sent: 200000, total: 251234 }],
+        },
+      }),
+    )
+    const wrapper = mountUi(ProjectAutofill, { props: { projectId: 'p1', filled: 0 } })
+
+    await wrapper.get('[data-test="autofill-run"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-test="autofill-read"]').text()).toBe(
+      'Read: deck.pptx, script.pdf, series-bible.docx.',
+    )
+    const lines = wrapper.findAll('[data-test="autofill-skipped"] li').map((li) => li.text())
+    expect(lines).toEqual([
+      'Read in part: series-bible.docx (the first 200,000 of 251,234 characters).',
+      'Not read: episode.docx (Auto-fill reads three documents at a time)',
+      'Not read: episode.docx (Auto-fill reads three documents at a time)',
+      'Not read: feature.pdf (143 pages; Sícala reads up to 120)',
+    ])
+    await expectNoA11yViolations(wrapper.element)
+  })
+
   it('says why it cannot run', async () => {
     vi.mocked(api.v1ProjectsAutofillStart).mockResolvedValue(
       reply(422, { error: { code: 'sicala_cap_reached', message: 'x' } }),

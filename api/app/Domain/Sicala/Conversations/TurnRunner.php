@@ -214,6 +214,10 @@ final class TurnRunner
         if ($expanded['notSent'] !== [] && ! $this->reportedNotSent) {
             $out->event('documents.not_sent', ['documents' => $expanded['notSent']]);
         }
+        // Re-walk fix X4: a long text document of this message was sent in part.
+        if ($expanded['cut'] !== [] && ! $this->reportedNotSent) {
+            $out->event('documents.cut', ['documents' => $expanded['cut']]);
+        }
         $this->reportedNotSent = true;
         $request = new ProviderRequest(
             model: $model,

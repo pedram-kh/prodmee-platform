@@ -158,6 +158,29 @@ test('C1: documents of this message over the budget are not sent, and the person
         ->and(sentTexts($fake))->toBe(['Attached document: two-pages', "[Document not sent this turn: one-page — over this turn's limit. Ask to see it again to read it.]", 'Read both']);
 });
 
+test('X4, X5: a long text document is sent in part and both Sícala and the person are told "the first N of M"; a PDF over 120 pages is not sent and the notice gives its pages and the limit', function () {
+    $fake = sicalaReady()->queue(['blocks' => [['text' => 'ok']]]);
+    config(['prodmee.sicala.documents.text_max_chars' => 20]);
+    $acme = makeCompany();
+    $owner = memberOf($acme, 'owner');
+    $project = makeProject($acme, ['people' => [$owner]]);
+    $h = actingInCompany($owner, $acme);
+    $docs = documentsOn($project, $h, $acme, [['budget', "item,amount\nCast,120000\nCrew,80000\n", 'text/csv', 'budget.csv'], ['general', pdfBytes(2), 'application/pdf', 'feature.pdf']]);
+    inCompany($acme, fn () => DB::table('company_files')->where('original_name', 'feature.pdf')->update(['meta' => json_encode(['pages' => 143, 'original' => true, 'encrypted' => false])]));
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+
+    $stream = (string) ask($h, $conversation, 'Read both', $project, [$docs['budget.csv'], $docs['feature.pdf']])->assertOk()->streamedContent();
+
+    expect($stream)->toContain('event: documents.cut')->toContain('"name":"budget.csv","sent":"20","total":"35"')
+        ->and($stream)->toContain('event: documents.not_sent')->toContain('"name":"feature.pdf","reason":"too_many_pages","pages":"143","limit":"120"')
+        ->and(sentTexts($fake))->toBe([
+            'Attached document: budget.csv',
+            "[Only the first 20 characters of 35 are attached: the document is longer than Sícala reads at once. Say so if the answer may depend on the rest.]\n\nitem,amount\nCast,120",
+            '[Document not sent this turn: feature.pdf — 143 pages; Sícala reads up to 120. The person can split it.]',
+            'Read both',
+        ]);
+});
+
 test('D6, D17: an external cannot attach a budget spreadsheet (422, the conversation stays usable); one attached before they became external is no longer sent (W1: XLSX is read as text)', function () {
     $fake = sicalaReady()->queue(['blocks' => [['text' => 'first']]], ['blocks' => [['text' => 'second']]]);
     $acme = makeCompany();

@@ -3,6 +3,7 @@
 namespace App\Domain\Platform\Documents;
 
 use App\Domain\Platform\Enums\RejectionReason;
+use App\Domain\Platform\Services\DocumentText;
 use XMLReader;
 
 /**
@@ -17,11 +18,12 @@ use XMLReader;
  * parts together at most `total_max_bytes` (a compression bomb stops at the cap); at most
  * `max_parts` slides or sheets; XML with no DTD (a document carrying one is refused: no external
  * entities, no entity expansion), never loaded from the network, at most `max_depth` levels deep;
- * `max_milliseconds` per file. Reading stops as soon as the text passes `$maxChars`, so the caller
- * can say it is too large without reading the rest.
+ * `max_milliseconds` per file. Only the first `$maxChars` characters are kept; the rest is read
+ * only to be counted (re-walk fix X4: a long script is sent in part, "the first N of M"), within
+ * the same inflate and time limits.
  *
- * `extract` returns the text, or null when the file could not be read (any limit, a damaged
- * archive or XML). The file itself stays stored either way.
+ * `extract` returns the text and the whole document's length, or null when the file could not be
+ * read (any limit, a damaged archive or XML). The file itself stays stored either way.
  */
 final class OfficeText
 {
@@ -47,6 +49,12 @@ final class OfficeText
 
     private bool $full = false;
 
+    /** Whitespace at the end of everything read so far (not counted in the total, as the text is trimmed). */
+    private int $tail = 0;
+
+    /** Text other than whitespace was left out past $maxChars. */
+    private bool $overflow = false;
+
     private int $totalLeft;
 
     private float $deadline;
@@ -71,7 +79,7 @@ final class OfficeText
         return in_array($type, [self::DOCX, self::PPTX, self::XLSX], true);
     }
 
-    public static function extract(string $type, string $bytes, int $maxChars): ?string
+    public static function extract(string $type, string $bytes, int $maxChars): ?DocumentText
     {
         $limits = config('prodmee.files.office_text');
         $archive = config('prodmee.files.collections.project_document.max_bytes');
@@ -91,7 +99,11 @@ final class OfficeText
             return null;
         }
 
-        return rtrim($reader->out);
+        $text = rtrim($reader->out);
+        $kept = mb_strlen($text, 'UTF-8');
+
+        // Only text other than whitespace left out makes the document longer than what is sent.
+        return new DocumentText($text, $reader->overflow ? max($reader->chars - $reader->tail, $kept + 1) : $kept);
     }
 
     private function docx(): void
@@ -158,9 +170,6 @@ final class OfficeText
                     $this->append($r->value);
                 }
             });
-            if ($this->full) {
-                return;
-            }
         }
     }
 
@@ -186,9 +195,6 @@ final class OfficeText
             $this->append(($first ? '' : "\n").'Sheet: '.$sheet['name']."\n");
             $first = false;
             $this->sheet($xml, $strings);
-            if ($this->full) {
-                return;
-            }
         }
     }
 
@@ -267,7 +273,7 @@ final class OfficeText
             } elseif ($inText && $current !== null && in_array($r->nodeType, [XMLReader::TEXT, XMLReader::SIGNIFICANT_WHITESPACE, XMLReader::CDATA], true)) {
                 $current .= $r->value;
             }
-        }, stopWhenFull: false);
+        });
 
         return $strings;
     }
@@ -289,7 +295,7 @@ final class OfficeText
             if ($path !== '' && ! str_contains($path, '..') && ! str_contains($path, "\0")) {
                 $targets[(string) $r->getAttribute('Id')] = $path;
             }
-        }, stopWhenFull: false);
+        });
 
         return $targets;
     }
@@ -311,7 +317,7 @@ final class OfficeText
     }
 
     /** @param  callable(XMLReader): void  $visit */
-    private function walk(string $xml, callable $visit, bool $stopWhenFull = true): void
+    private function walk(string $xml, callable $visit): void
     {
         if ($xml === '') {
             return;
@@ -335,9 +341,6 @@ final class OfficeText
                     $this->tick();
                 }
                 $visit($reader);
-                if ($stopWhenFull && $this->full) {
-                    return;
-                }
             }
             if (libxml_get_errors() !== []) {
                 throw new DocumentRejected(RejectionReason::Damaged, 'malformed XML');
@@ -363,16 +366,24 @@ final class OfficeText
         }
     }
 
-    /** Adds text; once past $maxChars the reader stops (the caller reports the document as too large). */
+    /** Adds text up to $maxChars; past it, the text is only counted. */
     private function append(string $text): void
     {
-        if ($this->full) {
-            return;
-        }
-        $this->out .= $text;
-        $this->chars += mb_strlen($text, 'UTF-8');
-        if ($this->chars > $this->maxChars) {
+        $length = mb_strlen($text, 'UTF-8');
+        $room = $this->full ? 0 : $this->maxChars - $this->chars;
+        if ($length <= $room) {
+            $this->out .= $text;
+        } else {
+            if ($room > 0) {
+                $this->out .= mb_substr($text, 0, $room, 'UTF-8');
+            }
             $this->full = true;
+            if (! $this->overflow && trim(mb_substr($text, max($room, 0), null, 'UTF-8')) !== '') {
+                $this->overflow = true;
+            }
         }
+        $this->chars += $length;
+        $trimmed = mb_strlen(rtrim($text), 'UTF-8');
+        $this->tail = $trimmed === 0 ? $this->tail + $length : $length - $trimmed;
     }
 }

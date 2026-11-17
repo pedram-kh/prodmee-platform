@@ -37,10 +37,11 @@ final class Attachments
     }
 
     /**
-     * The history with every reference expanded, and the documents of the newest message not sent.
+     * The history with every reference expanded, the documents of the newest message not sent, and
+     * those of the newest message sent in part (re-walk fix X4).
      *
      * @param  list<array{role: string, content: list<array<string, mixed>>}>  $messages
-     * @return array{messages: list<array{role: string, content: list<array<string, mixed>>}>, notSent: list<array{documentId: string, name: string, reason: string}>}
+     * @return array{messages: list<array{role: string, content: list<array<string, mixed>>}>, notSent: list<array<string, string>>, cut: list<array<string, string>>}
      */
     public function expand(array $messages): array
     {
@@ -59,7 +60,7 @@ final class Attachments
             }
         }
         if ($order === []) {
-            return ['messages' => $messages, 'notSent' => []];
+            return ['messages' => $messages, 'notSent' => [], 'cut' => []];
         }
 
         $byProject = [];
@@ -82,10 +83,15 @@ final class Attachments
         $selection = $this->blocks->build($candidates, is_int($limit) ? $limit : 5);
         $reasons = [];
         foreach ($selection->skipped as $skip) {
-            $reasons[$skip['id']] = $skip['reason'];
+            $reasons[$skip['id']] = $skip;
+        }
+        $cutById = [];
+        foreach ($selection->cut as $c) {
+            $cutById[$c['id']] = $c;
         }
 
         $notSent = [];
+        $cut = [];
         $placed = [];
         foreach ($messages as $i => $message) {
             $content = [];
@@ -105,19 +111,24 @@ final class Attachments
                 $placed[$id] = true;
                 if (isset($selection->byDocument[$id])) {
                     array_push($content, ...$selection->byDocument[$id]);
+                    if ($i === $newest && isset($cutById[$id])) {
+                        $cut[] = ['documentId' => $id, 'name' => $name, 'sent' => (string) $cutById[$id]['sent'], 'total' => (string) $cutById[$id]['total']];
+                    }
 
                     continue;
                 }
-                $reason = isset($readable[$id]) ? ($reasons[$id] ?? 'not_readable') : 'no_access';
-                $content[] = ['type' => 'text', 'text' => '[Document not sent this turn: '.$name.' — '.self::why($reason).']'];
+                $skip = isset($readable[$id]) ? ($reasons[$id] ?? ['reason' => 'not_readable']) : ['reason' => 'no_access'];
+                $reason = $skip['reason'];
+                $content[] = ['type' => 'text', 'text' => '[Document not sent this turn: '.$name.' — '.self::why($reason, $skip['pages'] ?? null, $skip['limit'] ?? null).']'];
                 if ($i === $newest) {
-                    $notSent[] = ['documentId' => $id, 'name' => $name, 'reason' => $reason];
+                    $notSent[] = ['documentId' => $id, 'name' => $name, 'reason' => $reason]
+                        + (isset($skip['pages'], $skip['limit']) ? ['pages' => (string) $skip['pages'], 'limit' => (string) $skip['limit']] : []);
                 }
             }
             $messages[$i] = ['role' => $message['role'], 'content' => $content];
         }
 
-        return ['messages' => $messages, 'notSent' => $notSent];
+        return ['messages' => $messages, 'notSent' => $notSent, 'cut' => $cut];
     }
 
     private static function str(mixed $value, string $default = ''): string
@@ -125,11 +136,12 @@ final class Attachments
         return is_string($value) ? $value : $default;
     }
 
-    private static function why(string $reason): string
+    private static function why(string $reason, ?int $pages = null, ?int $limit = null): string
     {
         return match ($reason) {
-            'over_turn_budget' => "over this turn's limit. Ask to see it again to read it.",
-            'too_large', 'too_many_pages' => 'too large to read.',
+            'over_turn_budget', 'over_block_limit' => "over this turn's limit. Ask to see it again to read it.",
+            'too_many_pages' => $pages !== null && $limit !== null ? "{$pages} pages; Sícala reads up to {$limit}. The person can split it." : 'too large to read.',
+            'too_large' => 'too large to read.',
             'unreadable' => 'its text could not be read.',
             'no_access', 'removed' => 'a document the person can no longer open.',
             default => 'a kind of file Sícala cannot read.',

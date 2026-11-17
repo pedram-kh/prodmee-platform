@@ -18,7 +18,7 @@ const MB24 = 24 * 1024 * 1024;
 
 /**
  * @param  list<DocumentFacts>  $files
- * @return array{sent: list<string>, skipped: array<string, string>, blocks: list<array<string, mixed>>}
+ * @return array{sent: list<string>, skipped: array<string, string>, blocks: list<array<string, mixed>>, cut: array<string, array{int, int}>, pages: array<string, array{int, int}>}
  */
 function selection(array $files, int $max = 5): array
 {
@@ -29,11 +29,19 @@ function selection(array $files, int $max = 5): array
         $names[$f->id] = (string) $f->originalName;
     }
     $skipped = [];
+    $pages = [];
     foreach ($s->skipped as $k) {
         $skipped[$k['name']] = $k['reason'];
+        if (isset($k['pages'], $k['limit'])) {
+            $pages[$k['name']] = [$k['pages'], $k['limit']];
+        }
+    }
+    $cut = [];
+    foreach ($s->cut as $c) {
+        $cut[$c['name']] = [$c['sent'], $c['total']];
     }
 
-    return ['sent' => array_map(fn (string $id) => $names[$id], $s->sent), 'skipped' => $skipped, 'blocks' => $s->blocks];
+    return ['sent' => array_map(fn (string $id) => $names[$id], $s->sent), 'skipped' => $skipped, 'blocks' => $s->blocks, 'cut' => $cut, 'pages' => $pages];
 }
 
 test('24 MB in total is sent; one byte more is skipped; a smaller document after a skipped one still fits', function () {
@@ -54,11 +62,13 @@ test('24 MB in total is sent; one byte more is skipped; a smaller document after
         ->and($then['skipped'])->toBe(['eleven' => 'over_turn_budget']);
 });
 
-test('100 PDF pages are sent, 101 are not; an unknown page count takes the whole budget', function () {
+test('X5: 120 PDF pages are sent, 121 are not and say so (pages and the limit); an unknown page count takes the whole budget', function () {
     $pdf = storedDocument(makeCompany(), pdfBytes(), 'application/pdf');
+    $more = selection([factsWith($pdf, ['pages' => 121, 'originalName' => 'more'])]);
 
-    expect(selection([factsWith($pdf, ['pages' => 100, 'originalName' => 'hundred'])])['sent'])->toBe(['hundred'])
-        ->and(selection([factsWith($pdf, ['pages' => 101, 'originalName' => 'more'])])['skipped'])->toBe(['more' => 'too_many_pages'])
+    expect(selection([factsWith($pdf, ['pages' => 120, 'originalName' => 'feature'])])['sent'])->toBe(['feature'])
+        ->and($more['skipped'])->toBe(['more' => 'too_many_pages'])
+        ->and($more['pages'])->toBe(['more' => [121, 120]])
         ->and(selection([
             factsWith($pdf, ['pages' => null, 'originalName' => 'unknown']),
             factsWith($pdf, ['pages' => 1, 'originalName' => 'one']),
@@ -73,26 +83,34 @@ test('an image of 8,000 px and 7.5 MB is sent; one more pixel or byte is not', f
         ->and(selection([factsWith($png, ['sizeBytes' => 7_864_321, 'originalName' => 'heavy'])])['skipped'])->toBe(['heavy' => 'too_large']);
 });
 
-test('five documents a turn: the sixth is dropped; three for auto-fill', function () {
+test('five documents a turn: the sixth is "over_block_limit", not a size reason (X2); three for auto-fill', function () {
     $pdf = storedDocument(makeCompany(), pdfBytes(), 'application/pdf');
     $six = array_map(fn (int $i) => factsWith($pdf, ['originalName' => "d$i"]), range(1, 6));
 
     expect(selection($six)['sent'])->toBe(['d1', 'd2', 'd3', 'd4', 'd5'])
-        ->and(selection($six)['skipped'])->toBe(['d6' => 'over_turn_budget'])
-        ->and(selection($six, 3)['sent'])->toBe(['d1', 'd2', 'd3']);
+        ->and(selection($six)['skipped'])->toBe(['d6' => 'over_block_limit'])
+        ->and(selection($six, 3)['sent'])->toBe(['d1', 'd2', 'd3'])
+        ->and(selection($six, 3)['skipped'])->toBe(['d4' => 'over_block_limit', 'd5' => 'over_block_limit', 'd6' => 'over_block_limit']);
 });
 
-test('a CSV of 60,000 characters is sent whole; 60,001 is skipped; an XLSX is sent as its sheets\' rows', function () {
+test('X4: a CSV of 200,000 characters is sent whole; a longer one is sent cut, after a line saying so ("the first N of M"); an XLSX is sent as its sheets\' rows', function () {
     $acme = makeCompany();
-    $fits = storedDocument($acme, str_repeat('a,b'."\n", 15_000), 'text/csv', 'fits');
-    $long = storedDocument($acme, str_repeat('a,b'."\n", 15_000).'x', 'text/csv', 'long');
+    $fits = storedDocument($acme, str_repeat('a,b'."\n", 50_000), 'text/csv', 'fits');
+    $long = storedDocument($acme, str_repeat('a,b'."\n", 50_000).'x', 'text/csv', 'long');
     $sheet = storedDocument($acme, workbook(['Budget' => [['Item', 'Amount'], ['Cast', 120000], ['Locations', 45000]]]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'sheet');
 
-    $s = selection([$fits, $long, $sheet]);
-    expect($s['sent'])->toBe(['fits', 'sheet'])
-        ->and($s['skipped'])->toBe(['long' => 'too_large'])
-        ->and(mb_strlen(is_string($s['blocks'][1]['text'] ?? null) ? $s['blocks'][1]['text'] : ''))->toBe(60_000)
-        ->and($s['blocks'][3]['text'] ?? null)->toBe("Sheet: Budget\nItem\tAmount\nCast\t120000\nLocations\t45000");
+    $one = selection([$fits, $sheet]);
+    $cut = selection([$long]);
+    $text = is_string($cut['blocks'][1]['text'] ?? null) ? $cut['blocks'][1]['text'] : '';
+    expect($one['sent'])->toBe(['fits', 'sheet'])
+        ->and(mb_strlen(is_string($one['blocks'][1]['text'] ?? null) ? $one['blocks'][1]['text'] : ''))->toBe(200_000)
+        ->and($one['cut'])->toBe([])
+        ->and($one['blocks'][3]['text'] ?? null)->toBe("Sheet: Budget\nItem\tAmount\nCast\t120000\nLocations\t45000")
+        ->and($cut['sent'])->toBe(['long'])
+        ->and($cut['cut'])->toBe(['long' => [200_000, 200_001]])
+        ->and($text)->toStartWith('[Only the first 200,000 characters of 200,001 are attached')
+        ->and($text)->toEndWith(str_repeat('a,b'."\n", 2))
+        ->and(mb_strlen($text))->toBeLessThan(200_300);
 });
 
 test('C5: every sent document is preceded by "Attached document: <name>"; Keynote and encrypted PDFs are never sent', function () {
@@ -126,20 +144,21 @@ test('W1: Word, PowerPoint and Excel are sent as text blocks after "Attached doc
         ]);
 });
 
-test('W1: an Office file over 60,000 characters is skipped, never cut; one that cannot be read is "unreadable" and stays stored; five a turn still holds', function () {
+test('X4: a Word file over 200,000 characters is sent cut; the turn holds 400,000 characters of text in all; one that cannot be read is "unreadable" and stays stored; five a turn still holds', function () {
     $acme = makeCompany();
-    $fits = storedDocument($acme, wordDocument([str_repeat('a', 60_000)]), OfficeText::DOCX, 'fits.docx');
-    $long = storedDocument($acme, wordDocument([str_repeat('a', 60_001)]), OfficeText::DOCX, 'long.docx');
+    $script = storedDocument($acme, wordDocument([str_repeat('a', 150_000), str_repeat('b', 60_000)]), OfficeText::DOCX, 'feature.docx');
+    $second = storedDocument($acme, wordDocument([str_repeat('c', 200_000)]), OfficeText::DOCX, 'second.docx');
+    $third = storedDocument($acme, wordDocument(['One more line.']), OfficeText::DOCX, 'third.docx');
     $bomb = storedDocument($acme, wordDocument([], [], '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><w:document '.W_NS.'/>'), OfficeText::DOCX, 'trap.docx');
 
-    $s = selection([$fits, $long, $bomb]);
-    expect($s['sent'])->toBe(['fits.docx'])
-        ->and($s['skipped'])->toBe(['long.docx' => 'too_large', 'trap.docx' => 'unreadable'])
-        ->and(mb_strlen(is_string($s['blocks'][1]['text'] ?? null) ? $s['blocks'][1]['text'] : ''))->toBe(60_000)
+    $s = selection([$script, $second, $third, $bomb]);
+    expect($s['sent'])->toBe(['feature.docx', 'second.docx'])
+        ->and($s['cut'])->toBe(['feature.docx' => [200_000, 210_001]])
+        ->and($s['skipped'])->toBe(['third.docx' => 'over_turn_budget', 'trap.docx' => 'unreadable'])
         ->and(app(Files::class)->documentBytes($bomb))->not->toBeNull();
 
     $six = array_map(fn (int $i) => storedDocument($acme, wordDocument(["Part {$i}"]), OfficeText::DOCX, "part{$i}.docx"), range(1, 6));
     $five = selection($six);
     expect($five['sent'])->toHaveCount(5)
-        ->and($five['skipped'])->toBe(['part6.docx' => 'over_turn_budget']);
+        ->and($five['skipped'])->toBe(['part6.docx' => 'over_block_limit']);
 });

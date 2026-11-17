@@ -50,11 +50,21 @@ export interface AttachedDocument {
   projectId: string
 }
 
-/** A document of the latest message the server did not send to Sícala, and why (C1). */
+/** A document of the latest message the server did not send to Sícala, and why (C1; X5: a PDF's pages). */
 export interface NotSentDocument {
   documentId: string
   name: string
   reason: string
+  pages?: string
+  limit?: string
+}
+
+/** A text document of the latest message sent in part: its first `sent` of `total` characters (X4). */
+export interface CutDocument {
+  documentId: string
+  name: string
+  sent: string
+  total: string
 }
 
 /** At most five documents a message (P12 = A). */
@@ -77,6 +87,7 @@ export const useSicalaStore = defineStore('sicala', () => {
   /** P2-03: the documents attached to the next message, and those of the last one not sent. */
   const attached = ref<AttachedDocument[]>([])
   const notSent = ref<NotSentDocument[]>([])
+  const cut = ref<CutDocument[]>([])
 
   const companyId = computed(() => company.activeId)
   const base = computed(() => (companyId.value ? '/api/v1/company/sicala' : '/api/v1/me/sicala'))
@@ -185,6 +196,9 @@ export const useSicalaStore = defineStore('sicala', () => {
       case 'documents.not_sent':
         notSent.value = Array.isArray(d.documents) ? (d.documents as NotSentDocument[]) : []
         break
+      case 'documents.cut':
+        cut.value = Array.isArray(d.documents) ? (d.documents as CutDocument[]) : []
+        break
     }
   }
 
@@ -193,6 +207,7 @@ export const useSicalaStore = defineStore('sicala', () => {
     orb.value = 'thinking'
     error.value = null
     notSent.value = []
+    cut.value = []
     live.value = null
     try {
       const outcome = await streamSicala(url, body, onEvent)
@@ -296,6 +311,7 @@ export const useSicalaStore = defineStore('sicala', () => {
     unseen,
     attached,
     notSent,
+    cut,
     attach,
     detach,
     loadStatus,

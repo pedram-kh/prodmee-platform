@@ -138,6 +138,17 @@ test('documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a c
   await expect(page.getByTestId('edit-tagline')).toHaveValue(
     'One prosecutor, one thread, one border.',
   )
+  // X1: the suggested field carries the tag (read by screen readers); the person's own does not.
+  await expect(
+    page
+      .locator('.pm-field', { has: page.getByTestId('edit-tagline') })
+      .getByTestId('field-suggested'),
+  ).toHaveText(es ? 'Sugerido por Sícala' : 'Suggested by Sícala')
+  await expect(
+    page
+      .locator('.pm-field', { has: page.getByTestId('edit-logline') })
+      .getByTestId('field-suggested'),
+  ).toHaveCount(0)
   await expect(page.getByTestId('edit-logline')).toHaveValue(
     es ? 'Una fiscal tira de un hilo.' : 'A prosecutor pulls one thread.',
   )

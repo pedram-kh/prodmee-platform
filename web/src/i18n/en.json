@@ -691,14 +691,19 @@
       "unnamed": "Document",
       "notSent": "Not sent with this message: {list}.",
       "reasons": {
-        "over_turn_budget": "over this message’s limit",
+        "over_turn_budget": "too much to read together with the other documents",
         "too_large": "too large",
         "too_many_pages": "too many pages",
         "not_readable": "Sícala cannot read this kind of file",
         "unreadable": "could not be read",
         "no_access": "you can no longer open it",
-        "removed": "removed"
-      }
+        "removed": "removed",
+        "over_block_limit": "Sícala reads five documents a message",
+        "too_many_pages_count": "{pages} pages; Sícala reads up to {limit}",
+        "autofill_limit": "Auto-fill reads three documents at a time"
+      },
+      "cut": "Read in part: {list}.",
+      "cutItem": "{name} (the first {sent} of {total} characters)"
     }
   },
   "sicalaSettings": {
@@ -1395,6 +1400,8 @@
       "no_documents": "Upload a pitch deck, script, PDF or image to this project first.",
       "failed": "Auto-fill did not work. You can fill the fields yourself.",
       "timeout": "Auto-fill is taking long. Try again in a minute."
-    }
+    },
+    "read": "Read: {list}.",
+    "suggested": "Suggested by Sícala"
   }
 }

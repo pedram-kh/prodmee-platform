@@ -170,20 +170,24 @@ final class Files
     }
 
     /**
-     * A ready text document's text for AI (P2-03 P4 = A; walk fix W1, R1): a CSV as it is; a Word,
-     * PowerPoint or Excel file's text (OfficeText), read only until it passes $maxChars.
+     * A ready text document's text for AI (P2-03 P4 = A; walk fix W1, R1; re-walk fix X4): a CSV, or
+     * a Word, PowerPoint or Excel file's text (OfficeText), at most $maxChars of it, with the whole
+     * document's length.
      *
-     * @return string|false|null the text; false when the file could not be read (a limit, a damaged
-     *                           part); null when it is not a text type or its object is gone
+     * @return DocumentText|false|null the text; false when the file could not be read (a limit, a
+     *                                 damaged part); null when it is not a text type or its object is gone
      */
-    public function documentText(DocumentFacts $document, int $maxChars): string|false|null
+    public function documentText(DocumentFacts $document, int $maxChars): DocumentText|false|null
     {
         if ($document->mimeType !== 'text/csv' && ! OfficeText::reads($document->mimeType)) {
             return null;
         }
         $bytes = $this->documentBytes($document);
-        if ($bytes === null || $document->mimeType === 'text/csv') {
-            return $bytes;
+        if ($bytes === null) {
+            return null;
+        }
+        if ($document->mimeType === 'text/csv') {
+            return new DocumentText(mb_substr($bytes, 0, $maxChars, 'UTF-8'), mb_strlen($bytes, 'UTF-8'));
         }
 
         return OfficeText::extract($document->mimeType, $bytes, $maxChars) ?? false;

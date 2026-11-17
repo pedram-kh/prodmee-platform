@@ -29,6 +29,7 @@ export const SICALA_STREAM_EVENTS = {
   'conversation.title': { conversationId: 'string', title: 'string' },
   // P2-03 (C1): documents of the person's message that were not sent to Sícala, and why.
   'documents.not_sent': { documents: 'list<object<string>>' },
+  'documents.cut': { documents: 'list<object<string>>' },
   error: { code: 'string' },
   'message.end': { status: 'string' },
 } as const satisfies Record<string, Record<string, FieldType>>
