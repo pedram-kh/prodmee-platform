@@ -10,8 +10,9 @@ use App\Domain\Platform\Services\Files;
  * taken in the order given; one that would cross a budget (blocks, bytes, pages) or is over a
  * per-document limit is skipped, never cut, and the next is tried. Each document is preceded by a
  * text block naming it as attached material (C5): "Attached document: <title>". PDFs become
- * `document` blocks, images `image` blocks, CSV and XLSX text blocks; Word files and presentations
- * are never sent (D3).
+ * `document` blocks, images `image` blocks; CSV, Word, PowerPoint and Excel files text blocks
+ * (walk fix W1, R1). Keynote is never sent. A file whose text could not be read (a limit of
+ * OfficeText: size, depth, time, a DTD) is skipped as `unreadable`; it stays stored.
  */
 final class DocumentBlocks
 {
@@ -94,7 +95,10 @@ final class DocumentBlocks
         return match ($mime) {
             'application/pdf' => 'pdf',
             'image/jpeg', 'image/png', 'image/webp' => 'image',
-            'text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'text',
+            'text/csv',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'text',
             default => null,
         };
     }
@@ -103,9 +107,12 @@ final class DocumentBlocks
     private function block(DocumentFacts $file, ?string $kind, int $maxChars): array|string
     {
         if ($kind === 'text') {
-            $text = $this->files->documentText($file);
-            if ($text === null || trim($text) === '') {
-                return 'not_readable';
+            $text = $this->files->documentText($file, $maxChars);
+            if ($text === null) {
+                return 'removed';
+            }
+            if ($text === false || trim($text) === '') {
+                return 'unreadable';
             }
             if (mb_strlen($text, 'UTF-8') > $maxChars) {
                 return 'too_large';

@@ -158,25 +158,26 @@ test('C1: documents of this message over the budget are not sent, and the person
         ->and(sentTexts($fake))->toBe(['Attached document: two-pages', "[Document not sent this turn: one-page — over this turn's limit. Ask to see it again to read it.]", 'Read both']);
 });
 
-test('D6, D17: an external cannot attach a budget document (422, the conversation stays usable); one attached before they became external is no longer sent', function () {
+test('D6, D17: an external cannot attach a budget spreadsheet (422, the conversation stays usable); one attached before they became external is no longer sent (W1: XLSX is read as text)', function () {
     $fake = sicalaReady()->queue(['blocks' => [['text' => 'first']]], ['blocks' => [['text' => 'second']]]);
     $acme = makeCompany();
     $owner = memberOf($acme, 'owner');
     $mia = memberOf($acme, 'member');
     $project = makeProject($acme, ['people' => [$owner, $mia]]);
-    $docs = documentsOn($project, actingInCompany($owner, $acme), $acme, [['budget', "a,b\n1,2\n", 'text/csv', 'budget.csv'], ['scripts', pdfBytes(), 'application/pdf', 'script.pdf']]);
+    $docs = documentsOn($project, actingInCompany($owner, $acme), $acme, [['budget', workbook(['Budget' => [['Cast', 987654]]]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'budget.xlsx'], ['scripts', pdfBytes(), 'application/pdf', 'script.pdf']]);
     $mh = actingInCompany($mia, $acme);
     app('auth')->forgetGuards();
     $conversation = sicalaConversation($mh, '/api/v1/company/sicala');
-    ask($mh, $conversation, 'Budget?', $project, [$docs['budget.csv']])->assertOk()->streamedContent();
+    ask($mh, $conversation, 'Budget?', $project, [$docs['budget.xlsx']])->assertOk()->streamedContent();
 
     DB::table('company_user')->where('company_id', $acme->id)->where('user_id', $mia->id)->update(['role' => 'external']);
-    ask($mh, $conversation, 'Again', $project, [$docs['budget.csv']])->assertStatus(422);
+    ask($mh, $conversation, 'Again', $project, [$docs['budget.xlsx']])->assertStatus(422);
     ask($mh, $conversation, 'And the script?', $project, [$docs['script.pdf']])->assertOk()->streamedContent();
 
-    expect(sentTexts($fake))->toContain('[Document not sent this turn: budget.csv — a document the person can no longer open.]')
+    expect(sentTexts($fake))->toContain('[Document not sent this turn: budget.xlsx — a document the person can no longer open.]')
         ->and(sentTexts($fake))->toContain('Attached document: script.pdf')
-        ->and(json_encode(lastRequest($fake)->messages))->not->toContain('1,2');
+        ->and(sentTexts($fake, 0))->toContain("Sheet: Budget\nCast\t987654")
+        ->and(json_encode(lastRequest($fake)->messages))->not->toContain('987654');
 });
 
 test('a removed document is no longer sent; a third company cannot attach another company\'s document', function () {

@@ -101,12 +101,22 @@ test('documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a c
   await sicala
     .getByTestId('sicala-input')
     .fill(es ? 'Resume este documento' : 'Summarise this document')
-  // The toast stack pauses its 5-second close on mouseenter until a mouseleave (PmToaster,
-  // P1-era). A full-page review screenshot can fire the enter and never the leave, and on the
-  // phone the stack covers the composer; so the pointer passes over the stack and off it, as a
-  // user's next tap elsewhere would, and the toasts close (review observation O1).
-  await page.getByTestId('toast').first().hover()
-  await page.mouse.move(10, 10)
+  // W3: on the phone the toast stack sits above the open panel's composer, and a tap on a toast
+  // does not hold it up (before W3 it did, until the next tap elsewhere). A mouse hover still pauses
+  // the toasts until the pointer leaves; Playwright's clicks are mouse events, and a full-page
+  // review screenshot can fire the enter and never the leave (review O1), so the pointer first
+  // passes over the stack and off it.
+  const toasts = page.getByTestId('toast')
+  if ((await toasts.count()) > 0) {
+    await toasts.first().hover()
+    await page.mouse.move(10, 10)
+  }
+  if (info.project.name === 'phone') {
+    const stack = await page.locator('.pm-toaster').boundingBox()
+    const composer = await sicala.locator('form.sicala-panel__input').boundingBox()
+    expect(stack && composer && stack.y + stack.height <= composer.y + 1).toBe(true)
+    if ((await toasts.count()) > 0) await toasts.first().locator('.pm-toast__message').tap()
+  }
   await expect(page.getByTestId('toast')).toHaveCount(0, { timeout: 15_000 })
   await sicala.getByTestId('sicala-send').click()
   await expect(sicala.getByTestId('sicala-reply').last()).toContainText('two-page one-pager', {
@@ -150,6 +160,12 @@ test('documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a c
   await page.goto('/slate')
   const card = page.locator('[data-project]', { hasText: title })
   await expect(card.getByTestId('card-cover')).toBeVisible()
+  // W2: the cover fades into the card body at its lower edge (a mask), not a hard cut.
+  expect(
+    await card
+      .getByTestId('card-cover')
+      .evaluate((img) => getComputedStyle(img).maskImage || getComputedStyle(img).webkitMaskImage),
+  ).toMatch(/^linear-gradient\(/)
   await expectCardFits(page, title, `${project} cover`)
   await shot(page, info, '63-card-cover')
 

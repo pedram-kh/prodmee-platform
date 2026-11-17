@@ -14,12 +14,13 @@ use Symfony\Component\HttpFoundation\Response;
 */
 
 /**
- * A ZIP archive of stored (uncompressed) entries. $broken crafts one defect:
- * encrypt | multidisk | zip64 | zip64locator | badoffset | count | localname | trailing | traversal.
+ * A ZIP archive of stored (uncompressed) entries, or deflated ones with $deflate. $broken crafts one
+ * defect: encrypt | multidisk | zip64 | zip64locator | badoffset | count | localname | trailing |
+ * traversal.
  *
  * @param  array<string, string>  $entries
  */
-function zipBytes(array $entries, ?string $broken = null): string
+function zipBytes(array $entries, ?string $broken = null, bool $deflate = false): string
 {
     $local = '';
     $central = '';
@@ -31,10 +32,12 @@ function zipBytes(array $entries, ?string $broken = null): string
         $flags = $broken === 'encrypt' ? 0x0001 : 0;
         $crc = crc32($content);
         $size = strlen($content);
+        $data = $deflate ? (string) gzdeflate($content, 9) : $content;
+        $method = $deflate ? 8 : 0;
         $offset = strlen($local);
         $localName = $broken === 'localname' && $count === 0 ? 'x'.substr($name, 1) : $name;
-        $local .= pack('VvvvvvVVVvv', 0x04034B50, 20, $flags, 0, 0, 0, $crc, $size, $size, strlen($localName), 0).$localName.$content;
-        $central .= pack('VvvvvvvVVVvvvvvVV', 0x02014B50, 20, 20, $flags, 0, 0, 0, $crc, $size, $size, strlen($name), 0, 0, 0, 0, 0, $offset).$name;
+        $local .= pack('VvvvvvVVVvv', 0x04034B50, 20, $flags, $method, 0, 0, $crc, strlen($data), $size, strlen($localName), 0).$localName.$data;
+        $central .= pack('VvvvvvvVVVvvvvvVV', 0x02014B50, 20, 20, $flags, $method, 0, 0, $crc, strlen($data), $size, strlen($name), 0, 0, 0, 0, 0, $offset).$name;
         $count++;
     }
     $cdOffset = strlen($local) + ($broken === 'badoffset' ? 1 : 0);
@@ -133,17 +136,6 @@ function factsWith(DocumentFacts $facts, array $changes): DocumentFacts
     return new DocumentFacts(...array_merge($values, $changes));
 }
 
-/** A minimal XLSX workbook with shared strings and a first sheet. */
-function xlsxWithCells(): string
-{
-    return zipBytes([
-        '[Content_Types].xml' => '<?xml version="1.0"?><Types/>',
-        'xl/workbook.xml' => '<workbook/>',
-        'xl/sharedStrings.xml' => '<?xml version="1.0"?><sst><si><t>Item</t></si><si><t>Cast</t></si><si><r><t>Loca</t></r><r><t>tions</t></r></si></sst>',
-        'xl/worksheets/sheet1.xml' => '<?xml version="1.0"?><worksheet><sheetData><row><c t="s"><v>0</v></c><c t="inlineStr"><is><t>Amount</t></is></c></row><row><c t="s"><v>1</v></c><c><v>120000</v></c></row><row><c t="s"><v>2</v></c><c><v>45000</v></c></row></sheetData></worksheet>',
-    ]);
-}
-
 /**
  * Upload $bytes into a collection of $project as $user (in $company) through the routes.
  *
@@ -162,4 +154,102 @@ function uploadTo(Project $project, array $headers, string $collection, string $
     app('auth')->forgetGuards();
 
     return Pest\Laravel\postJson("/api/v1/projects/{$project->id}/documents/uploads/".jsonString($ticket, 'data.id').'/confirm', ['collection' => $collection, 'label' => $label], $headers);
+}
+
+/*
+| Office files read as text (P2-03 walk fix W1): the parts as Word, PowerPoint and Excel write them,
+| with their namespaces, deflated. $extra adds parts (images, macros, comments, external links) that
+| the reader must never open.
+*/
+
+const W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+const R_NS = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+const A_NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"';
+const P_NS = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+const S_NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+const RELS_NS = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"';
+
+/**
+ * @param  list<string>  $paragraphs
+ * @param  array<string, string>  $extra
+ */
+function wordDocument(array $paragraphs, array $extra = [], ?string $body = null): string
+{
+    $xml = $body ?? '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '.W_NS.' '.R_NS.'><w:body>'
+        .implode('', array_map(fn (string $p) => '<w:p><w:r><w:t xml:space="preserve">'.htmlspecialchars($p, ENT_XML1).'</w:t></w:r></w:p>', $paragraphs))
+        .'</w:body></w:document>';
+
+    return zipBytes(['[Content_Types].xml' => '<?xml version="1.0"?><Types/>', 'word/document.xml' => $xml] + $extra, deflate: true);
+}
+
+/**
+ * Slides given in the presentation's order; the parts are numbered in reverse, so the order must come
+ * from presentation.xml and its relationships, not the file names.
+ *
+ * @param  list<list<string>>  $slides  each slide's paragraphs
+ * @param  array<string, string>  $extra
+ */
+function presentation(array $slides, array $extra = []): string
+{
+    $parts = ['[Content_Types].xml' => '<?xml version="1.0"?><Types/>'];
+    $ids = '';
+    $rels = '';
+    $count = count($slides);
+    foreach ($slides as $i => $paragraphs) {
+        $file = 'slide'.($count - $i).'.xml';
+        $ids .= '<p:sldId id="'.(256 + $i).'" r:id="rId'.($i + 10).'"/>';
+        $rels .= '<Relationship Id="rId'.($i + 10).'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/'.$file.'"/>';
+        $parts['ppt/slides/'.$file] = '<?xml version="1.0"?><p:sld '.P_NS.' '.A_NS.'><p:cSld><p:spTree><p:sp><p:txBody>'
+            .implode('', array_map(fn (string $p) => '<a:p><a:r><a:t>'.htmlspecialchars($p, ENT_XML1).'</a:t></a:r></a:p>', $paragraphs))
+            .'</p:txBody></p:sp></p:spTree></p:cSld></p:sld>';
+    }
+    $rels .= '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.test/x" TargetMode="External"/>';
+    $parts['ppt/presentation.xml'] = '<?xml version="1.0"?><p:presentation '.P_NS.' '.R_NS.'><p:sldIdLst>'.$ids.'</p:sldIdLst></p:presentation>';
+    $parts['ppt/_rels/presentation.xml.rels'] = '<?xml version="1.0"?><Relationships '.RELS_NS.'>'.$rels.'</Relationships>';
+
+    return zipBytes($parts + $extra, deflate: true);
+}
+
+/**
+ * Sheets in the workbook's order, each a list of rows; string cells go through the shared strings,
+ * numbers stay inline.
+ *
+ * @param  array<string, list<list<string|int>>>  $sheets
+ * @param  array<string, string>  $extra
+ */
+function workbook(array $sheets, array $extra = []): string
+{
+    $strings = [];
+    $parts = ['[Content_Types].xml' => '<?xml version="1.0"?><Types/>'];
+    $list = '';
+    $rels = '';
+    $n = 0;
+    foreach ($sheets as $name => $rows) {
+        $n++;
+        $list .= '<sheet name="'.htmlspecialchars($name, ENT_XML1).'" sheetId="'.$n.'" r:id="rId'.$n.'"/>';
+        $rels .= '<Relationship Id="rId'.$n.'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'.$n.'.xml"/>';
+        $data = '';
+        foreach ($rows as $row) {
+            $data .= '<row>';
+            foreach ($row as $cell) {
+                if (is_int($cell)) {
+                    $data .= '<c><v>'.$cell.'</v></c>';
+                } else {
+                    $index = array_search($cell, $strings, true);
+                    if ($index === false) {
+                        $strings[] = $cell;
+                        $index = count($strings) - 1;
+                    }
+                    $data .= '<c t="s"><v>'.$index.'</v></c>';
+                }
+            }
+            $data .= '</row>';
+        }
+        $parts['xl/worksheets/sheet'.$n.'.xml'] = '<?xml version="1.0"?><worksheet '.S_NS.'><sheetData>'.$data.'</sheetData></worksheet>';
+    }
+    $parts['xl/workbook.xml'] = '<?xml version="1.0"?><workbook '.S_NS.' '.R_NS.'><sheets>'.$list.'</sheets></workbook>';
+    $parts['xl/_rels/workbook.xml.rels'] = '<?xml version="1.0"?><Relationships '.RELS_NS.'>'.$rels.'</Relationships>';
+    $parts['xl/sharedStrings.xml'] = '<?xml version="1.0"?><sst '.S_NS.'>'.implode('', array_map(fn (string $t) => '<si><t>'.htmlspecialchars($t, ENT_XML1).'</t></si>', $strings)).'</sst>';
+
+    return zipBytes($parts + $extra, deflate: true);
 }

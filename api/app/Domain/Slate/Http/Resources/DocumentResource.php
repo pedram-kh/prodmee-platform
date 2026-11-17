@@ -52,6 +52,6 @@ final class DocumentResource extends JsonResource
 
     public static function aiReadable(string $kind, bool $encrypted): bool
     {
-        return in_array($kind, ['pdf', 'image', 'sheet', 'csv'], true) && ! ($kind === 'pdf' && $encrypted);
+        return in_array($kind, ['pdf', 'image', 'word', 'slides', 'sheet', 'csv'], true) && ! ($kind === 'pdf' && $encrypted);
     }
 }

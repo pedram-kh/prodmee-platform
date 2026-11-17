@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Platform\Documents\OfficeText;
 use App\Domain\Platform\Services\DocumentFacts;
 use App\Domain\Platform\Services\Files;
 use App\Domain\Sicala\Services\DocumentBlocks;
@@ -81,28 +82,64 @@ test('five documents a turn: the sixth is dropped; three for auto-fill', functio
         ->and(selection($six, 3)['sent'])->toBe(['d1', 'd2', 'd3']);
 });
 
-test('a CSV of 60,000 characters is sent whole; 60,001 is skipped; an XLSX is sent as its first sheet\'s rows', function () {
+test('a CSV of 60,000 characters is sent whole; 60,001 is skipped; an XLSX is sent as its sheets\' rows', function () {
     $acme = makeCompany();
     $fits = storedDocument($acme, str_repeat('a,b'."\n", 15_000), 'text/csv', 'fits');
     $long = storedDocument($acme, str_repeat('a,b'."\n", 15_000).'x', 'text/csv', 'long');
-    $sheet = storedDocument($acme, xlsxWithCells(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'sheet');
+    $sheet = storedDocument($acme, workbook(['Budget' => [['Item', 'Amount'], ['Cast', 120000], ['Locations', 45000]]]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'sheet');
 
     $s = selection([$fits, $long, $sheet]);
     expect($s['sent'])->toBe(['fits', 'sheet'])
         ->and($s['skipped'])->toBe(['long' => 'too_large'])
         ->and(mb_strlen(is_string($s['blocks'][1]['text'] ?? null) ? $s['blocks'][1]['text'] : ''))->toBe(60_000)
-        ->and($s['blocks'][3]['text'] ?? null)->toBe("Item\tAmount\nCast\t120000\nLocations\t45000");
+        ->and($s['blocks'][3]['text'] ?? null)->toBe("Sheet: Budget\nItem\tAmount\nCast\t120000\nLocations\t45000");
 });
 
-test('C5: every sent document is preceded by "Attached document: <name>"; Word files, presentations and encrypted PDFs are never sent', function () {
+test('C5: every sent document is preceded by "Attached document: <name>"; Keynote and encrypted PDFs are never sent', function () {
     $acme = makeCompany();
     $pdf = storedDocument($acme, pdfBytes(), 'application/pdf', 'deck.pdf');
-    $docx = storedDocument($acme, docxBytes(), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'script.docx');
+    $key = storedDocument($acme, keynoteBytes(), 'application/vnd.apple.keynote', 'deck.key');
 
-    $s = selection([$docx, factsWith($pdf, ['encrypted' => true, 'originalName' => 'locked.pdf']), $pdf]);
+    $s = selection([$key, factsWith($pdf, ['encrypted' => true, 'originalName' => 'locked.pdf']), $pdf]);
     expect($s['sent'])->toBe(['deck.pdf'])
-        ->and($s['skipped'])->toBe(['script.docx' => 'not_readable', 'locked.pdf' => 'not_readable'])
+        ->and($s['skipped'])->toBe(['deck.key' => 'not_readable', 'locked.pdf' => 'not_readable'])
         ->and($s['blocks'][0])->toBe(['type' => 'text', 'text' => 'Attached document: deck.pdf'])
         ->and($s['blocks'][1]['type'] ?? null)->toBe('document')
         ->and(data_get($s['blocks'][1], 'source.data'))->toBe(base64_encode((string) app(Files::class)->documentBytes($pdf)));
+});
+
+test('W1: Word, PowerPoint and Excel are sent as text blocks after "Attached document: <name>"', function () {
+    $acme = makeCompany();
+    $docx = storedDocument($acme, wordDocument(['EXT. BORDER - NIGHT', 'Ana waits.']), OfficeText::DOCX, 'script.docx');
+    $pptx = storedDocument($acme, presentation([['The Border'], ['Six parts']]), OfficeText::PPTX, 'deck.pptx');
+    $xlsx = storedDocument($acme, workbook(['Top' => [['Cast', 120000]]]), OfficeText::XLSX, 'budget.xlsx');
+
+    $s = selection([$docx, $pptx, $xlsx]);
+    expect($s['sent'])->toBe(['script.docx', 'deck.pptx', 'budget.xlsx'])
+        ->and($s['blocks'])->toBe([
+            ['type' => 'text', 'text' => 'Attached document: script.docx'],
+            ['type' => 'text', 'text' => "EXT. BORDER - NIGHT\nAna waits."],
+            ['type' => 'text', 'text' => 'Attached document: deck.pptx'],
+            ['type' => 'text', 'text' => "Slide 1\nThe Border\n\nSlide 2\nSix parts"],
+            ['type' => 'text', 'text' => 'Attached document: budget.xlsx'],
+            ['type' => 'text', 'text' => "Sheet: Top\nCast\t120000"],
+        ]);
+});
+
+test('W1: an Office file over 60,000 characters is skipped, never cut; one that cannot be read is "unreadable" and stays stored; five a turn still holds', function () {
+    $acme = makeCompany();
+    $fits = storedDocument($acme, wordDocument([str_repeat('a', 60_000)]), OfficeText::DOCX, 'fits.docx');
+    $long = storedDocument($acme, wordDocument([str_repeat('a', 60_001)]), OfficeText::DOCX, 'long.docx');
+    $bomb = storedDocument($acme, wordDocument([], [], '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><w:document '.W_NS.'/>'), OfficeText::DOCX, 'trap.docx');
+
+    $s = selection([$fits, $long, $bomb]);
+    expect($s['sent'])->toBe(['fits.docx'])
+        ->and($s['skipped'])->toBe(['long.docx' => 'too_large', 'trap.docx' => 'unreadable'])
+        ->and(mb_strlen(is_string($s['blocks'][1]['text'] ?? null) ? $s['blocks'][1]['text'] : ''))->toBe(60_000)
+        ->and(app(Files::class)->documentBytes($bomb))->not->toBeNull();
+
+    $six = array_map(fn (int $i) => storedDocument($acme, wordDocument(["Part {$i}"]), OfficeText::DOCX, "part{$i}.docx"), range(1, 6));
+    $five = selection($six);
+    expect($five['sent'])->toHaveCount(5)
+        ->and($five['skipped'])->toBe(['part6.docx' => 'over_turn_budget']);
 });

@@ -42,7 +42,7 @@ return [
 
     // A project's documents (P2-03, D2, D3, Q2 = B): the five collections in their order on the page,
     // and the types each accepts (all stored in the `project_document` file collection, P1 = A).
-    // Word and presentations are stored but never read by AI (D3).
+    // Keynote is stored but never read by AI; Word, PowerPoint and Excel are read as text (D3, walk fix W1, R1).
     'documents' => [
         'per_collection' => 20,
         'collections' => [

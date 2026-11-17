@@ -8,10 +8,15 @@ import { TOAST_MS, dismissToast, toastState, type Toast } from './toast'
 
 /*
  * Toast stack (prototype .toast, line 827): bottom centre, announced politely. Each toast closes
- * after 5 s; hovering or focusing the stack pauses that.
+ * after 5 s; a real mouse hover or keyboard focus on the stack pauses that (P2-03 walk fix W3: a
+ * tap never pauses it, and a hover that never leaves cannot hold a toast up on a phone).
+ *
+ * Its distance from the bottom is `--pm-toaster-bottom` (default `--sp-7`): a panel with its own
+ * composer at the bottom (Sícala on a phone) raises the stack above it.
  */
 const { t } = useI18n()
 const timers = new Map<number, ReturnType<typeof setTimeout>>()
+const reasons = new Set<'hover' | 'focus'>()
 let paused = false
 
 function schedule(toast: Toast): void {
@@ -25,15 +30,36 @@ function schedule(toast: Toast): void {
   )
 }
 
-function pause(): void {
+function pause(reason: 'hover' | 'focus'): void {
+  reasons.add(reason)
   paused = true
   timers.forEach((timer) => clearTimeout(timer))
   timers.clear()
 }
 
-function resume(): void {
+function resume(reason: 'hover' | 'focus'): void {
+  reasons.delete(reason)
+  if (reasons.size > 0) return
   paused = false
   toastState.toasts.forEach(schedule)
+}
+
+/** Only a mouse hovers; a touch or a pen tap fires pointerenter too, and never a matching leave. */
+function onPointerEnter(event: PointerEvent): void {
+  if (event.pointerType === 'mouse') pause('hover')
+}
+
+/** Keyboard focus pauses (a person reading with a screen reader); focus from a tap does not. */
+function onFocusIn(event: FocusEvent): void {
+  const target = event.target
+  if (!(target instanceof Element)) return
+  let keyboard = true
+  try {
+    keyboard = target.matches(':focus-visible')
+  } catch {
+    // An engine without :focus-visible: treat focus as the keyboard's (the safe side).
+  }
+  if (keyboard) pause('focus')
 }
 
 watch(
@@ -41,7 +67,7 @@ watch(
   (list) => list.forEach(schedule),
   { immediate: true },
 )
-onBeforeUnmount(pause)
+onBeforeUnmount(() => pause('focus'))
 
 const icons = { ok: CircleCheck, info: Info, error: CircleX }
 </script>
@@ -51,10 +77,10 @@ const icons = { ok: CircleCheck, info: Info, error: CircleX }
     class="pm-toaster"
     role="region"
     :aria-label="t('ui.notifications')"
-    @mouseenter="pause"
-    @mouseleave="resume"
-    @focusin="pause"
-    @focusout="resume"
+    @pointerenter="onPointerEnter"
+    @pointerleave="resume('hover')"
+    @focusin="onFocusIn"
+    @focusout="resume('focus')"
   >
     <div aria-live="polite" aria-atomic="false" class="pm-toaster__live">
       <div
@@ -82,7 +108,7 @@ const icons = { ok: CircleCheck, info: Info, error: CircleX }
 <style scoped>
 .pm-toaster {
   position: fixed;
-  bottom: var(--sp-7);
+  bottom: var(--pm-toaster-bottom, var(--sp-7));
   left: 50%;
   z-index: var(--z-toast);
   width: min(calc(100vw - 2 * var(--sp-5)), var(--dialog-w-sm));

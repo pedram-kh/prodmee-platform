@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -20,6 +20,7 @@ import ProposalCard from './ProposalCard.vue'
 import SicalaOrb from './SicalaOrb.vue'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
 import { useSicalaStore } from './sicalaStore'
+import { formatReply } from './formatReply'
 
 /*
  * The Sícala panel (P1-06, D12, C7; the prototype's #asstPanel, 1314-1331): header with the orb,
@@ -43,7 +44,11 @@ const draft = ref('')
  * and is modal.
  */
 function keepOpen(event: Event): void {
-  if (!isPhone.value) event.preventDefault()
+  // W3: on a phone the toast stack sits over the open panel; a tap on a toast (or its ✕) is not
+  // a tap outside the panel.
+  const target = (event as CustomEvent<{ originalEvent?: Event }>).detail?.originalEvent?.target
+  const onToast = target instanceof Element && target.closest('.pm-toaster') !== null
+  if (!isPhone.value || onToast) event.preventDefault()
 }
 function focusInput(event: Event): void {
   event.preventDefault()
@@ -54,6 +59,40 @@ function focusLauncher(event: Event): void {
   document.querySelector<HTMLElement>('[data-test="sicala-launcher"]')?.focus()
 }
 const list = ref<HTMLElement | null>(null)
+
+/*
+ * P2-03 walk fix W3: on a phone the panel fills the screen and its composer sits at the bottom,
+ * where the toast stack is. While the panel is open there, the stack is raised above the composer
+ * (`--pm-toaster-bottom`, read by PmToaster), following the composer's height as it grows.
+ */
+const composer = ref<HTMLElement | null>(null)
+let composerWatch: ResizeObserver | null = null
+function raiseToasts(): void {
+  const height = composer.value?.getBoundingClientRect().height ?? 0
+  document.documentElement.style.setProperty(
+    '--pm-toaster-bottom',
+    `calc(${Math.ceil(height)}px + var(--sp-4))`,
+  )
+}
+function lowerToasts(): void {
+  composerWatch?.disconnect()
+  composerWatch = null
+  document.documentElement.style.removeProperty('--pm-toaster-bottom')
+}
+watch(
+  () => [sicala.open, isPhone.value, composer.value] as const,
+  ([open, phone, element]) => {
+    lowerToasts()
+    if (!open || !phone || !element) return
+    raiseToasts()
+    if (typeof ResizeObserver !== 'undefined') {
+      composerWatch = new ResizeObserver(raiseToasts)
+      composerWatch.observe(element)
+    }
+  },
+  { flush: 'post' },
+)
+onBeforeUnmount(lowerToasts)
 const renaming = ref<string | null>(null)
 const renameText = ref('')
 
@@ -319,7 +358,16 @@ async function remove(id: string): Promise<void> {
                   {{ runLine(r) }}
                 </p>
               </template>
-              <div v-if="item.text" class="sicala-bubble sicala-bubble--bot">{{ item.text }}</div>
+              <!-- W4: formatReply escapes the model's text first, then adds only attribute-free
+                   tags (p, br, strong, em, code, pre, ul, ol, li); see formatReply.ts. -->
+              <!-- eslint-disable vue/no-v-html -->
+              <div
+                v-if="item.text"
+                class="sicala-bubble sicala-bubble--bot sicala-bubble--formatted"
+                data-test="sicala-reply-text"
+                v-html="formatReply(item.text)"
+              />
+              <!-- eslint-enable vue/no-v-html -->
               <template v-for="r in item.toolRuns" :key="`card-${r.id}`">
                 <ProposalCard
                   v-if="r.risk === 'write' && Object.keys(r.summary).length > 0"
@@ -375,7 +423,12 @@ async function remove(id: string): Promise<void> {
           </li>
         </ul>
 
-        <form v-if="sicala.view === 'chat'" class="sicala-panel__input" @submit.prevent="submit()">
+        <form
+          v-if="sicala.view === 'chat'"
+          ref="composer"
+          class="sicala-panel__input"
+          @submit.prevent="submit()"
+        >
           <textarea
             v-model="draft"
             class="sicala-panel__textarea"
@@ -595,6 +648,40 @@ async function remove(id: string): Promise<void> {
   border: var(--bw) solid var(--border);
   background: var(--card);
   color: var(--text);
+}
+.sicala-bubble--formatted {
+  white-space: normal;
+}
+.sicala-bubble--formatted :deep(p),
+.sicala-bubble--formatted :deep(ul),
+.sicala-bubble--formatted :deep(ol),
+.sicala-bubble--formatted :deep(pre) {
+  margin: 0 0 var(--sp-2);
+}
+.sicala-bubble--formatted :deep(:last-child) {
+  margin-bottom: 0;
+}
+.sicala-bubble--formatted :deep(ul),
+.sicala-bubble--formatted :deep(ol) {
+  padding-left: var(--sp-5);
+}
+.sicala-bubble--formatted :deep(code) {
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-sm);
+  background: var(--card2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+.sicala-bubble--formatted :deep(pre) {
+  padding: var(--sp-3);
+  overflow-x: auto;
+  border-radius: var(--r-sm);
+  background: var(--card2);
+  white-space: pre;
+}
+.sicala-bubble--formatted :deep(pre code) {
+  padding: 0;
+  background: none;
 }
 .sicala-bubble--pending {
   display: inline-flex;

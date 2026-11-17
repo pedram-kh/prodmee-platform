@@ -338,4 +338,30 @@ describe('SicalaPanel: documents', () => {
     expect(panel().querySelector('[data-test="sicala-attached"]')).toBeNull()
     await expectNoA11yViolations(panel())
   })
+
+  // P2-03 walk fix W4 (TD-057): replies are formatted, and a reply's HTML stays text.
+  it('formats a reply (bold, a list, code) and shows HTML in a reply as text', async () => {
+    await openPanel()
+    const sicala = useSicalaStore()
+    sicala.items = [
+      {
+        id: 'a1',
+        role: 'assistant',
+        text: '**Two** people:\n- Ana\n- `Luis`\n\n<img src=x onerror="window.hacked=1"><script>window.hacked=1</script>',
+        createdAt: '',
+        toolRuns: [],
+        documents: [],
+      },
+    ]
+    await flushPromises()
+
+    const bubble = panel().querySelector('[data-test="sicala-reply-text"]') as HTMLElement
+    expect(bubble.querySelector('strong')?.textContent).toBe('Two')
+    expect([...bubble.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Ana', 'Luis'])
+    expect(bubble.querySelector('code')?.textContent).toBe('Luis')
+    expect(bubble.querySelector('img, script')).toBeNull()
+    expect(bubble.textContent).toContain('<script>window.hacked=1</script>')
+    expect((window as unknown as { hacked?: number }).hacked).toBeUndefined()
+    await expectNoA11yViolations(panel())
+  })
 })

@@ -30,8 +30,8 @@ describe('PmToast', () => {
     await expectNoA11yViolations(document.body)
     vi.useFakeTimers()
     // Timers scheduled before the switch belong to the real clock; reschedule on the fake one.
-    await wrapper.get('[role="region"]').trigger('mouseenter')
-    await wrapper.get('[role="region"]').trigger('mouseleave')
+    await wrapper.get('[role="region"]').trigger('pointerenter', { pointerType: 'mouse' })
+    await wrapper.get('[role="region"]').trigger('pointerleave', { pointerType: 'mouse' })
 
     await wrapper.findAll('button')[0]?.trigger('click')
     expect(toastState.toasts.map((t) => t.message)).toEqual(['Something went wrong.'])
@@ -40,15 +40,28 @@ describe('PmToast', () => {
     expect(toastState.toasts).toEqual([])
   })
 
-  it('pauses while hovered', async () => {
+  it('pauses while a mouse hovers', async () => {
     vi.useFakeTimers()
     const wrapper = mountUi(PmToaster)
     useToast().show('Saved')
     await nextTick()
-    await wrapper.get('[role="region"]').trigger('mouseenter')
+    await wrapper.get('[role="region"]').trigger('pointerenter', { pointerType: 'mouse' })
     vi.advanceTimersByTime(TOAST_MS * 2)
     expect(toastState.toasts).toHaveLength(1)
-    await wrapper.get('[role="region"]').trigger('mouseleave')
+    await wrapper.get('[role="region"]').trigger('pointerleave', { pointerType: 'mouse' })
+    vi.advanceTimersByTime(TOAST_MS + 10)
+    expect(toastState.toasts).toHaveLength(0)
+  })
+
+  // P2-03 walk fix W3: a tap fires pointerenter and never a matching leave; it must not hold a
+  // toast up (on a phone the stack covered Sícala's composer).
+  it('never pauses for a touch or a pen', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountUi(PmToaster)
+    useToast().show('Saved')
+    await nextTick()
+    await wrapper.get('[role="region"]').trigger('pointerenter', { pointerType: 'touch' })
+    await wrapper.get('[role="region"]').trigger('pointerenter', { pointerType: 'pen' })
     vi.advanceTimersByTime(TOAST_MS + 10)
     expect(toastState.toasts).toHaveLength(0)
   })

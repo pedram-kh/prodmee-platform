@@ -695,6 +695,7 @@
         "too_large": "too large",
         "too_many_pages": "too many pages",
         "not_readable": "Sícala cannot read this kind of file",
+        "unreadable": "could not be read",
         "no_access": "you can no longer open it",
         "removed": "removed"
       }
@@ -1333,7 +1334,7 @@
       "general": "Files"
     },
     "empty": {
-      "pitch_deck": "No pitch deck yet. PDF works best; PowerPoint and Keynote are stored but not read by Sícala.",
+      "pitch_deck": "No pitch deck yet. PDF works best; Keynote files are stored but not read by Sícala.",
       "scripts": "No scripts yet. One per episode for a series.",
       "bible": "No series bible yet.",
       "budget": "No budget documents yet. PDF, images, Excel or CSV.",

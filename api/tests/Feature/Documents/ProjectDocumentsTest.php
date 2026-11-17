@@ -4,6 +4,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Storage\ObjectStore;
+use App\Domain\Slate\Http\Resources\DocumentResource;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Slate\Models\ProjectMember;
@@ -83,6 +84,15 @@ test('an owner uploads a PDF into scripts: it is listed with its kind, pages, na
         ->and(Http::get($url)->body())->toStartWith('%PDF-');
     app('auth')->forgetGuards();
     expect(jsonString(getJson("/api/v1/projects/{$s['project']->id}/documents/{$docId}/url?download=1", $s['h']), 'data.url'))->toContain('response-content-disposition=attachment');
+});
+
+test('W1: Word, PowerPoint, Excel, CSV, PDF and images are marked readable by Sícala ("Ask Sícala", Discuss); Keynote and an encrypted PDF are not', function () {
+    $readable = fn (string $kind, bool $encrypted = false) => DocumentResource::aiReadable($kind, $encrypted);
+
+    expect(array_map($readable, ['pdf', 'image', 'word', 'slides', 'sheet', 'csv']))->toBe([true, true, true, true, true, true])
+        ->and($readable('keynote'))->toBeFalse()
+        ->and($readable('file'))->toBeFalse()
+        ->and($readable('pdf', true))->toBeFalse();
 });
 
 test('each collection takes its own types: a DOCX on budget, a CSV on scripts and a PPTX on general are refused before any row', function (string $collection, string $type, bool $ok) {

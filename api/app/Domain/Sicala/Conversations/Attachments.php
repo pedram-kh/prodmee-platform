@@ -130,6 +130,7 @@ final class Attachments
         return match ($reason) {
             'over_turn_budget' => "over this turn's limit. Ask to see it again to read it.",
             'too_large', 'too_many_pages' => 'too large to read.',
+            'unreadable' => 'its text could not be read.',
             'no_access', 'removed' => 'a document the person can no longer open.',
             default => 'a kind of file Sícala cannot read.',
         };

@@ -177,13 +177,19 @@ const items = computed<MenuItem[]>(() =>
 .card__link[draggable='true'] {
   cursor: grab;
 }
-/* P2-03 (D8): the cover strip, 16:7 like the card variant (640 × 280), inside the card's padding. */
+/*
+ * P2-03 (D8): the cover strip, 16:7 like the card variant (640 × 280), inside the card's padding.
+ * Walk fix W2: its lower edge fades into the card body (a mask, so it fades into the card's own
+ * colour, hover included) instead of a hard cut.
+ */
 .card__cover {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 7;
-  border-radius: var(--r-md);
+  border-radius: var(--r-md) var(--r-md) 0 0;
   object-fit: cover;
+  /* A mask reads only alpha: any opaque token works. */
+  mask-image: linear-gradient(to bottom, var(--card) 45%, transparent 100%);
 }
 .card--movable .card__link > .card__cover:first-child {
   padding-right: 0;

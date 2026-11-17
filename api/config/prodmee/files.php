@@ -75,6 +75,16 @@ return [
     // The ZIP reader refuses an archive with more entries than this (C7).
     'zip_max_entries' => 10_000,
 
+    // Word, PowerPoint and Excel read as text for AI (P2-03 walk fix W1, R1; OfficeText): each part
+    // and all parts together once inflated, slides or sheets, XML depth, time per file.
+    'office_text' => [
+        'part_max_bytes' => 8 * 1024 * 1024,
+        'total_max_bytes' => 32 * 1024 * 1024,
+        'max_parts' => 300,
+        'max_depth' => 64,
+        'max_milliseconds' => 3_000,
+    ],
+
     // The signed upload form is valid this long (P2 = A).
     'upload_ttl_seconds' => 300,
 

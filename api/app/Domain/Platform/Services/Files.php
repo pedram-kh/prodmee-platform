@@ -5,7 +5,7 @@ namespace App\Domain\Platform\Services;
 use App\Domain\Platform\Actions\ConfirmUpload;
 use App\Domain\Platform\Actions\FileRows;
 use App\Domain\Platform\Actions\RequestUpload;
-use App\Domain\Platform\Documents\SpreadsheetText;
+use App\Domain\Platform\Documents\OfficeText;
 use App\Domain\Platform\Enums\FileStatus;
 use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Models\UserFile;
@@ -170,23 +170,23 @@ final class Files
     }
 
     /**
-     * A ready text document's text for AI (P2-03 P4 = A): a CSV as it is, an XLSX workbook's first
-     * sheet as tab-separated rows; null for every other type, or when it cannot be read.
+     * A ready text document's text for AI (P2-03 P4 = A; walk fix W1, R1): a CSV as it is; a Word,
+     * PowerPoint or Excel file's text (OfficeText), read only until it passes $maxChars.
+     *
+     * @return string|false|null the text; false when the file could not be read (a limit, a damaged
+     *                           part); null when it is not a text type or its object is gone
      */
-    public function documentText(DocumentFacts $document): ?string
+    public function documentText(DocumentFacts $document, int $maxChars): string|false|null
     {
-        if (! in_array($document->mimeType, ['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'], true)) {
+        if ($document->mimeType !== 'text/csv' && ! OfficeText::reads($document->mimeType)) {
             return null;
         }
         $bytes = $this->documentBytes($document);
         if ($bytes === null || $document->mimeType === 'text/csv') {
             return $bytes;
         }
-        $max = config('prodmee.files.collections.project_document.max_bytes');
-        $entries = config('prodmee.files.zip_max_entries');
-        assert(is_int($max) && is_int($entries));
 
-        return SpreadsheetText::fromXlsx($bytes, $max, $entries);
+        return OfficeText::extract($document->mimeType, $bytes, $maxChars) ?? false;
     }
 
     /** @param  Closure(string): void  $handler  fn(fileId), called when an upload of the collection is rejected */

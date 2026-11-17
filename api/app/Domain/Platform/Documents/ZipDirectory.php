@@ -35,7 +35,7 @@ final class ZipDirectory
 
     /**
      * One entry's contents, stored or deflated, at most $maxSize bytes once inflated (a larger one,
-     * or a zip bomb, is refused). P2-03 P4 = A: a spreadsheet's text for AI.
+     * or a zip bomb, is refused). P2-03: an Office file's parts read as text for AI (OfficeText, W1).
      *
      * @throws DocumentRejected
      */

@@ -695,6 +695,7 @@
         "too_large": "demasiado grande",
         "too_many_pages": "demasiadas páginas",
         "not_readable": "Sícala no puede leer este tipo de archivo",
+        "unreadable": "no se pudo leer",
         "no_access": "ya no puedes abrirlo",
         "removed": "quitado"
       }
@@ -1333,7 +1334,7 @@
       "general": "Archivos"
     },
     "empty": {
-      "pitch_deck": "Aún no hay dossier. Mejor en PDF; PowerPoint y Keynote se guardan, pero Sícala no los lee.",
+      "pitch_deck": "Aún no hay dossier. Mejor en PDF; los archivos de Keynote se guardan, pero Sícala no los lee.",
       "scripts": "Aún no hay guiones. Uno por episodio en una serie.",
       "bible": "Aún no hay biblia de la serie.",
       "budget": "Aún no hay documentos de presupuesto. PDF, imágenes, Excel o CSV.",
