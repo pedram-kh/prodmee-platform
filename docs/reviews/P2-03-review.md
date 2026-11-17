@@ -1,6 +1,6 @@
 # P2-03 Documents, cover, auto-fill, Sícala attachments — review
 
-Status: **Approved with conditions — walk and re-walk passed; push held for Claude's clearance and Pedram's go** · 2026-11-17 · Drafted by Claude Code · Branch
+Status: **Approved — walk and re-walks passed; push cleared by Claude, Pedram's go** · 2026-11-18 · Drafted by Claude Code · Branch
 `chunk/p2-03-documents` (from `main` at `2df8149`), **not pushed**.
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`project_documents`); additive
@@ -205,6 +205,11 @@ green in four runs in a row (twice with screenshots on, then the board's two e2e
     images signed like photos; 05-SECURITY states both.
 11. **The confirm step dispatches the worker after the commit** (`afterCommit`), so a partner's
     confirm inside setter S7 never runs the job within S7.
+
+12. **Two auto-fill fields can still share an opening phrase** (seen in the second re-walk, RX4).
+    Auto-fill no longer repeats an identical sentence in two fields (X3: the prompt, and a check
+    that drops a repeated value), but the model may begin two fields with the same words. That is
+    the model's wording; no check compares parts of sentences.
 
 ### Observations for Claude
 
@@ -794,3 +799,13 @@ exit=0
   break-revert headings and exit lines were counted (BR7's first run noted).
 - **Not checked:** `ZipDirectory.php` and `DocumentChecker.php` line by line; the web diffs;
   Pedram's dev database.
+
+## Second re-walk (Pedram, at `52dfb1b`, 2026-11-18)
+
+**RX1–RX7 all passed.** That includes a 110-page PDF read to its last page (RX6, before X5 it was
+skipped), and a 130-page PDF refused with "130 pages; Sícala reads up to 120" (RX7).
+
+**Push cleared by Claude** on the condition that the recording commit touches only `docs/`.
+**Pedram's go.**
+
+**TD-061** (new): there is no cost note for large documents in Sícala.

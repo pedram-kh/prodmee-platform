@@ -1,6 +1,6 @@
 # P2-03 walk — documents, cover, auto-fill, Sícala attachments
 
-Status: **Walk and re-walk passed (Pedram, 2026-11-17)**; re-walk fixes `87c97ef`, re-walk list X1–X5 at the end · 2026-11-16 · Written by: Claude Code · Branch
+Status: **Walk and re-walks passed (Pedram, 2026-11-17 and 2026-11-18)**; re-walk fixes `87c97ef`, the X1–X5 re-walk passed at `52dfb1b` · 2026-11-16 · Written by: Claude Code · Branch
 `chunk/p2-03-documents`, not pushed (built S1–S8, `c40cf12`…`2f765e9`; `e71a4de` a test change; the review package in the
 next commit).
 
@@ -216,3 +216,11 @@ http://localhost:5180 as the Acme owner.
 | RX7 | Desktop | (If you have one) a PDF over 120 pages: Discuss it | "Not sent with this message: <name> (N pages; Sícala reads up to 120)." |
 
 Phone: the auto-fill lines and the suggested tag fit at 375 px with no sideways scroll.
+
+## Second re-walk (Pedram, at `52dfb1b`, 2026-11-18)
+
+**RX1–RX7 all passed.** That includes a 110-page PDF read to its last page (RX6, before X5 it was
+skipped), and a 130-page PDF refused with "130 pages; Sícala reads up to 120" (RX7).
+
+**Push cleared by Claude** on the condition that the recording commit touches only `docs/`.
+**Pedram's go.**

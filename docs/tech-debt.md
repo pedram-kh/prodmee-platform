@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1.6 · 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v1.7 · 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -48,6 +48,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-058 | A partner editing a shared project cannot choose the owner company's own formats or genres | open | A partner asks for it, or the next chunk that touches the edit page's option lists |
 | TD-059 | No total storage quota per company | open | Staging phase (real storage costs), or any company above 20 GB |
 | TD-060 | An expired document link shows the storage's raw XML error | open | Staging phase (a CDN in front of storage; Q-W5 ruled 2026-11-17: wait) |
+| TD-061 | No cost note for large documents in Sícala | open | P2-06, with Sícala's usage screens |
 
 ## Entry template
 
@@ -666,5 +667,23 @@ a ritual that was skipped, named.
   - B) CloudFront in front of the bucket with a custom 403 page (CloudFront signed URLs in place of
     S3 presigned ones).
 - **Q-W5 ruled (Claude, 2026-11-17):** wait for the Staging phase; this row stays.
+- Owner: Claude Code
+- Status: open
+
+### TD-061 — No cost note for large documents in Sícala
+- Where: the Sícala panel and auto-fill (`web/src/shared/sicala`, `web/src/doors/slate/ProjectAutofill.vue`); Sícala's usage screens
+- What we accepted: 2026-11-18, P2-03 second re-walk. Large documents are sent whole within C1's
+  budget, and nothing tells the person what that costs. A 120-page PDF is about $1.35 on a first
+  turn (about 540k tokens written to the cache on Sonnet 5.5), about $0.05 a later turn while the
+  cache lasts. The cache lasts 5 minutes, so a question asked after a pause pays the first-turn
+  price again. A 200,000-character text document is about $0.20 first, about $0.008 cached.
+- Risk: a company's monthly cap ($50) is spent faster than people expect.
+- Mitigation today: the cap and the 80% warning; C1's budgets (120 pages, 400,000 characters a turn).
+- Triggered by: P2-06, with Sícala's usage screens.
+- Resolution: a short cost note when a large document is attached (its pages or characters, and
+  roughly what a first read costs), and the per-document cost on the usage screens. Also noted for
+  then, Pedram's interest: Sícala **searching inside long documents** (finding the relevant
+  passages) instead of reading them whole, which would cut the cost of long scripts and remove the
+  "first N characters" limit.
 - Owner: Claude Code
 - Status: open
