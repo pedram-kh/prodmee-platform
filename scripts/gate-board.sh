@@ -57,7 +57,9 @@ gate web 'eslint|error|warning' npm run lint
 gate web 'Prettier|warn' npm run format:check
 gate web 'Test Files|Tests ' npm run test
 gate web 'i18n' npm run i18n:check
-gate web 'vulnerab' npm audit --omit=dev
+# Production npm audit with listed exceptions (P2-03, TD-006): fails on any advisory not listed in
+# web/audit-exceptions.json or past its review date; prints each exception applied.
+gate web 'audit:check|exception' npm run audit:check
 gate "" 'passed|FAILED' scripts/check-contract.sh
 gate web ALL npm run e2e
 gate web ALL npm run e2e:dev

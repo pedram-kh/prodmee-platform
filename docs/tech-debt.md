@@ -9,7 +9,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | ID | Title | Status | Trigger |
 |---|---|---|---|
 | TD-004 | Health route rate limit | open | Staging phase (A14; before phase 5 at the latest) |
-| TD-006 | Moderate npm advisories in web dev tooling | open | A cleared dependency update, or a high or critical advisory |
+| TD-006 | npm advisories: moderate ones in web dev tooling; GHSA-fc5q-39xc-vjpf (picomatch, high) accepted as an exception until 2026-12-01 | open | A fixed picomatch is published or 2026-12-01, whichever is first; a cleared dependency update; another high or critical advisory |
 | TD-007 | Real S3 bucket CORS rule not yet set or proven | open | Staging phase (A14; before phase 5 at the latest) |
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
 | TD-009 | No vulnerability scan of the API image | open | Staging phase (A14; before phase 5 at the latest), before the first deploy |
@@ -84,7 +84,7 @@ a ritual that was skipped, named.
 - Owner: Claude Code (Staging phase)
 - Status: open
 
-### TD-006 — Moderate npm advisories in web dev tooling
+### TD-006 — npm advisories in the web packages
 - Where: `web/package-lock.json`. `glob`/`minimatch` via `@vue/test-utils` → `js-beautify` →
   `editorconfig`, and `typescript-eslint` packages.
 - What we accepted: 2026-11-11, P0-01. 13 moderate advisories, all dev-only. `npm audit --omit=dev`
@@ -99,7 +99,35 @@ a ritual that was skipped, named.
   non-breaking fixes (`npm audit fix`); the `@vue/test-utils` chain (`js-beautify`, `editorconfig`,
   `glob`, `minimatch`) still needs a breaking change. Not applied here: a dependency change needs
   clearance.
-- Resolution: update the affected packages, re-run `npm audit`.
+- **Triggered 2026-11-17 (P2-03, gate board at `87c97ef`):** a high advisory in a production
+  dependency path. `npm audit --omit=dev` reported 8 high findings, all from one advisory.
+  - **The advisory:** **GHSA-fc5q-39xc-vjpf**, picomatch ReDoS through single-branch repeated
+    extglobs, picomatch ≤ 4.0.7. No fixed version is published: 4.0.7 is the latest.
+  - **Paths:**
+    - vite 8.3.8 (and tinyglobby, fdir);
+    - vitest 4.1.12;
+    - stylelint 18.0.0;
+    - vue-tsc 3.3.14 (@vue/language-core);
+    - vue-router 5.5.0 → unplugin, unplugin-utils, @vue-macros/common (its file-routing build
+      plugin);
+    - picomatch 2.3.2 under fast-glob → micromatch (ESLint config).
+  - **Exposure: build and test time only.**
+    - picomatch matches patterns from this repository's own configuration: vite.config.ts, vitest's
+      include/exclude, the stylelint glob in package.json, tsconfig include/exclude. None comes from
+      user input.
+    - The app does not use vue-router's file-routing plugin.
+    - It is not in the production bundle: `web/dist` has no picomatch, unplugin or picomatch
+      identifiers, and vue-router's browser entry imports neither.
+  - **Ruling (Pedram, 2026-11-17): A, with conditions; no vue-router downgrade.** The advisory is a
+    listed exception in `web/audit-exceptions.json`, reviewed by 2026-12-01. `npm run audit:check`
+    (gate board and CI) fails on any advisory not listed and on an exception past its review date,
+    and prints each exception it applies.
+- Triggered by (from 2026-11-17): a fixed picomatch is published, or 2026-12-01, whichever is
+  first. The earlier triggers stand: a cleared dependency update, or another high or critical
+  advisory.
+- Resolution: upgrade (or override to) a fixed picomatch, remove the exception from
+  `web/audit-exceptions.json`, re-run `npm audit --omit=dev`. The moderate dev-only advisories:
+  update the affected packages with a cleared dependency change.
 - Owner: Claude Code
 - Status: open
 
