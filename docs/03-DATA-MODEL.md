@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1.8 · 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.9 · 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -262,6 +262,10 @@ Files on projects use `files` with collections: `cover`, `script`, `bible`, `bud
   - `projects.cover_file_id?` → `company_files(company_id, id)` (restrict; cleared by the action
     before its file is removed).
   - The unified `files` design at the top of §4 (owner_type/owner_id) is superseded.
+  - What AI reads (R1, 2026-11-17): PDF and images as document and image blocks; CSV, Word (DOCX),
+    PowerPoint (PPTX) and Excel (XLSX, every sheet) as text, extracted when a Sícala turn or an
+    auto-fill run is sent (`OfficeText`). The text is never stored: no column holds it. Keynote and
+    encrypted PDFs are stored only.
 - Not built from §6: `buyers`, `pitches`,
   `project_share_links`, `showcases`, `showcase_projects` (P2-04).
 

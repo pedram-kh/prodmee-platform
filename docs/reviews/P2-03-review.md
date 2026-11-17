@@ -1,6 +1,6 @@
 # P2-03 Documents, cover, auto-fill, Sícala attachments — review
 
-Status: **Draft for Claude's review** · 2026-11-16 · Drafted by Claude Code · Branch
+Status: **Draft for Claude's review — walked by Pedram (2026-11-17), walk fixes `344a40e`, re-walk W1–W4 pending** · 2026-11-16 · Drafted by Claude Code · Branch
 `chunk/p2-03-documents` (from `main` at `2df8149`), **not pushed**.
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`project_documents`); additive
@@ -235,11 +235,242 @@ the attribute names, EN and ES (`ValidationMessagesTest`).
 ## Walk
 
 `P2-03-walk.md`: owner, member, external, read partner and edit partner; desktop and phone; EN and
-ES; a Sícala step for each changed ability (no tool class changed); the live-ai command at the end.
+ES; a Sícala step for each changed ability (no tool class changed). Walked 2026-11-17; the walk
+fixes and the re-walk list are below and at the end of the walk file.
 
 ## For clearance
 
-- The board, break-reverts and the walk list above.
-- Q-O1 and Q-O2.
-- Then Pedram walks and runs `--group=live-ai`; nothing is pushed until Claude clears it and Pedram
-  says go.
+- Q-O1 and Q-O2 were answered at the walk: O1 = A and B (W3), O2 = A (W4).
+- Pedram walked at `3ff68af`; the live-ai group is not run (R2).
+- Still open: Q-W5, and the re-walk of W1–W4 (`P2-03-walk.md`, end).
+- Nothing is pushed until Claude clears it and Pedram says go.
+
+---
+
+# Walk and walk fixes
+
+## Walk (Pedram, at `3ff68af`, 2026-11-17)
+
+**Passed:** D1–D14, C1–C4, A1, A3, S1–S3, S5–S8, phone width, Spanish.
+**Not walked:** A2 (covered by `AutofillTest`) and S4 (optional).
+The record is in `P2-03-walk.md`.
+
+**Rulings (Pedram, 2026-11-17):**
+- **R1:** Word, PowerPoint and Excel are read by Sícala and auto-fill, as text only; Keynote stays
+  stored only. This changes D3 and Q2, and ends P4's "first sheet only".
+- **R2:** the live-ai group is not run for P2-03. The real-service evidence is the walk: S1, an
+  image question, A1 and S8. The live tests stay in the repository. This changes D12.
+- **R3:** the chat paperclip stays in P2-06.
+
+## Walk fixes, `344a40e` (one code commit)
+
+### W1 (R1): Word, PowerPoint and Excel read as text
+
+`OfficeText` (`api/app/Domain/Platform/Documents/OfficeText.php`) replaces `SpreadsheetText`.
+
+**No new package, extension or library.** I checked the production image before building:
+`zlib`, `SimpleXML`, `xmlreader`, `dom` and libxml 2.9.14 are already in `prodmee-api:local`.
+
+**What it reads:**
+- Word: `word/document.xml`.
+- PowerPoint: the slides in the presentation's order, from `ppt/presentation.xml`'s `sldIdLst`
+  through its relationships, not the file names.
+- Excel: the shared strings and every sheet, in the workbook's order, each named.
+- Nothing else is opened: embedded images, macros, comments, headers, notes and external links
+  (external relationship targets are dropped).
+
+**Limits** (`config/prodmee/files.php` `office_text`):
+
+| Limit | Value |
+|---|---|
+| Per part, once inflated | 8 MB |
+| All parts, once inflated | 32 MB |
+| Slides or sheets | 300 |
+| XML depth | 64 |
+| Time per file | 3 s |
+
+A compression bomb stops at the cap, because `gzinflate` gets the cap as its maximum. A part whose
+header understates its size is refused.
+
+**XML handling:**
+- `XMLReader` with `LIBXML_NONET`, and without `LIBXML_DTDLOAD` or `LIBXML_NOENT`.
+- A part carrying `<!DOCTYPE` or `<!ENTITY` is refused before parsing, which covers XXE and
+  billion laughs.
+- Malformed XML is refused.
+
+**Text cap:** the same 60,000 characters as CSV. Reading stops just past it, and the document is
+skipped as `too_large`, never cut.
+
+**Budgets and access:**
+- Office files count in C1's total by their file size, and in the five-a-turn rule like any block.
+- The audience rule is unchanged: an external still never gets a budget spreadsheet. The Sícala D6
+  test now uses an XLSX.
+
+**A file that cannot be read** is skipped with the new reason `unreadable` ("could not be read" /
+"no se pudo leer"). It stays stored, opens and downloads.
+
+**The interface:**
+- `aiReadable` now includes Word and PowerPoint, so "Ask Sícala (N)", the Discuss icon and
+  auto-fill's order include them.
+- The "Not read" lines remain for Keynote and for files over a limit.
+- The pitch deck's empty text now names only Keynote.
+
+**Where:** at send time, as XLSX already was, not in the worker. Nothing new is stored, so no
+column or migration is needed. The text block follows C5's "Attached document: <name>", exactly as
+CSV does.
+
+**Tests:**
+- `OfficeTextTest`, 10 tests with crafted, deflated fixtures:
+  - the parts that must not be opened;
+  - slide order;
+  - sheets;
+  - the cap stop;
+  - a bomb at the per-part cap, and at the total cap;
+  - an understated header;
+  - XXE, billion laughs and an external DTD;
+  - depth 60 read and depth 70 refused;
+  - malformed XML; too many sheets; the time limit; Keynote.
+- `DocumentBlocksTest`: the three types sent as text; 60,000 characters sent and 60,001 skipped;
+  `unreadable` with the file still stored; five a turn.
+- `ProjectDocumentsTest`: `aiReadable` per kind.
+
+### W2: the card's cover fades
+
+A `mask-image` gradient on the strip's lower edge (opaque to 45%, transparent at the bottom), so it
+fades into the card's own colour, hover included, on every width.
+
+The geometry check (`expectCardFits`) still passes. The e2e spec checks the mask is set.
+
+The refreshed screenshots are in `P2-03-screenshots/` (63 desktop and phone, 43 the board).
+
+### W3: toasts on the phone
+
+**`PmToaster`:**
+- It pauses on `pointerenter` only when `pointerType` is `mouse`, and on focus only when the target
+  is `:focus-visible` (keyboard).
+- A tap or a pen never pauses it.
+- Its distance from the bottom is `--pm-toaster-bottom` (default `--sp-7`).
+
+**`SicalaPanel`:** on a phone, while it is open, it measures its composer (ResizeObserver) and sets
+`--pm-toaster-bottom` so the stack sits above the composer. It resets on close.
+
+**Found while building:** on a phone the panel is modal, so a tap on a toast counted as a tap
+outside it and **closed Sícala** (the first e2e run of the fix,
+`web/test-results/runs/2026-11-17T12-16-47-509Z`). `keepOpen` now ignores interactions on the toast
+stack.
+
+**Tests:**
+- PmToaster: a touch or a pen does not pause the toasts.
+- e2e phone:
+  - the stack sits above the composer;
+  - after a tap on a toast, the toasts still close on their own;
+  - the panel stays open.
+
+### W4 (TD-057): Sícala's replies formatted
+
+`web/src/shared/sicala/formatReply.ts`, about 100 lines, no library.
+
+**The order of work:**
+1. `escapeHtml` escapes `& < > " '` in the whole reply first.
+2. Then Markdown markers become `p`, `br`, `strong`, `em`, `code`, `pre`, `ul`, `ol` and `li`, none
+   with an attribute.
+
+**What it does with the rest:**
+- Links are **not** rendered as links; a URL stays plain text.
+- `#` headings show as a bold line.
+- An unclosed code fence (a reply still streaming) runs to the end.
+- Underscore italics only at word edges, so `snake_case` stays as written.
+
+**Where it is used:** only the assistant's bubble, through `v-html`, with an
+`eslint-disable vue/no-v-html` block and a comment naming the guarantee. The person's own messages
+stay plain text.
+
+**Tests:**
+- `formatReply.spec.ts`, 15 tests: formatting, and ten payloads (script, img onerror, an attribute
+  break-out, HTML inside bold, a code span and a code block, `javascript:` and https links,
+  entities, style). Each output is parsed and every element checked against the allowed set with
+  no attribute.
+- `SicalaPanel.spec.ts`: a formatted reply, a hostile reply shown as text, nothing run, axe clean.
+
+TD-057 closes.
+
+### W5 (D5): the expired-link page (report only)
+
+**What happens today:** after 60 seconds, the storage answers its own XML error ("Request has
+expired", `AccessDenied`). The person sees raw XML because the tab holds the storage URL itself.
+
+**A friendlier page is possible without lengthening the 60 seconds or proxying the file:**
+- **A) An in-app viewer route.** `/projects/:id/documents/:doc` is an app page.
+  - Each load asks the API for a fresh 60-second link, and shows a PDF in an `<iframe>` and an
+    image in an `<img>`.
+  - The address bar shows the app's URL. A reload, or a bookmark opened later, gets a new link, or
+    a friendly "This document is no longer available to you" when access has ended.
+  - Downloads (everything but PDF and images) keep the direct link, since they never show a page.
+  - Costs:
+    - The CSP gains `frame-src <storage origin>`. That is a security change, so it needs
+      clearance.
+    - On iOS Safari a PDF in an iframe shows its first page only, so the phone would keep opening
+      the file directly, with the XML error after 60 seconds there.
+- **B) A CDN error page.** CloudFront in front of the bucket, with a custom 403 error response. That
+  is the Staging phase's infrastructure: it needs CloudFront signed URLs in place of S3 presigned
+  ones.
+
+**Not built.** TD-060 records it, with A and B as resolutions. **Q-W5:**
+- A) build the viewer route as its own small chunk;
+- B) wait for the Staging phase's CDN;
+- C) leave it as the row.
+
+### W6: recorded
+
+- D3: the file picker hides types a section does not accept, as designed.
+- A1: the "Not read" lines stay.
+- A2 was not walked (automated).
+- S4 is optional.
+
+## Gate board (walk fixes)
+
+**`P2-03-gate-board-walk.txt`, at `344a40e`, clean tree: 19 of 19 commands exit 0.**
+- API: 948 tests (5,796 assertions), Larastan max with no errors, Pint, audit.
+- Web: typecheck, lint, format, 251 unit tests (51 files), i18n parity, audit.
+- The contract check.
+- e2e: 32 passed and 4 skipped by design on the production build, and the same on the dev server.
+- Smoke tests and actionlint.
+
+First lines:
+
+```
+node v26.13.1, npm 11.20.0
+full logs: .gate-board/2026-11-17T12-23-59Z
+
+$ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+344a40e
+exit=0
+```
+
+**About the commit.** `344a40e` is the walk-fixes commit amended once before any board. Its first
+form, `2c00ede`, had a board started and then stopped, because three of the planned break-reverts
+would have survived:
+- the bomb test could not tell the per-part cap from the total cap;
+- no test checked `aiReadable` for Word and PowerPoint;
+- no test checked the fade.
+
+The tests were added to the same commit, as Pedram asked for one code commit. No board result
+exists for `2c00ede`.
+
+## Break-reverts (walk fixes)
+
+`P2-03-break-reverts.md`, section "Walk fixes": **15 mutations, 15 of 15 made the named tests fail; all reverted clean** (WF1–WF15: W4's escaping; W1's DTD refusal, depth, per-part and total caps, time limit, the character-cap stop, the slide or sheet limit, `aiReadable`, sending Word and PowerPoint, the `unreadable` reason; W2's mask; W3's hover-only pause, the raised stack, the tap that keeps the panel open).
+
+## Tech debt (walk fixes)
+
+- **TD-057** (Markdown raw in Sícala) closed by W4.
+- **The XLSX row:** there was none to close. P4 = A had XLSX read already (its first sheet), so no
+  row was opened at the plan; R1 widens it to every sheet and adds Word and PowerPoint.
+- **TD-060** (new, W5): an expired document link shows the storage's XML error.
+
+## Docs
+
+- 03-DATA-MODEL v1.9: what AI reads (R1). Text is extracted at send time; nothing new is stored.
+- The plan's type table has a dated R1 note under it.
+- 05-SECURITY v1.6: the Office text reader's limits.
+- Tech debt v1.5.

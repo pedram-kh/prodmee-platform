@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1.5 · 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v1.6 · 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -240,7 +240,15 @@ deletions, API-key changes, flag changes, Sícala tool runs.
   - per turn: at most 5 document blocks (3 for auto-fill), 24 MB and 100 PDF pages in all;
   - per document: an image up to 7.5 MB and 8,000 px a side; text up to 60,000 characters;
   - a document over a budget is skipped and named, never cut;
-  - Word files and presentations are never sent.
+  - Keynote is never sent. Word, PowerPoint and Excel are sent as text (walk fix W1, R1), read by
+    `OfficeText` in plain PHP. It opens only the text parts (never images, macros, comments or
+    external links). Its limits: 8 MB per part and 32 MB in all once inflated (a compression bomb
+    stops at the cap), 300 slides or sheets, XML 64 levels deep, 3 seconds. A part with a DTD is
+    refused (no XXE, no entity expansion), and nothing is loaded from the network. A file over a
+    limit is "could not be read" and stays stored.
+- **Replies are formatted safely (walk fix W4):** `formatReply` escapes the model's whole reply
+  first, then adds only attribute-free tags (p, br, strong, em, code, pre, ul, ol, li). Links are
+  not rendered, and raw HTML shows as text. It is the only `v-html` in the app.
 - **Auto-fill** runs on the server, for the owner company's internal people only. Suggestions pass
   the edit form's rules. A run answers 404 to anyone but the person who started it. Its cost counts
   in the cap like a turn's. A partner's turn counts in the partner's cap.

@@ -33,7 +33,16 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   Package: none · Horizon: a new `ai` supervisor.
 - Review: `P2-03-review.md` (draft). Gate board 19 of 19 at `e71a4de`; break-reverts 21, 20 failed
   at first, BR7 survived (a second layer refused) and fails after `e71a4de`'s test change.
-- Walk: `P2-03-walk.md`, for Pedram; then the live-ai group.
+- Walk (Pedram, `3ff68af`, 2026-11-17): D1–D14, C1–C4, A1, A3, S1–S3, S5–S8, phone, Spanish passed.
+- Rulings R1 (Word, PowerPoint and Excel read as text), R2 (live-ai not run; the walk is the
+  evidence), R3 (paperclip in P2-06).
+- Walk fixes `344a40e`:
+  - W1 `OfficeText` (plain PHP, limits, no DTD);
+  - W2 the cover fades;
+  - W3 toasts pause for a mouse hover only, and sit above the phone's Sícala composer;
+  - W4 formatted Sícala replies (escape first; TD-057 closed).
+- W5 reported (TD-060).
+- Gate board 19 of 19 at `344a40e`; break-reverts 15 of 15. Re-walk W1–W4 pending.
 
 ---
 

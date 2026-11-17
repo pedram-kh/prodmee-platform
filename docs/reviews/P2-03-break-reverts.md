@@ -490,3 +490,331 @@ Failed asserting that 202 is identical to 422.
 ```
 
 - Reverted: `git checkout -- api/app/Domain/Slate/Policies/ProjectPolicy.php`; `git status --short -- <file>` after: `(clean)`
+
+## Walk fixes, at `344a40e`
+
+15 mutations of the walk fixes' rules (W1 OfficeText's limits, what is read and marked readable; W2 the fade; W3 the hover-only pause, the raised stack, the tap that kept the panel open; W4 the escaping). **15 of 15 made the named tests fail; all reverted clean.**
+
+### WF1 — W4: formatReply no longer escapes the model text first
+
+- File: `web/src/shared/sicala/formatReply.ts`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/shared/sicala/formatReply.spec.ts src/shared/sicala/SicalaPanel.spec.ts"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/shared/sicala/formatReply.spec.ts (15 tests | 9 failed) 16ms
+     × formats lists, numbered lists, headings and fenced code blocks 2ms
+     × a script tag is shown as text, never as markup 3ms
+     × an image with an event handler is shown as text, never as markup 1ms
+     × HTML inside bold is shown as text, never as markup 1ms
+     × HTML inside a code span is shown as text, never as markup 2ms
+     × HTML inside a code block is shown as text, never as markup 1ms
+     × an entity is shown as text, never as markup 1ms
+     × a list item with a style tag is shown as text, never as markup 1ms
+     × escapes the five HTML characters 0ms
+ ❯ src/shared/sicala/SicalaPanel.spec.ts (7 tests | 1 failed) 168ms
+     × formats a reply (bold, a list, code) and shows HTML in a reply as text 7ms
+ Test Files  2 failed (2)
+      Tests  10 failed | 12 passed (22)
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/shared/sicala/SicalaPanel.spec.ts > SicalaPanel: documents > formats a reply (bold, a list, code) and shows HTML in a reply as text
+AssertionError: expected <img src="x" …(1)></img> to be null
+- Expected:
++ Received:
+    361|     expect(bubble.querySelector('code')?.textContent).toBe('Luis')
+    362|     expect(bubble.querySelector('img, script')).toBeNull()
+    364|     expect((window as unknown as { hacked?: number }).hacked).toBeUnde…
+ FAIL  src/shared/sicala/formatReply.spec.ts > formatReply (P2-03 walk fix W4, TD-057) > formats lists, numbered lists, headings and fenced code blocks
+AssertionError: expected '<p>Run:</p><pre><code>npm run *dev* <…' to be '<p>Run:</p><pre><code>npm run *dev* &…' // Object.is equality
+Expected: "<p>Run:</p><pre><code>npm run *dev* &lt;x&gt;</code></pre><p>Done</p>"
+Received: "<p>Run:</p><pre><code>npm run *dev* <x></code></pre><p>Done</p>"
+     40|     expect(formatReply('## Summary\nText')).toBe('<p><strong>Summary</…
+ FAIL  src/shared/sicala/formatReply.spec.ts > formatReply (P2-03 walk fix W4, TD-057) > a script tag is shown as text, never as markup
+AssertionError: unexpected <script> in <p><script>alert(1)</script></p>: expected false to be true // Object.is equality
+- Expected
++ Received
+ FAIL  src/shared/sicala/formatReply.spec.ts > formatReply (P2-03 walk fix W4, TD-057) > an image with an event handler is shown as text, never as markup
+AssertionError: unexpected <img> in <p><img src=x onerror=alert(1)></p>: expected false to be true // Object.is equality
+- Expected
++ Received
+ FAIL  src/shared/sicala/formatReply.spec.ts > formatReply (P2-03 walk fix W4, TD-057) > HTML inside bold is shown as text, never as markup
+AssertionError: unexpected <b> in <p><strong><b onclick="x()">bold</b></strong></p>: expected false to be true // Object.is equality
+- Expected
++ Received
+ FAIL  src/shared/sicala/formatReply.spec.ts > formatReply (P2-03 walk fix W4, TD-057) > HTML inside a code span is shown as text, never as markup
+```
+
+- Reverted: `git checkout -- web/src/shared/sicala/formatReply.ts`; `git status --short -- <file>` after: `(clean)`
+
+### WF2 — W1: a part carrying a DTD is no longer refused
+
+- File: `api/app/Domain/Platform/Documents/OfficeText.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/OfficeTextTest.php --filter='XXE and billion laughs'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\OfficeTextTest
+  ⨯ XXE and billion laughs: a part carrying a DTD is refused; nothing is fetched or expanded                     0.65s
+   FAILED  Tests\Feature\Documents\OfficeTextTest > XXE and billion laughs: a part carrying a DTD is refused; nothin…
+  Failed asserting that '' is null.
+  ➜  94▕     expect(OfficeText::extract(DOCX_T, wordDocument([], [], $xxe), 60_000))->toBeNull()
+     95▕         ->and(OfficeText::extract(DOCX_T, wordDocument([], [], $laughs), 60_000))->toBeNull()
+     96▕         ->and(OfficeText::extract(DOCX_T, wordDocument([], [], $external), 60_000))->toBeNull()
+     97▕         ->and(OfficeText::extract(XLSX_T, workbook(['A' => [['x']]], []), 60_000))->not->toBeNull();
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/OfficeText.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF3 — W1: no XML depth limit
+
+- File: `api/app/Domain/Platform/Documents/OfficeText.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/OfficeTextTest.php --filter='XML nested deeper'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\OfficeTextTest
+  ⨯ XML nested deeper than 64 levels, malformed XML and too many sheets are refused; 60 levels are read          0.54s
+   FAILED  Tests\Feature\Documents\OfficeTextTest > XML nested deeper than 64 levels, malformed XML and too many she…
+  Failed asserting that 'deep' is null.
+    102▕     expect(OfficeText::extract(DOCX_T, wordDocument([], [], $nested(60)), 60_000))->toBe('deep')
+  ➜ 103▕         ->and(OfficeText::extract(DOCX_T, wordDocument([], [], $nested(70)), 60_000))->toBeNull()
+    104▕         ->and(OfficeText::extract(DOCX_T, wordDocument([], [], '<w:document '.W_NS.'><w:body><w:p>'), 60_000))->toBeNull();
+    107▕     expect(OfficeText::extract(XLSX_T, workbook(['A' => [['a']], 'B' => [['b']]]), 60_000))->not->toBeNull()
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/OfficeText.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF4 — W1: no per-part inflate cap (only the total)
+
+- File: `api/app/Domain/Platform/Documents/OfficeText.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/OfficeTextTest.php --filter='a compression bomb'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\OfficeTextTest
+  ⨯ a compression bomb is refused at the per-part cap, and many parts at the total cap                           0.55s
+   FAILED  Tests\Feature\Documents\OfficeTextTest > a compression bomb is refused at the per-part cap, and many part…
+  Failed asserting that 'aaaa\n
+     64▕     expect(strlen($bomb))->toBeLessThan(5_000)
+  ➜  65▕         ->and(OfficeText::extract(DOCX_T, $bomb, 1_000_000))->toBeNull();
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/OfficeText.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF5 — W1: no total inflate cap (only per part)
+
+- File: `api/app/Domain/Platform/Documents/OfficeText.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/OfficeTextTest.php --filter='a compression bomb'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\OfficeTextTest
+  ⨯ a compression bomb is refused at the per-part cap, and many parts at the total cap                           0.58s
+   FAILED  Tests\Feature\Documents\OfficeTextTest > a compression bomb is refused at the per-part cap, and many part…
+  Failed asserting that 'Sheet: A\n
+     70▕     expect(OfficeText::extract(XLSX_T, workbook(['A' => $sheet, 'B' => $sheet]), 1_000_000))->not->toBeNull()
+  ➜  71▕         ->and(OfficeText::extract(XLSX_T, workbook(['A' => $sheet, 'B' => $sheet, 'C' => $sheet]), 1_000_000))->toBeNull();
+  Tests:    1 failed (4 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/OfficeText.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF6 — W1: no time limit per file
+
+- File: `api/app/Domain/Platform/Documents/OfficeText.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/OfficeTextTest.php --filter='over the time limit'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\OfficeTextTest
+  ⨯ a file over the time limit is refused                                                                        0.60s
+   FAILED  Tests\Feature\Documents\OfficeTextTest > a file over the time limit is refused
+  Failed asserting that 'Anything' is null.
+  ➜ 114▕     expect(OfficeText::extract(DOCX_T, wordDocument(['Anything']), 60_000))->toBeNull();
+    118▕     expect(OfficeText::reads('application/vnd.apple.keynote'))->toBeFalse()
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/OfficeText.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF7 — W1: reading does not stop past the character cap
+
+- File: `api/app/Domain/Platform/Documents/OfficeText.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/OfficeTextTest.php --filter='reading stops once the text passes the cap'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\OfficeTextTest
+  ⨯ reading stops once the text passes the cap: the caller sees more than 60,000 characters, not the whole file  0.54s
+   FAILED  Tests\Feature\Documents\OfficeTextTest > reading stops once the text passes the cap: the caller sees more…
+  Failed asserting that 99999 is less than 60200.
+  ➜  55▕     expect(mb_strlen($text))->toBeGreaterThan(60_000)->toBeLessThan(60_200)
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/OfficeText.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF8 — W1: no limit on slides or sheets
+
+- File: `api/app/Domain/Platform/Documents/OfficeText.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/OfficeTextTest.php --filter='XML nested deeper'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\OfficeTextTest
+  ⨯ XML nested deeper than 64 levels, malformed XML and too many sheets are refused; 60 levels are read          0.54s
+   FAILED  Tests\Feature\Documents\OfficeTextTest > XML nested deeper than 64 levels, malformed XML and too many she…
+  Failed asserting that 'Sheet: A\n
+    104▕         ->and(OfficeText::extract(DOCX_T, wordDocument([], [], '<w:document '.W_NS.'><w:body><w:p>'), 60_000))->toBeNull();
+    107▕     expect(OfficeText::extract(XLSX_T, workbook(['A' => [['a']], 'B' => [['b']]]), 60_000))->not->toBeNull()
+  ➜ 108▕         ->and(OfficeText::extract(XLSX_T, workbook(['A' => [['a']], 'B' => [['b']], 'C' => [['c']]]), 60_000))->toBeNull();
+  Tests:    1 failed (5 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/OfficeText.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF9 — W1: Word and PowerPoint not marked readable (Ask Sícala, Discuss)
+
+- File: `api/app/Domain/Slate/Http/Resources/DocumentResource.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/ProjectDocumentsTest.php --filter='W1: Word, PowerPoint'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\ProjectDocumentsTest
+  ⨯ W1: Word, PowerPoint, Excel, CSV, PDF and images are marked readable by Sícala ("Ask Sícala", Discuss); Key… 0.61s
+   FAILED  Tests\Feature\Documents\ProjectDocumentsTest > W1: Word, PowerPoint, Excel, CSV, PDF and images are marke…
+  Failed asserting that two arrays are identical.
+  ➜  92▕     expect(array_map($readable, ['pdf', 'image', 'word', 'slides', 'sheet', 'csv']))->toBe([true, true, true, true, true, true])
+     93▕         ->and($readable('keynote'))->toBeFalse()
+     94▕         ->and($readable('file'))->toBeFalse()
+     95▕         ->and($readable('pdf', true))->toBeFalse();
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Http/Resources/DocumentResource.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF10 — W1: Word and PowerPoint not sent to the model
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='W1: Word, PowerPoint and Excel are sent'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ W1: Word, PowerPoint and Excel are sent as text blocks after "Attached document: <name>"                           0.66s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > W1: Word, PowerPoint and Excel are sent as text blocks after<name>…
+  Failed asserting that two arrays are identical.
+  ➜ 118▕     expect($s['sent'])->toBe(['script.docx', 'deck.pptx', 'budget.xlsx'])
+    119▕         ->and($s['blocks'])->toBe([
+  Tests:    1 failed (4 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF11 — W1: an unreadable Office file reported as a type Sícala cannot read
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='W1: an Office file over'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ W1: an Office file over 60,000 characters is skipped, never cut; one that cannot be read is "unreadable" an… 0.65s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > W1: an Office file over 60,000 characters is skipped, never…
+  Failed asserting that two arrays are identical.
+    136▕     expect($s['sent'])->toBe(['fits.docx'])
+  ➜ 137▕         ->and($s['skipped'])->toBe(['long.docx' => 'too_large', 'trap.docx' => 'unreadable'])
+    138▕         ->and(mb_strlen(is_string($s['blocks'][1]['text'] ?? null) ? $s['blocks'][1]['text'] : ''))->toBe(60_000)
+    139▕         ->and(app(Files::class)->documentBytes($bomb))->not->toBeNull();
+  Tests:    1 failed (5 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### WF12 — W2: the cover strip has a hard lower edge (mask removed)
+
+- File: `web/src/doors/slate/ProjectCard.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e -- e2e/slate-documents.spec.ts --project=desktop"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (189ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.6s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (745ms)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.4s)
+  ✘  5 [desktop] › e2e/slate-documents.spec.ts:35:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget (22.1s)
+    Error: expect(received).toMatch(expected)
+    Expected pattern: /^linear-gradient\(/
+    Received string:  "none"
+    test-results/runs/2026-11-17T12-33-34-639Z/artifacts/slate-documents-documents--eb32c--external-never-sees-Budget-desktop/test-failed-1.png
+  1 failed
+  4 passed (35.5s)
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/ProjectCard.vue`; `git status --short -- <file>` after: `(clean)`
+
+### WF13 — W3: a touch or pen pauses the toasts
+
+- File: `web/src/shared/design-system/PmToaster.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/shared/design-system/PmToaster.spec.ts"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/shared/design-system/PmToaster.spec.ts (4 tests | 1 failed) 74ms
+     × never pauses for a touch or a pen 3ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/shared/design-system/PmToaster.spec.ts > PmToast > never pauses for a touch or a pen
+AssertionError: expected [ { id: 4, tone: 'ok', …(1) } ] to have a length of +0 but got 1
+- Expected
++ Received
+```
+
+- Reverted: `git checkout -- web/src/shared/design-system/PmToaster.vue`; `git status --short -- <file>` after: `(clean)`
+
+### WF14 — W3: the toast stack is not raised above the phone composer
+
+- File: `web/src/shared/sicala/SicalaPanel.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e -- e2e/slate-documents.spec.ts --project=phone"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (194ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.6s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.0s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (893ms)
+  ✘  5 [phone] › e2e/slate-documents.spec.ts:35:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget (9.4s)
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+    > 117 |     expect(stack && composer && stack.y + stack.height <= composer.y + 1).toBe(true)
+    test-results/runs/2026-11-17T12-34-12-344Z/artifacts/slate-documents-documents--eb32c--external-never-sees-Budget-phone/test-failed-1.png
+  1 failed
+  4 passed (22.4s)
+```
+
+- Reverted: `git checkout -- web/src/shared/sicala/SicalaPanel.vue`; `git status --short -- <file>` after: `(clean)`
+
+### WF15 — W3: a tap on a toast closes the phone panel again
+
+- File: `web/src/shared/sicala/SicalaPanel.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e -- e2e/slate-documents.spec.ts --project=phone"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (173ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.5s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (908ms)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.4s)
+  ✘  5 [phone] › e2e/slate-documents.spec.ts:35:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget (1.0m)
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    test-results/runs/2026-11-17T12-34-35-528Z/artifacts/slate-documents-documents--eb32c--external-never-sees-Budget-phone/test-failed-1.png
+  1 failed
+  4 passed (1.2m)
+```
+
+- Reverted: `git checkout -- web/src/shared/sicala/SicalaPanel.vue`; `git status --short -- <file>` after: `(clean)`

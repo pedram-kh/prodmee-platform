@@ -2,6 +2,23 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-057 — The Sícala panel shows Markdown raw
+- Where: `web/src/shared/sicala/SicalaPanel.vue:313` (a reply is text with `white-space: pre-wrap`)
+- What we accepted: 2026-11-15, P2-02 walk F7 (report only). Since P1-06 S5 the panel shows replies as
+  plain text; there is no `v-html` and no Markdown library. The system prompt asks for "short
+  paragraphs or short lists" (`SystemPrompt.php:22`), so the model often writes `**bold**` and `- `
+  lists, which show raw.
+- Risk: readability only; nothing unsafe (text is never parsed as HTML).
+- Triggered by: the next chunk that touches the Sícala panel, P2-06 at the latest.
+- Resolution: render a small safe subset (paragraphs, line breaks, bold, italic, lists, inline code)
+  with our own parser building Vue nodes: no `v-html`, no new dependency, with tests that markup and
+  links in a reply stay text.
+- Owner: Claude Code
+- Status: **Closed 2026-11-17 (P2-03 walk fix W4, O2 = A):** `formatReply` formats bold, italics,
+  inline code, code blocks, lists, paragraphs and headings. It escapes the whole reply first, then adds
+  attribute-free tags only; links stay plain text. Unit tests with script and attribute payloads, and
+  a break-revert on the escaping (WF1).
+
 ### TD-048 — Sícala attachments moved to phase 2
 - Where: the Sícala panel and `api/app/Domain/Sicala` (prototype 1323, 3599–3614)
 - What we accepted: 2026-11-13, P1-06 P8 = A (recorded here in P1-07, P16 = A): attachments come

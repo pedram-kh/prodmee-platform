@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1.4 · 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v1.5 · 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -45,9 +45,9 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-054 | The board shows at most 500 projects | open | A company with 500 live projects, or the board loading slowly |
 | TD-055 | The board is not live: another person's move shows after a refresh | open | Phase 5 (Reverb), or user feedback |
 | TD-056 | Native drag and drop is proven in e2e in one browser context only | open | A drag defect reported, or a change to the board's drag code |
-| TD-057 | The Sícala panel shows Markdown raw (`**bold**`, lists): replies are plain text since P1-06 (P2-02 walk F7) | open | The next chunk that touches the Sícala panel, P2-06 at the latest |
 | TD-058 | A partner editing a shared project cannot choose the owner company's own formats or genres | open | A partner asks for it, or the next chunk that touches the edit page's option lists |
 | TD-059 | No total storage quota per company | open | Staging phase (real storage costs), or any company above 20 GB |
+| TD-060 | An expired document link shows the storage's raw XML error | open | Staging phase (a CDN in front of storage), or a decision to build the in-app viewer (Q-W5) |
 
 ## Entry template
 
@@ -596,20 +596,6 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-057 — The Sícala panel shows Markdown raw
-- Where: `web/src/shared/sicala/SicalaPanel.vue:313` (a reply is text with `white-space: pre-wrap`)
-- What we accepted: 2026-11-15, P2-02 walk F7 (report only). Since P1-06 S5 the panel shows replies as
-  plain text; there is no `v-html` and no Markdown library. The system prompt asks for "short
-  paragraphs or short lists" (`SystemPrompt.php:22`), so the model often writes `**bold**` and `- `
-  lists, which show raw.
-- Risk: readability only; nothing unsafe (text is never parsed as HTML).
-- Triggered by: the next chunk that touches the Sícala panel, P2-06 at the latest.
-- Resolution: render a small safe subset (paragraphs, line breaks, bold, italic, lists, inline code)
-  with our own parser building Vue nodes: no `v-html`, no new dependency, with tests that markup and
-  links in a reply stay text.
-- Owner: Claude Code
-- Status: open
-
 ### TD-058 — A partner cannot choose the owner company's own formats or genres
 - Where: `web/src/doors/slate/ProjectEditPage.vue` (the format and genre lists), `api/app/Domain/Slate/Services/OptionChoices.php`
 - What we accepted: 2026-11-16, P2-02 half 2 (review deviation 4). On a shared project with edit
@@ -633,5 +619,23 @@ a ritual that was skipped, named.
 - Triggered by: the Staging phase (real storage costs), or any company above 20 GB.
 - Resolution: a quota per company in settings, checked at request time, with the usage shown to
   owners.
+- Owner: Claude Code
+- Status: open
+
+### TD-060 — An expired document link shows the storage's raw XML error
+- Where: `web/src/doors/slate/ProjectDocuments.vue` (Open), `Files::documentUrl`; the storage
+- What we accepted: 2026-11-17, P2-03 walk (W5, D5). Open gives the browser a presigned storage
+  URL valid 60 seconds. After that, the same tab (reload, a bookmark, the URL pasted elsewhere)
+  shows the storage's own `AccessDenied` / "Request has expired" XML.
+- Risk: confusing, not unsafe: nothing is served after expiry.
+- Mitigation today: Open always asks for a fresh link; lists carry none.
+- Triggered by: the Staging phase (a CDN in front of storage), or a decision to build the in-app
+  viewer (review Q-W5).
+- Resolution, one of:
+  - A) an in-app viewer route that asks for a fresh 60-second link on every load (PDF in an iframe,
+    images in an img). It needs `frame-src` for the storage origin in the CSP, and iOS Safari shows
+    a PDF's first page only in an iframe.
+  - B) CloudFront in front of the bucket with a custom 403 page (CloudFront signed URLs in place of
+    S3 presigned ones).
 - Owner: Claude Code
 - Status: open

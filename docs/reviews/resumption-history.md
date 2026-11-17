@@ -3,6 +3,29 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-16 (P2-02 closed; pushed, CI green)
+- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). **P2-02 closed** (both halves: members and
+  externals; co-productions). Next chunk: **P2-03**, waiting for its inventory (Claude's questions).
+- HEAD: `P2-02: CI run recorded and close` on `chunk/p2-02-access`, pushed; `main` fast-forwarded
+  to it after a green CI run at that exact commit (TD-008). CI green at `ae074db`: https://github.com/pedram-kh/prodmee-platform/actions/runs/43785948088.
+- Review (`P2-02-review.md`): "Closed — approved" (both halves); change log "Landed".
+- Done: as the previous close, plus the CI fix: CI was red at `4104000` (the G3 card check at 1440
+  px with the runner's fonts, https://github.com/pedram-kh/prodmee-platform/actions/runs/43783482686); `10b7eb7` makes the card's people-and-budget row wrap and
+  checks the card with a font 10% wider (BR55).
+- Open threads:
+  - P2-03 inventory.
+  - Tech debt TD-054–TD-058; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: Claude writes the P2-03 inventory questions; Claude Code answers read-only.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A layout that fits by a few pixels fits only on the fonts it was measured with:** CI's Linux
+    fonts are wider than the Mac's. Let it wrap, and test it with a wider font (`expectCardFits`).
+  - **The production build's CSP refuses an injected `<style>`** (`page.addStyleTag`); change a
+    test's styles through the element's own style (CSSOM).
+  - **Run lint before committing, and stop the chain on its exit code.** A `;` after `npm run lint`
+    let a stylelint error into a commit (amended before any push).
+
 ### Close — 2026-11-16 (P2-02 half 2 reviewed; not pushed)
 - Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 half 1 closed and on `main`; **half 2
   (co-productions) built, walked, re-walked and reviewed**, approved with conditions, the

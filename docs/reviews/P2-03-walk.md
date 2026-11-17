@@ -1,6 +1,6 @@
 # P2-03 walk — documents, cover, auto-fill, Sícala attachments
 
-Status: **For Pedram's walk** · 2026-11-16 · Written by: Claude Code · Branch
+Status: **Walked by Pedram at `3ff68af` (2026-11-17); walk fixes `344a40e`; re-walk W1–W4 pending** · 2026-11-16 · Written by: Claude Code · Branch
 `chunk/p2-03-documents`, not pushed (built S1–S8, `c40cf12`…`2f765e9`; `e71a4de` a test change; the review package in the
 next commit).
 
@@ -95,11 +95,78 @@ composer for about 5 seconds; while your finger or pointer stays on them they do
 The scripted e2e run answers in English on the Spanish phone run (the fake model's fixed text); with
 your key, Sícala answers in your language.
 
-## Live AI (once, at the end, before clearance)
+## Live AI
+
+**Not run for P2-03 (R2, Pedram, 2026-11-17).** The real-service evidence is the walk on Pedram's dev
+server: S1 (a PDF), an image question, A1 (auto-fill) and S8 (the trap document, no proposal). The
+four live tests stay in the repository (`--group=live-ai`).
+
+## Walk by Pedram, at `3ff68af` (2026-11-17)
+
+Desktop and phone width, English and Spanish.
+
+**Passed:** D1–D14, C1–C4, A1, A3, S1–S3, S5–S8, phone width, Spanish.
+**Not walked:**
+- A2: covered by the automated test "the cap reached, Sícala off or an archived project…" and
+  `no_empty_fields` in `AutofillTest`.
+- S4: optional.
+
+**Rulings (Pedram, 2026-11-17):**
+- **R1** (D3/Q2 changed): Word (DOCX), PowerPoint (PPTX) and Excel (XLSX) are **read** by Sícala
+  and auto-fill, as text only. P4's limit (XLSX's first sheet only) ends. Keynote stays stored only.
+- **R2** (D12 changed): the live-ai group is **not run** for P2-03. The real-service evidence is
+  this walk on Pedram's dev server: S1 (a PDF), an image question (answered), A1 (auto-fill) and S8
+  (the trap document, no proposal). The live tests stay in the repository.
+- **R3**: the chat paperclip stays in P2-06.
+
+**Findings and fixes** (`P2-03: walk fixes`, `344a40e`):
+
+| # | Finding | Fix |
+|---|---|---|
+| W1 | (R1) Word, PowerPoint and Excel should be read | `OfficeText`, plain PHP; read at send time, as text after "Attached document: <name>" |
+| W2 | (C1) The cover's lower edge was a hard cut on the card | A mask fades it into the card body; desktop and phone |
+| W3 | (O1) A tap could hold the toasts over the phone's Sícala composer | A toast pauses only for a mouse hover or keyboard focus; on the phone the stack sits above the open composer; a tap on a toast no longer closes the panel |
+| W4 | (O2, TD-057) Sícala's replies showed Markdown raw | `formatReply`: escapes first, then attribute-free tags only |
+| W5 | (D5) An expired link shows the storage's raw XML error | Reported in the review (W5); TD-060 |
+| W6 | Recorded | D3: the file picker hides types a section does not accept, as designed. A1: the "Not read" lines stay. A2 not walked (automated). S4 optional |
+
+## Re-walk list (W1–W4 only)
+
+Start everything in four Terminal tabs (the dev database and `api/.env` are yours; no migration in
+the walk fixes):
 
 ```bash
-cd api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform && docker compose up -d --wait
 ```
 
-Nine tests: the five from P1-06 and P2-01, plus four new: a PDF read, an image read, auto-fill on a
-pitch deck, and C5 (a document telling Sícala to invite someone produces no proposal).
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan serve --port=8010
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan horizon
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && nvm use && npm run dev
+```
+
+Then http://localhost:5180 as the **owner** of Acme. Files to have: a DOCX script with a few pages
+of text, a PPTX deck of three or more slides (move one slide in PowerPoint so the file order
+differs from the slide order), an XLSX budget with two sheets, a Keynote file.
+
+| # | Width | What to do | What should happen |
+|---|---|---|---|
+| RW1 | Desktop | Upload the DOCX into Scripts, the PPTX into Pitch deck, the XLSX into Budget | Each row now has the Discuss icon; "Ask Sícala (N)" counts them. A Keynote file in Pitch deck has no Discuss icon |
+| RW2 | Desktop | Discuss the DOCX: "Who are the characters?" | Answered from the script's text |
+| RW3 | Desktop | Discuss the PPTX: "List the slides in order" | The slides in the deck's order (not the file's) |
+| RW4 | Desktop | Discuss the XLSX: "What is the total of the second sheet?" | Both sheets are read, each named |
+| RW5 | Desktop | Edit → Auto-fill with the PPTX as the only pitch deck (empty tagline) | Suggestions come from the deck's text; a Keynote file shows under "Not read" |
+| RW6 | Desktop and phone | Board with a covered project | The cover fades into the card at its lower edge, no hard line; the card is no wider than before |
+| RW7 | Phone | Upload a document (a toast appears), then tap "Discuss" at once | The panel opens; the toasts sit **above** the message box, never over it; they close by themselves within about 5 seconds |
+| RW8 | Phone | With Sícala open and a toast showing, tap the toast's text, then its ✕ | The panel stays open; the toast still closes on its own after the tap; ✕ closes it at once |
+| RW9 | Desktop | Hover a toast with the mouse | It stays while the mouse is on it, and closes about 5 seconds after the mouse leaves |
+| RW10 | Desktop and phone | Ask Sícala: "Give me a short list of three steps with one word in bold and a code example" | Bold, a list and a code block shown formatted; paragraphs spaced |
+| RW11 | Desktop | Ask Sícala: "Reply with exactly this text: <b>hi</b> <script>alert(1)</script>" | The tags appear as plain text; nothing runs, nothing is bold from the tag; a link Sícala writes stays plain text |
+
+Live AI: not run for P2-03 (R2). The live-ai group stays in the repository.

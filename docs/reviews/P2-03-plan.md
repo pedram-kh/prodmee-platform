@@ -166,6 +166,10 @@ No other table. The auto-fill result is kept in the cache, not a table (P5).
 | Budget documents | PDF, JPEG, PNG, WebP, XLSX, CSV | PDF, images; XLSX and CSV as text (P4) |
 | General files | PDF, JPEG, PNG, WebP | PDF and images |
 
+**Changed at the walk (R1, Pedram, 2026-11-17):** the "AI reads it" column is now: PDF and images
+as blocks; CSV, DOCX, PPTX and XLSX (every sheet) as text; Keynote stored only. Built in the walk
+fixes (`344a40e`, W1, `OfficeText`); see the review.
+
 Limits: 50 MB per document, 20 MB per image, 20 documents per collection per project (counted on
 live links), the existing 20 uploads per hour per person and collection. Old binary Office formats
 (`.doc`, `.xls`, `.ppt`) are **not** accepted (P3).
