@@ -18,7 +18,36 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-17 (P2-03 walked; walk fixes built; re-walk pending; not pushed)
+### Close — 2026-11-17 (P2-03 reviewed and closed in docs; push held)
+- Active phase: **2 — Slate**. P2-02 on `main` (`2df8149`). **P2-03** walked and re-walked by
+  Pedram. Re-walk fixes and the audit exception are built.
+- HEAD: `P2-03: review and close` on `chunk/p2-03-documents`, **not pushed**. Code: `87c97ef`
+  (re-walk fixes) and `320d656` (audit exception).
+- Review (`P2-03-review.md`): "Approved with conditions — walk and re-walk passed; push held for
+  Claude's clearance and Pedram's go"; change log "Proposed".
+- Done:
+  - X1–X5 (`87c97ef`); break-reverts 12 of 12.
+  - The board at `87c97ef` was red, 18 of 19: npm audit, GHSA-fc5q-39xc-vjpf.
+  - Ruling A with conditions: `web/audit-exceptions.json` plus `npm run audit:check` in the board
+    and CI (`320d656`).
+  - The board at `320d656` is 19 of 19.
+- Open threads:
+  - Pedram's re-walk of X1–X5 (`P2-03-walk.md`, end).
+  - The push: Claude's clearance, Pedram's go, then CI at that commit and `main` by fast-forward.
+  - TD-006: the picomatch exception is reviewed by 2026-12-01, or earlier once a fix is published.
+  - Tech debt TD-054–TD-056, TD-058–TD-060; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: the X re-walk; then clearance to push.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **A gate can turn red with no change of ours:** advisories are published daily. Read every
+    step's exit code, even on a docs-only re-run.
+  - **The scratchpad can be cleared between sessions:** evidence that matters goes into the
+    repository's docs in the same turn.
+  - **An auto-fill "reason" must name the cause:** a count limit and a size budget need their own
+    reasons.
+
+### Previous close — 2026-11-17 (P2-03 walked; walk fixes built; re-walk pending; not pushed)
 - Active phase: **2 — Slate**. P2-02 on `main` (`2df8149`). **P2-03** built, walked by Pedram at
   `3ff68af`, and walk fixes built.
 - HEAD: `P2-03: walk fixes, docs` on `chunk/p2-03-documents`, **not pushed**. The walk-fix code is
@@ -42,33 +71,4 @@ to `resumption-history.md`._
   - **A break-revert planned before the board finds tests that cannot tell two rules apart** (the
     per-part and total caps): plan the mutations first, then commit.
   - **A computed `mask-image` drops the default `to bottom`:** match `linear-gradient(` only.
-
-### Previous close — 2026-11-16 (P2-03 built; review draft, walk list; not pushed)
-- Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 closed and on `main` (`2df8149`).
-  **P2-03 (documents, cover, auto-fill, Sícala attachments) built** (S1–S8) and its review package
-  drafted (S9): waiting for Claude's review, Pedram's walk and the live-ai group.
-- HEAD: `P2-03: review draft, break-reverts, gate board, walk list` on `chunk/p2-03-documents`,
-  **not pushed**; `main` and `origin/main` at `2df8149`.
-- Review (`P2-03-review.md`): "Draft for Claude's review"; change log "Proposed".
-- Done:
-  - S1–S8 (`c40cf12`…`2f765e9`); `e71a4de` the read-partner test checks the policy (after BR7).
-  - Gate board 19 of 19 at `e71a4de` (and at `2f765e9`); break-reverts 21 (BR7 survived at first:
-    S7 refused as a second layer; fixed in the test, re-run failed as expected).
-  - Docs: tenancy v2.3, pii-map v1.9, 03-DATA-MODEL v1.8, MIGRATION-PLAN v1.4, 05-SECURITY v1.5,
-    tech debt v1.4 (TD-028 → Staging, TD-048 and TD-050 closed, TD-059, TD-007's wording).
-- Open threads:
-  - Q-O1 (the toast stack over the phone's Sícala composer, `PmToaster`'s hover pause) and Q-O2
-    (TD-057's trigger fired: S7 touched the Sícala panel).
-  - Pedram's walk (`P2-03-walk.md`) and the live-ai group (nine tests).
-  - Tech debt TD-054–TD-059; TD-047 → P2-06; twelve rows → the Staging phase.
-  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
-- Next: Claude reviews the draft; Pedram walks; then clearance to push.
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - **A hover pause can stick in e2e:** a full-page screenshot can fire `mouseenter` with no
-    `mouseleave`; a toast that pauses on hover then never closes. Pass the pointer over and off.
-  - **A second layer can hide a broken first one:** BR7's policy mutation survived because setter
-    S7 refused too. A test of a rule checks the rule's own answer, not only the final status.
-  - **`popup.url()` is empty right after a `noopener` `window.open`:** read the link from the API
-    response instead.
 

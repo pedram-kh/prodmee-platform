@@ -818,3 +818,242 @@ AssertionError: expected [ { id: 4, tone: 'ok', …(1) } ] to have a length of +
 ```
 
 - Reverted: `git checkout -- web/src/shared/sicala/SicalaPanel.vue`; `git status --short -- <file>` after: `(clean)`
+
+## Re-walk fixes, at `87c97ef`
+
+12 mutations of the re-walk fixes' rules (X1–X5). **12 of 12 made the named tests fail; all reverted clean.**
+
+### RX1 — X4: a text document over the cap is dropped again (too_large), not cut
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='X4: a CSV of 200,000'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ X4: a CSV of 200,000 characters is sent whole; a longer one is sent cut, after a line saying so ("the first… 0.72s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > X4: a CSV of 200,000 characters is sent whole; a longer one…
+  Failed asserting that two arrays are identical.
+    105▕     expect($one['sent'])->toBe(['fits', 'sheet'])
+    106▕         ->and(mb_strlen(is_string($one['blocks'][1]['text'] ?? null) ? $one['blocks'][1]['text'] : ''))->toBe(200_000)
+    107▕         ->and($one['cut'])->toBe([])
+    108▕         ->and($one['blocks'][3]['text'] ?? null)->toBe("Sheet: Budget\nItem\tAmount\nCast\t120000\nLocations\t45000")
+  ➜ 109▕         ->and($cut['sent'])->toBe(['long'])
+    110▕         ->and($cut['cut'])->toBe(['long' => [200_000, 200_001]])
+    113▕         ->and(mb_strlen($text))->toBeLessThan(200_300);
+  Tests:    1 failed (8 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX2 — X4: the "first N of M" line for Sícala removed
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/SicalaDocumentsTest.php --filter='X4, X5'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\SicalaDocumentsTest
+  ⨯ X4, X5: a long text document is sent in part and both Sícala and the person are told "the first N of M"; a…  0.74s
+   FAILED  Tests\Feature\Documents\SicalaDocumentsTest > X4, X5: a long text document is sent in part and both Sícal…
+  Failed asserting that two arrays are identical.
+  ➜ 176▕         ->and(sentTexts($fake))->toBe([
+  Tests:    1 failed (11 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX3 — X4: no total of text characters a turn
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='X4: a Word file over 200,000'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ X4: a Word file over 200,000 characters is sent cut; the turn holds 400,000 characters of text in all; one…  0.69s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > X4: a Word file over 200,000 characters is sent cut; the tur…
+  Failed asserting that two arrays are identical.
+  ➜ 155▕     expect($s['sent'])->toBe(['feature.docx', 'second.docx'])
+    156▕         ->and($s['cut'])->toBe(['feature.docx' => [200_000, 210_001]])
+    157▕         ->and($s['skipped'])->toBe(['third.docx' => 'over_turn_budget', 'trap.docx' => 'unreadable'])
+    158▕         ->and(app(Files::class)->documentBytes($bomb))->not->toBeNull();
+  Tests:    1 failed (5 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX4 — X4: OfficeText no longer counts what it leaves out (no "of M")
+
+- File: `api/app/Domain/Platform/Documents/OfficeText.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/OfficeTextTest.php --filter='X4: only the first characters'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\OfficeTextTest
+  ⨯ X4: only the first characters up to the cap are kept; the rest is counted, so the caller can say "the first… 0.55s
+   FAILED  Tests\Feature\Documents\OfficeTextTest > X4: only the first characters up to the cap are kept; the rest i…
+  Failed asserting that 60000 is identical to 100999.
+     59▕     expect($long?->chars())->toBe(60_000)
+  ➜  60▕         ->and($long?->totalChars)->toBe(100_999)
+     61▕         ->and($long?->cut())->toBeTrue()
+     62▕         ->and($short?->chars())->toBe(59_999)
+     63▕         ->and($short?->cut())->toBeFalse()
+     64▕         ->and($exact?->chars())->toBe(60_000)
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Platform/Documents/OfficeText.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX5 — X2: the count limit reported as a size reason again
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='five documents a turn'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ five documents a turn: the sixth is "over_block_limit", not a size reason (X2); three for auto-fill          0.63s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > five documents a turn: the sixth is "over_block_limit", not…
+  Failed asserting that two arrays are identical.
+     90▕     expect(selection($six)['sent'])->toBe(['d1', 'd2', 'd3', 'd4', 'd5'])
+  ➜  91▕         ->and(selection($six)['skipped'])->toBe(['d6' => 'over_block_limit'])
+     92▕         ->and(selection($six, 3)['sent'])->toBe(['d1', 'd2', 'd3'])
+     93▕         ->and(selection($six, 3)['skipped'])->toBe(['d4' => 'over_block_limit', 'd5' => 'over_block_limit', 'd6' => 'over_block_limit']);
+  Tests:    1 failed (3 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX6 — X2: auto-fill does not name its own three-at-a-time limit
+
+- File: `api/app/Domain/Slate/Services/Autofill.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/AutofillTest.php --filter='X2:'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\AutofillTest
+  ⨯ X2: Pedram's re-walk set (a PPTX deck, a script PDF, two DOCX, a bible PDF, an XLSX): the three read are na… 0.82s
+   FAILED  Tests\Feature\Documents\AutofillTest > X2: Pedram's re-walk set (a PPTX deck, a script PDF, two DOCX, a b…
+  Failed asserting that two arrays are identical.
+    112▕     expect(array_column((array) $result->json('data.read'), 'name'))->toBe(['deck.pptx', 'script-episode-1.pdf', 'series-bible.docx'])
+    113▕         ->and(array_column((array) $result->json('data.skipped'), 'name'))->toBe(['script-episode-1.docx', 'bible.pdf', 'budget.xlsx'])
+  ➜ 114▕         ->and(array_column((array) $result->json('data.skipped'), 'reason'))->toBe(['autofill_limit', 'autofill_limit', 'autofill_limit']);
+  Tests:    1 failed (17 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/Autofill.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX7 — X3: a suggestion repeating an earlier field is kept
+
+- File: `api/app/Domain/Slate/Services/Autofill.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/AutofillTest.php --filter='X3:'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\AutofillTest
+  ⨯ X3: the prompt forbids the same text in two fields and asks for empty fields when the documents are silent;… 0.74s
+   FAILED  Tests\Feature\Documents\AutofillTest > X3: the prompt forbids the same text in two fields and asks for em…
+  Failed asserting that two arrays are identical.
+  ➜ 136▕     expect($fields)->toBe(['tagline' => 'One night.', 'participants' => $sentence])
+  Tests:    1 failed (7 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/Autofill.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX8 — X3: the prompt no longer forbids the same text in two fields
+
+- File: `api/app/Domain/Slate/Services/Autofill.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/AutofillTest.php --filter='X3:'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\AutofillTest
+  ⨯ X3: the prompt forbids the same text in two fields and asks for empty fields when the documents are silent;… 0.71s
+   FAILED  Tests\Feature\Documents\AutofillTest > X3: the prompt forbids the same text in two fields and asks for em…
+  Expected: You read documents about a film or television project and fill its one-pager.\n
+    136▕     expect($fields)->toBe(['tagline' => 'One night.', 'participants' => $sentence])
+  Tests:    1 failed (8 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/Autofill.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX9 — X5: the page limit back to 100
+
+- File: `api/config/prodmee/sicala.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='X5:'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ X5: 120 PDF pages are sent, 121 are not and say so (pages and the limit); an unknown page count takes the w… 0.63s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > X5: 120 PDF pages are sent, 121 are not and say so (pages an…
+  Failed asserting that two arrays are identical.
+  ➜  69▕     expect(selection([factsWith($pdf, ['pages' => 120, 'originalName' => 'feature'])])['sent'])->toBe(['feature'])
+     70▕         ->and($more['skipped'])->toBe(['more' => 'too_many_pages'])
+     71▕         ->and($more['pages'])->toBe(['more' => [121, 120]])
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/config/prodmee/sicala.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX10 — X5: the page notice without the pages and the limit
+
+- File: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `php vendor/bin/pest tests/Feature/Documents/DocumentBlocksTest.php --filter='X5:'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\DocumentBlocksTest
+  ⨯ X5: 120 PDF pages are sent, 121 are not and say so (pages and the limit); an unknown page count takes the w… 0.64s
+   FAILED  Tests\Feature\Documents\DocumentBlocksTest > X5: 120 PDF pages are sent, 121 are not and say so (pages an…
+  Failed asserting that two arrays are identical.
+     69▕     expect(selection([factsWith($pdf, ['pages' => 120, 'originalName' => 'feature'])])['sent'])->toBe(['feature'])
+     70▕         ->and($more['skipped'])->toBe(['more' => 'too_many_pages'])
+  ➜  71▕         ->and($more['pages'])->toBe(['more' => [121, 120]])
+  Tests:    1 failed (4 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short -- <file>` after: `(clean)`
+
+### RX11 — X1: the "Suggested by Sícala" tag not shown
+
+- File: `web/src/shared/design-system/PmField.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/useSuggestions.spec.ts"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/useSuggestions.spec.ts (2 tests | 1 failed) 18ms
+     × shows the tag, describes the control with it, and marks the field (not by colour alone) 16ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/useSuggestions.spec.ts > PmField suggested > shows the tag, describes the control with it, and marks the field (not by colour alone)
+Error: Unable to get [data-test="field-suggested"] within: <div data-v-a3e374aa="" class="pm-field pm-field--suggested" data-suggested=""><label data-v-a3e374aa="" class="pm-field__label" for="pm-field-v-0">Tagline</label><input data-v-00a06091="" id="pm-field-v-0" class="pm-control" type="text" aria-describedby="pm-field-v-0-suggested">
+     39|     expect(tag.text()).toBe('Suggested by Sícala')
+     40|     expect(input.attributes('aria-describedby')).toBe(tag.attributes('…
+```
+
+- Reverted: `git checkout -- web/src/shared/design-system/PmField.vue`; `git status --short -- <file>` after: `(clean)`
+
+### RX12 — X1: editing a field does not clear the mark
+
+- File: `web/src/doors/slate/useSuggestions.ts`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/useSuggestions.spec.ts"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/useSuggestions.spec.ts (2 tests | 1 failed) 55ms
+     × marks a suggested value, and clears it when the field is edited or on save 3ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/useSuggestions.spec.ts > useSuggestions > marks a suggested value, and clears it when the field is edited or on save
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+     23|     expect(s.is('tagline')).toBe(false)
+     24|     expect(s.is('packaging')).toBe(true)
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/useSuggestions.ts`; `git status --short -- <file>` after: `(clean)`

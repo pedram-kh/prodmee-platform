@@ -601,9 +601,10 @@ higher than the figures I used (32 MB, 100 pages, 5 MB per image). C1 replaces t
 |---|---|---|---|
 | Document blocks | 5 | 3 | P12 and D9; far below 20, so the stricter image rule never applies |
 | Total raw bytes of attached documents | 24 MB | 24 MB | base64 ≈ 32 MB, the JSON body ≈ 32 MB more: under 100 MB in the worker, a quarter of the 128 MB request |
-| Total PDF pages | 100 | 100 | at 1,500–3,000 tokens a page, at most about 300,000 tokens (≈ US$0.60 at Sonnet 5.5 input) per turn before caching |
+| Total PDF pages | 100 → **120** (X5) | same | at 1,500–3,000 tokens a page, at most about 300,000 tokens (≈ US$0.60 at Sonnet 5.5 input) per turn before caching. **Re-walk (2026-11-17):** Sonnet 5.5's 1M context allows 600 pages a request; with the page image, at most about 4,500 tokens a page, so 120 pages ≈ 540k tokens |
 | One image | 7.5 MB raw (10 MB base64), each side ≤ 8,000 px | same | the documented per-image limits |
-| One text document (CSV) | 60,000 characters | 60,000 | the prototype's cap (2659) |
+| One text document (CSV; DOCX, PPTX, XLSX since R1) | 60,000 → **200,000** characters, **cut, not dropped** (X4) | same | the prototype's cap (2659). **Re-walk:** about 80k tokens (1M tokens ≈ 2.5M characters); a longer document is sent up to the cap with "the first N of M" |
+| All text documents of a turn (X4, new) | **400,000** characters | same | five documents at the cap would be about 400k tokens; with 120 pages and a full history a turn stays under about 830k of the 1M context |
 
 All budget values are configuration (`config/prodmee/sicala.php`, `documents.*`), so a change of
 Anthropic's limits is a config change.

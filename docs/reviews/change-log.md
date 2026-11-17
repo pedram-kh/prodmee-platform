@@ -42,7 +42,18 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   - W3 toasts pause for a mouse hover only, and sit above the phone's Sícala composer;
   - W4 formatted Sícala replies (escape first; TD-057 closed).
 - W5 reported (TD-060).
-- Gate board 19 of 19 at `344a40e`; break-reverts 15 of 15. Re-walk W1–W4 pending.
+- Gate board 19 of 19 at `344a40e`; break-reverts 15 of 15.
+- Re-walk (Pedram, `d58798a`): RW2–RW10 passed. Re-walk fixes `87c97ef`:
+  - X1 the "Suggested by Sícala" look;
+  - X2 what auto-fill read and why the rest was not;
+  - X3 no repeated text;
+  - X4 long text cut at 200,000 characters, 400,000 a turn;
+  - X5 120 PDF pages.
+- Break-reverts 12 of 12.
+- The board at `87c97ef` was red, 18 of 19: npm audit, GHSA-fc5q-39xc-vjpf (picomatch, high, no
+  fix published). Ruling A with conditions: a listed exception until 2026-12-01 with
+  `npm run audit:check` in the board and CI (`320d656`, TD-006). Board 19 of 19 at `320d656`.
+- Q-W5: wait for Staging (TD-060). Push held for Claude's clearance and Pedram's go.
 
 ---
 

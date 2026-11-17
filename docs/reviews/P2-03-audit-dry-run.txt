@@ -1,0 +1,13 @@
+$ npm run audit:check
+exception applied: GHSA-fc5q-39xc-vjpf in picomatch (high), added 2026-11-17, review by 2026-12-01
+audit:check passed: 1 advisory(ies), all accepted exceptions (2026-11-17)
+exit=0
+
+$ npm run audit:check -- --exceptions <a file with no exceptions>
+audit:check FAILED: high advisory GHSA-fc5q-39xc-vjpf in picomatch is not an accepted exception (https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+exit=1
+
+$ npm run audit:check -- --today 2026-12-02
+audit:check FAILED: the exception for GHSA-fc5q-39xc-vjpf in picomatch was due for review on 2026-12-01
+exit=1
+

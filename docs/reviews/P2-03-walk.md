@@ -1,6 +1,6 @@
 # P2-03 walk — documents, cover, auto-fill, Sícala attachments
 
-Status: **Walked by Pedram at `3ff68af` (2026-11-17); walk fixes `344a40e`; re-walk W1–W4 pending** · 2026-11-16 · Written by: Claude Code · Branch
+Status: **Walk and re-walk passed (Pedram, 2026-11-17)**; re-walk fixes `87c97ef`, re-walk list X1–X5 at the end · 2026-11-16 · Written by: Claude Code · Branch
 `chunk/p2-03-documents`, not pushed (built S1–S8, `c40cf12`…`2f765e9`; `e71a4de` a test change; the review package in the
 next commit).
 
@@ -170,3 +170,49 @@ differs from the slide order), an XLSX budget with two sheets, a Keynote file.
 | RW11 | Desktop | Ask Sícala: "Reply with exactly this text: <b>hi</b> <script>alert(1)</script>" | The tags appear as plain text; nothing runs, nothing is bold from the tag; a link Sícala writes stays plain text |
 
 Live AI: not run for P2-03 (R2). The live-ai group stays in the repository.
+
+## Re-walk by Pedram, at `d58798a` (2026-11-17)
+
+**RW2–RW10 passed.**
+- RW1's Keynote part was skipped; it is covered by `ProjectDocumentsTest`.
+- RW11 was not walked; it is covered by `formatReply.spec.ts`, and Claude read `formatReply.ts` in
+  full.
+
+The re-walk led to X1–X5, built in `P2-03: re-walk fixes` (`87c97ef`).
+
+**Ruling (Claude):** Q-W5 = wait for the Staging phase; TD-060 stays.
+
+## Re-walk list (X1–X5)
+
+No migration. In four Terminal tabs (stop the earlier ones first with Ctrl-C):
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform && docker compose up -d --wait
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan serve --port=8010
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan horizon
+```
+
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && nvm use && npm run dev
+```
+
+**Restart Horizon** (Ctrl-C, then the command again) so the worker runs the new code. Then open
+http://localhost:5180 as the Acme owner.
+
+| # | Width | What to do | What should happen |
+|---|---|---|---|
+| RX1 | Desktop and phone | A project with documents and an empty tagline, Cast & talent and Packaging & production: Edit → Auto-fill | Each filled field has a violet border with a soft glow and "✦ Suggested by Sícala" under it (ES: "Sugerido por Sícala"). A field you had already written has no mark |
+| RX2 | Desktop | Type one letter into a suggested field; then Save | The mark leaves that field at once; after Save no mark remains |
+| RX3 | Desktop | Your six-document set (PPTX deck, script PDF, two DOCX, bible PDF, XLSX): Auto-fill | "Read: <the three>." names the three read. The other three are listed once each: "Not read: <name> (Auto-fill reads three documents at a time)". No "over this message's limit" |
+| RX4 | Desktop | Auto-fill on a project whose documents describe the cast and the packaging | Cast & talent and Packaging & production never hold the same sentence; a field the documents say nothing about stays empty |
+| RX5 | Desktop | Upload a Word script longer than 200,000 characters (a feature script, or a script pasted several times); Discuss it: "How does it end?" | Sícala answers from the first part and says it read only part. Under your message: "Read in part: <name> (the first 200,000 of N characters)." Auto-fill shows the same line |
+| RX6 | Desktop | (If you have one) a PDF between 101 and 120 pages: Discuss it | Sent and answered (before: skipped) |
+| RX7 | Desktop | (If you have one) a PDF over 120 pages: Discuss it | "Not sent with this message: <name> (N pages; Sícala reads up to 120)." |
+
+Phone: the auto-fill lines and the suggested tag fit at 375 px with no sideways scroll.

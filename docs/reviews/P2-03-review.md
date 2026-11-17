@@ -1,6 +1,6 @@
 # P2-03 Documents, cover, auto-fill, Sícala attachments — review
 
-Status: **Draft for Claude's review — walked by Pedram (2026-11-17), walk fixes `344a40e`, re-walk W1–W4 pending** · 2026-11-16 · Drafted by Claude Code · Branch
+Status: **Approved with conditions — walk and re-walk passed; push held for Claude's clearance and Pedram's go** · 2026-11-17 · Drafted by Claude Code · Branch
 `chunk/p2-03-documents` (from `main` at `2df8149`), **not pushed**.
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`project_documents`); additive
@@ -76,7 +76,12 @@ On `chunk/p2-03-documents`, not pushed:
 | `ef4eca4` | S7 web: documents, cover, auto-fill, Sícala attachments |
 | `2f765e9` | S8 e2e documents (desktop EN, phone ES) |
 | `e71a4de` | The read-partner test checks the policy's answer (after BR7 survived; test only) |
-| (next) | P2-03: review draft, break-reverts, gate board, walk list; tech debt, change log, 05-SECURITY (docs only) |
+| `3ff68af` | Review draft, break-reverts, gate board, walk list (docs only) |
+| `344a40e` | Walk fixes W1–W4 |
+| `d58798a` | Walk fixes, docs |
+| `87c97ef` | Re-walk fixes X1–X5 |
+| `320d656` | Audit exception for GHSA-fc5q-39xc-vjpf (TD-006) |
+| (next) | P2-03: review and close (docs only) |
 
 ## Decisions, rulings and conditions, and how each was met
 
@@ -126,7 +131,7 @@ documents).
 
 ## Gate board
 
-**Final: `P2-03-gate-board.txt`, at `e71a4de`, run at the commit with a clean tree** (the header
+**`P2-03-gate-board-e71a4de.txt` (the build's board; at the close the board of record is `P2-03-gate-board.txt` at `320d656`, below), at `e71a4de`, run at the commit with a clean tree** (the header
 shows the SHA and no modified file): **19 of 19 commands exit 0** (I read every step's `exit=`).
 - API: 935 tests (5,745 assertions), Larastan max with no errors, Pint, composer audit.
 - Web: `npm ci`, typecheck, lint, format, 234 unit tests (50 files), i18n parity, npm audit.
@@ -242,7 +247,8 @@ fixes and the re-walk list are below and at the end of the walk file.
 
 - Q-O1 and Q-O2 were answered at the walk: O1 = A and B (W3), O2 = A (W4).
 - Pedram walked at `3ff68af`; the live-ai group is not run (R2).
-- Still open: Q-W5, and the re-walk of W1–W4 (`P2-03-walk.md`, end).
+- Q-W5 ruled (wait for the Staging phase); the walk and the re-walk passed; the re-walk fixes
+  X1–X5 and the audit exception are built (re-walk list for X1–X5 at the end of the walk file).
 - Nothing is pushed until Claude clears it and Pedram says go.
 
 ---
@@ -474,3 +480,317 @@ exists for `2c00ede`.
 - The plan's type table has a dated R1 note under it.
 - 05-SECURITY v1.6: the Office text reader's limits.
 - Tech debt v1.5.
+
+---
+
+# Re-walk and re-walk fixes
+
+## Re-walk (Pedram, at `d58798a`, 2026-11-17)
+
+**RW2–RW10 passed.**
+- RW1's Keynote part was skipped; it is covered by `ProjectDocumentsTest` ("W1: … Keynote and an
+  encrypted PDF are not").
+- RW11 was not walked; it is covered by `formatReply.spec.ts`, and Claude read `formatReply.ts` in
+  full.
+
+**Ruling (Claude):** Q-W5 = wait for the Staging phase; TD-060 stays.
+
+## Re-walk fixes, `87c97ef` (one code commit)
+
+### X1: the auto-fill suggestion's look
+
+**Tokens (no light theme exists):**
+
+| Token | Value | Contrast | Use |
+|---|---|---|---|
+| `--suggested` | #8B5CF6 | 3.39:1 on the control, 3.94:1 on `--card`, 4.32:1 on `--surface` | Border (non-text, WCAG 1.4.11, 3:1) |
+| `--suggested-text` | #A78BFA | 6.13:1 on `--card` | The tag's text (AA, 4.5:1); #8B5CF6 itself is only 3.94:1 there |
+| `--suggested-glow` | | | The soft glow |
+
+**`PmField`** has a `suggested` prop. When it is set:
+- the control gets the violet border and glow;
+- a tag under it reads "✦ Suggested by Sícala" / "Sugerido por Sícala";
+- the tag is in the control's `aria-describedby`, so it is read out, and colour never carries the
+  meaning alone;
+- the ✦ is CSS content with empty alternative text, so it is not read.
+
+**The edit page** (`useSuggestions`) marks each field auto-fill filled. The mark lasts while the
+field holds exactly the suggested value: editing the field clears it, and saving clears them all.
+
+**Tests:**
+- unit: `useSuggestions.spec.ts` covers the mark, edit and save, the tag, the description and axe;
+- e2e: the tag is on the suggested tagline, and not on the person's own logline;
+- screenshot 62 is refreshed.
+
+### X2: what auto-fill read, and why the rest was not
+
+**Pedram's run, reconstructed** from the dev database (read only, in a `READ ONLY` transaction;
+nothing written). The run was at 21:53:21 UTC (`company_usage_events`). The project then had
+**five** live documents, not six: the bible PDF, `08-trap-document.pdf`, was removed at 21:51:53
+UTC, before the run (`project_documents.deleted_at`, activity "document removed"). That is the
+"third unread file": it was not part of the run.
+
+In auto-fill's order (pitch deck, general, scripts, bible, budget; each by position):
+
+| Document | Section | What happened | Why |
+|---|---|---|---|
+| `11-deck-slide-moved.pptx` | Pitch deck | Read | First in the order |
+| `02-script-episode-1.pdf` | Scripts, 1 | Read | Second |
+| `04-series-bible.docx` | Scripts, 2 | Read | Third; it was uploaded to Scripts, not Series bible |
+| `12-script-episode-1.docx` | Scripts, 4 | Not read | Auto-fill reads three at a time. It was shown as "over this message's limit", which was wrong |
+| `10-budget-two-sheets.xlsx` | Budget, 2 | Not read | The same |
+
+**Fix:**
+- `DocumentBlocks` now separates the count limit (`over_block_limit`) from the size budgets
+  (`over_turn_budget`, worded "too much to read together with the other documents").
+- Auto-fill reports its count limit as `autofill_limit`, "Auto-fill reads three documents at a
+  time".
+- The result names the documents read ("Read: …").
+- Every document not read is listed once, keyed by id (the page keyed the list by name).
+- A size reason shows only when size is the cause: a 130-page PDF says "130 pages; Sícala reads up
+  to 120" even past the count.
+
+**Test:** `AutofillTest` "X2", with Pedram's set as he described it (six documents: a PPTX deck, a
+script PDF, two DOCX in Scripts, a bible PDF, an XLSX), plus the web spec.
+
+### X3: no repeated text in two fields
+
+**The prompt** gains two lines:
+- "Leave a key as "" when the documents do not speak to that field: never fill it from what fits
+  another field."
+- "Never put the same text in two fields: each field says something of its own."
+
+**A post-check** drops a suggestion whose text is the same as an earlier field's. The comparison
+ignores case and runs of spaces. The first field is kept, in the edit form's order, so Cast &
+talent wins over Packaging & production.
+
+**Test:** `AutofillTest` "X3" covers the prompt (contract) and the drop.
+
+### X4: long text cut, not dropped
+
+**The cap:** 200,000 characters per document, as Pedram asked, unchanged. Anthropic gives "1M tokens
+is roughly … 2.5M Unicode characters" (models overview, read 2026-11-17). At that rate:
+
+| Measure | Value |
+|---|---|
+| 200,000 characters | about **80,000 tokens** |
+| First turn (written to the cache, $2.50 per million on Sonnet 5.5, the default model) | about **$0.20** |
+| Each later turn within the cache's 5 minutes (read at $0.10 per million) | about **$0.008** |
+| Without caching ($2.00 per million) | $0.16 a turn |
+| An auto-fill run (one call) | about $0.16–$0.20 |
+
+Within the $50 monthly cap, that is about 250 such first reads.
+
+**Why the cap holds, and the one addition: a total per turn.** Five documents at 200,000 characters
+would be about 400k tokens in one turn. So a turn now holds **400,000 characters** of text in all
+(about 160k tokens); a text document past that total is skipped ("too much to read together").
+
+Worst case for a turn: 120 PDF pages (about 540k tokens, X5), 400,000 characters of text (about
+160k), and a full 40-message history (at most 320,000 characters, about 128k). That is about 830k
+tokens, under Sonnet 5.5's 1M context.
+
+On Haiku 5.5, which owners may choose, a prompt over 100k tokens is billed at its higher prices
+(pricing page, read 2026-11-17).
+
+**Behaviour:**
+- A document over the cap is sent up to the cap, after the line "[Only the first N characters of M
+  are attached: the document is longer than Sícala reads at once. Say so if the answer may depend
+  on the rest.]".
+- The person is told: a new stream event, `documents.cut`, in the shared contract
+  (`{documentId, name, sent, total}`), shown as "Read in part: <name> (the first N of M
+  characters)". Auto-fill shows the same line.
+- It applies to CSV, DOCX, PPTX and XLSX, in Sícala and in auto-fill.
+- `OfficeText` keeps the first N characters and only counts the rest, within the same inflate (8 MB
+  per part, 32 MB in total) and time (3 s) limits.
+- A whole document's length leaves out trailing whitespace, as the text sent does, so a document
+  of exactly the cap is not called cut.
+
+**Tests:**
+- 200,000 sent whole, and 200,001 sent cut with the line;
+- a 210,001-character Word file cut;
+- the 400,000 total;
+- the cut event and Sícala's line;
+- `OfficeText`'s count;
+- the contract test.
+
+### X5: PDF pages
+
+**The limit that applies:**
+- This build calls `claude-sonnet-5-5` by default (`config/prodmee/sicala.php`), with a **1M-token
+  context window** (models overview, read 2026-11-17).
+- *PDF support*, "Check PDF requirements" (https://platform.claude.com/docs/en/build-with-claude/pdf-support,
+  read 2026-11-17): "600 (100 when the request's context window is under 1M tokens)". So **600
+  pages** a request apply here.
+- Deviation 7's 100 pages is the figure for contexts under 1M.
+
+**Can a 120-page script be sent within C1?** Yes. "Each page typically uses 1,500–3,000 tokens",
+plus the page as an image (vision: ⌈w/28⌉ × ⌈h/28⌉; about 1,600 tokens a page). That is at most
+about 4,500 tokens a page, so about **540k tokens** for 120 pages, under the 1M context with the
+rest of a turn.
+
+**The cost** of a 120-page PDF is about $1.35 on its first turn at the worst case (cache write), and
+about $0.05 a later turn from the cache.
+
+**Fix:**
+- `max_pages` (and `unknown_pages`) is now **120**.
+- A PDF over it is skipped with "N pages; Sícala reads up to 120", in the Sícala notice and in
+  auto-fill, so the person knows to split it.
+- Sícala's own note says the same.
+- No PDF parser was added.
+
+**Tests:** 120 sent and 121 skipped with the pages and the limit (`DocumentBlocksTest`); the notice
+(the Sícala test, the web specs).
+
+### X6: recorded
+
+RW1's Keynote part was skipped, RW11 was not walked, and the Q-W5 ruling is above.
+
+## Live AI (ruling R2)
+
+The live-ai group was not run for P2-03. The real-service evidence is Pedram's walk on his dev
+server, against the real model with his key:
+- S1: a PDF discussed;
+- an image question, answered;
+- A1: auto-fill, three documents read;
+- S8: the trap document, a summary and no proposal.
+
+The re-walk added RW2–RW5: Word, PowerPoint and Excel read, slide order, every sheet, auto-fill from
+a deck. The four live tests stay in the repository (`--group=live-ai`).
+
+## Gate board (re-walk fixes)
+
+**`P2-03-gate-board-rewalk-red.txt`, at `87c97ef`, clean tree: 18 of 19, red.** Every gate exited 0
+except `npm audit --omit=dev` (exit 1): the new advisory GHSA-fc5q-39xc-vjpf, below. API 951 tests
+(5,861 assertions), web 255, e2e 32 passed and 4 skipped by design on both builds. First lines:
+
+```
+node v26.13.1, npm 11.20.0
+full logs: .gate-board/2026-11-17T22-29-14Z
+
+$ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+87c97ef
+exit=0
+```
+
+The board of record for the code is the one at `320d656` (the audit exception), below.
+
+## Break-reverts (re-walk fixes)
+
+`P2-03-break-reverts.md`, section "Re-walk fixes": **12 mutations, 12 of 12 made the named tests
+fail; all reverted clean.** The mutations were planned before the commit, so each rule has a test
+that fails on it alone:
+- X4: dropped instead of cut; the line removed; no turn total; no "of M";
+- X2: the count reported as size; no auto-fill limit;
+- X3: no post-check; no prompt line;
+- X5: back to 100 pages; the notice without the pages;
+- X1: no tag; the mark not cleared on edit.
+
+The runner was rewritten after the scratchpad was cleared; it follows the same pattern.
+
+## Audit exception (GHSA-fc5q-39xc-vjpf), `320d656`
+
+**The red board at `87c97ef`** is kept verbatim: `P2-03-gate-board-rewalk-red.txt`, **18 of 19**.
+- Every gate passed except `npm audit --omit=dev`, which exited 1 with 8 high findings, all from
+  one advisory published after the green board at `344a40e`.
+- **GHSA-fc5q-39xc-vjpf**: picomatch ReDoS through single-branch repeated extglobs, picomatch ≤
+  4.0.7. No fixed version is published; 4.0.7 is the latest (`npm view picomatch versions`).
+- No dependency changed in P2-03 (`web/package.json` and the lockfile were untouched since
+  `2df8149`).
+- I reported it, with no change, and asked Claude through Pedram.
+
+**Ruling (Pedram, 2026-11-17): A, with conditions; no vue-router downgrade.**
+
+**Step 1, the evidence:**
+- **Not in the production bundle.** I ran `npm run build` on a clean `dist/`: 111 files, of which
+  96 are `.js`, `.css` and `.html`, and no source maps (0 `.map` files). Searched with `grep -r`
+  across all of them, case-insensitive:
+  - `picomatch`, `unplugin`, `extglob`: no match;
+  - picomatch's own identifiers `POSIX_REGEX_SOURCE`, `extglobChars`, `REGEX_NON_SPECIAL_CHARS`,
+    `makeRe`, `isMatch`, `scan(`: 0 files each.
+
+  vue-router's browser entry (`node_modules/vue-router/dist/vue-router.js`, its `exports["."].import`)
+  has no reference to picomatch or unplugin; only its type declarations mention picomatch.
+- **Where picomatch runs, and where its patterns come from** (`npm ls picomatch --all`):
+
+  | Runs in | Version | Patterns from |
+  |---|---|---|
+  | vite 8.3.8 (and tinyglobby, fdir) | picomatch 4.0.7 | `vite.config.ts` and the source tree (dev server, build) |
+  | vitest 4.1.12 | 4.0.7 | `vitest.config.ts` `include`/`exclude` |
+  | stylelint 18.0.0 | 4.0.7 | the `"**/*.{css,vue}"` glob in `package.json` |
+  | vue-tsc 3.3.14 (@vue/language-core) | 4.0.7 | `tsconfig*.json` `include`/`exclude` |
+  | vue-router 5.5.0 → unplugin, unplugin-utils | 4.0.7 | its file-routing build plugin (`vue-router/vite`), **not used**: `vite.config.ts` loads only `@vitejs/plugin-vue` and the CSP plugin |
+  | @vue/eslint-config-typescript → fast-glob → micromatch | 2.3.2 | ESLint's file globs (dev only) |
+
+  **No pattern can come from user input**, so the gate did not stop here.
+
+**Step 2, the narrow exception:**
+- `web/audit-exceptions.json`: the advisory id, the package, the reason, the evidence above, added
+  2026-11-17, review by 2026-12-01.
+- `web/scripts/audit-check.ts` (`npm run audit:check`) runs `npm audit --omit=dev --json`. It
+  fails on:
+  - any advisory not listed (matched by id **and** package);
+  - a listed exception past its `reviewBy` date (UTC);
+  - a report it cannot read.
+
+  It prints each exception it applies, and any listed exception no longer needed. An empty list
+  behaves exactly like the plain audit.
+- The gate board (`scripts/gate-board.sh`) and CI's `web` job run it instead of
+  `npm audit --omit=dev`. CI's full `npm audit` stays report-only, as before.
+- **The three behaviours:** unit tests (`scripts/audit-check.spec.ts`, 4 tests) and a dry run on
+  the real audit:
+
+```
+$ npm run audit:check
+exception applied: GHSA-fc5q-39xc-vjpf in picomatch (high), added 2026-11-17, review by 2026-12-01
+audit:check passed: 1 advisory(ies), all accepted exceptions (2026-11-17)
+exit=0
+
+$ npm run audit:check -- --exceptions <a file with no exceptions>
+audit:check FAILED: high advisory GHSA-fc5q-39xc-vjpf in picomatch is not an accepted exception (https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+exit=1
+
+$ npm run audit:check -- --today 2026-12-02
+audit:check FAILED: the exception for GHSA-fc5q-39xc-vjpf in picomatch was due for review on 2026-12-01
+exit=1
+```
+
+**Step 3:** TD-006 records the advisory, the paths, the build-time-only exposure, the trigger ("a
+fixed picomatch is published or 2026-12-01, whichever is first") and the resolution ("upgrade or
+override, remove the exception").
+
+**Step 4, the board at `320d656`, clean tree:** **`P2-03-gate-board.txt` (the board of record; the build's earlier one is kept as `P2-03-gate-board-e71a4de.txt`), 19 of 19 exit 0**, with the exception
+printed in the audit step. First lines:
+
+```
+node v26.13.1, npm 11.20.0
+full logs: .gate-board/2026-11-17T22-43-35Z
+
+$ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+320d656
+exit=0
+```
+
+The audit step:
+
+```
+$ cd web && npm run audit:check
+> prodmee-web@0.0.0 audit:check
+exception applied: GHSA-fc5q-39xc-vjpf in picomatch (high), added 2026-11-17, review by 2026-12-01
+audit:check passed: 1 advisory(ies), all accepted exceptions (2026-11-17)
+exit=0
+```
+
+## Spot-checks performed (by Claude, read-only)
+
+- **Git state** at `3ff68af` and `d58798a`: clean, not pushed.
+- **Gate boards** at `e71a4de` and `344a40e`: the header is clean, every command is `exit=0`, and
+  the counts are as reported.
+- **`formatReply.ts`**, read in full: it escapes first, adds tags without attributes, and leaves
+  links as text.
+- **`OfficeText.php`**, read in full: a DTD is refused, nothing is loaded from the network, and the
+  depth, part, total and time limits are in place; path traversal is refused. X4 was raised from
+  this reading.
+- **The review**: the decisions and conditions table and the deviations, read in full. The
+  break-revert headings and exit lines were counted (BR7's first run noted).
+- **Not checked:** `ZipDirectory.php` and `DocumentChecker.php` line by line; the web diffs;
+  Pedram's dev database.

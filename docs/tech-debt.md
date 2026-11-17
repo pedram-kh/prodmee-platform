@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1.5 · 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v1.6 · 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -47,7 +47,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-056 | Native drag and drop is proven in e2e in one browser context only | open | A drag defect reported, or a change to the board's drag code |
 | TD-058 | A partner editing a shared project cannot choose the owner company's own formats or genres | open | A partner asks for it, or the next chunk that touches the edit page's option lists |
 | TD-059 | No total storage quota per company | open | Staging phase (real storage costs), or any company above 20 GB |
-| TD-060 | An expired document link shows the storage's raw XML error | open | Staging phase (a CDN in front of storage), or a decision to build the in-app viewer (Q-W5) |
+| TD-060 | An expired document link shows the storage's raw XML error | open | Staging phase (a CDN in front of storage; Q-W5 ruled 2026-11-17: wait) |
 
 ## Entry template
 
@@ -665,5 +665,6 @@ a ritual that was skipped, named.
     a PDF's first page only in an iframe.
   - B) CloudFront in front of the bucket with a custom 403 page (CloudFront signed URLs in place of
     S3 presigned ones).
+- **Q-W5 ruled (Claude, 2026-11-17):** wait for the Staging phase; this row stays.
 - Owner: Claude Code
 - Status: open

@@ -237,8 +237,10 @@ deletions, API-key changes, flag changes, Sícala tool runs.
   instructions, and proposals still need the person's confirmation. A live test checks that a
   document asking for an invitation produces no proposal.
 - **Budgets (C1):**
-  - per turn: at most 5 document blocks (3 for auto-fill), 24 MB and 100 PDF pages in all;
-  - per document: an image up to 7.5 MB and 8,000 px a side; text up to 60,000 characters;
+  - per turn: at most 5 document blocks (3 for auto-fill), 24 MB, 120 PDF pages and 400,000
+    characters of text in all (re-walk fixes X4, X5);
+  - per document: an image up to 7.5 MB and 8,000 px a side; text up to 200,000 characters, a longer
+    document sent up to that many with a line saying it was cut (X4);
   - a document over a budget is skipped and named, never cut;
   - Keynote is never sent. Word, PowerPoint and Excel are sent as text (walk fix W1, R1), read by
     `OfficeText` in plain PHP. It opens only the text parts (never images, macros, comments or
