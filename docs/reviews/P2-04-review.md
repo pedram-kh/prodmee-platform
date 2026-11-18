@@ -1,6 +1,6 @@
 # P2-04 Sales, share links, showcases — review
 
-Status: **Draft for review** · 2026-11-18 · Drafted by Claude Code · Branch `chunk/p2-04-sales-share`
+Status: **Draft for review** · 2026-11-18 · Board 19 of 19 at `79bbe6f` · Drafted by Claude Code · Branch `chunk/p2-04-sales-share`
 (from `main` at `a945f35`), **not pushed** (D-R2: nothing of P2-05 is pushed before P2-04 closes).
 
 PROD-DATA RISK: NONE. No environment exists. Five new, empty tables (`buyers`, `pitches`,
@@ -142,11 +142,44 @@ e2e: `web/e2e/sales-share.spec.ts`, two tests, run on desktop (EN) and phone (ES
 
 ## Gate board
 
-(Filled in after the board.)
+**`P2-04-gate-board.txt`, at `79bbe6f`, run at the commit with a clean tree** (the header shows the
+SHA and no modified file): **19 of 19 commands exit 0** (I read every step's `exit=`).
+- API: 1,003 tests (6,327 assertions), Larastan max with no errors, Pint, composer audit.
+- Web: `npm ci`, typecheck, lint, format, 288 unit tests (58 files), i18n parity, the npm audit
+  check (the GHSA-fc5q-39xc-vjpf exception, until 2026-12-01).
+- The contract check.
+- e2e: 36 passed and 4 skipped by design on the production build; the same on the dev server.
+- Web and image smoke tests; actionlint.
+
+Full logs are in `.gate-board/2026-11-18T03-18-38Z`; the e2e runs are in
+`web/test-results/runs/2026-11-18T03-20-01-457Z` and `…03-24-00-782Z-dev`.
+
+**Run 1, kept verbatim: `P2-04-gate-board-run1.txt`, at `261663a`: 17 of 19, both e2e steps red.**
+`slate-people.spec.ts` (P2-02) failed on desktop and phone because my new spec had put the same
+member on a project through the people panel. That sends an "added to a project" notification, and
+the P2-02 spec expects exactly one (strict mode: two). Fixed in `79bbe6f` (spec only): the member
+creates their own project, so nobody is notified. The two specs pass together
+(`web/test-results/runs/2026-11-18T03-15-38-448Z`), then on board 2.
+
+The full suite run before the board (`2026-11-18T02-57-01-384Z`) showed a second interaction,
+fixed before run 1. My spec named a project "Shared <project> <run>", the title the P2-02 spec
+filters its card by, so that spec matched two cards (4 avatars). Renamed "Client share …".
+
+Spec-only failures while it was written, each kept whole in `web/test-results/runs/`:
+
+| Run | Failure | Cause and change |
+|---|---|---|
+| `2026-11-18T02-52-43-705Z` | Phone: the pitch and share dialogs "not on top": a toast over their foot | Toasts sit above dialogs by design; the spec waits for earlier toasts to close |
+| `…02-53-55-545Z` | Phone: a toast did not close in 10 s | The pointer left on Save hovered the new toast (Playwright's taps are mouse events), pausing it (W3); the helper moves the pointer away first |
+| `…02-57-01-384Z` | `slate-people.spec.ts`: 4 avatars instead of 3 | The shared title, above |
 
 ## Break-reverts
 
-(Filled in after the run.)
+`P2-04-break-reverts.md`: **18 mutations at `79bbe6f`.**
+- 1–12 are the plan's list; BR13–BR18 cover C1, C2, DA-T14's list, C3 (two) and QA8.
+- **All 18 made the named tests fail**, and every file reverted clean.
+- Two failed by a second layer, both noted in the file. BR12 gave 404: the member's re-read of
+  the new showcase. BR17 gave a TypeError: an unstubbed company-list call, the call the test forbids.
 
 ## Deviations and honest limits
 
@@ -178,8 +211,9 @@ e2e: `web/e2e/sales-share.spec.ts`, two tests, run on desktop (EN) and phone (ES
 11. **The e2e helper waits for toasts before checking a dialog is on top.** By design toasts sit
     above dialogs, and on a phone the stack overlaps a dialog's foot. Playwright's taps are mouse
     events, so the pointer left on Save hovered the new toast and paused it (W3 pauses only for a
-    real mouse). The helper moves the pointer away first. The product is unchanged. The failed runs
-    are kept in `web/test-results/runs/2026-11-18T02-52-43-705Z` and `…02-53-55-545Z`.
+    real mouse). The helper moves the pointer away first. The product is unchanged (see Gate board).
+12. **e2e specs share one seeded database,** so a new spec can disturb an older one's counts
+    (board run 1). The new spec now avoids notifying people and uses titles of its own.
 
 ## Tech debt
 
