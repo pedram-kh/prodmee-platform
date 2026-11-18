@@ -1,6 +1,6 @@
 # P2-03 Documents, cover, auto-fill, Sícala attachments — review
 
-Status: **Approved — walk and re-walks passed; push cleared by Claude, Pedram's go** · 2026-11-18 · Drafted by Claude Code · Branch
+Status: **Closed — approved** · 2026-11-18 · CI red at `4df9f1b` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44198773957), fixed in `ebed584` and `78a6912`; CI green at `24a0275` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44210208825) · Drafted by Claude Code · Branch
 `chunk/p2-03-documents` (from `main` at `2df8149`), **not pushed**.
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`project_documents`); additive
@@ -809,3 +809,38 @@ skipped), and a 130-page PDF refused with "130 pages; Sícala reads up to 120" (
 **Pedram's go.**
 
 **TD-061** (new): there is no cost note for large documents in Sícala.
+
+## CI red at `4df9f1b`, and the fixes
+
+**The red run:** https://github.com/pedram-kh/prodmee-platform/actions/runs/44198773957, e2e only. api, web (with `npm run audit:check`), contract and image were
+green. `slate-documents.spec.ts:200` failed on desktop and phone: the external opening the project
+saw no documents.
+
+**The cause, in the product:**
+- The external's first requests carried **no `X-Company`**: 403 `company_access_denied`, reason
+  "missing" (`SetCurrentCompany.php:38`).
+- A page sends its company requests from its own `onMounted` (`ProjectPage.vue:80–81`). Vue runs a
+  child's `onMounted` before its parent's, so they went out before the shell's `company.load()`
+  (`AppShell.vue:57`).
+- With no company stored they were refused. The store recovered the company afterwards, but the page
+  never asked again.
+- CI's path (sign in on `/`, then open the link) failed when the first page's company list arrived
+  after the navigation, as on CI's slower runner.
+- The real person's path fails every time: a project link opened in a fresh browser, then sign-in,
+  then the redirect.
+- Reproduced locally on the production build with a fresh database, desktop and phone.
+- Not the seed: the external is an active member of one company.
+
+**The fixes (each with a test that failed first, and a break-revert):**
+- **`ebed584`:** the route guard loads the company list once, before any signed-in page. A person's
+  only company is chosen before the page loads. The e2e now takes the real path: a project link,
+  then sign-in, then the redirect.
+- **`78a6912`** (Claude's review): every session end (Sign out, a 401 on any request, a token that
+  no longer loads) goes through `authStore.forget()`, which now resets the company store. The next
+  person on the tab starts from their own company.
+- Boards: `P2-03-gate-board-ebed584.txt` and `P2-03-gate-board-78a6912.txt`, both 19 of 19.
+- Break-reverts CF1 and CF2 both failed as expected (`P2-03-break-reverts.md`).
+- TD-062 (a project link does not say its company) is recorded for P2-04.
+
+**The green run:** https://github.com/pedram-kh/prodmee-platform/actions/runs/44210208825, at `24a0275`. Jobs: api, web, contract, image, e2e.
+

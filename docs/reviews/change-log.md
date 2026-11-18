@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P2-03 — Documents, cover, auto-fill, Sícala attachments — Proposed
+### P2-03 — Documents, cover, auto-fill, Sícala attachments — Landed
 - Why: a project's pitch deck, scripts, bible, budget and files live with it; Sícala and auto-fill
   read them; each audience sees only what it may, and documents served as uploaded are safe
   without a virus scanner until the Staging phase.
@@ -54,6 +54,12 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   fix published). Ruling A with conditions: a listed exception until 2026-12-01 with
   `npm run audit:check` in the board and CI (`320d656`, TD-006). Board 19 of 19 at `320d656`.
 - Q-W5: wait for Staging (TD-060). Push held for Claude's clearance and Pedram's go.
+- Second re-walk (Pedram, `52dfb1b`, 2026-11-18): RX1–RX7 passed. TD-061 added.
+- CI red at `4df9f1b` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44198773957): a product race. With no company stored, a page's requests went out
+  before the company was chosen.
+- Fixed in `ebed584` (the guard chooses the company first) and `78a6912` (a session end forgets the
+  company store). TD-062 added.
+- CI green at `24a0275` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44210208825); `main` fast-forwarded (TD-008).
 
 ---
 

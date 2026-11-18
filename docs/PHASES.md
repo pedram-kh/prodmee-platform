@@ -1,6 +1,6 @@
 # Phases
 
-Status: Draft v1.2 · 2026-11-15 (phase 2 in six chunks; staging becomes its own phase, decision A14) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: Draft v1.3 · 2026-11-18 (P2-06 gains reading long documents, from P2-03's walk) · v1.2 2026-11-15 (phase 2 in six chunks; staging becomes its own phase, decision A14) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The build is split into nine phases, plus a **Staging** phase started when Pedram says, before phase 5
 at the latest (decision A14, which supersedes A13). Only the phase named in `ACTIVE-PHASE.md` is
@@ -87,7 +87,7 @@ project-depth features from the later prototypes.
 | P2-03 | Documents, cover, auto-fill, Sícala attachments |
 | P2-04 | Buyers, pitches, share links, showcases |
 | P2-05 | Depth: budget plan, talent shortlist, pre-production, production documents, distribution list and notify, post and delivery |
-| P2-06 | Sícala's Slate tools |
+| P2-06 | Sícala's Slate tools; reading long documents: Sícala searches inside a document for the passages it needs instead of reading it whole (P2-03 cuts text at 200,000 characters and PDFs at 120 pages), and a cost note for large documents (TD-061) |
 
 **Exit (proven locally and in CI):** every feature in the production build works; the depth features
 match vJul23. No staging in phase 2 (decision A14).

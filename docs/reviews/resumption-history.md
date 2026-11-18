@@ -3,6 +3,31 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-17 (P2-03 walked; walk fixes built; re-walk pending; not pushed)
+- Active phase: **2 — Slate**. P2-02 on `main` (`2df8149`). **P2-03** built, walked by Pedram at
+  `3ff68af`, and walk fixes built.
+- HEAD: `P2-03: walk fixes, docs` on `chunk/p2-03-documents`, **not pushed**. The walk-fix code is
+  `344a40e`.
+- Review (`P2-03-review.md`): "Draft for Claude's review — walked, walk fixes, re-walk W1–W4
+  pending"; change log "Proposed".
+- Done:
+  - Rulings R1 (Office files read as text), R2 (live-ai not run for P2-03), R3 (paperclip in P2-06).
+  - W1–W4 in one commit; gate board 19 of 19 at `344a40e`; break-reverts 15 of 15.
+  - TD-057 closed; TD-060 opened.
+- Open threads:
+  - Pedram's re-walk of W1–W4 (`P2-03-walk.md`, end).
+  - Q-W5: an in-app viewer for expired links, the CDN, or the row as it is.
+  - Tech debt TD-054–TD-056, TD-058–TD-060; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: the re-walk, then Claude's clearance and Pedram's go to push.
+- Owed deploy steps: none (no environment yet)
+- Traps learned:
+  - **A modal panel treats a tap on a toast as a tap outside:** anything floating above a modal
+    must be excluded from its outside-interaction handler.
+  - **A break-revert planned before the board finds tests that cannot tell two rules apart** (the
+    per-part and total caps): plan the mutations first, then commit.
+  - **A computed `mask-image` drops the default `to bottom`:** match `linear-gradient(` only.
+
 ### Close — 2026-11-16 (P2-03 built; review draft, walk list; not pushed)
 - Active phase: **2 — Slate** (`ACTIVE-PHASE.md`). P2-02 closed and on `main` (`2df8149`).
   **P2-03 (documents, cover, auto-fill, Sícala attachments) built** (S1–S8) and its review package

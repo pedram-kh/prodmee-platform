@@ -18,7 +18,34 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-17 (P2-03 reviewed and closed in docs; push held)
+### Close — 2026-11-18 (P2-03 closed; pushed, CI green)
+- Active phase: **2 — Slate**. **P2-03 closed** (documents, cover, auto-fill, Sícala attachments).
+  Next chunk: **P2-04** (buyers, pitches, share links, showcases), waiting for its inventory.
+- HEAD: `P2-03: CI green and close` on `chunk/p2-03-documents`, pushed. `main` was fast-forwarded to
+  it after a green CI run at that exact commit (TD-008). The code was green at `24a0275`
+  (https://github.com/pedram-kh/prodmee-platform/actions/runs/44210208825).
+- Review (`P2-03-review.md`): "Closed — approved"; change log "Landed".
+- Done:
+  - The walk, the re-walk and the second re-walk passed.
+  - CI was red at `4df9f1b`: a product race on the company. Fixed in `ebed584` and `78a6912`.
+  - The audit exception for GHSA-fc5q-39xc-vjpf (TD-006, reviewed by 2026-12-01).
+  - TD-061 and TD-062; PHASES v1.3 (P2-06 gains reading long documents).
+- Open threads:
+  - The P2-04 inventory.
+  - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
+  - Tech debt TD-054–TD-056, TD-058–TD-062; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: Claude writes the P2-04 inventory questions; Claude Code answers them read-only.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **A child component mounts before its parent:** anything a page needs from the shell (the
+    company) must be settled before navigation, in the router's guard, not in the shell's
+    `onMounted`.
+  - **Every way a session ends must forget every per-person store**, not only localStorage.
+  - **A spec that passes locally a dozen times can still race on CI:** test the real person's path
+    (a link, then sign-in), not the shortcut.
+
+### Previous close — 2026-11-17 (P2-03 reviewed and closed in docs; push held)
 - Active phase: **2 — Slate**. P2-02 on `main` (`2df8149`). **P2-03** walked and re-walked by
   Pedram. Re-walk fixes and the audit exception are built.
 - HEAD: `P2-03: review and close` on `chunk/p2-03-documents`, **not pushed**. Code: `87c97ef`
@@ -46,29 +73,4 @@ to `resumption-history.md`._
     repository's docs in the same turn.
   - **An auto-fill "reason" must name the cause:** a count limit and a size budget need their own
     reasons.
-
-### Previous close — 2026-11-17 (P2-03 walked; walk fixes built; re-walk pending; not pushed)
-- Active phase: **2 — Slate**. P2-02 on `main` (`2df8149`). **P2-03** built, walked by Pedram at
-  `3ff68af`, and walk fixes built.
-- HEAD: `P2-03: walk fixes, docs` on `chunk/p2-03-documents`, **not pushed**. The walk-fix code is
-  `344a40e`.
-- Review (`P2-03-review.md`): "Draft for Claude's review — walked, walk fixes, re-walk W1–W4
-  pending"; change log "Proposed".
-- Done:
-  - Rulings R1 (Office files read as text), R2 (live-ai not run for P2-03), R3 (paperclip in P2-06).
-  - W1–W4 in one commit; gate board 19 of 19 at `344a40e`; break-reverts 15 of 15.
-  - TD-057 closed; TD-060 opened.
-- Open threads:
-  - Pedram's re-walk of W1–W4 (`P2-03-walk.md`, end).
-  - Q-W5: an in-app viewer for expired links, the CDN, or the row as it is.
-  - Tech debt TD-054–TD-056, TD-058–TD-060; TD-047 → P2-06; twelve rows → the Staging phase.
-  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
-- Next: the re-walk, then Claude's clearance and Pedram's go to push.
-- Owed deploy steps: none (no environment yet)
-- Traps learned:
-  - **A modal panel treats a tap on a toast as a tap outside:** anything floating above a modal
-    must be excluded from its outside-interaction handler.
-  - **A break-revert planned before the board finds tests that cannot tell two rules apart** (the
-    per-part and total caps): plan the mutations first, then commit.
-  - **A computed `mask-image` drops the default `to bottom`:** match `linear-gradient(` only.
 
