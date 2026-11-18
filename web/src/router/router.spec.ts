@@ -189,3 +189,38 @@ describe('the route guard', () => {
     expect(createAppRouter({ gallery: true }).hasRoute('gallery')).toBe(true)
   })
 })
+
+// P2-04 (C3): a public share page in a signed-in browser never loads the company list.
+describe('public share pages', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+    vi.mocked(api.v1MeShow).mockReset()
+    vi.mocked(api.v1MeCompanies).mockReset()
+  })
+
+  it('open signed in without loading the company store', async () => {
+    setToken('uuid|prodmee_t')
+    vi.mocked(api.v1MeShow).mockResolvedValue({
+      status: 200,
+      data: { data: user },
+      headers: new Headers(),
+    } as Awaited<ReturnType<typeof api.v1MeShow>>)
+    const router = createAppRouter()
+
+    await router.push('/share/shr_' + 'a'.repeat(43))
+
+    expect(router.currentRoute.value.name).toBe('public-share')
+    expect(api.v1MeCompanies).not.toHaveBeenCalled()
+    expect(useCompanyStore().loaded).toBe(false)
+  })
+
+  it('open signed out, without going to login', async () => {
+    const router = createAppRouter()
+
+    await router.push('/share/shr_' + 'a'.repeat(43))
+
+    expect(router.currentRoute.value.name).toBe('public-share')
+    expect(api.v1MeShow).not.toHaveBeenCalled()
+  })
+})

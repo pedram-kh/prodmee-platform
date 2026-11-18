@@ -1406,7 +1406,8 @@
       "too_many_pixels": "This image is too large (at most 8,000 pixels a side).",
       "missing": "The file did not reach storage. Try again.",
       "failed": "The file was refused."
-    }
+    },
+    "clientVisible": "Client-visible"
   },
   "cover": {
     "title": "Cover",
@@ -1501,5 +1502,49 @@
       "emptyTitle": "No buyers yet",
       "emptyText": "Add the platforms, broadcasters and distributors you pitch to."
     }
+  },
+  "share": {
+    "open": "Share with client",
+    "title": "Share with a client",
+    "description": "A link to {title}'s one-pager. Anyone with the link can open it, without signing in.",
+    "seesTitle": "What the client sees",
+    "sees": "The title, format, genre, tagline, logline, concept, why now, references, cast and talent, language, episodes, territory, packaging, the cover, and your company's name and logo.",
+    "never": "Never the stage, origin, budget, notes, comments, checklist, people, partners, links or activity.",
+    "url": "Link",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyFailed": "The link could not be copied. Select it and copy it yourself.",
+    "preview": "Preview as the client",
+    "documents": "Share documents",
+    "documentsHint": "Clients will see and download the files in Pitch deck and Files (not your partners' uploads).",
+    "expiry": "Expires on",
+    "expiryHint": "Leave empty for no expiry. The link stops at the end of that day.",
+    "views": "Opened once · last {when} | Opened {count} times · last {when}",
+    "noViews": "Not opened yet",
+    "saved": "Share link updated.",
+    "loadFailed": "The share link could not be loaded.",
+    "off": "This project is not shared. Create a link to share it with a client.",
+    "create": "Create link",
+    "regenerate": "New link",
+    "regenerateTitle": "Make a new link?",
+    "regenerateConfirm": "The current link stops working at once. Anyone you sent it to will need the new one.",
+    "regenerated": "New link made. The old one no longer works.",
+    "revoke": "Stop sharing",
+    "revokeTitle": "Stop sharing?",
+    "revokeConfirm": "The link stops working at once.",
+    "revoked": "The project is no longer shared."
+  },
+  "publicShare": {
+    "sharedBy": "Shared by {company}",
+    "documents": "Documents",
+    "open": "Open",
+    "download": "Download",
+    "openFailed": "This document could not be opened. The page was refreshed.",
+    "unavailable": "This link is no longer available",
+    "unavailableText": "Ask the person who sent it for a new link.",
+    "loadFailed": "The page could not be loaded.",
+    "busy": "Too many requests. Wait a minute and try again.",
+    "retry": "Try again",
+    "footer": "Shared through Prodmee"
   }
 }

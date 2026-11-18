@@ -115,6 +115,7 @@ describe('ProjectPeople', () => {
         manageDocuments: false,
         removeCover: false,
         autofill: false,
+        share: false,
       },
     })
     const wrapper = mountUi(ProjectPeople, { props: { project } })
@@ -249,6 +250,7 @@ describe('ProjectPeople: grouped by company', () => {
         manageDocuments: false,
         removeCover: false,
         autofill: false,
+        share: false,
       },
     })
     const wrapper = mountUi(ProjectPeople, { props: { project } }, 'es')

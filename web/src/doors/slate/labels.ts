@@ -8,6 +8,9 @@ export interface Choice {
   hidden: boolean
 }
 
+/** What a label needs of a choice: the client's page has no option id (P2-04). */
+export type ChoiceLabel = Pick<Choice, 'code' | 'name'>
+
 const BUDGETS: Record<string, string> = {
   '0_1m': '$0–1M',
   '1_3m': '$1–3M',
@@ -30,9 +33,9 @@ export function useSlateLabels() {
   const { t } = useI18n()
   return {
     stage: (code: string) => t(`slate.stage.${code}`),
-    format: (choice: Choice | null | undefined) =>
+    format: (choice: ChoiceLabel | null | undefined) =>
       choice ? (choice.name ?? (choice.code ? t(`slate.format.${choice.code}`) : '')) : '',
-    genre: (choice: Choice | null | undefined) =>
+    genre: (choice: ChoiceLabel | null | undefined) =>
       choice ? (choice.name ?? (choice.code ? t(`slate.genre.${choice.code}`) : '')) : '',
     origin: (code: string) => t(`slate.origin.${code}`),
     budget: budgetLabel,

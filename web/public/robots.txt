@@ -1,0 +1,3 @@
+# Prodmee is never indexed (P2-04, DA-T8).
+User-agent: *
+Disallow: /

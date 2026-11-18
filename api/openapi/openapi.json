@@ -19087,6 +19087,9 @@
                             },
                             "autofill": {
                                 "type": "boolean"
+                            },
+                            "share": {
+                                "type": "boolean"
                             }
                         },
                         "required": [
@@ -19100,7 +19103,8 @@
                             "restore",
                             "manageDocuments",
                             "removeCover",
-                            "autofill"
+                            "autofill",
+                            "share"
                         ]
                     }
                 },
@@ -19622,6 +19626,40 @@
                 ],
                 "title": "ProjectResource"
             },
+            "PublicDocumentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "pages": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "size": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "pages",
+                    "size"
+                ],
+                "title": "PublicDocumentResource"
+            },
             "PublicProjectResource": {
                 "type": "object",
                 "properties": {
@@ -19759,7 +19797,9 @@
                     },
                     "documents": {
                         "type": "array",
-                        "items": {}
+                        "items": {
+                            "$ref": "#/components/schemas/PublicDocumentResource"
+                        }
                     },
                     "company": {
                         "type": "object",

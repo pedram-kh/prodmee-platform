@@ -107,12 +107,13 @@ describe('ProjectDocuments', () => {
     const wrapper = mountUi(ProjectDocuments, { props: { project: managed() } })
     await flushPromises()
 
+    // P2-04 (QA5): the two collections a client may see on a share page are marked.
     expect(wrapper.findAll('h3').map((h) => h.text())).toEqual([
-      'Pitch deck · 1',
+      'Pitch deck · 1 Client-visible',
       'Scripts · 1',
       'Series bible · 0',
       'Budget · 0',
-      'Files · 0',
+      'Files · 0 Client-visible',
     ])
     expect(wrapper.get('[data-test="document-d2"]').text()).toContain('Deck v2')
     expect(wrapper.get('[data-test="document-d2"]').text()).toContain(
@@ -138,6 +139,7 @@ describe('ProjectDocuments', () => {
 
     expect(wrapper.find('[data-test="documents-budget"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="documents-upload-scripts"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="documents-client-pitch_deck"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="document-remove"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="document-open"]').exists()).toBe(true)
   })

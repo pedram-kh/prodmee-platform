@@ -1406,7 +1406,8 @@
       "too_many_pixels": "Esta imagen es demasiado grande (como máximo 8000 píxeles por lado).",
       "missing": "El archivo no llegó al almacenamiento. Inténtalo de nuevo.",
       "failed": "El archivo fue rechazado."
-    }
+    },
+    "clientVisible": "Visible para el cliente"
   },
   "cover": {
     "title": "Portada",
@@ -1501,5 +1502,49 @@
       "emptyTitle": "Aún no hay compradores",
       "emptyText": "Añade las plataformas, cadenas y distribuidoras a las que presentas."
     }
+  },
+  "share": {
+    "open": "Compartir con cliente",
+    "title": "Compartir con un cliente",
+    "description": "Un enlace al one-pager de {title}. Cualquiera con el enlace puede abrirlo sin iniciar sesión.",
+    "seesTitle": "Lo que ve el cliente",
+    "sees": "El título, formato, género, tagline, logline, concepto, por qué ahora, referencias, reparto y talento, idioma, episodios, territorio, packaging, la portada y el nombre y logo de tu empresa.",
+    "never": "Nunca la etapa, el origen, el presupuesto, las notas, los comentarios, el checklist, las personas, los socios, los enlaces ni la actividad.",
+    "url": "Enlace",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado.",
+    "copyFailed": "No se pudo copiar el enlace. Selecciónalo y cópialo tú.",
+    "preview": "Ver como el cliente",
+    "documents": "Compartir documentos",
+    "documentsHint": "Los clientes verán y descargarán los archivos de Pitch deck y Archivos (no lo que suban tus socios).",
+    "expiry": "Caduca el",
+    "expiryHint": "Déjalo vacío para que no caduque. El enlace deja de funcionar al final de ese día.",
+    "views": "Abierto una vez · última {when} | Abierto {count} veces · última {when}",
+    "noViews": "Aún no se ha abierto",
+    "saved": "Enlace actualizado.",
+    "loadFailed": "No se pudo cargar el enlace.",
+    "off": "Este proyecto no está compartido. Crea un enlace para compartirlo con un cliente.",
+    "create": "Crear enlace",
+    "regenerate": "Enlace nuevo",
+    "regenerateTitle": "¿Crear un enlace nuevo?",
+    "regenerateConfirm": "El enlace actual deja de funcionar al instante. Quien lo tenga necesitará el nuevo.",
+    "regenerated": "Enlace nuevo creado. El anterior ya no funciona.",
+    "revoke": "Dejar de compartir",
+    "revokeTitle": "¿Dejar de compartir?",
+    "revokeConfirm": "El enlace deja de funcionar al instante.",
+    "revoked": "El proyecto ya no está compartido."
+  },
+  "publicShare": {
+    "sharedBy": "Compartido por {company}",
+    "documents": "Documentos",
+    "open": "Abrir",
+    "download": "Descargar",
+    "openFailed": "No se pudo abrir el documento. La página se actualizó.",
+    "unavailable": "Este enlace ya no está disponible",
+    "unavailableText": "Pide un enlace nuevo a quien te lo envió.",
+    "loadFailed": "No se pudo cargar la página.",
+    "busy": "Demasiadas solicitudes. Espera un minuto y vuelve a intentarlo.",
+    "retry": "Reintentar",
+    "footer": "Compartido a través de Prodmee"
   }
 }

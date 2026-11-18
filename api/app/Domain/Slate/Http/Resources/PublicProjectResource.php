@@ -4,6 +4,7 @@ namespace App\Domain\Slate\Http\Resources;
 
 use App\Domain\Slate\Services\PublicProject;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -16,7 +17,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class PublicProjectResource extends JsonResource
 {
-    /** @return array{id: string, title: string, format: array{code: string|null, name: string|null}|null, genre: array{code: string|null, name: string|null}|null, tagline: string|null, logline: string|null, concept: string|null, whyNow: string|null, references: string|null, participants: string|null, language: string|null, episodes: string|null, territory: string|null, packaging: string|null, cover: array{card: string, hero: string}|null, documents: list<array{id: string, name: string, kind: string, pages: int|null, size: int|null}>, company: array{name: string, logo: array{sm: string, lg: string}|null}} */
+    /** @return array{id: string, title: string, format: array{code: string|null, name: string|null}|null, genre: array{code: string|null, name: string|null}|null, tagline: string|null, logline: string|null, concept: string|null, whyNow: string|null, references: string|null, participants: string|null, language: string|null, episodes: string|null, territory: string|null, packaging: string|null, cover: array{card: string, hero: string}|null, documents: AnonymousResourceCollection, company: array{name: string, logo: array{sm: string, lg: string}|null}} */
     public function toArray(Request $request): array
     {
         $page = $this->resource;
@@ -40,13 +41,10 @@ final class PublicProjectResource extends JsonResource
             'territory' => $p->territory,
             'packaging' => $p->packaging,
             'cover' => $page->cover === null ? null : ['card' => $page->cover->sm, 'hero' => $page->cover->lg],
-            'documents' => array_map(fn (array $d) => [
-                'id' => $d['document']->id,
-                'name' => $d['document']->label ?? $d['file']->originalName ?? 'document',
-                'kind' => DocumentResource::KINDS[$d['file']->mimeType] ?? 'file',
-                'pages' => $d['file']->pages,
-                'size' => $d['file']->sizeBytes,
-            ], $page->documents),
+            'documents' => PublicDocumentResource::collection(array_map(
+                fn (array $d) => new PublicDocumentView($d['document']->id, $d['document']->label ?? $d['file']->originalName ?? 'document', DocumentResource::KINDS[$d['file']->mimeType] ?? 'file', $d['file']->pages, $d['file']->sizeBytes),
+                $page->documents,
+            )),
             'company' => $page->company,
         ];
     }

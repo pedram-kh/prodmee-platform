@@ -1075,6 +1075,7 @@ export type ProjectDetailResourceCan = {
   manageDocuments: boolean
   removeCover: boolean
   autofill: boolean
+  share: boolean
 }
 
 export interface ProjectDetailResource {
@@ -1406,6 +1407,16 @@ export interface ProjectResource {
   archivedAt: string | null
 }
 
+export interface PublicDocumentResource {
+  id: string
+  name: string
+  kind: string
+  /** @nullable */
+  pages: number | null
+  /** @nullable */
+  size: number | null
+}
+
 /**
  * @nullable
  */
@@ -1477,7 +1488,7 @@ export interface PublicProjectResource {
   packaging: string | null
   /** @nullable */
   cover: PublicProjectResourceCover
-  documents: unknown[]
+  documents: PublicDocumentResource[]
   company: PublicProjectResourceCompany
 }
 

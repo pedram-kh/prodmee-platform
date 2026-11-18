@@ -51,6 +51,10 @@ interface CollectionMeta {
 }
 const documents = ref<DocumentResource[]>([])
 const collections = ref<CollectionMeta[]>([])
+// P2-04 (QA5 = A): the collections a client sees on a share page when documents are shared; marked
+// for the project's own company only.
+const CLIENT_VISIBLE = ['pitch_deck', 'general']
+const ownCompany = computed(() => props.project.audience === 'internal' && !props.project.sharedBy)
 const perCollection = ref(20)
 const state = ref<'loading' | 'ready' | 'error'>('loading')
 const uploadingTo = ref<string | null>(null)
@@ -225,6 +229,12 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
       <div class="docs__collection-head">
         <h3 class="docs__collection-title">
           {{ t(`documents.collections.${c.key}`) }} · {{ inCollection(c.key).length }}
+          <PmBadge
+            v-if="ownCompany && CLIENT_VISIBLE.includes(c.key)"
+            tone="ok"
+            :data-test="`documents-client-${c.key}`"
+            >{{ t('documents.clientVisible') }}</PmBadge
+          >
         </h3>
         <label
           v-if="manage && inCollection(c.key).length < perCollection"
@@ -429,6 +439,10 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
   gap: var(--sp-3);
 }
 .docs__collection-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
   margin: 0;
   color: var(--text);
   font-size: var(--fs-md);

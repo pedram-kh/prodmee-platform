@@ -1,0 +1,169 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+
+import type { PublicProjectResource } from '@/api/generated/prodmee'
+import { publicShare, publicShareDocumentUrl } from '@/api/publicFetch'
+import { setCompany, setToken } from '@/api/session'
+import { createAppI18n } from '@/i18n'
+import { useCompanyStore } from '@/shared/company/companyStore'
+import { expectNoA11yViolations } from '@/test/axe'
+import { mountUi, testRouter } from '@/test/mount'
+import PublicSharePage from './PublicSharePage.vue'
+
+/* P2-04: the client's page for a shared project (QA1, D-A3, D-A4) and C3's headers. */
+
+const TOKEN = 'shr_' + 'a'.repeat(43)
+const page = (over: Partial<PublicProjectResource> = {}): PublicProjectResource => ({
+  id: 'p1',
+  title: 'Costa Norte',
+  format: { code: 'series', name: null },
+  genre: { code: null, name: 'Coastal noir' },
+  tagline: 'A coast that keeps its secrets.',
+  logline: 'A fisherman finds a boat.',
+  concept: 'Eight episodes.',
+  whyNow: null,
+  references: 'Broadchurch, Fariña',
+  participants: null,
+  language: 'Spanish',
+  episodes: '8 × 50',
+  territory: 'Spain',
+  packaging: null,
+  cover: null,
+  documents: [],
+  company: { name: 'Gullio Films', logo: null },
+  ...over,
+})
+
+const fetchMock = vi.fn()
+function answer(status: number, body?: unknown): Response {
+  return new Response(body === undefined ? '' : JSON.stringify(body), { status })
+}
+
+async function mountPage(locale: 'en' | 'es' = 'en') {
+  const router = testRouter()
+  router.addRoute({ path: '/share/:token', name: 'public-share', component: PublicSharePage })
+  await router.push(`/share/${TOKEN}`)
+  const wrapper = mountUi(
+    PublicSharePage,
+    { global: { plugins: [createAppI18n(locale), router] } },
+    locale,
+  )
+  await flushPromises()
+  return wrapper
+}
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  localStorage.clear()
+  setActivePinia(createPinia())
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('C3: public requests', () => {
+  it('carry no Authorization and no X-Company in a signed-in browser', async () => {
+    setToken('uuid|prodmee_t')
+    setCompany('0192f0c8-0000-7000-8000-00000000000a')
+    fetchMock.mockResolvedValue(answer(200, { data: page() }))
+
+    await publicShare(TOKEN)
+    fetchMock.mockResolvedValue(answer(200, { data: { url: 'https://s3/x', expiresAt: 'z' } }))
+    await publicShareDocumentUrl(TOKEN, 'd1', true)
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    for (const [url, init] of fetchMock.mock.calls as [string, RequestInit][]) {
+      const headers = init.headers as Headers
+      expect(url).toContain('/api/v1/public/share/')
+      expect(headers.has('Authorization')).toBe(false)
+      expect(headers.has('X-Company')).toBe(false)
+      expect(init.credentials).toBe('omit')
+    }
+    expect(JSON.parse(String((fetchMock.mock.calls[1] as [string, RequestInit])[1].body))).toEqual({
+      download: true,
+    })
+  })
+
+  it('never loads the company store on the page', async () => {
+    setToken('uuid|prodmee_t')
+    fetchMock.mockResolvedValue(answer(200, { data: page() }))
+
+    await mountPage()
+
+    expect(useCompanyStore().loaded).toBe(false)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the client page', () => {
+  it('shows the company, the one-pager and no internal fields', async () => {
+    fetchMock.mockResolvedValue(answer(200, { data: page() }))
+
+    const wrapper = await mountPage()
+
+    expect(wrapper.get('[data-test="public-company"]').text()).toBe('Gullio Films')
+    const sheet = wrapper.get('[data-test="public-one-pager"]').text()
+    expect(sheet).toContain('Costa Norte')
+    expect(sheet).toContain('Series · Coastal noir')
+    expect(sheet).toContain('A coast that keeps its secrets.')
+    expect(wrapper.text()).not.toMatch(/Stage|Budget|Notes/)
+    expect(wrapper.find('[data-test="public-documents"]').exists()).toBe(false)
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('lists shared documents; PDFs open, every file downloads, through the public endpoint', async () => {
+    fetchMock.mockResolvedValueOnce(
+      answer(200, {
+        data: page({
+          documents: [
+            { id: 'd1', name: 'Deck.pdf', kind: 'pdf', pages: 12, size: 2_400_000 },
+            { id: 'd2', name: 'Sheet.docx', kind: 'word', pages: null, size: 30_000 },
+          ],
+        }),
+      }),
+    )
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const wrapper = await mountPage()
+
+    const rows = wrapper.findAll('li[data-test^="public-document-"]')
+    expect(rows.map((r) => r.text())).toEqual([
+      expect.stringContaining('PDF · 12 pages · 2.3 MB'),
+      expect.stringContaining('DOC · 29 KB'),
+    ])
+    expect(rows[1]?.find('[data-test="public-document-open"]').exists()).toBe(false)
+
+    fetchMock.mockResolvedValueOnce(
+      answer(200, { data: { url: 'https://s3/deck', expiresAt: 'z' } }),
+    )
+    await rows[0]?.get('[data-test="public-document-open"]').trigger('click')
+    await flushPromises()
+    expect(open).toHaveBeenCalledWith('https://s3/deck', '_blank', 'noopener')
+    expect((fetchMock.mock.calls[1] as [string])[0]).toContain(
+      `/public/share/${TOKEN}/documents/d1/url`,
+    )
+  })
+
+  it('D-A4: a 404 says the link is no longer available, in Spanish too', async () => {
+    fetchMock.mockResolvedValue(answer(404, { error: { code: 'link_unavailable' } }))
+
+    const wrapper = await mountPage('es')
+
+    expect(wrapper.get('[data-test="public-unavailable"]').text()).toContain(
+      'Este enlace ya no está disponible',
+    )
+    expect(wrapper.find('[data-test="public-company"]').exists()).toBe(false)
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('a 429 or no answer offers a retry', async () => {
+    fetchMock.mockResolvedValueOnce(answer(429, { error: { code: 'rate_limited' } }))
+    const wrapper = await mountPage()
+    expect(wrapper.get('[data-test="public-error"]').text()).toContain('Too many requests')
+
+    fetchMock.mockResolvedValueOnce(answer(200, { data: page() }))
+    await wrapper.get('[data-test="public-retry"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-test="public-one-pager"]').text()).toContain('Costa Norte')
+  })
+})

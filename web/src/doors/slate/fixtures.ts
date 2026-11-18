@@ -57,6 +57,7 @@ export function detail(overrides: Partial<ProjectDetailResource> = {}): ProjectD
       manageDocuments: false,
       removeCover: false,
       autofill: false,
+      share: false,
     },
     ...overrides,
   } as ProjectDetailResource

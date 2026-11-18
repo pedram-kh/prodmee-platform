@@ -75,6 +75,7 @@ const shared = () =>
       manageDocuments: false,
       removeCover: false,
       autofill: false,
+      share: false,
     },
   })
 
