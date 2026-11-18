@@ -1420,7 +1420,8 @@
       "missing": "El archivo no llegó al almacenamiento. Inténtalo de nuevo.",
       "failed": "El archivo fue rechazado."
     },
-    "clientVisible": "Visible para el cliente"
+    "clientVisible": "Visible para el cliente",
+    "internal": "Interno"
   },
   "cover": {
     "title": "Portada",

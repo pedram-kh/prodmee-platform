@@ -51,8 +51,8 @@ interface CollectionMeta {
 }
 const documents = ref<DocumentResource[]>([])
 const collections = ref<CollectionMeta[]>([])
-// P2-04 (QA5 = A): the collections a client sees on a share page when documents are shared; marked
-// for the project's own company only.
+// P2-04 (QA5 = A): the collections a client sees on a share page when documents are shared are
+// "Client-visible", the others "Internal"; marked for the project's own company only.
 const CLIENT_VISIBLE = ['pitch_deck', 'general']
 const ownCompany = computed(() => props.project.audience === 'internal' && !props.project.sharedBy)
 const perCollection = ref(20)
@@ -235,6 +235,9 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
             :data-test="`documents-client-${c.key}`"
             >{{ t('documents.clientVisible') }}</PmBadge
           >
+          <PmBadge v-else-if="ownCompany" :data-test="`documents-internal-${c.key}`">{{
+            t('documents.internal')
+          }}</PmBadge>
         </h3>
         <label
           v-if="manage && inCollection(c.key).length < perCollection"

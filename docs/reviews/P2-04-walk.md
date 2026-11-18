@@ -1,0 +1,127 @@
+# P2-04 walk — sales, share links, showcases
+
+Status: **For walking** · 2026-11-18 · Written by: Claude Code · Branch `chunk/p2-04-sales-share`,
+not pushed (A-S1…A-S6 `84cf8c2`…`d275e25`, A-S7 the e2e and this package).
+
+PROD-DATA RISK: NONE. Local stack only. `php artisan migrate` on your dev database adds five empty
+tables (`buyers`, `pitches`, `project_share_links`, `showcases`, `showcase_projects`); no existing
+row is written.
+
+## Before you start: the tabs
+
+Stop the API, Horizon and web tabs that are running from P2-03 (Ctrl-C in each), then start them
+again from this branch. One command per Terminal tab:
+
+1. Services (any tab, once):
+   ```bash
+   cd ~/Desktop/PROJECT/Gullio/prodmee-platform && git checkout chunk/p2-04-sales-share && docker compose up -d --wait
+   ```
+2. Migrate your dev database (you run this: it reads your `api/.env`):
+   ```bash
+   cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan migrate
+   ```
+3. Tab "API":
+   ```bash
+   cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan serve --port=8010
+   ```
+4. Tab "Horizon" (the worker checks every uploaded document):
+   ```bash
+   cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && php artisan horizon
+   ```
+5. Tab "Web":
+   ```bash
+   cd ~/Desktop/PROJECT/Gullio/prodmee-platform/web && nvm use && npm ci && npm run dev
+   ```
+
+Then open http://localhost:5180.
+
+## People and browsers
+
+- **Acme Films:** an **owner** (you), an **admin**, a **member on the project** you will share, a
+  **member not on it**, and an **external on it**.
+- **A partner company:** a **read partner** and an **edit partner** on one Acme project (as in P2-02;
+  or one partner company whose access you switch between Can read and Can edit).
+- **Two browsers for the client's pages:** one **not signed in** (a private window), and your own
+  **signed-in** browser.
+- Walk on **desktop and phone** (the browser's phone view, 375 px) and in **English and Spanish**
+  (the language buttons on the client's page; your account language in the app).
+
+## Sample files
+
+Use only these (never a real client's script):
+- `api/tests/Fixtures/documents/one-pager.pdf` (a two-page PDF): upload into **Pitch deck**.
+- `api/tests/Fixtures/images/logo.png`: upload into **Files** (and as the company logo if you have
+  none, so the client's page shows it).
+- `api/tests/Fixtures/images/wide.png`: the project's **cover**.
+- A CSV you make yourself, `budget.csv`, with two lines (`item,amount` and `Cast,120000`): upload
+  into **Budget**.
+
+## Sales (S)
+
+| # | As | What to do | What should happen |
+|---|---|---|---|
+| S1 | Owner | Sidebar → **Sales** | Three tabs: Pipeline, Buyers, Showcases. The pipeline has six columns (Preparing, Sent, In review, Negotiation, Closed, Passed / No) |
+| S2 | Owner | Buyers → New buyer: "Netflix", contact, role, territory, notes; Save | Listed. A second "netflix" (any case) is refused: "A buyer with this name already exists." |
+| S3 | Owner | Pipeline → New pitch: a project, Netflix, status Preparing; Save. Another pitch for a second project | Both cards in Preparing, each naming its project and buyer |
+| S4 | Owner | Drag one card to Sent (desktop); on the phone use the card's status menu | It moves; reload: it stays. Company activity: "moved the pitch Costa Norte → Netflix from Preparing to Sent" |
+| S5 | Owner | Filter by project, then by buyer | Only the matching cards |
+| S6 | Owner | Buyers → open Netflix → Delete | Refused: "This buyer has pitches. Move or delete them first." Delete a buyer with no pitch: gone |
+| S7 | Member on one project | Sales | Only the pitch of the project they are on; the buyer list in full, each buyer counting only the pitches they see |
+| S8 | Member | Open a buyer | No Delete (owners and admins only) |
+| S9 | External | Sales is not in the sidebar; paste `/sales` | Sent home |
+| S10 | Read or edit partner (in their own company) | Sales | Their own company's sales only: nothing of Acme's |
+
+## Share a project (L)
+
+Prepare the project first: a tagline, a logline, a concept; **notes** "Internal note"; a budget band;
+the cover `wide.png`; `one-pager.pdf` in Pitch deck, `logo.png` in Files, `budget.csv` in Budget.
+
+| # | As | What to do | What should happen |
+|---|---|---|---|
+| L1 | Owner | The Documents panel | **"Client-visible"** on Pitch deck and Files; **"Internal"** on Scripts, Series bible and Budget |
+| L2 | Owner | **Share with client** (project header) | The dialog lists what the client sees and what never ("Never the stage, origin, budget, notes…"); "not shared" and **Create link** |
+| L3 | Owner | Create link | The link, **Copy link**, **Preview as the client**; **Share documents** is **Off**, with "Clients will see and download the files in Pitch deck and Files (not your partners' uploads)."; "Expires on" empty; "Not opened yet" |
+| L4 | Owner | Copy link; paste it in the **signed-out** browser | The company's name and logo, the one-pager (cover, tagline, concept…), **no** stage, budget or notes, **no documents**. "Shared through Prodmee" at the foot |
+| L5 | Owner | Turn **Share documents** on; reload the client's page | Documents: one-pager.pdf and logo.png; **not** budget.csv. Open the PDF (new tab), Download it. After a minute a copied file link has expired |
+| L6 | Owner | Reload the dialog | "Opened N times · last …" (no names, no places) |
+| L7 | Owner | Set **Expires on** to tomorrow; then clear it | Saved each time ("Share link updated."); the client's page keeps working |
+| L8 | Owner | Open the link in your **own signed-in** browser | The same client's page, not the app; your sidebar does not appear |
+| L9 | Owner | **New link** → confirm | The link changes. The old link in the signed-out browser: **"This link is no longer available"** |
+| L10 | Owner | **Stop sharing** → confirm | The client's page: "no longer available". The dialog: not shared, Create link |
+| L11 | Owner | Share again; **archive** the project | The client's page: "no longer available". Restore it: the page is back |
+| L12 | Admin | Share with client | Allowed (as the owner) |
+| L13 | Member on the project | Share with client | Allowed |
+| L14 | Member not on the project | Paste the project's address | "This project is not here" (nothing to share) |
+| L15 | External on the project | Open it | **No Share with client**; no "Client-visible" or "Internal" badges |
+| L16 | Read partner, edit partner | Open the shared project | **No Share with client**. An edit partner's upload into Pitch deck never appears on the client's page (L5) |
+| L17 | Anyone | The client's page in Spanish (language buttons) | Every word in Spanish, "Este enlace ya no está disponible" when it stops |
+| L18 | Owner | Company activity | "shared … with a link", "changed the share link", "made a new share link", "stopped sharing"; never the link itself |
+
+## Showcases (W)
+
+| # | As | What to do | What should happen |
+|---|---|---|---|
+| W1 | Owner | Sales → Showcases → New showcase: a title, a note, tick two projects (the order you tick is the order shown), Save | Listed with its projects "A · B"; Share documents off |
+| W2 | Owner | **Preview** (or copy) → open in the signed-out browser | The title and note, the company, two cards in order; no stage, budget or notes |
+| W3 | Client | Open a card | That project's one-pager; **Back to the showcase**. Documents only after you turn Share documents on in the showcase (Edit) |
+| W4 | Owner | Edit: drop one project; Save | The client's page shows one card. Archive the remaining project: "no longer available" |
+| W5 | Owner | New link → confirm; Delete → confirm | Each time the old link says "no longer available" |
+| W6 | Member on project A only | Showcases | Only showcases whose projects they all see. Owner's showcase with A and B: **not listed**. Creating one with A: allowed |
+| W7 | External, partners | Showcases | Not offered (no Sales); a partner sees only its own company's |
+
+## Phone and languages
+
+| # | What to do | What should happen |
+|---|---|---|
+| P1 | Every page above at 375 px | No sideways scroll; dialogs fit; on the project page the Share button is an icon |
+| P2 | The client's pages at 375 px | The one-pager and cards in one column; Open and Download reachable |
+| P3 | Spanish throughout | Ventas, Embudo, Compradores, Showcases, "Compartir con cliente", "Visible para el cliente", "Interno" |
+
+## Sícala
+
+No Sícala tool changed in P2-04 (DA-T16): sales, share links and showcases are not tools.
+Nothing to walk for Sícala in this chunk.
+
+## Findings
+
+(Pedram's notes here.)

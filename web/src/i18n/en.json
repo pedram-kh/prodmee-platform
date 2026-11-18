@@ -1420,7 +1420,8 @@
       "missing": "The file did not reach storage. Try again.",
       "failed": "The file was refused."
     },
-    "clientVisible": "Client-visible"
+    "clientVisible": "Client-visible",
+    "internal": "Internal"
   },
   "cover": {
     "title": "Cover",

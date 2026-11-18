@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1.9 · 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v2.0 · 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -49,7 +49,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-059 | No total storage quota per company | open | Staging phase (real storage costs), or any company above 20 GB |
 | TD-060 | An expired document link shows the storage's raw XML error | open | Staging phase (a CDN in front of storage; Q-W5 ruled 2026-11-17: wait) |
 | TD-061 | No cost note for large documents in Sícala | open | P2-06, with Sícala's usage screens |
-| TD-062 | A project link does not say which company it belongs to | open | P2-04 (links leave the app) |
+| TD-062 | A project link does not say which company it belongs to | open | the first chunk that mails a project link (DA-T15) |
 
 ## Entry template
 
@@ -711,7 +711,9 @@ a ritual that was skipped, named.
 - Risk: confusing for people in several companies (owners of more than one, partners), who must
   switch company first; nothing is shown that they may not see.
 - Mitigation today: the "not here" page and the company switcher.
-- Triggered by: P2-04 (links leave the app: share links, emails).
+- Triggered by: the first chunk that mails a project link to a person (re-pointed 2026-11-18 by
+  DA-T15). P2-04's share links and showcases do not trigger it: they are public pages that need no
+  company and no sign-in, and they never link into the app (QA6 = A).
 - Resolution: links carry the company (or the project resolves it for a person who is a member),
   and the app switches to it before opening the project, saying so.
 - Owner: Claude Code
