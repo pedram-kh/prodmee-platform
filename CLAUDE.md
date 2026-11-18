@@ -42,6 +42,12 @@ features from later phases, even if they look easy.
   and the deploy-log entry draft. Then **stop** and wait for clearance.
 - **Build** sub-step by sub-step, keeping every gate green. If you find a data risk the plan did not
   declare, stop and report it.
+- **Before a walk** (Pedram's standing rule, 2026-11-18; `PROCESS.md` §3): start the services, run
+  `php artisan migrate` on the dev database (structure only; report the migrations and that no row
+  was written), start the API (8010), Horizon and the web (5180) on the walk's code, check each
+  answers, and report the URLs and the restart commands. Never create, change or delete data in the
+  dev database or its bucket: Pedram sets up people and projects himself. Until the walk ends, no
+  branch switch, file change or test run on 8010, 5180 or the dev database.
 - **Review package:** draft `<chunk>-review.md` and `<chunk>-break-reverts.md` with real outputs.
 - **Commits:** a feature commit, then a docs commit (change log Landed, tech-debt rows, resumption
   Part 2, deploy-log PENDING if owed). Do not push until told.
@@ -141,6 +147,8 @@ migrations are always an explicit step, never on boot. `main` moves only by fast
 ## 8. Never
 
 - Push without clearance, or deploy anything
+- Write data to Pedram's dev database or its storage bucket (the migration's structure is the one
+  change allowed, before a walk)
 - Edit `.env`, secrets or Terraform state by script
 - Write data in a migration
 - Mark something "passed" that you did not run

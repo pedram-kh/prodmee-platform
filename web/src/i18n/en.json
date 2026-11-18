@@ -1516,7 +1516,11 @@
       "pitchesWith": "No pitches you can see | {count} pitch you can see | {count} pitches you can see",
       "emptyTitle": "No buyers yet",
       "emptyText": "Add the platforms, broadcasters and distributors you pitch to."
-    }
+    },
+    "buyersCount": "{count} buyer | {count} buyers",
+    "showcasesCount": "{count} showcase | {count} showcases",
+    "strip": "Jump to a status",
+    "region": "Sales pipeline"
   },
   "share": {
     "open": "Share with client",
@@ -1573,7 +1577,7 @@
     "note": "Note",
     "noteHint": "Shown under the title, up to 500 characters.",
     "projects": "Projects",
-    "projectsHint": "In the order you tick them. Only your company's own live projects.",
+    "projectsHint": "Type to find a project. They show in the order you choose them. Only your company's own live projects.",
     "saved": "Showcase saved.",
     "projectRefused": "One of these projects cannot be added (archived, or not one you see).",
     "loadFailed": "Showcases could not be loaded.",
@@ -1586,5 +1590,10 @@
     "deleteTitle": "Delete this showcase?",
     "deleteConfirm": "{title} stops working at once for everyone who has the link.",
     "deleted": "Showcase deleted."
+  },
+  "combo": {
+    "showOptions": "Show the options",
+    "noMatches": "No matches",
+    "search": "Type to search"
   }
 }

@@ -15,6 +15,7 @@ import {
 import { errorCode } from '@/api/errors'
 import {
   PmButton,
+  PmCombobox,
   PmDialog,
   PmField,
   PmInput,
@@ -29,6 +30,7 @@ import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 /*
  * A pitch (prototype 1900–1994; P2-04, QA12): a project, a buyer (or "+ Add new buyer…"), the
  * status, the last contact date and "Next step / notes". On an existing pitch: save and delete.
+ * Walk F6: the project and the buyer are searchable (PmCombobox): a company has many of each.
  */
 const open = defineModel<boolean>('open', { required: true })
 const props = defineProps<{
@@ -158,10 +160,20 @@ async function remove(): Promise<void> {
         :error="fields.error('projectId')"
         required
       >
-        <PmSelect v-model="form.projectId" :options="projectOptions" data-test="pitch-project" />
+        <PmCombobox
+          v-model="form.projectId"
+          :options="projectOptions"
+          :placeholder="t('combo.search')"
+          data-test="pitch-project"
+        />
       </PmField>
       <PmField :label="t('sales.pitch.buyer')" :error="fields.error('buyerId')" required>
-        <PmSelect v-model="form.buyerId" :options="buyerOptions" data-test="pitch-buyer" />
+        <PmCombobox
+          v-model="form.buyerId"
+          :options="buyerOptions"
+          :placeholder="t('combo.search')"
+          data-test="pitch-buyer"
+        />
       </PmField>
       <PmField
         v-if="form.buyerId === NEW"

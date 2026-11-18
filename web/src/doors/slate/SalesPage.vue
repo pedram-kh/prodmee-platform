@@ -17,16 +17,17 @@ import {
 import { useCompanyStore } from '@/shared/company/companyStore'
 import {
   PmButton,
+  PmCombobox,
   PmEmptyState,
   PmLiveRegion,
   PmPageHeader,
-  PmSelect,
   PmSkeleton,
   PmTabs,
   useToast,
   type SelectOption,
 } from '@/shared/design-system'
 import BuyerDialog from './BuyerDialog.vue'
+import FilterBar from './FilterBar.vue'
 import PitchDialog from './PitchDialog.vue'
 import SalesBoard from './SalesBoard.vue'
 import ShowcasesPanel from './ShowcasesPanel.vue'
@@ -35,6 +36,16 @@ import ShowcasesPanel from './ShowcasesPanel.vue'
  * Sales (prototype 1867–2053; P2-04, QA2, QA3, QA12): the pipeline of pitches by status and the
  * buyers. The company's own people only: an external or a partner company never reaches it (the
  * navigation hides it; opened by address, the page sends them home, and the API answers 403).
+ *
+ * P2-04 walk:
+ * - F1: the pipeline always shows its six columns; with no pitch, a hint and New pitch sit above it.
+ * - F2: the page fills the viewport (route meta `fill`) and the board takes the height left; the
+ *   buyers and showcases tabs scroll inside themselves.
+ * - F3: the filters are the Board's filter bar (FilterBar): side by side, Clear, "N shown".
+ * - F4: each tab's primary action (New pitch, New buyer, New showcase) is the header's button, in
+ *   the same place on every tab, as New project on the Board; an empty tab repeats it under its text.
+ * - F5: the header's count follows the tab.
+ * - F6: the filters are searchable (PmCombobox), for a company with a hundred projects.
  */
 const STATUSES = ['preparing', 'sent', 'in_review', 'negotiation', 'closed', 'passed']
 const { t } = useI18n()
@@ -60,6 +71,7 @@ const pitches = ref<PitchResource[]>([])
 const buyers = ref<BuyerResource[]>([])
 const projects = ref<ProjectResource[]>([])
 const loading = ref(true)
+const loaded = ref(false)
 const announcement = ref('')
 const filterProject = ref('')
 const filterBuyer = ref('')
@@ -71,6 +83,10 @@ const shown = computed(() =>
       (!filterBuyer.value || p.buyer.id === filterBuyer.value),
   ),
 )
+function clearFilters(): void {
+  filterProject.value = ''
+  filterBuyer.value = ''
+}
 const projectFilter = computed<SelectOption[]>(() => [
   { value: '', label: t('sales.filters.allProjects') },
   ...projects.value.map((p) => ({ value: p.id, label: p.title })),
@@ -93,6 +109,7 @@ async function load(): Promise<void> {
   // Only the company's own projects can be pitched (QA3 = B): not those shared by a partner.
   if (pr.status === 200) projects.value = pr.data.data.filter((x) => x.audience === 'internal')
   loading.value = false
+  loaded.value = true
 }
 onMounted(load)
 watch(() => company.activeId, load)
@@ -126,14 +143,23 @@ function openBuyer(buyer: BuyerResource | null): void {
   buyerOpen.value = true
 }
 const pitchesOf = (buyer: BuyerResource) => pitches.value.filter((p) => p.buyer.id === buyer.id)
+
+const showcases = ref<InstanceType<typeof ShowcasesPanel> | null>(null)
+const showcaseCount = ref(0)
+const count = computed(() => {
+  if (tab.value === 'buyers') {
+    return t('sales.buyersCount', { count: buyers.value.length }, buyers.value.length)
+  }
+  if (tab.value === 'showcases') {
+    return t('sales.showcasesCount', { count: showcaseCount.value }, showcaseCount.value)
+  }
+  return t('sales.count', { count: pitches.value.length }, pitches.value.length)
+})
 </script>
 
 <template>
   <div class="sales">
-    <PmPageHeader
-      :title="t('sales.title')"
-      :count="t('sales.count', { count: pitches.length }, pitches.length)"
-    >
+    <PmPageHeader :title="t('sales.title')" :count="count">
       <template #actions>
         <PmButton
           v-if="tab === 'pipeline'"
@@ -152,77 +178,112 @@ const pitchesOf = (buyer: BuyerResource) => pitches.value.filter((p) => p.buyer.
           @click="openBuyer(null)"
           >{{ t('sales.buyers.new') }}</PmButton
         >
+        <PmButton
+          v-else
+          variant="primary"
+          :icon="Plus"
+          :disabled="projects.length === 0"
+          data-test="new-showcase"
+          @click="showcases?.edit(null)"
+          >{{ t('showcases.new') }}</PmButton
+        >
       </template>
     </PmPageHeader>
-    <PmSkeleton v-if="loading" :lines="4" />
-    <PmTabs v-else v-model="tab" :tabs="tabs" :label="t('sales.title')">
+    <PmSkeleton v-if="loading && !loaded" :lines="4" />
+    <PmTabs v-else v-model="tab" :tabs="tabs" :label="t('sales.title')" fill>
       <template #pipeline>
-        <div class="sales__filters">
-          <PmSelect
-            v-model="filterProject"
-            size="sm"
-            :options="projectFilter"
-            :aria-label="t('sales.filters.project')"
-            data-test="sales-filter-project"
-          />
-          <PmSelect
-            v-model="filterBuyer"
-            size="sm"
-            :options="buyerFilter"
-            :aria-label="t('sales.filters.buyer')"
-            data-test="sales-filter-buyer"
+        <div class="sales__pane">
+          <FilterBar
+            :shown="shown.length"
+            test-prefix="sales-filter"
+            data-test="sales-filters"
+            @clear="clearFilters"
+          >
+            <PmCombobox
+              v-model="filterProject"
+              fit
+              :options="projectFilter"
+              :aria-label="t('sales.filters.project')"
+              data-test="sales-filter-project"
+            />
+            <PmCombobox
+              v-model="filterBuyer"
+              fit
+              :options="buyerFilter"
+              :aria-label="t('sales.filters.buyer')"
+              data-test="sales-filter-buyer"
+            />
+          </FilterBar>
+          <div v-if="pitches.length === 0" class="sales__hint" data-test="sales-empty">
+            <div class="sales__hintText">
+              <p class="sales__hintTitle">{{ t('sales.emptyTitle') }}</p>
+              <p class="sales__hintBody">{{ t('sales.emptyText') }}</p>
+            </div>
+            <PmButton
+              variant="primary"
+              :icon="Plus"
+              :disabled="projects.length === 0"
+              data-test="new-pitch-empty"
+              @click="openPitch(null)"
+              >{{ t('sales.pitch.new') }}</PmButton
+            >
+          </div>
+          <SalesBoard
+            :pitches="shown"
+            :statuses="STATUSES"
+            @move="move"
+            @open="openPitch"
+            @announce="announcement = $event"
           />
         </div>
-        <PmEmptyState
-          v-if="pitches.length === 0"
-          :title="t('sales.emptyTitle')"
-          :text="t('sales.emptyText')"
-          data-test="sales-empty"
-        />
-        <SalesBoard
-          v-else
-          :pitches="shown"
-          :statuses="STATUSES"
-          @move="move"
-          @open="openPitch"
-          @announce="announcement = $event"
-        />
       </template>
       <template #buyers>
-        <PmEmptyState
-          v-if="buyers.length === 0"
-          :title="t('sales.buyers.emptyTitle')"
-          :text="t('sales.buyers.emptyText')"
-          data-test="buyers-empty"
-        />
-        <ul v-else class="buyers" data-test="buyers-list">
-          <li v-for="buyer in buyers" :key="buyer.id" class="buyer" :data-buyer="buyer.id">
-            <button
-              type="button"
-              class="buyer__open"
-              data-test="buyer-open"
-              @click="openBuyer(buyer)"
+        <div class="sales__scroll" data-test="buyers-scroll">
+          <PmEmptyState
+            v-if="buyers.length === 0"
+            :title="t('sales.buyers.emptyTitle')"
+            :text="t('sales.buyers.emptyText')"
+            data-test="buyers-empty"
+          >
+            <PmButton
+              variant="primary"
+              :icon="Plus"
+              data-test="new-buyer-empty"
+              @click="openBuyer(null)"
+              >{{ t('sales.buyers.new') }}</PmButton
             >
-              <span class="buyer__name">{{ buyer.platform }}</span>
-              <span class="buyer__meta">{{
-                [buyer.contact, buyer.contactRole, buyer.territory].filter(Boolean).join(' · ')
-              }}</span>
-            </button>
-            <p class="buyer__pitches">
-              {{ t('sales.buyers.pitchesWith', { count: buyer.pitchCount }, buyer.pitchCount) }}
-            </p>
-            <ul v-if="pitchesOf(buyer).length" class="buyer__chips">
-              <li v-for="p in pitchesOf(buyer)" :key="p.id">
-                <button type="button" class="buyer__chip" @click="openPitch(p)">
-                  {{ p.project.title }} · {{ t(`sales.status.${p.status}`) }}
-                </button>
-              </li>
-            </ul>
-          </li>
-        </ul>
+          </PmEmptyState>
+          <ul v-else class="buyers" data-test="buyers-list">
+            <li v-for="buyer in buyers" :key="buyer.id" class="buyer" :data-buyer="buyer.id">
+              <button
+                type="button"
+                class="buyer__open"
+                data-test="buyer-open"
+                @click="openBuyer(buyer)"
+              >
+                <span class="buyer__name">{{ buyer.platform }}</span>
+                <span class="buyer__meta">{{
+                  [buyer.contact, buyer.contactRole, buyer.territory].filter(Boolean).join(' · ')
+                }}</span>
+              </button>
+              <p class="buyer__pitches">
+                {{ t('sales.buyers.pitchesWith', { count: buyer.pitchCount }, buyer.pitchCount) }}
+              </p>
+              <ul v-if="pitchesOf(buyer).length" class="buyer__chips">
+                <li v-for="p in pitchesOf(buyer)" :key="p.id">
+                  <button type="button" class="buyer__chip" @click="openPitch(p)">
+                    {{ p.project.title }} · {{ t(`sales.status.${p.status}`) }}
+                  </button>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
       </template>
       <template #showcases>
-        <ShowcasesPanel :projects="projects" />
+        <div class="sales__scroll" data-test="showcases-scroll">
+          <ShowcasesPanel ref="showcases" :projects="projects" @count="showcaseCount = $event" />
+        </div>
       </template>
     </PmTabs>
     <PitchDialog
@@ -246,11 +307,49 @@ const pitchesOf = (buyer: BuyerResource) => pitches.value.filter((p) => p.buyer.
   flex-direction: column;
   gap: var(--sp-5);
   min-width: 0;
+  min-height: 0;
 }
-.sales__filters {
+.sales__pane {
   display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+  min-height: 0;
+}
+/* The buyers and showcases tabs scroll inside the filled page; room for focus rings at the edges. */
+.sales__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-1) var(--sp-1) var(--sp-6);
+  margin: calc(var(--sp-1) * -1);
+}
+.sales__hint {
+  display: flex;
+  flex: none;
   flex-wrap: wrap;
-  gap: var(--sp-3);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border: var(--hairline) dashed var(--border2);
+  border-radius: var(--r-lg);
+}
+.sales__hintText {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.sales__hintTitle {
+  margin: 0;
+  color: var(--text);
+  font-weight: var(--fw-bold);
+}
+.sales__hintBody {
+  margin: 0;
+  color: var(--text2);
+  font-size: var(--fs-sm);
 }
 .buyers {
   display: grid;

@@ -11,13 +11,14 @@ import {
 import { errorCode } from '@/api/errors'
 import {
   PmButton,
-  PmCheckbox,
+  PmCombobox,
   PmDialog,
   PmField,
   PmInput,
   PmSwitch,
   PmTextarea,
   useToast,
+  type SelectOption,
 } from '@/shared/design-system'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 import { endOfLocalDay, localDate } from './shareDates'
@@ -26,6 +27,8 @@ import { endOfLocalDay, localDate } from './shareDates'
  * A showcase (P2-04; prototype 3982-4068): a title, an optional note, the projects in the order
  * they were ticked, "share documents" (off unless turned on, C1) and an optional expiry. Only the
  * company's own live projects the person sees are offered (DA-T14; the server refuses others).
+ * Walk F6: the projects are a searchable multi-select (PmCombobox): type to filter, the chosen ones
+ * are numbered, removable chips in the order chosen, which is the showcase's order.
  */
 const open = defineModel<boolean>('open', { required: true })
 const props = defineProps<{ showcase: ShowcaseResource | null; projects: ProjectResource[] }>()
@@ -57,20 +60,13 @@ watch(open, (value) => {
 })
 
 // The person's projects, plus any already in the showcase (kept by title even if no longer offered).
-const choices = computed(() => {
-  const offered = props.projects.map((p) => ({ id: p.id, title: p.title }))
-  const extra = (props.showcase?.projects ?? []).filter((p) => !offered.some((o) => o.id === p.id))
+const choices = computed<SelectOption[]>(() => {
+  const offered = props.projects.map((p) => ({ value: p.id, label: p.title }))
+  const extra = (props.showcase?.projects ?? [])
+    .filter((p) => !offered.some((o) => o.value === p.id))
+    .map((p) => ({ value: p.id, label: p.title }))
   return [...offered, ...extra]
 })
-function ticked(id: string): boolean {
-  return form.projectIds.includes(id)
-}
-function tick(id: string, on: boolean): void {
-  form.projectIds = on
-    ? [...form.projectIds.filter((x) => x !== id), id]
-    : form.projectIds.filter((x) => x !== id)
-}
-const order = (id: string) => form.projectIds.indexOf(id) + 1
 
 async function save(): Promise<void> {
   saving.value = true
@@ -119,23 +115,20 @@ async function save(): Promise<void> {
       >
         <PmTextarea v-model="form.note" :rows="2" data-test="showcase-note" />
       </PmField>
-      <fieldset class="showcase-form__projects" data-test="showcase-projects">
-        <legend class="showcase-form__legend">{{ t('showcases.projects') }}</legend>
-        <p class="showcase-form__hint">{{ t('showcases.projectsHint') }}</p>
-        <p v-if="fields.error('projectIds')" class="showcase-form__error">
-          {{ fields.error('projectIds') }}
-        </p>
-        <div v-for="p in choices" :key="p.id" class="showcase-form__project" :data-project="p.id">
-          <PmCheckbox
-            :model-value="ticked(p.id)"
-            :label="p.title"
-            @update:model-value="tick(p.id, $event)"
-          />
-          <span v-if="ticked(p.id)" class="showcase-form__order mono" aria-hidden="true">{{
-            order(p.id)
-          }}</span>
-        </div>
-      </fieldset>
+      <PmField
+        :label="t('showcases.projects')"
+        :hint="t('showcases.projectsHint')"
+        :error="fields.error('projectIds')"
+        required
+      >
+        <PmCombobox
+          v-model:selected="form.projectIds"
+          multiple
+          :options="choices"
+          :placeholder="t('combo.search')"
+          data-test="showcase-projects"
+        />
+      </PmField>
       <div class="showcase-form__setting">
         <PmSwitch
           v-model="form.shareDocuments"
@@ -171,37 +164,9 @@ async function save(): Promise<void> {
   display: grid;
   gap: var(--sp-4);
 }
-.showcase-form__projects {
-  display: grid;
-  gap: var(--sp-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.showcase-form__legend {
-  margin-bottom: var(--sp-1);
-  color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-}
 .showcase-form__hint {
   margin: 0;
   color: var(--text3);
-  font-size: var(--fs-xs);
-}
-.showcase-form__error {
-  margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-xs);
-}
-.showcase-form__project {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-.showcase-form__order {
-  color: var(--red-text);
   font-size: var(--fs-xs);
 }
 .showcase-form__setting {

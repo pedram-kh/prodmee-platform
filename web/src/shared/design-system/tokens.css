@@ -202,5 +202,7 @@
   --detail-label-w: 140px;
   --search-min-w: 240px;
   --people-filter-max-h: 320px;
+  /* PmCombobox (P2-04 walk F6): the list scrolls past about eight options. */
+  --combo-list-max-h: 280px;
   --ring-1: 0 0 0 1px;
 }

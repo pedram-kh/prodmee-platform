@@ -1,0 +1,5 @@
+{
+  "ui": { "cancel": "Cancel" },
+  "sales": { "status": { "sent": "Sent" } },
+  "errors": { "generic": "Something went wrong" }
+}

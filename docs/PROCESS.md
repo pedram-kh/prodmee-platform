@@ -1,6 +1,6 @@
 # Process — how we work
 
-Status: v1.2 · 2026-11-16 (§3 Sícala evidence: the walk, Pedram's ruling) · v1.1 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.3 · 2026-11-18 (§3 before a walk: Claude Code brings up the local environment, Pedram's rule) · v1.2 2026-11-16 (§3 Sícala evidence: the walk, Pedram's ruling) · v1.1 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 This is the one manual for how work moves on the Prodmee platform. The numbered rules live in
 `STANDARDS.md`. Adapted from the Catalyst operating system, with its "do better" lessons applied.
@@ -61,6 +61,15 @@ security-relevant.
 step for each tool the chunk changes, run on his dev server against the real service. The live-ai
 group (`--group=live-ai`) is run by Pedram only when Sícala's core changes (streaming, proposals,
 usage recording), and the kickoff says so; a review never calls it "passed" before he reports it.
+
+**Before a walk (Pedram's standing rule, 2026-11-18).** Before each walk Claude Code brings up
+Pedram's local environment: it starts the services (`docker compose up -d --wait`), runs
+`php artisan migrate` on the dev database (structure only; it reports the migrations run and that
+no row was written), and starts the API (8010), Horizon and the web (5180) on the walk's code,
+checks that each answers, and reports the URLs and the command to restart each one. It never
+creates, changes or deletes data in the dev database or its storage bucket: Pedram sets up the
+people and projects himself. Until the walk ends the checkout stays as it is: no branch switch, no
+file change, no test run on 8010 or 5180 or against the dev database.
 
 ### Mode B — direct iteration
 

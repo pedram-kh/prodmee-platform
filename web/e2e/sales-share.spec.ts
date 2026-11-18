@@ -5,7 +5,7 @@
 // the public API carry no token and no X-Company, and the company list is never asked for (C3); a
 // new link stops the old one. A showcase with two projects opens signed out, card by card.
 // Desktop in English, phone in Spanish; every page checked with axe.
-import type { Page, Request } from '@playwright/test'
+import type { Locator, Page, Request } from '@playwright/test'
 
 import {
   expect,
@@ -48,6 +48,14 @@ async function newProject(page: Page, title: string): Promise<string> {
 async function noToasts(page: Page): Promise<void> {
   await page.mouse.move(1, 1)
   await expect(page.getByTestId('toast')).toHaveCount(0, { timeout: 10_000 })
+}
+
+// Walk F6: the searchable picker (PmCombobox). Type part of the label, then click the option.
+async function pick(combo: Locator, label: string): Promise<void> {
+  const input = combo.getByRole('combobox')
+  await input.click()
+  await input.fill(label)
+  await combo.getByRole('option', { name: label, exact: true }).click()
 }
 
 const noHorizontalScroll = (page: Page) =>
@@ -96,15 +104,18 @@ test('sales: a buyer and pitches, moved and filtered; a member sees only the pit
     await page.getByTestId('new-pitch').click()
     const dialog = page.getByRole('dialog')
     await expectOverlay(page, dialog, { name: 'pitch dialog' })
-    await dialog.getByTestId('pitch-project').selectOption({ label: title })
-    await dialog.getByTestId('pitch-buyer').selectOption({ label: buyer })
+    await pick(dialog.getByTestId('pitch-project'), title)
+    await pick(dialog.getByTestId('pitch-buyer'), buyer)
     await dialog.getByTestId('pitch-save').click()
     await expect(dialog).toBeHidden()
   }
   const card = (title: string) => page.locator('[data-pitch]', { hasText: title })
-  await expect(
-    page.getByTestId('sales-col-preparing').locator('[data-pitch]', { hasText: ours }),
-  ).toBeVisible()
+  // Both pitches listed: the list has reloaded after the second (the board stays while it does).
+  for (const title of [ours, hidden]) {
+    await expect(
+      page.getByTestId('sales-col-preparing').locator('[data-pitch]', { hasText: title }),
+    ).toBeVisible()
+  }
 
   // Move: drag on desktop, the status menu on a phone (and for keyboards).
   if (info.project.name === 'desktop') {
@@ -115,10 +126,21 @@ test('sales: a buyer and pitches, moved and filtered; a member sees only the pit
   await expect(
     page.getByTestId('sales-col-sent').locator('[data-pitch]', { hasText: ours }),
   ).toBeVisible()
-  await page.getByTestId('sales-filter-project').selectOption({ label: hidden })
+  // Walk F3: each filter shows its whole text, in Spanish at phone width too ("Todos los proyectos").
+  for (const id of ['sales-filter-project', 'sales-filter-buyer']) {
+    const cut = await page
+      .getByTestId(id)
+      .getByRole('combobox')
+      .evaluate((el) => el.scrollWidth > el.clientWidth)
+    expect(cut, `${id} text not cut`).toBe(false)
+  }
+  await pick(page.getByTestId('sales-filter-project'), hidden)
   await expect(card(ours)).toHaveCount(0)
   await expect(card(hidden)).toBeVisible()
-  await page.getByTestId('sales-filter-project').selectOption({ index: 0 })
+  await expect(page.getByTestId('sales-filter-shown')).toHaveText(es ? '1 visible' : '1 shown')
+  await expectAccessible(page)
+  await page.getByTestId('sales-filter-clear').click()
+  await expect(card(ours)).toBeVisible()
   await expectAccessible(page)
   expect(await noHorizontalScroll(page)).toBe(true)
   await shot(page, info, '60-sales-pipeline')
@@ -263,8 +285,11 @@ test('share: the client sees the one-pager signed out and signed in, documents o
   const form = page.getByRole('dialog')
   await expectOverlay(page, form, { name: 'showcase dialog' })
   await form.getByTestId('showcase-title').fill(`Slate ${run.id}`)
-  await form.getByTestId('showcase-projects').getByLabel(title).check()
-  await form.getByTestId('showcase-projects').getByLabel(second).check()
+  await pick(form.getByTestId('showcase-projects'), title)
+  await pick(form.getByTestId('showcase-projects'), second)
+  await expect(form.getByTestId('combo-chip')).toHaveText([`1${title}`, `2${second}`])
+  await expectAccessible(page)
+  await shot(page, info, '65-showcase-dialog')
   await form.getByTestId('showcase-save').click()
   await expect(form).toBeHidden()
   const item = page.locator('[data-showcase]', { hasText: `Slate ${run.id}` })
@@ -283,5 +308,187 @@ test('share: the client sees the one-pager signed out and signed in, documents o
   await expect(client.getByTestId('public-showcase-projects')).toBeVisible()
   await clientChecks.assertClean()
   await outContext.close()
+  await checks.assertClean()
+})
+
+test('the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5)', async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== 'desktop',
+    'Every width is set here, phone included; the phone project walks the flow above.',
+  )
+  const run = readRun()
+  const checks = guard(page)
+  await intoAcme(page, false)
+
+  // Empty: the answers of the three lists replaced by none (this company has pitches already).
+  for (const path of ['pitches', 'buyers', 'showcases']) {
+    await page.route(`**/api/v1/${path}`, (route) =>
+      route.request().method() === 'GET' ? route.fulfill({ json: { data: [] } }) : route.fallback(),
+    )
+  }
+  await page.goto('/sales')
+  // F1: six columns, each "— Empty —", under the hint and its New pitch (F4).
+  await expect(page.locator('section[data-test^="sales-col-"]')).toHaveCount(6)
+  await expect(page.getByTestId('sales-col-empty')).toHaveCount(6)
+  await expect(page.getByTestId('sales-empty').getByTestId('new-pitch-empty')).toBeVisible()
+  await expect(page.locator('.pm-page-header__count')).toHaveText('0 pitches')
+  await expectAccessible(page)
+  await shot(page, info, '66-sales-pipeline-empty')
+  // F4, F5: the same button place and the count of each tab.
+  const action = async (testId: string, count: string) => {
+    const button = page.getByTestId(testId)
+    await expect(button).toBeVisible()
+    await expect(page.locator('.pm-page-header__count')).toHaveText(count)
+    return (await button.boundingBox())!
+  }
+  const pipelineButton = await action('new-pitch', '0 pitches')
+  await page.getByRole('tab', { name: 'Buyers' }).click()
+  const buyersButton = await action('new-buyer', '0 buyers')
+  await expect(page.getByTestId('buyers-empty').getByTestId('new-buyer-empty')).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, info, '67-sales-buyers-empty')
+  await page.getByRole('tab', { name: 'Showcases' }).click()
+  const showcasesButton = await action('new-showcase', '0 showcases')
+  await expect(page.getByTestId('showcases-empty').getByTestId('new-showcase-empty')).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, info, '68-sales-showcases-empty')
+  for (const box of [buyersButton, showcasesButton]) {
+    expect(Math.abs(box.y - pipelineButton.y), 'the action stays on the same line').toBeLessThan(2)
+    expect(
+      Math.abs(box.x + box.width - (pipelineButton.x + pipelineButton.width)),
+      'the action ends at the same place',
+    ).toBeLessThan(2)
+  }
+  for (const path of ['pitches', 'buyers', 'showcases']) await page.unroute(`**/api/v1/${path}`)
+
+  // Thirty pitches in Sent: one project, thirty buyers, through the API with this sign-in.
+  await page.evaluate(async (prefix) => {
+    const headers = {
+      Authorization: `Bearer ${localStorage.getItem('prodmee.token')}`,
+      'X-Company': localStorage.getItem('prodmee.company') ?? '',
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    }
+    const project = await fetch('/api/v1/projects', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ title: `${prefix} project`, format: { code: 'film' } }),
+    }).then((r) => r.json())
+    for (let i = 1; i <= 30; i++) {
+      const buyer = await fetch('/api/v1/buyers', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ platform: `${prefix} buyer ${i}` }),
+      }).then((r) => r.json())
+      await fetch('/api/v1/pitches', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          projectId: project.data.id,
+          buyerId: buyer.data.id,
+          status: 'sent',
+        }),
+      })
+    }
+  }, `Tall ${run.id}`)
+
+  for (const [width, height] of [
+    [1920, 1080],
+    [1440, 900],
+    [1280, 800],
+    [375, 812],
+  ] as const) {
+    const what = String(width)
+    await page.setViewportSize({ width, height })
+    await page.goto('/sales')
+    await expect(page.getByTestId('sales-col-sent').getByTestId('pitch-card').first()).toBeVisible()
+    const board = (await page.getByTestId('sales-board').boundingBox())!
+    // The board's bottom edge meets the viewport's, and the page itself scrolls neither way.
+    expect(Math.abs(board.y + board.height - height), `${what}: board bottom`).toBeLessThan(2)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 1),
+      `${what}: the page does not scroll`,
+    ).toBe(false)
+    expect(await noHorizontalScroll(page), `${what}: no page sideways scroll`).toBe(true)
+    // Every column reaches the board's bottom; the board scrolls sideways only when they do not fit.
+    for (const status of ['preparing', 'passed']) {
+      await page.getByTestId(`sales-col-${status}`).scrollIntoViewIfNeeded()
+      const col = (await page.getByTestId(`sales-col-${status}`).boundingBox())!
+      expect(
+        board.y + board.height - (col.y + col.height),
+        `${what}: ${status} column to the bottom`,
+      ).toBeLessThan(20)
+    }
+    const fit = await page.getByTestId('sales-board').evaluate((el) => {
+      const cols = [...el.querySelectorAll<HTMLElement>('section')]
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0
+      const need =
+        cols.reduce((sum, c) => sum + parseFloat(getComputedStyle(c).minWidth), 0) +
+        gap * (cols.length - 1)
+      return { need, have: el.clientWidth, scrolls: el.scrollWidth > el.clientWidth + 1 }
+    })
+    expect(fit.scrolls, `${what}: sideways scroll only when the columns do not fit`).toBe(
+      fit.need > fit.have + 1,
+    )
+    if (width === 1920) expect(fit.scrolls, '1920: all six columns fit').toBe(false)
+    if (width === 375) {
+      expect(fit.scrolls, '375: the columns scroll sideways, as on the Board').toBe(true)
+      await expect(page.getByTestId('sales-strip')).toBeVisible()
+    }
+    // Thirty cards: the column scrolls inside itself; its header stays in place.
+    await page.getByTestId('sales-col-sent').scrollIntoViewIfNeeded()
+    const body = page.getByTestId('sales-col-body-sent')
+    const header = page.getByTestId('sales-col-sent').locator('.col__head')
+    const before = (await header.boundingBox())!
+    expect(await body.evaluate((el) => el.scrollHeight > el.clientHeight), `${what}: long`).toBe(
+      true,
+    )
+    await body.evaluate((el) => el.scrollTo(0, el.scrollHeight))
+    expect(await body.evaluate((el) => el.scrollTop > 0)).toBe(true)
+    expect((await header.boundingBox())!.y).toBe(before.y)
+    // F3: the filters side by side, one control height.
+    const bar = page.getByTestId('sales-filters')
+    const project = (await bar
+      .getByTestId('sales-filter-project')
+      .getByRole('combobox')
+      .boundingBox())!
+    const buyer = (await bar.getByTestId('sales-filter-buyer').getByRole('combobox').boundingBox())!
+    const clear = (await bar.getByTestId('sales-filter-clear').boundingBox())!
+    // Each filter shows its whole text ("All projects"), not cut (the phone's 16 px text, walk F3).
+    for (const id of ['sales-filter-project', 'sales-filter-buyer']) {
+      const cut = await bar
+        .getByTestId(id)
+        .getByRole('combobox')
+        .evaluate((el) => el.scrollWidth > el.clientWidth)
+      expect(cut, `${what}: ${id} text not cut`).toBe(false)
+    }
+    expect(Math.abs(project.height - buyer.height), `${what}: one control height`).toBeLessThan(1)
+    expect(Math.abs(project.height - clear.height), `${what}: Clear the same height`).toBeLessThan(
+      1,
+    )
+    if (width >= 1280) {
+      expect(Math.abs(project.y - buyer.y), `${what}: filters in one row`).toBeLessThan(1)
+      expect(project.width, `${what}: as wide as its content`).toBeLessThan(width / 3)
+    }
+    if (width === 1440) {
+      await expectAccessible(page)
+      await shot(page, info, '69-sales-pipeline-data')
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/sales')
+  await page.getByRole('tab', { name: 'Buyers' }).click()
+  await expect(page.getByTestId('buyers-list')).toBeVisible()
+  // The buyers tab scrolls inside the filled page.
+  const list = page.getByTestId('buyers-scroll')
+  expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+  await expectAccessible(page)
+  await shot(page, info, '70-sales-buyers-data')
+  await page.getByRole('tab', { name: 'Showcases' }).click()
+  await expect(page.locator('.pm-page-header__count')).toHaveText(/\d+ showcases?/)
+  await expectAccessible(page)
+  await shot(page, info, '71-sales-showcases-data')
   await checks.assertClean()
 })

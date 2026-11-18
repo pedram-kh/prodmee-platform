@@ -1516,7 +1516,11 @@
       "pitchesWith": "Ningún pitch que puedas ver | {count} pitch que puedes ver | {count} pitches que puedes ver",
       "emptyTitle": "Aún no hay compradores",
       "emptyText": "Añade las plataformas, cadenas y distribuidoras a las que presentas."
-    }
+    },
+    "buyersCount": "{count} comprador | {count} compradores",
+    "showcasesCount": "{count} showcase | {count} showcases",
+    "strip": "Ir a un estado",
+    "region": "Embudo de ventas"
   },
   "share": {
     "open": "Compartir con cliente",
@@ -1573,7 +1577,7 @@
     "note": "Nota",
     "noteHint": "Se muestra bajo el título, hasta 500 caracteres.",
     "projects": "Proyectos",
-    "projectsHint": "En el orden en que los marques. Solo proyectos activos de tu empresa.",
+    "projectsHint": "Escribe para buscar un proyecto. Se muestran en el orden en que los elijas. Solo proyectos activos de tu empresa.",
     "saved": "Showcase guardado.",
     "projectRefused": "Uno de estos proyectos no se puede añadir (archivado o no lo ves).",
     "loadFailed": "No se pudieron cargar los showcases.",
@@ -1586,5 +1590,10 @@
     "deleteTitle": "¿Eliminar este showcase?",
     "deleteConfirm": "{title} deja de funcionar al instante para todos los que tengan el enlace.",
     "deleted": "Showcase eliminado."
+  },
+  "combo": {
+    "showOptions": "Mostrar las opciones",
+    "noMatches": "Sin resultados",
+    "search": "Escribe para buscar"
   }
 }

@@ -15,6 +15,7 @@ import {
   PmSelect,
   type SelectOption,
 } from '@/shared/design-system'
+import FilterBar from './FilterBar.vue'
 import { useSlateLabels } from './labels'
 import { useSlateStore } from './slateStore'
 import type { ProjectFilters } from './useProjectFilters'
@@ -26,7 +27,8 @@ import type { ProjectFilters } from './useProjectFilters'
  * a project must have every person ticked (AND). An external has no origin or budget filter (D5).
  * The co-production filter waits for half 2. Format and genre list the built-in
  * items, then the company's own (C7). Search waits 300 ms after typing. Walk F3: every control has
- * one height (the inputs' --control-h) and each select is as wide as its content.
+ * one height (the inputs' --control-h) and each select is as wide as its content. The frame, Clear
+ * and "N shown" are FilterBar's, shared with the sales pipeline (P2-04 walk F3).
  */
 const props = defineProps<{
   filters: ProjectFilters
@@ -107,7 +109,7 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
 </script>
 
 <template>
-  <div class="filters" role="search" data-test="project-filters">
+  <FilterBar :shown="shown" data-test="project-filters" @clear="emit('clear')">
     <label class="filters__search">
       <span class="visually-hidden">{{ t('slate.filters.search') }}</span>
       <PmIcon :icon="Search" size="sm" />
@@ -210,22 +212,10 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
       data-test="filter-archived"
       @update:model-value="choose('archived', $event)"
     />
-    <PmButton variant="ghost" data-test="filter-clear" @click="emit('clear')">{{
-      t('slate.filters.clear')
-    }}</PmButton>
-    <span class="filters__shown mono" data-test="filter-shown">{{
-      t('slate.filters.shown', { count: shown }, shown)
-    }}</span>
-  </div>
+  </FilterBar>
 </template>
 
 <style scoped>
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-3);
-}
 .filters__search {
   display: flex;
   flex: 1 1 var(--search-min-w);
@@ -267,11 +257,6 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-}
-.filters__shown {
-  margin-left: auto;
-  color: var(--text3);
-  font-size: var(--fs-xs);
 }
 @media (max-width: 760px) {
   .filters__search {

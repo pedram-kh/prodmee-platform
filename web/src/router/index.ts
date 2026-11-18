@@ -107,11 +107,13 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             component: () => import('@/doors/slate/BoardPage.vue'),
             meta: { fill: true },
           },
-          // P2-04: sales, the pipeline and the buyers (the company's own people).
+          // P2-04: sales, the pipeline and the buyers (the company's own people). Walk F2: it fills
+          // the viewport as the Board does; the buyers and showcases tabs scroll inside.
           {
             path: 'sales',
             name: 'sales',
             component: () => import('@/doors/slate/SalesPage.vue'),
+            meta: { fill: true },
           },
           {
             path: 'projects',

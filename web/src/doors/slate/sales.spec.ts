@@ -25,6 +25,7 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1BuyersDestroy: vi.fn(),
   v1ProjectsIndex: vi.fn(),
   v1MeCompanies: vi.fn(),
+  v1ShowcasesIndex: vi.fn(),
 }))
 
 const reply = (status: number, data?: unknown) =>
@@ -92,7 +93,11 @@ describe('SalesPage', () => {
     )
     const wrapper = await mountAs('member')
 
-    expect(wrapper.findAll('[data-test^="sales-col-"]')).toHaveLength(6)
+    expect(wrapper.findAll('section[data-test^="sales-col-"]')).toHaveLength(6)
+    // Walk F1: the empty columns say so, as on the project Board.
+    expect(wrapper.findAll('[data-test="sales-col-empty"]').map((e) => e.text())).toEqual(
+      Array(5).fill('— Empty —'),
+    )
     expect(wrapper.get('[data-test="sales-col-sent"]').text()).toContain('Costa Norte')
     expect(wrapper.get('[data-test="sales-col-sent"]').text()).toContain('Netflix')
 
@@ -123,10 +128,87 @@ describe('SalesPage', () => {
     await wrapper.get('[data-test="new-pitch"]').trigger('click')
     await flushPromises()
 
-    const options = [...document.querySelectorAll('[data-test="pitch-project"] option')].map(
-      (o) => o.textContent,
-    )
+    // Walk F6: the project is a searchable picker.
+    const input = document.querySelector<HTMLInputElement>(
+      '[data-test="pitch-project"] [data-test="combo-input"]',
+    )!
+    input.click()
+    await flushPromises()
+    const options = [
+      ...document.querySelectorAll('[data-test="pitch-project"] [data-test="combo-option"]'),
+    ].map((o) => o.textContent?.trim())
     expect(options).toEqual(['Costa Norte'])
+    await expectNoA11yViolations(document.body)
+  })
+
+  it('F1: with no pitch the six columns still show, under a hint with New pitch (F4)', async () => {
+    vi.mocked(api.v1PitchesIndex).mockResolvedValue(reply(200, { data: [] }))
+    const wrapper = await mountAs('owner')
+
+    expect(wrapper.findAll('section[data-test^="sales-col-"]')).toHaveLength(6)
+    expect(wrapper.findAll('[data-test="sales-col-empty"]')).toHaveLength(6)
+    const hint = wrapper.get('[data-test="sales-empty"]')
+    expect(hint.text()).toContain('No pitches yet')
+    await hint.get('[data-test="new-pitch-empty"]').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    await expectNoA11yViolations(document.body)
+  })
+
+  it('F3, F6: the filters are searchable, side by side, with Clear and "N shown"', async () => {
+    vi.mocked(api.v1PitchesIndex).mockResolvedValue(
+      reply(200, {
+        data: [
+          pitch(),
+          pitch({ id: 'p2', project: { id: 'pr3', title: 'Faro' }, status: 'preparing' }),
+        ],
+      }),
+    )
+    const wrapper = await mountAs('owner')
+    const bar = wrapper.get('[data-test="sales-filters"]')
+    expect(bar.attributes('role')).toBe('search')
+    expect(bar.get('[data-test="sales-filter-shown"]').text()).toBe('2 shown')
+
+    const input = bar.get('[data-test="sales-filter-project"] [data-test="combo-input"]')
+    expect(input.attributes('aria-label')).toBe('Filter by project')
+    expect((input.element as HTMLInputElement).value).toBe('All projects')
+    await input.setValue('costa')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.findAll('[data-test="pitch-card"]')).toHaveLength(1)
+    expect(bar.get('[data-test="sales-filter-shown"]').text()).toBe('1 shown')
+    await expectNoA11yViolations(document.body)
+
+    await bar.get('[data-test="sales-filter-clear"]').trigger('click')
+    expect(wrapper.findAll('[data-test="pitch-card"]')).toHaveLength(2)
+    expect((input.element as HTMLInputElement).value).toBe('All projects')
+  })
+
+  it('F4, F5: the header button and count follow the tab, in the same place', async () => {
+    vi.mocked(api.v1ShowcasesIndex).mockResolvedValue(reply(200, { data: [] }))
+    const wrapper = await mountAs('owner')
+    const header = () => wrapper.get('.pm-page-header, header')
+    const tabs = () => wrapper.findAll('[role="tab"]')
+    expect(header().text()).toContain('1 pitch')
+    expect(header().find('[data-test="new-pitch"]').exists()).toBe(true)
+
+    ;(tabs()[0]?.element as HTMLElement).focus()
+    await tabs()[0]?.trigger('keydown', { key: 'ArrowRight' })
+    await flushPromises()
+    expect(header().text()).toContain('1 buyer')
+    expect(header().find('[data-test="new-buyer"]').exists()).toBe(true)
+    expect(header().find('[data-test="new-pitch"]').exists()).toBe(false)
+
+    await tabs()[1]?.trigger('keydown', { key: 'ArrowRight' })
+    await flushPromises()
+    expect(header().text()).toContain('0 showcases')
+    expect(header().find('[data-test="new-showcase"]').exists()).toBe(true)
+    // The empty tab repeats it under its text.
+    expect(
+      wrapper.find('[data-test="showcases-empty"] [data-test="new-showcase-empty"]').exists(),
+    ).toBe(true)
+    await header().get('[data-test="new-showcase"]').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[data-test="showcase-title"]')).not.toBeNull()
   })
 
   it('an external is sent home and never loads sales', async () => {

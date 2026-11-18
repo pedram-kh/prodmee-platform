@@ -85,19 +85,29 @@ describe('ShowcasesPanel', () => {
     const wrapper = await mountPanel()
     expect(wrapper.find('[data-test="showcases-empty"]').exists()).toBe(true)
 
-    await wrapper.get('[data-test="new-showcase"]').trigger('click')
+    // Walk F4: the empty list's own button (the page header has the other).
+    await wrapper.get('[data-test="new-showcase-empty"]').trigger('click')
     await flushPromises()
     const title = document.body.querySelector('[data-test="showcase-title"]') as HTMLInputElement
     title.value = 'Q4 slate'
     title.dispatchEvent(new Event('input'))
-    const boxes = [
-      ...document.body.querySelectorAll<HTMLInputElement>(
-        '[data-test="showcase-projects"] input[type="checkbox"]',
-      ),
-    ]
-    boxes[1]?.click()
-    boxes[0]?.click()
-    await flushPromises()
+    // Walk F6: a searchable multi-select; the order chosen is the showcase's order.
+    const picker = document.body.querySelector('[data-test="showcase-projects"]')!
+    const input = picker.querySelector<HTMLInputElement>('[data-test="combo-input"]')!
+    expect(document.body.querySelector(`label[for="${input.id}"]`)?.textContent).toContain(
+      'Projects',
+    )
+    for (const typed of ['faro', 'costa']) {
+      input.value = typed
+      input.dispatchEvent(new Event('input'))
+      await flushPromises()
+      picker.querySelector<HTMLElement>('[data-test="combo-option"]')!.click()
+      await flushPromises()
+    }
+    expect(
+      [...picker.querySelectorAll('[data-test="combo-chip"]')].map((c) => c.textContent),
+    ).toEqual(['1Faro', '2Costa Norte'])
+    await expectNoA11yViolations(document.body)
     ;(document.body.querySelector('[data-test="showcase-save"]') as HTMLButtonElement).click()
     await flushPromises()
 

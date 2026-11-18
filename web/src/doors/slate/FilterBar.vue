@@ -1,0 +1,41 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+import { PmButton } from '@/shared/design-system'
+
+/*
+ * The filter bar's frame (prototype filterBar, 2376-2401; P2-01 walk F3), shared by the project
+ * Board and list (ProjectFilterBar) and the sales pipeline (P2-04 walk F3): the controls side by
+ * side in one row (wrapping when they do not fit), then Clear and "N shown" at the end. The
+ * controls come in the slot and style themselves (one control height, each as wide as its content).
+ */
+withDefaults(defineProps<{ shown: number; testPrefix?: string }>(), { testPrefix: 'filter' })
+const emit = defineEmits<{ clear: [] }>()
+const { t } = useI18n()
+</script>
+
+<template>
+  <div class="filters" role="search">
+    <slot />
+    <PmButton variant="ghost" :data-test="`${testPrefix}-clear`" @click="emit('clear')">{{
+      t('slate.filters.clear')
+    }}</PmButton>
+    <span class="filters__shown mono" :data-test="`${testPrefix}-shown`">{{
+      t('slate.filters.shown', { count: shown }, shown)
+    }}</span>
+  </div>
+</template>
+
+<style scoped>
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.filters__shown {
+  margin-left: auto;
+  color: var(--text3);
+  font-size: var(--fs-xs);
+}
+</style>
