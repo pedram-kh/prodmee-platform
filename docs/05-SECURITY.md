@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1.6 · 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v1.7 · 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -137,6 +137,26 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
     minutes after access ends;
   - audiences enforced on the server for lists, links and Sícala: an external never gets a budget
     document.
+- Public share pages (since P2-04): a project shared with a client by a link (`/share/<token>`),
+  and showcases (`/s/<token>`).
+  - The token is 32 random bytes (`shr_` or `sc_` + 43 characters). It is stored only as its
+    SHA-256 (the lookup) and an encrypted copy (for the owner's Copy). It never appears in
+    activity, logs or errors. There is no request log; none of the app's log lines carries a path.
+  - The public endpoints take no person's token and no `X-Company`. A signed-in browser sends
+    neither (the web's public pages use their own fetch, C3). The page is read inside the owner
+    company, read-only (tenancy setter S8). Only an explicit allowlist of creative fields is
+    shown; never the stage, origin, budget, notes, comments, checklist, people, partners or links.
+  - Documents only when the owner turned "share documents" on (off by default). Only from Pitch
+    deck and Files, never a partner's upload, each through a presigned GET valid **60 seconds**.
+  - Revoked, replaced, expired, archived, deleted (showcase) or a suspended company: the same
+    404 `link_unavailable` at once. A document URL already handed out works until its 60 seconds
+    end. The cover and logo URLs (image URLs, as above) can be seen for **up to 15 minutes** after
+    a link stops.
+  - Limits: 60 requests a minute per IP, and 20 unknown or unavailable tokens per 10 minutes per
+    IP (keyed by IP, never the token). Every answer is `Cache-Control: no-store` and
+    `X-Robots-Tag: noindex, nofollow`; the web adds a `noindex` meta and a disallow-all
+    `robots.txt`.
+  - The view count is a number and a time only: no IP, user agent or place is stored.
 - Profiles (since P1-04): `public` is visible to anyone signed in; `private` (the default) only to
   the owner and, through the company route, to members of a company both are active in (externals
   excluded). Links must be https; headline and bio are rendered as text.

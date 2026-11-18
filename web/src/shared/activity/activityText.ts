@@ -65,6 +65,10 @@ export const COMPANY_EVENTS = [
   'pitch.updated',
   'pitch.status_changed',
   'pitch.deleted',
+  'project.share_link_created',
+  'project.share_link_changed',
+  'project.share_link_regenerated',
+  'project.share_link_revoked',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */

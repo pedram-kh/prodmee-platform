@@ -14,7 +14,10 @@ use App\Domain\Slate\Services\ProjectAccess;
 use App\Domain\Slate\Services\ProjectDocuments;
 use App\Domain\Slate\Sicala\Tools\GetProject;
 use App\Domain\Slate\Sicala\Tools\SearchProjects;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -34,6 +37,10 @@ class SlateServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Project::class, ProjectPolicy::class);
+
+        // Public share and showcase pages (P2-04, DA-T7): 60 requests a minute per IP. Misses (20 per
+        // 10 minutes per IP) are counted in PublicShareController. Never keyed by the token.
+        RateLimiter::for('public-share', fn (Request $request): Limit => Limit::perMinute(60)->by('public-share:ip:'.$request->ip()));
 
         // P2-03: project documents in Platform's files. The link is made at confirm; a refused file
         // (at confirm or in the worker, which runs in the owner company) takes its link off the list;

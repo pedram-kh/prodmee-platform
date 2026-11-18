@@ -479,7 +479,11 @@
         "document_relabelled": "{actor} renamed a document in {collection} on {subject}",
         "documents_reordered": "{actor} reordered {collection} on {subject}",
         "cover_set": "{actor} set the cover of {subject}",
-        "cover_removed": "{actor} removed the cover of {subject}"
+        "cover_removed": "{actor} removed the cover of {subject}",
+        "share_link_created": "{actor} shared {subject} with a link",
+        "share_link_changed": "{actor} changed the share link of {subject}",
+        "share_link_regenerated": "{actor} made a new share link for {subject}",
+        "share_link_revoked": "{actor} stopped sharing {subject}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -560,7 +564,11 @@
         "document_relabelled": "Document renamed",
         "documents_reordered": "Documents reordered",
         "cover_set": "Cover set",
-        "cover_removed": "Cover removed"
+        "cover_removed": "Cover removed",
+        "share_link_created": "Shared by link",
+        "share_link_changed": "Share link changed",
+        "share_link_regenerated": "Share link replaced",
+        "share_link_revoked": "Sharing stopped"
       },
       "slate": {
         "option_created": "Format or genre added",

@@ -2,6 +2,8 @@
 
 namespace App\Domain\Tenancy\Services;
 
+use App\Domain\Platform\Services\Files;
+use App\Domain\Tenancy\Actions\CompanyLogo;
 use App\Domain\Tenancy\Enums\CompanyStatus;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
@@ -16,6 +18,8 @@ use App\Support\Tenancy\CompanyScope;
  */
 final class Companies
 {
+    public function __construct(private readonly Files $files) {}
+
     /**
      * Every company id, oldest first.
      *
@@ -44,6 +48,22 @@ final class Companies
         $names = Company::query()->whereIn('id', array_values(array_unique($ids)))->pluck('name', 'id')->all();
 
         return $names;
+    }
+
+    /**
+     * A company's name and logo for a public page (P2-04, X6b): read by id from the platform table,
+     * the logo signed by key convention (no file row read).
+     *
+     * @return array{name: string, logo: array{sm: string, lg: string}|null}|null
+     */
+    public function branding(string $id): ?array
+    {
+        $company = Company::query()->whereKey($id)->first(['id', 'name', 'logo_file_id']);
+
+        return $company === null ? null : [
+            'name' => $company->name,
+            'logo' => CompanyLogo::urlsOf($this->files, $company->id, $company->logo_file_id)?->toArray(),
+        ];
     }
 
     /** Whether a company is active (a platform table; P2-04 X6a: a suspended company's links stop). */

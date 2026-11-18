@@ -31,6 +31,14 @@ final class ProjectAccess
 
     public const PARTNER_EDIT = 'partner_edit';
 
+    /**
+     * P2-04 (QA5, D-A3): a client on a public share or showcase page. Never a person's audience; only
+     * PublicPages names it. Documents: Pitch deck and Files only.
+     */
+    public const CLIENT = 'client';
+
+    private const CLIENT_COLLECTIONS = ['pitch_deck', 'general'];
+
     private const INTERNAL_ROLES = ['owner', 'admin', 'member'];
 
     private const MANAGERS = ['owner', 'admin'];
@@ -132,6 +140,10 @@ final class ProjectAccess
     /** Documents (P2-03, D6): every collection for every audience that sees the project, except budget documents for an external. */
     public static function seesDocuments(string $audience, string $collection): bool
     {
+        if ($audience === self::CLIENT) {
+            return in_array($collection, self::CLIENT_COLLECTIONS, true);
+        }
+
         return $collection !== 'budget' || $audience !== self::EXTERNAL;
     }
 

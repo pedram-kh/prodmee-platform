@@ -87,6 +87,15 @@ final class ProjectPolicy
         return $project->partnerGrant === null && $this->manageDocuments($user, $project);
     }
 
+    /**
+     * Share the project with a client (P2-04, QA4): owners, admins and members on the project;
+     * never an external, never a partner company (setter S7 or a shared project).
+     */
+    public function share(Authenticatable $user, Project $project): bool
+    {
+        return $project->partnerGrant === null && $this->access->internal() && $this->access->sees($project);
+    }
+
     /** Read and post internal comments: never an external (P3: the list answers 404 to them). */
     public function comment(Authenticatable $user, Project $project): bool
     {

@@ -29,8 +29,11 @@ use App\Domain\Slate\Http\Controllers\ProjectOptionsController;
 use App\Domain\Slate\Http\Controllers\ProjectPartnersController;
 use App\Domain\Slate\Http\Controllers\ProjectPeopleController;
 use App\Domain\Slate\Http\Controllers\ProjectsController;
+use App\Domain\Slate\Http\Controllers\ProjectShareLinkController;
 use App\Domain\Slate\Http\Controllers\ProjectWorkController;
+use App\Domain\Slate\Http\Controllers\PublicShareController;
 use App\Domain\Slate\Http\Controllers\SlateMetaController;
+use App\Domain\Slate\Http\Middleware\PublicPageHeaders;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
 use App\Domain\Tenancy\Http\Controllers\CompanyActivityController;
 use App\Domain\Tenancy\Http\Controllers\CompanyController;
@@ -60,6 +63,13 @@ Route::post('/auth/login-code', RequestLoginCodeController::class)
 Route::post('/auth/login', LoginController::class)
     ->middleware('throttle:login')
     ->name('v1.auth.login');
+
+// A client's page for a shared project (P2-04, DA-T5): no token of a person, no company header.
+// Headers no-store and noindex (DA-T8); limits: SlateServiceProvider and PublicShareController (DA-T7).
+Route::middleware([PublicPageHeaders::class, 'throttle:public-share'])->prefix('public')->name('v1.public.')->group(function () {
+    Route::get('/share/{token}', [PublicShareController::class, 'show'])->name('share.show');
+    Route::post('/share/{token}/documents/{document}/url', [PublicShareController::class, 'documentUrl'])->name('share.documents.url');
+});
 
 // --- Signed in --------------------------------------------------------------------------------
 
@@ -208,6 +218,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/projects/{project}/cover/uploads/{upload}/confirm', [ProjectCoverController::class, 'confirm'])->whereUuid(['project', 'upload'])->name('projects.cover.confirm');
         Route::get('/projects/{project}/cover/uploads/{upload}', [ProjectCoverController::class, 'uploadState'])->whereUuid(['project', 'upload'])->name('projects.cover.upload-state');
         Route::delete('/projects/{project}/cover', [ProjectCoverController::class, 'destroy'])->whereUuid('project')->name('projects.cover.destroy');
+        Route::get('/projects/{project}/share-link', [ProjectShareLinkController::class, 'show'])->whereUuid('project')->name('projects.share_link.show');
+        Route::post('/projects/{project}/share-link', [ProjectShareLinkController::class, 'store'])->whereUuid('project')->name('projects.share_link.store');
+        Route::patch('/projects/{project}/share-link', [ProjectShareLinkController::class, 'update'])->whereUuid('project')->name('projects.share_link.update');
+        Route::post('/projects/{project}/share-link/regenerate', [ProjectShareLinkController::class, 'regenerate'])->whereUuid('project')->name('projects.share_link.regenerate');
+        Route::delete('/projects/{project}/share-link', [ProjectShareLinkController::class, 'destroy'])->whereUuid('project')->name('projects.share_link.destroy');
         Route::get('/projects/{project}/documents/{document}/url', [ProjectDocumentsController::class, 'url'])->whereUuid(['project', 'document'])->name('projects.documents.url');
         // P2-02 (D4): who is on a project; owners and admins add and remove.
         Route::get('/projects/{project}/people', [ProjectPeopleController::class, 'index'])->whereUuid('project')->name('projects.people.index');

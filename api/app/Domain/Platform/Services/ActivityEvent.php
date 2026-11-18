@@ -89,6 +89,11 @@ enum ActivityEvent: string
     case PitchUpdated = 'pitch.updated';
     case PitchStatusChanged = 'pitch.status_changed';
     case PitchDeleted = 'pitch.deleted';
+    // P2-04 (DA-T13): a project's share link. Never the token; views are a counter, not activity.
+    case ProjectShareLinkCreated = 'project.share_link_created';
+    case ProjectShareLinkChanged = 'project.share_link_changed';
+    case ProjectShareLinkRegenerated = 'project.share_link_regenerated';
+    case ProjectShareLinkRevoked = 'project.share_link_revoked';
     // P2-01 (C7): a company's own formats and genres. Kind and id only, never the name.
     case SlateOptionCreated = 'slate.option_created';
     case SlateOptionRenamed = 'slate.option_renamed';
@@ -140,6 +145,7 @@ enum ActivityEvent: string
             self::SicalaToolProposed, self::SicalaToolConfirmed, self::SicalaToolExecuted => ['tool' => self::TOOLS],
             self::SicalaToolRejected, self::SicalaToolFailed => ['tool' => self::TOOLS, 'reason' => 'enum:superseded,expired,policy,invalid,error,person'],
             self::ProjectUpdated => ['fields' => self::PROJECT_FIELDS],
+            self::ProjectShareLinkChanged => ['fields' => 'list:share_documents,expires_at'],
             self::ProjectPersonAdded, self::ProjectPersonRemoved => ['person' => 'uuid'],
             self::ProjectPartnerInvited => ['partnership' => 'uuid', 'access' => 'enum:read,edit'],
             self::ProjectPartnerAccessChanged => ['partnership' => 'uuid', 'from' => 'enum:read,edit', 'to' => 'enum:read,edit'],

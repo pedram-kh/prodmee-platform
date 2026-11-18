@@ -17,6 +17,9 @@ final class PublicRoutesTest extends TestCase
         'GET api/v1/live',
         'POST api/v1/auth/login-code',
         'POST api/v1/auth/login',
+        // P2-04 (DA-T5): a client's share page and its documents.
+        'GET api/v1/public/share/{token}',
+        'POST api/v1/public/share/{token}/documents/{document}/url',
     ];
 
     public function test_every_route_requires_authentication_except_the_public_allowlist(): void

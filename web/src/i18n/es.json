@@ -479,7 +479,11 @@
         "document_relabelled": "{actor} renombró un documento de {collection} en {subject}",
         "documents_reordered": "{actor} reordenó {collection} en {subject}",
         "cover_set": "{actor} puso la portada de {subject}",
-        "cover_removed": "{actor} quitó la portada de {subject}"
+        "cover_removed": "{actor} quitó la portada de {subject}",
+        "share_link_created": "{actor} compartió {subject} con un enlace",
+        "share_link_changed": "{actor} cambió el enlace de {subject}",
+        "share_link_regenerated": "{actor} creó un enlace nuevo para {subject}",
+        "share_link_revoked": "{actor} dejó de compartir {subject}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -560,7 +564,11 @@
         "document_relabelled": "Documento renombrado",
         "documents_reordered": "Documentos reordenados",
         "cover_set": "Portada puesta",
-        "cover_removed": "Portada quitada"
+        "cover_removed": "Portada quitada",
+        "share_link_created": "Compartido por enlace",
+        "share_link_changed": "Enlace cambiado",
+        "share_link_regenerated": "Enlace reemplazado",
+        "share_link_revoked": "Ya no se comparte"
       },
       "slate": {
         "option_created": "Formato o género añadido",

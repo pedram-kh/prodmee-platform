@@ -1407,6 +1407,81 @@ export interface ProjectResource {
 }
 
 /**
+ * @nullable
+ */
+export type PublicProjectResourceFormat = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  name: string | null
+} | null
+
+/**
+ * @nullable
+ */
+export type PublicProjectResourceGenre = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  name: string | null
+} | null
+
+/**
+ * @nullable
+ */
+export type PublicProjectResourceCover = {
+  card: string
+  hero: string
+} | null
+
+/**
+ * @nullable
+ */
+export type PublicProjectResourceCompanyLogo = {
+  sm: string
+  lg: string
+} | null
+
+export type PublicProjectResourceCompany = {
+  name: string
+  /** @nullable */
+  logo: PublicProjectResourceCompanyLogo
+}
+
+export interface PublicProjectResource {
+  id: string
+  title: string
+  /** @nullable */
+  format: PublicProjectResourceFormat
+  /** @nullable */
+  genre: PublicProjectResourceGenre
+  /** @nullable */
+  tagline: string | null
+  /** @nullable */
+  logline: string | null
+  /** @nullable */
+  concept: string | null
+  /** @nullable */
+  whyNow: string | null
+  /** @nullable */
+  references: string | null
+  /** @nullable */
+  participants: string | null
+  /** @nullable */
+  language: string | null
+  /** @nullable */
+  episodes: string | null
+  /** @nullable */
+  territory: string | null
+  /** @nullable */
+  packaging: string | null
+  /** @nullable */
+  cover: PublicProjectResourceCover
+  documents: unknown[]
+  company: PublicProjectResourceCompany
+}
+
+/**
  * Rename a conversation (P1-06, C7).
  */
 export interface RenameConversationRequest {
@@ -1476,6 +1551,28 @@ export interface SetApiKeyRequest {
    * @pattern ^sk-ant-[A-Za-z0-9_-]+$
    */
   key: string
+}
+
+/**
+ * A share link's settings (P2-04, QA7 + PQ1 = A, QA9, C1): whether clients see the documents (off
+ * unless asked) and an optional expiry, a moment in the future (the web sends the end of the chosen
+ * day in the person's time zone); null or absent means no expiry.
+ */
+export interface ShareLinkRequest {
+  shareDocuments?: boolean
+  /** @nullable */
+  expiresAt?: string | null
+}
+
+export interface ShareLinkResource {
+  url: string
+  shareDocuments: boolean
+  /** @nullable */
+  expiresAt: string | null
+  viewCount: number
+  /** @nullable */
+  lastViewedAt: string | null
+  createdAt: string
 }
 
 /**
@@ -2918,6 +3015,10 @@ export const V1CompanyActivityEvent = {
   pitchupdated: 'pitch.updated',
   pitchstatus_changed: 'pitch.status_changed',
   pitchdeleted: 'pitch.deleted',
+  projectshare_link_created: 'project.share_link_created',
+  projectshare_link_changed: 'project.share_link_changed',
+  projectshare_link_regenerated: 'project.share_link_regenerated',
+  projectshare_link_revoked: 'project.share_link_revoked',
   slateoption_created: 'slate.option_created',
   slateoption_renamed: 'slate.option_renamed',
   slateoption_hidden: 'slate.option_hidden',
@@ -6673,6 +6774,191 @@ export type V1ProjectsPeopleDestroy409 = {
   error: V1ProjectsPeopleDestroy409Error
 }
 
+export type V1ProjectsShareLinkShow200 = {
+  data: ShareLinkResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShareLinkShow403ErrorCode =
+  (typeof V1ProjectsShareLinkShow403ErrorCode)[keyof typeof V1ProjectsShareLinkShow403ErrorCode]
+
+export const V1ProjectsShareLinkShow403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShareLinkShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShareLinkShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShareLinkShow403 = {
+  error: V1ProjectsShareLinkShow403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShareLinkStore403ErrorCode =
+  (typeof V1ProjectsShareLinkStore403ErrorCode)[keyof typeof V1ProjectsShareLinkStore403ErrorCode]
+
+export const V1ProjectsShareLinkStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShareLinkStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShareLinkStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShareLinkStore403 = {
+  error: V1ProjectsShareLinkStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShareLinkStore409ErrorCode =
+  (typeof V1ProjectsShareLinkStore409ErrorCode)[keyof typeof V1ProjectsShareLinkStore409ErrorCode]
+
+export const V1ProjectsShareLinkStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsShareLinkStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShareLinkStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShareLinkStore409 = {
+  error: V1ProjectsShareLinkStore409Error
+}
+
+export type V1ProjectsShareLinkUpdate200 = {
+  data: ShareLinkResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShareLinkUpdate403ErrorCode =
+  (typeof V1ProjectsShareLinkUpdate403ErrorCode)[keyof typeof V1ProjectsShareLinkUpdate403ErrorCode]
+
+export const V1ProjectsShareLinkUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShareLinkUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShareLinkUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShareLinkUpdate403 = {
+  error: V1ProjectsShareLinkUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShareLinkUpdate409ErrorCode =
+  (typeof V1ProjectsShareLinkUpdate409ErrorCode)[keyof typeof V1ProjectsShareLinkUpdate409ErrorCode]
+
+export const V1ProjectsShareLinkUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsShareLinkUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShareLinkUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShareLinkUpdate409 = {
+  error: V1ProjectsShareLinkUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShareLinkDestroy403ErrorCode =
+  (typeof V1ProjectsShareLinkDestroy403ErrorCode)[keyof typeof V1ProjectsShareLinkDestroy403ErrorCode]
+
+export const V1ProjectsShareLinkDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShareLinkDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShareLinkDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShareLinkDestroy403 = {
+  error: V1ProjectsShareLinkDestroy403Error
+}
+
+export type V1ProjectsShareLinkRegenerate200 = {
+  data: ShareLinkResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShareLinkRegenerate403ErrorCode =
+  (typeof V1ProjectsShareLinkRegenerate403ErrorCode)[keyof typeof V1ProjectsShareLinkRegenerate403ErrorCode]
+
+export const V1ProjectsShareLinkRegenerate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShareLinkRegenerate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShareLinkRegenerate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShareLinkRegenerate403 = {
+  error: V1ProjectsShareLinkRegenerate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShareLinkRegenerate409ErrorCode =
+  (typeof V1ProjectsShareLinkRegenerate409ErrorCode)[keyof typeof V1ProjectsShareLinkRegenerate409ErrorCode]
+
+export const V1ProjectsShareLinkRegenerate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsShareLinkRegenerate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShareLinkRegenerate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShareLinkRegenerate409 = {
+  error: V1ProjectsShareLinkRegenerate409Error
+}
+
 export type V1ProjectsChecklist200 = {
   data: ProjectDetailResource
 }
@@ -7283,6 +7569,109 @@ export type V1ProjectsRestore403Error = {
 
 export type V1ProjectsRestore403 = {
   error: V1ProjectsRestore403Error
+}
+
+export type V1PublicShareShow200 = {
+  data: PublicProjectResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicShareShow404ErrorCode =
+  (typeof V1PublicShareShow404ErrorCode)[keyof typeof V1PublicShareShow404ErrorCode]
+
+export const V1PublicShareShow404ErrorCode = {
+  link_unavailable: 'link_unavailable',
+} as const
+
+export type V1PublicShareShow404Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicShareShow404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicShareShow404 = {
+  error: V1PublicShareShow404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicShareShow429ErrorCode =
+  (typeof V1PublicShareShow429ErrorCode)[keyof typeof V1PublicShareShow429ErrorCode]
+
+export const V1PublicShareShow429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1PublicShareShow429Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicShareShow429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicShareShow429 = {
+  error: V1PublicShareShow429Error
+}
+
+export type V1PublicShareDocumentsUrlBody = {
+  download?: boolean
+}
+
+export type V1PublicShareDocumentsUrl200DataUrl = string | { [key: string]: unknown }
+
+export type V1PublicShareDocumentsUrl200Data = {
+  url: V1PublicShareDocumentsUrl200DataUrl
+  expiresAt: string
+}
+
+export type V1PublicShareDocumentsUrl200 = {
+  data: V1PublicShareDocumentsUrl200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicShareDocumentsUrl404ErrorCode =
+  (typeof V1PublicShareDocumentsUrl404ErrorCode)[keyof typeof V1PublicShareDocumentsUrl404ErrorCode]
+
+export const V1PublicShareDocumentsUrl404ErrorCode = {
+  link_unavailable: 'link_unavailable',
+} as const
+
+export type V1PublicShareDocumentsUrl404Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicShareDocumentsUrl404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicShareDocumentsUrl404 = {
+  error: V1PublicShareDocumentsUrl404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicShareDocumentsUrl429ErrorCode =
+  (typeof V1PublicShareDocumentsUrl429ErrorCode)[keyof typeof V1PublicShareDocumentsUrl429ErrorCode]
+
+export const V1PublicShareDocumentsUrl429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1PublicShareDocumentsUrl429Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicShareDocumentsUrl429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicShareDocumentsUrl429 = {
+  error: V1PublicShareDocumentsUrl429Error
 }
 
 export type V1AuthLoginCode202Data = {
@@ -14436,6 +14825,339 @@ export const v1ProjectsPeopleDestroy = async (
   })
 }
 
+export type v1ProjectsShareLinkShowResponse200 = {
+  data: V1ProjectsShareLinkShow200
+  status: 200
+}
+
+export type v1ProjectsShareLinkShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShareLinkShowResponse403 = {
+  data: V1ProjectsShareLinkShow403
+  status: 403
+}
+
+export type v1ProjectsShareLinkShowResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShareLinkShowResponseSuccess = v1ProjectsShareLinkShowResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsShareLinkShowResponseError = (
+  | v1ProjectsShareLinkShowResponse401
+  | v1ProjectsShareLinkShowResponse403
+  | v1ProjectsShareLinkShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShareLinkShowResponse =
+  v1ProjectsShareLinkShowResponseSuccess | v1ProjectsShareLinkShowResponseError
+
+export const getV1ProjectsShareLinkShowUrl = (project: string) => {
+  return `/api/v1/projects/${project}/share-link`
+}
+
+/**
+ * @summary The live link, with its URL to copy
+ */
+export const v1ProjectsShareLinkShow = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShareLinkShowResponse> => {
+  return apiFetch<v1ProjectsShareLinkShowResponse>(getV1ProjectsShareLinkShowUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsShareLinkStoreResponse200 = {
+  data: string
+  status: 200
+}
+
+export type v1ProjectsShareLinkStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShareLinkStoreResponse403 = {
+  data: V1ProjectsShareLinkStore403
+  status: 403
+}
+
+export type v1ProjectsShareLinkStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShareLinkStoreResponse409 = {
+  data: V1ProjectsShareLinkStore409
+  status: 409
+}
+
+export type v1ProjectsShareLinkStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsShareLinkStoreResponseSuccess = v1ProjectsShareLinkStoreResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsShareLinkStoreResponseError = (
+  | v1ProjectsShareLinkStoreResponse401
+  | v1ProjectsShareLinkStoreResponse403
+  | v1ProjectsShareLinkStoreResponse404
+  | v1ProjectsShareLinkStoreResponse409
+  | v1ProjectsShareLinkStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShareLinkStoreResponse =
+  v1ProjectsShareLinkStoreResponseSuccess | v1ProjectsShareLinkStoreResponseError
+
+export const getV1ProjectsShareLinkStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/share-link`
+}
+
+/**
+ * @summary Turn sharing on: 201 with a new link, or 200 with the live one. Documents are off unless asked (C1)
+ */
+export const v1ProjectsShareLinkStore = async (
+  project: string,
+  shareLinkRequest?: ShareLinkRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShareLinkStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsShareLinkStoreResponse>(getV1ProjectsShareLinkStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(shareLinkRequest),
+  })
+}
+
+export type v1ProjectsShareLinkUpdateResponse200 = {
+  data: V1ProjectsShareLinkUpdate200
+  status: 200
+}
+
+export type v1ProjectsShareLinkUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShareLinkUpdateResponse403 = {
+  data: V1ProjectsShareLinkUpdate403
+  status: 403
+}
+
+export type v1ProjectsShareLinkUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShareLinkUpdateResponse409 = {
+  data: V1ProjectsShareLinkUpdate409
+  status: 409
+}
+
+export type v1ProjectsShareLinkUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsShareLinkUpdateResponseSuccess = v1ProjectsShareLinkUpdateResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsShareLinkUpdateResponseError = (
+  | v1ProjectsShareLinkUpdateResponse401
+  | v1ProjectsShareLinkUpdateResponse403
+  | v1ProjectsShareLinkUpdateResponse404
+  | v1ProjectsShareLinkUpdateResponse409
+  | v1ProjectsShareLinkUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShareLinkUpdateResponse =
+  v1ProjectsShareLinkUpdateResponseSuccess | v1ProjectsShareLinkUpdateResponseError
+
+export const getV1ProjectsShareLinkUpdateUrl = (project: string) => {
+  return `/api/v1/projects/${project}/share-link`
+}
+
+/**
+ * @summary Change whether documents are shared, or the expiry (null: none)
+ */
+export const v1ProjectsShareLinkUpdate = async (
+  project: string,
+  shareLinkRequest?: ShareLinkRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShareLinkUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsShareLinkUpdateResponse>(getV1ProjectsShareLinkUpdateUrl(project), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(shareLinkRequest),
+  })
+}
+
+export type v1ProjectsShareLinkDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1ProjectsShareLinkDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShareLinkDestroyResponse403 = {
+  data: V1ProjectsShareLinkDestroy403
+  status: 403
+}
+
+export type v1ProjectsShareLinkDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShareLinkDestroyResponseSuccess = v1ProjectsShareLinkDestroyResponse204 & {
+  headers: Headers
+}
+export type v1ProjectsShareLinkDestroyResponseError = (
+  | v1ProjectsShareLinkDestroyResponse401
+  | v1ProjectsShareLinkDestroyResponse403
+  | v1ProjectsShareLinkDestroyResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShareLinkDestroyResponse =
+  v1ProjectsShareLinkDestroyResponseSuccess | v1ProjectsShareLinkDestroyResponseError
+
+export const getV1ProjectsShareLinkDestroyUrl = (project: string) => {
+  return `/api/v1/projects/${project}/share-link`
+}
+
+/**
+ * @summary Stop sharing: the link stops at once
+ */
+export const v1ProjectsShareLinkDestroy = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShareLinkDestroyResponse> => {
+  return apiFetch<v1ProjectsShareLinkDestroyResponse>(getV1ProjectsShareLinkDestroyUrl(project), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1ProjectsShareLinkRegenerateResponse200 = {
+  data: V1ProjectsShareLinkRegenerate200
+  status: 200
+}
+
+export type v1ProjectsShareLinkRegenerateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShareLinkRegenerateResponse403 = {
+  data: V1ProjectsShareLinkRegenerate403
+  status: 403
+}
+
+export type v1ProjectsShareLinkRegenerateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShareLinkRegenerateResponse409 = {
+  data: V1ProjectsShareLinkRegenerate409
+  status: 409
+}
+
+export type v1ProjectsShareLinkRegenerateResponseSuccess =
+  v1ProjectsShareLinkRegenerateResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsShareLinkRegenerateResponseError = (
+  | v1ProjectsShareLinkRegenerateResponse401
+  | v1ProjectsShareLinkRegenerateResponse403
+  | v1ProjectsShareLinkRegenerateResponse404
+  | v1ProjectsShareLinkRegenerateResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShareLinkRegenerateResponse =
+  v1ProjectsShareLinkRegenerateResponseSuccess | v1ProjectsShareLinkRegenerateResponseError
+
+export const getV1ProjectsShareLinkRegenerateUrl = (project: string) => {
+  return `/api/v1/projects/${project}/share-link/regenerate`
+}
+
+/**
+ * @summary A new URL with the same settings; the old one stops at once
+ */
+export const v1ProjectsShareLinkRegenerate = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShareLinkRegenerateResponse> => {
+  return apiFetch<v1ProjectsShareLinkRegenerateResponse>(
+    getV1ProjectsShareLinkRegenerateUrl(project),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
 export type v1ProjectsChecklistResponse200 = {
   data: V1ProjectsChecklist200
   status: 200
@@ -15379,6 +16101,120 @@ export const v1ProjectsRestore = async (
     ...options,
     method: 'POST',
   })
+}
+
+export type v1PublicShareShowResponse200 = {
+  data: V1PublicShareShow200
+  status: 200
+}
+
+export type v1PublicShareShowResponse404 = {
+  data: V1PublicShareShow404
+  status: 404
+}
+
+export type v1PublicShareShowResponse429 = {
+  data: V1PublicShareShow429
+  status: 429
+}
+
+export type v1PublicShareShowResponseSuccess = v1PublicShareShowResponse200 & {
+  headers: Headers
+}
+export type v1PublicShareShowResponseError = (
+  v1PublicShareShowResponse404 | v1PublicShareShowResponse429
+) & {
+  headers: Headers
+}
+
+export type v1PublicShareShowResponse =
+  v1PublicShareShowResponseSuccess | v1PublicShareShowResponseError
+
+export const getV1PublicShareShowUrl = (token: string) => {
+  return `/api/v1/public/share/${token}`
+}
+
+/**
+ * @summary The shared project's one-pager
+ */
+export const v1PublicShareShow = async (
+  token: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1PublicShareShowResponse> => {
+  return apiFetch<v1PublicShareShowResponse>(getV1PublicShareShowUrl(token), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1PublicShareDocumentsUrlResponse200 = {
+  data: V1PublicShareDocumentsUrl200
+  status: 200
+}
+
+export type v1PublicShareDocumentsUrlResponse404 = {
+  data: V1PublicShareDocumentsUrl404
+  status: 404
+}
+
+export type v1PublicShareDocumentsUrlResponse429 = {
+  data: V1PublicShareDocumentsUrl429
+  status: 429
+}
+
+export type v1PublicShareDocumentsUrlResponseSuccess = v1PublicShareDocumentsUrlResponse200 & {
+  headers: Headers
+}
+export type v1PublicShareDocumentsUrlResponseError = (
+  v1PublicShareDocumentsUrlResponse404 | v1PublicShareDocumentsUrlResponse429
+) & {
+  headers: Headers
+}
+
+export type v1PublicShareDocumentsUrlResponse =
+  v1PublicShareDocumentsUrlResponseSuccess | v1PublicShareDocumentsUrlResponseError
+
+export const getV1PublicShareDocumentsUrlUrl = (token: string, document: string) => {
+  return `/api/v1/public/share/${token}/documents/${document}/url`
+}
+
+/**
+ * @summary A URL to open (`inline`, PDF and images only) or download one shared document, valid 60 seconds
+ */
+export const v1PublicShareDocumentsUrl = async (
+  token: string,
+  document: string,
+  v1PublicShareDocumentsUrlBody?: V1PublicShareDocumentsUrlBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1PublicShareDocumentsUrlResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1PublicShareDocumentsUrlResponse>(
+    getV1PublicShareDocumentsUrlUrl(token, document),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(v1PublicShareDocumentsUrlBody),
+    },
+  )
 }
 
 export type v1AuthLoginCodeResponse202 = {

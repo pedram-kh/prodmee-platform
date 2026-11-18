@@ -3,6 +3,7 @@
 use App\Domain\Slate\Models\Buyer;
 use App\Domain\Slate\Models\Pitch;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Slate\Models\ProjectShareLink;
 use App\Domain\Slate\Models\Showcase;
 use App\Domain\Slate\Models\ShowcaseProject;
@@ -66,4 +67,17 @@ function makeShowcase(Company $company, array $projects, array $attributes = [])
     });
 
     return [$showcase, $t['token']];
+}
+
+/** A ready PDF in a project's collection, as the documents endpoint would link it; `addedAs` a partner. */
+function projectDocument(Project $project, string $collection, ?Company $addedAs = null, string $name = 'Deck.pdf'): ProjectDocument
+{
+    $company = Company::query()->findOrFail($project->company_id);
+    $file = storedDocument($company, pdfBytes(), 'application/pdf', $name);
+    expect($file->ready())->toBeTrue();
+
+    return inCompany($company, fn () => ProjectDocument::query()->create([
+        'project_id' => $project->id, 'file_id' => $file->id, 'collection' => $collection, 'position' => 1,
+        'added_as_company_id' => $addedAs?->id,
+    ]));
 }

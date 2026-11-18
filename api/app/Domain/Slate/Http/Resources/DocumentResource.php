@@ -14,7 +14,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class DocumentResource extends JsonResource
 {
-    private const KINDS = [
+    /** The file type the web shows (P2-03; P2-04's public pages use the same). */
+    public const KINDS = [
         'application/pdf' => 'pdf',
         'image/jpeg' => 'image',
         'image/png' => 'image',
