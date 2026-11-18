@@ -1057,3 +1057,61 @@ AssertionError: expected true to be false // Object.is equality
 ```
 
 - Reverted: `git checkout -- web/src/doors/slate/useSuggestions.ts`; `git status --short -- <file>` after: `(clean)`
+
+## CI fixes (the red run at `4df9f1b`)
+
+### CF1: the guard no longer loads the company before a page (`ebed584` reverted in `web/src/router/index.ts`)
+
+- Mutation: `if (!company.loaded) await company.load()` → `void company`
+- Commands (in `web/`): `npx vitest run src/router/router.spec.ts`; `npm run e2e -- e2e/slate-documents.spec.ts --project=desktop`
+- Exit codes with the mutation: 1 and 1 (FAILED, as expected)
+
+```
+ ❯ src/router/router.spec.ts (8 tests | 2 failed) 658ms
+     × chooses a signed-in person's only company before the page loads, when none is stored 60ms
+     × keeps a stored company and does not ask for the list again on the next page 48ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/router/router.spec.ts > the route guard > chooses a signed-in person's only company before the page loads, when none is stored
+AssertionError: expected null to be '0192f0c8-0000-7000-8000-00000000000a' // Object.is equality
+- Expected:
+ FAIL  src/router/router.spec.ts > the route guard > keeps a stored company and does not ask for the list again on the next page
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (175ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.7s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (680ms)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.4s)
+  ✘  5 [desktop] › e2e/slate-documents.spec.ts:35:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget (34.0s)
+    Error: expect(locator).toContainText(expected) failed
+    Expected substring: "one-pager.pdf"
+    Error: element(s) not found
+    > 202 |   await expect(theirDocs.getByTestId('documents-scripts')).toContainText('one-pager.pdf')
+    test-results/runs/2026-11-18T00-30-30-064Z/artifacts/slate-documents-documents--eb32c--external-never-sees-Budget-desktop/test-failed-1.png
+    test-results/runs/2026-11-18T00-30-30-064Z/artifacts/slate-documents-documents--eb32c--external-never-sees-Budget-desktop/test-failed-2.png
+  1 failed
+  4 passed (47.5s)
+e2e: exit 1; full output, results and failure traces in web/test-results/runs/2026-11-18T00-30-30-064Z
+```
+
+- Reverted: `git checkout -- web/src/router/index.ts`; `git status --short` after: (clean)
+
+### CF2: a session end no longer forgets the company store (`78a6912` reverted in `web/src/shared/auth/authStore.ts`)
+
+- Mutation: `useCompanyStore().reset()` → `void useCompanyStore`
+- Command (in `web/`): `npx vitest run src/router/router.spec.ts`
+- Exit code with the mutation: 1 (FAILED, as expected): person B's page still had person A's company.
+
+```
+ ❯ src/router/router.spec.ts (9 tests | 1 failed) 598ms
+     × after a session ends with a 401, the next person's first page carries their own company 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/router/router.spec.ts > the route guard > after a session ends with a 401, the next person's first page carries their own company
+AssertionError: expected '0192f0c8-0000-7000-8000-00000000000a' to be '0192f0c8-0000-7000-8000-00000000000c' // Object.is equality
+Expected: "0192f0c8-0000-7000-8000-00000000000c"
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+```
+
+- Reverted: `git checkout -- web/src/shared/auth/authStore.ts`; `git status --short` after: (clean)
+
