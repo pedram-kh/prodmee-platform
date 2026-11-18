@@ -1,6 +1,6 @@
 # P2-04 walk — sales, share links, showcases
 
-Status: **For walking** · 2026-11-18 · Written by: Claude Code · Branch `chunk/p2-04-sales-share`,
+Status: **Walk 1 done (desktop, EN); re-walk after the walk fixes** · 2026-11-18 · Written by: Claude Code · Branch `chunk/p2-04-sales-share`,
 not pushed (A-S1…A-S6 `84cf8c2`…`d275e25`, A-S7 the e2e and this package).
 
 PROD-DATA RISK: NONE. Local stack only. `php artisan migrate` on your dev database adds five empty
@@ -124,4 +124,34 @@ Nothing to walk for Sícala in this chunk.
 
 ## Findings
 
-(Pedram's notes here.)
+### Walk 1 — Pedram, 2026-11-18, at `6880ed1` (desktop, English)
+
+**Passed:** S1–S10, L1–L17, W1–W7.
+**Not walked yet:** phone width and Spanish (P1–P3, and L18); they are part of the re-walk.
+
+Findings, all fixed in `d35a5be` "P2-04: walk fixes" (the review's "Walk fixes" section has each
+change and its test):
+
+| # | Finding | Fix |
+|---|---|---|
+| F1 | With no pitch the pipeline showed "No pitches yet" instead of the board | The six columns always show, each "— Empty —" until it has a card (as the project Board); the "No pitches yet" hint and a New pitch button sit above the board |
+| F2 | The sales board did not fill the screen as the project Board does | The route fills the viewport; the board takes the height left; columns share the width (never below the Board's minimum), reach the bottom and scroll inside themselves; sideways only when they do not fit; on a phone the Board's 240 px snapping columns and a status strip. e2e geometry at 1920, 1440, 1280 and 375 px |
+| F3 | The filters were not the Board's filter bar | The Board's filter bar frame (one component now): side by side, one control height, each as wide as its content, Clear and "N shown" |
+| F4 | The primary action moved between tabs | New pitch, New buyer and New showcase are the header's button on every tab (top right, as New project on the Board); an empty tab repeats it under its "No … yet" text |
+| F5 | The header always counted pitches | "N pitches", "N buyers", "N showcases" by tab |
+| F6 | The showcase's projects were tick boxes (a company may have a hundred projects) | A searchable picker: type to filter (case and accents ignored), chosen projects as numbered removable chips in the order chosen (the showcase's order), keyboard and screen-reader usable, fits at 375 px. Also the pitch dialog's project and buyer, and the pipeline's two filters |
+| F7 | (Q-T) the i18n check missed a key used in code but absent from both locales | `i18n:check` now also fails on such a key; run on the tree before the fix (`2ae9d23`) it names `ui.save` |
+| F8 | The standing rule (Pedram, 2026-11-18) | Recorded in `PROCESS.md` §3 and `CLAUDE.md` §3 and §8 |
+
+### Re-walk (for Pedram)
+
+1. On desktop, English: F1–F6 above.
+   - Sales with no pitches (a company with none, or before the first): six empty columns, the hint
+     with New pitch.
+   - The board fills the screen at your window size; a column with many cards scrolls inside.
+   - The filters: type part of a project or buyer name, pick it; Clear; "N shown".
+   - Switch tabs: the button stays in the same place; the count changes.
+   - A showcase: type to find projects; the chips show the order; remove one; Save; the client's
+     page shows that order.
+2. The phone-width and Spanish pass not yet walked: S1, S3, L3, L4, L5, W2 at 375 px in Spanish
+   (and P1–P3).

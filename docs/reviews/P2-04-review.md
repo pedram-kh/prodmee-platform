@@ -1,6 +1,6 @@
 # P2-04 Sales, share links, showcases — review
 
-Status: **Draft for review** · 2026-11-18 · Board 19 of 19 at `79bbe6f` · Drafted by Claude Code · Branch `chunk/p2-04-sales-share`
+Status: **Draft for review, walk fixes added** · 2026-11-18 · Board 19 of 19 at `79bbe6f`; walk fixes `d35a5be` board 18 of 19 (STOP below) · Drafted by Claude Code · Branch `chunk/p2-04-sales-share`
 (from `main` at `a945f35`), **not pushed** (D-R2: nothing of P2-05 is pushed before P2-04 closes).
 
 PROD-DATA RISK: NONE. No environment exists. Five new, empty tables (`buyers`, `pitches`,
@@ -71,7 +71,8 @@ A company now sells its slate and shows it to clients outside the platform:
 | `4a42ba9` | A-S4: the share-link API, the public share page (S8, `PublicProjectResource`), limits, headers, the view count; 05-SECURITY (C3) |
 | `2ae9d23` | A-S5: the share dialog, the badges, the client's page, `publicFetch`, noindex; `OnePager.vue` extracted |
 | `d275e25` | A-S6: showcases (API, public pages, the Showcases tab); the `ui.save` key (an A-S3 bug) |
-| (this package) | A-S7: e2e `sales-share.spec.ts`, TD-062 re-pointed, the walk, this review and the break-reverts |
+| `261663a`, `79bbe6f`, `6880ed1` | A-S7: e2e `sales-share.spec.ts`, TD-062 re-pointed, the walk, this review and the break-reverts |
+| `d35a5be` | Walk fixes F1–F8 ("P2-04: walk fixes"; below) |
 
 **A-S2 was first committed with a failing test.** `date_format` was added to the Spanish
 validation messages only, so the backend translation parity test failed. It was fixed and the
@@ -206,8 +207,7 @@ Spec-only failures while it was written, each kept whole in `web/test-results/ru
    The project page renders as before, and its tests and e2e are unchanged.
 10. **A-S3 bug, fixed in A-S6:** the `ui.save` key did not exist, so Save in the buyer and pitch
     dialogs showed "ui.save". The i18n check compares the two locales and does not catch a key that
-    is used but missing from both. Q-T: should `i18n:check` also scan `t('…')` uses? (A small tool
-    change; not built.)
+    is used but missing from both. Q-T = yes: built as walk fix F7.
 11. **The e2e helper waits for toasts before checking a dialog is on top.** By design toasts sit
     above dialogs, and on a phone the stack overlaps a dialog's foot. Playwright's taps are mouse
     events, so the pointer left on Save hovered the new toast and paused it (W3 pauses only for a
@@ -233,7 +233,214 @@ the validation messages and attribute names for the new fields, EN and ES (`Vali
 and edit partner), the client's pages signed out and signed in, desktop and phone, EN and ES, the
 sample files by name. No Sícala step: no tool changed (DA-T16).
 
+## Walk fixes (Pedram's walk at `6880ed1`, desktop, EN)
+
+Pedram passed S1–S10, L1–L17 and W1–W7. He has not yet walked phone width or Spanish; that pass
+is part of the re-walk. All eight findings are fixed in one code commit, **`d35a5be` "P2-04: walk
+fixes"**. The walk record is in `P2-04-walk.md`, "Findings".
+
+PROD-DATA RISK: NONE. Web layout, one new design-system component and the i18n check. No API
+change, no table, no translation key removed (the contract check is unchanged).
+
+| # | What changed | Where | Tests |
+|---|---|---|---|
+| F1 | The six columns always show, each "— Empty —" until it has a card. With no pitch, a "No pitches yet" hint and **New pitch** sit above the board, never instead of it | `SalesPage.vue`, `SalesBoard.vue` | `sales.spec.ts` "F1…"; e2e "the sales board fills the viewport…" (empty) |
+| F2 | The route uses `fill`; `PmTabs` gains `fill` (the open panel takes the height left). The sales board uses the project Board's layout: a shared width with `--board-col-min`, columns to the bottom, each scrolling inside, sideways only when they do not fit; on a phone, 240 px snapping columns and a status strip. The buyers and showcases tabs scroll inside the page | `router/index.ts`, `PmTabs.vue`, `SalesBoard.vue`, `SalesPage.vue` | e2e geometry at 1920, 1440, 1280 and 375 px: the board's bottom meets the viewport, the page scrolls neither way, both outer columns reach the bottom, a sideways scroll exactly when the columns' minimum widths exceed the board, 1920 fits all six, 375 scrolls and shows the strip, a 30-card column scrolls inside with its header fixed |
+| F3 | The Board's filter bar frame is now one component, `FilterBar.vue`, used by `ProjectFilterBar` (its DOM and test ids unchanged) and the pipeline: side by side, one control height, each control as wide as its text, **Clear** and "N shown" | `FilterBar.vue`, `ProjectFilterBar.vue`, `SalesPage.vue` | `sales.spec.ts` "F3, F6…"; e2e: one control height (Clear included), one row at ≥1280, each narrower than a third of the window, the text never cut |
+| F4 | **Position chosen: the page header's action slot (top right) on all three tabs.** Why: it is where New project sits on the Board, so the app has one place for a page's primary action; it stays put when you switch tabs (the tab row and filters move below it); and on a phone the header is always on screen. Showcases' own button moved there (`ShowcasesPanel` exposes `edit(null)`). An empty tab repeats the same button under its "No … yet" text | `SalesPage.vue`, `ShowcasesPanel.vue` | `sales.spec.ts` "F4, F5…"; e2e: the button's right edge and line are the same on the three tabs, within 2 px |
+| F5 | The header count follows the tab: `sales.count`, `sales.buyersCount`, `sales.showcasesCount` (showcases from the panel's `count` event) | `SalesPage.vue` | `sales.spec.ts` "F4, F5…"; e2e |
+| F6 | **`PmCombobox`**, a searchable picker (the ARIA 1.2 combobox with a listbox). Typing filters, ignoring case and accents. Up, Down, Home and End move; Enter chooses; Escape closes the list only (it never reaches a dialog around it); Tab leaves. One value (`v-model`), or several (`v-model:selected`) in the order chosen, as numbered removable chips, where Backspace in the empty input removes the last. `fit` is for filter bars. Inside a `PmField` it takes the label, hint, error and required state. Used for the showcase's projects, the pitch dialog's project and buyer, and the pipeline's two filters | `PmCombobox.vue` (+ token `--combo-list-max-h`), `ShowcaseDialog.vue`, `PitchDialog.vue`, `SalesPage.vue` | `PmCombobox.spec.ts` (4 tests, axe with the list open); `showcases.spec.ts` C1 (order chosen, axe); `sales.spec.ts`; e2e picks with it (pitch, filter, showcase) and checks the chips' order |
+| F7 | `i18n:check` also scans `t(…)`, `$t(…)` and `i18n.global.t(…)` in `src/**/*.{vue,ts}` (not specs), and fails on a key missing from a locale. A key built at run time is checked by its literal part (`` `sales.status.${s}` ``, `'errors.' + code`) | `scripts/i18n-check.ts` | `i18n-check.spec.ts`: a fixture with the old case; the real code passes |
+| F8 | The standing rule (Pedram, 2026-11-18) | `PROCESS.md` §3 (v1.3), `CLAUDE.md` §3 and §8 | — |
+
+**F7 catches the old `ui.save` case.** The new check run on the tree at `2ae9d23`, the commit
+before `d275e25` added the key (verbatim):
+
+```
+$ node scripts/i18n-check.ts <2ae9d23>/web/src/i18n <2ae9d23>/web/src
+i18n:check failed (4 problem(s)) in <2ae9d23>/web/src/i18n, code in <2ae9d23>/web/src:
+  - en: missing key "ui.save" (used in doors/slate/BuyerDialog.vue)
+  - es: missing key "ui.save" (used in doors/slate/BuyerDialog.vue)
+  - en: missing key "ui.save" (used in doors/slate/PitchDialog.vue)
+  - es: missing key "ui.save" (used in doors/slate/PitchDialog.vue)
+exit=1
+```
+
+**Found while testing these fixes, fixed in the same commit:**
+1. **Inactive tab panels took a share of the height.** Reka keeps them in the page with `hidden`,
+   and my first `display: flex` overrode that, so the board got a third of the height. The rule
+   now matches `:not([hidden])` (BW8).
+2. **The page grew with the cards' keyboard hints.** Each card's visually hidden hint is
+   absolutely positioned; with no positioned ancestor inside the scrolling column, 30 cards
+   pushed the document down. `.col__body` is now `position: relative` (BW9).
+3. **An empty column could scroll with nothing focusable** (axe `scrollable-region-focusable` on
+   a short phone board). An empty column body no longer scrolls.
+4. **The first width given to a filter cut its text on the phone** ("Todos los proyect…", seen in
+   the screenshot). The width now counts the input's real padding and three characters of room;
+   the e2e checks that each filter's text is never cut, at every width (BW10).
+5. **The e2e dragged a pitch while the list was still reloading** after the second pitch. That
+   was harmless before, when the skeleton remounted the board on every reload; now the board
+   stays mounted through a reload. The spec waits for both pitches before dragging, and the
+   board's `dragover` sets `dropEffect` as the Board does. Both changed at once, so I cannot say
+   which one the drag needed.
+
+### R1 — the project id on the public pages
+
+The id is in `PublicProjectResource` (`api/app/Domain/Slate/Http/Resources/PublicProjectResource.php:29`)
+and `PublicProjectCardResource` (`…/PublicProjectCardResource.php:26`). In the web:
+- **Showcase cards use it for the path** `/s/:token/:projectId`
+  (`web/src/public/PublicShowcasePage.vue:92`), and as the list key (`:89`).
+- **The single share page does not use it.** `PublicSharePage.vue` reads `projectId` from its own
+  route, never from the answer. **So the id in `/public/share/{token}` is sent but unused.**
+  Dropping it there would mean a separate resource or a flag, the exact-keys tests and the
+  OpenAPI spec. I have not changed it; your call.
+
+Why the id, not a position or a slug:
+- **A position is not stable.** Editing a showcase reorders it, or drops a project, so `/s/…/2`
+  would show a different project to a client who saved the link. The id keeps meaning the same
+  project.
+- **Projects have no slug.** One would be a new column (schema, outside the chunk). Titles
+  change and are not unique, so a slug would also break saved links.
+- **The id gives nothing away.** The server accepts it only if it is in that showcase's list
+  (`PublicPages.php:90`, `in_array($projectId, $this->showcaseProjectIds($showcase), true)`).
+  Another project's id gives the same 404 `link_unavailable` as a bad token
+  (`PublicShowcaseTest` "a project page only for a live project in the showcase…").
+- **What it reveals:** being UUIDv7, the project's creation time, to the millisecond. No other
+  id is sent: not the company, the people, or the files.
+
+### R2 — where a view is counted
+
+- **Share page:** `PublicPages::share()`, `api/app/Domain/Slate/Services/PublicPages.php:43–47`.
+  `$this->within(...)` (S8) returns first. Only then, and only if a page was built, does it run
+  `ProjectShareLink::query()->withoutGlobalScope(CompanyScope::class)->whereKey($link->id)->increment('view_count', 1, ['last_viewed_at' => now()])`.
+- **Showcase page:** `PublicPages::showcasePage()`, `:62–77`, the same pattern on `showcases`.
+- **Outside S8:** `within()` (`:192–195`) is `CurrentCompany::asPublicReader()`, which ends S8 in a
+  `finally` (`api/app/Support/Tenancy/CurrentCompany.php:188–193`) before returning. So the
+  increment runs with S8 over: tenancy.md X6a, the one write. Inside S8 the same write is refused:
+  `PublicPagesTest` "S8: … every write refused; the view is counted after it" saves inside
+  `within()` and expects `CompanyMismatch`.
+- **Not counted:** a showcase project page (`showcaseProject()`, `:83–93`) and a document URL. Each
+  page load of the link or showcase counts once (QA8).
+
+Why a failed or refused request never counts:
+- **Unavailable:** `shareLink()`/`showcase()` returns null (unknown, malformed, revoked, expired,
+  deleted, or a suspended company), and `share()` returns at `:40` before any write. An archived
+  project, or a showcase with no live project, gives `$page === null`, and the `if` at `:44`/`:74`
+  skips the write.
+- **Rate-limited:**
+  - `throttle:public-share` (`api/routes/api.php:70`) answers 429 before the controller runs.
+  - The miss limiter throws in `refuseAfterMisses()` (`PublicShareController.php:34`, `:44`)
+    before `$this->pages->share()` is called.
+
+**Tests:** the committed tests pin two of these. "S8:…" pins two shown pages = 2, and a document
+URL not counting. `PublicShowcaseTest` "D-A1…" = 1, and "a project page… not a view" = 0. **No
+committed test pins "a 404 or a 429 does not count".** I ran a throwaway test to show it (in
+`api/tests/Feature/Sales/`, deleted after, tree clean; the test database only). Verbatim:
+
+```
+   PASS  Tests\Feature\Sales\ZzR2ScratchTest
+  ✓ R2: unavailable share links (revoked, expired, archived, suspended)… 0.64s  
+  ✓ R2: a request refused by the miss limiter (429) does not count       0.05s  
+  ✓ R2: a request refused by the per-minute limiter (the 61st) does not… 0.26s  
+  ✓ R2: a showcase: unavailable and rate-limited requests do not count;… 0.06s  
+  Tests:    4 passed (119 assertions)
+  Duration: 1.04s
+(exit code not captured: my redirect lost it; the run says 4 passed)
+```
+
+Its four tests:
+1. Revoked, expired, archived and suspended links stay at 0.
+2. A 429 from the miss limiter stays at 0.
+3. 60 shown pages then a 429 from the per-minute limiter = 60.
+4. A showcase: 1 after the page and a project page; still 1 after a miss-limiter 429 and after
+   its only project is archived (404).
+
+These assertions could join `PublicPagesTest`/`PublicShowcaseTest` as tests only; say if you
+want them.
+
+### R3 — `company` on the public pages
+
+**Exactly two keys: `name` and `logo`.** `logo` is `null`, or `{sm, lg}`: two short-lived image
+URLs. No id, no slug, no status, no settings.
+- Built in `Companies::branding()`, `api/app/Domain/Tenancy/Services/Companies.php:59–67`
+  (`['name' => …, 'logo' => CompanyLogo::urlsOf(…)?->toArray()]`).
+- `logo` is `ImageUrls::toArray()`, `api/app/Domain/Platform/Services/ImageUrls.php:11–14`
+  (`['sm' => …, 'lg' => …]`).
+- Used as is by `PublicProjectResource` (`:48`) and `PublicShowcaseResource`.
+
+The tests assert the whole value with `toBe` (exact keys, order and values):
+- `api/tests/Feature/Sales/PublicPagesTest.php:37`:
+  `->and($r->json('data.company'))->toBe(['name' => 'Gullio Films', 'logo' => null])`, in "D-A1,
+  DA-T10: the page has exactly the allowlisted keys…".
+- `api/tests/Feature/Sales/PublicShowcaseTest.php:32`: the same, in "D-A1: the showcase has
+  exactly its keys…".
+
+Both run with no logo, so **the logo object's own keys are not asserted in these tests.** They are
+fixed by `ImageUrls::toArray()`'s typed shape and by the OpenAPI spec (contract check).
+
+### Boards for the walk fixes
+
+The walk-fix commit was amended twice before anything was pushed; each board ran at a clean tree.
+- **Run 1, `78a59d0`: 19 of 19** (`P2-04-walk-fixes-gate-board-run1.txt`). Afterwards the phone
+  screenshot showed the filter text cut; fixed by amending.
+- **Run 2, `7c005d2`: 19 of 19** (`…-run2.txt`). Afterwards BW10 survived: the not-cut check ran
+  only in English; the e2e now checks it on the phone in Spanish too (test only), amended.
+- **Run 3, the commit to review, `d35a5be`: 18 of 19** (`P2-04-walk-fixes-gate-board.txt`, logs
+  `.gate-board/2026-11-18T22-04-25Z`).
+  - API: 1,003 tests. Web: 298 unit tests.
+  - e2e on the build: 37 passed, 5 skipped.
+  - **e2e on the dev server: 1 failed** (`web/test-results/runs/2026-11-18T22-10-08-516Z-dev`),
+    `slate-coproduction.spec.ts` on the phone. It is a P2-02 spec; none of its code changed here.
+
+### STOP — an unexplained e2e failure (TD-035)
+
+**The same symptom has happened twice today, on the phone.** In the New project dialog, Create
+was clicked and the project was never created. The URL stayed on `/slate`.
+1. `web/test-results/runs/2026-11-18T21-58-59-791Z`: a phone-only partial run of
+   `sales-share.spec.ts`, with BW10's mutation applied.
+2. Board run 3 above, `slate-coproduction.spec.ts` on the dev server.
+
+What the evidence shows:
+- **Run 1:** the API log has **no `POST /api/v1/projects`** from the owner, so the form never
+  submitted. Playwright's trace reports the click at (293, 767), on the button's box
+  (y 747–787), after "visible, enabled and stable" and its hit check.
+- **Run 2:** the failure screenshot shows the dialog fully open, the title filled, and the focus
+  ring on **Formato**, not on Create.
+
+**Hypothesis (not proven):** on the phone the dialog is a bottom sheet that slides up. Playwright
+judged the button "stable" while the sheet was still moving, so the mouse landed on the form, the
+Formato select, which passes that spot on its way up. Nothing in this commit touches that dialog,
+the sheet's animation or the shared `newProject` helpers.
+
+**Frequency:** it has not reproduced on demand. Two more phone-only runs passed
+(`…22-01-54-327Z`, `…22-02-24-692Z`), and so did board runs 1 and 2. It does not appear in the
+190 kept runs before today; the one earlier match, `2026-11-16T00-53-31-027Z-dev`, was a P2-02
+break-revert. Today ran with Pedram's servers and Horizon running at the same time.
+
+**Not done:** no re-run to turn the board green, and no spec change to wait for the sheet. Claude
+to rule: A) a spec fix (wait for the dialog's animation to end before clicking, in the helpers
+that create a project), as a test-only change to this commit with a new board; B) a tech-debt row
+and close as is; C) investigate further first.
+
+### Break-reverts for the walk fixes
+
+`P2-04-break-reverts.md`, "Walk fixes": **10 mutations at `d35a5be`, all failed as expected,
+each reverted clean.** BW1–BW6 are unit tests, BW7–BW10 e2e.
+- BW7–BW9 fail the geometry test's own assertions ("board bottom", "the page does not scroll").
+- BW10 fails "sales-filter-project text not cut" on the phone in Spanish.
+
+### Screenshots
+
+`docs/reviews/P2-04-screenshots/`, from `web/test-results/runs/2026-11-18T22-19-43-904Z` at `d35a5be`:
+- The three Sales tabs empty: `desktop-en-66`, `-67`, `-68`.
+- With data: `desktop-en-69`, `-70`, `-71`.
+- The showcase dialog with the picker: `desktop-en-65`, `phone-es-65`.
+- The pipeline in Spanish at 375 px: `phone-es-60`.
+- The share and client pages: `60`–`64`.
+
 ## For clearance
 
-- Q-T (deviation 10).
+- Q-T: answered yes (walk fix F7).
+- R1–R3: answered above. R1: the id on the single share page is unused. R2: a test gap, shown by a throwaway run. R3: the logo object's keys are not asserted in the public tests.
+- **STOP: the unexplained phone e2e failure** (rule A, B or C above).
 - Nothing is pushed until Claude clears it and Pedram says go.

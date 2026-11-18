@@ -397,3 +397,236 @@ TypeError: Cannot read properties of undefined (reading 'status')
 ```
 
 - Reverted: `git checkout -- api/app/Domain/Slate/Services/PublicPages.php`; `git status --short -- <file>` after: `(clean)`
+
+## Walk fixes (BW1–BW10, at `d35a5be`)
+
+The same script and method as above (`br-p204-walk.py`): apply one mutation, run the named tests, log verbatim, revert, check the file is clean.
+
+### BW1 — F7: the check stops looking for used keys
+
+- File: `web/scripts/i18n-check.ts`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run scripts/i18n-check.spec.ts -t 'ui.save'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ scripts/i18n-check.spec.ts (7 tests | 1 failed | 6 skipped) 4ms
+     × fails when the code names a key the locales do not have (the old ui.save case) 4ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  scripts/i18n-check.spec.ts > i18n-check > fails when the code names a key the locales do not have (the old ui.save case)
+AssertionError: expected [] to deeply equal [ …(4) ]
+- Expected
++ Received
+```
+
+- Reverted: `git checkout -- web/scripts/i18n-check.ts`; `git status --short -- <file>` after: `(clean)`
+
+### BW2 — F1: the board is hidden while there is no pitch
+
+- File: `web/src/doors/slate/SalesPage.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/sales.spec.ts -t 'F1'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/sales.spec.ts (7 tests | 1 failed | 6 skipped) 64ms
+     × F1: with no pitch the six columns still show, under a hint with New pitch (F4) 64ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/sales.spec.ts > SalesPage > F1: with no pitch the six columns still show, under a hint with New pitch (F4)
+AssertionError: expected [] to have a length of 6 but got +0
+- Expected
++ Received
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/SalesPage.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BW3 — F3: Clear leaves the project filter set
+
+- File: `web/src/doors/slate/SalesPage.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/sales.spec.ts -t 'F3, F6'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/sales.spec.ts (7 tests | 1 failed | 6 skipped) 124ms
+     × F3, F6: the filters are searchable, side by side, with Clear and "N shown" 124ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/sales.spec.ts > SalesPage > F3, F6: the filters are searchable, side by side, with Clear and "N shown"
+AssertionError: expected [ DOMWrapper{ …(3) } ] to have a length of 2 but got 1
+- Expected
++ Received
+    183|     expect((input.element as HTMLInputElement).value).toBe('All projec…
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/SalesPage.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BW4 — F5: the header count always counts pitches
+
+- File: `web/src/doors/slate/SalesPage.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/sales.spec.ts -t 'F4, F5'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/sales.spec.ts (7 tests | 1 failed | 6 skipped) 71ms
+     × F4, F5: the header button and count follow the tab, in the same place 70ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/sales.spec.ts > SalesPage > F4, F5: the header button and count follow the tab, in the same place
+AssertionError: expected 'Sales1 pitchNew buyer' to contain '1 buyer'
+Expected: "1 buyer"
+Received: "Sales1 pitchNew buyer"
+    198|     expect(header().find('[data-test="new-buyer"]').exists()).toBe(tru…
+    199|     expect(header().find('[data-test="new-pitch"]').exists()).toBe(fal…
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/SalesPage.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BW5 — F6: several values kept in the list order, not the order chosen
+
+- File: `web/src/shared/design-system/PmCombobox.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/doors/slate/showcases.spec.ts -t 'C1'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/showcases.spec.ts (4 tests | 1 failed | 3 skipped) 70ms
+     × C1: a new showcase is sent with documents off, the projects in the order ticked 70ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/showcases.spec.ts > ShowcasesPanel > C1: a new showcase is sent with documents off, the projects in the order ticked
+AssertionError: expected [ '1Costa Norte', '2Faro' ] to deeply equal [ '1Faro', '2Costa Norte' ]
+- Expected
++ Received
+```
+
+- Reverted: `git checkout -- web/src/shared/design-system/PmCombobox.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BW6 — F6: Escape in the picker also reaches the dialog (closing it)
+
+- File: `web/src/shared/design-system/PmCombobox.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npx vitest run src/shared/design-system/PmCombobox.spec.ts -t 'Escape'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/shared/design-system/PmCombobox.spec.ts (4 tests | 1 failed | 3 skipped) 23ms
+     × one value: Escape closes the list and keeps the value; a click chooses; no match says so 22ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/shared/design-system/PmCombobox.spec.ts > PmCombobox > one value: Escape closes the list and keeps the value; a click chooses; no match says so
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+     98|     expect(reachedWindow).toBe(false)
+     99|     expect(value.value).toBe('p1')
+    100|     expect((input.element as HTMLInputElement).value).toBe('Costa Nort…
+```
+
+- Reverted: `git checkout -- web/src/shared/design-system/PmCombobox.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BW7 — F2: the Sales route does not fill the viewport
+
+- File: `web/src/router/index.ts`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e -- e2e/sales-share.spec.ts --project=desktop -g 'fills the viewport'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (198ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (5.0s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.5s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (929ms)
+  ✘  5 [desktop] › e2e/sales-share.spec.ts:314:1 › the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5) (3.0s)
+    Error: 1920: board bottom
+    expect(received).toBeLessThan(expected)
+    Expected: < 2
+    Received:   2850
+    > 409 |     expect(Math.abs(board.y + board.height - height), `${what}: board bottom`).toBeLessThan(2)
+    test-results/runs/2026-11-18T22-17-17-351Z/artifacts/sales-share-the-sales-boar-dbd7d-y-and-with-data-walk-F1–F5--desktop/test-failed-1.png
+  1 failed
+  4 passed (17.9s)
+```
+
+- Reverted: `git checkout -- web/src/router/index.ts`; `git status --short -- <file>` after: `(clean)`
+
+### BW8 — F2: the filled tabs lay out their hidden panels too (sharing the height)
+
+- File: `web/src/shared/design-system/PmTabs.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e -- e2e/sales-share.spec.ts --project=desktop -g 'fills the viewport'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (174ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.7s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.0s)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (908ms)
+  ✘  5 [desktop] › e2e/sales-share.spec.ts:314:1 › the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5) (2.9s)
+    Error: 1920: board bottom
+    expect(received).toBeLessThan(expected)
+    Expected: < 2
+    Received:   638.671875
+    > 409 |     expect(Math.abs(board.y + board.height - height), `${what}: board bottom`).toBeLessThan(2)
+    test-results/runs/2026-11-18T22-17-36-343Z/artifacts/sales-share-the-sales-boar-dbd7d-y-and-with-data-walk-F1–F5--desktop/test-failed-1.png
+  1 failed
+  4 passed (17.0s)
+```
+
+- Reverted: `git checkout -- web/src/shared/design-system/PmTabs.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BW9 — F2: the cards' hidden hints escape the column (the page grows)
+
+- File: `web/src/doors/slate/SalesBoard.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e -- e2e/sales-share.spec.ts --project=desktop -g 'fills the viewport'"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓  1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (174ms)
+  ✓  2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.7s)
+  ✓  3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (742ms)
+  ✓  4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (911ms)
+  ✘  5 [desktop] › e2e/sales-share.spec.ts:314:1 › the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5) (3.0s)
+    Error: 1920: the page does not scroll
+    expect(received).toBe(expected) // Object.is equality
+    Expected: false
+    Received: true
+    > 413 |     ).toBe(false)
+      414 |     expect(await noHorizontalScroll(page), `${what}: no page sideways scroll`).toBe(true)
+      416 |     for (const status of ['preparing', 'passed']) {
+    test-results/runs/2026-11-18T22-17-54-161Z/artifacts/sales-share-the-sales-boar-dbd7d-y-and-with-data-walk-F1–F5--desktop/test-failed-1.png
+  1 failed
+  4 passed (16.7s)
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/SalesBoard.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BW10 — F3: a filter as narrow as its text cuts it (the first width, before the phone fix)
+
+- File: `web/src/shared/design-system/PmCombobox.vue`
+- Command (in `web/`): `bash -lc "source ~/.nvm/nvm.sh >/dev/null && nvm use >/dev/null && npm run e2e -- e2e/sales-share.spec.ts"`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✓   1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (173ms)
+  ✓   2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (5.6s)
+  ✓   3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (1.0s)
+  ✓   4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (680ms)
+  ✓   5 [desktop] › e2e/sales-share.spec.ts:64:1 › sales: a buyer and pitches, moved and filtered; a member sees only the pitches of their projects (15.0s)
+  ✓   6 [desktop] › e2e/sales-share.spec.ts:158:1 › share: the client sees the one-pager signed out and signed in, documents only when shared; a new link stops the old; a showcase (16.4s)
+  ✓   7 [desktop] › e2e/sales-share.spec.ts:314:1 › the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5) (4.9s)
+  ✘   8 [phone] › e2e/sales-share.spec.ts:64:1 › sales: a buyer and pitches, moved and filtered; a member sees only the pitches of their projects (13.9s)
+  ✓   9 [phone] › e2e/sales-share.spec.ts:158:1 › share: the client sees the one-pager signed out and signed in, documents only when shared; a new link stops the old; a showcase (21.6s)
+    Error: sales-filter-project text not cut
+    expect(received).toBe(expected) // Object.is equality
+    Expected: false
+    Received: true
+    > 135 |     expect(cut, `${id} text not cut`).toBe(false)
+    test-results/runs/2026-11-18T22-18-11-669Z/artifacts/sales-share-sales-a-buyer--3780f-e-pitches-of-their-projects-phone/test-failed-1.png
+    test-results/runs/2026-11-18T22-18-11-669Z/artifacts/sales-share-sales-a-buyer--3780f-e-pitches-of-their-projects-phone/test-failed-2.png
+  1 failed
+  8 passed (1.5m)
+```
+
+- Reverted: `git checkout -- web/src/shared/design-system/PmCombobox.vue`; `git status --short -- <file>` after: `(clean)`
