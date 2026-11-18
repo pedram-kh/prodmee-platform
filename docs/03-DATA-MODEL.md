@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v1.9 · 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v2.0 · 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -266,8 +266,24 @@ Files on projects use `files` with collections: `cover`, `script`, `bible`, `bud
     PowerPoint (PPTX) and Excel (XLSX, every sheet) as text, extracted when a Sícala turn or an
     auto-fill run is sent (`OfficeText`). The text is never stored: no column holds it. Keynote and
     encrypted PDFs are stored only.
-- Not built from §6: `buyers`, `pitches`,
-  `project_share_links`, `showcases`, `showcase_projects` (P2-04).
+- **Sales and share links (P2-04; plan `P2-04-06-plan.md` Part A, rulings QA1–QA12, DA-T1–T16,
+  conditions C1, C2).** The §6 rows above, as built:
+  - `buyers`: as designed, plus `created_by`, `deleted_by`, soft delete (STANDARDS §2.5, C2);
+    unique (`company_id`, `lower(platform)`) where `deleted_at is null` (DA-T12); `notes` ≤ 2,000;
+    unique (`company_id`, `id`) for composite keys.
+  - `pitches`: as designed; (`company_id`, `project_id`) → projects and (`company_id`, `buyer_id`)
+    → buyers, both restrict; the six statuses as a check; `status_changed_at`, `created_by`,
+    `deleted_by`, soft delete; no uniqueness on (project, buyer) (DA-T11).
+  - `project_share_links`: **the token is not stored**: `token_hash` (SHA-256, unique) for lookup
+    and `token_encrypted` to show the link again (DA-T1); one row per token, at most one live per
+    project (partial unique on `project_id` where `revoked_at is null`, replacing the design's
+    `project_id unique`, DA-T3); `share_documents` default **false** (QA9, C1), `expires_at?`
+    (QA7), `view_count`, `last_viewed_at?` (QA8), `revoked_by?`. Revoked, never deleted.
+  - `showcases`: `token_hash` and `token_encrypted` as above; `share_docs` named
+    `share_documents`, default **false** (C1); `expires_at?`, `view_count`, `last_viewed_at?`,
+    `deleted_by`, soft delete (C2).
+  - `showcase_projects`: as designed; composite keys to showcases (cascade) and projects
+    (restrict); removed outright (an association, C2).
 
 ## 7. Project depth (phase 2)
 

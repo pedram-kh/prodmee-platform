@@ -138,7 +138,7 @@ test('the current company is set only by the setters listed in tenancy.md', func
     $allowed = [...tenancyListedFiles('Who sets the current company'), 'app/Support/Tenancy/CurrentCompany.php'];
     $offences = [];
     foreach (appSources() as $path => $source) {
-        if (preg_match('/->\s*(runAs|enterAsMember|asPartner)\s*\(/', $source) === 1 && ! in_array($path, $allowed, true)) {
+        if (preg_match('/->\s*(runAs|enterAsMember|asPartner|asPublicReader)\s*\(/', $source) === 1 && ! in_array($path, $allowed, true)) {
             $offences[] = $path;
         }
     }

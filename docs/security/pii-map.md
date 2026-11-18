@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v1.9 · 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v2.0 · 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -69,7 +69,13 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | company_project_formats.created_by | Who added a company's own format (id; C7) | No | Set null when the account is deleted | 2 |
 | company_project_genres.created_by | Who added a company's own genre (id; C7) | No | Set null when the account is deleted | 2 |
 | distribution_contacts.name, email | Third-party contacts | Company export | Company decides | 2 |
-| buyers.contact | Third-party contact | Company export | Company decides | 2 |
+| buyers.platform, contact, contact_role, territory, notes | A buyer and its contact: a person outside the platform (P2-04; the rule below) | Company export | Company decides; never on a public page; never logged | 2 |
+| buyers.created_by, deleted_by | Who added or removed a buyer (ids) | No | Set null when the account is deleted | 2 |
+| pitches.next_step | A pitch's next step and notes: company content that may name the buyer's people (P2-04) | Company export | Company decides | 2 |
+| pitches.created_by, deleted_by | Who added or removed a pitch (ids) | No | Set null when the account is deleted | 2 |
+| project_share_links.created_by, revoked_by | Who shared a project, and who revoked the link (ids; P2-04) | No | Set null when the account is deleted | 2 |
+| showcases.title, note | A showcase's title and note to the client: company content (P2-04) | Company export | Company decides | 2 |
+| showcases.created_by, deleted_by | Who made or removed a showcase (ids) | No | Set null when the account is deleted | 2 |
 | talent_shortlist.name, note | Third-party names | Company export | Company decides | 2 |
 | writer_profiles.*, stories.* | Writer data and works | Yes | Stories withdrawn and anonymised; deals kept with "Deleted user" | 4 |
 | offer_messages.note | Negotiation text | Yes (own) | Kept (contract record) | 4 |
@@ -78,6 +84,15 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | crew_profiles.*, crew_availability.*, crew_reels.* | Crew data | Yes | Deleted | 7 |
 | applications.applicant_name, files | Applicant data | Yes | Anonymised; files deleted | 6 |
 | engagements.talent_name, manager_name, offer | Talent and agents | Company export | Company decides | 6 |
+
+### People outside the platform (P2-04, D-B5)
+
+Buyers' contacts, talent, cast and crew contacts and distribution recipients never signed in and
+never agreed to anything with Prodmee. Their data is the **company's content**: the company is the
+controller and decides; it is exported with the company and erased with it or at the company's
+request. It is **never** shown on a public page (D-A3), **never** written to logs, activity rows
+(ids and counts only) or error reports, and never sent to another company (a partner) unless a
+ruling for that table says so.
 
 ## Reviewed, not personal
 
@@ -117,3 +132,7 @@ must be added to one of the two tables.
 | partner_project_members.id, company_id, partnership_id, created_at, updated_at | Identifier, partner company, partnership, row timestamps (P2-02 half 2) |
 | project_companies.id, company_id, project_id, partner_company_id, access, status, ended_by, decided_at, ended_at, created_at, updated_at | A partnership between two companies on a project: who, access, state and when; no person (P2-02 half 2) |
 | company_partner_codes.id, company_id, code_hmac, code_encrypted, created_at, updated_at | The company's partner code: an HMAC and an encrypted copy, a credential of the company, not of a person (P2-02 half 2) |
+| buyers.id, company_id, created_at, updated_at, deleted_at | Identifiers and row timestamps (P2-04) |
+| pitches.id, company_id, project_id, buyer_id, status, last_contact_on, status_changed_at, created_at, updated_at, deleted_at | Identifiers, the pipeline status and its dates (P2-04) |
+| project_share_links.id, company_id, project_id, token_hash, token_encrypted, share_documents, expires_at, view_count, last_viewed_at, revoked_at, created_at, updated_at | Identifiers; the token's hash and encrypted copy (a secret about the link, not a person); settings; a view **count** with no data about the viewer (QA8) (P2-04) |
+| showcases.id, company_id, token_hash, token_encrypted, share_documents, expires_at, view_count, last_viewed_at, created_at, updated_at, deleted_at | As for share links (P2-04) |

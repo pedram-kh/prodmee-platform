@@ -12,7 +12,8 @@ use LogicException;
  * Bound with scoped(): the queue worker forgets it before every job, and Octane between requests.
  * It is written only by the setters listed in docs/security/tenancy.md (an arch test enforces it):
  * enterAsMember() by the SetCurrentCompany middleware, runAs() by WithCompany, console commands and
- * allowlisted cross-tenant actions, asPartner() by PartnerWrite (S7, P2-02 half 2).
+ * allowlisted cross-tenant actions, asPartner() by PartnerWrite (S7, P2-02 half 2), asPublicReader()
+ * by PublicPages (S8, P2-04).
  */
 final class CurrentCompany
 {
@@ -30,8 +31,14 @@ final class CurrentCompany
 
     private ?string $partnerRole = null;
 
+    /** Inside setter S8 only: a public page's read; every write is refused (P2-04, DA-T4). */
+    private bool $publicRead = false;
+
     /** The role inside setter S7: no internal check accepts it (C1). */
     public const PARTNER = 'partner';
+
+    /** The role inside setter S8: no person, no membership; no check accepts it (P2-04). */
+    public const PUBLIC = 'public';
 
     public function id(): ?string
     {
@@ -74,6 +81,12 @@ final class CurrentCompany
         return $this->partnerRole;
     }
 
+    /** Inside setter S8: writes are refused (CompanyBuilder). */
+    public function readOnly(): bool
+    {
+        return $this->publicRead;
+    }
+
     /** Setter S1 (SetCurrentCompany only): the membership has already been checked. */
     public function enterAsMember(string $companyId, string $membershipId, string $role, string $userId): void
     {
@@ -96,6 +109,9 @@ final class CurrentCompany
     {
         if ($this->partnerGrant !== null) {
             throw new LogicException('runAs is refused inside asPartner (setter S7).');
+        }
+        if ($this->publicRead) {
+            throw new LogicException('runAs is refused inside asPublicReader (setter S8).');
         }
         $previous = [$this->companyId, $this->membershipId, $this->role, $this->userId];
         $this->companyId = $companyId === null ? null : self::uuid($companyId);
@@ -126,6 +142,9 @@ final class CurrentCompany
         if ($this->partnerGrant !== null) {
             throw new LogicException('asPartner cannot be nested (setter S7).');
         }
+        if ($this->publicRead) {
+            throw new LogicException('asPartner is refused inside asPublicReader (setter S8).');
+        }
         if ($this->companyId !== $grant->partnerCompanyId || $this->role === null || $this->userId === null) {
             throw new CompanyMismatch('asPartner must start in the partner company of the grant, for a signed-in member.');
         }
@@ -144,8 +163,39 @@ final class CurrentCompany
         }
     }
 
+    /**
+     * Setter S8 (PublicPages only, P2-04, DA-T4): one public page read in the company that owns the
+     * share link or showcase found by its token (X6a). No person and no membership; role 'public';
+     * every write is refused while it is set. Refused inside S7 and inside itself; nothing nests in it.
+     *
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
+     */
+    public function asPublicReader(string $companyId, Closure $callback): mixed
+    {
+        if ($this->publicRead || $this->partnerGrant !== null) {
+            throw new LogicException('asPublicReader cannot be nested or entered inside asPartner (setter S8).');
+        }
+        $previous = [$this->companyId, $this->membershipId, $this->role, $this->userId];
+        $this->companyId = self::uuid($companyId);
+        $this->membershipId = null;
+        $this->role = self::PUBLIC;
+        $this->userId = null;
+        $this->publicRead = true;
+
+        try {
+            return $callback();
+        } finally {
+            [$this->companyId, $this->membershipId, $this->role, $this->userId] = $previous;
+            $this->publicRead = false;
+        }
+    }
+
     public function clear(): void
     {
+        $this->publicRead = false;
         $this->partnerGrant = null;
         $this->partnerRole = null;
         $this->companyId = null;

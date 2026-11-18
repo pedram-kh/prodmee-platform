@@ -1,0 +1,69 @@
+<?php
+
+use App\Domain\Slate\Models\Buyer;
+use App\Domain\Slate\Models\Pitch;
+use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\ProjectShareLink;
+use App\Domain\Slate\Models\Showcase;
+use App\Domain\Slate\Models\ShowcaseProject;
+use App\Domain\Slate\Services\ShareTokens;
+use App\Domain\Tenancy\Models\Company;
+
+/*
+| Test builders for P2-04: buyers, pitches, share links and showcases, written directly inside
+| their company (the API is tested on its own).
+*/
+
+/** @param  array<string, mixed>  $attributes */
+function makeBuyer(Company $company, array $attributes = []): Buyer
+{
+    return inCompany($company, fn () => Buyer::query()->create($attributes + ['platform' => 'Netflix '.uniqid()]));
+}
+
+/** @param  array<string, mixed>  $attributes */
+function makePitch(Project $project, Buyer $buyer, array $attributes = []): Pitch
+{
+    return inCompany($project->company_id, fn () => Pitch::query()->create($attributes + ['project_id' => $project->id, 'buyer_id' => $buyer->id]));
+}
+
+/**
+ * A live share link and its token.
+ *
+ * @param  array<string, mixed>  $attributes
+ * @return array{0: ProjectShareLink, 1: string}
+ */
+function makeShareLink(Project $project, array $attributes = []): array
+{
+    $t = ShareTokens::make(ShareTokens::SHARE);
+    $link = inCompany($project->company_id, function () use ($project, $t, $attributes) {
+        $link = new ProjectShareLink;
+        $link->forceFill($attributes + ['project_id' => $project->id, 'token_hash' => $t['hash'], 'token_encrypted' => $t['encrypted']])->save();
+
+        return $link;
+    });
+
+    return [$link, $t['token']];
+}
+
+/**
+ * A showcase of these projects (in order) and its token.
+ *
+ * @param  list<Project>  $projects
+ * @param  array<string, mixed>  $attributes
+ * @return array{0: Showcase, 1: string}
+ */
+function makeShowcase(Company $company, array $projects, array $attributes = []): array
+{
+    $t = ShareTokens::make(ShareTokens::SHOWCASE);
+    $showcase = inCompany($company, function () use ($t, $projects, $attributes) {
+        $showcase = new Showcase;
+        $showcase->forceFill($attributes + ['title' => 'Slate for buyers', 'token_hash' => $t['hash'], 'token_encrypted' => $t['encrypted']])->save();
+        foreach ($projects as $i => $project) {
+            ShowcaseProject::query()->create(['showcase_id' => $showcase->id, 'project_id' => $project->id, 'position' => $i + 1]);
+        }
+
+        return $showcase;
+    });
+
+    return [$showcase, $t['token']];
+}

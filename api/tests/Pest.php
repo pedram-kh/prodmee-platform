@@ -13,6 +13,7 @@ use Tests\TestCase;
 require_once __DIR__.'/Helpers.php';
 require_once __DIR__.'/MessagesApi.php';
 require_once __DIR__.'/Documents.php';
+require_once __DIR__.'/Sales.php';
 
 pest()->extend(TestCase::class)->in('Feature');
-pest()->use(RefreshDatabase::class)->in('Feature/Identity', 'Feature/Platform', 'Feature/Tenancy', 'Feature/Sicala', 'Feature/Admin', 'Feature/Slate', 'Feature/Coproduction', 'Feature/Documents');
+pest()->use(RefreshDatabase::class)->in('Feature/Identity', 'Feature/Platform', 'Feature/Tenancy', 'Feature/Sicala', 'Feature/Admin', 'Feature/Slate', 'Feature/Coproduction', 'Feature/Documents', 'Feature/Sales');

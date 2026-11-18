@@ -2,6 +2,7 @@
 
 namespace App\Domain\Tenancy\Services;
 
+use App\Domain\Tenancy\Enums\CompanyStatus;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
 use App\Domain\Tenancy\Models\Membership;
@@ -43,6 +44,12 @@ final class Companies
         $names = Company::query()->whereIn('id', array_values(array_unique($ids)))->pluck('name', 'id')->all();
 
         return $names;
+    }
+
+    /** Whether a company is active (a platform table; P2-04 X6a: a suspended company's links stop). */
+    public function isActive(string $id): bool
+    {
+        return Company::query()->whereKey($id)->where('status', CompanyStatus::Active)->exists();
     }
 
     /**
