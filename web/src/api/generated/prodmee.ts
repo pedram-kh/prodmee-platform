@@ -75,6 +75,57 @@ export interface AdminCompanyResource {
   owners: AdminCompanyResourceOwnersItem[]
 }
 
+/**
+ * A buyer (P2-04): the platform's name is required on create; the rest is optional.
+ */
+export interface BuyerRequest {
+  /**
+   * @maxLength 120
+   * @pattern \S
+   */
+  platform: string
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  contact?: string | null
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  contactRole?: string | null
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  territory?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  notes?: string | null
+}
+
+export type BuyerResourceCan = {
+  edit: boolean
+  delete: string
+}
+
+export interface BuyerResource {
+  id: string
+  platform: string
+  /** @nullable */
+  contact: string | null
+  /** @nullable */
+  contactRole: string | null
+  /** @nullable */
+  territory: string | null
+  /** @nullable */
+  notes: string | null
+  pitchCount: string
+  can: BuyerResourceCan
+}
+
 export interface CannotDisableSelf {
   errorCode: string
   status: number
@@ -771,6 +822,63 @@ export interface PartnershipResource {
   endedAt: string | null
   /** @nullable */
   endedBy: string | null
+}
+
+export type PitchRequestStatus = (typeof PitchRequestStatus)[keyof typeof PitchRequestStatus]
+
+export const PitchRequestStatus = {
+  preparing: 'preparing',
+  sent: 'sent',
+  in_review: 'in_review',
+  negotiation: 'negotiation',
+  closed: 'closed',
+  passed: 'passed',
+} as const
+
+/**
+ * A pitch (P2-04, QA12): a project and a buyer on create; a status, the last contact date, the next step.
+ */
+export interface PitchRequest {
+  projectId: string
+  buyerId: string
+  status?: PitchRequestStatus
+  /** @nullable */
+  lastContactOn?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  nextStep?: string | null
+}
+
+export type PitchResourceProject = {
+  id: string
+  title: string
+}
+
+export type PitchResourceBuyer = {
+  id: string
+  platform: string
+}
+
+export type PitchResourceCan = {
+  edit: boolean
+  delete: boolean
+}
+
+export interface PitchResource {
+  id: string
+  project: PitchResourceProject
+  buyer: PitchResourceBuyer
+  status: string
+  /** @nullable */
+  lastContactOn: string | null
+  /** @nullable */
+  nextStep: string | null
+  /** @nullable */
+  statusChangedAt: string | null
+  createdAt: string
+  can: PitchResourceCan
 }
 
 export type ProfilePhotoUploadRequestContentType =
@@ -2359,6 +2467,166 @@ export type V1InvitationsAccept409 = {
   error: V1InvitationsAccept409Error
 }
 
+export type V1BuyersIndex200 = {
+  data: BuyerResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1BuyersIndex403ErrorCode =
+  (typeof V1BuyersIndex403ErrorCode)[keyof typeof V1BuyersIndex403ErrorCode]
+
+export const V1BuyersIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1BuyersIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1BuyersIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1BuyersIndex403 = {
+  error: V1BuyersIndex403Error
+}
+
+export type V1BuyersStore201 = {
+  data: BuyerResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1BuyersStore403ErrorCode =
+  (typeof V1BuyersStore403ErrorCode)[keyof typeof V1BuyersStore403ErrorCode]
+
+export const V1BuyersStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1BuyersStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1BuyersStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1BuyersStore403 = {
+  error: V1BuyersStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1BuyersStore409ErrorCode =
+  (typeof V1BuyersStore409ErrorCode)[keyof typeof V1BuyersStore409ErrorCode]
+
+export const V1BuyersStore409ErrorCode = {
+  buyer_exists: 'buyer_exists',
+} as const
+
+export type V1BuyersStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1BuyersStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1BuyersStore409 = {
+  error: V1BuyersStore409Error
+}
+
+export type V1BuyersUpdate200 = {
+  data: BuyerResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1BuyersUpdate403ErrorCode =
+  (typeof V1BuyersUpdate403ErrorCode)[keyof typeof V1BuyersUpdate403ErrorCode]
+
+export const V1BuyersUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1BuyersUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1BuyersUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1BuyersUpdate403 = {
+  error: V1BuyersUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1BuyersUpdate409ErrorCode =
+  (typeof V1BuyersUpdate409ErrorCode)[keyof typeof V1BuyersUpdate409ErrorCode]
+
+export const V1BuyersUpdate409ErrorCode = {
+  buyer_exists: 'buyer_exists',
+} as const
+
+export type V1BuyersUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1BuyersUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1BuyersUpdate409 = {
+  error: V1BuyersUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1BuyersDestroy403ErrorCode =
+  (typeof V1BuyersDestroy403ErrorCode)[keyof typeof V1BuyersDestroy403ErrorCode]
+
+export const V1BuyersDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1BuyersDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1BuyersDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1BuyersDestroy403 = {
+  error: V1BuyersDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1BuyersDestroy409ErrorCode =
+  (typeof V1BuyersDestroy409ErrorCode)[keyof typeof V1BuyersDestroy409ErrorCode]
+
+export const V1BuyersDestroy409ErrorCode = {
+  buyer_has_pitches: 'buyer_has_pitches',
+} as const
+
+export type V1BuyersDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1BuyersDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1BuyersDestroy409 = {
+  error: V1BuyersDestroy409Error
+}
+
 export type V1AdminCompaniesIndexParams = {
   /**
    * @maxLength 120
@@ -2615,6 +2883,13 @@ export const V1CompanyActivityEvent = {
   projectpartner_person_added: 'project.partner_person_added',
   projectpartner_person_removed: 'project.partner_person_removed',
   companypartner_code_rotated: 'company.partner_code_rotated',
+  buyercreated: 'buyer.created',
+  buyerupdated: 'buyer.updated',
+  buyerdeleted: 'buyer.deleted',
+  pitchcreated: 'pitch.created',
+  pitchupdated: 'pitch.updated',
+  pitchstatus_changed: 'pitch.status_changed',
+  pitchdeleted: 'pitch.deleted',
   slateoption_created: 'slate.option_created',
   slateoption_renamed: 'slate.option_renamed',
   slateoption_hidden: 'slate.option_hidden',
@@ -4840,6 +5115,181 @@ export type V1ProjectsPartnerPeopleDestroy403Error = {
 
 export type V1ProjectsPartnerPeopleDestroy403 = {
   error: V1ProjectsPartnerPeopleDestroy403Error
+}
+
+export type V1PitchesIndexParams = {
+  'filter[project]'?: string
+  'filter[buyer]'?: string
+  'filter[status]'?: V1PitchesIndexFilterStatus
+}
+
+export type V1PitchesIndexFilterStatus =
+  (typeof V1PitchesIndexFilterStatus)[keyof typeof V1PitchesIndexFilterStatus]
+
+export const V1PitchesIndexFilterStatus = {
+  preparing: 'preparing',
+  sent: 'sent',
+  in_review: 'in_review',
+  negotiation: 'negotiation',
+  closed: 'closed',
+  passed: 'passed',
+} as const
+
+export type V1PitchesIndex200 = {
+  data: PitchResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PitchesIndex403ErrorCode =
+  (typeof V1PitchesIndex403ErrorCode)[keyof typeof V1PitchesIndex403ErrorCode]
+
+export const V1PitchesIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1PitchesIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1PitchesIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PitchesIndex403 = {
+  error: V1PitchesIndex403Error
+}
+
+export type V1PitchesStore200 = { [key: string]: unknown }
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PitchesStore403ErrorCode =
+  (typeof V1PitchesStore403ErrorCode)[keyof typeof V1PitchesStore403ErrorCode]
+
+export const V1PitchesStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1PitchesStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1PitchesStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PitchesStore403 = {
+  error: V1PitchesStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PitchesStore409ErrorCode =
+  (typeof V1PitchesStore409ErrorCode)[keyof typeof V1PitchesStore409ErrorCode]
+
+export const V1PitchesStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1PitchesStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1PitchesStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PitchesStore409 = {
+  error: V1PitchesStore409Error
+}
+
+export type V1PitchesUpdate200 = {
+  data: PitchResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PitchesUpdate403ErrorCode =
+  (typeof V1PitchesUpdate403ErrorCode)[keyof typeof V1PitchesUpdate403ErrorCode]
+
+export const V1PitchesUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1PitchesUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1PitchesUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PitchesUpdate403 = {
+  error: V1PitchesUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PitchesUpdate409ErrorCode =
+  (typeof V1PitchesUpdate409ErrorCode)[keyof typeof V1PitchesUpdate409ErrorCode]
+
+export const V1PitchesUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1PitchesUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1PitchesUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PitchesUpdate409 = {
+  error: V1PitchesUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PitchesDestroy403ErrorCode =
+  (typeof V1PitchesDestroy403ErrorCode)[keyof typeof V1PitchesDestroy403ErrorCode]
+
+export const V1PitchesDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1PitchesDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1PitchesDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PitchesDestroy403 = {
+  error: V1PitchesDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PitchesDestroy409ErrorCode =
+  (typeof V1PitchesDestroy409ErrorCode)[keyof typeof V1PitchesDestroy409ErrorCode]
+
+export const V1PitchesDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1PitchesDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1PitchesDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PitchesDestroy409 = {
+  error: V1PitchesDestroy409Error
 }
 
 export type V1AdminActivityParams = {
@@ -7714,6 +8164,260 @@ export const v1InvitationsAccept = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(invitationTokenRequest),
+  })
+}
+
+export type v1BuyersIndexResponse200 = {
+  data: V1BuyersIndex200
+  status: 200
+}
+
+export type v1BuyersIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1BuyersIndexResponse403 = {
+  data: V1BuyersIndex403
+  status: 403
+}
+
+export type v1BuyersIndexResponseSuccess = v1BuyersIndexResponse200 & {
+  headers: Headers
+}
+export type v1BuyersIndexResponseError = (v1BuyersIndexResponse401 | v1BuyersIndexResponse403) & {
+  headers: Headers
+}
+
+export type v1BuyersIndexResponse = v1BuyersIndexResponseSuccess | v1BuyersIndexResponseError
+
+export const getV1BuyersIndexUrl = () => {
+  return `/api/v1/buyers`
+}
+
+/**
+ * @summary The buyers, by platform name, each with the number of pitches the person may see
+ */
+export const v1BuyersIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1BuyersIndexResponse> => {
+  return apiFetch<v1BuyersIndexResponse>(getV1BuyersIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1BuyersStoreResponse201 = {
+  data: V1BuyersStore201
+  status: 201
+}
+
+export type v1BuyersStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1BuyersStoreResponse403 = {
+  data: V1BuyersStore403
+  status: 403
+}
+
+export type v1BuyersStoreResponse409 = {
+  data: V1BuyersStore409
+  status: 409
+}
+
+export type v1BuyersStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1BuyersStoreResponseSuccess = v1BuyersStoreResponse201 & {
+  headers: Headers
+}
+export type v1BuyersStoreResponseError = (
+  | v1BuyersStoreResponse401
+  | v1BuyersStoreResponse403
+  | v1BuyersStoreResponse409
+  | v1BuyersStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1BuyersStoreResponse = v1BuyersStoreResponseSuccess | v1BuyersStoreResponseError
+
+export const getV1BuyersStoreUrl = () => {
+  return `/api/v1/buyers`
+}
+
+/**
+ * @summary Add a buyer; 409 buyer_exists when the platform name is taken (ignoring case)
+ */
+export const v1BuyersStore = async (
+  buyerRequest: BuyerRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1BuyersStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1BuyersStoreResponse>(getV1BuyersStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(buyerRequest),
+  })
+}
+
+export type v1BuyersUpdateResponse200 = {
+  data: V1BuyersUpdate200
+  status: 200
+}
+
+export type v1BuyersUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1BuyersUpdateResponse403 = {
+  data: V1BuyersUpdate403
+  status: 403
+}
+
+export type v1BuyersUpdateResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1BuyersUpdateResponse409 = {
+  data: V1BuyersUpdate409
+  status: 409
+}
+
+export type v1BuyersUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1BuyersUpdateResponseSuccess = v1BuyersUpdateResponse200 & {
+  headers: Headers
+}
+export type v1BuyersUpdateResponseError = (
+  | v1BuyersUpdateResponse401
+  | v1BuyersUpdateResponse403
+  | v1BuyersUpdateResponse404
+  | v1BuyersUpdateResponse409
+  | v1BuyersUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1BuyersUpdateResponse = v1BuyersUpdateResponseSuccess | v1BuyersUpdateResponseError
+
+export const getV1BuyersUpdateUrl = (buyer: string) => {
+  return `/api/v1/buyers/${buyer}`
+}
+
+export const v1BuyersUpdate = async (
+  buyer: string,
+  buyerRequest: BuyerRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1BuyersUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1BuyersUpdateResponse>(getV1BuyersUpdateUrl(buyer), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(buyerRequest),
+  })
+}
+
+export type v1BuyersDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1BuyersDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1BuyersDestroyResponse403 = {
+  data: V1BuyersDestroy403
+  status: 403
+}
+
+export type v1BuyersDestroyResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1BuyersDestroyResponse409 = {
+  data: V1BuyersDestroy409
+  status: 409
+}
+
+export type v1BuyersDestroyResponseSuccess = v1BuyersDestroyResponse204 & {
+  headers: Headers
+}
+export type v1BuyersDestroyResponseError = (
+  | v1BuyersDestroyResponse401
+  | v1BuyersDestroyResponse403
+  | v1BuyersDestroyResponse404
+  | v1BuyersDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1BuyersDestroyResponse = v1BuyersDestroyResponseSuccess | v1BuyersDestroyResponseError
+
+export const getV1BuyersDestroyUrl = (buyer: string) => {
+  return `/api/v1/buyers/${buyer}`
+}
+
+/**
+ * @summary Owners and admins; 409 buyer_has_pitches while it has live pitches
+ */
+export const v1BuyersDestroy = async (
+  buyer: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1BuyersDestroyResponse> => {
+  return apiFetch<v1BuyersDestroyResponse>(getV1BuyersDestroyUrl(buyer), {
+    ...options,
+    method: 'DELETE',
   })
 }
 
@@ -11418,6 +12122,276 @@ export const v1ProjectsPartnerPeopleDestroy = async (
       method: 'DELETE',
     },
   )
+}
+
+export type v1PitchesIndexResponse200 = {
+  data: V1PitchesIndex200
+  status: 200
+}
+
+export type v1PitchesIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1PitchesIndexResponse403 = {
+  data: V1PitchesIndex403
+  status: 403
+}
+
+export type v1PitchesIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1PitchesIndexResponseSuccess = v1PitchesIndexResponse200 & {
+  headers: Headers
+}
+export type v1PitchesIndexResponseError = (
+  v1PitchesIndexResponse401 | v1PitchesIndexResponse403 | v1PitchesIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1PitchesIndexResponse = v1PitchesIndexResponseSuccess | v1PitchesIndexResponseError
+
+export const getV1PitchesIndexUrl = (params?: V1PitchesIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0 ? `/api/v1/pitches?${stringifiedParams}` : `/api/v1/pitches`
+}
+
+/**
+ * @summary The pitches the person may see, filtered by project, buyer or status; newest contact first
+ */
+export const v1PitchesIndex = async (
+  params?: V1PitchesIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1PitchesIndexResponse> => {
+  return apiFetch<v1PitchesIndexResponse>(getV1PitchesIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1PitchesStoreResponse200 = {
+  data: V1PitchesStore200
+  status: 200
+}
+
+export type v1PitchesStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1PitchesStoreResponse403 = {
+  data: V1PitchesStore403
+  status: 403
+}
+
+export type v1PitchesStoreResponse409 = {
+  data: V1PitchesStore409
+  status: 409
+}
+
+export type v1PitchesStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1PitchesStoreResponseSuccess = v1PitchesStoreResponse200 & {
+  headers: Headers
+}
+export type v1PitchesStoreResponseError = (
+  | v1PitchesStoreResponse401
+  | v1PitchesStoreResponse403
+  | v1PitchesStoreResponse409
+  | v1PitchesStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1PitchesStoreResponse = v1PitchesStoreResponseSuccess | v1PitchesStoreResponseError
+
+export const getV1PitchesStoreUrl = () => {
+  return `/api/v1/pitches`
+}
+
+/**
+ * @summary Pitch a project the person sees (the company's own, live) to a buyer of the company
+ */
+export const v1PitchesStore = async (
+  pitchRequest: PitchRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1PitchesStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1PitchesStoreResponse>(getV1PitchesStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pitchRequest),
+  })
+}
+
+export type v1PitchesUpdateResponse200 = {
+  data: V1PitchesUpdate200
+  status: 200
+}
+
+export type v1PitchesUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1PitchesUpdateResponse403 = {
+  data: V1PitchesUpdate403
+  status: 403
+}
+
+export type v1PitchesUpdateResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1PitchesUpdateResponse409 = {
+  data: V1PitchesUpdate409
+  status: 409
+}
+
+export type v1PitchesUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1PitchesUpdateResponseSuccess = v1PitchesUpdateResponse200 & {
+  headers: Headers
+}
+export type v1PitchesUpdateResponseError = (
+  | v1PitchesUpdateResponse401
+  | v1PitchesUpdateResponse403
+  | v1PitchesUpdateResponse404
+  | v1PitchesUpdateResponse409
+  | v1PitchesUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1PitchesUpdateResponse = v1PitchesUpdateResponseSuccess | v1PitchesUpdateResponseError
+
+export const getV1PitchesUpdateUrl = (pitch: string) => {
+  return `/api/v1/pitches/${pitch}`
+}
+
+export const v1PitchesUpdate = async (
+  pitch: string,
+  pitchRequest: PitchRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1PitchesUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1PitchesUpdateResponse>(getV1PitchesUpdateUrl(pitch), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pitchRequest),
+  })
+}
+
+export type v1PitchesDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1PitchesDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1PitchesDestroyResponse403 = {
+  data: V1PitchesDestroy403
+  status: 403
+}
+
+export type v1PitchesDestroyResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1PitchesDestroyResponse409 = {
+  data: V1PitchesDestroy409
+  status: 409
+}
+
+export type v1PitchesDestroyResponseSuccess = v1PitchesDestroyResponse204 & {
+  headers: Headers
+}
+export type v1PitchesDestroyResponseError = (
+  | v1PitchesDestroyResponse401
+  | v1PitchesDestroyResponse403
+  | v1PitchesDestroyResponse404
+  | v1PitchesDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1PitchesDestroyResponse =
+  v1PitchesDestroyResponseSuccess | v1PitchesDestroyResponseError
+
+export const getV1PitchesDestroyUrl = (pitch: string) => {
+  return `/api/v1/pitches/${pitch}`
+}
+
+export const v1PitchesDestroy = async (
+  pitch: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1PitchesDestroyResponse> => {
+  return apiFetch<v1PitchesDestroyResponse>(getV1PitchesDestroyUrl(pitch), {
+    ...options,
+    method: 'DELETE',
+  })
 }
 
 export type v1AdminActivityResponse200 = {

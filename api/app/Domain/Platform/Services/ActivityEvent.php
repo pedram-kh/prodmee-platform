@@ -81,6 +81,14 @@ enum ActivityEvent: string
     case ProjectPartnerPersonAdded = 'project.partner_person_added';
     case ProjectPartnerPersonRemoved = 'project.partner_person_removed';
     case CompanyPartnerCodeRotated = 'company.partner_code_rotated';
+    // P2-04 (DA-T13): buyers and pitches. Ids only; names are read when the log is shown.
+    case BuyerCreated = 'buyer.created';
+    case BuyerUpdated = 'buyer.updated';
+    case BuyerDeleted = 'buyer.deleted';
+    case PitchCreated = 'pitch.created';
+    case PitchUpdated = 'pitch.updated';
+    case PitchStatusChanged = 'pitch.status_changed';
+    case PitchDeleted = 'pitch.deleted';
     // P2-01 (C7): a company's own formats and genres. Kind and id only, never the name.
     case SlateOptionCreated = 'slate.option_created';
     case SlateOptionRenamed = 'slate.option_renamed';
@@ -138,6 +146,7 @@ enum ActivityEvent: string
             self::ProjectPartnerRemoved, self::ProjectPartnerAccepted, self::ProjectPartnerDeclined, self::ProjectPartnerLeft => ['partnership' => 'uuid'],
             self::ProjectPartnerPersonAdded, self::ProjectPartnerPersonRemoved => ['partnership' => 'uuid', 'person' => 'uuid'],
             self::ProjectStageChanged => ['from' => self::slateEnum('stages'), 'to' => self::slateEnum('stages')],
+            self::PitchStatusChanged => ['from' => 'enum:preparing,sent,in_review,negotiation,closed,passed', 'to' => 'enum:preparing,sent,in_review,negotiation,closed,passed'],
             self::ProjectDocumentAdded, self::ProjectDocumentRemoved, self::ProjectDocumentRelabelled, self::ProjectDocumentsReordered => ['collection' => 'enum:pitch_deck,scripts,bible,budget,general'],
             self::ProjectChecklistChanged => ['item' => self::slateEnum('checklist'), 'done' => 'bool'],
             self::SlateOptionCreated, self::SlateOptionRenamed, self::SlateOptionHidden, self::SlateOptionShown, self::SlateOptionDeleted => ['kind' => 'enum:format,genre'],

@@ -39,7 +39,14 @@ return [
     'uuid' => 'The :attribute field must be a valid UUID.',
     'different' => 'The :attribute field and :other must be different.',
 
+    'date_format' => 'The :attribute field must match the format :format.',
     'attributes' => [
+        'platform' => 'platform',
+        'contact' => 'contact',
+        'contactRole' => 'contact role',
+        'buyerId' => 'buyer',
+        'lastContactOn' => 'last contact date',
+        'nextStep' => 'next step',
         'documentIds.*' => 'document',
         'documentIds' => 'documents',
         'collection' => 'collection',

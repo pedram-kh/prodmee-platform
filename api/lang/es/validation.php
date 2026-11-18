@@ -38,7 +38,14 @@ return [
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
     'different' => 'El campo :attribute debe ser distinto de :other.',
 
+    'date_format' => 'El campo :attribute debe tener el formato :format.',
     'attributes' => [
+        'platform' => 'plataforma',
+        'contact' => 'contacto',
+        'contactRole' => 'cargo del contacto',
+        'buyerId' => 'comprador',
+        'lastContactOn' => 'fecha del último contacto',
+        'nextStep' => 'siguiente paso',
         'documentIds.*' => 'documento',
         'documentIds' => 'documentos',
         'collection' => 'colección',

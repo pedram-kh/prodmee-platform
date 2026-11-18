@@ -18,8 +18,10 @@ use App\Domain\Sicala\Http\Controllers\CompanyKeyController;
 use App\Domain\Sicala\Http\Controllers\ConversationsController;
 use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
+use App\Domain\Slate\Http\Controllers\BuyersController;
 use App\Domain\Slate\Http\Controllers\PartnerInvitationsController;
 use App\Domain\Slate\Http\Controllers\PartnerPeopleController;
+use App\Domain\Slate\Http\Controllers\PitchesController;
 use App\Domain\Slate\Http\Controllers\ProjectAutofillController;
 use App\Domain\Slate\Http\Controllers\ProjectCoverController;
 use App\Domain\Slate\Http\Controllers\ProjectDocumentsController;
@@ -168,6 +170,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/slate/options/{kind}', [ProjectOptionsController::class, 'store'])->whereIn('kind', ['formats', 'genres'])->name('slate.options.store');
         Route::patch('/slate/options/{kind}/{option}', [ProjectOptionsController::class, 'update'])->whereIn('kind', ['formats', 'genres'])->whereUuid('option')->name('slate.options.update');
         Route::delete('/slate/options/{kind}/{option}', [ProjectOptionsController::class, 'destroy'])->whereIn('kind', ['formats', 'genres'])->whereUuid('option')->name('slate.options.destroy');
+
+        // P2-04: sales (QA2, QA3): the company's own people; externals and partners 403.
+        Route::get('/buyers', [BuyersController::class, 'index'])->name('buyers.index');
+        Route::post('/buyers', [BuyersController::class, 'store'])->name('buyers.store');
+        Route::patch('/buyers/{buyer}', [BuyersController::class, 'update'])->whereUuid('buyer')->name('buyers.update');
+        Route::delete('/buyers/{buyer}', [BuyersController::class, 'destroy'])->whereUuid('buyer')->name('buyers.destroy');
+        Route::get('/pitches', [PitchesController::class, 'index'])->name('pitches.index');
+        Route::post('/pitches', [PitchesController::class, 'store'])->name('pitches.store');
+        Route::patch('/pitches/{pitch}', [PitchesController::class, 'update'])->whereUuid('pitch')->name('pitches.update');
+        Route::delete('/pitches/{pitch}', [PitchesController::class, 'destroy'])->whereUuid('pitch')->name('pitches.destroy');
 
         Route::get('/projects', [ProjectsController::class, 'index'])->name('projects.index');
         Route::get('/projects/people', [ProjectsController::class, 'people'])->name('projects.people');

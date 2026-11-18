@@ -43,6 +43,8 @@ return [
     'cannot_disable_self' => 'You cannot disable your own account.',
     'last_platform_admin' => 'This is the last active platform admin. Make another admin first.',
     'last_owner_account' => 'This account is the last owner of a company. Make someone else an owner there first.',
+    'buyer_has_pitches' => 'This buyer has pitches. Move or delete them first.',
+    'buyer_exists' => 'A buyer with this name already exists.',
     'project_archived' => 'This project is archived. Restore it first.',
     'code_not_recognised' => 'No company has this code. Check it with the company and try again.',
     'partner_already_on' => 'That company is already invited to, or co-producing, this project.',
