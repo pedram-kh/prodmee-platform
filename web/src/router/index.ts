@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw, type Router } from 'vue-router'
 
 import { useAuthStore } from '@/shared/auth/authStore'
+import { useCompanyStore } from '@/shared/company/companyStore'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -198,6 +199,13 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
     }
     if (to.meta.guestOnly && user) {
       return { name: 'home' }
+    }
+    // P2-03 CI fix (4df9f1b): the company is chosen before a signed-in page mounts. A page sends its
+    // company requests from its own onMounted, before the shell's; with no company stored (a link
+    // opened in a fresh browser, then sign-in) they went out with no X-Company and were refused.
+    if (user && !to.meta.public) {
+      const company = useCompanyStore()
+      if (!company.loaded) await company.load()
     }
     return true
   })

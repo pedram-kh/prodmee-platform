@@ -189,13 +189,15 @@ test('documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a c
   await people.getByTestId('people-add-submit').click()
   await expect(people).toContainText(external.name)
 
+  // The external opens the project's link in a fresh browser, signs in and is sent on to it, with
+  // no company stored yet (the CI failure at 4df9f1b: the page's requests went out with no
+  // X-Company; the guard now chooses the company first).
   const externalContext = await secondPerson(browser, info)
   const theirs = await externalContext.newPage()
   const theirChecks = guard(theirs)
-  await theirs.goto('/')
-  await signInByCode(theirs, external.email, locale)
-  await expect(theirs.getByTestId('greeting')).toBeVisible()
   await theirs.goto(url)
+  await signInByCode(theirs, external.email, locale)
+  await expect(theirs).toHaveURL(url)
   const theirDocs = theirs.getByTestId('project-documents')
   await expect(theirDocs.getByTestId('documents-scripts')).toContainText('one-pager.pdf')
   await expect(theirDocs.getByTestId('documents-budget')).toHaveCount(0)

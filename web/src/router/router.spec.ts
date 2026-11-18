@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 import * as api from '@/api/generated/prodmee'
-import { setToken } from '@/api/session'
+import { getCompany, setCompany, setToken } from '@/api/session'
 import { createAppRouter } from './index'
 
 vi.mock('@/api/generated/prodmee', () => ({
@@ -28,6 +28,13 @@ describe('the route guard', () => {
     localStorage.clear()
     setActivePinia(createPinia())
     vi.mocked(api.v1MeShow).mockReset()
+    vi.mocked(api.v1MeCompanies).mockReset()
+    // The guard loads the company list for a signed-in page (P2-03 CI fix); none by default.
+    vi.mocked(api.v1MeCompanies).mockResolvedValue({
+      status: 200,
+      data: { data: [] },
+      headers: new Headers(),
+    } as unknown as Awaited<ReturnType<typeof api.v1MeCompanies>>)
   })
 
   it('sends a signed-out user to login', async () => {
@@ -58,6 +65,58 @@ describe('the route guard', () => {
     await router.push('/login')
 
     expect(router.currentRoute.value.name).toBe('home')
+  })
+
+  // P2-03 CI fix (4df9f1b): a page's company requests go out as soon as it mounts, before the
+  // shell's own load of the company list. So the guard chooses the company first: with none
+  // stored, a person sent straight to a project (a link, then sign-in) sent no X-Company (403).
+  it("chooses a signed-in person's only company before the page loads, when none is stored", async () => {
+    setToken('uuid|prodmee_t')
+    vi.mocked(api.v1MeShow).mockResolvedValue({
+      status: 200,
+      data: { data: user },
+      headers: new Headers(),
+    } as Awaited<ReturnType<typeof api.v1MeShow>>)
+    vi.mocked(api.v1MeCompanies).mockResolvedValue({
+      status: 200,
+      data: {
+        data: [{ id: '0192f0c8-0000-7000-8000-00000000000a', name: 'Acme', role: 'external' }],
+      },
+      headers: new Headers(),
+    } as unknown as Awaited<ReturnType<typeof api.v1MeCompanies>>)
+    const router = createAppRouter()
+
+    await router.push('/projects/0192f0c8-0000-7000-8000-0000000000b1')
+
+    expect(getCompany()).toBe('0192f0c8-0000-7000-8000-00000000000a')
+    expect(api.v1MeCompanies).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a stored company and does not ask for the list again on the next page', async () => {
+    setToken('uuid|prodmee_t')
+    setCompany('0192f0c8-0000-7000-8000-00000000000a')
+    vi.mocked(api.v1MeShow).mockResolvedValue({
+      status: 200,
+      data: { data: user },
+      headers: new Headers(),
+    } as Awaited<ReturnType<typeof api.v1MeShow>>)
+    vi.mocked(api.v1MeCompanies).mockResolvedValue({
+      status: 200,
+      data: {
+        data: [
+          { id: '0192f0c8-0000-7000-8000-00000000000a', name: 'Acme', role: 'owner' },
+          { id: '0192f0c8-0000-7000-8000-00000000000b', name: 'Beta', role: 'owner' },
+        ],
+      },
+      headers: new Headers(),
+    } as unknown as Awaited<ReturnType<typeof api.v1MeCompanies>>)
+    const router = createAppRouter()
+
+    await router.push('/slate')
+    await router.push('/projects')
+
+    expect(getCompany()).toBe('0192f0c8-0000-7000-8000-00000000000a')
+    expect(api.v1MeCompanies).toHaveBeenCalledTimes(1)
   })
 
   it('lets anyone see the status page', async () => {
