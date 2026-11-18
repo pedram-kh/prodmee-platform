@@ -1,7 +1,8 @@
 # P2-03 Documents, cover, auto-fill, Sícala attachments — review
 
 Status: **Closed — approved** · 2026-11-18 · CI red at `4df9f1b` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44198773957), fixed in `ebed584` and `78a6912`; CI green at `24a0275` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44210208825) · Drafted by Claude Code · Branch
-`chunk/p2-03-documents` (from `main` at `2df8149`), **not pushed**.
+`chunk/p2-03-documents` (from `main` at `2df8149`), pushed; `main` and `origin/main` fast-forwarded to
+`a945f35` after a green CI run at that exact commit (https://github.com/pedram-kh/prodmee-platform/actions/runs/44211884698).
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`project_documents`); additive
 columns (`company_files.original_name`, `checksum`; `projects.cover_file_id`); `company_files`'

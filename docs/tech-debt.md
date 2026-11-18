@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v1.8 · 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v1.9 · 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -682,10 +682,18 @@ a ritual that was skipped, named.
 - Mitigation today: the cap and the 80% warning; C1's budgets (120 pages, 400,000 characters a turn).
 - Triggered by: P2-06, with Sícala's usage screens.
 - Resolution: a short cost note when a large document is attached (its pages or characters, and
-  roughly what a first read costs), and the per-document cost on the usage screens. Also noted for
-  then, Pedram's interest: Sícala **searching inside long documents** (finding the relevant
-  passages) instead of reading them whole, which would cut the cost of long scripts and remove the
-  "first N characters" limit.
+  roughly what a first read costs), shown before a large read, and the per-document cost on the
+  usage screens. With it, P2-06's whole-document reading (Pedram's ruling, 2026-11-18):
+  1. a server-side PDF text reader: a PDF with a text layer is read whole, as text, beyond the page
+     limit;
+  2. a scanned PDF (little or no text layer) is transcribed by AI in batches, marked as such, with
+     the cost shown first;
+  3. decks and visual PDFs keep the page-with-pictures route;
+  4. a higher text cap, sized to a long feature script or bible, with the cost shown before a large
+     read.
+
+  Search inside documents is optional, not the main route. Tested with real client scripts for
+  reading order.
 - Owner: Claude Code
 - Status: open
 
