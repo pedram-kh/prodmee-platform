@@ -108,7 +108,7 @@ export interface BuyerRequest {
 
 export type BuyerResourceCan = {
   edit: boolean
-  delete: string
+  delete: boolean
 }
 
 export interface BuyerResource {
@@ -122,7 +122,7 @@ export interface BuyerResource {
   territory: string | null
   /** @nullable */
   notes: string | null
-  pitchCount: string
+  pitchCount: number
   can: BuyerResourceCan
 }
 
@@ -836,7 +836,7 @@ export const PitchRequestStatus = {
 } as const
 
 /**
- * A pitch (P2-04, QA12): a project and a buyer on create; a status, the last contact date, the next step.
+ * A new pitch (P2-04, QA12): a project and a buyer; optionally the status, the last contact date, the next step.
  */
 export interface PitchRequest {
   projectId: string
@@ -879,6 +879,34 @@ export interface PitchResource {
   statusChangedAt: string | null
   createdAt: string
   can: PitchResourceCan
+}
+
+export type PitchUpdateRequestStatus =
+  (typeof PitchUpdateRequestStatus)[keyof typeof PitchUpdateRequestStatus]
+
+export const PitchUpdateRequestStatus = {
+  preparing: 'preparing',
+  sent: 'sent',
+  in_review: 'in_review',
+  negotiation: 'negotiation',
+  closed: 'closed',
+  passed: 'passed',
+} as const
+
+/**
+ * A change to a pitch (P2-04, QA12): its buyer, status, last contact date or next step; never its project.
+ */
+export interface PitchUpdateRequest {
+  projectId?: string
+  buyerId?: string
+  status?: PitchUpdateRequestStatus
+  /** @nullable */
+  lastContactOn?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  nextStep?: string | null
 }
 
 export type ProfilePhotoUploadRequestContentType =
@@ -12310,7 +12338,7 @@ export const getV1PitchesUpdateUrl = (pitch: string) => {
 
 export const v1PitchesUpdate = async (
   pitch: string,
-  pitchRequest: PitchRequest,
+  pitchUpdateRequest?: PitchUpdateRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1PitchesUpdateResponse> => {
   const getHeaders = (
@@ -12336,7 +12364,7 @@ export const v1PitchesUpdate = async (
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(pitchRequest),
+    body: JSON.stringify(pitchUpdateRequest),
   })
 }
 

@@ -107,6 +107,12 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             component: () => import('@/doors/slate/BoardPage.vue'),
             meta: { fill: true },
           },
+          // P2-04: sales, the pipeline and the buyers (the company's own people).
+          {
+            path: 'sales',
+            name: 'sales',
+            component: () => import('@/doors/slate/SalesPage.vue'),
+          },
           {
             path: 'projects',
             name: 'projects',

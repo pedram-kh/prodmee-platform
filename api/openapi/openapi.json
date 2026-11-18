@@ -7784,11 +7784,10 @@
                     }
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/PitchRequest"
+                                "$ref": "#/components/schemas/PitchUpdateRequest"
                             }
                         }
                     }
@@ -16245,7 +16244,7 @@
                         ]
                     },
                     "pitchCount": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "can": {
                         "type": "object",
@@ -16254,7 +16253,7 @@
                                 "type": "boolean"
                             },
                             "delete": {
-                                "type": "string"
+                                "type": "boolean"
                             }
                         },
                         "required": [
@@ -17570,7 +17569,7 @@
             },
             "PitchRequest": {
                 "type": "object",
-                "description": "A pitch (P2-04, QA12): a project and a buyer on create; a status, the last contact date, the next step.",
+                "description": "A new pitch (P2-04, QA12): a project and a buyer; optionally the status, the last contact date, the next step.",
                 "properties": {
                     "projectId": {
                         "type": "string",
@@ -17700,6 +17699,45 @@
                     "can"
                 ],
                 "title": "PitchResource"
+            },
+            "PitchUpdateRequest": {
+                "type": "object",
+                "description": "A change to a pitch (P2-04, QA12): its buyer, status, last contact date or next step; never its project.",
+                "properties": {
+                    "projectId": {
+                        "type": "string"
+                    },
+                    "buyerId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "preparing",
+                            "sent",
+                            "in_review",
+                            "negotiation",
+                            "closed",
+                            "passed"
+                        ]
+                    },
+                    "lastContactOn": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "nextStep": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000
+                    }
+                },
+                "title": "PitchUpdateRequest"
             },
             "ProfilePhotoUploadRequest": {
                 "type": "object",

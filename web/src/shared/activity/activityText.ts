@@ -58,6 +58,13 @@ export const COMPANY_EVENTS = [
   'slate.option_hidden',
   'slate.option_shown',
   'slate.option_deleted',
+  'buyer.created',
+  'buyer.updated',
+  'buyer.deleted',
+  'pitch.created',
+  'pitch.updated',
+  'pitch.status_changed',
+  'pitch.deleted',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
@@ -65,8 +72,16 @@ export function activityText(e: ActivityEntryResource, t: T): string {
   const p = e.properties as Record<string, unknown>
   // A stage move's from and to are stage codes (P2-01); a role change's are roles.
   const stageMove = e.event === 'project.stage_changed'
+  // P2-04: a pitch's status move.
+  const pitchMove = e.event === 'pitch.status_changed'
   const role = (code: unknown) =>
-    typeof code !== 'string' ? '' : stageMove ? t(`slate.stage.${code}`) : t(`roles.${code}`)
+    typeof code !== 'string'
+      ? ''
+      : stageMove
+        ? t(`slate.stage.${code}`)
+        : pitchMove
+          ? t(`sales.status.${code}`)
+          : t(`roles.${code}`)
   const fields = Array.isArray(p['fields'])
     ? (p['fields'] as string[]).map((f) => t(`activity.fields.${f}`)).join(', ')
     : ''

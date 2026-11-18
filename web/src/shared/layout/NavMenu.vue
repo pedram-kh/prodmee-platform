@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import {
   FolderKanban,
+  Handshake,
   History,
   House,
   KanbanSquare,
@@ -68,6 +69,17 @@ const showSettings = computed(
         >
           <PmIcon :icon="KanbanSquare" size="sm" />
           <span>{{ t('shell.nav.board') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showBoard">
+        <RouterLink
+          to="/sales"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-sales"
+        >
+          <PmIcon :icon="Handshake" size="sm" />
+          <span>{{ t('shell.nav.sales') }}</span>
         </RouterLink>
       </li>
       <li v-if="showSlate">

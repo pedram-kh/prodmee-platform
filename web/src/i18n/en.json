@@ -153,7 +153,9 @@
     "invalid": "Check the fields and try again.",
     "generic": "Something went wrong. Please try again.",
     "projectArchived": "This project is archived. Restore it first.",
-    "optionInUse": "Projects use this option, so it cannot be deleted. Hide it instead."
+    "optionInUse": "Projects use this option, so it cannot be deleted. Hide it instead.",
+    "buyer_has_pitches": "This buyer has pitches. Move or delete them first.",
+    "buyer_exists": "A buyer with this name already exists."
   },
   "ui": {
     "close": "Close",
@@ -181,7 +183,8 @@
       "sicala": "Sícala",
       "admin": "Admin",
       "board": "Board",
-      "projects": "Projects"
+      "projects": "Projects",
+      "sales": "Sales"
     },
     "doors": {
       "label": "Doors",
@@ -484,6 +487,17 @@
         "option_hidden": "{actor} hid the {kind} {subject}",
         "option_shown": "{actor} showed the {kind} {subject} again",
         "option_deleted": "{actor} deleted a {kind}"
+      },
+      "buyer": {
+        "created": "{actor} added the buyer {subject}",
+        "updated": "{actor} changed the buyer {subject}",
+        "deleted": "{actor} deleted the buyer {subject}"
+      },
+      "pitch": {
+        "created": "{actor} pitched {subject}",
+        "updated": "{actor} changed the pitch {subject}",
+        "status_changed": "{actor} moved the pitch {subject} from {from} to {to}",
+        "deleted": "{actor} deleted the pitch {subject}"
       }
     },
     "eventNames": {
@@ -554,6 +568,17 @@
         "option_hidden": "Format or genre hidden",
         "option_shown": "Format or genre shown",
         "option_deleted": "Format or genre deleted"
+      },
+      "buyer": {
+        "created": "Buyer added",
+        "updated": "Buyer changed",
+        "deleted": "Buyer deleted"
+      },
+      "pitch": {
+        "created": "Pitch added",
+        "updated": "Pitch changed",
+        "status_changed": "Pitch moved",
+        "deleted": "Pitch deleted"
       }
     },
     "tools": {
@@ -1403,5 +1428,70 @@
     },
     "read": "Read: {list}.",
     "suggested": "Suggested by Sícala"
+  },
+  "sales": {
+    "title": "Sales",
+    "count": "{count} pitch | {count} pitches",
+    "tabs": {
+      "pipeline": "Pipeline",
+      "buyers": "Buyers"
+    },
+    "status": {
+      "preparing": "Preparing",
+      "sent": "Sent",
+      "in_review": "In review",
+      "negotiation": "Negotiation",
+      "closed": "Closed",
+      "passed": "Passed / No"
+    },
+    "empty": "— Empty —",
+    "emptyTitle": "No pitches yet",
+    "emptyText": "Pitch a project to a buyer to start your pipeline.",
+    "lastContact": "Last contact {date}",
+    "moveTo": "Move {title} to",
+    "filters": {
+      "project": "Filter by project",
+      "buyer": "Filter by buyer",
+      "allProjects": "All projects",
+      "allBuyers": "All buyers"
+    },
+    "a11y": {
+      "hint": "Space picks the card up; Left and Right choose a status; Space drops it.",
+      "pickedUp": "Picked up {title}.",
+      "over": "Over {status}.",
+      "cancelled": "Move cancelled.",
+      "moved": "{title} moved to {status}."
+    },
+    "pitch": {
+      "new": "New pitch",
+      "edit": "Edit pitch",
+      "project": "Project",
+      "buyer": "Buyer",
+      "status": "Status",
+      "lastContact": "Last contact",
+      "nextStep": "Next step / notes",
+      "saved": "Pitch saved",
+      "delete": "Delete pitch",
+      "deleteTitle": "Delete this pitch?",
+      "deleteText": "The pitch of {project} to {buyer} will be removed."
+    },
+    "buyers": {
+      "new": "New buyer",
+      "edit": "Edit buyer",
+      "platform": "Platform or company",
+      "contact": "Contact",
+      "contactRole": "Contact's role",
+      "territory": "Territory",
+      "notes": "Notes",
+      "saved": "Buyer saved",
+      "delete": "Delete buyer",
+      "deleteTitle": "Delete this buyer?",
+      "deleteText": "{name} will be removed from your buyers.",
+      "addNew": "+ Add new buyer…",
+      "nameRequired": "Write the buyer's name.",
+      "pitchesWith": "No pitches you can see | {count} pitch you can see | {count} pitches you can see",
+      "emptyTitle": "No buyers yet",
+      "emptyText": "Add the platforms, broadcasters and distributors you pitch to."
+    }
   }
 }

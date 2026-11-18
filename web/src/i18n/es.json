@@ -153,7 +153,9 @@
     "invalid": "Revisa los campos e inténtalo de nuevo.",
     "generic": "Algo ha fallado. Inténtalo de nuevo.",
     "projectArchived": "Este proyecto está archivado. Restáuralo primero.",
-    "optionInUse": "Hay proyectos que usan esta opción, así que no se puede eliminar. Ocúltala en su lugar."
+    "optionInUse": "Hay proyectos que usan esta opción, así que no se puede eliminar. Ocúltala en su lugar.",
+    "buyer_has_pitches": "Este comprador tiene pitches. Muévelos o elimínalos primero.",
+    "buyer_exists": "Ya existe un comprador con este nombre."
   },
   "ui": {
     "close": "Cerrar",
@@ -181,7 +183,8 @@
       "sicala": "Sícala",
       "admin": "Administración",
       "board": "Tablero",
-      "projects": "Proyectos"
+      "projects": "Proyectos",
+      "sales": "Ventas"
     },
     "doors": {
       "label": "Puertas",
@@ -484,6 +487,17 @@
         "option_hidden": "{actor} ocultó el {kind} {subject}",
         "option_shown": "{actor} volvió a mostrar el {kind} {subject}",
         "option_deleted": "{actor} eliminó un {kind}"
+      },
+      "buyer": {
+        "created": "{actor} añadió el comprador {subject}",
+        "updated": "{actor} cambió el comprador {subject}",
+        "deleted": "{actor} eliminó el comprador {subject}"
+      },
+      "pitch": {
+        "created": "{actor} presentó {subject}",
+        "updated": "{actor} cambió el pitch {subject}",
+        "status_changed": "{actor} movió el pitch {subject} de {from} a {to}",
+        "deleted": "{actor} eliminó el pitch {subject}"
       }
     },
     "eventNames": {
@@ -554,6 +568,17 @@
         "option_hidden": "Formato o género oculto",
         "option_shown": "Formato o género visible",
         "option_deleted": "Formato o género eliminado"
+      },
+      "buyer": {
+        "created": "Comprador añadido",
+        "updated": "Comprador cambiado",
+        "deleted": "Comprador eliminado"
+      },
+      "pitch": {
+        "created": "Pitch añadido",
+        "updated": "Pitch cambiado",
+        "status_changed": "Pitch movido",
+        "deleted": "Pitch eliminado"
       }
     },
     "tools": {
@@ -1403,5 +1428,70 @@
     },
     "read": "Leídos: {list}.",
     "suggested": "Sugerido por Sícala"
+  },
+  "sales": {
+    "title": "Ventas",
+    "count": "{count} pitch | {count} pitches",
+    "tabs": {
+      "pipeline": "Embudo",
+      "buyers": "Compradores"
+    },
+    "status": {
+      "preparing": "Preparando",
+      "sent": "Enviado",
+      "in_review": "En revisión",
+      "negotiation": "Negociación",
+      "closed": "Cerrado",
+      "passed": "Descartado / No"
+    },
+    "empty": "— Vacío —",
+    "emptyTitle": "Aún no hay pitches",
+    "emptyText": "Presenta un proyecto a un comprador para empezar tu embudo.",
+    "lastContact": "Último contacto {date}",
+    "moveTo": "Mover {title} a",
+    "filters": {
+      "project": "Filtrar por proyecto",
+      "buyer": "Filtrar por comprador",
+      "allProjects": "Todos los proyectos",
+      "allBuyers": "Todos los compradores"
+    },
+    "a11y": {
+      "hint": "Espacio toma la tarjeta; Izquierda y Derecha eligen un estado; Espacio la suelta.",
+      "pickedUp": "{title} tomado.",
+      "over": "Sobre {status}.",
+      "cancelled": "Movimiento cancelado.",
+      "moved": "{title} movido a {status}."
+    },
+    "pitch": {
+      "new": "Nuevo pitch",
+      "edit": "Editar pitch",
+      "project": "Proyecto",
+      "buyer": "Comprador",
+      "status": "Estado",
+      "lastContact": "Último contacto",
+      "nextStep": "Siguiente paso / notas",
+      "saved": "Pitch guardado",
+      "delete": "Eliminar pitch",
+      "deleteTitle": "¿Eliminar este pitch?",
+      "deleteText": "Se quitará el pitch de {project} a {buyer}."
+    },
+    "buyers": {
+      "new": "Nuevo comprador",
+      "edit": "Editar comprador",
+      "platform": "Plataforma o empresa",
+      "contact": "Contacto",
+      "contactRole": "Cargo del contacto",
+      "territory": "Territorio",
+      "notes": "Notas",
+      "saved": "Comprador guardado",
+      "delete": "Eliminar comprador",
+      "deleteTitle": "¿Eliminar este comprador?",
+      "deleteText": "{name} se quitará de tus compradores.",
+      "addNew": "+ Añadir comprador nuevo…",
+      "nameRequired": "Escribe el nombre del comprador.",
+      "pitchesWith": "Ningún pitch que puedas ver | {count} pitch que puedes ver | {count} pitches que puedes ver",
+      "emptyTitle": "Aún no hay compradores",
+      "emptyText": "Añade las plataformas, cadenas y distribuidoras a las que presentas."
+    }
   }
 }

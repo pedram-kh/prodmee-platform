@@ -5,7 +5,9 @@ namespace App\Domain\Slate\Http\Controllers;
 use App\Domain\Slate\Actions\ManageSales;
 use App\Domain\Slate\Exceptions\ProjectArchived;
 use App\Domain\Slate\Http\Requests\PitchRequest;
+use App\Domain\Slate\Http\Requests\PitchUpdateRequest;
 use App\Domain\Slate\Http\Resources\PitchResource;
+use App\Domain\Slate\Http\Resources\PitchView;
 use App\Domain\Slate\Models\Buyer;
 use App\Domain\Slate\Models\Pitch;
 use App\Domain\Slate\Models\Project;
@@ -66,7 +68,7 @@ final class PitchesController extends SlateController
     }
 
     #[ApiErrors(ProjectArchived::class)]
-    public function update(PitchRequest $request, string $pitch): PitchResource
+    public function update(PitchUpdateRequest $request, string $pitch): PitchResource
     {
         $found = $this->sales->pitch($pitch) ?? throw new NotFoundHttpException;
         $buyer = null;
@@ -108,6 +110,6 @@ final class PitchesController extends SlateController
         /** @var array<string, string> $platforms */
         $platforms = Buyer::query()->withTrashed()->whereIn('id', $buyerIds)->pluck('platform', 'id')->all();
 
-        return array_map(fn (Pitch $p) => new PitchResource($p, $titles[$p->project_id] ?? '', $platforms[$p->buyer_id] ?? ''), $pitches);
+        return array_map(fn (Pitch $p) => new PitchResource(new PitchView($p, $titles[$p->project_id] ?? '', $platforms[$p->buyer_id] ?? '')), $pitches);
     }
 }
