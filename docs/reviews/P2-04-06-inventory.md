@@ -3201,3 +3201,124 @@ Line 164: "Add a row before writing any new cross-tenant code."
   `UpdateMyProfile`, `Tenancy/.../InviteMember`, `ListTeamMembers`; TD-047 (navigation tool) and
   TD-061 (cost note for large documents) are due in P2-06 (`tech-debt.md:42,51`).
 
+
+---
+
+# Rulings (Pedram, 2026-11-18)
+
+**Part A:**
+
+| Question | Ruling |
+|---|---|
+| QA1 | A |
+| QA2 | A |
+| QA3 | B |
+| QA4 | A |
+| QA5 | A, with "Client-visible" badges on Pitch deck and Files |
+| QA6 | A |
+| QA7 | **B**: an optional expiry date |
+| QA8 | B |
+| QA9 | B |
+| QA10 | A |
+| QA11 | A |
+| QA12 | A |
+
+**Part B:**
+
+| Question | Ruling |
+|---|---|
+| QB1 | B |
+| QB2 | B |
+| QB3 | B |
+| QB4 | B |
+| QB5 | C |
+| QB6 | C |
+| QB7 | **B**: video upload and playback now, tested locally on the S3-compatible store; full masters still out |
+| QB8 | B |
+| QB9 | A |
+| QB10 | A |
+| QB11 | A |
+| QB12 | B |
+
+**Part C:**
+
+| Question | Ruling |
+|---|---|
+| QC1 | A |
+| QC2 | B |
+| QC3 | A |
+| QC4 | A |
+| QC5 | A |
+| QC6 | C |
+| QC7 | A |
+| QC8 | A |
+| QC9 | **A**: the main model, with the cost shown first |
+| QC10 | A |
+| QC11 | A |
+| QC12 | A |
+
+# Decisions (Claude, 2026-11-18)
+
+**Part A:**
+
+| Decision | Ruling |
+|---|---|
+| DA-T1 | A |
+| DA-T2 | A |
+| DA-T3 | A |
+| DA-T4 | A: setter S8, read-only; tenancy.md rows first |
+| DA-T5, DA-T6 | As written |
+| DA-T7 | A |
+| DA-T8 | As written |
+| DA-T9 | A |
+| DA-T10 | As written: an explicit allowlist resource, with the break-revert named there |
+| DA-T11 | As written |
+| DA-T12 | A |
+| DA-T13 | As written |
+| DA-T14 | A member sees only the showcases whose projects they all see; others are not listed |
+| DA-T15 | Re-point TD-062 to the first chunk that mails a project link |
+| DA-T16 | Not yet |
+
+**Part B:**
+
+| Decision | Ruling |
+|---|---|
+| DB-1 | A |
+| DB-2 | B |
+| DB-3 | A |
+| DB-4 | A |
+| DB-5 | A: server send is a tech-debt row for Staging |
+| DB-6 | C, per QB7 = B (see the plan's D-B6) |
+| DB-7 | A |
+| DB-8 | A |
+| DB-9 | A |
+| DB-10 to DB-14 | As written |
+
+**Part C:**
+
+| Decision | Ruling |
+|---|---|
+| DC-1 | A: poppler-utils, cleared with D-C4's limits |
+| DC-2 | A |
+| DC-3 | A |
+| DC-4 | A, and B when the file crosses companies |
+| DC-5 | A |
+| DC-6 | A |
+| DC-7 | A |
+| DC-8 | A if every offered model's window allows it, else B |
+| DC-9 | A |
+| DC-10 | A |
+| DC-11 | A |
+| DC-12 | As written |
+
+**DC-8, verified (2026-11-18):**
+- The models Sícala offers are `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-haiku-5-5`
+  (`api/config/prodmee/sicala.php:14-17`).
+- Each has a **1M-token** context window (Anthropic, *Models overview*,
+  https://platform.claude.com/docs/en/about-claude/models/overview, read 2026-11-17: "Context
+  window: 1M tokens" for every current model).
+- **So DC-8 = A:** `text_max_chars` 400,000 and `turn_text_chars` 500,000. At about 2.5 characters
+  a token, that is about 200k tokens of text a turn.
+- One note for Haiku 5.5: a prompt over 100,000 tokens is billed at its higher prices (Anthropic,
+  *Pricing*, "Long context pricing", read 2026-11-17). The cost note (QC10) must use that model's
+  price.
