@@ -67,15 +67,18 @@ test('sales: a buyer and pitches, moved and filtered; a member sees only the pit
   const hidden = `Unseen ${project} ${run.id}`
   const buyer = `Netflix ${project} ${run.id}`
 
+  // The member creates the first project (the creator is on it, P2-01 D3), so no one is notified
+  // (another spec counts the member's "added to a project" notifications).
+  const memberContext = await secondPerson(browser, info)
+  const mine = await memberContext.newPage()
+  const memberChecks = guard(mine)
+  await mine.goto('/')
+  await signInByCode(mine, member.email, locale)
+  await expect(mine.getByTestId('greeting')).toBeVisible()
+  await newProject(mine, ours)
+
   await intoAcme(page, es)
-  const oursUrl = await newProject(page, ours)
   await newProject(page, hidden)
-  // The member goes on the first project only.
-  await page.goto(oursUrl)
-  const people = page.getByTestId('project-people')
-  await people.getByTestId('people-choice').selectOption({ label: member.name })
-  await people.getByTestId('people-add-submit').click()
-  await expect(page.getByTestId('toast').filter({ hasText: member.name })).toBeVisible()
 
   // A buyer, then a pitch for each project.
   await page.goto('/sales')
@@ -122,12 +125,6 @@ test('sales: a buyer and pitches, moved and filtered; a member sees only the pit
   await checks.assertClean()
 
   // The member: only the pitch of the project they are on.
-  const memberContext = await secondPerson(browser, info)
-  const mine = await memberContext.newPage()
-  const memberChecks = guard(mine)
-  await mine.goto('/')
-  await signInByCode(mine, member.email, locale)
-  await expect(mine.getByTestId('greeting')).toBeVisible()
   await mine.goto('/sales')
   await expect(mine.locator('[data-pitch]', { hasText: ours })).toBeVisible()
   await expect(mine.locator('[data-pitch]', { hasText: hidden })).toHaveCount(0)
