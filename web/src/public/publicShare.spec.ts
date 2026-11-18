@@ -3,13 +3,14 @@ import { flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 
 import type { PublicProjectResource } from '@/api/generated/prodmee'
-import { publicShare, publicShareDocumentUrl } from '@/api/publicFetch'
+import { publicDocumentUrl, publicShare } from '@/api/publicFetch'
 import { setCompany, setToken } from '@/api/session'
 import { createAppI18n } from '@/i18n'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { expectNoA11yViolations } from '@/test/axe'
 import { mountUi, testRouter } from '@/test/mount'
 import PublicSharePage from './PublicSharePage.vue'
+import PublicShowcasePage from './PublicShowcasePage.vue'
 
 /* P2-04: the client's page for a shared project (QA1, D-A3, D-A4) and C3's headers. */
 
@@ -70,7 +71,7 @@ describe('C3: public requests', () => {
 
     await publicShare(TOKEN)
     fetchMock.mockResolvedValue(answer(200, { data: { url: 'https://s3/x', expiresAt: 'z' } }))
-    await publicShareDocumentUrl(TOKEN, 'd1', true)
+    await publicDocumentUrl('share', TOKEN, 'd1', true)
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
     for (const [url, init] of fetchMock.mock.calls as [string, RequestInit][]) {
@@ -165,5 +166,103 @@ describe('the client page', () => {
     await wrapper.get('[data-test="public-retry"]').trigger('click')
     await flushPromises()
     expect(wrapper.get('[data-test="public-one-pager"]').text()).toContain('Costa Norte')
+  })
+})
+
+const SC = 'sc_' + 'c'.repeat(43)
+async function mountShowcase(path: string, locale: 'en' | 'es' = 'en') {
+  const router = testRouter()
+  router.addRoute({ path: '/s/:token', name: 'public-showcase', component: PublicShowcasePage })
+  router.addRoute({
+    path: '/s/:token/:projectId',
+    name: 'public-showcase-project',
+    component: PublicSharePage,
+  })
+  await router.push(path)
+  const component = path.split('/').length > 3 ? PublicSharePage : PublicShowcasePage
+  const wrapper = mountUi(
+    component,
+    { global: { plugins: [createAppI18n(locale), router] } },
+    locale,
+  )
+  await flushPromises()
+  return wrapper
+}
+
+describe('the client showcase', () => {
+  it('lists its projects as cards linking to their pages, with no person headers', async () => {
+    setToken('uuid|prodmee_t')
+    setCompany('0192f0c8-0000-7000-8000-00000000000a')
+    fetchMock.mockResolvedValue(
+      answer(200, {
+        data: {
+          title: 'Q4 slate',
+          note: 'For you',
+          company: { name: 'Gullio Films', logo: null },
+          projects: [
+            {
+              id: 'p1',
+              title: 'Costa Norte',
+              format: { code: 'series', name: null },
+              genre: null,
+              tagline: 'A coast.',
+              logline: null,
+              cover: null,
+            },
+            {
+              id: 'p2',
+              title: 'Faro',
+              format: null,
+              genre: null,
+              tagline: null,
+              logline: null,
+              cover: null,
+            },
+          ],
+        },
+      }),
+    )
+
+    const wrapper = await mountShowcase(`/s/${SC}`)
+
+    expect(wrapper.text()).toContain('Q4 slate')
+    expect(wrapper.text()).toContain('For you')
+    expect(wrapper.get('[data-test="public-card-p1"]').attributes('href')).toBe(`/s/${SC}/p1`)
+    expect(wrapper.get('[data-test="public-card-p1"]').text()).toContain('Series')
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toContain(`/api/v1/public/showcase/${SC}`)
+    expect((init.headers as Headers).has('Authorization')).toBe(false)
+    expect((init.headers as Headers).has('X-Company')).toBe(false)
+    expect(useCompanyStore().loaded).toBe(false)
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it("a showcase's project page reads that project, offers the way back, and opens documents as a showcase", async () => {
+    fetchMock.mockResolvedValueOnce(
+      answer(200, {
+        data: page({
+          documents: [{ id: 'd1', name: 'Deck.pdf', kind: 'pdf', pages: 2, size: 1000 }],
+        }),
+      }),
+    )
+    const wrapper = await mountShowcase(`/s/${SC}/p1`, 'es')
+
+    expect((fetchMock.mock.calls[0] as [string])[0]).toContain(
+      `/api/v1/public/showcase/${SC}/projects/p1`,
+    )
+    expect(wrapper.get('[data-test="public-back"]').text()).toBe('Volver al showcase')
+    fetchMock.mockResolvedValueOnce(answer(200, { data: { url: 'https://s3/d', expiresAt: 'z' } }))
+    vi.spyOn(window, 'open').mockReturnValue(null)
+    await wrapper.get('[data-test="public-document-open"]').trigger('click')
+    await flushPromises()
+    expect((fetchMock.mock.calls[1] as [string])[0]).toContain(
+      `/api/v1/public/showcase/${SC}/documents/d1/url`,
+    )
+  })
+
+  it('an unavailable showcase says so', async () => {
+    fetchMock.mockResolvedValue(answer(404, { error: { code: 'link_unavailable' } }))
+    const wrapper = await mountShowcase(`/s/${SC}`)
+    expect(wrapper.get('[data-test="public-unavailable"]').text()).toContain('no longer available')
   })
 })

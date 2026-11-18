@@ -3,9 +3,12 @@
 // anyone out. Like apiFetch it never rejects: no answer is status 0, an unreadable body is {}.
 
 import {
-  getV1PublicShareDocumentsUrlUrl,
+  getV1PublicDocumentsUrlUrl,
   getV1PublicShareShowUrl,
+  getV1PublicShowcaseProjectUrl,
+  getV1PublicShowcaseShowUrl,
   type PublicProjectResource,
+  type PublicShowcaseResource,
 } from './generated/prodmee'
 import { getRequestLocale } from './session'
 
@@ -45,13 +48,27 @@ export function publicShare(token: string): Promise<PublicAnswer<PublicProjectRe
   return publicFetch(getV1PublicShareShowUrl(token))
 }
 
-/** A 60-second URL to open or download one shared document. */
-export function publicShareDocumentUrl(
+/** A showcase: its title, note, the company and its projects as cards. */
+export function publicShowcase(token: string): Promise<PublicAnswer<PublicShowcaseResource>> {
+  return publicFetch(getV1PublicShowcaseShowUrl(token))
+}
+
+/** One project of a showcase. */
+export function publicShowcaseProject(
+  token: string,
+  projectId: string,
+): Promise<PublicAnswer<PublicProjectResource>> {
+  return publicFetch(getV1PublicShowcaseProjectUrl(token, projectId))
+}
+
+/** A 60-second URL to open or download one shared document of a share link or a showcase. */
+export function publicDocumentUrl(
+  kind: 'share' | 'showcase',
   token: string,
   documentId: string,
   download: boolean,
 ): Promise<PublicAnswer<{ url: string; expiresAt: string }>> {
-  return publicFetch(getV1PublicShareDocumentsUrlUrl(token, documentId), {
+  return publicFetch(getV1PublicDocumentsUrlUrl(kind, token, documentId), {
     method: 'POST',
     body: JSON.stringify({ download }),
   })

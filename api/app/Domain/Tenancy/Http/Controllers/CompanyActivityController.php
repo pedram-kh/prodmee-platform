@@ -44,8 +44,8 @@ final class CompanyActivityController extends Controller
         // P2-02 half 2 walk G2: a partnership row (the partner's own log) by its project's title,
         // through PartnerAccess (X5f), only while the partnership is pending or active.
         $shared = $this->partners->sharedTitles($ids('partnership'));
-        // P2-04: a buyer by its platform, a pitch as "project → buyer" (read now).
-        $sales = $this->sales->labels($ids('buyer'), $ids('pitch'));
+        // P2-04: a buyer by its platform, a pitch as "project → buyer", a showcase by its title (read now).
+        $sales = $this->sales->labels($ids('buyer'), $ids('pitch'), $ids('showcase'));
         // P2-02 walk F3: the person a project row is about (`properties.person`), named by their
         // account, so someone no longer in the company is still named.
         $persons = array_map(fn (ActivityEntry $e) => $e->properties['person'] ?? null, $entries);
@@ -67,6 +67,7 @@ final class CompanyActivityController extends Controller
                 'partnership' => $shared[(string) $e->subjectId] ?? null,
                 'buyer' => $sales['buyers'][(string) $e->subjectId] ?? null,
                 'pitch' => $sales['pitches'][(string) $e->subjectId] ?? null,
+                'showcase' => $sales['showcases'][(string) $e->subjectId] ?? null,
                 default => null,
             };
 

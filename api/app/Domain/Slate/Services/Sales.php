@@ -5,6 +5,7 @@ namespace App\Domain\Slate\Services;
 use App\Domain\Slate\Models\Buyer;
 use App\Domain\Slate\Models\Pitch;
 use App\Domain\Slate\Models\Project;
+use App\Domain\Slate\Models\Showcase;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,13 +73,15 @@ final class Sales
     }
 
     /**
-     * Labels for activity rows (read now): a buyer by its platform, a pitch as "project → buyer".
+     * Labels for activity rows (read now): a buyer by its platform, a pitch as "project → buyer", a
+     * showcase by its title.
      *
      * @param  list<string>  $buyerIds
      * @param  list<string>  $pitchIds
-     * @return array{buyers: array<string, string>, pitches: array<string, string>}
+     * @param  list<string>  $showcaseIds
+     * @return array{buyers: array<string, string>, pitches: array<string, string>, showcases: array<string, string>}
      */
-    public function labels(array $buyerIds, array $pitchIds): array
+    public function labels(array $buyerIds, array $pitchIds, array $showcaseIds = []): array
     {
         /** @var array<string, string> $buyers */
         $buyers = $buyerIds === [] ? [] : Buyer::query()->withTrashed()->whereIn('id', $buyerIds)->pluck('platform', 'id')->all();
@@ -91,6 +94,9 @@ final class Sales
             }
         }
 
-        return ['buyers' => $buyers, 'pitches' => $pitches];
+        /** @var array<string, string> $showcases */
+        $showcases = $showcaseIds === [] ? [] : Showcase::query()->withTrashed()->whereIn('id', $showcaseIds)->pluck('title', 'id')->all();
+
+        return ['buyers' => $buyers, 'pitches' => $pitches, 'showcases' => $showcases];
     }
 }

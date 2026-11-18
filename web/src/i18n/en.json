@@ -166,7 +166,8 @@
     "required": "Required",
     "notifications": "Notifications",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "save": "Save"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -502,6 +503,12 @@
         "updated": "{actor} changed the pitch {subject}",
         "status_changed": "{actor} moved the pitch {subject} from {from} to {to}",
         "deleted": "{actor} deleted the pitch {subject}"
+      },
+      "showcase": {
+        "created": "{actor} made the showcase {subject}",
+        "updated": "{actor} changed the showcase {subject}",
+        "regenerated": "{actor} made a new link for the showcase {subject}",
+        "deleted": "{actor} deleted the showcase {subject}"
       }
     },
     "eventNames": {
@@ -587,6 +594,12 @@
         "updated": "Pitch changed",
         "status_changed": "Pitch moved",
         "deleted": "Pitch deleted"
+      },
+      "showcase": {
+        "created": "Showcase made",
+        "updated": "Showcase changed",
+        "regenerated": "Showcase link replaced",
+        "deleted": "Showcase deleted"
       }
     },
     "tools": {
@@ -1443,7 +1456,8 @@
     "count": "{count} pitch | {count} pitches",
     "tabs": {
       "pipeline": "Pipeline",
-      "buyers": "Buyers"
+      "buyers": "Buyers",
+      "showcases": "Showcases"
     },
     "status": {
       "preparing": "Preparing",
@@ -1545,6 +1559,31 @@
     "loadFailed": "The page could not be loaded.",
     "busy": "Too many requests. Wait a minute and try again.",
     "retry": "Try again",
-    "footer": "Shared through Prodmee"
+    "footer": "Shared through Prodmee",
+    "backToShowcase": "Back to the showcase"
+  },
+  "showcases": {
+    "intro": "Several projects behind one link, for a buyer or a market.",
+    "new": "New showcase",
+    "edit": "Edit",
+    "editNamed": "Edit {title}",
+    "description": "Clients see each project's one-pager, as on a share link.",
+    "titleField": "Title",
+    "note": "Note",
+    "noteHint": "Shown under the title, up to 500 characters.",
+    "projects": "Projects",
+    "projectsHint": "In the order you tick them. Only your company's own live projects.",
+    "saved": "Showcase saved.",
+    "projectRefused": "One of these projects cannot be added (archived, or not one you see).",
+    "loadFailed": "Showcases could not be loaded.",
+    "emptyTitle": "No showcases yet",
+    "emptyText": "Gather several projects behind one link to send to a buyer.",
+    "documentsOn": "Documents shared",
+    "expires": "Expires {date}",
+    "delete": "Delete",
+    "deleteNamed": "Delete {title}",
+    "deleteTitle": "Delete this showcase?",
+    "deleteConfirm": "{title} stops working at once for everyone who has the link.",
+    "deleted": "Showcase deleted."
   }
 }

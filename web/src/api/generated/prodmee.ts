@@ -1420,6 +1420,49 @@ export interface PublicDocumentResource {
 /**
  * @nullable
  */
+export type PublicProjectCardResourceFormat = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  name: string | null
+} | null
+
+/**
+ * @nullable
+ */
+export type PublicProjectCardResourceGenre = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  name: string | null
+} | null
+
+/**
+ * @nullable
+ */
+export type PublicProjectCardResourceCover = {
+  card: string
+  hero: string
+} | null
+
+export interface PublicProjectCardResource {
+  id: string
+  title: string
+  /** @nullable */
+  format: PublicProjectCardResourceFormat
+  /** @nullable */
+  genre: PublicProjectCardResourceGenre
+  /** @nullable */
+  tagline: string | null
+  /** @nullable */
+  logline: string | null
+  /** @nullable */
+  cover: PublicProjectCardResourceCover
+}
+
+/**
+ * @nullable
+ */
 export type PublicProjectResourceFormat = {
   /** @nullable */
   code: string | null
@@ -1490,6 +1533,28 @@ export interface PublicProjectResource {
   cover: PublicProjectResourceCover
   documents: PublicDocumentResource[]
   company: PublicProjectResourceCompany
+}
+
+/**
+ * @nullable
+ */
+export type PublicShowcaseResourceCompanyLogo = {
+  sm: string
+  lg: string
+} | null
+
+export type PublicShowcaseResourceCompany = {
+  name: string
+  /** @nullable */
+  logo: PublicShowcaseResourceCompanyLogo
+}
+
+export interface PublicShowcaseResource {
+  title: string
+  /** @nullable */
+  note: string | null
+  company: PublicShowcaseResourceCompany
+  projects: PublicProjectCardResource[]
 }
 
 /**
@@ -1577,6 +1642,52 @@ export interface ShareLinkRequest {
 
 export interface ShareLinkResource {
   url: string
+  shareDocuments: boolean
+  /** @nullable */
+  expiresAt: string | null
+  viewCount: number
+  /** @nullable */
+  lastViewedAt: string | null
+  createdAt: string
+}
+
+/**
+ * A showcase (P2-04): a title (required on create), an optional note, one to 20 projects in order,
+ * whether clients see the documents (off unless asked, C1) and an optional expiry in the future.
+ */
+export interface ShowcaseRequest {
+  /**
+   * @maxLength 120
+   * @pattern \S
+   */
+  title: string
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  note?: string | null
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  projectIds: string[]
+  shareDocuments?: boolean
+  /** @nullable */
+  expiresAt?: string | null
+}
+
+export type ShowcaseResourceProjectsItem = {
+  id: string
+  title: string
+}
+
+export interface ShowcaseResource {
+  id: string
+  title: string
+  /** @nullable */
+  note: string | null
+  url: string
+  projects: ShowcaseResourceProjectsItem[]
   shareDocuments: boolean
   /** @nullable */
   expiresAt: string | null
@@ -3030,6 +3141,10 @@ export const V1CompanyActivityEvent = {
   projectshare_link_changed: 'project.share_link_changed',
   projectshare_link_regenerated: 'project.share_link_regenerated',
   projectshare_link_revoked: 'project.share_link_revoked',
+  showcasecreated: 'showcase.created',
+  showcaseupdated: 'showcase.updated',
+  showcaseregenerated: 'showcase.regenerated',
+  showcasedeleted: 'showcase.deleted',
   slateoption_created: 'slate.option_created',
   slateoption_renamed: 'slate.option_renamed',
   slateoption_hidden: 'slate.option_hidden',
@@ -7628,61 +7743,153 @@ export type V1PublicShareShow429 = {
   error: V1PublicShareShow429Error
 }
 
-export type V1PublicShareDocumentsUrlBody = {
-  download?: boolean
-}
-
-export type V1PublicShareDocumentsUrl200DataUrl = string | { [key: string]: unknown }
-
-export type V1PublicShareDocumentsUrl200Data = {
-  url: V1PublicShareDocumentsUrl200DataUrl
-  expiresAt: string
-}
-
-export type V1PublicShareDocumentsUrl200 = {
-  data: V1PublicShareDocumentsUrl200Data
+export type V1PublicShowcaseShow200 = {
+  data: PublicShowcaseResource
 }
 
 /**
  * Stable machine-readable error code.
  */
-export type V1PublicShareDocumentsUrl404ErrorCode =
-  (typeof V1PublicShareDocumentsUrl404ErrorCode)[keyof typeof V1PublicShareDocumentsUrl404ErrorCode]
+export type V1PublicShowcaseShow404ErrorCode =
+  (typeof V1PublicShowcaseShow404ErrorCode)[keyof typeof V1PublicShowcaseShow404ErrorCode]
 
-export const V1PublicShareDocumentsUrl404ErrorCode = {
+export const V1PublicShowcaseShow404ErrorCode = {
   link_unavailable: 'link_unavailable',
 } as const
 
-export type V1PublicShareDocumentsUrl404Error = {
+export type V1PublicShowcaseShow404Error = {
   /** Stable machine-readable error code. */
-  code: V1PublicShareDocumentsUrl404ErrorCode
+  code: V1PublicShowcaseShow404ErrorCode
   /** Human-readable message in the request language. */
   message: string
 }
 
-export type V1PublicShareDocumentsUrl404 = {
-  error: V1PublicShareDocumentsUrl404Error
+export type V1PublicShowcaseShow404 = {
+  error: V1PublicShowcaseShow404Error
 }
 
 /**
  * Stable machine-readable error code.
  */
-export type V1PublicShareDocumentsUrl429ErrorCode =
-  (typeof V1PublicShareDocumentsUrl429ErrorCode)[keyof typeof V1PublicShareDocumentsUrl429ErrorCode]
+export type V1PublicShowcaseShow429ErrorCode =
+  (typeof V1PublicShowcaseShow429ErrorCode)[keyof typeof V1PublicShowcaseShow429ErrorCode]
 
-export const V1PublicShareDocumentsUrl429ErrorCode = {
+export const V1PublicShowcaseShow429ErrorCode = {
   rate_limited: 'rate_limited',
 } as const
 
-export type V1PublicShareDocumentsUrl429Error = {
+export type V1PublicShowcaseShow429Error = {
   /** Stable machine-readable error code. */
-  code: V1PublicShareDocumentsUrl429ErrorCode
+  code: V1PublicShowcaseShow429ErrorCode
   /** Human-readable message in the request language. */
   message: string
 }
 
-export type V1PublicShareDocumentsUrl429 = {
-  error: V1PublicShareDocumentsUrl429Error
+export type V1PublicShowcaseShow429 = {
+  error: V1PublicShowcaseShow429Error
+}
+
+export type V1PublicShowcaseProject200 = {
+  data: PublicProjectResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicShowcaseProject404ErrorCode =
+  (typeof V1PublicShowcaseProject404ErrorCode)[keyof typeof V1PublicShowcaseProject404ErrorCode]
+
+export const V1PublicShowcaseProject404ErrorCode = {
+  link_unavailable: 'link_unavailable',
+} as const
+
+export type V1PublicShowcaseProject404Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicShowcaseProject404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicShowcaseProject404 = {
+  error: V1PublicShowcaseProject404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicShowcaseProject429ErrorCode =
+  (typeof V1PublicShowcaseProject429ErrorCode)[keyof typeof V1PublicShowcaseProject429ErrorCode]
+
+export const V1PublicShowcaseProject429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1PublicShowcaseProject429Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicShowcaseProject429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicShowcaseProject429 = {
+  error: V1PublicShowcaseProject429Error
+}
+
+export type V1PublicDocumentsUrlBody = {
+  download?: boolean
+}
+
+export type V1PublicDocumentsUrl200DataUrl = string | { [key: string]: unknown }
+
+export type V1PublicDocumentsUrl200Data = {
+  url: V1PublicDocumentsUrl200DataUrl
+  expiresAt: string
+}
+
+export type V1PublicDocumentsUrl200 = {
+  data: V1PublicDocumentsUrl200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicDocumentsUrl404ErrorCode =
+  (typeof V1PublicDocumentsUrl404ErrorCode)[keyof typeof V1PublicDocumentsUrl404ErrorCode]
+
+export const V1PublicDocumentsUrl404ErrorCode = {
+  link_unavailable: 'link_unavailable',
+} as const
+
+export type V1PublicDocumentsUrl404Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicDocumentsUrl404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicDocumentsUrl404 = {
+  error: V1PublicDocumentsUrl404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicDocumentsUrl429ErrorCode =
+  (typeof V1PublicDocumentsUrl429ErrorCode)[keyof typeof V1PublicDocumentsUrl429ErrorCode]
+
+export const V1PublicDocumentsUrl429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1PublicDocumentsUrl429Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicDocumentsUrl429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicDocumentsUrl429 = {
+  error: V1PublicDocumentsUrl429Error
 }
 
 export type V1AuthLoginCode202Data = {
@@ -7901,6 +8108,169 @@ export type V1AdminSecondFactorVerify429Error = {
 
 export type V1AdminSecondFactorVerify429 = {
   error: V1AdminSecondFactorVerify429Error
+}
+
+export type V1ShowcasesIndex200 = {
+  data: ShowcaseResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ShowcasesIndex403ErrorCode =
+  (typeof V1ShowcasesIndex403ErrorCode)[keyof typeof V1ShowcasesIndex403ErrorCode]
+
+export const V1ShowcasesIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ShowcasesIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ShowcasesIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ShowcasesIndex403 = {
+  error: V1ShowcasesIndex403Error
+}
+
+export type V1ShowcasesStore201 = {
+  data: ShowcaseResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ShowcasesStore403ErrorCode =
+  (typeof V1ShowcasesStore403ErrorCode)[keyof typeof V1ShowcasesStore403ErrorCode]
+
+export const V1ShowcasesStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ShowcasesStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ShowcasesStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ShowcasesStore403 = {
+  error: V1ShowcasesStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ShowcasesStore409ErrorCode =
+  (typeof V1ShowcasesStore409ErrorCode)[keyof typeof V1ShowcasesStore409ErrorCode]
+
+export const V1ShowcasesStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ShowcasesStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ShowcasesStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ShowcasesStore409 = {
+  error: V1ShowcasesStore409Error
+}
+
+export type V1ShowcasesUpdate200 = {
+  data: ShowcaseResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ShowcasesUpdate403ErrorCode =
+  (typeof V1ShowcasesUpdate403ErrorCode)[keyof typeof V1ShowcasesUpdate403ErrorCode]
+
+export const V1ShowcasesUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ShowcasesUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ShowcasesUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ShowcasesUpdate403 = {
+  error: V1ShowcasesUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ShowcasesUpdate409ErrorCode =
+  (typeof V1ShowcasesUpdate409ErrorCode)[keyof typeof V1ShowcasesUpdate409ErrorCode]
+
+export const V1ShowcasesUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ShowcasesUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ShowcasesUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ShowcasesUpdate409 = {
+  error: V1ShowcasesUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ShowcasesDestroy403ErrorCode =
+  (typeof V1ShowcasesDestroy403ErrorCode)[keyof typeof V1ShowcasesDestroy403ErrorCode]
+
+export const V1ShowcasesDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ShowcasesDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ShowcasesDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ShowcasesDestroy403 = {
+  error: V1ShowcasesDestroy403Error
+}
+
+export type V1ShowcasesRegenerate200 = {
+  data: ShowcaseResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ShowcasesRegenerate403ErrorCode =
+  (typeof V1ShowcasesRegenerate403ErrorCode)[keyof typeof V1ShowcasesRegenerate403ErrorCode]
+
+export const V1ShowcasesRegenerate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ShowcasesRegenerate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ShowcasesRegenerate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ShowcasesRegenerate403 = {
+  error: V1ShowcasesRegenerate403Error
 }
 
 export type V1MeSignInsParams = {
@@ -16158,46 +16528,139 @@ export const v1PublicShareShow = async (
   })
 }
 
-export type v1PublicShareDocumentsUrlResponse200 = {
-  data: V1PublicShareDocumentsUrl200
+export type v1PublicShowcaseShowResponse200 = {
+  data: V1PublicShowcaseShow200
   status: 200
 }
 
-export type v1PublicShareDocumentsUrlResponse404 = {
-  data: V1PublicShareDocumentsUrl404
+export type v1PublicShowcaseShowResponse404 = {
+  data: V1PublicShowcaseShow404
   status: 404
 }
 
-export type v1PublicShareDocumentsUrlResponse429 = {
-  data: V1PublicShareDocumentsUrl429
+export type v1PublicShowcaseShowResponse429 = {
+  data: V1PublicShowcaseShow429
   status: 429
 }
 
-export type v1PublicShareDocumentsUrlResponseSuccess = v1PublicShareDocumentsUrlResponse200 & {
+export type v1PublicShowcaseShowResponseSuccess = v1PublicShowcaseShowResponse200 & {
   headers: Headers
 }
-export type v1PublicShareDocumentsUrlResponseError = (
-  v1PublicShareDocumentsUrlResponse404 | v1PublicShareDocumentsUrlResponse429
+export type v1PublicShowcaseShowResponseError = (
+  v1PublicShowcaseShowResponse404 | v1PublicShowcaseShowResponse429
 ) & {
   headers: Headers
 }
 
-export type v1PublicShareDocumentsUrlResponse =
-  v1PublicShareDocumentsUrlResponseSuccess | v1PublicShareDocumentsUrlResponseError
+export type v1PublicShowcaseShowResponse =
+  v1PublicShowcaseShowResponseSuccess | v1PublicShowcaseShowResponseError
 
-export const getV1PublicShareDocumentsUrlUrl = (token: string, document: string) => {
-  return `/api/v1/public/share/${token}/documents/${document}/url`
+export const getV1PublicShowcaseShowUrl = (token: string) => {
+  return `/api/v1/public/showcase/${token}`
+}
+
+/**
+ * @summary A showcase: its title, note and live projects as cards
+ */
+export const v1PublicShowcaseShow = async (
+  token: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1PublicShowcaseShowResponse> => {
+  return apiFetch<v1PublicShowcaseShowResponse>(getV1PublicShowcaseShowUrl(token), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1PublicShowcaseProjectResponse200 = {
+  data: V1PublicShowcaseProject200
+  status: 200
+}
+
+export type v1PublicShowcaseProjectResponse404 = {
+  data: V1PublicShowcaseProject404
+  status: 404
+}
+
+export type v1PublicShowcaseProjectResponse429 = {
+  data: V1PublicShowcaseProject429
+  status: 429
+}
+
+export type v1PublicShowcaseProjectResponseSuccess = v1PublicShowcaseProjectResponse200 & {
+  headers: Headers
+}
+export type v1PublicShowcaseProjectResponseError = (
+  v1PublicShowcaseProjectResponse404 | v1PublicShowcaseProjectResponse429
+) & {
+  headers: Headers
+}
+
+export type v1PublicShowcaseProjectResponse =
+  v1PublicShowcaseProjectResponseSuccess | v1PublicShowcaseProjectResponseError
+
+export const getV1PublicShowcaseProjectUrl = (token: string, projectId: string) => {
+  return `/api/v1/public/showcase/${token}/projects/${projectId}`
+}
+
+/**
+ * @summary One project of a showcase, its one-pager and (when shared) its documents
+ */
+export const v1PublicShowcaseProject = async (
+  token: string,
+  projectId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1PublicShowcaseProjectResponse> => {
+  return apiFetch<v1PublicShowcaseProjectResponse>(
+    getV1PublicShowcaseProjectUrl(token, projectId),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1PublicDocumentsUrlResponse200 = {
+  data: V1PublicDocumentsUrl200
+  status: 200
+}
+
+export type v1PublicDocumentsUrlResponse404 = {
+  data: V1PublicDocumentsUrl404
+  status: 404
+}
+
+export type v1PublicDocumentsUrlResponse429 = {
+  data: V1PublicDocumentsUrl429
+  status: 429
+}
+
+export type v1PublicDocumentsUrlResponseSuccess = v1PublicDocumentsUrlResponse200 & {
+  headers: Headers
+}
+export type v1PublicDocumentsUrlResponseError = (
+  v1PublicDocumentsUrlResponse404 | v1PublicDocumentsUrlResponse429
+) & {
+  headers: Headers
+}
+
+export type v1PublicDocumentsUrlResponse =
+  v1PublicDocumentsUrlResponseSuccess | v1PublicDocumentsUrlResponseError
+
+export const getV1PublicDocumentsUrlUrl = (kind: string, token: string, document: string) => {
+  return `/api/v1/public/${kind}/${token}/documents/${document}/url`
 }
 
 /**
  * @summary A URL to open (`inline`, PDF and images only) or download one shared document, valid 60 seconds
  */
-export const v1PublicShareDocumentsUrl = async (
+export const v1PublicDocumentsUrl = async (
+  kind: string,
   token: string,
   document: string,
-  v1PublicShareDocumentsUrlBody?: V1PublicShareDocumentsUrlBody,
+  v1PublicDocumentsUrlBody?: V1PublicDocumentsUrlBody,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<v1PublicShareDocumentsUrlResponse> => {
+): Promise<v1PublicDocumentsUrlResponse> => {
   const getHeaders = (
     h?: NonNullable<RequestInit['headers']>,
   ): Record<string, string | readonly string[]> => {
@@ -16217,15 +16680,12 @@ export const v1PublicShareDocumentsUrl = async (
     }
     return headers
   }
-  return apiFetch<v1PublicShareDocumentsUrlResponse>(
-    getV1PublicShareDocumentsUrlUrl(token, document),
-    {
-      ...options,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-      body: JSON.stringify(v1PublicShareDocumentsUrlBody),
-    },
-  )
+  return apiFetch<v1PublicDocumentsUrlResponse>(getV1PublicDocumentsUrlUrl(kind, token, document), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(v1PublicDocumentsUrlBody),
+  })
 }
 
 export type v1AuthLoginCodeResponse202 = {
@@ -16515,6 +16975,309 @@ export const v1AdminSecondFactorVerify = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(secondFactorCodeRequest),
+  })
+}
+
+export type v1ShowcasesIndexResponse200 = {
+  data: V1ShowcasesIndex200
+  status: 200
+}
+
+export type v1ShowcasesIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ShowcasesIndexResponse403 = {
+  data: V1ShowcasesIndex403
+  status: 403
+}
+
+export type v1ShowcasesIndexResponseSuccess = v1ShowcasesIndexResponse200 & {
+  headers: Headers
+}
+export type v1ShowcasesIndexResponseError = (
+  v1ShowcasesIndexResponse401 | v1ShowcasesIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1ShowcasesIndexResponse =
+  v1ShowcasesIndexResponseSuccess | v1ShowcasesIndexResponseError
+
+export const getV1ShowcasesIndexUrl = () => {
+  return `/api/v1/showcases`
+}
+
+/**
+ * @summary The showcases the person sees, newest first
+ */
+export const v1ShowcasesIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ShowcasesIndexResponse> => {
+  return apiFetch<v1ShowcasesIndexResponse>(getV1ShowcasesIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ShowcasesStoreResponse201 = {
+  data: V1ShowcasesStore201
+  status: 201
+}
+
+export type v1ShowcasesStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ShowcasesStoreResponse403 = {
+  data: V1ShowcasesStore403
+  status: 403
+}
+
+export type v1ShowcasesStoreResponse409 = {
+  data: V1ShowcasesStore409
+  status: 409
+}
+
+export type v1ShowcasesStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ShowcasesStoreResponseSuccess = v1ShowcasesStoreResponse201 & {
+  headers: Headers
+}
+export type v1ShowcasesStoreResponseError = (
+  | v1ShowcasesStoreResponse401
+  | v1ShowcasesStoreResponse403
+  | v1ShowcasesStoreResponse409
+  | v1ShowcasesStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ShowcasesStoreResponse =
+  v1ShowcasesStoreResponseSuccess | v1ShowcasesStoreResponseError
+
+export const getV1ShowcasesStoreUrl = () => {
+  return `/api/v1/showcases`
+}
+
+/**
+ * @summary A new showcase: documents off unless asked (C1)
+ */
+export const v1ShowcasesStore = async (
+  showcaseRequest: ShowcaseRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ShowcasesStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ShowcasesStoreResponse>(getV1ShowcasesStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(showcaseRequest),
+  })
+}
+
+export type v1ShowcasesUpdateResponse200 = {
+  data: V1ShowcasesUpdate200
+  status: 200
+}
+
+export type v1ShowcasesUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ShowcasesUpdateResponse403 = {
+  data: V1ShowcasesUpdate403
+  status: 403
+}
+
+export type v1ShowcasesUpdateResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ShowcasesUpdateResponse409 = {
+  data: V1ShowcasesUpdate409
+  status: 409
+}
+
+export type v1ShowcasesUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ShowcasesUpdateResponseSuccess = v1ShowcasesUpdateResponse200 & {
+  headers: Headers
+}
+export type v1ShowcasesUpdateResponseError = (
+  | v1ShowcasesUpdateResponse401
+  | v1ShowcasesUpdateResponse403
+  | v1ShowcasesUpdateResponse404
+  | v1ShowcasesUpdateResponse409
+  | v1ShowcasesUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ShowcasesUpdateResponse =
+  v1ShowcasesUpdateResponseSuccess | v1ShowcasesUpdateResponseError
+
+export const getV1ShowcasesUpdateUrl = (showcase: string) => {
+  return `/api/v1/showcases/${showcase}`
+}
+
+export const v1ShowcasesUpdate = async (
+  showcase: string,
+  showcaseRequest: ShowcaseRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ShowcasesUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ShowcasesUpdateResponse>(getV1ShowcasesUpdateUrl(showcase), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(showcaseRequest),
+  })
+}
+
+export type v1ShowcasesDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1ShowcasesDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ShowcasesDestroyResponse403 = {
+  data: V1ShowcasesDestroy403
+  status: 403
+}
+
+export type v1ShowcasesDestroyResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ShowcasesDestroyResponseSuccess = v1ShowcasesDestroyResponse204 & {
+  headers: Headers
+}
+export type v1ShowcasesDestroyResponseError = (
+  v1ShowcasesDestroyResponse401 | v1ShowcasesDestroyResponse403 | v1ShowcasesDestroyResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ShowcasesDestroyResponse =
+  v1ShowcasesDestroyResponseSuccess | v1ShowcasesDestroyResponseError
+
+export const getV1ShowcasesDestroyUrl = (showcase: string) => {
+  return `/api/v1/showcases/${showcase}`
+}
+
+/**
+ * @summary Delete the showcase (soft, C2); its link stops at once
+ */
+export const v1ShowcasesDestroy = async (
+  showcase: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ShowcasesDestroyResponse> => {
+  return apiFetch<v1ShowcasesDestroyResponse>(getV1ShowcasesDestroyUrl(showcase), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1ShowcasesRegenerateResponse200 = {
+  data: V1ShowcasesRegenerate200
+  status: 200
+}
+
+export type v1ShowcasesRegenerateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ShowcasesRegenerateResponse403 = {
+  data: V1ShowcasesRegenerate403
+  status: 403
+}
+
+export type v1ShowcasesRegenerateResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ShowcasesRegenerateResponseSuccess = v1ShowcasesRegenerateResponse200 & {
+  headers: Headers
+}
+export type v1ShowcasesRegenerateResponseError = (
+  | v1ShowcasesRegenerateResponse401
+  | v1ShowcasesRegenerateResponse403
+  | v1ShowcasesRegenerateResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ShowcasesRegenerateResponse =
+  v1ShowcasesRegenerateResponseSuccess | v1ShowcasesRegenerateResponseError
+
+export const getV1ShowcasesRegenerateUrl = (showcase: string) => {
+  return `/api/v1/showcases/${showcase}/regenerate`
+}
+
+/**
+ * @summary A new URL; the old one stops at once
+ */
+export const v1ShowcasesRegenerate = async (
+  showcase: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ShowcasesRegenerateResponse> => {
+  return apiFetch<v1ShowcasesRegenerateResponse>(getV1ShowcasesRegenerateUrl(showcase), {
+    ...options,
+    method: 'POST',
   })
 }
 

@@ -29,6 +29,7 @@ import {
 import BuyerDialog from './BuyerDialog.vue'
 import PitchDialog from './PitchDialog.vue'
 import SalesBoard from './SalesBoard.vue'
+import ShowcasesPanel from './ShowcasesPanel.vue'
 
 /*
  * Sales (prototype 1867–2053; P2-04, QA2, QA3, QA12): the pipeline of pitches by status and the
@@ -53,6 +54,7 @@ const tab = ref('pipeline')
 const tabs = computed(() => [
   { value: 'pipeline', label: t('sales.tabs.pipeline') },
   { value: 'buyers', label: t('sales.tabs.buyers') },
+  { value: 'showcases', label: t('sales.tabs.showcases') },
 ])
 const pitches = ref<PitchResource[]>([])
 const buyers = ref<BuyerResource[]>([])
@@ -143,7 +145,7 @@ const pitchesOf = (buyer: BuyerResource) => pitches.value.filter((p) => p.buyer.
           >{{ t('sales.pitch.new') }}</PmButton
         >
         <PmButton
-          v-else
+          v-else-if="tab === 'buyers'"
           variant="primary"
           :icon="Plus"
           data-test="new-buyer"
@@ -218,6 +220,9 @@ const pitchesOf = (buyer: BuyerResource) => pitches.value.filter((p) => p.buyer.
             </ul>
           </li>
         </ul>
+      </template>
+      <template #showcases>
+        <ShowcasesPanel :projects="projects" />
       </template>
     </PmTabs>
     <PitchDialog

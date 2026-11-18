@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Download, ExternalLink, Link2Off } from '@lucide/vue'
+import { ChevronLeft, Download, ExternalLink, Link2Off } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import type { PublicDocumentResource, PublicProjectResource } from '@/api/generated/prodmee'
-import { publicShare, publicShareDocumentUrl } from '@/api/publicFetch'
+import { publicDocumentUrl, publicShare, publicShowcaseProject } from '@/api/publicFetch'
 import OnePager, { type OnePagerFields } from '@/doors/slate/OnePager.vue'
 import LocaleSwitch from '@/shared/LocaleSwitch.vue'
 import { PmButton, PmEmptyState, PmNotice, PmSkeleton, useToast } from '@/shared/design-system'
 
 /*
- * The client's page for a shared project (P2-04, QA1 = A; prototype 2258-2265, 4057): the company's
+ * The client's page for a shared project, or for one project of a showcase (`/s/:token/:projectId`,
+ * with a way back to the showcase) (P2-04, QA1 = A; prototype 2258-2265, 4057): the company's
  * name and logo, the creative one-pager, and the documents when the company shares them. Outside
  * the app shell; never loads the company store; its requests carry no person's token and no
  * X-Company (C3, publicFetch). Every unavailable case is the same "no longer available" (D-A4).
@@ -23,10 +24,14 @@ const toast = useToast()
 const page = ref<PublicProjectResource | null>(null)
 const state = ref<'loading' | 'ready' | 'unavailable' | 'busy' | 'error'>('loading')
 const token = computed(() => String(route.params.token ?? ''))
+const projectId = computed(() => String(route.params.projectId ?? ''))
+const kind = computed<'share' | 'showcase'>(() => (projectId.value ? 'showcase' : 'share'))
 
 async function load(): Promise<void> {
   state.value = 'loading'
-  const answer = await publicShare(token.value)
+  const answer = projectId.value
+    ? await publicShowcaseProject(token.value, projectId.value)
+    : await publicShare(token.value)
   page.value = answer.status === 200 ? answer.data : null
   state.value =
     answer.status === 200 && answer.data
@@ -38,7 +43,7 @@ async function load(): Promise<void> {
           : 'error'
 }
 onMounted(load)
-watch(token, load)
+watch([token, projectId], load)
 
 const sheet = computed<OnePagerFields | null>(() => {
   const p = page.value
@@ -80,7 +85,7 @@ function facts(doc: PublicDocumentResource): string {
 }
 
 async function openDocument(doc: PublicDocumentResource, download: boolean): Promise<void> {
-  const answer = await publicShareDocumentUrl(token.value, doc.id, download)
+  const answer = await publicDocumentUrl(kind.value, token.value, doc.id, download)
   if (answer.status !== 200 || !answer.data) {
     toast.show(t('publicShare.openFailed'), 'error')
     await load()
@@ -131,6 +136,14 @@ async function openDocument(doc: PublicDocumentResource, download: boolean): Pro
         <PmButton data-test="public-retry" @click="load">{{ t('publicShare.retry') }}</PmButton>
       </template>
       <template v-else-if="page && sheet">
+        <PmButton
+          v-if="kind === 'showcase'"
+          class="public__back"
+          :icon="ChevronLeft"
+          :to="{ name: 'public-showcase', params: { token } }"
+          data-test="public-back"
+          >{{ t('publicShare.backToShowcase') }}</PmButton
+        >
         <p class="public__shared mono">
           {{ t('publicShare.sharedBy', { company: page.company.name }) }}
         </p>
@@ -218,6 +231,9 @@ async function openDocument(doc: PublicDocumentResource, download: boolean): Pro
   max-width: 60rem;
   margin: 0 auto;
   padding: var(--sp-8) var(--sp-6);
+}
+.public__back {
+  justify-self: start;
 }
 .public__shared {
   margin: 0;

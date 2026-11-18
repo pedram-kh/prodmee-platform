@@ -32,6 +32,7 @@ use App\Domain\Slate\Http\Controllers\ProjectsController;
 use App\Domain\Slate\Http\Controllers\ProjectShareLinkController;
 use App\Domain\Slate\Http\Controllers\ProjectWorkController;
 use App\Domain\Slate\Http\Controllers\PublicShareController;
+use App\Domain\Slate\Http\Controllers\ShowcasesController;
 use App\Domain\Slate\Http\Controllers\SlateMetaController;
 use App\Domain\Slate\Http\Middleware\PublicPageHeaders;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
@@ -64,11 +65,13 @@ Route::post('/auth/login', LoginController::class)
     ->middleware('throttle:login')
     ->name('v1.auth.login');
 
-// A client's page for a shared project (P2-04, DA-T5): no token of a person, no company header.
+// A client's pages for a shared project or a showcase (P2-04, DA-T5): no token of a person, no company header.
 // Headers no-store and noindex (DA-T8); limits: SlateServiceProvider and PublicShareController (DA-T7).
 Route::middleware([PublicPageHeaders::class, 'throttle:public-share'])->prefix('public')->name('v1.public.')->group(function () {
     Route::get('/share/{token}', [PublicShareController::class, 'show'])->name('share.show');
-    Route::post('/share/{token}/documents/{document}/url', [PublicShareController::class, 'documentUrl'])->name('share.documents.url');
+    Route::get('/showcase/{token}', [PublicShareController::class, 'showcase'])->name('showcase.show');
+    Route::get('/showcase/{token}/projects/{projectId}', [PublicShareController::class, 'showcaseProject'])->name('showcase.project');
+    Route::post('/{kind}/{token}/documents/{document}/url', [PublicShareController::class, 'documentUrl'])->whereIn('kind', ['share', 'showcase'])->name('documents.url');
 });
 
 // --- Signed in --------------------------------------------------------------------------------
@@ -186,6 +189,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/buyers', [BuyersController::class, 'store'])->name('buyers.store');
         Route::patch('/buyers/{buyer}', [BuyersController::class, 'update'])->whereUuid('buyer')->name('buyers.update');
         Route::delete('/buyers/{buyer}', [BuyersController::class, 'destroy'])->whereUuid('buyer')->name('buyers.destroy');
+        Route::get('/showcases', [ShowcasesController::class, 'index'])->name('showcases.index');
+        Route::post('/showcases', [ShowcasesController::class, 'store'])->name('showcases.store');
+        Route::patch('/showcases/{showcase}', [ShowcasesController::class, 'update'])->whereUuid('showcase')->name('showcases.update');
+        Route::post('/showcases/{showcase}/regenerate', [ShowcasesController::class, 'regenerate'])->whereUuid('showcase')->name('showcases.regenerate');
+        Route::delete('/showcases/{showcase}', [ShowcasesController::class, 'destroy'])->whereUuid('showcase')->name('showcases.destroy');
         Route::get('/pitches', [PitchesController::class, 'index'])->name('pitches.index');
         Route::post('/pitches', [PitchesController::class, 'store'])->name('pitches.store');
         Route::patch('/pitches/{pitch}', [PitchesController::class, 'update'])->whereUuid('pitch')->name('pitches.update');

@@ -7,6 +7,7 @@ use App\Domain\Slate\Actions\ProjectCover;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectShareLink;
 use App\Domain\Slate\Models\Showcase;
+use App\Domain\Slate\Models\ShowcaseProject;
 use App\Domain\Tenancy\Services\Companies;
 use App\Support\Tenancy\CompanyScope;
 use App\Support\Tenancy\CurrentCompany;
@@ -48,24 +49,86 @@ final class PublicPages
         return $page;
     }
 
-    /** A 60-second URL for one document on a share page (D-A3), or null: the same rules as the page. */
-    public function shareDocumentUrl(string $token, string $documentId, bool $download): ?string
+    /**
+     * The live projects of a showcase as the client sees them (cards: no documents), or null when
+     * the showcase is unavailable or has no live project (D-A4, QA10). A shown page counts one view.
+     */
+    public function showcasePage(string $token): ?PublicShowcase
     {
-        $link = $this->shareLink($token);
-        if ($link === null || ! $link->share_documents) {
+        $showcase = $this->showcase($token);
+        if ($showcase === null) {
+            return null;
+        }
+        $page = $this->within($showcase->company_id, function () use ($showcase): ?PublicShowcase {
+            $company = $this->companies->branding($showcase->company_id);
+            $projects = [];
+            foreach ($this->showcaseProjectIds($showcase) as $projectId) {
+                $project = $this->project($showcase->company_id, $projectId, false);
+                if ($project !== null) {
+                    $projects[] = $project;
+                }
+            }
+
+            return $company === null || $projects === [] ? null : new PublicShowcase($showcase->title, $showcase->note, $projects, $company);
+        });
+        if ($page !== null) {
+            Showcase::query()->withoutGlobalScope(CompanyScope::class)->whereKey($showcase->id)
+                ->increment('view_count', 1, ['last_viewed_at' => now()]);
+        }
+
+        return $page;
+    }
+
+    /** One live project of a showcase, with its documents when the showcase shares them; not a view. */
+    public function showcaseProject(string $token, string $projectId): ?PublicProject
+    {
+        $showcase = $this->showcase($token);
+        if ($showcase === null) {
             return null;
         }
 
-        return $this->within($link->company_id, function () use ($link, $documentId, $download): ?string {
-            $page = $this->project($link->company_id, $link->project_id, true);
-            foreach ($page === null ? [] : $page->documents as $d) {
-                if ($d['document']->id === $documentId && $d['file']->ready()) {
-                    return $this->files->documentUrl($d['file'], $download);
+        return $this->within($showcase->company_id, fn () => in_array($projectId, $this->showcaseProjectIds($showcase), true)
+            ? $this->project($showcase->company_id, $projectId, $showcase->share_documents)
+            : null);
+    }
+
+    /**
+     * A 60-second URL for one document on a share or showcase page (D-A3), or null: the same rules
+     * as the page (documents shared, Pitch deck and Files, no partner upload, the project live).
+     */
+    public function documentUrl(string $kind, string $token, string $documentId, bool $download): ?string
+    {
+        $owner = $kind === 'showcase' ? $this->showcase($token) : $this->shareLink($token);
+        if ($owner === null || ! $owner->share_documents) {
+            return null;
+        }
+
+        return $this->within($owner->company_id, function () use ($owner, $documentId, $download): ?string {
+            $projectIds = $owner instanceof Showcase ? $this->showcaseProjectIds($owner) : [$owner->project_id];
+            foreach ($projectIds as $projectId) {
+                $page = $this->project($owner->company_id, $projectId, true);
+                foreach ($page === null ? [] : $page->documents as $d) {
+                    if ($d['document']->id === $documentId && $d['file']->ready()) {
+                        return $this->files->documentUrl($d['file'], $download);
+                    }
                 }
             }
 
             return null;
         });
+    }
+
+    /**
+     * X6b: a showcase's project ids in order (inside S8).
+     *
+     * @return list<string>
+     */
+    private function showcaseProjectIds(Showcase $showcase): array
+    {
+        /** @var list<string> $ids */
+        $ids = ShowcaseProject::query()->where('showcase_id', $showcase->id)->orderBy('position')->orderBy('id')->pluck('project_id')->all();
+
+        return $ids;
     }
 
     /**

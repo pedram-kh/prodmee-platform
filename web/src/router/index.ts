@@ -191,11 +191,24 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
         component: () => import('@/shared/health/HealthPage.vue'),
         meta: { public: true },
       },
-      // P2-04 (DA-T6): a client's page for a shared project, outside the shell. Public: the guard
+      // P2-04 (DA-T6): a client's page for a shared project, a showcase and a showcase's project,
+      // outside the shell. Public: the guard
       // never loads the company store for it, and its requests carry no token (C3).
       {
         path: '/share/:token',
         name: 'public-share',
+        component: () => import('@/public/PublicSharePage.vue'),
+        meta: { public: true },
+      },
+      {
+        path: '/s/:token',
+        name: 'public-showcase',
+        component: () => import('@/public/PublicShowcasePage.vue'),
+        meta: { public: true },
+      },
+      {
+        path: '/s/:token/:projectId',
+        name: 'public-showcase-project',
         component: () => import('@/public/PublicSharePage.vue'),
         meta: { public: true },
       },
