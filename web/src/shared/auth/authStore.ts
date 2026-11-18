@@ -10,7 +10,8 @@ import {
   type UpdateMeRequest,
   type UserResource,
 } from '@/api/generated/prodmee'
-import { clearCompany, clearToken, getToken, onUnauthorized, setToken } from '@/api/session'
+import { clearToken, getToken, onUnauthorized, setToken } from '@/api/session'
+import { useCompanyStore } from '@/shared/company/companyStore'
 
 /** What a sign-in step can report to the page; the page turns it into translated text. */
 export type AuthError = 'invalidCode' | 'invalidEmail' | 'rateLimited' | 'generic'
@@ -32,10 +33,15 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(getToken())
   const isSignedIn = computed(() => token.value !== null)
 
+  /**
+   * Every way a session ends comes here: Sign out, a 401 on any request (expired or revoked token,
+   * signed out on another device, user disabled) and a token that no longer loads. The next person
+   * on this browser starts without the previous one's company (P1-02): the stored choice and, since
+   * the router's guard loads the company list once (P2-03), the company store as well.
+   */
   function forget(): void {
     clearToken()
-    // The next person on this browser starts without the previous one's company (P1-02).
-    clearCompany()
+    useCompanyStore().reset()
     token.value = null
     user.value = null
   }

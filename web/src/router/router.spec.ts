@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 import * as api from '@/api/generated/prodmee'
-import { getCompany, setCompany, setToken } from '@/api/session'
+import { getCompany, notifyUnauthorized, setCompany, setToken } from '@/api/session'
+import { useAuthStore } from '@/shared/auth/authStore'
+import { useCompanyStore } from '@/shared/company/companyStore'
 import { createAppRouter } from './index'
 
 vi.mock('@/api/generated/prodmee', () => ({
@@ -117,6 +119,52 @@ describe('the route guard', () => {
 
     expect(getCompany()).toBe('0192f0c8-0000-7000-8000-00000000000a')
     expect(api.v1MeCompanies).toHaveBeenCalledTimes(1)
+  })
+
+  // P2-03 (Claude's review of ebed584): a session that ends without Sign out (a 401: expired or
+  // revoked token, signed out on another device) forgets the company store too, so the next person
+  // on this tab starts from their own company, not the previous person's.
+  it("after a session ends with a 401, the next person's first page carries their own company", async () => {
+    const acme = '0192f0c8-0000-7000-8000-00000000000a'
+    const gamma = '0192f0c8-0000-7000-8000-00000000000c'
+    const companies = (id: string) =>
+      ({
+        status: 200,
+        data: { data: [{ id, name: id === acme ? 'Acme' : 'Gamma', role: 'owner' }] },
+        headers: new Headers(),
+      }) as unknown as Awaited<ReturnType<typeof api.v1MeCompanies>>
+    const me = (email: string) =>
+      ({
+        status: 200,
+        data: { data: { ...user, email } },
+        headers: new Headers(),
+      }) as Awaited<ReturnType<typeof api.v1MeShow>>
+
+    // Person A: signed in, their only company chosen by the guard.
+    setToken('a|prodmee_a')
+    vi.mocked(api.v1MeShow).mockResolvedValue(me('a@example.test'))
+    vi.mocked(api.v1MeCompanies).mockResolvedValue(companies(acme))
+    const router = createAppRouter()
+    await router.push('/slate')
+    expect(useCompanyStore().activeId).toBe(acme)
+
+    // A's session ends: a request answered 401.
+    notifyUnauthorized()
+
+    // Person B signs in on the same tab; their first page.
+    vi.mocked(api.v1AuthLogin).mockResolvedValue({
+      status: 200,
+      data: { data: { token: 'b|prodmee_b', user: { ...user, email: 'b@example.test' } } },
+      headers: new Headers(),
+    } as unknown as Awaited<ReturnType<typeof api.v1AuthLogin>>)
+    vi.mocked(api.v1MeShow).mockResolvedValue(me('b@example.test'))
+    vi.mocked(api.v1MeCompanies).mockResolvedValue(companies(gamma))
+    await useAuthStore().login('b@example.test', '123456')
+    await router.push('/projects')
+
+    expect(getCompany()).toBe(gamma)
+    expect(useCompanyStore().activeId).toBe(gamma)
+    expect(useCompanyStore().companies.map((c) => c.id)).toEqual([gamma])
   })
 
   it('lets anyone see the status page', async () => {
