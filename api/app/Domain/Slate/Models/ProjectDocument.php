@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $added_by
  * @property string|null $added_as_company_id
  * @property string|null $deleted_by
+ * @property Carbon|null $pinned_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
@@ -35,4 +36,10 @@ class ProjectDocument extends Model
     public const COLLECTIONS = ['pitch_deck', 'scripts', 'bible', 'budget', 'general'];
 
     protected $fillable = ['project_id', 'file_id', 'collection', 'label', 'position', 'added_by', 'added_as_company_id'];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['pinned_at' => 'datetime'];
+    }
 }

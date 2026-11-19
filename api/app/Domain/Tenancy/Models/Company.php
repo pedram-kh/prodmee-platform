@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CompanyStatus $status
  * @property string|null $created_by
  * @property string|null $logo_file_id
+ * @property int|null $storage_quota_bytes
  */
 class Company extends Model
 {
@@ -32,7 +33,7 @@ class Company extends Model
 
     protected function casts(): array
     {
-        return ['status' => CompanyStatus::class];
+        return ['status' => CompanyStatus::class, 'storage_quota_bytes' => 'integer'];
     }
 
     /** @return HasMany<Membership, $this> */

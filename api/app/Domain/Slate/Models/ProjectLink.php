@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $label
  * @property string $url
  * @property int $position
+ * @property string|null $collection
  * @property string|null $created_by
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -26,5 +27,5 @@ class ProjectLink extends Model
 {
     use BelongsToCompany, HasUuids, SoftDeletes;
 
-    protected $fillable = ['project_id', 'label', 'url', 'position', 'created_by'];
+    protected $fillable = ['project_id', 'label', 'url', 'position', 'collection', 'created_by'];
 }

@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v2.0 · 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -68,7 +68,8 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | company_partner_codes.rotated_by | Who made or rotated the company's partner code (id; P2-02 half 2) | No | Set to null when the account is deleted | 2 |
 | company_project_formats.created_by | Who added a company's own format (id; C7) | No | Set null when the account is deleted | 2 |
 | company_project_genres.created_by | Who added a company's own genre (id; C7) | No | Set null when the account is deleted | 2 |
-| distribution_contacts.name, email | Third-party contacts | Company export | Company decides | 2 |
+| distribution_contacts.name, email | A project's cast, crew and other contacts to notify: people outside the platform (P2-05; the rule below). Owner company only (DB-7); the addresses only to those allowed to notify | Company export | Company decides; never on a public page, never in activity or logs | 2 |
+| distribution_contacts.created_by, deleted_by | Who added or removed a contact (ids) | No | Set null when the account is deleted | 2 |
 | buyers.platform, contact, contact_role, territory, notes | A buyer and its contact: a person outside the platform (P2-04; the rule below) | Company export | Company decides; never on a public page; never logged | 2 |
 | buyers.created_by, deleted_by | Who added or removed a buyer (ids) | No | Set null when the account is deleted | 2 |
 | pitches.next_step | A pitch's next step and notes: company content that may name the buyer's people (P2-04) | Company export | Company decides | 2 |
@@ -76,7 +77,13 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | project_share_links.created_by, revoked_by | Who shared a project, and who revoked the link (ids; P2-04) | No | Set null when the account is deleted | 2 |
 | showcases.title, note | A showcase's title and note to the client: company content (P2-04) | Company export | Company decides | 2 |
 | showcases.created_by, deleted_by | Who made or removed a showcase (ids) | No | Set null when the account is deleted | 2 |
-| talent_shortlist.name, note | Third-party names | Company export | Company decides | 2 |
+| talent_candidates.name, role, note | A talent shortlist name, the role and a note: people outside the platform (P2-05; the rule below) | Company export | Company decides; never on a public page, never in activity or logs | 2 |
+| talent_candidates.created_by, deleted_by | Who added or removed a name (ids) | No | Set null when the account is deleted | 2 |
+| prepro_items.name, detail | A pre-production list item: cast and crew may be named people outside the platform (P2-05; the rule below) | Company export | Company decides; never on a public page, never in activity or logs | 2 |
+| prepro_items.created_by, deleted_by | Who added or removed an item (ids) | No | Set null when the account is deleted | 2 |
+| budget_plans.created_by | Who started a budget plan (id) | No | Set null when the account is deleted | 2 |
+| budget_categories.created_by, deleted_by | Who added or removed a department (ids) | No | Set null when the account is deleted | 2 |
+| budget_items.created_by, deleted_by | Who added or removed a line (ids) | No | Set null when the account is deleted | 2 |
 | writer_profiles.*, stories.* | Writer data and works | Yes | Stories withdrawn and anonymised; deals kept with "Deleted user" | 4 |
 | offer_messages.note | Negotiation text | Yes (own) | Kept (contract record) | 4 |
 | posts, post_comments | User content | Yes | Deleted | 5 |
@@ -107,7 +114,7 @@ must be added to one of the two tables.
 | user_second_factors.id, created_at, updated_at | Identifier and row timestamps |
 | user_recovery_codes.id, created_at | Identifier and row timestamp |
 | personal_access_tokens.id, tokenable_type, token, abilities, expires_at, created_at, updated_at | Identifier, owner type, SHA-256 of the token secret, scopes, expiry, row timestamps |
-| companies.id, name, slug, status, logo_file_id, created_at, updated_at | A company's identifier, name, URL key, status and row timestamps (company data, not a person's) |
+| companies.id, name, slug, status, logo_file_id, storage_quota_bytes, created_at, updated_at | A company's identifier, name, URL key, status and row timestamps (company data, not a person's) |
 | company_user.id, company_id, role, status, created_at, updated_at | Identifier, company, access role and state, row timestamps |
 | invitations.id, company_id, role, token_hash, expires_at, revoked_at, created_at, updated_at | Identifier, company, offered role, SHA-256 of the link token, validity, row timestamps |
 | profiles.id, created_at, updated_at | Identifier and row timestamps |
@@ -120,12 +127,12 @@ must be added to one of the two tables.
 | company_ai_tool_runs.id, company_id, conversation_id, message_id, tool_use_id, tool, risk, status, reason, error_code, decided_at, executed_at, created_at, updated_at | Identifier, company, conversation and message, the model's call id, tool name, risk, state and reason, error code, times |
 | company_api_keys.id, company_id, provider, key_encrypted, last4, created_at, updated_at | A company's provider key: a secret of the company, encrypted, never returned (last four only); not personal data |
 | company_files.id, company_id, collection, checksum, status, rejection_reason, declared_type, declared_bytes, s3_key, mime_type, size_bytes, meta, processed_at, purged_at, deleted_at, created_at, updated_at | A company's file (its logo, a project's cover or document): identifier, company, kind, processing state, sizes, server-built storage key, image dimensions, row timestamps |
-| project_documents.id, company_id, project_id, file_id, collection, label, position, added_as_company_id, deleted_at, created_at, updated_at | A document's place on a project: which project, file and collection, its label and order, the partner company that added it (P2-03) |
+| project_documents.id, company_id, project_id, file_id, collection, label, position, added_as_company_id, pinned_at, deleted_at, created_at, updated_at | A document's place on a project: which project, file and collection, its label and order, the partner company that added it (P2-03) |
 | projects.cover_file_id | The project's cover image file (P2-03) |
 | projects.id, company_id, format, format_option_id, genre, genre_option_id, stage, stage_changed_at, origin, budget_tier, created_at, updated_at, deleted_at | A project's identifier, company, codes and option ids, stage, budget band, row timestamps (P2-01) |
 | project_checklist_items.id, company_id, project_id, item_key, done, created_at, updated_at | Identifier, company, project, item code, state, row timestamps |
 | project_comments.id, company_id, project_id, created_at, updated_at, deleted_at | Identifier, company, project, row timestamps |
-| project_links.id, company_id, project_id, label, url, position, created_at, updated_at, deleted_at | A project's link (a trailer, a bible): company content, not about a person |
+| project_links.id, company_id, project_id, label, url, position, collection, created_at, updated_at, deleted_at | A project's link (a trailer, a bible): company content, not about a person |
 | company_project_formats.id, company_id, name, hidden_at, created_at, updated_at | A company's own format: its name and visibility (C7) |
 | company_project_genres.id, company_id, name, hidden_at, created_at, updated_at | A company's own genre: its name and visibility (C7) |
 | project_members.id, company_id, project_id, created_at, updated_at | Identifier, company, project, row timestamps (P2-02) |
@@ -136,3 +143,9 @@ must be added to one of the two tables.
 | pitches.id, company_id, project_id, buyer_id, status, last_contact_on, status_changed_at, created_at, updated_at, deleted_at | Identifiers, the pipeline status and its dates (P2-04) |
 | project_share_links.id, company_id, project_id, token_hash, token_encrypted, share_documents, expires_at, view_count, last_viewed_at, revoked_at, created_at, updated_at | Identifiers; the token's hash and encrypted copy (a secret about the link, not a person); settings; a view **count** with no data about the viewer (QA8) (P2-04) |
 | showcases.id, company_id, token_hash, token_encrypted, share_documents, expires_at, view_count, last_viewed_at, created_at, updated_at, deleted_at | As for share links (P2-04) |
+| budget_plans.id, company_id, project_id, currency, created_at, updated_at | A project's budget plan and its currency (P2-05) |
+| budget_categories.id, company_id, project_id, plan_id, name, position, linked_list, created_at, updated_at, deleted_at | A budget department: its name, order and linked list (P2-05) |
+| budget_items.id, company_id, project_id, category_id, label, budget_minor, spent_minor, position, created_at, updated_at, deleted_at | A budget line: its label and money (P2-05) |
+| talent_candidates.id, company_id, project_id, category, status, source, position, added_as_company_id, created_at, updated_at, deleted_at | Identifiers, the shortlist category, status and source (P2-05) |
+| prepro_items.id, company_id, project_id, list, cost_minor, position, added_as_company_id, created_at, updated_at, deleted_at | Identifiers, the list, the cost and order (P2-05) |
+| distribution_contacts.id, company_id, project_id, audience_group, created_at, updated_at, deleted_at | Identifiers and the contact's group (P2-05) |
