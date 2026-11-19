@@ -1,7 +1,7 @@
 # P2-04 Sales, share links, showcases — review
 
-Status: **Approved — walk and re-walk passed (Pedram, 2026-11-18/19); push cleared by Claude, Pedram's go** · 2026-11-19 · Board 19 of 19 at `85341db` · Drafted by Claude Code, reviewed by Claude · Branch `chunk/p2-04-sales-share`
-(from `main` at `a945f35`), pushed after this commit (D-R2: nothing of P2-05 is pushed before P2-04 closes).
+Status: **Closed — approved** (walk and re-walk passed, Pedram 2026-11-18/19; push cleared by Claude, Pedram's go; CI green at `f2feacb`) · 2026-11-19 · Board 19 of 19 at `85341db` · Drafted by Claude Code, reviewed by Claude · Branch `chunk/p2-04-sales-share`
+(from `main` at `a945f35`), pushed; `main` fast-forwarded (TD-008).
 
 PROD-DATA RISK: NONE. No environment exists. Five new, empty tables (`buyers`, `pitches`,
 `project_share_links`, `showcases`, `showcase_projects`). No migration writes a row; no existing
@@ -675,4 +675,10 @@ By Claude, read-only:
   database.
 
 Provenance: drafted by Claude Code, reviewed by Claude.
+
+## CI
+
+- Pushed `f2feacb` "P2-04: review and close": **green**, all five jobs (api, web, contract, image,
+  e2e): https://github.com/pedram-kh/prodmee-platform/actions/runs/44429599709
+- This close commit is docs only; `main` is fast-forwarded after CI is green at it (TD-008).
 

@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P2-04 — Sales, share links, showcases — Proposed
+### P2-04 — Sales, share links, showcases — Landed
 - Why: a company sells its slate (pitches to buyers) and shows projects to clients outside the
   platform, safely, with no account and nothing internal exposed.
 - What:
@@ -38,6 +38,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   format list arrived; the dialog now waits), R1 (no project id on the share page), R2 and R3
   (tests). Board 19 of 19; break-reverts BX1–BX8.
 - Approved by Claude at `17c4f67`; push cleared, Pedram's go.
+- CI green at `f2feacb` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44429599709); `main` fast-forwarded (TD-008).
 
 ---
 

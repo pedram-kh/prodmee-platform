@@ -3,6 +3,33 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-18 (P2-03 closed; pushed, CI green)
+- Active phase: **2 — Slate**. **P2-03 closed** (documents, cover, auto-fill, Sícala attachments).
+  Next chunk: **P2-04** (buyers, pitches, share links, showcases), waiting for its inventory.
+- HEAD: `P2-03: CI green and close` on `chunk/p2-03-documents`, pushed. `main` was fast-forwarded to
+  it after a green CI run at that exact commit (TD-008). The code was green at `24a0275`
+  (https://github.com/pedram-kh/prodmee-platform/actions/runs/44210208825).
+- Review (`P2-03-review.md`): "Closed — approved"; change log "Landed".
+- Done:
+  - The walk, the re-walk and the second re-walk passed.
+  - CI was red at `4df9f1b`: a product race on the company. Fixed in `ebed584` and `78a6912`.
+  - The audit exception for GHSA-fc5q-39xc-vjpf (TD-006, reviewed by 2026-12-01).
+  - TD-061 and TD-062; PHASES v1.3 (P2-06 gains reading long documents).
+- Open threads:
+  - The P2-04 inventory.
+  - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
+  - Tech debt TD-054–TD-056, TD-058–TD-062; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: Claude writes the P2-04 inventory questions; Claude Code answers them read-only.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **A child component mounts before its parent:** anything a page needs from the shell (the
+    company) must be settled before navigation, in the router's guard, not in the shell's
+    `onMounted`.
+  - **Every way a session ends must forget every per-person store**, not only localStorage.
+  - **A spec that passes locally a dozen times can still race on CI:** test the real person's path
+    (a link, then sign-in), not the shortcut.
+
 ### Close — 2026-11-17 (P2-03 reviewed and closed in docs; push held)
 - Active phase: **2 — Slate**. P2-02 on `main` (`2df8149`). **P2-03** walked and re-walked by
   Pedram. Re-walk fixes and the audit exception are built.
