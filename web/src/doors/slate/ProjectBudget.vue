@@ -48,6 +48,8 @@ const fields = useFieldErrors()
 const budget = ref<BudgetResource | null>(null)
 const busy = ref(false)
 const newCategory = ref('')
+// One department's new-line form open at a time (a phone would otherwise show eleven).
+const openFor = ref<string | null>(null)
 const drafts = reactive<Record<string, { label: string; budget: string; spent: string }>>({})
 
 const currencies = computed<SelectOption[]>(() =>
@@ -131,7 +133,10 @@ async function addItem(category: BudgetResourceCategoriesItem): Promise<void> {
       spentMinor,
     }),
   )
-  if (done) Object.assign(d, { label: '', budget: '', spent: '' })
+  if (done) {
+    Object.assign(d, { label: '', budget: '', spent: '' })
+    openFor.value = null
+  }
 }
 async function updateItem(
   id: string,
@@ -288,8 +293,18 @@ const value = (e: Event) => (e.target as HTMLInputElement).value
               })
             }}
           </p>
+          <PmButton
+            v-if="editing && openFor !== category.id"
+            class="budget__open"
+            size="sm"
+            variant="ghost"
+            :icon="Plus"
+            data-test="budget-item-open"
+            @click="openFor = category.id"
+            >{{ t('budget.addItem') }}</PmButton
+          >
           <form
-            v-if="editing"
+            v-if="editing && openFor === category.id"
             class="depth__add"
             data-test="budget-item-form"
             @submit.prevent="addItem(category)"
@@ -357,6 +372,9 @@ const value = (e: Event) => (e.target as HTMLInputElement).value
   border: var(--hairline) solid var(--border2);
   border-radius: var(--r-md);
   background: var(--card);
+}
+.budget__open {
+  justify-self: start;
 }
 .budget__name {
   flex: 1;

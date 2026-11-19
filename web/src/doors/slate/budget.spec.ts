@@ -81,7 +81,7 @@ describe('ProjectBudget', () => {
     const wrapper = await mountBudget(plan({ can: { edit: false } }))
     expect(wrapper.find('[data-test="budget-currency"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="budget-standard"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="budget-item-form"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="budget-item-open"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="budget-item-budget"]').exists()).toBe(false)
     expect(wrapper.get('[data-test="budget-item"]').text()).toContain('€10,000.00 / €10,000.00')
   })
@@ -89,6 +89,8 @@ describe('ProjectBudget', () => {
   it('a new line is sent in minor units; a typed amount that is not a number is refused', async () => {
     const wrapper = await mountBudget(plan())
     vi.mocked(api.v1ProjectsBudgetItemsStore).mockResolvedValue(reply(200, { data: plan() }))
+    expect(wrapper.find('[data-test="budget-item-form"]').exists()).toBe(false)
+    await wrapper.get('[data-test="budget-item-open"]').trigger('click')
     await wrapper.get('[data-test="budget-item-label"]').setValue('Support')
     await wrapper.get('[data-test="budget-item-new-budget"]').setValue('1.500,50')
     await wrapper.get('[data-test="budget-item-new-spent"]').setValue('19.99')
@@ -100,6 +102,7 @@ describe('ProjectBudget', () => {
       spentMinor: 1999,
     })
 
+    await wrapper.get('[data-test="budget-item-open"]').trigger('click')
     await wrapper.get('[data-test="budget-item-label"]').setValue('Bad')
     await wrapper.get('[data-test="budget-item-new-budget"]').setValue('lots')
     await wrapper.get('[data-test="budget-item-form"]').trigger('submit')
