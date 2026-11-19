@@ -1,7 +1,7 @@
 # P2-04 Sales, share links, showcases — review
 
-Status: **Draft for review, re-walk fixes added** · 2026-11-19 · Board 19 of 19 at `79bbe6f`; walk fixes `d35a5be` board 18 of 19 (the STOP, now explained); re-walk fixes `85341db` board 19 of 19 · Drafted by Claude Code · Branch `chunk/p2-04-sales-share`
-(from `main` at `a945f35`), **not pushed** (D-R2: nothing of P2-05 is pushed before P2-04 closes).
+Status: **Approved — walk and re-walk passed (Pedram, 2026-11-18/19); push cleared by Claude, Pedram's go** · 2026-11-19 · Board 19 of 19 at `85341db` · Drafted by Claude Code, reviewed by Claude · Branch `chunk/p2-04-sales-share`
+(from `main` at `a945f35`), pushed after this commit (D-R2: nothing of P2-05 is pushed before P2-04 closes).
 
 PROD-DATA RISK: NONE. No environment exists. Five new, empty tables (`buyers`, `pitches`,
 `project_share_links`, `showcases`, `showcase_projects`). No migration writes a row; no existing
@@ -647,3 +647,32 @@ folder is kept as it is.
 - R1: `id` also leaves a showcase's project page (the same resource; it has the id in its own address). Say if that page should keep it.
 - R2, R3: committed tests; no product change.
 - Nothing is pushed until Claude clears it and Pedram says go. Part B is not started.
+
+## Rulings at clearance (Claude's review at `17c4f67`, 2026-11-19)
+
+- **Approved.** Push cleared on the condition that the close commit touches only `docs/`;
+  Pedram's go.
+- **The STOP:** the busy-until-ready fix is accepted as built (the dialog is busy and Create
+  disabled until its lists are in; `PmDialog` `busy`; `expectOverlay` waits).
+- **R1:** accepted, including that the id also leaves a showcase's project page.
+- **G1:** checked by Claude from `desktop-en-69-sales-pipeline-data.png`,
+  `desktop-en-68-sales-showcases-empty.png` and `phone-en-66-sales-pipeline-empty.png`; accepted,
+  no re-walk.
+
+## Spot-checks performed
+
+By Claude, read-only:
+- Git state at `6880ed1`, `b8ffe1a` and `17c4f67`: clean, not pushed.
+- Gate boards at `79bbe6f` and `85341db`: header clean, every command `exit=0`, counts as
+  reported. The board at `d35a5be` (18 of 19) read as red and not accepted.
+- `PublicProjectResource` read in full: an explicit allowlist, with no stage, origin, budget,
+  notes, people or partner names.
+- `CurrentCompany`: the S8 read-only flag and the `public` role read.
+- The decisions-and-conditions table and the deviations read in full; break-revert headings and
+  results counted (36: BR1–BR18, BW1–BW10, BX1–BX8).
+- Three refreshed screenshots opened for G1.
+- **Not checked:** the web diffs line by line; `ShareTokens` and the limiter code; Pedram's dev
+  database.
+
+Provenance: drafted by Claude Code, reviewed by Claude.
+

@@ -4,6 +4,43 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P2-04 — Sales, share links, showcases — Proposed
+- Why: a company sells its slate (pitches to buyers) and shows projects to clients outside the
+  platform, safely, with no account and nothing internal exposed.
+- What:
+  - **Sales** in the Slate door: Pipeline (six statuses; drag, keyboard, menu; searchable filters),
+    Buyers, Showcases. Owners and admins see every pitch, a member those of their projects;
+    externals and partners nothing (QA2, QA3, D-A6).
+  - **Share with client:** one live link per project; documents off until turned on (C1); expiry;
+    copy, preview, new link, stop; a view count and the last time only (QA8).
+  - **Showcases:** several projects behind one link, in the order chosen.
+  - **Public pages** `/share/<token>`, `/s/<token>`, `/s/<token>/<project>`: read inside the owner
+    company, read-only (setter S8), through an explicit allowlist (D-A1); 60 requests a minute, 20
+    misses per 10 minutes; `no-store`, `noindex`; one "no longer available" page (D-A4); no person
+    token or `X-Company` sent (C3).
+  - "Client-visible" and "Internal" badges on document sections (QA5).
+  - Design system: `PmCombobox` (searchable single and multi-select), `PmTabs` `fill` and
+    `#actions`, `PmDialog` `busy`, `FilterBar`. `i18n:check` also fails on keys the code uses that
+    the locales lack.
+  - TD-062 re-pointed (DA-T15).
+- Touched: `api/app/Domain/Slate` (buyers, pitches, share links, showcases, `PublicPages`, public
+  resources and controller), `Support/Tenancy` (setter S8), `Tenancy` (`Companies::branding`);
+  `web/src/doors/slate`, `web/src/public`, `web/src/shared/design-system`, i18n,
+  `web/scripts/i18n-check.ts`; e2e `sales-share.spec.ts`; docs (tenancy X6a, X6b, S8; pii-map;
+  03-DATA-MODEL; 05-SECURITY C3; PROCESS v1.3 and CLAUDE.md, the "before a walk" rule).
+  Migrations: `2026_11_18_100001`–`100005` (five new tables, structure only) · Flag: none ·
+  Package: none.
+- Review: `P2-04-review.md`. Board 19 of 19 at `79bbe6f`; break-reverts BR1–BR18.
+- Walk (Pedram, `6880ed1`, 2026-11-18, desktop EN): S1–S10, L1–L17, W1–W7 passed. Walk fixes
+  F1–F8 (`d35a5be`): board 18 of 19 (an e2e STOP); break-reverts BW1–BW10.
+- Re-walk (Pedram, `b8ffe1a`, 2026-11-19): steps 1–12 passed, desktop EN and phone ES. Re-walk
+  fixes `85341db`: G1 (add button on the tab row), the STOP proved (Create pressed before the
+  format list arrived; the dialog now waits), R1 (no project id on the share page), R2 and R3
+  (tests). Board 19 of 19; break-reverts BX1–BX8.
+- Approved by Claude at `17c4f67`; push cleared, Pedram's go.
+
+---
+
 ### P2-03 — Documents, cover, auto-fill, Sícala attachments — Landed
 - Why: a project's pitch deck, scripts, bible, budget and files live with it; Sícala and auto-fill
   read them; each audience sees only what it may, and documents served as uploaded are safe

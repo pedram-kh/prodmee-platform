@@ -3,6 +3,35 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-17 (P2-03 reviewed and closed in docs; push held)
+- Active phase: **2 — Slate**. P2-02 on `main` (`2df8149`). **P2-03** walked and re-walked by
+  Pedram. Re-walk fixes and the audit exception are built.
+- HEAD: `P2-03: review and close` on `chunk/p2-03-documents`, **not pushed**. Code: `87c97ef`
+  (re-walk fixes) and `320d656` (audit exception).
+- Review (`P2-03-review.md`): "Approved with conditions — walk and re-walk passed; push held for
+  Claude's clearance and Pedram's go"; change log "Proposed".
+- Done:
+  - X1–X5 (`87c97ef`); break-reverts 12 of 12.
+  - The board at `87c97ef` was red, 18 of 19: npm audit, GHSA-fc5q-39xc-vjpf.
+  - Ruling A with conditions: `web/audit-exceptions.json` plus `npm run audit:check` in the board
+    and CI (`320d656`).
+  - The board at `320d656` is 19 of 19.
+- Open threads:
+  - Pedram's re-walk of X1–X5 (`P2-03-walk.md`, end).
+  - The push: Claude's clearance, Pedram's go, then CI at that commit and `main` by fast-forward.
+  - TD-006: the picomatch exception is reviewed by 2026-12-01, or earlier once a fix is published.
+  - Tech debt TD-054–TD-056, TD-058–TD-060; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: the X re-walk; then clearance to push.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **A gate can turn red with no change of ours:** advisories are published daily. Read every
+    step's exit code, even on a docs-only re-run.
+  - **The scratchpad can be cleared between sessions:** evidence that matters goes into the
+    repository's docs in the same turn.
+  - **An auto-fill "reason" must name the cause:** a count limit and a size budget need their own
+    reasons.
+
 ### Close — 2026-11-17 (P2-03 walked; walk fixes built; re-walk pending; not pushed)
 - Active phase: **2 — Slate**. P2-02 on `main` (`2df8149`). **P2-03** built, walked by Pedram at
   `3ff68af`, and walk fixes built.
