@@ -96,6 +96,15 @@ final class ProjectPolicy
         return $project->partnerGrant === null && $this->access->internal() && $this->access->sees($project);
     }
 
+    /**
+     * Edit the budget plan (P2-05, QB2 = B): the owner company's internal people on the project; a
+     * partner reads it, never edits it; an external never sees it.
+     */
+    public function editBudget(Authenticatable $user, Project $project): bool
+    {
+        return $project->partnerGrant === null && $this->access->internal() && $this->access->sees($project);
+    }
+
     /** Read and post internal comments: never an external (P3: the list answers 404 to them). */
     public function comment(Authenticatable $user, Project $project): bool
     {

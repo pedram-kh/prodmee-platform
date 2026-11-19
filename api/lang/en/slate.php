@@ -81,6 +81,22 @@ return [
         'del_screen' => 'Screening',
         'del_dist' => 'Distribution / festivals / release',
     ],
+    // P2-05: the standard budget departments ("Load standard departments", vJul23 3938), named in the person's language.
+    'budget' => [
+        'departments' => [
+            'cast' => 'Cast',
+            'crew' => 'Crew',
+            'locations' => 'Locations',
+            'equipment' => 'Equipment',
+            'art_wardrobe' => 'Art & wardrobe',
+            'production' => 'Production',
+            'post_production' => 'Post-production',
+            'music_sound' => 'Music & sound',
+            'vfx' => 'VFX',
+            'marketing_delivery' => 'Marketing & delivery',
+            'contingency' => 'Contingency',
+        ],
+    ],
     'validation' => [
         'option_missing' => 'Choose one of the list.',
         'option_hidden' => 'This option is hidden. Choose another one.',
@@ -96,5 +112,7 @@ return [
         'person_not_member' => 'Choose an active member of this company.',
         'person_already_on' => 'This person is already on the project.',
         'partner_person_not_member' => 'Choose an active member of your company (not an external).',
+        'budget_category_limit' => 'A budget plan can have at most :max departments.',
+        'budget_item_limit' => 'A department can have at most :max lines.',
     ],
 ];

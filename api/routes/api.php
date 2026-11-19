@@ -18,6 +18,7 @@ use App\Domain\Sicala\Http\Controllers\CompanyKeyController;
 use App\Domain\Sicala\Http\Controllers\ConversationsController;
 use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
+use App\Domain\Slate\Http\Controllers\BudgetController;
 use App\Domain\Slate\Http\Controllers\BuyersController;
 use App\Domain\Slate\Http\Controllers\PartnerInvitationsController;
 use App\Domain\Slate\Http\Controllers\PartnerPeopleController;
@@ -233,6 +234,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/projects/{project}/share-link', [ProjectShareLinkController::class, 'destroy'])->whereUuid('project')->name('projects.share_link.destroy');
         Route::get('/projects/{project}/documents/{document}/url', [ProjectDocumentsController::class, 'url'])->whereUuid(['project', 'document'])->name('projects.documents.url');
         // P2-02 (D4): who is on a project; owners and admins add and remove.
+        // P2-05: the budget plan (DB-11 = B).
+        Route::get('/projects/{project}/budget', [BudgetController::class, 'show'])->whereUuid('project')->name('projects.budget.show');
+        Route::patch('/projects/{project}/budget', [BudgetController::class, 'currency'])->whereUuid('project')->name('projects.budget.currency');
+        Route::post('/projects/{project}/budget/standard', [BudgetController::class, 'standard'])->whereUuid('project')->name('projects.budget.standard');
+        Route::post('/projects/{project}/budget/categories', [BudgetController::class, 'storeCategory'])->whereUuid('project')->name('projects.budget.categories.store');
+        Route::patch('/projects/{project}/budget/categories/{category}', [BudgetController::class, 'updateCategory'])->whereUuid(['project', 'category'])->name('projects.budget.categories.update');
+        Route::delete('/projects/{project}/budget/categories/{category}', [BudgetController::class, 'destroyCategory'])->whereUuid(['project', 'category'])->name('projects.budget.categories.destroy');
+        Route::post('/projects/{project}/budget/categories/{category}/items', [BudgetController::class, 'storeItem'])->whereUuid(['project', 'category'])->name('projects.budget.items.store');
+        Route::patch('/projects/{project}/budget/items/{item}', [BudgetController::class, 'updateItem'])->whereUuid(['project', 'item'])->name('projects.budget.items.update');
+        Route::delete('/projects/{project}/budget/items/{item}', [BudgetController::class, 'destroyItem'])->whereUuid(['project', 'item'])->name('projects.budget.items.destroy');
+
         Route::get('/projects/{project}/people', [ProjectPeopleController::class, 'index'])->whereUuid('project')->name('projects.people.index');
         Route::post('/projects/{project}/people', [ProjectPeopleController::class, 'store'])->whereUuid('project')->name('projects.people.store');
         Route::delete('/projects/{project}/people/{user}', [ProjectPeopleController::class, 'destroy'])->whereUuid(['project', 'user'])->name('projects.people.destroy');

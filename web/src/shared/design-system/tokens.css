@@ -193,6 +193,10 @@
   --stage-dot: 8px;
   /* The board (walk F1): columns share the width, never narrower than this, so at 1920 px all eight fit. */
   --board-col-min: 190px;
+  /* P2-05: the project page's depth sections (a form field's smallest width, the progress bar, the currency picker). */
+  --depth-field-min: 140px;
+  --depth-bar-h: 6px;
+  --currency-w: 120px;
   --board-col-w-phone: 240px;
   --card-progress-h: 4px;
   --dragging-opacity: 0.4;

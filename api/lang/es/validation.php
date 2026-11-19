@@ -42,6 +42,10 @@ return [
 
     'date_format' => 'El campo :attribute debe tener el formato :format.',
     'attributes' => [
+        // P2-05: the budget plan.
+        'currency' => 'moneda',
+        'budgetMinor' => 'importe presupuestado',
+        'spentMinor' => 'importe gastado',
         'platform' => 'plataforma',
         'contact' => 'contacto',
         'contactRole' => 'cargo del contacto',

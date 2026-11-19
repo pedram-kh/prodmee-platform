@@ -76,6 +76,115 @@ export interface AdminCompanyResource {
 }
 
 /**
+ * A budget department's name (P2-05).
+ */
+export interface BudgetCategoryRequest {
+  /**
+   * @maxLength 120
+   * @pattern \S
+   */
+  name: string
+}
+
+export type BudgetCurrencyRequestCurrency =
+  (typeof BudgetCurrencyRequestCurrency)[keyof typeof BudgetCurrencyRequestCurrency]
+
+export const BudgetCurrencyRequestCurrency = {
+  EUR: 'EUR',
+  USD: 'USD',
+  GBP: 'GBP',
+  MXN: 'MXN',
+  COP: 'COP',
+  ARS: 'ARS',
+  CLP: 'CLP',
+  PEN: 'PEN',
+  BRL: 'BRL',
+} as const
+
+/**
+ * A budget plan's currency (P2-05, QB10 = A): one of the company's supported currencies; nothing is converted.
+ */
+export interface BudgetCurrencyRequest {
+  currency: BudgetCurrencyRequestCurrency
+}
+
+/**
+ * A new budget line (P2-05, DB-3 = A): a label, and the budgeted and spent amounts in minor units of the
+ * plan's currency (whole numbers, never negative; the web converts what a person types).
+ */
+export interface BudgetItemRequest {
+  /**
+   * @maxLength 200
+   * @pattern \S
+   */
+  label: string
+  /**
+   * @minimum 0
+   * @maximum 100000000000000
+   */
+  budgetMinor?: number
+  /**
+   * @minimum 0
+   * @maximum 100000000000000
+   */
+  spentMinor?: number
+}
+
+/**
+ * A change to a budget line (P2-05, DB-3 = A): any of the label and the two amounts (minor units, never negative).
+ */
+export interface BudgetItemUpdateRequest {
+  /**
+   * @maxLength 200
+   * @pattern \S
+   */
+  label?: string
+  /**
+   * @minimum 0
+   * @maximum 100000000000000
+   */
+  budgetMinor?: number
+  /**
+   * @minimum 0
+   * @maximum 100000000000000
+   */
+  spentMinor?: number
+}
+
+export type BudgetResourceCategoriesItemItemsItem = {
+  id: string
+  label: string
+  budgetMinor: number
+  spentMinor: number
+}
+
+export type BudgetResourceCategoriesItem = {
+  id: string
+  name: string
+  /** @nullable */
+  linkedList: string | null
+  budgetMinor: number
+  spentMinor: number
+  /** @nullable */
+  linkedMinor: number | null
+  items: BudgetResourceCategoriesItemItemsItem[]
+}
+
+export type BudgetResourceCan = {
+  edit: boolean
+}
+
+export interface BudgetResource {
+  /** @nullable */
+  currency: string | null
+  exponent: number
+  budgetMinor: number
+  spentMinor: number
+  categories: BudgetResourceCategoriesItem[]
+  can: BudgetResourceCan
+}
+
+/**
  * A buyer (P2-04): the platform's name is required on create; the rest is optional.
  */
 export interface BuyerRequest {
@@ -1076,6 +1185,8 @@ export type ProjectDetailResourceCan = {
   removeCover: boolean
   autofill: boolean
   share: boolean
+  seeBudget: boolean
+  editBudget: boolean
 }
 
 export interface ProjectDetailResource {
@@ -2713,6 +2824,399 @@ export type V1InvitationsAccept409 = {
   error: V1InvitationsAccept409Error
 }
 
+export type V1ProjectsBudgetShow200 = {
+  data: BudgetResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetShow403ErrorCode =
+  (typeof V1ProjectsBudgetShow403ErrorCode)[keyof typeof V1ProjectsBudgetShow403ErrorCode]
+
+export const V1ProjectsBudgetShow403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsBudgetShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetShow403 = {
+  error: V1ProjectsBudgetShow403Error
+}
+
+export type V1ProjectsBudgetCurrency200 = {
+  data: BudgetResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetCurrency403ErrorCode =
+  (typeof V1ProjectsBudgetCurrency403ErrorCode)[keyof typeof V1ProjectsBudgetCurrency403ErrorCode]
+
+export const V1ProjectsBudgetCurrency403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsBudgetCurrency403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetCurrency403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetCurrency403 = {
+  error: V1ProjectsBudgetCurrency403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetCurrency409ErrorCode =
+  (typeof V1ProjectsBudgetCurrency409ErrorCode)[keyof typeof V1ProjectsBudgetCurrency409ErrorCode]
+
+export const V1ProjectsBudgetCurrency409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsBudgetCurrency409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetCurrency409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetCurrency409 = {
+  error: V1ProjectsBudgetCurrency409Error
+}
+
+export type V1ProjectsBudgetStandard200 = {
+  data: BudgetResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetStandard403ErrorCode =
+  (typeof V1ProjectsBudgetStandard403ErrorCode)[keyof typeof V1ProjectsBudgetStandard403ErrorCode]
+
+export const V1ProjectsBudgetStandard403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsBudgetStandard403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetStandard403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetStandard403 = {
+  error: V1ProjectsBudgetStandard403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetStandard409ErrorCode =
+  (typeof V1ProjectsBudgetStandard409ErrorCode)[keyof typeof V1ProjectsBudgetStandard409ErrorCode]
+
+export const V1ProjectsBudgetStandard409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsBudgetStandard409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetStandard409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetStandard409 = {
+  error: V1ProjectsBudgetStandard409Error
+}
+
+export type V1ProjectsBudgetCategoriesStore200 = {
+  data: BudgetResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetCategoriesStore403ErrorCode =
+  (typeof V1ProjectsBudgetCategoriesStore403ErrorCode)[keyof typeof V1ProjectsBudgetCategoriesStore403ErrorCode]
+
+export const V1ProjectsBudgetCategoriesStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsBudgetCategoriesStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetCategoriesStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetCategoriesStore403 = {
+  error: V1ProjectsBudgetCategoriesStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetCategoriesStore409ErrorCode =
+  (typeof V1ProjectsBudgetCategoriesStore409ErrorCode)[keyof typeof V1ProjectsBudgetCategoriesStore409ErrorCode]
+
+export const V1ProjectsBudgetCategoriesStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsBudgetCategoriesStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetCategoriesStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetCategoriesStore409 = {
+  error: V1ProjectsBudgetCategoriesStore409Error
+}
+
+export type V1ProjectsBudgetCategoriesUpdate200 = {
+  data: BudgetResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetCategoriesUpdate403ErrorCode =
+  (typeof V1ProjectsBudgetCategoriesUpdate403ErrorCode)[keyof typeof V1ProjectsBudgetCategoriesUpdate403ErrorCode]
+
+export const V1ProjectsBudgetCategoriesUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsBudgetCategoriesUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetCategoriesUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetCategoriesUpdate403 = {
+  error: V1ProjectsBudgetCategoriesUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetCategoriesUpdate409ErrorCode =
+  (typeof V1ProjectsBudgetCategoriesUpdate409ErrorCode)[keyof typeof V1ProjectsBudgetCategoriesUpdate409ErrorCode]
+
+export const V1ProjectsBudgetCategoriesUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsBudgetCategoriesUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetCategoriesUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetCategoriesUpdate409 = {
+  error: V1ProjectsBudgetCategoriesUpdate409Error
+}
+
+export type V1ProjectsBudgetCategoriesDestroy200 = {
+  data: BudgetResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetCategoriesDestroy403ErrorCode =
+  (typeof V1ProjectsBudgetCategoriesDestroy403ErrorCode)[keyof typeof V1ProjectsBudgetCategoriesDestroy403ErrorCode]
+
+export const V1ProjectsBudgetCategoriesDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsBudgetCategoriesDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetCategoriesDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetCategoriesDestroy403 = {
+  error: V1ProjectsBudgetCategoriesDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetCategoriesDestroy409ErrorCode =
+  (typeof V1ProjectsBudgetCategoriesDestroy409ErrorCode)[keyof typeof V1ProjectsBudgetCategoriesDestroy409ErrorCode]
+
+export const V1ProjectsBudgetCategoriesDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsBudgetCategoriesDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetCategoriesDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetCategoriesDestroy409 = {
+  error: V1ProjectsBudgetCategoriesDestroy409Error
+}
+
+export type V1ProjectsBudgetItemsStore200 = {
+  data: BudgetResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetItemsStore403ErrorCode =
+  (typeof V1ProjectsBudgetItemsStore403ErrorCode)[keyof typeof V1ProjectsBudgetItemsStore403ErrorCode]
+
+export const V1ProjectsBudgetItemsStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsBudgetItemsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetItemsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetItemsStore403 = {
+  error: V1ProjectsBudgetItemsStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetItemsStore409ErrorCode =
+  (typeof V1ProjectsBudgetItemsStore409ErrorCode)[keyof typeof V1ProjectsBudgetItemsStore409ErrorCode]
+
+export const V1ProjectsBudgetItemsStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsBudgetItemsStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetItemsStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetItemsStore409 = {
+  error: V1ProjectsBudgetItemsStore409Error
+}
+
+export type V1ProjectsBudgetItemsUpdate200 = {
+  data: BudgetResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetItemsUpdate403ErrorCode =
+  (typeof V1ProjectsBudgetItemsUpdate403ErrorCode)[keyof typeof V1ProjectsBudgetItemsUpdate403ErrorCode]
+
+export const V1ProjectsBudgetItemsUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsBudgetItemsUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetItemsUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetItemsUpdate403 = {
+  error: V1ProjectsBudgetItemsUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetItemsUpdate409ErrorCode =
+  (typeof V1ProjectsBudgetItemsUpdate409ErrorCode)[keyof typeof V1ProjectsBudgetItemsUpdate409ErrorCode]
+
+export const V1ProjectsBudgetItemsUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsBudgetItemsUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetItemsUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetItemsUpdate409 = {
+  error: V1ProjectsBudgetItemsUpdate409Error
+}
+
+export type V1ProjectsBudgetItemsDestroy200 = {
+  data: BudgetResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetItemsDestroy403ErrorCode =
+  (typeof V1ProjectsBudgetItemsDestroy403ErrorCode)[keyof typeof V1ProjectsBudgetItemsDestroy403ErrorCode]
+
+export const V1ProjectsBudgetItemsDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsBudgetItemsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetItemsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetItemsDestroy403 = {
+  error: V1ProjectsBudgetItemsDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsBudgetItemsDestroy409ErrorCode =
+  (typeof V1ProjectsBudgetItemsDestroy409ErrorCode)[keyof typeof V1ProjectsBudgetItemsDestroy409ErrorCode]
+
+export const V1ProjectsBudgetItemsDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsBudgetItemsDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsBudgetItemsDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsBudgetItemsDestroy409 = {
+  error: V1ProjectsBudgetItemsDestroy409Error
+}
+
 export type V1BuyersIndex200 = {
   data: BuyerResource[]
 }
@@ -3140,6 +3644,7 @@ export const V1CompanyActivityEvent = {
   projectshare_link_changed: 'project.share_link_changed',
   projectshare_link_regenerated: 'project.share_link_regenerated',
   projectshare_link_revoked: 'project.share_link_revoked',
+  projectbudget_changed: 'project.budget_changed',
   showcasecreated: 'showcase.created',
   showcaseupdated: 'showcase.updated',
   showcaseregenerated: 'showcase.regenerated',
@@ -8962,6 +9467,665 @@ export const v1InvitationsAccept = async (
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(invitationTokenRequest),
   })
+}
+
+export type v1ProjectsBudgetShowResponse200 = {
+  data: V1ProjectsBudgetShow200
+  status: 200
+}
+
+export type v1ProjectsBudgetShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsBudgetShowResponse403 = {
+  data: V1ProjectsBudgetShow403
+  status: 403
+}
+
+export type v1ProjectsBudgetShowResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsBudgetShowResponseSuccess = v1ProjectsBudgetShowResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsBudgetShowResponseError = (
+  | v1ProjectsBudgetShowResponse401
+  | v1ProjectsBudgetShowResponse403
+  | v1ProjectsBudgetShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsBudgetShowResponse =
+  v1ProjectsBudgetShowResponseSuccess | v1ProjectsBudgetShowResponseError
+
+export const getV1ProjectsBudgetShowUrl = (project: string) => {
+  return `/api/v1/projects/${project}/budget`
+}
+
+/**
+ * @summary The plan (the company's default currency and no departments until the first write)
+ */
+export const v1ProjectsBudgetShow = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsBudgetShowResponse> => {
+  return apiFetch<v1ProjectsBudgetShowResponse>(getV1ProjectsBudgetShowUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsBudgetCurrencyResponse200 = {
+  data: V1ProjectsBudgetCurrency200
+  status: 200
+}
+
+export type v1ProjectsBudgetCurrencyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsBudgetCurrencyResponse403 = {
+  data: V1ProjectsBudgetCurrency403
+  status: 403
+}
+
+export type v1ProjectsBudgetCurrencyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsBudgetCurrencyResponse409 = {
+  data: V1ProjectsBudgetCurrency409
+  status: 409
+}
+
+export type v1ProjectsBudgetCurrencyResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsBudgetCurrencyResponseSuccess = v1ProjectsBudgetCurrencyResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsBudgetCurrencyResponseError = (
+  | v1ProjectsBudgetCurrencyResponse401
+  | v1ProjectsBudgetCurrencyResponse403
+  | v1ProjectsBudgetCurrencyResponse404
+  | v1ProjectsBudgetCurrencyResponse409
+  | v1ProjectsBudgetCurrencyResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsBudgetCurrencyResponse =
+  v1ProjectsBudgetCurrencyResponseSuccess | v1ProjectsBudgetCurrencyResponseError
+
+export const getV1ProjectsBudgetCurrencyUrl = (project: string) => {
+  return `/api/v1/projects/${project}/budget`
+}
+
+/**
+ * @summary Change the plan's currency (nothing is converted)
+ */
+export const v1ProjectsBudgetCurrency = async (
+  project: string,
+  budgetCurrencyRequest: BudgetCurrencyRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsBudgetCurrencyResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsBudgetCurrencyResponse>(getV1ProjectsBudgetCurrencyUrl(project), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(budgetCurrencyRequest),
+  })
+}
+
+export type v1ProjectsBudgetStandardResponse200 = {
+  data: V1ProjectsBudgetStandard200
+  status: 200
+}
+
+export type v1ProjectsBudgetStandardResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsBudgetStandardResponse403 = {
+  data: V1ProjectsBudgetStandard403
+  status: 403
+}
+
+export type v1ProjectsBudgetStandardResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsBudgetStandardResponse409 = {
+  data: V1ProjectsBudgetStandard409
+  status: 409
+}
+
+export type v1ProjectsBudgetStandardResponseSuccess = v1ProjectsBudgetStandardResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsBudgetStandardResponseError = (
+  | v1ProjectsBudgetStandardResponse401
+  | v1ProjectsBudgetStandardResponse403
+  | v1ProjectsBudgetStandardResponse404
+  | v1ProjectsBudgetStandardResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsBudgetStandardResponse =
+  v1ProjectsBudgetStandardResponseSuccess | v1ProjectsBudgetStandardResponseError
+
+export const getV1ProjectsBudgetStandardUrl = (project: string) => {
+  return `/api/v1/projects/${project}/budget/standard`
+}
+
+/**
+ * @summary Add the standard departments that are not there yet
+ */
+export const v1ProjectsBudgetStandard = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsBudgetStandardResponse> => {
+  return apiFetch<v1ProjectsBudgetStandardResponse>(getV1ProjectsBudgetStandardUrl(project), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1ProjectsBudgetCategoriesStoreResponse200 = {
+  data: V1ProjectsBudgetCategoriesStore200
+  status: 200
+}
+
+export type v1ProjectsBudgetCategoriesStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsBudgetCategoriesStoreResponse403 = {
+  data: V1ProjectsBudgetCategoriesStore403
+  status: 403
+}
+
+export type v1ProjectsBudgetCategoriesStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsBudgetCategoriesStoreResponse409 = {
+  data: V1ProjectsBudgetCategoriesStore409
+  status: 409
+}
+
+export type v1ProjectsBudgetCategoriesStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsBudgetCategoriesStoreResponseSuccess =
+  v1ProjectsBudgetCategoriesStoreResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsBudgetCategoriesStoreResponseError = (
+  | v1ProjectsBudgetCategoriesStoreResponse401
+  | v1ProjectsBudgetCategoriesStoreResponse403
+  | v1ProjectsBudgetCategoriesStoreResponse404
+  | v1ProjectsBudgetCategoriesStoreResponse409
+  | v1ProjectsBudgetCategoriesStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsBudgetCategoriesStoreResponse =
+  v1ProjectsBudgetCategoriesStoreResponseSuccess | v1ProjectsBudgetCategoriesStoreResponseError
+
+export const getV1ProjectsBudgetCategoriesStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/budget/categories`
+}
+
+export const v1ProjectsBudgetCategoriesStore = async (
+  project: string,
+  budgetCategoryRequest: BudgetCategoryRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsBudgetCategoriesStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsBudgetCategoriesStoreResponse>(
+    getV1ProjectsBudgetCategoriesStoreUrl(project),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(budgetCategoryRequest),
+    },
+  )
+}
+
+export type v1ProjectsBudgetCategoriesUpdateResponse200 = {
+  data: V1ProjectsBudgetCategoriesUpdate200
+  status: 200
+}
+
+export type v1ProjectsBudgetCategoriesUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsBudgetCategoriesUpdateResponse403 = {
+  data: V1ProjectsBudgetCategoriesUpdate403
+  status: 403
+}
+
+export type v1ProjectsBudgetCategoriesUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsBudgetCategoriesUpdateResponse409 = {
+  data: V1ProjectsBudgetCategoriesUpdate409
+  status: 409
+}
+
+export type v1ProjectsBudgetCategoriesUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsBudgetCategoriesUpdateResponseSuccess =
+  v1ProjectsBudgetCategoriesUpdateResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsBudgetCategoriesUpdateResponseError = (
+  | v1ProjectsBudgetCategoriesUpdateResponse401
+  | v1ProjectsBudgetCategoriesUpdateResponse403
+  | v1ProjectsBudgetCategoriesUpdateResponse404
+  | v1ProjectsBudgetCategoriesUpdateResponse409
+  | v1ProjectsBudgetCategoriesUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsBudgetCategoriesUpdateResponse =
+  v1ProjectsBudgetCategoriesUpdateResponseSuccess | v1ProjectsBudgetCategoriesUpdateResponseError
+
+export const getV1ProjectsBudgetCategoriesUpdateUrl = (project: string, category: string) => {
+  return `/api/v1/projects/${project}/budget/categories/${category}`
+}
+
+export const v1ProjectsBudgetCategoriesUpdate = async (
+  project: string,
+  category: string,
+  budgetCategoryRequest: BudgetCategoryRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsBudgetCategoriesUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsBudgetCategoriesUpdateResponse>(
+    getV1ProjectsBudgetCategoriesUpdateUrl(project, category),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(budgetCategoryRequest),
+    },
+  )
+}
+
+export type v1ProjectsBudgetCategoriesDestroyResponse200 = {
+  data: V1ProjectsBudgetCategoriesDestroy200
+  status: 200
+}
+
+export type v1ProjectsBudgetCategoriesDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsBudgetCategoriesDestroyResponse403 = {
+  data: V1ProjectsBudgetCategoriesDestroy403
+  status: 403
+}
+
+export type v1ProjectsBudgetCategoriesDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsBudgetCategoriesDestroyResponse409 = {
+  data: V1ProjectsBudgetCategoriesDestroy409
+  status: 409
+}
+
+export type v1ProjectsBudgetCategoriesDestroyResponseSuccess =
+  v1ProjectsBudgetCategoriesDestroyResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsBudgetCategoriesDestroyResponseError = (
+  | v1ProjectsBudgetCategoriesDestroyResponse401
+  | v1ProjectsBudgetCategoriesDestroyResponse403
+  | v1ProjectsBudgetCategoriesDestroyResponse404
+  | v1ProjectsBudgetCategoriesDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsBudgetCategoriesDestroyResponse =
+  v1ProjectsBudgetCategoriesDestroyResponseSuccess | v1ProjectsBudgetCategoriesDestroyResponseError
+
+export const getV1ProjectsBudgetCategoriesDestroyUrl = (project: string, category: string) => {
+  return `/api/v1/projects/${project}/budget/categories/${category}`
+}
+
+/**
+ * @summary Remove a department and its lines (kept, hidden)
+ */
+export const v1ProjectsBudgetCategoriesDestroy = async (
+  project: string,
+  category: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsBudgetCategoriesDestroyResponse> => {
+  return apiFetch<v1ProjectsBudgetCategoriesDestroyResponse>(
+    getV1ProjectsBudgetCategoriesDestroyUrl(project, category),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
+export type v1ProjectsBudgetItemsStoreResponse200 = {
+  data: V1ProjectsBudgetItemsStore200
+  status: 200
+}
+
+export type v1ProjectsBudgetItemsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsBudgetItemsStoreResponse403 = {
+  data: V1ProjectsBudgetItemsStore403
+  status: 403
+}
+
+export type v1ProjectsBudgetItemsStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsBudgetItemsStoreResponse409 = {
+  data: V1ProjectsBudgetItemsStore409
+  status: 409
+}
+
+export type v1ProjectsBudgetItemsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsBudgetItemsStoreResponseSuccess = v1ProjectsBudgetItemsStoreResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsBudgetItemsStoreResponseError = (
+  | v1ProjectsBudgetItemsStoreResponse401
+  | v1ProjectsBudgetItemsStoreResponse403
+  | v1ProjectsBudgetItemsStoreResponse404
+  | v1ProjectsBudgetItemsStoreResponse409
+  | v1ProjectsBudgetItemsStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsBudgetItemsStoreResponse =
+  v1ProjectsBudgetItemsStoreResponseSuccess | v1ProjectsBudgetItemsStoreResponseError
+
+export const getV1ProjectsBudgetItemsStoreUrl = (project: string, category: string) => {
+  return `/api/v1/projects/${project}/budget/categories/${category}/items`
+}
+
+export const v1ProjectsBudgetItemsStore = async (
+  project: string,
+  category: string,
+  budgetItemRequest: BudgetItemRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsBudgetItemsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsBudgetItemsStoreResponse>(
+    getV1ProjectsBudgetItemsStoreUrl(project, category),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(budgetItemRequest),
+    },
+  )
+}
+
+export type v1ProjectsBudgetItemsUpdateResponse200 = {
+  data: V1ProjectsBudgetItemsUpdate200
+  status: 200
+}
+
+export type v1ProjectsBudgetItemsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsBudgetItemsUpdateResponse403 = {
+  data: V1ProjectsBudgetItemsUpdate403
+  status: 403
+}
+
+export type v1ProjectsBudgetItemsUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsBudgetItemsUpdateResponse409 = {
+  data: V1ProjectsBudgetItemsUpdate409
+  status: 409
+}
+
+export type v1ProjectsBudgetItemsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsBudgetItemsUpdateResponseSuccess = v1ProjectsBudgetItemsUpdateResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsBudgetItemsUpdateResponseError = (
+  | v1ProjectsBudgetItemsUpdateResponse401
+  | v1ProjectsBudgetItemsUpdateResponse403
+  | v1ProjectsBudgetItemsUpdateResponse404
+  | v1ProjectsBudgetItemsUpdateResponse409
+  | v1ProjectsBudgetItemsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsBudgetItemsUpdateResponse =
+  v1ProjectsBudgetItemsUpdateResponseSuccess | v1ProjectsBudgetItemsUpdateResponseError
+
+export const getV1ProjectsBudgetItemsUpdateUrl = (project: string, item: string) => {
+  return `/api/v1/projects/${project}/budget/items/${item}`
+}
+
+export const v1ProjectsBudgetItemsUpdate = async (
+  project: string,
+  item: string,
+  budgetItemUpdateRequest?: BudgetItemUpdateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsBudgetItemsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsBudgetItemsUpdateResponse>(
+    getV1ProjectsBudgetItemsUpdateUrl(project, item),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(budgetItemUpdateRequest),
+    },
+  )
+}
+
+export type v1ProjectsBudgetItemsDestroyResponse200 = {
+  data: V1ProjectsBudgetItemsDestroy200
+  status: 200
+}
+
+export type v1ProjectsBudgetItemsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsBudgetItemsDestroyResponse403 = {
+  data: V1ProjectsBudgetItemsDestroy403
+  status: 403
+}
+
+export type v1ProjectsBudgetItemsDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsBudgetItemsDestroyResponse409 = {
+  data: V1ProjectsBudgetItemsDestroy409
+  status: 409
+}
+
+export type v1ProjectsBudgetItemsDestroyResponseSuccess =
+  v1ProjectsBudgetItemsDestroyResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsBudgetItemsDestroyResponseError = (
+  | v1ProjectsBudgetItemsDestroyResponse401
+  | v1ProjectsBudgetItemsDestroyResponse403
+  | v1ProjectsBudgetItemsDestroyResponse404
+  | v1ProjectsBudgetItemsDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsBudgetItemsDestroyResponse =
+  v1ProjectsBudgetItemsDestroyResponseSuccess | v1ProjectsBudgetItemsDestroyResponseError
+
+export const getV1ProjectsBudgetItemsDestroyUrl = (project: string, item: string) => {
+  return `/api/v1/projects/${project}/budget/items/${item}`
+}
+
+export const v1ProjectsBudgetItemsDestroy = async (
+  project: string,
+  item: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsBudgetItemsDestroyResponse> => {
+  return apiFetch<v1ProjectsBudgetItemsDestroyResponse>(
+    getV1ProjectsBudgetItemsDestroyUrl(project, item),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
 }
 
 export type v1BuyersIndexResponse200 = {

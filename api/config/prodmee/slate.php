@@ -53,6 +53,13 @@ return [
             'general' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
         ],
     ],
+    // P2-05: a budget plan's limits (departments per plan, lines per department).
+    'budget' => [
+        'categories_per_plan' => 50,
+        'items_per_category' => 200,
+        // The largest amount accepted, in minor units (a sanity bound, well inside bigint).
+        'max_minor' => 100_000_000_000_000,
+    ],
     'options_per_kind' => 50,
     'board_limit' => 500,
 ];

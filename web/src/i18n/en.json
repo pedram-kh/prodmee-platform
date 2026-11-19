@@ -484,7 +484,8 @@
         "share_link_created": "{actor} shared {subject} with a link",
         "share_link_changed": "{actor} changed the share link of {subject}",
         "share_link_regenerated": "{actor} made a new share link for {subject}",
-        "share_link_revoked": "{actor} stopped sharing {subject}"
+        "share_link_revoked": "{actor} stopped sharing {subject}",
+        "budget_changed": "{actor} changed the budget of {subject}: {change}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -575,7 +576,8 @@
         "share_link_created": "Shared by link",
         "share_link_changed": "Share link changed",
         "share_link_regenerated": "Share link replaced",
-        "share_link_revoked": "Sharing stopped"
+        "share_link_revoked": "Sharing stopped",
+        "budget_changed": "Budget changed"
       },
       "slate": {
         "option_created": "Format or genre added",
@@ -625,6 +627,16 @@
     "kinds": {
       "format": "format",
       "genre": "genre"
+    },
+    "budgetChanges": {
+      "currency": "currency",
+      "standard_loaded": "standard departments loaded",
+      "category_added": "department added",
+      "category_renamed": "department renamed",
+      "category_removed": "department removed",
+      "item_added": "line added",
+      "item_changed": "line changed",
+      "item_removed": "line removed"
     }
   },
   "signIns": {
@@ -1595,5 +1607,43 @@
     "showOptions": "Show the options",
     "noMatches": "No matches",
     "search": "Type to search"
+  },
+  "budget": {
+    "title": "Budget",
+    "figure": "{spent} / {budget} · {percent}%",
+    "hint": "Each department's budget and what has been spent, in the plan's currency. Cast, crew, locations and equipment costs from pre-production count as spent in their department.",
+    "currency": "Currency",
+    "loadStandard": "Load standard departments",
+    "empty": "No budget set yet.",
+    "emptyEdit": "No departments yet — add them below or load the standard list.",
+    "categoryName": "Department name",
+    "removeCategory": "Remove {name}",
+    "removeCategoryTitle": "Remove {name}?",
+    "removeCategoryText": "The department and its lines are removed from the plan.",
+    "remove": "Remove",
+    "used": "{percent}% used",
+    "left": "{amount} left",
+    "over": "{amount} over",
+    "budgeted": "Budgeted for {label}",
+    "spent": "Spent on {label}",
+    "removeItem": "Remove {label}",
+    "linked": "Linked to the {list} list: {amount} from pre-production is included automatically (edit it in Pre-production).",
+    "itemLabel": "Line",
+    "itemHint": "What closed (e.g. 10 lead actors)",
+    "budgetedLabel": "Budgeted",
+    "spentLabel": "Spent",
+    "addItem": "Add line",
+    "newCategory": "New department",
+    "newCategoryHint": "e.g. Stunts",
+    "addCategory": "Add department",
+    "invalidAmount": "Type an amount as a number, e.g. 1500.50."
+  },
+  "prepro": {
+    "lists": {
+      "cast": "Cast",
+      "crew": "Crew",
+      "locations": "Locations",
+      "equipment": "Equipment"
+    }
   }
 }

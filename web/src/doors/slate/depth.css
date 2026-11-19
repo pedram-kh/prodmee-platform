@@ -1,0 +1,115 @@
+/*
+ * The project page's depth sections (P2-05: budget, shortlist, pre-production, production, post,
+ * delivery, distribution), one look shared with the links and documents sections. Not scoped:
+ * every class starts with `depth`.
+ */
+.depth {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.depth__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.depth__title {
+  margin: 0;
+  color: var(--red-text);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+.depth__figure {
+  color: var(--text2);
+  font-size: var(--fs-sm);
+}
+.depth__hint,
+.depth__empty {
+  margin: 0;
+  color: var(--text3);
+  font-size: var(--fs-sm);
+}
+.depth__group {
+  display: grid;
+  gap: var(--sp-3);
+}
+.depth__subtitle {
+  margin: 0;
+  color: var(--text2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.depth__list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.depth__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: var(--hairline) solid var(--border2);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.depth__grow {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.depth__name {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+}
+.depth__meta {
+  color: var(--text3);
+  font-size: var(--fs-xs);
+}
+.depth__add {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--depth-field-min), 1fr));
+  align-items: end;
+  gap: var(--sp-3);
+}
+.depth__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+.depth__bar {
+  position: relative;
+  height: var(--depth-bar-h);
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--card2);
+}
+.depth__bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--ok);
+}
+.depth__bar--over > i {
+  background: var(--red);
+}
+@media (max-width: 760px) {
+  .depth {
+    padding: var(--sp-5);
+  }
+  .depth__add {
+    grid-template-columns: 1fr;
+  }
+}

@@ -5,6 +5,7 @@ namespace App\Domain\Tenancy\Services;
 use App\Domain\Platform\Services\Files;
 use App\Domain\Tenancy\Actions\CompanyLogo;
 use App\Domain\Tenancy\Enums\CompanyStatus;
+use App\Domain\Tenancy\Enums\Currency;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
 use App\Domain\Tenancy\Models\Membership;
@@ -64,6 +65,26 @@ final class Companies
             'name' => $company->name,
             'logo' => CompanyLogo::urlsOf($this->files, $company->id, $company->logo_file_id)?->toArray(),
         ];
+    }
+
+    /** @return list<string> the currencies a company may use (P2-05: a budget plan's) */
+    public function currencies(): array
+    {
+        return Currency::values();
+    }
+
+    /** A currency's minor-unit digits (P2-05, DB-3; CLP 0, the others 2); 2 for a code not supported. */
+    public function currencyExponent(?string $currency): int
+    {
+        return (Currency::tryFrom((string) $currency) ?? Currency::EUR)->exponent();
+    }
+
+    /** The current company's default currency (P2-05: a budget plan's currency until one is chosen). Scoped, never another company's. */
+    public function currentDefaultCurrency(): string
+    {
+        $currency = CompanySettings::query()->value('default_currency');
+
+        return is_string($currency) ? $currency : 'EUR';
     }
 
     /** Whether a company is active (a platform table; P2-04 X6a: a suspended company's links stop). */

@@ -81,6 +81,22 @@ return [
         'del_screen' => 'Proyección',
         'del_dist' => 'Distribución / festivales / estreno',
     ],
+    // P2-05: the standard budget departments ("Load standard departments", vJul23 3938), named in the person's language.
+    'budget' => [
+        'departments' => [
+            'cast' => 'Reparto',
+            'crew' => 'Equipo técnico',
+            'locations' => 'Locaciones',
+            'equipment' => 'Equipamiento',
+            'art_wardrobe' => 'Arte y vestuario',
+            'production' => 'Producción',
+            'post_production' => 'Postproducción',
+            'music_sound' => 'Música y sonido',
+            'vfx' => 'VFX',
+            'marketing_delivery' => 'Marketing y entrega',
+            'contingency' => 'Imprevistos',
+        ],
+    ],
     'validation' => [
         'option_missing' => 'Elige una de la lista.',
         'option_hidden' => 'Esta opción está oculta. Elige otra.',
@@ -96,5 +112,7 @@ return [
         'person_not_member' => 'Elige a un miembro activo de esta empresa.',
         'person_already_on' => 'Esta persona ya está en el proyecto.',
         'partner_person_not_member' => 'Elige a un miembro activo de tu empresa (no un externo).',
+        'budget_category_limit' => 'Un presupuesto puede tener como máximo :max departamentos.',
+        'budget_item_limit' => 'Un departamento puede tener como máximo :max líneas.',
     ],
 ];

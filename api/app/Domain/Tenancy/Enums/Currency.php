@@ -15,6 +15,15 @@ enum Currency: string
     case PEN = 'PEN';
     case BRL = 'BRL';
 
+    /**
+     * Digits after the decimal point in minor units (P2-05, DB-3): the Chilean peso has none, every
+     * other supported currency two. Money is stored as `*_minor` integers in these units.
+     */
+    public function exponent(): int
+    {
+        return $this === self::CLP ? 0 : 2;
+    }
+
     /** @return list<string> */
     public static function values(): array
     {

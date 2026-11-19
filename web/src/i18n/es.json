@@ -484,7 +484,8 @@
         "share_link_created": "{actor} compartió {subject} con un enlace",
         "share_link_changed": "{actor} cambió el enlace de {subject}",
         "share_link_regenerated": "{actor} creó un enlace nuevo para {subject}",
-        "share_link_revoked": "{actor} dejó de compartir {subject}"
+        "share_link_revoked": "{actor} dejó de compartir {subject}",
+        "budget_changed": "{actor} cambió el presupuesto de {subject}: {change}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -575,7 +576,8 @@
         "share_link_created": "Compartido por enlace",
         "share_link_changed": "Enlace cambiado",
         "share_link_regenerated": "Enlace reemplazado",
-        "share_link_revoked": "Ya no se comparte"
+        "share_link_revoked": "Ya no se comparte",
+        "budget_changed": "Presupuesto cambiado"
       },
       "slate": {
         "option_created": "Formato o género añadido",
@@ -625,6 +627,16 @@
     "kinds": {
       "format": "formato",
       "genre": "género"
+    },
+    "budgetChanges": {
+      "currency": "moneda",
+      "standard_loaded": "departamentos estándar cargados",
+      "category_added": "departamento añadido",
+      "category_renamed": "departamento renombrado",
+      "category_removed": "departamento quitado",
+      "item_added": "línea añadida",
+      "item_changed": "línea cambiada",
+      "item_removed": "línea quitada"
     }
   },
   "signIns": {
@@ -1595,5 +1607,43 @@
     "showOptions": "Mostrar las opciones",
     "noMatches": "Sin resultados",
     "search": "Escribe para buscar"
+  },
+  "budget": {
+    "title": "Presupuesto",
+    "figure": "{spent} / {budget} · {percent} %",
+    "hint": "El presupuesto de cada departamento y lo gastado, en la moneda del plan. Los costes de reparto, equipo técnico, locaciones y equipamiento de la preproducción cuentan como gastados en su departamento.",
+    "currency": "Moneda",
+    "loadStandard": "Cargar departamentos estándar",
+    "empty": "Aún no hay presupuesto.",
+    "emptyEdit": "Aún no hay departamentos: añádelos abajo o carga la lista estándar.",
+    "categoryName": "Nombre del departamento",
+    "removeCategory": "Quitar {name}",
+    "removeCategoryTitle": "¿Quitar {name}?",
+    "removeCategoryText": "El departamento y sus líneas se quitan del plan.",
+    "remove": "Quitar",
+    "used": "{percent} % usado",
+    "left": "Quedan {amount}",
+    "over": "{amount} por encima",
+    "budgeted": "Presupuestado para {label}",
+    "spent": "Gastado en {label}",
+    "removeItem": "Quitar {label}",
+    "linked": "Vinculado a la lista de {list}: {amount} de la preproducción se incluye automáticamente (edítalo en Preproducción).",
+    "itemLabel": "Línea",
+    "itemHint": "Lo cerrado (p. ej., 10 actores principales)",
+    "budgetedLabel": "Presupuestado",
+    "spentLabel": "Gastado",
+    "addItem": "Añadir línea",
+    "newCategory": "Nuevo departamento",
+    "newCategoryHint": "p. ej., Especialistas",
+    "addCategory": "Añadir departamento",
+    "invalidAmount": "Escribe un importe como número, p. ej., 1500,50."
+  },
+  "prepro": {
+    "lists": {
+      "cast": "Reparto",
+      "crew": "Equipo técnico",
+      "locations": "Locaciones",
+      "equipment": "Equipamiento"
+    }
   }
 }

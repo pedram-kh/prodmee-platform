@@ -131,6 +131,33 @@ final class ProjectAccess
         return in_array($audience, [self::INTERNAL, self::PARTNER_READ, self::PARTNER_EDIT], true);
     }
 
+    /**
+     * Money (P2-05, D-B1, DB-10): the budget plan and pre-production costs. The company and its
+     * partners (a partner reads the plan, QB2 = B); never an external, never a client.
+     */
+    public static function seesMoney(string $audience): bool
+    {
+        return self::seesBudget($audience);
+    }
+
+    /** The talent shortlist (P2-05, QB1 = B): the company and its partners, never an external. */
+    public static function seesShortlist(string $audience): bool
+    {
+        return in_array($audience, [self::INTERNAL, self::PARTNER_READ, self::PARTNER_EDIT], true);
+    }
+
+    /** The distribution list and notify (P2-05, DB-7 = A): the owner company only. */
+    public static function seesDistribution(string $audience): bool
+    {
+        return $audience === self::INTERNAL;
+    }
+
+    /** Videos and viewing links of post and delivery (P2-05, QB8 = B): the company and its partners. */
+    public static function seesVideo(string $audience): bool
+    {
+        return in_array($audience, [self::INTERNAL, self::PARTNER_READ, self::PARTNER_EDIT], true);
+    }
+
     /** Comments: the company and partners with edit (D11). */
     public static function seesComments(string $audience): bool
     {

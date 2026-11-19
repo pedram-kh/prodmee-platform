@@ -47,7 +47,7 @@ test('a member creates a project at the Idea stage, recorded as project.created'
         ->and($response->json('data.budgetTier'))->toBe('5_10m')
         ->and($response->json('data.createdBy'))->toBe(['id' => $member->id, 'name' => 'Elena'])
         ->and($response->json('data.checklist'))->toBe(['done' => 0, 'total' => 27, 'items' => []])
-        ->and($response->json('data.can'))->toBe(['update' => true, 'comment' => true, 'managePeople' => false, 'managePartners' => false, 'managePartnerPeople' => false, 'leave' => false, 'archive' => false, 'restore' => false, 'manageDocuments' => true, 'removeCover' => false, 'autofill' => true, 'share' => true])
+        ->and($response->json('data.can'))->toBe(['update' => true, 'comment' => true, 'managePeople' => false, 'managePartners' => false, 'managePartnerPeople' => false, 'leave' => false, 'archive' => false, 'restore' => false, 'manageDocuments' => true, 'removeCover' => false, 'autofill' => true, 'share' => true, 'seeBudget' => true, 'editBudget' => true])
         ->and(companyEvents($company->id))->toBe(['project.created']);
 });
 
@@ -178,7 +178,7 @@ test('an owner archives and restores a project; it keeps its stage; each is reco
     $headers = actingInCompany($owner, $company);
 
     postJson("/api/v1/projects/{$project->id}/archive", [], $headers)->assertOk()
-        ->assertJsonPath('data.can', ['update' => false, 'comment' => true, 'managePeople' => false, 'managePartners' => true, 'managePartnerPeople' => false, 'leave' => false, 'archive' => false, 'restore' => true, 'manageDocuments' => false, 'removeCover' => false, 'autofill' => false, 'share' => false]);
+        ->assertJsonPath('data.can', ['update' => false, 'comment' => true, 'managePeople' => false, 'managePartners' => true, 'managePartnerPeople' => false, 'leave' => false, 'archive' => false, 'restore' => true, 'manageDocuments' => false, 'removeCover' => false, 'autofill' => false, 'share' => false, 'seeBudget' => true, 'editBudget' => false]);
     postJson("/api/v1/projects/{$project->id}/archive", [], $headers)->assertOk();
     getJson("/api/v1/projects/{$project->id}", $headers)->assertOk()->assertJsonPath('data.stage', 'financing');
     postJson("/api/v1/projects/{$project->id}/restore", [], $headers)->assertOk()

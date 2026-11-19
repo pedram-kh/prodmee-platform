@@ -43,6 +43,10 @@ return [
 
     'date_format' => 'The :attribute field must match the format :format.',
     'attributes' => [
+        // P2-05: the budget plan.
+        'currency' => 'currency',
+        'budgetMinor' => 'budgeted amount',
+        'spentMinor' => 'spent amount',
         'platform' => 'platform',
         'contact' => 'contact',
         'contactRole' => 'contact role',

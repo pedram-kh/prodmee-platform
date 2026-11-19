@@ -21,6 +21,7 @@ import {
   useConfirm,
   useToast,
 } from '@/shared/design-system'
+import ProjectBudget from './ProjectBudget.vue'
 import ProjectChecklist from './ProjectChecklist.vue'
 import ProjectComments from './ProjectComments.vue'
 import OnePager, { type OnePagerFields } from './OnePager.vue'
@@ -265,6 +266,12 @@ async function restore(): Promise<void> {
       <ProjectPeople :project="project" />
       <ProjectPartners v-if="project.can.managePartners" :project="project" @changed="load" />
       <ProjectChecklist :project="project" @changed="project = $event" />
+      <!-- P2-05 (QB9 = A): the depth sections after the checklist, in the prototype's order. -->
+      <ProjectBudget
+        v-if="project.can.seeBudget"
+        :key="`budget-${project.id}`"
+        :project="project"
+      />
       <ProjectDocuments :project="project" />
       <ProjectLinks :project="project" @changed="project = $event" />
       <ProjectComments v-if="project.can.comment" :project="project" />
