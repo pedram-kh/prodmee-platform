@@ -1,6 +1,6 @@
 # P2-04 Sales, share links, showcases — review
 
-Status: **Draft for review, walk fixes added** · 2026-11-18 · Board 19 of 19 at `79bbe6f`; walk fixes `d35a5be` board 18 of 19 (STOP below) · Drafted by Claude Code · Branch `chunk/p2-04-sales-share`
+Status: **Draft for review, re-walk fixes added** · 2026-11-19 · Board 19 of 19 at `79bbe6f`; walk fixes `d35a5be` board 18 of 19 (the STOP, now explained); re-walk fixes `85341db` board 19 of 19 · Drafted by Claude Code · Branch `chunk/p2-04-sales-share`
 (from `main` at `a945f35`), **not pushed** (D-R2: nothing of P2-05 is pushed before P2-04 closes).
 
 PROD-DATA RISK: NONE. No environment exists. Five new, empty tables (`buyers`, `pitches`,
@@ -73,6 +73,7 @@ A company now sells its slate and shows it to clients outside the platform:
 | `d275e25` | A-S6: showcases (API, public pages, the Showcases tab); the `ui.save` key (an A-S3 bug) |
 | `261663a`, `79bbe6f`, `6880ed1` | A-S7: e2e `sales-share.spec.ts`, TD-062 re-pointed, the walk, this review and the break-reverts |
 | `d35a5be` | Walk fixes F1–F8 ("P2-04: walk fixes"; below) |
+| `85341db` | Re-walk fixes G1, the STOP, R1–R3 ("P2-04: re-walk fixes"; below) |
 
 **A-S2 was first committed with a failing test.** `date_format` was added to the Spanish
 validation messages only, so the backend translation parity test failed. It was fixed and the
@@ -394,6 +395,9 @@ The walk-fix commit was amended twice before anything was pushed; each board ran
 
 ### STOP — an unexplained e2e failure (TD-035)
 
+**Explained and fixed at `85341db`: see "Re-walk fixes", "STOP — the cause, proved". The
+hypothesis below was wrong.** Kept as written at the time.
+
 **The same symptom has happened twice today, on the phone.** In the New project dialog, Create
 was clicked and the project was never created. The URL stayed on `/slate`.
 1. `web/test-results/runs/2026-11-18T21-58-59-791Z`: a phone-only partial run of
@@ -438,9 +442,208 @@ each reverted clean.** BW1–BW6 are unit tests, BW7–BW10 e2e.
 - The pipeline in Spanish at 375 px: `phone-es-60`.
 - The share and client pages: `60`–`64`.
 
+## Re-walk fixes (Pedram's re-walk at `b8ffe1a`)
+
+Pedram passed steps 1–12: desktop in English, and phone width in Spanish, including creating a
+project on the phone several times by hand. One finding (G1), the STOP and R1–R3 are in one code
+commit, **`85341db` "P2-04: re-walk fixes"**. The walk record is in `P2-04-walk.md`, "Re-walk".
+
+PROD-DATA RISK: NONE. Web layout, the New project dialog, tests and one response field
+(`id` leaves `PublicProjectResource`; the spec and the client are regenerated). No table, no
+migration, no translation key.
+
+| # | What changed | Where | Tests | Break-revert |
+|---|---|---|---|---|
+| G1 | One add button per tab on the tab row: `PmTabs` gains an `#actions` slot, a bar with the tab list at the left and the actions pushed right (`margin-left: auto`). Sales puts New pitch, New buyer or New showcase there by tab; the top bar keeps the title and the count; the "No pitches / buyers / showcases yet" texts lose their buttons. At 375 px the bar wraps and the button sits under the tabs, at the right | `PmTabs.vue`, `SalesPage.vue`, `ShowcasesPanel.vue` | `sales.spec.ts` "F1, G1…" and "G1, F5…"; `showcases.spec.ts` C1; e2e `addButtons()` in "the sales board fills the viewport…", at 1280 px (empty), 1440 px (with data) and 375 px (both) | BX1 (unit), BX2 (e2e) |
+| STOP | The New project dialog waits for its lists: until `/slate/meta` has arrived it is `aria-busy` and Create is disabled (with its spinner). `PmDialog` gains `busy`; `expectOverlay` waits for a dialog to stop being busy | `NewProjectDialog.vue`, `PmDialog.vue`, `e2e/support.ts` | `new-project.spec.ts` (new); e2e `slate.spec.ts` "New project: Create pressed before the format list arrives…" (the list held back 1.5 s, Create pressed at once), both projects | BX3 (unit), BX4 (e2e) |
+| R1 | `id` removed from `PublicProjectResource` | `PublicProjectResource.php`, `openapi.json`, `generated/prodmee.ts`, `publicShare.spec.ts` | `PublicPagesTest` D-A1 (exact keys; the body never contains the project's id) | BX5 |
+| R2 | Committed tests (no product change) | `PublicPagesTest.php`, `PublicShowcaseTest.php` | four "R2: …" tests | BX6, BX7 |
+| R3 | Committed tests; a test builder `withLogo()` | `tests/Sales.php`, both test files | two "R3: …" tests | BX8 |
+
+### G1 — where the button is, and how it is checked
+
+- **Desktop:** on the tab row, its right edge on the page content's right edge, its middle on the
+  tab list's middle (within 2 px).
+- **Phone (375 px):** the tab pills fill the width, so the button wraps to the line under them,
+  still at the right. The e2e checks it is wholly on screen and the page does not scroll sideways.
+- **The same place on every tab:** the same line and the same right edge on the three tabs
+  (within 2 px), empty and with data.
+- **One button:** exactly one `new-…` button in `main`, none in the top bar, none in the empty texts.
+
+The e2e helper is `addButtons()` in `web/e2e/sales-share.spec.ts`. The screenshots for Claude's
+check (`docs/reviews/P2-04-screenshots/`):
+
+| Tab | Desktop, empty (1280 px) | Desktop, with data (1440 px) | Phone, empty (375 px) | Phone, with data (375 px) |
+|---|---|---|---|---|
+| Pipeline | `desktop-en-66-sales-pipeline-empty.png` | `desktop-en-69-sales-pipeline-data.png` | `phone-en-66-sales-pipeline-empty.png` | `phone-en-69-sales-pipeline-data.png` |
+| Buyers | `desktop-en-67-sales-buyers-empty.png` | `desktop-en-70-sales-buyers-data.png` | `phone-en-67-sales-buyers-empty.png` | `phone-en-70-sales-buyers-data.png` |
+| Showcases | `desktop-en-68-sales-showcases-empty.png` | `desktop-en-71-sales-showcases-data.png` | `phone-en-68-sales-showcases-empty.png` | `phone-en-71-sales-showcases-data.png` |
+
+The phone shots are in English: this test sets the phone width inside the desktop project (it
+covers every width in one test). The phone project's own Spanish pass is `phone-es-60` to `-65`.
+Taken at `85341db` in run `web/test-results/runs/2026-11-19T00-20-11-658Z`.
+
+### STOP — the cause, proved
+
+**It was not an animation.** `PmDialog` has no opening transition at all (no `transition` or
+`animation` rule; the phone sheet is placed at the bottom at once). My earlier hypothesis, a click
+while the sheet was still sliding, could not be right, so slowing a transition was not possible.
+I went back to the failing run's trace instead.
+
+**What the failing trace shows** (board run 3, `…22-10-08-516Z-dev`, phone; times are the
+trace's own clock, ms):
+- The second New project of the test: the page loaded, and `GET /api/v1/slate/meta` (the format
+  list) was sent at 230,441 and took 150, so it answered at about 230,591.
+- Create was clicked at 230,508–230,537, **before the format list had arrived**.
+- The first New project of the same test, which worked: the list answered at about 229,806, and
+  the title was filled at 229,833, after it.
+- The earlier partial run (`…21-58-59-791Z`, phone) is the same: the list was sent at 17,210 and
+  took 106; Create was clicked at 17,271. In that run's other context, where it worked, the list
+  answered at about 16,585 and Create was clicked at 16,677.
+
+**The mechanism:** until `/slate/meta` arrives, the Formato select has no options, so its value
+is empty. It is `required`, so the browser's own form check refuses the submit, moves focus to
+Formato and shows its bubble. No request is sent. When the list arrives a moment later, Vue fills
+in "Serie", which is why the failure screenshot (taken at the 10-second timeout) shows Formato
+filled and focused.
+
+**Reproduced on purpose**, on the code before the fix. A throwaway spec held `/slate/meta` back
+1.5 s, opened the dialog, filled the title and clicked Create at once. It failed on **both**
+projects, desktop and phone, with the same state recorded 300 ms after the click (verbatim,
+`P2-04-traces/repro-output.txt`):
+
+```
+desktop: REPRO {"createBox":{"x":808.546875,"y":593.75,"width":120.453125,"height":40},"metaArrivedBeforeClick":false,"postsBeforeMeta":0,"active":"new-format","formatOptions":0,"formatValue":"","formatValueMissing":true,"formValid":false,"url":"/slate","_":"DIV"}
+phone:   REPRO {"createBox":{"x":231.328125,"y":747,"width":124.671875,"height":40},"metaArrivedBeforeClick":false,"postsBeforeMeta":0,"active":"new-format","formatOptions":0,"formatValue":"","formatValueMissing":true,"formValid":false,"url":"/slate","_":"DIV"}
+```
+
+- No POST was sent.
+- Focus was on `new-format`, with 0 options and the value missing, so the form was invalid.
+- The URL stayed `/slate`.
+
+Its screenshot shows the empty Formato with the browser's "Please select an item in the list".
+
+**Why it showed on the phone, in e2e, and not for Pedram:** it needs Create pressed within about
+150 ms of opening `/slate`. A person cannot do that; Playwright can. It hits whichever project
+loads the list more slowly; the trace above is on the phone, and the reproduction fails on
+desktop too.
+
+**Kept** (`docs/reviews/P2-04-traces/`):
+- `board3-failing-phone-trace.zip` and `board3-failing-phone.png`: the original failure.
+- `repro-phone-trace.zip`, `repro-desktop-trace.zip` and `repro-phone-after-click.png`: the
+  reproduction.
+- `repro-create.spec.ts.txt`: the throwaway spec. It was never committed as a test, and was
+  deleted from `web/e2e/` before the commit.
+- `repro-output.txt`.
+
+**The fix is in the product, and it differs from the one you described.** You cleared a fix
+for the sliding-sheet cause: the sheet's content takes no pointer input while it opens. There is
+no opening phase to block, so I made the equivalent fix for the real cause:
+- The New project dialog is `aria-busy` and Create is disabled (with its spinner) until the
+  format and genre lists are in. `create()` also returns early if called before then.
+- `PmDialog` gains a `busy` prop, so any dialog can say it is not settled.
+- `expectOverlay` waits for a dialog to stop being busy before its checks.
+
+No retry was added to any spec. **Your call whether this fix stands** (a deviation from the
+cleared wording).
+
+- **Unit:** `new-project.spec.ts`. Before the list: busy, Create disabled, and a submit sends
+  nothing. After it: settled, Formato `c:series` and valid, axe clean, one POST.
+- **e2e:** the slowed test. It checks busy and disabled, presses Create at once, waits for the
+  project page, and checks the one POST came after the list.
+- **Break-revert:** Create no longer waits. The unit test fails (BX3), and so does the slowed e2e
+  on both projects (BX4).
+
+### R1 — the project id
+
+`id` is gone from `PublicProjectResource`, so from the single share page's answer as asked.
+- **Also from a showcase's project page**, the same resource. That page has the id in its own
+  address (`/s/:token/:projectId`) and reads it from there, never from the answer.
+- **The showcase's cards** (`PublicProjectCardResource`) keep it for that address.
+- **Tests:** the exact keys, in `PUBLIC_PROJECT_KEYS`, and the D-A1 test now also checks the
+  body never contains the project's id. BX5 puts it back and fails.
+- **The web** never read it; only a unit fixture had it.
+
+### R2 — a view only for a shown page
+
+Six committed tests now pin this. Each checks `view_count` **and** `last_viewed_at`, unchanged,
+compared as one row.
+- `PublicPagesTest` "R2: unavailable links…": revoked, expired, an archived project, a suspended
+  company. All stay at 0 and null.
+- `PublicPagesTest` "R2: …the miss limiter (429)…": 20 misses, then the real token gets a 429.
+  0 and null.
+- `PublicPagesTest` "R2: …the per-minute limiter (the 61st)…": 60 shown pages, then a 61st gets a
+  429. The row is unchanged after it.
+- `PublicShowcaseTest` "R2: an unavailable showcase project page and both kinds of 429…": one
+  shown page = 1. Then the row stays the same through:
+  - a shown project page and an unavailable one;
+  - the miss limiter's 429;
+  - the per-minute limiter's 429;
+  - the showcase made unavailable (its only project archived).
+
+Break-reverts:
+- BX6: count even when the page is unavailable.
+- BX7: read the page before the miss limiter.
+
+Two mistakes in my first drafts of these tests (test-side only):
+- Clearing `public-share:ip:…` does nothing, because Laravel keys a named limiter by a hash, so
+  the tests let the minute pass with `travel(61)` instead.
+- The unavailable project page above is itself a miss, so the miss counter is cleared before the
+  20.
+
+### R3 — `company` with a logo
+
+`withLogo()` (`api/tests/Sales.php`) gives a company a ready logo file and sets
+`logo_file_id`. Two tests ("R3: …", one per page), with the time frozen so the signed URLs are
+stable:
+- `company` keys are exactly `name`, `logo`;
+- `logo` keys are exactly `sm`, `lg`;
+- the whole block is `toBe` the expected value, with `CompanyLogo::urlsOf(...)`;
+- each URL points at `company-files/<company>/<file>/sm.webp` (and `lg.webp`).
+
+The no-logo case stays asserted by the D-A1 tests. BX8 sends the logo as one URL and fails both.
+
+### Board at `85341db`
+
+**19 of 19** (`P2-04-rewalk-fixes-gate-board.txt`, logs `.gate-board/2026-11-19T00-04-28Z`),
+clean tree:
+- API: 1,009 tests (6,524 assertions). Web: 299 unit tests.
+- e2e on the build: 39 passed, 5 skipped (`web/test-results/runs/2026-11-19T00-05-52-077Z`).
+- e2e on the dev server: 39 passed, 5 skipped (`…2026-11-19T00-10-09-120Z-dev`).
+
+All boards of P2-04 since the walk, the red one included:
+
+| Commit | Board | File |
+|---|---|---|
+| `78a59d0` (amended away) | 19 of 19 | `P2-04-walk-fixes-gate-board-run1.txt` |
+| `7c005d2` (amended away) | 19 of 19 | `P2-04-walk-fixes-gate-board-run2.txt` |
+| `d35a5be` | **18 of 19**: e2e on the dev server, `slate-coproduction.spec.ts` on the phone (the STOP, now explained) | `P2-04-walk-fixes-gate-board.txt` |
+| `85341db` | 19 of 19 | `P2-04-rewalk-fixes-gate-board.txt` |
+
+### Break-reverts for the re-walk fixes
+
+`P2-04-break-reverts.md`, "Re-walk fixes": **8 mutations at `85341db`, all failed as expected,
+each reverted clean.** BX1, BX3 and BX5–BX8 are unit or API tests; BX2 and BX4 are e2e.
+
+### An interrupted screenshot run (not a test failure)
+
+The first screenshot run after the board (`web/test-results/runs/2026-11-19T00-18-11-438Z`)
+stopped about 80 s in, during the phone "share" test. The error is Playwright's own:
+- `Error: Channel closed`
+- `apiRequestContext._wrapApiCall: Target page, context or browser has been closed`
+
+What the run left:
+- no `results.json` and no assertion failure;
+- its own servers still running (e2e ports 5189, 8019 and 8029, not Pedram's). I stopped them.
+
+The browser was closed from outside the test. I do not know what closed it. The rerun
+(`web/test-results/runs/2026-11-19T00-20-11-658Z`) passed: 9 passed, 1 skipped. The board's two full e2e runs at the same commit passed. The
+folder is kept as it is.
+
 ## For clearance
 
-- Q-T: answered yes (walk fix F7).
-- R1–R3: answered above. R1: the id on the single share page is unused. R2: a test gap, shown by a throwaway run. R3: the logo object's keys are not asserted in the public tests.
-- **STOP: the unexplained phone e2e failure** (rule A, B or C above).
-- Nothing is pushed until Claude clears it and Pedram says go.
+- G1: check the add button's place from the 12 screenshots named in "Re-walk fixes" and from the e2e helper `addButtons()` (no re-walk by Pedram).
+- **The STOP's fix differs from the cleared wording**: the cause was a list not yet loaded, not an opening animation (there is none). Keep the busy-until-ready fix, or rule otherwise.
+- R1: `id` also leaves a showcase's project page (the same resource; it has the id in its own address). Say if that page should keep it.
+- R2, R3: committed tests; no product change.
+- Nothing is pushed until Claude clears it and Pedram says go. Part B is not started.

@@ -1,6 +1,6 @@
 # P2-04 break-reverts
 
-Status: run 2026-11-18 by Claude Code at `79bbe6f` (clean tree) · Branch `chunk/p2-04-sales-share`, not pushed.
+Status: run 2026-11-18 by Claude Code at `79bbe6f` (clean tree); walk fixes BW1–BW10 at `d35a5be`; re-walk fixes BX1–BX8 at `85341db` (2026-11-19) · Branch `chunk/p2-04-sales-share`, not pushed.
 
 How each was run (`br-p204.py`, the P2-03 pattern):
 - one mutation applied to the committed code;
@@ -630,3 +630,188 @@ AssertionError: expected true to be false // Object.is equality
 ```
 
 - Reverted: `git checkout -- web/src/shared/design-system/PmCombobox.vue`; `git status --short -- <file>` after: `(clean)`
+
+## Re-walk fixes (BX1–BX8, at `85341db`)
+
+Same pattern: one mutation, the named tests, the exit code and result lines verbatim, then `git checkout` and a clean `git status` for the file. **All 8 failed as expected; each reverted clean.**
+
+### BX1 — G1: the "No pitches yet" hint gets its own New pitch button back
+
+- File: `web/src/doors/slate/SalesPage.vue`
+- Command (in `web/`): `source ~/.nvm/nvm.sh && nvm use && npx vitest run src/doors/slate/sales.spec.ts -t 'F1, G1'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/sales.spec.ts (7 tests | 1 failed | 6 skipped) 55ms
+     × F1, G1: with no pitch the six columns still show, under a hint with no button of its own 54ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/sales.spec.ts > SalesPage > F1, G1: with no pitch the six columns still show, under a hint with no button of its own
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+    151|     expect(hint.text()).toContain('No pitches yet')
+    153|     expect(hint.find('button').exists()).toBe(false)
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/SalesPage.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BX2 — G1: the add button is not pushed to the right of the tab row
+
+- File: `web/src/shared/design-system/PmTabs.vue`
+- Command (in `web/`): `source ~/.nvm/nvm.sh && nvm use && npm run e2e -- e2e/sales-share.spec.ts --project=desktop -g 'fills the viewport'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✘  5 [desktop] › e2e/sales-share.spec.ts:391:1 › the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5) (535ms)
+    Error: 1280 empty Pipeline: at the right
+    expect(received).toBeLessThan(expected)
+    Expected: < 2
+    Received:   602.578125
+    > 367 |       ).toBeLessThan(2)
+      370 |       expect(button.y, `${what}: under the tabs`).toBeGreaterThanOrEqual(list.y + list.height - 1)
+    test-results/runs/2026-11-19T00-17-00-471Z/artifacts/sales-share-the-sales-boar-dbd7d-y-and-with-data-walk-F1–F5--desktop/test-failed-1.png
+  1 failed
+  4 passed (16.4s)
+e2e: exit 1; full output, results and failure traces in web/test-results/runs/2026-11-19T00-17-00-471Z
+```
+
+- Reverted: `git checkout -- web/src/shared/design-system/PmTabs.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BX3 — STOP: Create can be pressed before the format list has arrived (unit)
+
+- File: `web/src/doors/slate/NewProjectDialog.vue`
+- Command (in `web/`): `source ~/.nvm/nvm.sh && nvm use && npx vitest run src/doors/slate/new-project.spec.ts`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+ ❯ src/doors/slate/new-project.spec.ts (1 test | 1 failed) 51ms
+     × is busy, and Create cannot be pressed, until the format list has arrived 51ms
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/doors/slate/new-project.spec.ts > NewProjectDialog > is busy, and Create cannot be pressed, until the format list has arrived
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+     64|     expect(format().options).toHaveLength(0)
+     65|     expect(dialog().getAttribute('aria-busy')).toBe('true')
+     66|     expect(create().disabled).toBe(true)
+     67|     expect(create().getAttribute('aria-busy')).toBe('true')
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/NewProjectDialog.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BX4 — STOP: the same mutation, the slowed e2e
+
+- File: `web/src/doors/slate/NewProjectDialog.vue`
+- Command (in `web/`): `source ~/.nvm/nvm.sh && nvm use && npm run e2e -- e2e/slate.spec.ts -g 'Create pressed before'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+  ✘  5 [desktop] › e2e/slate.spec.ts:503:1 › New project: Create pressed before the format list arrives waits for it, then creates (P2-04 re-walk STOP) (10.6s)
+  ✘  6 [phone] › e2e/slate.spec.ts:503:1 › New project: Create pressed before the format list arrives waits for it, then creates (P2-04 re-walk STOP) (10.6s)
+    Error: expect(locator).toBeDisabled() failed
+    Expected: disabled
+    Received: enabled
+      - Expect "toBeDisabled" getByTestId('new-create') with timeout 10000ms
+        24 × locator resolved to <button type="submit" data-v-d2ff2701="" data-v-67d291c4="" data-test="new-create" class="pm-button pm-button--primary pm-button--md">…</button>
+      530 |   await expect(dialog).toHaveAttribute('aria-busy', 'true')
+    > 531 |   await expect(page.getByTestId('new-create')).toBeDisabled()
+      534 |   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/)
+    test-results/runs/2026-11-19T00-17-18-986Z/artifacts/slate-New-project-Create-p-34a71-creates-P2-04-re-walk-STOP--desktop/test-failed-1.png
+    Error: expect(locator).toBeDisabled() failed
+    Expected: disabled
+    Received: enabled
+      - Expect "toBeDisabled" getByTestId('new-create') with timeout 10000ms
+        24 × locator resolved to <button type="submit" data-v-d2ff2701="" data-v-67d291c4="" data-test="new-create" class="pm-button pm-button--primary pm-button--md">…</button>
+      530 |   await expect(dialog).toHaveAttribute('aria-busy', 'true')
+    > 531 |   await expect(page.getByTestId('new-create')).toBeDisabled()
+      534 |   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/)
+    test-results/runs/2026-11-19T00-17-18-986Z/artifacts/slate-New-project-Create-p-34a71-creates-P2-04-re-walk-STOP--phone/test-failed-1.png
+  2 failed
+  4 passed (35.2s)
+```
+
+- Reverted: `git checkout -- web/src/doors/slate/NewProjectDialog.vue`; `git status --short -- <file>` after: `(clean)`
+
+### BX5 — R1: the project id back in the public project answer
+
+- File: `api/app/Domain/Slate/Http/Resources/PublicProjectResource.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php vendor/bin/pest tests/Feature/Sales/PublicPagesTest.php --filter='D-A1'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Sales\PublicPagesTest
+  ⨯ D-A1, DA-T10: the page has exactly the allowlisted keys; no stage,…  0.70s  
+   FAILED  Tests\Feature\Sales\PublicPagesTest > D-A1, DA-T10: the page has…    
+  Failed asserting that two arrays are identical.
+  ➜  38▕     expect(array_keys((array) $r->json('data')))->toBe(PUBLIC_PROJECT_KEYS)
+     39▕         ->and($r->json('data.title'))->toBe('Costa Norte')
+     40▕         ->and($r->json('data.format'))->toBe(['code' => 'series', 'name' => null])
+     41▕         ->and($r->json('data.company'))->toBe(['name' => 'Gullio Films', 'logo' => null])
+     42▕         ->and($r->json('data.documents'))->toBe([]);
+  Tests:    1 failed (2 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Http/Resources/PublicProjectResource.php`; `git status --short -- <file>` after: `(clean)`
+
+### BX6 — R2: a view counted even when the share page is unavailable
+
+- File: `api/app/Domain/Slate/Services/PublicPages.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php vendor/bin/pest tests/Feature/Sales/PublicPagesTest.php --filter='R2: unavailable'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Sales\PublicPagesTest
+  ⨯ R2: unavailable links (revoked, expired, archived project, suspende… 0.65s  
+   FAILED  Tests\Feature\Sales\PublicPagesTest > R2: unavailable links (revo…   
+  Failed asserting that two arrays are identical.
+  ➜ 208▕         expect($viewed($link->id))->toBe(['view_count' => 0, 'last_viewed_at' => null]);
+  Tests:    1 failed (7 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/PublicPages.php`; `git status --short -- <file>` after: `(clean)`
+
+### BX7 — R2: the share page is read (and counted) before the miss limiter is checked
+
+- File: `api/app/Domain/Slate/Http/Controllers/PublicShareController.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php vendor/bin/pest tests/Feature/Sales/PublicPagesTest.php --filter='miss limiter'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Sales\PublicPagesTest
+  ⨯ R2: a request refused by the miss limiter (429) counts no view       0.64s  
+   FAILED  Tests\Feature\Sales\PublicPagesTest > R2: a request refused by th…   
+  Failed asserting that two arrays are identical.
+  ➜ 218▕     expect($viewed($link->id))->toBe(['view_count' => 0, 'last_viewed_at' => null]);
+  Tests:    1 failed (22 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Http/Controllers/PublicShareController.php`; `git status --short -- <file>` after: `(clean)`
+
+### BX8 — R3: the public logo becomes one URL instead of {sm, lg}
+
+- File: `api/app/Domain/Tenancy/Services/Companies.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php vendor/bin/pest tests/Feature/Sales --filter='R3'`
+- Exit code with the mutation: 1 (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Sales\PublicPagesTest
+  ⨯ R3: the company block is exactly its name and its logo, with a logo… 0.67s  
+   FAIL  Tests\Feature\Sales\PublicShowcaseTest
+  ⨯ R3: the showcase's company block is exactly its name and its logo,…  0.03s  
+   FAILED  Tests\Feature\Sales\PublicPagesTest > R3: the company block is ex…   
+  Failed asserting that two arrays are identical.
+    177▕     expect(array_keys((array) $r->json('data.company')))->toBe(['name', 'logo'])
+  ➜ 178▕         ->and(array_keys((array) $r->json('data.company.logo')))->toBe(['sm', 'lg'])
+    179▕         ->and($r->json('data.company'))->toBe([
+   FAILED  Tests\Feature\Sales\PublicShowcaseTest > R3: the showcase's compa…   
+  Failed asserting that two arrays are identical.
+  ➜ 107▕     expect(array_keys((array) $r->json('data.company.logo')))->toBe(['sm', 'lg'])
+    108▕         ->and($r->json('data.company'))->toBe([
+  Tests:    2 failed (5 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Tenancy/Services/Companies.php`; `git status --short -- <file>` after: `(clean)`

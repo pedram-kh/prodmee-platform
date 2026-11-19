@@ -1,0 +1,43 @@
+// THROWAWAY (P2-04 re-walk STOP): reproduce the Create click that created nothing, on purpose.
+// The format list (/api/v1/slate/meta) is held back 1.5 s; the dialog is opened, filled and
+// Create is clicked at once, as the failing run did. Never committed.
+import { expect, test } from './support'
+
+test('repro: Create clicked before the format list arrives', async ({ page }) => {
+  let metaDone = 0
+  await page.route('**/api/v1/slate/meta', async (route) => {
+    const response = await route.fetch()
+    await new Promise((r) => setTimeout(r, 1500))
+    await route.fulfill({ response })
+    metaDone = Date.now()
+  })
+  const posts: number[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().endsWith('/api/v1/projects')) posts.push(Date.now())
+  })
+  await page.goto('/slate')
+  await page.getByTestId('new-project').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByTestId('new-title').fill('Repro create')
+  const box = await page.getByTestId('new-create').boundingBox()
+  await page.getByTestId('new-create').click()
+  const clickedAt = Date.now()
+  await page.waitForTimeout(300)
+  const state = await page.evaluate(() => {
+    const select = document.querySelector<HTMLSelectElement>('[data-test="new-format"]')!
+    const hit = document.elementFromPoint(0, 0)
+    return {
+      active: document.activeElement?.getAttribute('data-test'),
+      formatOptions: select.options.length,
+      formatValue: select.value,
+      formatValueMissing: select.validity.valueMissing,
+      formValid: document.querySelector<HTMLFormElement>('[data-test="new-project-form"]')!.checkValidity(),
+      url: location.pathname,
+      _: hit?.tagName,
+    }
+  })
+  console.log('REPRO', JSON.stringify({ createBox: box, metaArrivedBeforeClick: metaDone !== 0 && metaDone < clickedAt, postsBeforeMeta: posts.length, ...state }))
+  await page.screenshot({ path: test.info().outputPath('after-click.png') })
+  // What the failing run expected:
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/, { timeout: 3000 })
+})

@@ -1,0 +1,2 @@
+REPRO {"createBox":{"x":808.546875,"y":593.75,"width":120.453125,"height":40},"metaArrivedBeforeClick":false,"postsBeforeMeta":0,"active":"new-format","formatOptions":0,"formatValue":"","formatValueMissing":true,"formValid":false,"url":"/slate","_":"DIV"}
+REPRO {"createBox":{"x":231.328125,"y":747,"width":124.671875,"height":40},"metaArrivedBeforeClick":false,"postsBeforeMeta":0,"active":"new-format","formatOptions":0,"formatValue":"","formatValueMissing":true,"formValid":false,"url":"/slate","_":"DIV"}

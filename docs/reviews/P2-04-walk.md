@@ -1,6 +1,6 @@
 # P2-04 walk — sales, share links, showcases
 
-Status: **Walk 1 done (desktop, EN); re-walk after the walk fixes** · 2026-11-18 · Written by: Claude Code · Branch `chunk/p2-04-sales-share`,
+Status: **Walk 1 done (desktop, EN); re-walk done at `b8ffe1a` (steps 1–12 pass); one finding, G1, fixed in `85341db`** · 2026-11-19 · Written by: Claude Code · Branch `chunk/p2-04-sales-share`,
 not pushed (A-S1…A-S6 `84cf8c2`…`d275e25`, A-S7 the e2e and this package).
 
 PROD-DATA RISK: NONE. Local stack only. `php artisan migrate` on your dev database adds five empty
@@ -155,3 +155,24 @@ change and its test):
      page shows that order.
 2. The phone-width and Spanish pass not yet walked: S1, S3, L3, L4, L5, W2 at 375 px in Spanish
    (and P1–P3).
+
+### Re-walk — Pedram, 2026-11-19, at `b8ffe1a`
+
+**Passed: steps 1–12.** Desktop in English (F1–F6), then phone width in Spanish (S1, S3, L3, L4,
+L5, W2, P1–P3). That included creating a project on the phone several times by hand; it never
+failed for him (the STOP below explains why a person does not hit it).
+
+One finding, and the answers Claude asked for, all in `85341db` "P2-04: re-walk fixes" (the
+review's "Re-walk fixes" section has each change, its test and its break-revert):
+
+| # | Finding or question | Fix |
+|---|---|---|
+| G1 | The add button belongs in the page, not the top bar | One add button per tab (New pitch, New buyer, New showcase) on the row of the Pipeline / Buyers / Showcases tabs, at the right, in the same place on every tab, empty or not. The top bar keeps the title and the count. The "No … yet" texts lose their buttons. At 375 px the button wraps under the tabs, still at the right, with no sideways scroll |
+| STOP | The phone e2e whose Create created nothing | Proved: Create was pressed before the format list had arrived; the empty, required Formato select made the browser refuse the form. Not an animation (the dialog has none). The dialog now waits for its lists: busy, and Create cannot be pressed until they are in |
+| R1 | The project id in the share page's answer | Removed (the page never read it); the showcase's cards keep it |
+| R2 | A failed or rate-limited request must not count a view | Committed tests, for both pages |
+| R3 | The `company` block with a logo | Asserted exactly, with a logo as well as without |
+
+**No re-walk by Pedram for G1** (Claude's ruling): Claude checks the button's place from the
+refreshed screenshots and the e2e assertion.
+
