@@ -21,6 +21,7 @@ use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
 use App\Domain\Slate\Http\Controllers\BudgetController;
 use App\Domain\Slate\Http\Controllers\BuyersController;
+use App\Domain\Slate\Http\Controllers\DistributionController;
 use App\Domain\Slate\Http\Controllers\PartnerInvitationsController;
 use App\Domain\Slate\Http\Controllers\PartnerPeopleController;
 use App\Domain\Slate\Http\Controllers\PitchesController;
@@ -260,6 +261,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/projects/{project}/media-links', [ProjectMediaController::class, 'links'])->whereUuid('project')->name('projects.media-links.index');
         Route::post('/projects/{project}/media-links', [ProjectMediaController::class, 'addLink'])->whereUuid('project')->name('projects.media-links.store');
         Route::delete('/projects/{project}/media-links/{link}', [ProjectMediaController::class, 'removeLink'])->whereUuid(['project', 'link'])->name('projects.media-links.destroy');
+        // P2-05: the distribution list and notify (DB-5, DB-7 = A).
+        Route::get('/projects/{project}/distribution', [DistributionController::class, 'index'])->whereUuid('project')->name('projects.distribution.index');
+        Route::post('/projects/{project}/distribution', [DistributionController::class, 'store'])->whereUuid('project')->name('projects.distribution.store');
+        Route::get('/projects/{project}/distribution/addresses', [DistributionController::class, 'addresses'])->whereUuid('project')->name('projects.distribution.addresses');
+        Route::patch('/projects/{project}/distribution/{contact}', [DistributionController::class, 'update'])->whereUuid(['project', 'contact'])->name('projects.distribution.update');
+        Route::delete('/projects/{project}/distribution/{contact}', [DistributionController::class, 'destroy'])->whereUuid(['project', 'contact'])->name('projects.distribution.destroy');
         // P2-05: pre-production lists.
         Route::get('/projects/{project}/prepro', [PreproController::class, 'index'])->whereUuid('project')->name('projects.prepro.index');
         Route::post('/projects/{project}/prepro', [PreproController::class, 'store'])->whereUuid('project')->name('projects.prepro.store');

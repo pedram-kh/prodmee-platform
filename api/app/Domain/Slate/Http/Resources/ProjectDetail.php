@@ -20,7 +20,7 @@ final readonly class ProjectDetail
      * @param  list<ProjectLink>  $links
      * @param  array<string, AccountRef>  $people
      * @param  'internal'|'external'|'partner_read'|'partner_edit'  $audience
-     * @param  array{update: bool, comment: bool, managePeople: bool, managePartners: bool, managePartnerPeople: bool, leave: bool, archive: bool, restore: bool, manageDocuments: bool, removeCover: bool, autofill: bool, share: bool, seeBudget: bool, editBudget: bool, seeShortlist: bool, editShortlist: bool, editPrepro: bool, seeMedia: bool}  $can
+     * @param  array{update: bool, comment: bool, managePeople: bool, managePartners: bool, managePartnerPeople: bool, leave: bool, archive: bool, restore: bool, manageDocuments: bool, removeCover: bool, autofill: bool, share: bool, seeBudget: bool, editBudget: bool, seeShortlist: bool, editShortlist: bool, editPrepro: bool, seeMedia: bool, manageDistribution: bool}  $can
      * @param  array{id: string, name: string}|null  $sharedBy
      * @param  array{id: string, access: string}|null  $partnership
      */

@@ -509,6 +509,40 @@ export interface CreateProjectOptionRequest {
   name: string
 }
 
+export type DistributionContactRequestGroup =
+  (typeof DistributionContactRequestGroup)[keyof typeof DistributionContactRequestGroup]
+
+export const DistributionContactRequestGroup = {
+  cast: 'cast',
+  crew: 'crew',
+  other: 'other',
+} as const
+
+/**
+ * A distribution contact (P2-05, DB-8 = A): a name and a group; an email optionally (RFC).
+ */
+export interface DistributionContactRequest {
+  /**
+   * @maxLength 160
+   * @pattern \S
+   */
+  name: string
+  /**
+   * @maxLength 254
+   * @nullable
+   */
+  email?: string | null
+  group: DistributionContactRequestGroup
+}
+
+export interface DistributionContactResource {
+  id: string
+  name: string
+  /** @nullable */
+  email: string | null
+  group: string
+}
+
 export type DocumentConfirmRequestCollection =
   (typeof DocumentConfirmRequestCollection)[keyof typeof DocumentConfirmRequestCollection]
 
@@ -915,6 +949,12 @@ export interface NotificationResource {
   /** @nullable */
   company: NotificationResourceCompany
   data: NotificationResourceData
+}
+
+export interface NotifyDraftResource {
+  addresses: string[]
+  total: number
+  capped: boolean
 }
 
 export type PartnerAccessRequestAccess =
@@ -1325,6 +1365,7 @@ export type ProjectDetailResourceCan = {
   editShortlist: boolean
   editPrepro: boolean
   seeMedia: boolean
+  manageDistribution: boolean
 }
 
 export interface ProjectDetailResource {
@@ -4013,6 +4054,8 @@ export const V1CompanyActivityEvent = {
   companystorage_quota_changed: 'company.storage_quota_changed',
   projectshortlist_changed: 'project.shortlist_changed',
   projectprepro_changed: 'project.prepro_changed',
+  projectdistribution_changed: 'project.distribution_changed',
+  projectnotify_opened: 'project.notify_opened',
   projectdocument_pinned: 'project.document_pinned',
   projectmedia_link_added: 'project.media_link_added',
   projectmedia_link_removed: 'project.media_link_removed',
@@ -5243,6 +5286,204 @@ export type V1MeDevicesSignOutOthers200Data = {
 
 export type V1MeDevicesSignOutOthers200 = {
   data: V1MeDevicesSignOutOthers200Data
+}
+
+export type V1ProjectsDistributionIndex200 = {
+  data: DistributionContactResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDistributionIndex403ErrorCode =
+  (typeof V1ProjectsDistributionIndex403ErrorCode)[keyof typeof V1ProjectsDistributionIndex403ErrorCode]
+
+export const V1ProjectsDistributionIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDistributionIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDistributionIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDistributionIndex403 = {
+  error: V1ProjectsDistributionIndex403Error
+}
+
+export type V1ProjectsDistributionStore201 = {
+  data: DistributionContactResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDistributionStore403ErrorCode =
+  (typeof V1ProjectsDistributionStore403ErrorCode)[keyof typeof V1ProjectsDistributionStore403ErrorCode]
+
+export const V1ProjectsDistributionStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDistributionStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDistributionStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDistributionStore403 = {
+  error: V1ProjectsDistributionStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDistributionStore409ErrorCode =
+  (typeof V1ProjectsDistributionStore409ErrorCode)[keyof typeof V1ProjectsDistributionStore409ErrorCode]
+
+export const V1ProjectsDistributionStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsDistributionStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDistributionStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDistributionStore409 = {
+  error: V1ProjectsDistributionStore409Error
+}
+
+export type V1ProjectsDistributionAddressesParams = {
+  group: V1ProjectsDistributionAddressesGroup
+}
+
+export type V1ProjectsDistributionAddressesGroup =
+  (typeof V1ProjectsDistributionAddressesGroup)[keyof typeof V1ProjectsDistributionAddressesGroup]
+
+export const V1ProjectsDistributionAddressesGroup = {
+  cast: 'cast',
+  crew: 'crew',
+  other: 'other',
+  all: 'all',
+} as const
+
+export type V1ProjectsDistributionAddresses200 = {
+  data: NotifyDraftResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDistributionAddresses403ErrorCode =
+  (typeof V1ProjectsDistributionAddresses403ErrorCode)[keyof typeof V1ProjectsDistributionAddresses403ErrorCode]
+
+export const V1ProjectsDistributionAddresses403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDistributionAddresses403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDistributionAddresses403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDistributionAddresses403 = {
+  error: V1ProjectsDistributionAddresses403Error
+}
+
+export type V1ProjectsDistributionUpdate200 = {
+  data: DistributionContactResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDistributionUpdate403ErrorCode =
+  (typeof V1ProjectsDistributionUpdate403ErrorCode)[keyof typeof V1ProjectsDistributionUpdate403ErrorCode]
+
+export const V1ProjectsDistributionUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDistributionUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDistributionUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDistributionUpdate403 = {
+  error: V1ProjectsDistributionUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDistributionUpdate409ErrorCode =
+  (typeof V1ProjectsDistributionUpdate409ErrorCode)[keyof typeof V1ProjectsDistributionUpdate409ErrorCode]
+
+export const V1ProjectsDistributionUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsDistributionUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDistributionUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDistributionUpdate409 = {
+  error: V1ProjectsDistributionUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDistributionDestroy403ErrorCode =
+  (typeof V1ProjectsDistributionDestroy403ErrorCode)[keyof typeof V1ProjectsDistributionDestroy403ErrorCode]
+
+export const V1ProjectsDistributionDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDistributionDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDistributionDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDistributionDestroy403 = {
+  error: V1ProjectsDistributionDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDistributionDestroy409ErrorCode =
+  (typeof V1ProjectsDistributionDestroy409ErrorCode)[keyof typeof V1ProjectsDistributionDestroy409ErrorCode]
+
+export const V1ProjectsDistributionDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsDistributionDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDistributionDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDistributionDestroy409 = {
+  error: V1ProjectsDistributionDestroy409Error
 }
 
 export type V1AdminFlagsIndex200DataItemOverridesItem = {
@@ -13614,6 +13855,365 @@ export const v1MeDevicesSignOutOthers = async (
     ...options,
     method: 'POST',
   })
+}
+
+export type v1ProjectsDistributionIndexResponse200 = {
+  data: V1ProjectsDistributionIndex200
+  status: 200
+}
+
+export type v1ProjectsDistributionIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDistributionIndexResponse403 = {
+  data: V1ProjectsDistributionIndex403
+  status: 403
+}
+
+export type v1ProjectsDistributionIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDistributionIndexResponseSuccess = v1ProjectsDistributionIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsDistributionIndexResponseError = (
+  | v1ProjectsDistributionIndexResponse401
+  | v1ProjectsDistributionIndexResponse403
+  | v1ProjectsDistributionIndexResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDistributionIndexResponse =
+  v1ProjectsDistributionIndexResponseSuccess | v1ProjectsDistributionIndexResponseError
+
+export const getV1ProjectsDistributionIndexUrl = (project: string) => {
+  return `/api/v1/projects/${project}/distribution`
+}
+
+/**
+ * @summary The contacts, by group then name
+ */
+export const v1ProjectsDistributionIndex = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDistributionIndexResponse> => {
+  return apiFetch<v1ProjectsDistributionIndexResponse>(getV1ProjectsDistributionIndexUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsDistributionStoreResponse201 = {
+  data: V1ProjectsDistributionStore201
+  status: 201
+}
+
+export type v1ProjectsDistributionStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDistributionStoreResponse403 = {
+  data: V1ProjectsDistributionStore403
+  status: 403
+}
+
+export type v1ProjectsDistributionStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDistributionStoreResponse409 = {
+  data: V1ProjectsDistributionStore409
+  status: 409
+}
+
+export type v1ProjectsDistributionStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsDistributionStoreResponseSuccess = v1ProjectsDistributionStoreResponse201 & {
+  headers: Headers
+}
+export type v1ProjectsDistributionStoreResponseError = (
+  | v1ProjectsDistributionStoreResponse401
+  | v1ProjectsDistributionStoreResponse403
+  | v1ProjectsDistributionStoreResponse404
+  | v1ProjectsDistributionStoreResponse409
+  | v1ProjectsDistributionStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDistributionStoreResponse =
+  v1ProjectsDistributionStoreResponseSuccess | v1ProjectsDistributionStoreResponseError
+
+export const getV1ProjectsDistributionStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/distribution`
+}
+
+/**
+ * @summary Add a contact; an email already on the list (ignoring case) is 422
+ */
+export const v1ProjectsDistributionStore = async (
+  project: string,
+  distributionContactRequest: DistributionContactRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDistributionStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsDistributionStoreResponse>(getV1ProjectsDistributionStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(distributionContactRequest),
+  })
+}
+
+export type v1ProjectsDistributionAddressesResponse200 = {
+  data: V1ProjectsDistributionAddresses200
+  status: 200
+}
+
+export type v1ProjectsDistributionAddressesResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDistributionAddressesResponse403 = {
+  data: V1ProjectsDistributionAddresses403
+  status: 403
+}
+
+export type v1ProjectsDistributionAddressesResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDistributionAddressesResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsDistributionAddressesResponseSuccess =
+  v1ProjectsDistributionAddressesResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsDistributionAddressesResponseError = (
+  | v1ProjectsDistributionAddressesResponse401
+  | v1ProjectsDistributionAddressesResponse403
+  | v1ProjectsDistributionAddressesResponse404
+  | v1ProjectsDistributionAddressesResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDistributionAddressesResponse =
+  v1ProjectsDistributionAddressesResponseSuccess | v1ProjectsDistributionAddressesResponseError
+
+export const getV1ProjectsDistributionAddressesUrl = (
+  project: string,
+  params: V1ProjectsDistributionAddressesParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/projects/${project}/distribution/addresses?${stringifiedParams}`
+    : `/api/v1/projects/${project}/distribution/addresses`
+}
+
+/**
+ * @summary The addresses of a group (cast, crew, other or all) for a mail draft; at most 100
+ */
+export const v1ProjectsDistributionAddresses = async (
+  project: string,
+  params: V1ProjectsDistributionAddressesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDistributionAddressesResponse> => {
+  return apiFetch<v1ProjectsDistributionAddressesResponse>(
+    getV1ProjectsDistributionAddressesUrl(project, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1ProjectsDistributionUpdateResponse200 = {
+  data: V1ProjectsDistributionUpdate200
+  status: 200
+}
+
+export type v1ProjectsDistributionUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDistributionUpdateResponse403 = {
+  data: V1ProjectsDistributionUpdate403
+  status: 403
+}
+
+export type v1ProjectsDistributionUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDistributionUpdateResponse409 = {
+  data: V1ProjectsDistributionUpdate409
+  status: 409
+}
+
+export type v1ProjectsDistributionUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsDistributionUpdateResponseSuccess =
+  v1ProjectsDistributionUpdateResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsDistributionUpdateResponseError = (
+  | v1ProjectsDistributionUpdateResponse401
+  | v1ProjectsDistributionUpdateResponse403
+  | v1ProjectsDistributionUpdateResponse404
+  | v1ProjectsDistributionUpdateResponse409
+  | v1ProjectsDistributionUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDistributionUpdateResponse =
+  v1ProjectsDistributionUpdateResponseSuccess | v1ProjectsDistributionUpdateResponseError
+
+export const getV1ProjectsDistributionUpdateUrl = (project: string, contact: string) => {
+  return `/api/v1/projects/${project}/distribution/${contact}`
+}
+
+export const v1ProjectsDistributionUpdate = async (
+  project: string,
+  contact: string,
+  distributionContactRequest: DistributionContactRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDistributionUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsDistributionUpdateResponse>(
+    getV1ProjectsDistributionUpdateUrl(project, contact),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(distributionContactRequest),
+    },
+  )
+}
+
+export type v1ProjectsDistributionDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1ProjectsDistributionDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDistributionDestroyResponse403 = {
+  data: V1ProjectsDistributionDestroy403
+  status: 403
+}
+
+export type v1ProjectsDistributionDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDistributionDestroyResponse409 = {
+  data: V1ProjectsDistributionDestroy409
+  status: 409
+}
+
+export type v1ProjectsDistributionDestroyResponseSuccess =
+  v1ProjectsDistributionDestroyResponse204 & {
+    headers: Headers
+  }
+export type v1ProjectsDistributionDestroyResponseError = (
+  | v1ProjectsDistributionDestroyResponse401
+  | v1ProjectsDistributionDestroyResponse403
+  | v1ProjectsDistributionDestroyResponse404
+  | v1ProjectsDistributionDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDistributionDestroyResponse =
+  v1ProjectsDistributionDestroyResponseSuccess | v1ProjectsDistributionDestroyResponseError
+
+export const getV1ProjectsDistributionDestroyUrl = (project: string, contact: string) => {
+  return `/api/v1/projects/${project}/distribution/${contact}`
+}
+
+export const v1ProjectsDistributionDestroy = async (
+  project: string,
+  contact: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDistributionDestroyResponse> => {
+  return apiFetch<v1ProjectsDistributionDestroyResponse>(
+    getV1ProjectsDistributionDestroyUrl(project, contact),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
 }
 
 export type v1AdminFlagsIndexResponse200 = {

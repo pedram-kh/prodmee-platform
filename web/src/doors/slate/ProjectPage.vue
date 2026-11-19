@@ -25,6 +25,7 @@ import ProjectBudget from './ProjectBudget.vue'
 import ProjectChecklist from './ProjectChecklist.vue'
 import ProjectComments from './ProjectComments.vue'
 import OnePager, { type OnePagerFields } from './OnePager.vue'
+import ProjectDistribution from './ProjectDistribution.vue'
 import ProjectDocuments from './ProjectDocuments.vue'
 import ProjectLinks from './ProjectLinks.vue'
 import ProjectPartners from './ProjectPartners.vue'
@@ -287,6 +288,11 @@ async function restore(): Promise<void> {
         <ProjectMedia :key="`post-${project.id}`" :project="project" collection="post" />
         <ProjectMedia :key="`delivery-${project.id}`" :project="project" collection="delivery" />
       </template>
+      <ProjectDistribution
+        v-if="project.can.manageDistribution"
+        :key="`distribution-${project.id}`"
+        :project="project"
+      />
       <ProjectDocuments :project="project" />
       <ProjectLinks :project="project" @changed="project = $event" />
       <ProjectComments v-if="project.can.comment" :project="project" />

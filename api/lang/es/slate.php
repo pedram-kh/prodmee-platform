@@ -118,5 +118,7 @@ return [
         'prepro_limit' => 'Una lista puede tener como máximo :max elementos.',
         'document_not_pinnable' => 'Solo un plan de rodaje se puede fijar como actual.',
         'document_video_parts' => 'Sube un vídeo por partes (la página lo hace por ti).',
+        'distribution_limit' => 'Una lista de distribución puede tener como máximo :max contactos.',
+        'distribution_email_taken' => 'Este correo ya está en la lista.',
     ],
 ];

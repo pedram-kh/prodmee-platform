@@ -491,7 +491,9 @@
         "prepro_changed": "{actor} cambió la preproducción de {subject}: {change}",
         "document_pinned": "{actor} cambió el plan de rodaje actual de {subject}",
         "media_link_added": "{actor} añadió un enlace de visionado a {subject}",
-        "media_link_removed": "{actor} quitó un enlace de visionado de {subject}"
+        "media_link_removed": "{actor} quitó un enlace de visionado de {subject}",
+        "distribution_changed": "{actor} cambió la lista de distribución de {subject}: {change}",
+        "notify_opened": "{actor} preparó un correo a {count} personas de {subject}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -589,7 +591,9 @@
         "prepro_changed": "Preproducción cambiada",
         "document_pinned": "Plan de rodaje fijado",
         "media_link_added": "Enlace de visionado añadido",
-        "media_link_removed": "Enlace de visionado quitado"
+        "media_link_removed": "Enlace de visionado quitado",
+        "distribution_changed": "Lista de distribución cambiada",
+        "notify_opened": "Aviso preparado"
       },
       "slate": {
         "option_created": "Formato o género añadido",
@@ -660,6 +664,11 @@
       "added": "{list}, elemento añadido",
       "updated": "{list}, elemento cambiado",
       "removed": "{list}, elemento quitado"
+    },
+    "distributionChanges": {
+      "added": "contacto añadido",
+      "updated": "contacto cambiado",
+      "removed": "contacto quitado"
     }
   },
   "signIns": {
@@ -1761,5 +1770,34 @@
     "used": "{used} de {quota} usados ({percent} %)",
     "text": "Cuentan los documentos, portadas, logotipos y vídeos, también lo que tus socias suben a tus proyectos. Un archivo borrado sigue contando hasta que se elimina del todo, 30 días después.",
     "frees": "{size} liberados el {day}"
+  },
+  "distribution": {
+    "title": "Lista de distribución",
+    "count": "{count} contacto | {count} contactos",
+    "hint": "Reparto, equipo técnico y otros contactos a quienes avisar. Solo tu empresa: las socias nunca ven esta lista.",
+    "groups": {
+      "cast": "Reparto",
+      "crew": "Equipo técnico",
+      "other": "Otros"
+    },
+    "noEmail": "Sin correo",
+    "remove": "Quitar a {name}",
+    "empty": "Aún no hay nadie.",
+    "name": "Nombre",
+    "email": "Correo (opcional)",
+    "group": "Grupo",
+    "add": "Añadir",
+    "notify": "Avisar al reparto y al equipo",
+    "who": "A quién",
+    "everyone": "Todos",
+    "prepare": "Preparar el correo",
+    "noAddresses": "Nadie de este grupo tiene correo.",
+    "capped": "{total} direcciones: demasiadas para un borrador. Copia las primeras {count} y pégalas en tu programa de correo.",
+    "open": "Abrir el borrador para {count} persona | Abrir el borrador para {count} personas",
+    "copy": "Copiar direcciones",
+    "copied": "{count} direcciones copiadas.",
+    "nothingSent": "El borrador se abre en tu propio programa de correo, con las direcciones en CCO. Prodmee no envía nada.",
+    "subject": "{title}: novedades de la producción",
+    "body": "Hola:\n\nNovedades sobre {title}:\n\n"
   }
 }

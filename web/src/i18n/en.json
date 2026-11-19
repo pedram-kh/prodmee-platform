@@ -491,7 +491,9 @@
         "prepro_changed": "{actor} changed pre-production of {subject}: {change}",
         "document_pinned": "{actor} changed the current shooting plan of {subject}",
         "media_link_added": "{actor} added a viewing link to {subject}",
-        "media_link_removed": "{actor} removed a viewing link from {subject}"
+        "media_link_removed": "{actor} removed a viewing link from {subject}",
+        "distribution_changed": "{actor} changed the distribution list of {subject}: {change}",
+        "notify_opened": "{actor} prepared an email to {count} people of {subject}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -589,7 +591,9 @@
         "prepro_changed": "Pre-production changed",
         "document_pinned": "Shooting plan pinned",
         "media_link_added": "Viewing link added",
-        "media_link_removed": "Viewing link removed"
+        "media_link_removed": "Viewing link removed",
+        "distribution_changed": "Distribution list changed",
+        "notify_opened": "Notify prepared"
       },
       "slate": {
         "option_created": "Format or genre added",
@@ -660,6 +664,11 @@
       "added": "{list}, item added",
       "updated": "{list}, item changed",
       "removed": "{list}, item removed"
+    },
+    "distributionChanges": {
+      "added": "contact added",
+      "updated": "contact changed",
+      "removed": "contact removed"
     }
   },
   "signIns": {
@@ -1761,5 +1770,34 @@
     "used": "{used} of {quota} used ({percent}%)",
     "text": "Documents, covers, logos and videos count, your partners' uploads to your projects included. A deleted file still counts until it is removed for good, 30 days later.",
     "frees": "{size} freed on {day}"
+  },
+  "distribution": {
+    "title": "Distribution list",
+    "count": "{count} contact | {count} contacts",
+    "hint": "Cast, crew and other contacts to notify. Your company only: partners never see this list.",
+    "groups": {
+      "cast": "Cast",
+      "crew": "Crew",
+      "other": "Other"
+    },
+    "noEmail": "No email",
+    "remove": "Remove {name}",
+    "empty": "Nobody yet.",
+    "name": "Name",
+    "email": "Email (optional)",
+    "group": "Group",
+    "add": "Add",
+    "notify": "Notify cast and crew",
+    "who": "Who",
+    "everyone": "Everyone",
+    "prepare": "Prepare the email",
+    "noAddresses": "Nobody in this group has an email.",
+    "capped": "{total} addresses: too many for one draft. Copy the first {count} and paste them into your mail program.",
+    "open": "Open the draft for {count} person | Open the draft for {count} people",
+    "copy": "Copy addresses",
+    "copied": "{count} addresses copied.",
+    "nothingSent": "The draft opens in your own mail program, with the addresses in BCC. Prodmee sends nothing.",
+    "subject": "{title}: news from the production",
+    "body": "Hello,\n\nNews about {title}:\n\n"
   }
 }

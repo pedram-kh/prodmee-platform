@@ -100,6 +100,8 @@ enum ActivityEvent: string
     case CompanyStorageQuotaChanged = 'company.storage_quota_changed';
     case ProjectShortlistChanged = 'project.shortlist_changed';
     case ProjectPreproChanged = 'project.prepro_changed';
+    case ProjectDistributionChanged = 'project.distribution_changed';
+    case ProjectNotifyOpened = 'project.notify_opened';
     case ProjectDocumentPinned = 'project.document_pinned';
     case ProjectMediaLinkAdded = 'project.media_link_added';
     case ProjectMediaLinkRemoved = 'project.media_link_removed';
@@ -177,6 +179,8 @@ enum ActivityEvent: string
             self::ProjectBudgetChanged => ['change' => 'enum:currency,standard_loaded,category_added,category_renamed,category_removed,item_added,item_changed,item_removed'],
             self::ProjectMediaLinkAdded, self::ProjectMediaLinkRemoved => ['collection' => 'enum:post,delivery'],
             self::ProjectDocumentPinned => ['collection' => self::DOCUMENT_COLLECTIONS, 'pinned' => 'bool'],
+            self::ProjectDistributionChanged => ['change' => 'enum:added,updated,removed'],
+            self::ProjectNotifyOpened => ['group' => 'enum:cast,crew,other,all', 'count' => 'int'],
             self::ProjectPreproChanged => ['list' => 'enum:cast,crew,locations,equipment', 'change' => 'enum:added,updated,removed'],
             self::ProjectShortlistChanged => ['category' => 'enum:director,cast,producer', 'change' => 'enum:added,updated,status,removed'],
             self::ProjectChecklistChanged => ['item' => self::slateEnum('checklist'), 'done' => 'bool'],

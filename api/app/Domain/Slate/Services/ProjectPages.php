@@ -57,6 +57,7 @@ final class ProjectPages
             'editShortlist' => $live && $gate->allows('editShortlist', $project),
             'editPrepro' => $live && $gate->allows('editPrepro', $project),
             'seeMedia' => ProjectAccess::seesVideo($audience),
+            'manageDistribution' => $gate->allows('manageDistribution', $project),
         ],
             $grant === null ? null : ['id' => $project->company_id, 'name' => $this->companies->names([$project->company_id])[$project->company_id] ?? ''],
             $grant === null ? null : ['id' => $grant->grantId, 'access' => $grant->access],

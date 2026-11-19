@@ -122,6 +122,7 @@ describe('ProjectPeople', () => {
         editShortlist: false,
         editPrepro: false,
         seeMedia: false,
+        manageDistribution: false,
       },
     })
     const wrapper = mountUi(ProjectPeople, { props: { project } })
@@ -263,6 +264,7 @@ describe('ProjectPeople: grouped by company', () => {
         editShortlist: false,
         editPrepro: false,
         seeMedia: false,
+        manageDistribution: false,
       },
     })
     const wrapper = mountUi(ProjectPeople, { props: { project } }, 'es')

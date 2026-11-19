@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -50,6 +50,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-061 | No cost note for large documents in Sícala | open | P2-06, with Sícala's usage screens |
 | TD-062 | A project link does not say which company it belongs to | open | the first chunk that mails a project link (DA-T15) |
 | TD-063 | No full masters: videos stop at 5 GB, no transfer service | open | A company asks to deliver masters through Prodmee, or the Staging phase's storage review |
+| TD-064 | Notify cast and crew opens a draft; Prodmee does not send it | open | The Staging phase (SES, unsubscribe, bounces) |
 
 ## Entry template
 
@@ -721,5 +722,19 @@ a ritual that was skipped, named.
   review.
 - Resolution: a transfer service (or storage-side acceleration) and a masters collection with its
   own quota and audience.
+- Owner: Claude Code
+- Status: open
+
+### TD-064 — Notify cast and crew opens a draft; Prodmee does not send it
+- Where: `web/src/doors/slate/ProjectDistribution.vue`, `api/app/Domain/Slate/Actions/ManageDistribution.php`
+- What we accepted: 2026-11-19, P2-05 (QB6 = C, DB-5 = A). "Notify cast and crew" returns the
+  group's addresses (owner company only, at most 100) and the page opens a draft in the person's own
+  mail program with them in BCC; more than 100: "Copy addresses". `mail.notify_cast_crew` stays
+  registered and unbuilt (off).
+- Risk: large groups need copying; no delivery or bounce information.
+- Mitigation today: the cap and the copy fallback; nothing is stored about the draft.
+- Triggered by: the Staging phase (an email provider, unsubscribe, a suppression list, bounces).
+- Resolution: server sending behind `mail.notify_cast_crew` and `mail.outbound`, with
+  `List-Unsubscribe`, a suppression list for people outside the platform, and a send record.
 - Owner: Claude Code
 - Status: open

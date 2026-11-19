@@ -49,6 +49,7 @@ return [
 
     'date_format' => 'The :attribute field must match the format :format.',
     'attributes' => [
+        'group' => 'group',
         'parts' => 'parts',
         'parts.*.partNumber' => 'part number',
         'parts.*.etag' => 'part tag',

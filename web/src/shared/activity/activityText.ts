@@ -80,6 +80,8 @@ export const COMPANY_EVENTS = [
   'project.media_link_added',
   'project.media_link_removed',
   'company.storage_quota_changed',
+  'project.distribution_changed',
+  'project.notify_opened',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
@@ -125,11 +127,13 @@ export function activityText(e: ActivityEntryResource, t: T): string {
                     ? t(`shortlist.categories.${p['category']}`)
                     : '',
               })
-            : e.event === 'project.prepro_changed'
-              ? t(`activity.preproChanges.${p['change']}`, {
-                  list: typeof p['list'] === 'string' ? t(`prepro.lists.${p['list']}`) : '',
-                })
-              : t(`activity.logo.${p['change']}`),
+            : e.event === 'project.distribution_changed'
+              ? t(`activity.distributionChanges.${p['change']}`)
+              : e.event === 'project.prepro_changed'
+                ? t(`activity.preproChanges.${p['change']}`, {
+                    list: typeof p['list'] === 'string' ? t(`prepro.lists.${p['list']}`) : '',
+                  })
+                : t(`activity.logo.${p['change']}`),
     flag: typeof p['flag'] === 'string' ? p['flag'] : '',
     state: p['to'] === true ? t('activity.on') : t('activity.off'),
     tool: typeof p['tool'] === 'string' ? t(`activity.tools.${p['tool']}`) : '',
@@ -140,6 +144,8 @@ export function activityText(e: ActivityEntryResource, t: T): string {
     kind: typeof p['kind'] === 'string' ? t(`activity.kinds.${p['kind']}`) : '',
     // P2-05: a storage quota in gigabytes (0: the platform default).
     gigabytes: typeof p['gigabytes'] === 'number' ? p['gigabytes'] : 0,
+    // P2-05: how many addresses a notify draft took.
+    count: typeof p['count'] === 'number' ? p['count'] : 0,
     // P2-03: a document's collection.
     collection:
       typeof p['collection'] === 'string' ? t(`documents.collections.${p['collection']}`) : '',

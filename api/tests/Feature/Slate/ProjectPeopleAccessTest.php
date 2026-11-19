@@ -60,7 +60,7 @@ test('an external sees only the projects they are on, read-only (403 on every wr
     expect(listedTitles($headers))->toBe(['Shared']);
     getJson("/api/v1/projects/{$on->id}", $headers)->assertOk()
         ->assertJsonPath('data.audience', 'external')
-        ->assertJsonPath('data.can', ['update' => false, 'comment' => false, 'managePeople' => false, 'managePartners' => false, 'managePartnerPeople' => false, 'leave' => false, 'archive' => false, 'restore' => false, 'manageDocuments' => false, 'removeCover' => false, 'autofill' => false, 'share' => false, 'seeBudget' => false, 'editBudget' => false, 'seeShortlist' => false, 'editShortlist' => false, 'editPrepro' => false, 'seeMedia' => false]);
+        ->assertJsonPath('data.can', ['update' => false, 'comment' => false, 'managePeople' => false, 'managePartners' => false, 'managePartnerPeople' => false, 'leave' => false, 'archive' => false, 'restore' => false, 'manageDocuments' => false, 'removeCover' => false, 'autofill' => false, 'share' => false, 'seeBudget' => false, 'editBudget' => false, 'seeShortlist' => false, 'editShortlist' => false, 'editPrepro' => false, 'seeMedia' => false, 'manageDistribution' => false]);
 
     patchJson("/api/v1/projects/{$on->id}", ['title' => 'X'], $headers)->assertForbidden();
     postJson("/api/v1/projects/{$on->id}/stage", ['from' => 'idea', 'to' => 'development'], $headers)->assertForbidden();

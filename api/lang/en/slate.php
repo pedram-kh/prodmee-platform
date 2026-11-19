@@ -118,5 +118,7 @@ return [
         'prepro_limit' => 'A list can have at most :max items.',
         'document_not_pinnable' => 'Only a shooting plan can be pinned as current.',
         'document_video_parts' => 'Upload a video in parts (the page does this for you).',
+        'distribution_limit' => 'A distribution list can have at most :max contacts.',
+        'distribution_email_taken' => 'This email is already on the list.',
     ],
 ];

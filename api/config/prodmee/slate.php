@@ -89,6 +89,9 @@ return [
     ],
     // P2-05: names on a project's talent shortlist; items per pre-production list.
     'prepro_per_list' => 200,
+    // P2-05 (DB-5): a distribution list's contacts, and the addresses one mail draft takes (more: copy them).
+    'distribution_per_project' => 500,
+    'notify_max_addresses' => 100,
     'shortlist_per_project' => 200,
     'options_per_kind' => 50,
     'board_limit' => 500,

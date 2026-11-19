@@ -133,6 +133,15 @@ final class ProjectPolicy
         return $project->partnerGrant === null && $this->update($user, $project);
     }
 
+    /**
+     * The distribution list and notify (P2-05, DB-5, DB-7 = A): the owner company's internal people on
+     * the project; never a partner or an external.
+     */
+    public function manageDistribution(Authenticatable $user, Project $project): bool
+    {
+        return $project->partnerGrant === null && $this->access->internal() && $this->access->sees($project);
+    }
+
     /** Read and post internal comments: never an external (P3: the list answers 404 to them). */
     public function comment(Authenticatable $user, Project $project): bool
     {
