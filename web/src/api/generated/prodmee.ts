@@ -1503,7 +1503,6 @@ export type PublicProjectResourceCompany = {
 }
 
 export interface PublicProjectResource {
-  id: string
   title: string
   /** @nullable */
   format: PublicProjectResourceFormat

@@ -196,6 +196,8 @@ export async function expectOverlay(
   options: { name: string; trigger?: Locator; covers?: Locator[] },
 ): Promise<void> {
   await expect(overlay, `${options.name} is open`).toBeVisible()
+  // Settled (P2-04 re-walk STOP): a dialog still loading what its form needs is aria-busy.
+  await expect(overlay, `${options.name} has settled`).not.toHaveAttribute('aria-busy', 'true')
   const extra: { x: number; y: number }[] = []
   const box = (await overlay.boundingBox())!
   for (const covered of options.covers ?? []) {

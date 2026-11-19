@@ -16,7 +16,6 @@ import PublicShowcasePage from './PublicShowcasePage.vue'
 
 const TOKEN = 'shr_' + 'a'.repeat(43)
 const page = (over: Partial<PublicProjectResource> = {}): PublicProjectResource => ({
-  id: 'p1',
   title: 'Costa Norte',
   format: { code: 'series', name: null },
   genre: { code: null, name: 'Coastal noir' },

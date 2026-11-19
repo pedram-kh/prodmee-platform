@@ -1,6 +1,8 @@
 <?php
 
+use App\Domain\Platform\Services\Files;
 use App\Domain\Slate\Services\PublicPages;
+use App\Domain\Tenancy\Actions\CompanyLogo;
 use App\Domain\Tenancy\Enums\CompanyStatus;
 use App\Support\Tenancy\CompanyMismatch;
 use Illuminate\Log\Events\MessageLogged;
@@ -8,8 +10,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 
+use function Pest\Laravel\freezeTime;
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
+use function Pest\Laravel\travel;
 
 /*
 | The client's page for a shared project (P2-04, X6b, setter S8, DA-T5, DA-T7, DA-T8, DA-T10, D-A1–D-A5,
@@ -17,7 +21,7 @@ use function Pest\Laravel\postJson;
 | the headers, the view count, and the token never in a log.
 */
 
-const PUBLIC_PROJECT_KEYS = ['id', 'title', 'format', 'genre', 'tagline', 'logline', 'concept', 'whyNow', 'references', 'participants', 'language', 'episodes', 'territory', 'packaging', 'cover', 'documents', 'company'];
+const PUBLIC_PROJECT_KEYS = ['title', 'format', 'genre', 'tagline', 'logline', 'concept', 'whyNow', 'references', 'participants', 'language', 'episodes', 'territory', 'packaging', 'cover', 'documents', 'company'];
 
 beforeEach(fn () => RateLimiter::clear('public-share-miss:127.0.0.1'));
 
@@ -37,7 +41,8 @@ test('D-A1, DA-T10: the page has exactly the allowlisted keys; no stage, origin,
         ->and($r->json('data.company'))->toBe(['name' => 'Gullio Films', 'logo' => null])
         ->and($r->json('data.documents'))->toBe([]);
     $body = (string) $r->getContent();
-    foreach (['Secret notes', 'development', '10_20m', $member->email, $member->id, $acme->id] as $hidden) {
+    // R1 (re-walk): not the project's id either.
+    foreach (['Secret notes', 'development', '10_20m', $member->email, $member->id, $acme->id, $project->id] as $hidden) {
         expect($body)->not->toContain($hidden);
     }
 });
@@ -159,4 +164,70 @@ test('D-A2: the token is never written to a log, even when a page fails', functi
     postJson("/api/v1/public/share/{$token}/documents/".str_repeat('0', 8).'-0000-0000-0000-000000000000/url')->assertNotFound();
 
     expect(implode("\n", $logged))->not->toContain(substr($token, 4));
+});
+
+test('R3: the company block is exactly its name and its logo, with a logo as well as without', function () {
+    freezeTime();
+    $acme = makeCompany(['name' => 'Gullio Films']);
+    $logo = withLogo($acme);
+    [, $token] = makeShareLink(makeProject($acme));
+
+    $r = getJson('/api/v1/public/share/'.$token)->assertOk();
+    $base = 'company-files/'.$acme->id.'/'.$logo->id;
+    expect(array_keys((array) $r->json('data.company')))->toBe(['name', 'logo'])
+        ->and(array_keys((array) $r->json('data.company.logo')))->toBe(['sm', 'lg'])
+        ->and($r->json('data.company'))->toBe([
+            'name' => 'Gullio Films',
+            'logo' => CompanyLogo::urlsOf(app(Files::class), $acme->id, $logo->id)?->toArray(),
+        ])
+        ->and(jsonString($r, 'data.company.logo.sm'))->toContain($base.'/sm.webp')
+        ->and(jsonString($r, 'data.company.logo.lg'))->toContain($base.'/lg.webp');
+});
+
+/*
+| R2 (re-walk): only a page that is shown counts a view. An unavailable link and both kinds of 429
+| leave view_count and last_viewed_at untouched.
+*/
+$viewed = fn (string $id) => (array) DB::table('project_share_links')->where('id', $id)->first(['view_count', 'last_viewed_at']);
+
+test('R2: unavailable links (revoked, expired, archived project, suspended company) count no view', function () use ($viewed) {
+    $acme = makeCompany();
+    [$revoked, $revokedToken] = makeShareLink(makeProject($acme), ['revoked_at' => now()]);
+    [$expired, $expiredToken] = makeShareLink(makeProject($acme), ['expires_at' => now()->subSecond()]);
+    $archivedProject = makeProject($acme);
+    [$archived, $archivedToken] = makeShareLink($archivedProject);
+    inCompany($acme, fn () => $archivedProject->delete());
+    $other = makeCompany();
+    [$suspended, $suspendedToken] = makeShareLink(makeProject($other));
+    DB::table('companies')->where('id', $other->id)->update(['status' => CompanyStatus::Suspended->value]);
+
+    foreach ([$revokedToken, $expiredToken, $archivedToken, $suspendedToken] as $token) {
+        getJson('/api/v1/public/share/'.$token)->assertNotFound();
+    }
+    foreach ([$revoked, $expired, $archived, $suspended] as $link) {
+        expect($viewed($link->id))->toBe(['view_count' => 0, 'last_viewed_at' => null]);
+    }
+});
+
+test('R2: a request refused by the miss limiter (429) counts no view', function () use ($viewed) {
+    [$link, $token] = makeShareLink(makeProject(makeCompany()));
+    for ($i = 0; $i < 20; $i++) {
+        getJson('/api/v1/public/share/shr_'.str_repeat('m', 43))->assertNotFound();
+    }
+    getJson('/api/v1/public/share/'.$token)->assertStatus(429);
+    expect($viewed($link->id))->toBe(['view_count' => 0, 'last_viewed_at' => null]);
+});
+
+test('R2: a request refused by the per-minute limiter (the 61st) counts no view', function () use ($viewed) {
+    freezeTime();
+    [$link, $token] = makeShareLink(makeProject(makeCompany()));
+    for ($i = 0; $i < 60; $i++) {
+        getJson('/api/v1/public/share/'.$token)->assertOk();
+    }
+    $after60 = $viewed($link->id);
+    expect($after60['view_count'])->toBe(60)->and($after60['last_viewed_at'])->not->toBeNull();
+
+    travel(1)->seconds();
+    getJson('/api/v1/public/share/'.$token)->assertStatus(429);
+    expect($viewed($link->id))->toBe($after60);
 });

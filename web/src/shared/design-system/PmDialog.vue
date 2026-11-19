@@ -17,11 +17,19 @@ import PmIcon from './PmIcon.vue'
  * Modal dialog (Reka UI: focus trapped, Escape and the scrim close, focus returns to the opener).
  * The prototype's look (lines 628-643): card, 3px red top bar, head, body, foot; a full-screen
  * sheet at phone width.
+ * `busy` (P2-04 re-walk STOP): the dialog is not ready for input yet (its lists are loading);
+ * it is marked aria-busy, so assistive tech and the e2e helper wait for it to settle.
  */
 const open = defineModel<boolean>('open', { required: true })
 const props = withDefaults(
-  defineProps<{ title: string; description?: string; size?: 'md' | 'sm'; initialFocus?: string }>(),
-  { description: undefined, size: 'md', initialFocus: undefined },
+  defineProps<{
+    title: string
+    description?: string
+    size?: 'md' | 'sm'
+    initialFocus?: string
+    busy?: boolean
+  }>(),
+  { description: undefined, size: 'md', initialFocus: undefined, busy: false },
 )
 
 /** Focus a chosen element when the dialog opens (a CSS selector inside it), not the first one. */
@@ -45,6 +53,7 @@ const { t } = useI18n()
       <DialogContent
         class="pm-dialog"
         :class="`pm-dialog--${size}`"
+        :aria-busy="busy ? 'true' : undefined"
         @open-auto-focus="onOpenAutoFocus"
       >
         <header class="pm-dialog__head">

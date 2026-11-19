@@ -1,10 +1,14 @@
 <?php
 
+use App\Domain\Platform\Services\Files;
+use App\Domain\Tenancy\Actions\CompanyLogo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
+use function Pest\Laravel\freezeTime;
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
+use function Pest\Laravel\travel;
 
 /*
 | A client's showcase pages (P2-04, X6b, DA-T5, D-A1, D-A3, D-A4, QA8, QA10, C1): the exact keys, the
@@ -91,4 +95,60 @@ test('D-A4: expired, deleted, all projects archived, or a suspended company: the
         $bodies[] = getJson('/api/v1/public/showcase/'.$token)->assertNotFound()->json();
     }
     expect(array_unique(array_map('json_encode', $bodies)))->toHaveCount(1);
+});
+
+test('R3: the showcase\'s company block is exactly its name and its logo, with a logo as well', function () {
+    freezeTime();
+    $acme = makeCompany(['name' => 'Gullio Films']);
+    $logo = withLogo($acme);
+    [, $token] = makeShowcase($acme, [makeProject($acme)]);
+
+    $r = getJson('/api/v1/public/showcase/'.$token)->assertOk();
+    expect(array_keys((array) $r->json('data.company.logo')))->toBe(['sm', 'lg'])
+        ->and($r->json('data.company'))->toBe([
+            'name' => 'Gullio Films',
+            'logo' => CompanyLogo::urlsOf(app(Files::class), $acme->id, $logo->id)?->toArray(),
+        ])
+        ->and(jsonString($r, 'data.company.logo.sm'))->toContain('company-files/'.$acme->id.'/'.$logo->id.'/sm.webp');
+});
+
+test('R2: an unavailable showcase project page and both kinds of 429 count no view', function () {
+    $viewed = fn (string $id) => (array) DB::table('showcases')->where('id', $id)->first(['view_count', 'last_viewed_at']);
+    $acme = makeCompany();
+    $project = makeProject($acme);
+    $outside = makeProject($acme);
+    [$showcase, $token] = makeShowcase($acme, [$project]);
+    getJson('/api/v1/public/showcase/'.$token)->assertOk();
+    $once = $viewed($showcase->id);
+    expect($once['view_count'])->toBe(1)->and($once['last_viewed_at'])->not->toBeNull();
+
+    // A project page, shown or unavailable, is never a view.
+    travel(1)->seconds();
+    getJson("/api/v1/public/showcase/{$token}/projects/{$project->id}")->assertOk();
+    getJson("/api/v1/public/showcase/{$token}/projects/{$outside->id}")->assertNotFound();
+    expect($viewed($showcase->id))->toBe($once);
+
+    // The miss limiter's 429 (the unavailable project page above was one miss; start again at 0).
+    RateLimiter::clear('public-share-miss:127.0.0.1');
+    for ($i = 0; $i < 20; $i++) {
+        getJson('/api/v1/public/showcase/sc_'.str_repeat('m', 43))->assertNotFound();
+    }
+    getJson('/api/v1/public/showcase/'.$token)->assertStatus(429);
+    expect($viewed($showcase->id))->toBe($once);
+
+    // The per-minute limiter's 429 (the 61st request from one address in a minute): a new minute,
+    // then 60 project pages.
+    RateLimiter::clear('public-share-miss:127.0.0.1');
+    travel(61)->seconds();
+    for ($i = 0; $i < 60; $i++) {
+        getJson("/api/v1/public/showcase/{$token}/projects/{$project->id}")->assertOk();
+    }
+    getJson('/api/v1/public/showcase/'.$token)->assertStatus(429);
+    expect($viewed($showcase->id))->toBe($once);
+
+    // Its only project archived (a new minute): the showcase is unavailable, and not counted.
+    travel(61)->seconds();
+    inCompany($acme, fn () => $project->delete());
+    getJson('/api/v1/public/showcase/'.$token)->assertNotFound();
+    expect($viewed($showcase->id))->toBe($once);
 });

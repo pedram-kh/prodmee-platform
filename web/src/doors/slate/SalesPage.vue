@@ -42,10 +42,11 @@ import ShowcasesPanel from './ShowcasesPanel.vue'
  * - F2: the page fills the viewport (route meta `fill`) and the board takes the height left; the
  *   buyers and showcases tabs scroll inside themselves.
  * - F3: the filters are the Board's filter bar (FilterBar): side by side, Clear, "N shown".
- * - F4: each tab's primary action (New pitch, New buyer, New showcase) is the header's button, in
- *   the same place on every tab, as New project on the Board; an empty tab repeats it under its text.
  * - F5: the header's count follows the tab.
  * - F6: the filters are searchable (PmCombobox), for a company with a hundred projects.
+ * Re-walk G1: one add button per tab (New pitch, New buyer, New showcase), on the tab row at the
+ * right (PmTabs #actions), the same place on every tab, empty or not. The top bar keeps the title
+ * and the count; the "No … yet" texts have no button of their own.
  */
 const STATUSES = ['preparing', 'sent', 'in_review', 'negotiation', 'closed', 'passed']
 const { t } = useI18n()
@@ -159,7 +160,9 @@ const count = computed(() => {
 
 <template>
   <div class="sales">
-    <PmPageHeader :title="t('sales.title')" :count="count">
+    <PmPageHeader :title="t('sales.title')" :count="count" />
+    <PmSkeleton v-if="loading && !loaded" :lines="4" />
+    <PmTabs v-else v-model="tab" :tabs="tabs" :label="t('sales.title')" fill>
       <template #actions>
         <PmButton
           v-if="tab === 'pipeline'"
@@ -188,9 +191,6 @@ const count = computed(() => {
           >{{ t('showcases.new') }}</PmButton
         >
       </template>
-    </PmPageHeader>
-    <PmSkeleton v-if="loading && !loaded" :lines="4" />
-    <PmTabs v-else v-model="tab" :tabs="tabs" :label="t('sales.title')" fill>
       <template #pipeline>
         <div class="sales__pane">
           <FilterBar
@@ -219,14 +219,6 @@ const count = computed(() => {
               <p class="sales__hintTitle">{{ t('sales.emptyTitle') }}</p>
               <p class="sales__hintBody">{{ t('sales.emptyText') }}</p>
             </div>
-            <PmButton
-              variant="primary"
-              :icon="Plus"
-              :disabled="projects.length === 0"
-              data-test="new-pitch-empty"
-              @click="openPitch(null)"
-              >{{ t('sales.pitch.new') }}</PmButton
-            >
           </div>
           <SalesBoard
             :pitches="shown"
@@ -244,15 +236,7 @@ const count = computed(() => {
             :title="t('sales.buyers.emptyTitle')"
             :text="t('sales.buyers.emptyText')"
             data-test="buyers-empty"
-          >
-            <PmButton
-              variant="primary"
-              :icon="Plus"
-              data-test="new-buyer-empty"
-              @click="openBuyer(null)"
-              >{{ t('sales.buyers.new') }}</PmButton
-            >
-          </PmEmptyState>
+          />
           <ul v-else class="buyers" data-test="buyers-list">
             <li v-for="buyer in buyers" :key="buyer.id" class="buyer" :data-buyer="buyer.id">
               <button

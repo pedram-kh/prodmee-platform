@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Slate\Models\Buyer;
 use App\Domain\Slate\Models\Pitch;
 use App\Domain\Slate\Models\Project;
@@ -9,6 +10,7 @@ use App\Domain\Slate\Models\Showcase;
 use App\Domain\Slate\Models\ShowcaseProject;
 use App\Domain\Slate\Services\ShareTokens;
 use App\Domain\Tenancy\Models\Company;
+use Illuminate\Support\Str;
 
 /*
 | Test builders for P2-04: buyers, pitches, share links and showcases, written directly inside
@@ -80,4 +82,25 @@ function projectDocument(Project $project, string $collection, ?Company $addedAs
         'project_id' => $project->id, 'file_id' => $file->id, 'collection' => $collection, 'position' => 1,
         'added_as_company_id' => $addedAs?->id,
     ]));
+}
+
+/**
+ * Gives a company a ready logo (P2-04 re-walk R3): its file row and companies.logo_file_id. The
+ * public pages sign the logo's URLs by key convention, so no object is needed.
+ */
+function withLogo(Company $company): CompanyFile
+{
+    $owner = memberOf($company, 'owner');
+    $file = inCompany($company, function () use ($company, $owner) {
+        $id = (string) Str::uuid7();
+        $file = new CompanyFile(['collection' => 'company_logo', 'declared_type' => 'image/png', 'declared_bytes' => 10,
+            's3_key' => CompanyFile::baseKey('company', $company->id, $id), 'uploaded_by' => $owner->id]);
+        $file->id = $id;
+        $file->forceFill(['status' => 'ready', 'meta' => ['variants' => ['lg', 'sm']]])->save();
+
+        return $file;
+    });
+    Company::query()->whereKey($company->id)->update(['logo_file_id' => $file->id]);
+
+    return $file;
 }

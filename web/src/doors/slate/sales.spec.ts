@@ -141,7 +141,7 @@ describe('SalesPage', () => {
     await expectNoA11yViolations(document.body)
   })
 
-  it('F1: with no pitch the six columns still show, under a hint with New pitch (F4)', async () => {
+  it('F1, G1: with no pitch the six columns still show, under a hint with no button of its own', async () => {
     vi.mocked(api.v1PitchesIndex).mockResolvedValue(reply(200, { data: [] }))
     const wrapper = await mountAs('owner')
 
@@ -149,7 +149,9 @@ describe('SalesPage', () => {
     expect(wrapper.findAll('[data-test="sales-col-empty"]')).toHaveLength(6)
     const hint = wrapper.get('[data-test="sales-empty"]')
     expect(hint.text()).toContain('No pitches yet')
-    await hint.get('[data-test="new-pitch-empty"]').trigger('click')
+    // Re-walk G1: the one add button is on the tab row, empty or not.
+    expect(hint.find('button').exists()).toBe(false)
+    await wrapper.get('[data-test="tabs-actions"] [data-test="new-pitch"]').trigger('click')
     await flushPromises()
     expect(document.querySelector('[role="dialog"]')).not.toBeNull()
     await expectNoA11yViolations(document.body)
@@ -183,32 +185,52 @@ describe('SalesPage', () => {
     expect((input.element as HTMLInputElement).value).toBe('All projects')
   })
 
-  it('F4, F5: the header button and count follow the tab, in the same place', async () => {
+  it('G1, F5: one add button per tab on the tab row; the top bar has the title and the count only', async () => {
     vi.mocked(api.v1ShowcasesIndex).mockResolvedValue(reply(200, { data: [] }))
+    vi.mocked(api.v1BuyersIndex).mockResolvedValue(reply(200, { data: [] }))
     const wrapper = await mountAs('owner')
-    const header = () => wrapper.get('.pm-page-header, header')
+    const header = () => wrapper.get('.pm-page-header')
+    const row = () => wrapper.get('[data-test="tabs-actions"]')
     const tabs = () => wrapper.findAll('[role="tab"]')
+    // The tab row holds the tab list and, after it, the add button.
+    expect(row().element.previousElementSibling?.getAttribute('role')).toBe('tablist')
+    expect(header().find('button').exists()).toBe(false)
     expect(header().text()).toContain('1 pitch')
-    expect(header().find('[data-test="new-pitch"]').exists()).toBe(true)
+    expect(
+      row()
+        .findAll('button')
+        .map((b) => b.attributes('data-test')),
+    ).toEqual(['new-pitch'])
 
     ;(tabs()[0]?.element as HTMLElement).focus()
     await tabs()[0]?.trigger('keydown', { key: 'ArrowRight' })
     await flushPromises()
-    expect(header().text()).toContain('1 buyer')
-    expect(header().find('[data-test="new-buyer"]').exists()).toBe(true)
-    expect(header().find('[data-test="new-pitch"]').exists()).toBe(false)
+    expect(header().text()).toContain('0 buyers')
+    expect(header().find('button').exists()).toBe(false)
+    expect(
+      row()
+        .findAll('button')
+        .map((b) => b.attributes('data-test')),
+    ).toEqual(['new-buyer'])
+    // The empty tab keeps its text, without a button of its own.
+    const buyersEmpty = wrapper.get('[data-test="buyers-empty"]')
+    expect(buyersEmpty.text()).toContain('No buyers yet')
+    expect(buyersEmpty.find('button').exists()).toBe(false)
 
     await tabs()[1]?.trigger('keydown', { key: 'ArrowRight' })
     await flushPromises()
     expect(header().text()).toContain('0 showcases')
-    expect(header().find('[data-test="new-showcase"]').exists()).toBe(true)
-    // The empty tab repeats it under its text.
     expect(
-      wrapper.find('[data-test="showcases-empty"] [data-test="new-showcase-empty"]').exists(),
-    ).toBe(true)
-    await header().get('[data-test="new-showcase"]').trigger('click')
+      row()
+        .findAll('button')
+        .map((b) => b.attributes('data-test')),
+    ).toEqual(['new-showcase'])
+    expect(wrapper.get('[data-test="showcases-empty"]').find('button').exists()).toBe(false)
+    expect(wrapper.findAll('button[data-test^="new-"]')).toHaveLength(1)
+    await row().get('[data-test="new-showcase"]').trigger('click')
     await flushPromises()
     expect(document.querySelector('[data-test="showcase-title"]')).not.toBeNull()
+    await expectNoA11yViolations(document.body)
   })
 
   it('an external is sent home and never loads sales', async () => {

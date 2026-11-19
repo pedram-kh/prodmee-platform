@@ -499,3 +499,42 @@ test('the board fills the viewport: eight columns at 1920 px, columns to the bot
   await page.unroute('**/api/v1/projects?*')
   await checks.assertClean()
 })
+
+test('New project: Create pressed before the format list arrives waits for it, then creates (P2-04 re-walk STOP)', async ({
+  page,
+}, info) => {
+  // The failing run (slate-coproduction, board run 3): /slate/meta answered 150 ms after the page
+  // loaded and Create was pressed before it; the empty, required Formato select made the browser
+  // refuse the form. Here the list is held back 1.5 s and Create is pressed at once.
+  const run = readRun()
+  const checks = guard(page)
+  await chooseAcme(page, String(info.project.metadata.locale) === 'es')
+  let metaAt = 0
+  await page.route('**/api/v1/slate/meta', async (route) => {
+    const response = await route.fetch()
+    await new Promise((r) => setTimeout(r, 1500))
+    metaAt = Date.now()
+    await route.fulfill({ response })
+  })
+  const posts: number[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && new URL(r.url()).pathname === '/api/v1/projects') {
+      posts.push(Date.now())
+    }
+  })
+  await page.goto('/slate')
+  await page.getByTestId('new-project').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  // Not settled yet: busy, and Create cannot be pressed.
+  await expect(dialog).toHaveAttribute('aria-busy', 'true')
+  await expect(page.getByTestId('new-create')).toBeDisabled()
+  await page.getByTestId('new-title').fill(`Early create ${info.project.name} ${run.id}`)
+  await page.getByTestId('new-create').click()
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/)
+  expect(posts).toHaveLength(1)
+  expect(metaAt).toBeGreaterThan(0)
+  expect(posts[0]!).toBeGreaterThanOrEqual(metaAt)
+  await page.unroute('**/api/v1/slate/meta')
+  await checks.assertClean()
+})

@@ -84,9 +84,9 @@ describe('ShowcasesPanel', () => {
     vi.mocked(api.v1ShowcasesStore).mockResolvedValue(reply(201, { data: showcase() }))
     const wrapper = await mountPanel()
     expect(wrapper.find('[data-test="showcases-empty"]').exists()).toBe(true)
-
-    // Walk F4: the empty list's own button (the page header has the other).
-    await wrapper.get('[data-test="new-showcase-empty"]').trigger('click')
+    // Re-walk G1: the empty list has no button; the page's tab row opens the dialog by edit(null).
+    expect(wrapper.get('[data-test="showcases-empty"]').find('button').exists()).toBe(false)
+    ;(wrapper.vm as unknown as { edit: (s: null) => void }).edit(null)
     await flushPromises()
     const title = document.body.querySelector('[data-test="showcase-title"]') as HTMLInputElement
     title.value = 'Q4 slate'

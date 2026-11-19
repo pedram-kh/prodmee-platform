@@ -5,7 +5,7 @@
 // the public API carry no token and no X-Company, and the company list is never asked for (C3); a
 // new link stops the old one. A showcase with two projects opens signed out, card by card.
 // Desktop in English, phone in Spanish; every page checked with axe.
-import type { Locator, Page, Request } from '@playwright/test'
+import type { Locator, Page, Request, TestInfo } from '@playwright/test'
 
 import {
   expect,
@@ -311,6 +311,83 @@ test('share: the client sees the one-pager signed out and signed in, documents o
   await checks.assertClean()
 })
 
+/**
+ * Re-walk G1: on each of the three tabs, one add button, on the tab row at the right, in the same
+ * place on every tab; the top bar has the title and the count only; at 375 px the button is on
+ * screen with no sideways scroll. Takes the screenshots of the three tabs (desktop or phone).
+ */
+async function addButtons(
+  page: Page,
+  info: TestInfo,
+  width: number,
+  state: 'empty' | 'data',
+  counts: (string | RegExp)[],
+): Promise<void> {
+  const tabs = [
+    { tab: 'Pipeline', button: 'new-pitch', shot: 'pipeline' },
+    { tab: 'Buyers', button: 'new-buyer', shot: 'buyers' },
+    { tab: 'Showcases', button: 'new-showcase', shot: 'showcases' },
+  ]
+  const number = {
+    empty: { pipeline: 66, buyers: 67, showcases: 68 },
+    data: { pipeline: 69, buyers: 70, showcases: 71 },
+  }
+  const boxes = []
+  for (const [i, t] of tabs.entries()) {
+    const what = `${width} ${state} ${t.tab}`
+    await page.getByRole('tab', { name: t.tab }).click()
+    await expect(page.getByRole('tab', { name: t.tab })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.pm-page-header__count')).toHaveText(counts[i]!)
+    await expect(
+      page.locator('.pm-page-header').getByRole('button'),
+      `${what}: none in the top bar`,
+    ).toHaveCount(0)
+    const row = page.getByTestId('tabs-actions')
+    await expect(row.getByRole('button'), `${what}: one add button`).toHaveCount(1)
+    await expect(row.getByTestId(t.button)).toBeVisible()
+    await expect(
+      page.locator('main button[data-test^="new-"]'),
+      `${what}: no other add button`,
+    ).toHaveCount(1)
+    const button = (await row.getByTestId(t.button).boundingBox())!
+    const list = (await page.getByRole('tablist').boundingBox())!
+    expect(button.x, `${what}: on screen`).toBeGreaterThanOrEqual(0)
+    expect(button.x + button.width, `${what}: on screen`).toBeLessThanOrEqual(width)
+    expect(await noHorizontalScroll(page), `${what}: no sideways scroll`).toBe(true)
+    if (width >= 1280) {
+      // The same row as the tabs, right-aligned to the page's content.
+      expect(
+        Math.abs(button.y + button.height / 2 - (list.y + list.height / 2)),
+        `${what}: on the tab row`,
+      ).toBeLessThan(2)
+      const main = (await page.locator('.sales').boundingBox())!
+      expect(
+        Math.abs(button.x + button.width - (main.x + main.width)),
+        `${what}: at the right`,
+      ).toBeLessThan(2)
+    } else {
+      // Narrow: it wraps under the tabs, still at the right, above the tab's content.
+      expect(button.y, `${what}: under the tabs`).toBeGreaterThanOrEqual(list.y + list.height - 1)
+    }
+    boxes.push(button)
+    await expectAccessible(page)
+    await shot(page, info, `${number[state][t.shot as 'pipeline']}-sales-${t.shot}-${state}`, {
+      project: width < 768 ? 'phone' : 'desktop',
+      locale: String(info.project.metadata.locale),
+    })
+  }
+  for (const box of boxes.slice(1)) {
+    expect(
+      Math.abs(box.y - boxes[0]!.y),
+      `${width} ${state}: the same line on every tab`,
+    ).toBeLessThan(2)
+    expect(
+      Math.abs(box.x + box.width - (boxes[0]!.x + boxes[0]!.width)),
+      `${width} ${state}: the same right edge on every tab`,
+    ).toBeLessThan(2)
+  }
+}
+
 test('the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5)', async ({
   page,
 }, info) => {
@@ -328,39 +405,22 @@ test('the sales board fills the viewport as the project Board does; the three ta
       route.request().method() === 'GET' ? route.fulfill({ json: { data: [] } }) : route.fallback(),
     )
   }
-  await page.goto('/sales')
-  // F1: six columns, each "— Empty —", under the hint and its New pitch (F4).
-  await expect(page.locator('section[data-test^="sales-col-"]')).toHaveCount(6)
-  await expect(page.getByTestId('sales-col-empty')).toHaveCount(6)
-  await expect(page.getByTestId('sales-empty').getByTestId('new-pitch-empty')).toBeVisible()
-  await expect(page.locator('.pm-page-header__count')).toHaveText('0 pitches')
-  await expectAccessible(page)
-  await shot(page, info, '66-sales-pipeline-empty')
-  // F4, F5: the same button place and the count of each tab.
-  const action = async (testId: string, count: string) => {
-    const button = page.getByTestId(testId)
-    await expect(button).toBeVisible()
-    await expect(page.locator('.pm-page-header__count')).toHaveText(count)
-    return (await button.boundingBox())!
+  // F1 and re-walk G1, at a desktop and a phone width: six empty columns under the hint, which
+  // has no button; one add button per tab on the tab row.
+  for (const [width, height] of [
+    [1280, 800],
+    [375, 812],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/sales')
+    await expect(page.locator('section[data-test^="sales-col-"]')).toHaveCount(6)
+    await expect(page.getByTestId('sales-col-empty')).toHaveCount(6)
+    await expect(page.getByTestId('sales-empty')).toContainText('No pitches yet')
+    await expect(page.getByTestId('sales-empty').getByRole('button')).toHaveCount(0)
+    await expect(page.getByTestId('buyers-empty').getByRole('button')).toHaveCount(0)
+    await addButtons(page, info, width, 'empty', ['0 pitches', '0 buyers', '0 showcases'])
   }
-  const pipelineButton = await action('new-pitch', '0 pitches')
-  await page.getByRole('tab', { name: 'Buyers' }).click()
-  const buyersButton = await action('new-buyer', '0 buyers')
-  await expect(page.getByTestId('buyers-empty').getByTestId('new-buyer-empty')).toBeVisible()
-  await expectAccessible(page)
-  await shot(page, info, '67-sales-buyers-empty')
-  await page.getByRole('tab', { name: 'Showcases' }).click()
-  const showcasesButton = await action('new-showcase', '0 showcases')
-  await expect(page.getByTestId('showcases-empty').getByTestId('new-showcase-empty')).toBeVisible()
-  await expectAccessible(page)
-  await shot(page, info, '68-sales-showcases-empty')
-  for (const box of [buyersButton, showcasesButton]) {
-    expect(Math.abs(box.y - pipelineButton.y), 'the action stays on the same line').toBeLessThan(2)
-    expect(
-      Math.abs(box.x + box.width - (pipelineButton.x + pipelineButton.width)),
-      'the action ends at the same place',
-    ).toBeLessThan(2)
-  }
+  await page.setViewportSize({ width: 1280, height: 800 })
   for (const path of ['pitches', 'buyers', 'showcases']) await page.unroute(`**/api/v1/${path}`)
 
   // Thirty pitches in Sent: one project, thirty buyers, through the API with this sign-in.
@@ -472,10 +532,6 @@ test('the sales board fills the viewport as the project Board does; the three ta
       expect(Math.abs(project.y - buyer.y), `${what}: filters in one row`).toBeLessThan(1)
       expect(project.width, `${what}: as wide as its content`).toBeLessThan(width / 3)
     }
-    if (width === 1440) {
-      await expectAccessible(page)
-      await shot(page, info, '69-sales-pipeline-data')
-    }
   }
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/sales')
@@ -484,11 +540,15 @@ test('the sales board fills the viewport as the project Board does; the three ta
   // The buyers tab scrolls inside the filled page.
   const list = page.getByTestId('buyers-scroll')
   expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
-  await expectAccessible(page)
-  await shot(page, info, '70-sales-buyers-data')
-  await page.getByRole('tab', { name: 'Showcases' }).click()
-  await expect(page.locator('.pm-page-header__count')).toHaveText(/\d+ showcases?/)
-  await expectAccessible(page)
-  await shot(page, info, '71-sales-showcases-data')
+  // Re-walk G1 with data, at a desktop and a phone width.
+  for (const [width, height] of [
+    [1440, 900],
+    [375, 812],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/sales')
+    await expect(page.getByTestId('sales-col-sent').getByTestId('pitch-card').first()).toBeVisible()
+    await addButtons(page, info, width, 'data', [/\d+ pitches/, /\d+ buyers/, /\d+ showcases?/])
+  }
   await checks.assertClean()
 })

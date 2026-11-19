@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { Copy, ExternalLink, Pencil, Plus, RefreshCw, Trash2 } from '@lucide/vue'
+import { Copy, ExternalLink, Pencil, RefreshCw, Trash2 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import {
@@ -27,10 +27,11 @@ import ShowcaseDialog from './ShowcaseDialog.vue'
  * its projects, whether documents are shared, the expiry, the views; copy, preview, edit, a new
  * link (the old stops at once) and delete. A member sees only showcases whose projects they all
  * see (DA-T14, the server's list).
- * Walk F4, F5: "New showcase" is the Sales page's header button (as New pitch and New buyer), which
- * calls `edit(null)`; an empty list repeats it under its text. The page's count comes from `count`.
+ * Walk F5, re-walk G1: "New showcase" is the Sales page's add button on the tab row (as New pitch
+ * and New buyer), which calls `edit(null)`; the empty list has its text only. The page's count
+ * comes from `count`.
  */
-const props = defineProps<{ projects: ProjectResource[] }>()
+defineProps<{ projects: ProjectResource[] }>()
 const emit = defineEmits<{ count: [count: number] }>()
 const { t, locale } = useI18n()
 const toast = useToast()
@@ -118,16 +119,7 @@ defineExpose({ edit })
       :title="t('showcases.emptyTitle')"
       :text="t('showcases.emptyText')"
       data-test="showcases-empty"
-    >
-      <PmButton
-        variant="primary"
-        :icon="Plus"
-        :disabled="props.projects.length === 0"
-        data-test="new-showcase-empty"
-        @click="edit(null)"
-        >{{ t('showcases.new') }}</PmButton
-      >
-    </PmEmptyState>
+    />
     <ul v-else class="showcases__list" data-test="showcases-list">
       <li v-for="s in showcases" :key="s.id" class="showcase" :data-showcase="s.id">
         <div class="showcase__text">

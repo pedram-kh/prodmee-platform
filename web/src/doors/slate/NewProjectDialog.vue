@@ -21,6 +21,9 @@ import { useChoiceOptions } from './useChoiceOptions'
 /*
  * New project (prototype openNew / createProject, 1797-1827): title (required), logline, format,
  * genre, origin, budget, in a dialog. It starts at Idea and opens the project's page (P6 = A).
+ * P2-04 re-walk STOP: the format list comes from /slate/meta. Until it has arrived the required
+ * Formato select is empty, and a Create pressed then was refused by the browser's own check (no
+ * request, focus moved to Formato). So Create waits for the lists, and the dialog says it is busy.
  */
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
@@ -30,6 +33,7 @@ const fields = useFieldErrors()
 const labels = useSlateLabels()
 const choices = useChoiceOptions()
 const saving = ref(false)
+const ready = choices.ready
 const form = reactive({
   title: '',
   logline: '',
@@ -65,6 +69,7 @@ const budgets = computed<SelectOption[]>(() => [
 ])
 
 async function create(): Promise<void> {
+  if (!ready.value) return
   saving.value = true
   fields.clear()
   const body = {
@@ -94,6 +99,7 @@ async function create(): Promise<void> {
     :title="t('slate.project.new')"
     :description="t('slate.project.newHint')"
     initial-focus="[data-test='new-title']"
+    :busy="!ready"
   >
     <form class="new" data-test="new-project-form" @submit.prevent="create">
       <PmField :label="t('slate.project.fields.title')" :error="fields.error('title')" required>
@@ -122,9 +128,13 @@ async function create(): Promise<void> {
       </div>
       <div class="new__actions">
         <PmButton variant="ghost" @click="open = false">{{ t('ui.cancel') }}</PmButton>
-        <PmButton type="submit" variant="primary" :loading="saving" data-test="new-create">{{
-          t('slate.project.create')
-        }}</PmButton>
+        <PmButton
+          type="submit"
+          variant="primary"
+          :loading="saving || !ready"
+          data-test="new-create"
+          >{{ t('slate.project.create') }}</PmButton
+        >
       </div>
     </form>
   </PmDialog>
