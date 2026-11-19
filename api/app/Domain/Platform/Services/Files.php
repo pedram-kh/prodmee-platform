@@ -5,6 +5,7 @@ namespace App\Domain\Platform\Services;
 use App\Domain\Platform\Actions\ConfirmUpload;
 use App\Domain\Platform\Actions\FileRows;
 use App\Domain\Platform\Actions\RequestUpload;
+use App\Domain\Platform\Actions\VideoUpload;
 use App\Domain\Platform\Documents\OfficeText;
 use App\Domain\Platform\Enums\FileStatus;
 use App\Domain\Platform\Models\CompanyFile;
@@ -29,6 +30,7 @@ final class Files
         private readonly RequestUpload $request,
         private readonly ConfirmUpload $confirm,
         private readonly ObjectStore $store,
+        private readonly VideoUpload $video,
     ) {}
 
     public function collection(string $name): FileCollection
@@ -42,6 +44,55 @@ final class Files
     public function requestUpload(string $collection, string $type, int $bytes, string $actorId, ?string $originalName = null, array $context = []): UploadTicket
     {
         return ($this->request)($this->collections->get($collection), $type, $bytes, $actorId, $originalName, $context);
+    }
+
+    /** @return list<string> the video types uploaded in parts (P2-05, D-B6) */
+    public function videoTypes(): array
+    {
+        return VideoUpload::types();
+    }
+
+    /** P2-05 (D-B6): start a video upload in parts (the rate limit and the quota first). */
+    public function startVideoUpload(string $collection, string $type, int $bytes, string $actorId, ?string $originalName = null): VideoTicket
+    {
+        return $this->video->start($this->collections->get($collection), $type, $bytes, $actorId, $originalName);
+    }
+
+    /** @return list<array{partNumber: int, url: string}> */
+    public function videoPartUrls(string $collection, string $uploadId, string $actorId, int $from, int $to): array
+    {
+        return $this->video->partUrls($this->collections->get($collection), $uploadId, $actorId, $from, $to);
+    }
+
+    /** @return list<array{partNumber: int, etag: string, size: int}> */
+    public function videoParts(string $collection, string $uploadId, string $actorId): array
+    {
+        return $this->video->parts($this->collections->get($collection), $uploadId, $actorId);
+    }
+
+    /** @param  list<array{partNumber: int, etag: string}>  $parts */
+    public function completeVideoUpload(string $collection, string $uploadId, string $actorId, array $parts): UploadState
+    {
+        return $this->state($this->video->complete($this->collections->get($collection), $uploadId, $actorId, $parts));
+    }
+
+    /**
+     * A playable URL for a ready video the caller read for its audience (P2-05, QB8 = B, PQ3 = A):
+     * inline, its type forced, valid `playback_ttl_seconds`; the page asks again when it expires, and
+     * the access check runs again each time.
+     *
+     * @return array{url: string, expiresAt: string}
+     */
+    public function videoUrl(DocumentFacts $video): array
+    {
+        $ttl = config('prodmee.files.video.playback_ttl_seconds');
+        assert(is_int($ttl));
+        $now = now()->getTimestamp();
+
+        return [
+            'url' => $this->store->signedGet($video->key.'/original', $video->mimeType, 'inline', $now, $ttl),
+            'expiresAt' => now()->addSeconds($ttl)->toIso8601ZuluString(),
+        ];
     }
 
     public function confirmUpload(string $collection, string $uploadId, string $actorId): UploadState

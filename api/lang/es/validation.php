@@ -16,6 +16,12 @@ return [
         'numeric' => 'El campo :attribute no debe ser mayor que :max.',
         'string' => 'El campo :attribute no debe tener más de :max caracteres.',
     ],
+    'gte' => [
+        'array' => 'El campo :attribute debe tener :value elementos o más.',
+        'file' => 'El campo :attribute debe ser mayor o igual a :value kilobytes.',
+        'numeric' => 'El campo :attribute debe ser mayor o igual a :value.',
+        'string' => 'El campo :attribute debe tener :value caracteres o más.',
+    ],
     'min' => [
         'array' => 'El campo :attribute debe tener al menos :min elementos.',
         'file' => 'El campo :attribute debe tener al menos :min kilobytes.',
@@ -42,6 +48,9 @@ return [
 
     'date_format' => 'El campo :attribute debe tener el formato :format.',
     'attributes' => [
+        'parts' => 'partes',
+        'parts.*.partNumber' => 'número de parte',
+        'parts.*.etag' => 'etiqueta de la parte',
         'pinned' => 'fijado',
         'costMinor' => 'coste',
         'detail' => 'detalle',

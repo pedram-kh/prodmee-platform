@@ -61,6 +61,10 @@ return [
             // plans (one current: the pinned one, else the newest).
             'dailies' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
             'shooting_plans' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            // P2-05 (DB-6, QB7 = B, QB8 = B): post-production and delivery take documents (QC reports,
+            // delivery schedules) and videos (MP4 and MOV screeners, uploaded in parts).
+            'post' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'video/mp4', 'video/quicktime'],
+            'delivery' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'video/mp4', 'video/quicktime'],
         ],
         // P2-05: which section of the project page shows which collections. `documents` is the
         // Documents section (and what Sícala, auto-fill and the public pages list by default).
@@ -68,6 +72,8 @@ return [
             'documents' => ['pitch_deck', 'scripts', 'bible', 'budget', 'general'],
             'prepro' => ['prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts'],
             'production' => ['dailies', 'shooting_plans'],
+            'post' => ['post'],
+            'delivery' => ['delivery'],
         ],
         // Production collections: listed newest first, removed by owners and admins only (QB5 = C).
         'dated' => ['dailies', 'shooting_plans'],

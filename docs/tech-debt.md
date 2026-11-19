@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v2.0 · 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -46,10 +46,10 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-055 | The board is not live: another person's move shows after a refresh | open | Phase 5 (Reverb), or user feedback |
 | TD-056 | Native drag and drop is proven in e2e in one browser context only | open | A drag defect reported, or a change to the board's drag code |
 | TD-058 | A partner editing a shared project cannot choose the owner company's own formats or genres | open | A partner asks for it, or the next chunk that touches the edit page's option lists |
-| TD-059 | No total storage quota per company | open | Staging phase (real storage costs), or any company above 20 GB |
 | TD-060 | An expired document link shows the storage's raw XML error | open | Staging phase (a CDN in front of storage; Q-W5 ruled 2026-11-17: wait) |
 | TD-061 | No cost note for large documents in Sícala | open | P2-06, with Sícala's usage screens |
 | TD-062 | A project link does not say which company it belongs to | open | the first chunk that mails a project link (DA-T15) |
+| TD-063 | No full masters: videos stop at 5 GB, no transfer service | open | A company asks to deliver masters through Prodmee, or the Staging phase's storage review |
 
 ## Entry template
 
@@ -318,6 +318,10 @@ a ritual that was skipped, named.
   20 requests per user per hour.
 - Triggered by: the Staging phase (A14), with TD-007 (the bucket's CORS rule).
 - Resolution: a lifecycle rule expiring `incoming` objects after 1 day, proven on staging.
+- **Extended 2026-11-19 (P2-05, D-B6):** videos go up as multipart uploads; parts never completed
+  are billed until aborted. Built now: `files:prune` aborts multipart uploads older than 24 hours
+  (`--dry-run`, `--limit`), tested on the local store. The bucket's own lifecycle rule (incomplete
+  multipart uploads after 1 day) is still the Staging phase's, with this row.
 - Owner: Claude Code
 - Status: open
 
@@ -639,19 +643,6 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-059 — No total storage quota per company
-- Where: `api/app/Domain/Platform` (upload request), `config/prodmee/files.php`
-- What we accepted: 2026-11-16, P2-03 (D16 a, P8 = A). A company's documents are bounded per
-  project (50 MB × 20 per collection × 5 collections = 5 GB) and by the upload rate (20 document
-  upload requests per person per hour; all documents are one storage collection), not in total.
-- Risk: storage cost grows without a ceiling once real storage exists.
-- Mitigation today: no environment exists; the per-project bound and the rate limit.
-- Triggered by: the Staging phase (real storage costs), or any company above 20 GB.
-- Resolution: a quota per company in settings, checked at request time, with the usage shown to
-  owners.
-- Owner: Claude Code
-- Status: open
-
 ### TD-060 — An expired document link shows the storage's raw XML error
 - Where: `web/src/doors/slate/ProjectDocuments.vue` (Open), `Files::documentUrl`; the storage
 - What we accepted: 2026-11-17, P2-03 walk (W5, D5). Open gives the browser a presigned storage
@@ -719,3 +710,16 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
+### TD-063 — No full masters: videos stop at 5 GB, no transfer service
+- Where: `config/prodmee/files.php` (`video`, `type_max_bytes`), the post and delivery sections
+- What we accepted: 2026-11-19, P2-05 (QB7 = B, D-B6). Screeners (MP4 and MOV) of up to 5 GB are
+  uploaded in parts and played in the page. Full masters (ProRes, MXF, DCPs; hundreds of GB) are
+  out: they need a transfer service and storage priced for them.
+- Risk: a company delivers masters outside Prodmee (a viewing link in Delivery points to them).
+- Mitigation today: viewing links in post and delivery; the 5 GB screener path.
+- Triggered by: a company asks to deliver masters through Prodmee, or the Staging phase's storage
+  review.
+- Resolution: a transfer service (or storage-side acceleration) and a masters collection with its
+  own quota and audience.
+- Owner: Claude Code
+- Status: open

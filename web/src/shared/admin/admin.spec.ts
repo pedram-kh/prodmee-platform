@@ -45,6 +45,7 @@ const company = (over: Record<string, unknown> = {}) => ({
   owners: [{ id: 'u1', name: 'Ana García', email: 'ana@acme.test' }],
   usage: { month: '2026-11', totals: {}, byModel: [] },
   flags: [{ flag: 'sicala.enabled', value: true }],
+  storage: { quotaBytes: null, defaultBytes: 50 * 1024 * 1024 * 1024 },
   ...over,
 })
 

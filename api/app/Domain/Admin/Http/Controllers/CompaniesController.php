@@ -37,7 +37,7 @@ final class CompaniesController extends Controller
     /**
      * One company: owners, members, this month's Sícala usage by model, and its flag values.
      *
-     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>, usage: array{month: string, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int, platformCostMicros: int}, byModel: list<array{model: string, calls: int, costMicros: int}>}, flags: list<array{flag: string, value: bool}>}}
+     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>, usage: array{month: string, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int, platformCostMicros: int}, byModel: list<array{model: string, calls: int, costMicros: int}>}, flags: list<array{flag: string, value: bool}>, storage: array{quotaBytes: int|null, defaultBytes: int}}}
      */
     public function show(string $company, PlatformUsage $usage, Flags $flags): JsonResponse
     {
@@ -58,7 +58,25 @@ final class CompaniesController extends Controller
                 'byModel' => array_map(fn (array $r): array => ['model' => $r['model'], 'calls' => $r['calls'], 'costMicros' => $r['costMicros']], $month['rows']),
             ],
             'flags' => $flagValues,
+            // P2-05 (D-B6): the company's own storage quota (null: the platform default).
+            'storage' => $this->companies->storage($found['id']),
         ]]);
+    }
+
+    /**
+     * Set a company's storage quota in gigabytes, or null for the platform default (P2-05, D-B6).
+     * Existing files are kept; only new uploads are refused past it. Needs a fresh second factor.
+     *
+     * @response array{data: array{quotaBytes: int|null, defaultBytes: int}}
+     */
+    public function storageQuota(Request $request, string $company): JsonResponse
+    {
+        $found = $this->companies->find($company) ?? throw new NotFoundHttpException;
+        $request->validate(['gigabytes' => ['present', 'nullable', 'integer', 'min:1', 'max:100000']]);
+        $gigabytes = $request->input('gigabytes');
+        $this->companies->setStorageQuota($found['id'], is_numeric($gigabytes) ? (int) $gigabytes : null, self::actor($request));
+
+        return response()->json(['data' => $this->companies->storage($found['id'])]);
     }
 
     /**

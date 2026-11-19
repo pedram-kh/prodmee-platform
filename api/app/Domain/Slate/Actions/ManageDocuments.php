@@ -7,6 +7,7 @@ use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Platform\Services\Files;
 use App\Domain\Platform\Services\UploadState;
 use App\Domain\Platform\Services\UploadTicket;
+use App\Domain\Platform\Services\VideoTicket;
 use App\Domain\Slate\Exceptions\ProjectArchived;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectDocument;
@@ -35,6 +36,10 @@ final class ManageDocuments
     {
         $this->live($project);
         $this->accepts($collection, $type);
+        // P2-05 (D-B6): a video goes up in parts (startVideo), never through the upload form.
+        if (in_array($type, $this->files->videoTypes(), true)) {
+            throw ValidationException::withMessages(['contentType' => __('slate.validation.document_video_parts')]);
+        }
         $this->room($project, $collection);
 
         return $this->files->requestUpload(ProjectDocuments::FILES, $type, $bytes, $actorId, $name);
@@ -92,6 +97,56 @@ final class ManageDocuments
             $document->forceFill(['position' => $b])->save();
             $neighbour->forceFill(['position' => $a])->save();
             $this->activity->company(ActivityEvent::ProjectDocumentsReordered, $actorId, 'project', $project->id, ['collection' => $document->collection]);
+        });
+    }
+
+    /**
+     * Start a video upload in parts into post or delivery (P2-05, D-B6): the project live, the
+     * collection takes this type, room in it; Platform checks the rate limit and the quota.
+     */
+    public function startVideo(Project $project, string $collection, string $type, int $bytes, ?string $name, string $actorId): VideoTicket
+    {
+        $this->live($project);
+        $this->accepts($collection, $type);
+        if (! in_array($type, $this->files->videoTypes(), true)) {
+            throw ValidationException::withMessages(['contentType' => __('slate.validation.document_type')]);
+        }
+        $this->room($project, $collection);
+
+        return $this->files->startVideoUpload(ProjectDocuments::FILES, $type, $bytes, $actorId, $name);
+    }
+
+    /**
+     * Complete a video upload and add it to the collection (P2-05, D-B6). The parts are joined and
+     * checked first (Platform); the link is made after, so a refusal leaves no link.
+     *
+     * @param  list<array{partNumber: int, etag: string}>  $parts
+     */
+    public function completeVideo(Project $project, string $uploadId, string $collection, ?string $label, array $parts, string $actorId): UploadState
+    {
+        $this->live($project);
+        $declared = $this->files->documents(ProjectDocuments::FILES, [$uploadId])[$uploadId] ?? null;
+        if ($declared === null || $declared->uploadedBy !== $actorId) {
+            throw ValidationException::withMessages(['upload' => __('slate.validation.document_upload')]);
+        }
+        $this->accepts($collection, $declared->mimeType);
+        $this->room($project, $collection);
+        $state = $this->files->completeVideoUpload(ProjectDocuments::FILES, $uploadId, $actorId, $parts);
+
+        return DB::transaction(function () use ($project, $uploadId, $collection, $label, $actorId, $state): UploadState {
+            $position = ProjectDocument::query()->withTrashed()->where('project_id', $project->id)->where('collection', $collection)->max('position');
+            ProjectDocument::query()->create([
+                'project_id' => $project->id,
+                'file_id' => $uploadId,
+                'collection' => $collection,
+                'label' => self::label($label),
+                'position' => (is_numeric($position) ? (int) $position : 0) + 1,
+                'added_by' => $actorId,
+                'added_as_company_id' => $this->current->partnerGrant()?->partnerCompanyId,
+            ]);
+            $this->activity->company(ActivityEvent::ProjectDocumentAdded, $actorId, 'project', $project->id, ['collection' => $collection]);
+
+            return $state;
         });
     }
 

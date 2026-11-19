@@ -59,3 +59,26 @@ export function uploadToStorage(
     xhr.send(body)
   })
 }
+
+/**
+ * PUT one part of a video's multipart upload to its presigned URL (P2-05, D-B6), with `tries`
+ * attempts; resolves to the part's ETag, which the bucket's CORS rule exposes.
+ */
+export async function putPart(
+  url: string,
+  body: Blob,
+  signal: AbortSignal,
+  tries = 3,
+): Promise<string> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, { method: 'PUT', body, signal })
+      const etag = response.headers.get('ETag')
+      if (response.ok && etag) return etag
+      if (attempt >= tries) throw new StorageUploadError(response.status, false)
+    } catch (e) {
+      if (signal.aborted || attempt >= tries) throw e
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500 * attempt))
+  }
+}

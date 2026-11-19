@@ -2,6 +2,22 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-059 — No total storage quota per company
+- Where: `api/app/Domain/Platform` (upload request), `config/prodmee/files.php`
+- What we accepted: 2026-11-16, P2-03 (D16 a, P8 = A). A company's documents are bounded per
+  project (50 MB × 20 per collection × 5 collections = 5 GB) and by the upload rate (20 document
+  upload requests per person per hour; all documents are one storage collection), not in total.
+- Risk: storage cost grows without a ceiling once real storage exists.
+- Mitigation today: no environment exists; the per-project bound and the rate limit.
+- Triggered by: the Staging phase (real storage costs), or any company above 20 GB.
+- Resolution: a quota per company in settings, checked at request time, with the usage shown to
+  owners.
+- Owner: Claude Code
+- Status: **closed 2026-11-19** (P2-05 B-S6, D-B6, C5): a quota per company (50 GB unless a platform
+  admin sets another on the console), checked when an upload is asked for (documents, covers, logos
+  and videos; a partner's upload counts against the owner), the use and what deleted files will free
+  shown to owners and admins in company settings. `StorageQuota`, `VideoTest`.
+
 ### TD-057 — The Sícala panel shows Markdown raw
 - Where: `web/src/shared/sicala/SicalaPanel.vue:313` (a reply is text with `white-space: pre-wrap`)
 - What we accepted: 2026-11-15, P2-02 walk F7 (report only). Since P1-06 S5 the panel shows replies as

@@ -25,6 +25,9 @@ final class DocumentResource extends JsonResource
         'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'slides',
         'application/vnd.apple.keynote' => 'keynote',
         'text/csv' => 'csv',
+        // P2-05 (D-B6): screeners, played in the page for the company and its partners.
+        'video/mp4' => 'video',
+        'video/quicktime' => 'video',
     ];
 
     /** @return array{id: string, collection: string, label: string|null, name: string|null, kind: string, sizeBytes: int|null, pages: int|null, status: string, aiReadable: bool, addedAt: string, addedBy: array{id: string, name: string}|null, pinned: bool, current: bool, can: array{manage: bool, remove: bool}} */

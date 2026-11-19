@@ -150,6 +150,101 @@ final class ObjectStore
             ->getUri();
     }
 
+    /*
+    | Multipart uploads (P2-05, D-B6): a video of up to 5 GB goes up in parts, each with its own
+    | presigned PUT; the browser keeps each part's ETag; the API completes the upload. Parts not
+    | completed are aborted by files:prune after a day (TD-027).
+    */
+
+    /** Start a multipart upload of exactly this key and type; its upload id. */
+    public function createMultipart(string $key, string $type): string
+    {
+        $result = $this->client()->createMultipartUpload(['Bucket' => $this->bucket(), 'Key' => $key, 'ContentType' => $type]);
+        $id = $result['UploadId'];
+        assert(is_string($id) && $id !== '');
+
+        return $id;
+    }
+
+    /** A presigned PUT for one part (1–10,000) of a multipart upload, valid $ttlSeconds. */
+    public function partUrl(string $key, string $uploadId, int $partNumber, int $ttlSeconds): string
+    {
+        $command = $this->client()->getCommand('UploadPart', [
+            'Bucket' => $this->bucket(), 'Key' => $key, 'UploadId' => $uploadId, 'PartNumber' => $partNumber,
+        ]);
+
+        return (string) $this->client()->createPresignedRequest($command, '+'.$ttlSeconds.' seconds')->getUri();
+    }
+
+    /**
+     * The parts storage has received (to resume), in order.
+     *
+     * @return list<array{partNumber: int, etag: string, size: int}>
+     */
+    public function listParts(string $key, string $uploadId): array
+    {
+        $parts = [];
+        $marker = 0;
+        do {
+            $result = $this->client()->listParts(['Bucket' => $this->bucket(), 'Key' => $key, 'UploadId' => $uploadId, 'PartNumberMarker' => $marker]);
+            $page = $result['Parts'] ?? [];
+            foreach (is_array($page) ? $page : [] as $part) {
+                if (is_array($part) && is_numeric($part['PartNumber'] ?? null) && is_string($part['ETag'] ?? null)) {
+                    $parts[] = ['partNumber' => (int) $part['PartNumber'], 'etag' => $part['ETag'], 'size' => is_numeric($part['Size'] ?? null) ? (int) $part['Size'] : 0];
+                }
+            }
+            $next = $result['NextPartNumberMarker'] ?? null;
+            $truncated = ($result['IsTruncated'] ?? false) === true && is_numeric($next);
+            $marker = is_numeric($next) ? (int) $next : 0;
+        } while ($truncated);
+
+        return $parts;
+    }
+
+    /** @param  list<array{partNumber: int, etag: string}>  $parts */
+    public function completeMultipart(string $key, string $uploadId, array $parts): void
+    {
+        $this->client()->completeMultipartUpload([
+            'Bucket' => $this->bucket(), 'Key' => $key, 'UploadId' => $uploadId,
+            'MultipartUpload' => ['Parts' => array_map(fn (array $p) => ['PartNumber' => $p['partNumber'], 'ETag' => $p['etag']], $parts)],
+        ]);
+    }
+
+    public function abortMultipart(string $key, string $uploadId): void
+    {
+        $this->client()->abortMultipartUpload(['Bucket' => $this->bucket(), 'Key' => $key, 'UploadId' => $uploadId]);
+    }
+
+    /**
+     * Multipart uploads under a prefix started before $before (files:prune).
+     *
+     * @return list<array{key: string, uploadId: string, initiated: int}>
+     */
+    public function multipartUploads(string $prefix, int $before): array
+    {
+        $uploads = [];
+        $keyMarker = null;
+        $idMarker = null;
+        do {
+            $result = $keyMarker === null
+                ? $this->client()->listMultipartUploads(['Bucket' => $this->bucket(), 'Prefix' => $prefix])
+                : $this->client()->listMultipartUploads(['Bucket' => $this->bucket(), 'Prefix' => $prefix, 'KeyMarker' => $keyMarker, 'UploadIdMarker' => is_string($idMarker) ? $idMarker : '']);
+            $page = $result['Uploads'] ?? [];
+            foreach (is_array($page) ? $page : [] as $u) {
+                $initiated = is_array($u) ? ($u['Initiated'] ?? null) : null;
+                $time = $initiated instanceof \DateTimeInterface ? $initiated->getTimestamp() : (is_string($initiated) ? (int) strtotime($initiated) : 0);
+                if (is_array($u) && is_string($u['Key'] ?? null) && is_string($u['UploadId'] ?? null) && $time < $before) {
+                    $uploads[] = ['key' => $u['Key'], 'uploadId' => $u['UploadId'], 'initiated' => $time];
+                }
+            }
+            $truncated = ($result['IsTruncated'] ?? false) === true;
+            $keyMarker = $result['NextKeyMarker'] ?? null;
+            $idMarker = $result['NextUploadIdMarker'] ?? null;
+        } while ($truncated && is_string($keyMarker));
+
+        return $uploads;
+    }
+
     private static function body(mixed $body): string
     {
         return $body instanceof StreamInterface || is_string($body) ? (string) $body : '';

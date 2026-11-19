@@ -117,5 +117,6 @@ return [
         'shortlist_limit' => 'Una lista corta puede tener como máximo :max nombres.',
         'prepro_limit' => 'Una lista puede tener como máximo :max elementos.',
         'document_not_pinnable' => 'Solo un plan de rodaje se puede fijar como actual.',
+        'document_video_parts' => 'Sube un vídeo por partes (la página lo hace por ti).',
     ],
 ];

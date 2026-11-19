@@ -46,6 +46,8 @@ final class PruneFilesCommand extends Command
             $current->runAs($companyId, fn () => $this->prune('company_files', CompanyFile::query()->withTrashed(), $store, $collections, $dry));
         }
 
+        $this->abortMultipart($store, $dry);
+
         $this->line($dry ? 'Dry run: nothing changed.' : 'Done.');
         foreach (['user_files', 'company_files'] as $table) {
             $c = $this->counts[$table] ?? [];
@@ -60,7 +62,38 @@ final class PruneFilesCommand extends Command
             ));
         }
 
+        $m = $this->counts['multipart'] ?? [];
+        $this->line(sprintf('multipart: candidates=%d %s=%d failed=%d', $m['candidates'] ?? 0, $dry ? 'would_abort' : 'aborted', $m['aborted'] ?? 0, $m['failed'] ?? 0));
+
         return self::SUCCESS;
+    }
+
+    /**
+     * P2-05 (D-B6, TD-027): video uploads in parts never completed are aborted after `multipart_hours`
+     * (storage bills parts until then). Within the same --limit; --dry-run counts only.
+     */
+    private function abortMultipart(ObjectStore $store, bool $dry): void
+    {
+        $hours = config('prodmee.files.retention.multipart_hours');
+        assert(is_int($hours));
+        foreach ($store->multipartUploads('company-files/', now()->subHours($hours)->getTimestamp()) as $upload) {
+            if ($this->left === 0) {
+                return;
+            }
+            $this->left--;
+            $this->add('multipart', 'candidates', 1);
+            if ($dry) {
+                $this->add('multipart', 'aborted', 1);
+
+                continue;
+            }
+            try {
+                $store->abortMultipart($upload['key'], $upload['uploadId']);
+                $this->add('multipart', 'aborted', 1);
+            } catch (Throwable) {
+                $this->add('multipart', 'failed', 1);
+            }
+        }
     }
 
     /** @param  Builder<UserFile>|Builder<CompanyFile>  $query */

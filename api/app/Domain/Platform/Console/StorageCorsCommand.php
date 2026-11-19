@@ -25,14 +25,16 @@ final class StorageCorsCommand extends Command
         }
         $rule = [
             'AllowedOrigins' => $origins,
-            'AllowedMethods' => ['POST', 'GET'],
+            // P2-05 (D-B6): PUT for a video's parts, and the browser must read each part's ETag.
+            'AllowedMethods' => ['POST', 'GET', 'PUT'],
             'AllowedHeaders' => ['content-type'],
+            'ExposeHeaders' => ['ETag'],
             'MaxAgeSeconds' => 300,
         ];
 
         $this->line('Bucket: '.$store->bucket());
         $this->line('Origins: '.implode(', ', $origins));
-        $this->line('Methods: POST, GET · Headers: content-type');
+        $this->line('Methods: POST, GET, PUT · Headers: content-type · Exposed: ETag');
         if ($this->option('dry-run')) {
             $this->info('Dry run: nothing applied.');
 

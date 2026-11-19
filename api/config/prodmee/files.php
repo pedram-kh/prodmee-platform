@@ -21,6 +21,10 @@ $documentTypes = [
     'application/vnd.openxmlformats-officedocument.presentationml.presentation' => ['check' => 'zip', 'inline' => false, 'extension' => 'pptx', 'zip_parts' => ['[Content_Types].xml', 'ppt/presentation.xml']],
     'application/vnd.apple.keynote' => ['check' => 'zip', 'inline' => false, 'extension' => 'key', 'zip_parts' => ['Index/Document.iwa']],
     'text/csv' => ['check' => 'csv', 'inline' => false, 'extension' => 'csv'],
+    // P2-05 (D-B6): screeners. Uploaded in parts (never the form), checked at completion by their
+    // first bytes (an ISO base media `ftyp` box with an allowed brand), never decoded or transcoded.
+    'video/mp4' => ['check' => 'video', 'inline' => true, 'extension' => 'mp4'],
+    'video/quicktime' => ['check' => 'video', 'inline' => true, 'extension' => 'mov'],
 ];
 
 return [
@@ -60,7 +64,7 @@ return [
             'kind' => 'document',
             'types' => array_keys($documentTypes),
             'max_bytes' => 50 * 1024 * 1024,
-            'type_max_bytes' => ['image/jpeg' => 20 * 1024 * 1024, 'image/png' => 20 * 1024 * 1024, 'image/webp' => 20 * 1024 * 1024],
+            'type_max_bytes' => ['image/jpeg' => 20 * 1024 * 1024, 'image/png' => 20 * 1024 * 1024, 'image/webp' => 20 * 1024 * 1024, 'video/mp4' => 5 * 1024 * 1024 * 1024, 'video/quicktime' => 5 * 1024 * 1024 * 1024],
             'max_pixels' => 40_000_000,
             'max_side' => 8000,
             'variants' => [],
@@ -85,6 +89,24 @@ return [
         'max_milliseconds' => 3_000,
     ],
 
+    // P2-05 (D-B6, CQ1 = A): videos go up in parts of this size, three at a time from the browser;
+    // part URLs are signed in batches and live upload_ttl_seconds; the first bytes read at completion;
+    // the brands an MP4 or MOV may declare; a video's playback URL lives 15 minutes (PQ3 = A) and the
+    // page asks for a new one (access checked again).
+    'video' => [
+        'types' => ['video/mp4', 'video/quicktime'],
+        'part_bytes' => 16 * 1024 * 1024,
+        'part_batch' => 100,
+        'head_bytes' => 64 * 1024,
+        'brands' => ['isom', 'iso2', 'iso4', 'iso5', 'iso6', 'mp41', 'mp42', 'avc1', 'M4V ', 'qt  '],
+        'playback_ttl_seconds' => 900,
+    ],
+
+    // P2-05 (D-B6, PQ2 = A, CQ2 = A, TD-059): a company's storage, unless a platform admin set its own.
+    // Counted: ready, processing and pending files (pending at their declared size) and deleted files
+    // until pruned.
+    'company_quota_bytes' => 50 * 1024 * 1024 * 1024,
+
     // The signed upload form is valid this long (P2 = A).
     'upload_ttl_seconds' => 300,
 
@@ -103,5 +125,7 @@ return [
         'pending_hours' => 24,
         'rejected_hours' => 24,
         'deleted_days' => 30,
+        // P2-05 (TD-027): multipart uploads never completed are aborted after this long.
+        'multipart_hours' => 24,
     ],
 ];

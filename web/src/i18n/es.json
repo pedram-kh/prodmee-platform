@@ -429,7 +429,8 @@
         "ai_key_removed": "{actor} quitó la clave de IA propia de la empresa",
         "suspended": "Prodmee suspendió la empresa",
         "reactivated": "Prodmee reactivó la empresa",
-        "partner_code_rotated": "{actor} creó o cambió el código de socio"
+        "partner_code_rotated": "{actor} creó o cambió el código de socio",
+        "storage_quota_changed": "{actor} fijó el almacenamiento de {subject} en {gigabytes} GB (0: el predeterminado)"
       },
       "invitation": {
         "created": "{actor} invitó a {subject} como {role}",
@@ -488,7 +489,9 @@
         "budget_changed": "{actor} cambió el presupuesto de {subject}: {change}",
         "shortlist_changed": "{actor} cambió la lista corta de {subject}: {change}",
         "prepro_changed": "{actor} cambió la preproducción de {subject}: {change}",
-        "document_pinned": "{actor} cambió el plan de rodaje actual de {subject}"
+        "document_pinned": "{actor} cambió el plan de rodaje actual de {subject}",
+        "media_link_added": "{actor} añadió un enlace de visionado a {subject}",
+        "media_link_removed": "{actor} quitó un enlace de visionado de {subject}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -524,7 +527,8 @@
         "ai_key_removed": "Clave de IA quitada",
         "suspended": "Empresa suspendida",
         "reactivated": "Empresa reactivada",
-        "partner_code_rotated": "Código de socio cambiado"
+        "partner_code_rotated": "Código de socio cambiado",
+        "storage_quota_changed": "Cuota de almacenamiento cambiada"
       },
       "invitation": {
         "created": "Invitación enviada",
@@ -583,7 +587,9 @@
         "budget_changed": "Presupuesto cambiado",
         "shortlist_changed": "Lista corta cambiada",
         "prepro_changed": "Preproducción cambiada",
-        "document_pinned": "Plan de rodaje fijado"
+        "document_pinned": "Plan de rodaje fijado",
+        "media_link_added": "Enlace de visionado añadido",
+        "media_link_removed": "Enlace de visionado quitado"
       },
       "slate": {
         "option_created": "Formato o género añadido",
@@ -879,7 +885,13 @@
       "reactivateText": "Todos en {name} pueden abrirla de nuevo, y sus propietarios reciben un aviso.",
       "suspended": "La empresa está suspendida.",
       "reactivated": "La empresa vuelve a estar activa.",
-      "usage": "Uso de Sícala, {month}"
+      "usage": "Uso de Sícala, {month}",
+      "storage": "Almacenamiento",
+      "quota": "Cuota de almacenamiento (GB)",
+      "quotaHint": "Vacío: el valor predeterminado de la plataforma, {gb} GB. Los archivos existentes se mantienen; solo se rechazan las subidas nuevas por encima.",
+      "quotaSave": "Guardar cuota",
+      "quotaSaved": "Cuota de almacenamiento guardada.",
+      "quotaInvalid": "Escribe un número entero de gigabytes, o déjalo vacío."
     },
     "users": {
       "title": "Usuarios",
@@ -1417,14 +1429,24 @@
       "prepro_permits": "Permisos y autorizaciones",
       "prepro_contracts": "Contratos y seguros",
       "dailies": "Partes diarios",
-      "shooting_plans": "Planes de rodaje"
+      "shooting_plans": "Planes de rodaje",
+      "post": "Postproducción",
+      "delivery": "Entrega"
     },
     "empty": {
       "pitch_deck": "Aún no hay dossier. Mejor en PDF; los archivos de Keynote se guardan, pero Sícala no los lee.",
       "scripts": "Aún no hay guiones. Uno por episodio en una serie.",
       "bible": "Aún no hay biblia de la serie.",
       "budget": "Aún no hay documentos de presupuesto. PDF, imágenes, Excel o CSV.",
-      "general": "Aún no hay archivos. PDF e imágenes."
+      "general": "Aún no hay archivos. PDF e imágenes.",
+      "prepro_breakdown": "Aún no hay desglose.",
+      "prepro_schedule": "Aún no hay plan.",
+      "prepro_permits": "Aún no hay permisos ni autorizaciones.",
+      "prepro_contracts": "Aún no hay contratos ni seguros.",
+      "dailies": "Aún no hay partes diarios.",
+      "shooting_plans": "Aún no hay planes de rodaje.",
+      "post": "Aún no hay archivos.",
+      "delivery": "Aún no hay archivos."
     },
     "kinds": {
       "pdf": "PDF",
@@ -1434,7 +1456,8 @@
       "slides": "PPT",
       "keynote": "KEY",
       "csv": "CSV",
-      "file": "ARCH"
+      "file": "ARCH",
+      "video": "Vídeo"
     },
     "errors": {
       "type": "Esta colección no admite este tipo de archivo.",
@@ -1442,7 +1465,9 @@
       "limit": "Una colección puede tener como máximo {max} documentos.",
       "failed": "La subida no se completó. Inténtalo de nuevo.",
       "timeout": "La revisión del archivo tarda. Actualiza la página en un minuto.",
-      "rateLimited": "Demasiadas subidas en la última hora. Inténtalo más tarde."
+      "rateLimited": "Demasiadas subidas en la última hora. Inténtalo más tarde.",
+      "storageFull": "El almacenamiento de tu empresa está lleno. Quita archivos o pide más espacio a Prodmee.",
+      "notVideo": "Este archivo no es un vídeo MP4 o MOV."
     },
     "rejected": {
       "wrong_type": "El contenido de este archivo no coincide con su tipo.",
@@ -1710,5 +1735,31 @@
   },
   "production": {
     "title": "Producción"
+  },
+  "video": {
+    "play": "Reproducir {name}",
+    "failed": "Este vídeo no se pudo reproducir aquí.",
+    "hint": "Si no se reproduce en tu navegador,",
+    "download": "descárgalo",
+    "resume": "Reanudar subida",
+    "uploaded": "Vídeo subido."
+  },
+  "media": {
+    "titles": {
+      "post": "Postproducción",
+      "delivery": "Entrega"
+    },
+    "hint": "Enlaces de visionado, documentos y screeners (MP4 o MOV, hasta 5 GB). Solo tu empresa y sus socias.",
+    "links": "Enlaces de visionado",
+    "noLinks": "Aún no hay enlaces de visionado.",
+    "linkHint": "p. ej., Corte v3 en Frame.io",
+    "files": "Archivos y screeners"
+  },
+  "storage": {
+    "title": "Almacenamiento",
+    "loadFailed": "No se pudo cargar el almacenamiento.",
+    "used": "{used} de {quota} usados ({percent} %)",
+    "text": "Cuentan los documentos, portadas, logotipos y vídeos, también lo que tus socias suben a tus proyectos. Un archivo borrado sigue contando hasta que se elimina del todo, 30 días después.",
+    "frees": "{size} liberados el {day}"
   }
 }

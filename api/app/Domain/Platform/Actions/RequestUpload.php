@@ -5,6 +5,7 @@ namespace App\Domain\Platform\Actions;
 use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Models\UserFile;
 use App\Domain\Platform\Services\FileCollection;
+use App\Domain\Platform\Services\StorageQuota;
 use App\Domain\Platform\Services\UploadTicket;
 use App\Domain\Platform\Storage\ObjectStore;
 use App\Support\Tenancy\CurrentCompany;
@@ -21,12 +22,17 @@ final class RequestUpload
         private readonly ObjectStore $store,
         private readonly UploadLimits $limits,
         private readonly CurrentCompany $current,
+        private readonly StorageQuota $quota,
     ) {}
 
     /** @param  array<string, string>  $context  kept in meta.context and given back when the file is ready */
     public function __invoke(FileCollection $collection, string $type, int $bytes, string $actorId, ?string $originalName = null, array $context = []): UploadTicket
     {
         $this->limits->hit($collection->name, $actorId);
+        // P2-05 (D-B6, C5): a company's file counts against its storage quota; refused before anything is signed.
+        if ($collection->ownedByCompany()) {
+            $this->quota->ensureRoom($bytes);
+        }
 
         $id = (string) Str::uuid7();
         $attributes = [

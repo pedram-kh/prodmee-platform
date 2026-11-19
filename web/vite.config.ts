@@ -14,16 +14,21 @@ import vue from '@vitejs/plugin-vue'
  * P1-04 (P13 = A): VITE_STORAGE_ORIGIN, the files bucket's origin, is added to connect-src (the
  * browser posts uploads there) and img-src (photos and logos are signed links to it), and nowhere
  * else. Unset, the policy is exactly as before.
+ *
+ * P2-05 (D-B6): media-src 'self' plus the storage origin, for videos played in the page from
+ * presigned links.
  */
 export function contentSecurityPolicy(apiOrigin = '', storageOrigin = ''): string {
   const connect = ["'self'", apiOrigin, storageOrigin].filter((source) => source !== '').join(' ')
   const img = ["'self'", 'data:', storageOrigin].filter((source) => source !== '').join(' ')
+  const media = ["'self'", storageOrigin].filter((source) => source !== '').join(' ')
 
   return [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
     `img-src ${img}`,
+    `media-src ${media}`,
     "font-src 'self'",
     `connect-src ${connect}`,
     "base-uri 'self'",

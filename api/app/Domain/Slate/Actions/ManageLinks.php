@@ -36,7 +36,8 @@ final class ManageLinks
         return $url;
     }
 
-    public function add(Project $project, ?string $label, string $url, string $actorId): ProjectLink
+    /** `$collection` (P2-05, DB-6): null for the project's links, `post` or `delivery` for viewing links. */
+    public function add(Project $project, ?string $label, string $url, string $actorId, ?string $collection = null): ProjectLink
     {
         if ($project->trashed()) {
             throw new ProjectArchived;
@@ -45,20 +46,23 @@ final class ManageLinks
         if ($address === null) {
             throw ValidationException::withMessages(['url' => __('slate.validation.link_scheme')]);
         }
-        if (ProjectLink::query()->where('project_id', $project->id)->count() >= $this->lists->limit('links_per_project')) {
+        if (ProjectLink::query()->where('project_id', $project->id)->where('collection', $collection)->count() >= $this->lists->limit('links_per_project')) {
             throw ValidationException::withMessages(['url' => __('slate.validation.link_limit')]);
         }
 
-        return DB::transaction(function () use ($project, $label, $address, $actorId): ProjectLink {
+        return DB::transaction(function () use ($project, $label, $address, $actorId, $collection): ProjectLink {
             $position = ProjectLink::query()->withTrashed()->where('project_id', $project->id)->max('position');
             $link = ProjectLink::query()->create([
                 'project_id' => $project->id,
                 'label' => $label !== null && trim($label) !== '' ? trim($label) : null,
                 'url' => $address,
                 'position' => (is_numeric($position) ? (int) $position : 0) + 1,
+                'collection' => $collection,
                 'created_by' => $actorId,
             ]);
-            $this->activity->company(ActivityEvent::ProjectLinkAdded, $actorId, 'project', $project->id);
+            $collection === null
+                ? $this->activity->company(ActivityEvent::ProjectLinkAdded, $actorId, 'project', $project->id)
+                : $this->activity->company(ActivityEvent::ProjectMediaLinkAdded, $actorId, 'project', $project->id, ['collection' => $collection]);
 
             return $link;
         });
@@ -71,7 +75,9 @@ final class ManageLinks
         }
         DB::transaction(function () use ($project, $link, $actorId): void {
             $link->delete();
-            $this->activity->company(ActivityEvent::ProjectLinkRemoved, $actorId, 'project', $project->id);
+            $link->collection === null
+                ? $this->activity->company(ActivityEvent::ProjectLinkRemoved, $actorId, 'project', $project->id)
+                : $this->activity->company(ActivityEvent::ProjectMediaLinkRemoved, $actorId, 'project', $project->id, ['collection' => $link->collection]);
         });
     }
 }

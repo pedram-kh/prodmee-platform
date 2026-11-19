@@ -51,7 +51,8 @@ pass "no component gallery in the production build"
 pass "no remote URL in dist/index.html or dist/assets/*.css; $(ls dist/assets/*.woff2 | wc -l | tr -d ' ') self-hosted font files"
 
 # The storage origin (P1-04, P13 = A). Without VITE_STORAGE_ORIGIN the policy names no other origin
-# (checked above). With it, the origin appears in img-src and connect-src and nowhere else.
+# (checked above). With it, the origin appears in img-src, media-src (P2-05, video) and connect-src
+# and nowhere else.
 storage_origin="https://files.smoke.example"
 storage_out="$(mktemp -d)"
 VITE_STORAGE_ORIGIN="$storage_origin" npx vite build --outDir "$storage_out" --emptyOutDir >/dev/null 2>&1 \
@@ -60,12 +61,14 @@ csp_storage=$(grep -oE '<meta http-equiv="Content-Security-Policy" content="[^"]
 rm -rf "$storage_out"
 img_src=$(echo "$csp_storage" | grep -oE "img-src [^;\"]+")
 connect_src=$(echo "$csp_storage" | grep -oE "connect-src [^;\"]+")
+media_src=$(echo "$csp_storage" | grep -oE "media-src [^;\"]+")
 [ "$img_src" = "img-src 'self' data: ${storage_origin}" ] || fail "with a storage origin, img-src is: $img_src"
 [ "$connect_src" = "connect-src 'self' ${storage_origin}" ] || fail "with a storage origin, connect-src is: $connect_src"
-others=$(echo "$csp_storage" | tr ';' '\n' | grep -v -E '^ ?(img-src|connect-src)' | grep -c "$storage_origin" || true)
-[ "$others" = 0 ] || fail "the storage origin appears outside img-src and connect-src: $csp_storage"
+[ "$media_src" = "media-src 'self' ${storage_origin}" ] || fail "with a storage origin, media-src is: $media_src"
+others=$(echo "$csp_storage" | tr ';' '\n' | grep -v -E '^ ?(img-src|media-src|connect-src)' | grep -c "$storage_origin" || true)
+[ "$others" = 0 ] || fail "the storage origin appears outside img-src, media-src and connect-src: $csp_storage"
 [[ "$csp" != *"$storage_origin"* ]] || fail "the default build names the storage origin"
-pass "storage origin: only in img-src and connect-src when set; absent when unset"
+pass "storage origin: only in img-src, media-src and connect-src when set; absent when unset"
 
 npx vite preview --host 127.0.0.1 --port "$port" --strictPort >/tmp/prodmee-smoke-web.log 2>&1 &
 preview=$!

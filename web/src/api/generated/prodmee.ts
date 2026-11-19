@@ -524,6 +524,8 @@ export const DocumentConfirmRequestCollection = {
   prepro_contracts: 'prepro_contracts',
   dailies: 'dailies',
   shooting_plans: 'shooting_plans',
+  post: 'post',
+  delivery: 'delivery',
 } as const
 
 /**
@@ -614,6 +616,8 @@ export const DocumentUploadRequestContentType = {
     'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   'application/vndapplekeynote': 'application/vnd.apple.keynote',
   'text/csv': 'text/csv',
+  'video/mp4': 'video/mp4',
+  'video/quicktime': 'video/quicktime',
 } as const
 
 export type DocumentUploadRequestCollection =
@@ -631,6 +635,8 @@ export const DocumentUploadRequestCollection = {
   prepro_contracts: 'prepro_contracts',
   dailies: 'dailies',
   shooting_plans: 'shooting_plans',
+  post: 'post',
+  delivery: 'delivery',
 } as const
 
 /**
@@ -746,6 +752,28 @@ export interface LoginRequest {
   email: string
   /** @pattern ^\d{6}$ */
   code: string
+}
+
+export type MediaLinkRequestCollection =
+  (typeof MediaLinkRequestCollection)[keyof typeof MediaLinkRequestCollection]
+
+export const MediaLinkRequestCollection = {
+  post: 'post',
+  delivery: 'delivery',
+} as const
+
+/**
+ * A viewing link in post or delivery (P2-05, DB-6): Frame.io, Vimeo, Drive; a label optionally.
+ */
+export interface MediaLinkRequest {
+  collection: MediaLinkRequestCollection
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  label?: string | null
+  /** @maxLength 2048 */
+  url: string
 }
 
 export type MemberResourceUser = {
@@ -1035,6 +1063,11 @@ export interface PitchUpdateRequest {
   nextStep?: string | null
 }
 
+export interface PlaybackResource {
+  url: string
+  expiresAt: string
+}
+
 export type PreproItemRequestList =
   (typeof PreproItemRequestList)[keyof typeof PreproItemRequestList]
 
@@ -1291,6 +1324,7 @@ export type ProjectDetailResourceCan = {
   seeShortlist: boolean
   editShortlist: boolean
   editPrepro: boolean
+  seeMedia: boolean
 }
 
 export interface ProjectDetailResource {
@@ -2772,6 +2806,113 @@ export interface UserResource {
   platformRole: UserResourcePlatformRole
 }
 
+export type VideoCompleteRequestCollection =
+  (typeof VideoCompleteRequestCollection)[keyof typeof VideoCompleteRequestCollection]
+
+export const VideoCompleteRequestCollection = {
+  post: 'post',
+  delivery: 'delivery',
+} as const
+
+export type VideoCompleteRequestPartsItem = {
+  /**
+   * @minimum 1
+   * @maximum 10000
+   */
+  partNumber: number
+  /** @maxLength 200 */
+  etag: string
+}
+
+/**
+ * Complete a video upload (P2-05): every part's number and the ETag storage gave it.
+ */
+export interface VideoCompleteRequest {
+  collection: VideoCompleteRequestCollection
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  label?: string | null
+  /**
+   * @minItems 1
+   * @maxItems 10000
+   */
+  parts: VideoCompleteRequestPartsItem[]
+}
+
+/**
+ * Ask for presigned PUTs for parts `from` to `to` of a video upload (P2-05; at most 100 at a time).
+ */
+export interface VideoPartsRequest {
+  /**
+   * @minimum 1
+   * @maximum 10000
+   */
+  from: number
+  /**
+   * @minimum 1
+   * @maximum 10000
+   */
+  to: number
+}
+
+export type VideoPartsResourceUrlsItem = {
+  partNumber: number
+  url: string
+}
+
+export type VideoPartsResourceReceivedItem = {
+  partNumber: number
+  etag: string
+  size: number
+}
+
+export interface VideoPartsResource {
+  urls: VideoPartsResourceUrlsItem[]
+  received: VideoPartsResourceReceivedItem[]
+}
+
+export interface VideoTicketResource {
+  id: string
+  partBytes: number
+  partCount: number
+}
+
+export type VideoUploadRequestCollection =
+  (typeof VideoUploadRequestCollection)[keyof typeof VideoUploadRequestCollection]
+
+export const VideoUploadRequestCollection = {
+  post: 'post',
+  delivery: 'delivery',
+} as const
+
+export type VideoUploadRequestContentType =
+  (typeof VideoUploadRequestContentType)[keyof typeof VideoUploadRequestContentType]
+
+export const VideoUploadRequestContentType = {
+  'video/mp4': 'video/mp4',
+  'video/quicktime': 'video/quicktime',
+} as const
+
+/**
+ * Start a video upload in parts (P2-05, D-B6): post or delivery, MP4 or MOV, up to 5 GB.
+ */
+export interface VideoUploadRequest {
+  collection: VideoUploadRequestCollection
+  contentType: VideoUploadRequestContentType
+  /**
+   * @minimum 1
+   * @maximum 5368709120
+   */
+  sizeBytes: number
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  name?: string | null
+}
+
 /**
  * Stable machine-readable error code.
  */
@@ -3658,6 +3799,12 @@ export type V1AdminCompaniesShow200DataFlagsItem = {
   value: boolean
 }
 
+export type V1AdminCompaniesShow200DataStorage = {
+  /** @nullable */
+  quotaBytes: number | null
+  defaultBytes: number
+}
+
 export type V1AdminCompaniesShow200Data = {
   id: string
   name: string
@@ -3668,6 +3815,7 @@ export type V1AdminCompaniesShow200Data = {
   owners: V1AdminCompaniesShow200DataOwnersItem[]
   usage: V1AdminCompaniesShow200DataUsage
   flags: V1AdminCompaniesShow200DataFlagsItem[]
+  storage: V1AdminCompaniesShow200DataStorage
 }
 
 export type V1AdminCompaniesShow200 = {
@@ -3712,6 +3860,25 @@ export type V1AdminCompaniesReactivate200Data = {
 
 export type V1AdminCompaniesReactivate200 = {
   data: V1AdminCompaniesReactivate200Data
+}
+
+export type V1AdminCompaniesStorageQuotaBody = {
+  /**
+   * @minimum 1
+   * @maximum 100000
+   * @nullable
+   */
+  gigabytes: number | null
+}
+
+export type V1AdminCompaniesStorageQuota200Data = {
+  /** @nullable */
+  quotaBytes: number | null
+  defaultBytes: number
+}
+
+export type V1AdminCompaniesStorageQuota200 = {
+  data: V1AdminCompaniesStorageQuota200Data
 }
 
 export type V1CompanyShow200 = {
@@ -3843,9 +4010,12 @@ export const V1CompanyActivityEvent = {
   projectshare_link_regenerated: 'project.share_link_regenerated',
   projectshare_link_revoked: 'project.share_link_revoked',
   projectbudget_changed: 'project.budget_changed',
+  companystorage_quota_changed: 'company.storage_quota_changed',
   projectshortlist_changed: 'project.shortlist_changed',
   projectprepro_changed: 'project.prepro_changed',
   projectdocument_pinned: 'project.document_pinned',
+  projectmedia_link_added: 'project.media_link_added',
+  projectmedia_link_removed: 'project.media_link_removed',
   showcasecreated: 'showcase.created',
   showcaseupdated: 'showcase.updated',
   showcaseregenerated: 'showcase.regenerated',
@@ -6938,6 +7108,8 @@ export const V1ProjectsDocumentsIndexSection = {
   documents: 'documents',
   prepro: 'prepro',
   production: 'production',
+  post: 'post',
+  delivery: 'delivery',
 } as const
 
 export type V1ProjectsDocumentsIndex200MetaCollectionsItem = {
@@ -7314,6 +7486,494 @@ export type V1ProjectsDocumentsUrl403Error = {
 
 export type V1ProjectsDocumentsUrl403 = {
   error: V1ProjectsDocumentsUrl403Error
+}
+
+export type V1ProjectsVideosStart201 = {
+  data: VideoTicketResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosStart403ErrorCode =
+  (typeof V1ProjectsVideosStart403ErrorCode)[keyof typeof V1ProjectsVideosStart403ErrorCode]
+
+export const V1ProjectsVideosStart403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsVideosStart403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosStart403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosStart403 = {
+  error: V1ProjectsVideosStart403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosStart409ErrorCode =
+  (typeof V1ProjectsVideosStart409ErrorCode)[keyof typeof V1ProjectsVideosStart409ErrorCode]
+
+export const V1ProjectsVideosStart409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsVideosStart409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosStart409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosStart409 = {
+  error: V1ProjectsVideosStart409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosStart422ErrorCode =
+  (typeof V1ProjectsVideosStart422ErrorCode)[keyof typeof V1ProjectsVideosStart422ErrorCode]
+
+export const V1ProjectsVideosStart422ErrorCode = {
+  validation_failed: 'validation_failed',
+  storage_full: 'storage_full',
+  upload_too_large: 'upload_too_large',
+  upload_wrong_type: 'upload_wrong_type',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1ProjectsVideosStart422ErrorFields = { [key: string]: string[] }
+
+export type V1ProjectsVideosStart422Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosStart422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1ProjectsVideosStart422ErrorFields
+}
+
+export type V1ProjectsVideosStart422 = {
+  error: V1ProjectsVideosStart422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosStart429ErrorCode =
+  (typeof V1ProjectsVideosStart429ErrorCode)[keyof typeof V1ProjectsVideosStart429ErrorCode]
+
+export const V1ProjectsVideosStart429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1ProjectsVideosStart429Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosStart429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosStart429 = {
+  error: V1ProjectsVideosStart429Error
+}
+
+export type V1ProjectsVideosPartUrls200 = {
+  data: VideoPartsResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosPartUrls403ErrorCode =
+  (typeof V1ProjectsVideosPartUrls403ErrorCode)[keyof typeof V1ProjectsVideosPartUrls403ErrorCode]
+
+export const V1ProjectsVideosPartUrls403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsVideosPartUrls403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosPartUrls403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosPartUrls403 = {
+  error: V1ProjectsVideosPartUrls403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosPartUrls404ErrorCode =
+  (typeof V1ProjectsVideosPartUrls404ErrorCode)[keyof typeof V1ProjectsVideosPartUrls404ErrorCode]
+
+export const V1ProjectsVideosPartUrls404ErrorCode = {
+  not_found: 'not_found',
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1ProjectsVideosPartUrls404Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosPartUrls404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosPartUrls404 = {
+  error: V1ProjectsVideosPartUrls404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosPartUrls409ErrorCode =
+  (typeof V1ProjectsVideosPartUrls409ErrorCode)[keyof typeof V1ProjectsVideosPartUrls409ErrorCode]
+
+export const V1ProjectsVideosPartUrls409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+} as const
+
+export type V1ProjectsVideosPartUrls409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosPartUrls409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosPartUrls409 = {
+  error: V1ProjectsVideosPartUrls409Error
+}
+
+export type V1ProjectsVideosParts200 = {
+  data: VideoPartsResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosParts403ErrorCode =
+  (typeof V1ProjectsVideosParts403ErrorCode)[keyof typeof V1ProjectsVideosParts403ErrorCode]
+
+export const V1ProjectsVideosParts403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsVideosParts403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosParts403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosParts403 = {
+  error: V1ProjectsVideosParts403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosParts404ErrorCode =
+  (typeof V1ProjectsVideosParts404ErrorCode)[keyof typeof V1ProjectsVideosParts404ErrorCode]
+
+export const V1ProjectsVideosParts404ErrorCode = {
+  not_found: 'not_found',
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1ProjectsVideosParts404Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosParts404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosParts404 = {
+  error: V1ProjectsVideosParts404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosParts409ErrorCode =
+  (typeof V1ProjectsVideosParts409ErrorCode)[keyof typeof V1ProjectsVideosParts409ErrorCode]
+
+export const V1ProjectsVideosParts409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+} as const
+
+export type V1ProjectsVideosParts409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosParts409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosParts409 = {
+  error: V1ProjectsVideosParts409Error
+}
+
+export type V1ProjectsVideosComplete200 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosComplete403ErrorCode =
+  (typeof V1ProjectsVideosComplete403ErrorCode)[keyof typeof V1ProjectsVideosComplete403ErrorCode]
+
+export const V1ProjectsVideosComplete403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsVideosComplete403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosComplete403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosComplete403 = {
+  error: V1ProjectsVideosComplete403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosComplete404ErrorCode =
+  (typeof V1ProjectsVideosComplete404ErrorCode)[keyof typeof V1ProjectsVideosComplete404ErrorCode]
+
+export const V1ProjectsVideosComplete404ErrorCode = {
+  not_found: 'not_found',
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1ProjectsVideosComplete404Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosComplete404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosComplete404 = {
+  error: V1ProjectsVideosComplete404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosComplete409ErrorCode =
+  (typeof V1ProjectsVideosComplete409ErrorCode)[keyof typeof V1ProjectsVideosComplete409ErrorCode]
+
+export const V1ProjectsVideosComplete409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsVideosComplete409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosComplete409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsVideosComplete409 = {
+  error: V1ProjectsVideosComplete409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsVideosComplete422ErrorCode =
+  (typeof V1ProjectsVideosComplete422ErrorCode)[keyof typeof V1ProjectsVideosComplete422ErrorCode]
+
+export const V1ProjectsVideosComplete422ErrorCode = {
+  validation_failed: 'validation_failed',
+  upload_missing: 'upload_missing',
+  upload_too_large: 'upload_too_large',
+  upload_not_video: 'upload_not_video',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1ProjectsVideosComplete422ErrorFields = { [key: string]: string[] }
+
+export type V1ProjectsVideosComplete422Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsVideosComplete422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1ProjectsVideosComplete422ErrorFields
+}
+
+export type V1ProjectsVideosComplete422 = {
+  error: V1ProjectsVideosComplete422Error
+}
+
+export type V1ProjectsDocumentsPlayback200 = {
+  data: PlaybackResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsPlayback403ErrorCode =
+  (typeof V1ProjectsDocumentsPlayback403ErrorCode)[keyof typeof V1ProjectsDocumentsPlayback403ErrorCode]
+
+export const V1ProjectsDocumentsPlayback403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsPlayback403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsPlayback403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsPlayback403 = {
+  error: V1ProjectsDocumentsPlayback403Error
+}
+
+export type V1ProjectsMediaLinksIndexParams = {
+  collection: V1ProjectsMediaLinksIndexCollection
+}
+
+export type V1ProjectsMediaLinksIndexCollection =
+  (typeof V1ProjectsMediaLinksIndexCollection)[keyof typeof V1ProjectsMediaLinksIndexCollection]
+
+export const V1ProjectsMediaLinksIndexCollection = {
+  post: 'post',
+  delivery: 'delivery',
+} as const
+
+export type V1ProjectsMediaLinksIndex200 = {
+  data: LinkResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsMediaLinksIndex403ErrorCode =
+  (typeof V1ProjectsMediaLinksIndex403ErrorCode)[keyof typeof V1ProjectsMediaLinksIndex403ErrorCode]
+
+export const V1ProjectsMediaLinksIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsMediaLinksIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsMediaLinksIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsMediaLinksIndex403 = {
+  error: V1ProjectsMediaLinksIndex403Error
+}
+
+export type V1ProjectsMediaLinksStore200 = {
+  data: LinkResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsMediaLinksStore403ErrorCode =
+  (typeof V1ProjectsMediaLinksStore403ErrorCode)[keyof typeof V1ProjectsMediaLinksStore403ErrorCode]
+
+export const V1ProjectsMediaLinksStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsMediaLinksStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsMediaLinksStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsMediaLinksStore403 = {
+  error: V1ProjectsMediaLinksStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsMediaLinksStore409ErrorCode =
+  (typeof V1ProjectsMediaLinksStore409ErrorCode)[keyof typeof V1ProjectsMediaLinksStore409ErrorCode]
+
+export const V1ProjectsMediaLinksStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsMediaLinksStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsMediaLinksStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsMediaLinksStore409 = {
+  error: V1ProjectsMediaLinksStore409Error
+}
+
+export type V1ProjectsMediaLinksDestroy200 = {
+  data: LinkResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsMediaLinksDestroy403ErrorCode =
+  (typeof V1ProjectsMediaLinksDestroy403ErrorCode)[keyof typeof V1ProjectsMediaLinksDestroy403ErrorCode]
+
+export const V1ProjectsMediaLinksDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsMediaLinksDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsMediaLinksDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsMediaLinksDestroy403 = {
+  error: V1ProjectsMediaLinksDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsMediaLinksDestroy409ErrorCode =
+  (typeof V1ProjectsMediaLinksDestroy409ErrorCode)[keyof typeof V1ProjectsMediaLinksDestroy409ErrorCode]
+
+export const V1ProjectsMediaLinksDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsMediaLinksDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsMediaLinksDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsMediaLinksDestroy409 = {
+  error: V1ProjectsMediaLinksDestroy409Error
 }
 
 export type V1SlateOptionsIndex200DataFormatsItem = {
@@ -9456,6 +10116,43 @@ export type V1CompanySicalaStatus403 = {
   error: V1CompanySicalaStatus403Error
 }
 
+export type V1CompanyStorage200DataFreeingItem = {
+  on: string
+  bytes: number
+}
+
+export type V1CompanyStorage200Data = {
+  usedBytes: number
+  quotaBytes: number
+  freeing: V1CompanyStorage200DataFreeingItem[]
+}
+
+export type V1CompanyStorage200 = {
+  data: V1CompanyStorage200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyStorage403ErrorCode =
+  (typeof V1CompanyStorage403ErrorCode)[keyof typeof V1CompanyStorage403ErrorCode]
+
+export const V1CompanyStorage403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyStorage403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyStorage403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyStorage403 = {
+  error: V1CompanyStorage403Error
+}
+
 export type V1MeSicalaUsageParams = {
   /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
   month?: string
@@ -11169,6 +11866,84 @@ export const v1AdminCompaniesReactivate = async (
     ...options,
     method: 'POST',
   })
+}
+
+export type v1AdminCompaniesStorageQuotaResponse200 = {
+  data: V1AdminCompaniesStorageQuota200
+  status: 200
+}
+
+export type v1AdminCompaniesStorageQuotaResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminCompaniesStorageQuotaResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1AdminCompaniesStorageQuotaResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AdminCompaniesStorageQuotaResponseSuccess =
+  v1AdminCompaniesStorageQuotaResponse200 & {
+    headers: Headers
+  }
+export type v1AdminCompaniesStorageQuotaResponseError = (
+  | v1AdminCompaniesStorageQuotaResponse401
+  | v1AdminCompaniesStorageQuotaResponse404
+  | v1AdminCompaniesStorageQuotaResponse422
+) & {
+  headers: Headers
+}
+
+export type v1AdminCompaniesStorageQuotaResponse =
+  v1AdminCompaniesStorageQuotaResponseSuccess | v1AdminCompaniesStorageQuotaResponseError
+
+export const getV1AdminCompaniesStorageQuotaUrl = (company: string) => {
+  return `/api/v1/admin/companies/${company}/storage-quota`
+}
+
+/**
+ * @summary Set a company's storage quota in gigabytes, or null for the platform default (P2-05, D-B6).
+Existing files are kept; only new uploads are refused past it. Needs a fresh second factor
+ */
+export const v1AdminCompaniesStorageQuota = async (
+  company: string,
+  v1AdminCompaniesStorageQuotaBody: V1AdminCompaniesStorageQuotaBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminCompaniesStorageQuotaResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AdminCompaniesStorageQuotaResponse>(
+    getV1AdminCompaniesStorageQuotaUrl(company),
+    {
+      ...options,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(v1AdminCompaniesStorageQuotaBody),
+    },
+  )
 }
 
 export type v1CompanyShowResponse200 = {
@@ -16491,6 +17266,604 @@ export const v1ProjectsDocumentsUrl = async (
   )
 }
 
+export type v1ProjectsVideosStartResponse201 = {
+  data: V1ProjectsVideosStart201
+  status: 201
+}
+
+export type v1ProjectsVideosStartResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsVideosStartResponse403 = {
+  data: V1ProjectsVideosStart403
+  status: 403
+}
+
+export type v1ProjectsVideosStartResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsVideosStartResponse409 = {
+  data: V1ProjectsVideosStart409
+  status: 409
+}
+
+export type v1ProjectsVideosStartResponse422 = {
+  data: V1ProjectsVideosStart422
+  status: 422
+}
+
+export type v1ProjectsVideosStartResponse429 = {
+  data: V1ProjectsVideosStart429
+  status: 429
+}
+
+export type v1ProjectsVideosStartResponseSuccess = v1ProjectsVideosStartResponse201 & {
+  headers: Headers
+}
+export type v1ProjectsVideosStartResponseError = (
+  | v1ProjectsVideosStartResponse401
+  | v1ProjectsVideosStartResponse403
+  | v1ProjectsVideosStartResponse404
+  | v1ProjectsVideosStartResponse409
+  | v1ProjectsVideosStartResponse422
+  | v1ProjectsVideosStartResponse429
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsVideosStartResponse =
+  v1ProjectsVideosStartResponseSuccess | v1ProjectsVideosStartResponseError
+
+export const getV1ProjectsVideosStartUrl = (project: string) => {
+  return `/api/v1/projects/${project}/videos/uploads`
+}
+
+/**
+ * @summary Start a video upload in parts; 422 storage_full when it would pass the company's quota
+ */
+export const v1ProjectsVideosStart = async (
+  project: string,
+  videoUploadRequest: VideoUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsVideosStartResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsVideosStartResponse>(getV1ProjectsVideosStartUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(videoUploadRequest),
+  })
+}
+
+export type v1ProjectsVideosPartUrlsResponse200 = {
+  data: V1ProjectsVideosPartUrls200
+  status: 200
+}
+
+export type v1ProjectsVideosPartUrlsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsVideosPartUrlsResponse403 = {
+  data: V1ProjectsVideosPartUrls403
+  status: 403
+}
+
+export type v1ProjectsVideosPartUrlsResponse404 = {
+  data: V1ProjectsVideosPartUrls404
+  status: 404
+}
+
+export type v1ProjectsVideosPartUrlsResponse409 = {
+  data: V1ProjectsVideosPartUrls409
+  status: 409
+}
+
+export type v1ProjectsVideosPartUrlsResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsVideosPartUrlsResponseSuccess = v1ProjectsVideosPartUrlsResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsVideosPartUrlsResponseError = (
+  | v1ProjectsVideosPartUrlsResponse401
+  | v1ProjectsVideosPartUrlsResponse403
+  | v1ProjectsVideosPartUrlsResponse404
+  | v1ProjectsVideosPartUrlsResponse409
+  | v1ProjectsVideosPartUrlsResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsVideosPartUrlsResponse =
+  v1ProjectsVideosPartUrlsResponseSuccess | v1ProjectsVideosPartUrlsResponseError
+
+export const getV1ProjectsVideosPartUrlsUrl = (project: string, upload: string) => {
+  return `/api/v1/projects/${project}/videos/uploads/${upload}/parts`
+}
+
+/**
+ * @summary Presigned PUTs for a batch of parts (at most 100)
+ */
+export const v1ProjectsVideosPartUrls = async (
+  project: string,
+  upload: string,
+  videoPartsRequest: VideoPartsRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsVideosPartUrlsResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsVideosPartUrlsResponse>(
+    getV1ProjectsVideosPartUrlsUrl(project, upload),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(videoPartsRequest),
+    },
+  )
+}
+
+export type v1ProjectsVideosPartsResponse200 = {
+  data: V1ProjectsVideosParts200
+  status: 200
+}
+
+export type v1ProjectsVideosPartsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsVideosPartsResponse403 = {
+  data: V1ProjectsVideosParts403
+  status: 403
+}
+
+export type v1ProjectsVideosPartsResponse404 = {
+  data: V1ProjectsVideosParts404
+  status: 404
+}
+
+export type v1ProjectsVideosPartsResponse409 = {
+  data: V1ProjectsVideosParts409
+  status: 409
+}
+
+export type v1ProjectsVideosPartsResponseSuccess = v1ProjectsVideosPartsResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsVideosPartsResponseError = (
+  | v1ProjectsVideosPartsResponse401
+  | v1ProjectsVideosPartsResponse403
+  | v1ProjectsVideosPartsResponse404
+  | v1ProjectsVideosPartsResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsVideosPartsResponse =
+  v1ProjectsVideosPartsResponseSuccess | v1ProjectsVideosPartsResponseError
+
+export const getV1ProjectsVideosPartsUrl = (project: string, upload: string) => {
+  return `/api/v1/projects/${project}/videos/uploads/${upload}/parts`
+}
+
+/**
+ * @summary The parts storage already received, to resume
+ */
+export const v1ProjectsVideosParts = async (
+  project: string,
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsVideosPartsResponse> => {
+  return apiFetch<v1ProjectsVideosPartsResponse>(getV1ProjectsVideosPartsUrl(project, upload), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsVideosCompleteResponse200 = {
+  data: V1ProjectsVideosComplete200
+  status: 200
+}
+
+export type v1ProjectsVideosCompleteResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsVideosCompleteResponse403 = {
+  data: V1ProjectsVideosComplete403
+  status: 403
+}
+
+export type v1ProjectsVideosCompleteResponse404 = {
+  data: V1ProjectsVideosComplete404
+  status: 404
+}
+
+export type v1ProjectsVideosCompleteResponse409 = {
+  data: V1ProjectsVideosComplete409
+  status: 409
+}
+
+export type v1ProjectsVideosCompleteResponse422 = {
+  data: V1ProjectsVideosComplete422
+  status: 422
+}
+
+export type v1ProjectsVideosCompleteResponseSuccess = v1ProjectsVideosCompleteResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsVideosCompleteResponseError = (
+  | v1ProjectsVideosCompleteResponse401
+  | v1ProjectsVideosCompleteResponse403
+  | v1ProjectsVideosCompleteResponse404
+  | v1ProjectsVideosCompleteResponse409
+  | v1ProjectsVideosCompleteResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsVideosCompleteResponse =
+  v1ProjectsVideosCompleteResponseSuccess | v1ProjectsVideosCompleteResponseError
+
+export const getV1ProjectsVideosCompleteUrl = (project: string, upload: string) => {
+  return `/api/v1/projects/${project}/videos/uploads/${upload}/complete`
+}
+
+/**
+ * @summary Join the parts, check the video, add it to the collection
+ */
+export const v1ProjectsVideosComplete = async (
+  project: string,
+  upload: string,
+  videoCompleteRequest: VideoCompleteRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsVideosCompleteResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsVideosCompleteResponse>(
+    getV1ProjectsVideosCompleteUrl(project, upload),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(videoCompleteRequest),
+    },
+  )
+}
+
+export type v1ProjectsDocumentsPlaybackResponse200 = {
+  data: V1ProjectsDocumentsPlayback200
+  status: 200
+}
+
+export type v1ProjectsDocumentsPlaybackResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsPlaybackResponse403 = {
+  data: V1ProjectsDocumentsPlayback403
+  status: 403
+}
+
+export type v1ProjectsDocumentsPlaybackResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDocumentsPlaybackResponseSuccess = v1ProjectsDocumentsPlaybackResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsDocumentsPlaybackResponseError = (
+  | v1ProjectsDocumentsPlaybackResponse401
+  | v1ProjectsDocumentsPlaybackResponse403
+  | v1ProjectsDocumentsPlaybackResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsPlaybackResponse =
+  v1ProjectsDocumentsPlaybackResponseSuccess | v1ProjectsDocumentsPlaybackResponseError
+
+export const getV1ProjectsDocumentsPlaybackUrl = (project: string, document: string) => {
+  return `/api/v1/projects/${project}/documents/${document}/playback`
+}
+
+/**
+ * @summary A URL to play a video in the page, valid 15 minutes; ask again when it expires
+ */
+export const v1ProjectsDocumentsPlayback = async (
+  project: string,
+  document: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsPlaybackResponse> => {
+  return apiFetch<v1ProjectsDocumentsPlaybackResponse>(
+    getV1ProjectsDocumentsPlaybackUrl(project, document),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1ProjectsMediaLinksIndexResponse200 = {
+  data: V1ProjectsMediaLinksIndex200
+  status: 200
+}
+
+export type v1ProjectsMediaLinksIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsMediaLinksIndexResponse403 = {
+  data: V1ProjectsMediaLinksIndex403
+  status: 403
+}
+
+export type v1ProjectsMediaLinksIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsMediaLinksIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsMediaLinksIndexResponseSuccess = v1ProjectsMediaLinksIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsMediaLinksIndexResponseError = (
+  | v1ProjectsMediaLinksIndexResponse401
+  | v1ProjectsMediaLinksIndexResponse403
+  | v1ProjectsMediaLinksIndexResponse404
+  | v1ProjectsMediaLinksIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsMediaLinksIndexResponse =
+  v1ProjectsMediaLinksIndexResponseSuccess | v1ProjectsMediaLinksIndexResponseError
+
+export const getV1ProjectsMediaLinksIndexUrl = (
+  project: string,
+  params: V1ProjectsMediaLinksIndexParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/projects/${project}/media-links?${stringifiedParams}`
+    : `/api/v1/projects/${project}/media-links`
+}
+
+/**
+ * @summary The viewing links of post or delivery, in the order added
+ */
+export const v1ProjectsMediaLinksIndex = async (
+  project: string,
+  params: V1ProjectsMediaLinksIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsMediaLinksIndexResponse> => {
+  return apiFetch<v1ProjectsMediaLinksIndexResponse>(
+    getV1ProjectsMediaLinksIndexUrl(project, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1ProjectsMediaLinksStoreResponse200 = {
+  data: V1ProjectsMediaLinksStore200
+  status: 200
+}
+
+export type v1ProjectsMediaLinksStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsMediaLinksStoreResponse403 = {
+  data: V1ProjectsMediaLinksStore403
+  status: 403
+}
+
+export type v1ProjectsMediaLinksStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsMediaLinksStoreResponse409 = {
+  data: V1ProjectsMediaLinksStore409
+  status: 409
+}
+
+export type v1ProjectsMediaLinksStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsMediaLinksStoreResponseSuccess = v1ProjectsMediaLinksStoreResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsMediaLinksStoreResponseError = (
+  | v1ProjectsMediaLinksStoreResponse401
+  | v1ProjectsMediaLinksStoreResponse403
+  | v1ProjectsMediaLinksStoreResponse404
+  | v1ProjectsMediaLinksStoreResponse409
+  | v1ProjectsMediaLinksStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsMediaLinksStoreResponse =
+  v1ProjectsMediaLinksStoreResponseSuccess | v1ProjectsMediaLinksStoreResponseError
+
+export const getV1ProjectsMediaLinksStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/media-links`
+}
+
+export const v1ProjectsMediaLinksStore = async (
+  project: string,
+  mediaLinkRequest: MediaLinkRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsMediaLinksStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsMediaLinksStoreResponse>(getV1ProjectsMediaLinksStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mediaLinkRequest),
+  })
+}
+
+export type v1ProjectsMediaLinksDestroyResponse200 = {
+  data: V1ProjectsMediaLinksDestroy200
+  status: 200
+}
+
+export type v1ProjectsMediaLinksDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsMediaLinksDestroyResponse403 = {
+  data: V1ProjectsMediaLinksDestroy403
+  status: 403
+}
+
+export type v1ProjectsMediaLinksDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsMediaLinksDestroyResponse409 = {
+  data: V1ProjectsMediaLinksDestroy409
+  status: 409
+}
+
+export type v1ProjectsMediaLinksDestroyResponseSuccess = v1ProjectsMediaLinksDestroyResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsMediaLinksDestroyResponseError = (
+  | v1ProjectsMediaLinksDestroyResponse401
+  | v1ProjectsMediaLinksDestroyResponse403
+  | v1ProjectsMediaLinksDestroyResponse404
+  | v1ProjectsMediaLinksDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsMediaLinksDestroyResponse =
+  v1ProjectsMediaLinksDestroyResponseSuccess | v1ProjectsMediaLinksDestroyResponseError
+
+export const getV1ProjectsMediaLinksDestroyUrl = (project: string, link: string) => {
+  return `/api/v1/projects/${project}/media-links/${link}`
+}
+
+export const v1ProjectsMediaLinksDestroy = async (
+  project: string,
+  link: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsMediaLinksDestroyResponse> => {
+  return apiFetch<v1ProjectsMediaLinksDestroyResponse>(
+    getV1ProjectsMediaLinksDestroyUrl(project, link),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
 export type v1SlateOptionsIndexResponse200 = {
   data: V1SlateOptionsIndex200
   status: 200
@@ -19726,6 +21099,46 @@ export const v1CompanySicalaStatus = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1CompanySicalaStatusResponse> => {
   return apiFetch<v1CompanySicalaStatusResponse>(getV1CompanySicalaStatusUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanyStorageResponse200 = {
+  data: V1CompanyStorage200
+  status: 200
+}
+
+export type v1CompanyStorageResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyStorageResponse403 = {
+  data: V1CompanyStorage403
+  status: 403
+}
+
+export type v1CompanyStorageResponseSuccess = v1CompanyStorageResponse200 & {
+  headers: Headers
+}
+export type v1CompanyStorageResponseError = (
+  v1CompanyStorageResponse401 | v1CompanyStorageResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanyStorageResponse =
+  v1CompanyStorageResponseSuccess | v1CompanyStorageResponseError
+
+export const getV1CompanyStorageUrl = () => {
+  return `/api/v1/company/storage`
+}
+
+export const v1CompanyStorage = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyStorageResponse> => {
+  return apiFetch<v1CompanyStorageResponse>(getV1CompanyStorageUrl(), {
     ...options,
     method: 'GET',
   })

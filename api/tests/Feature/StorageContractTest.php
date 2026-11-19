@@ -128,11 +128,13 @@ test('storage:cors sets the web origins only, never *, and --dry-run writes noth
     expect(fn () => store()->client()->getBucketCors(['Bucket' => store()->bucket()]))->toThrow(S3Exception::class);
 
     storageCors()->assertSuccessful();
-    /** @var list<array{AllowedOrigins: list<string>, AllowedMethods: list<string>}> $rules */
+    /** @var list<array{AllowedOrigins: list<string>, AllowedMethods: list<string>, ExposeHeaders?: list<string>}> $rules */
     $rules = store()->client()->getBucketCors(['Bucket' => store()->bucket()])['CORSRules'];
+    // P2-05 (D-B6): PUT for a video's parts, and each part's ETag exposed to the browser.
     expect($rules)->toHaveCount(1)
         ->and($rules[0]['AllowedOrigins'])->toBe([WEB_ORIGIN, 'http://127.0.0.1:5189'])
-        ->and($rules[0]['AllowedMethods'])->toEqualCanonicalizing(['POST', 'GET']);
+        ->and($rules[0]['AllowedMethods'])->toEqualCanonicalizing(['POST', 'GET', 'PUT'])
+        ->and($rules[0]['ExposeHeaders'] ?? [])->toBe(['ETag']);
 
     $allowed = preflight(WEB_ORIGIN, 'contract-tests/preflight');
     expect($allowed->successful())->toBeTrue()

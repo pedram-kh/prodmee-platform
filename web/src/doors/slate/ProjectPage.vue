@@ -31,6 +31,7 @@ import ProjectPartners from './ProjectPartners.vue'
 import ProjectPrepro from './ProjectPrepro.vue'
 import ProjectProduction from './ProjectProduction.vue'
 import ProjectShortlist from './ProjectShortlist.vue'
+import ProjectMedia from './ProjectMedia.vue'
 import ProjectPeople from './ProjectPeople.vue'
 import ShareDialog from './ShareDialog.vue'
 import SharedProjectPanel from './SharedProjectPanel.vue'
@@ -282,6 +283,10 @@ async function restore(): Promise<void> {
       />
       <ProjectPrepro :key="`prepro-${project.id}`" :project="project" />
       <ProjectProduction :key="`production-${project.id}`" :project="project" />
+      <template v-if="project.can.seeMedia">
+        <ProjectMedia :key="`post-${project.id}`" :project="project" collection="post" />
+        <ProjectMedia :key="`delivery-${project.id}`" :project="project" collection="delivery" />
+      </template>
       <ProjectDocuments :project="project" />
       <ProjectLinks :project="project" @changed="project = $event" />
       <ProjectComments v-if="project.can.comment" :project="project" />

@@ -20,6 +20,8 @@ return [
     'upload_not_found' => 'No se ha encontrado esta subida.',
     'upload_not_pending' => 'Esta subida ya se confirmó o se rechazó.',
     'upload_missing' => 'El archivo no terminó de subirse. Inténtalo de nuevo.',
+    'storage_full' => 'El almacenamiento de tu empresa está lleno. Quita archivos o pide más espacio a Prodmee.',
+    'upload_not_video' => 'Este archivo no es un vídeo MP4 o MOV.',
     'upload_too_large' => 'El archivo supera el tamaño permitido.',
     'upload_wrong_type' => 'El contenido de este archivo no coincide con su tipo.',
     // Sícala (P1-06).

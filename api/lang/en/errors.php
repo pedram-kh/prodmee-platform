@@ -20,6 +20,8 @@ return [
     'upload_not_found' => 'This upload was not found.',
     'upload_not_pending' => 'This upload was already confirmed or refused.',
     'upload_missing' => 'The file did not finish uploading. Try again.',
+    'storage_full' => "Your company's storage is full. Remove files or ask Prodmee for more space.",
+    'upload_not_video' => 'This file is not an MP4 or MOV video.',
     'upload_too_large' => 'The file is larger than allowed.',
     'upload_wrong_type' => 'This file\'s content does not match its type.',
     // Sícala (P1-06).

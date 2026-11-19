@@ -17,6 +17,12 @@ return [
         'numeric' => 'The :attribute field must not be greater than :max.',
         'string' => 'The :attribute field must not be greater than :max characters.',
     ],
+    'gte' => [
+        'array' => 'The :attribute field must have :value items or more.',
+        'file' => 'The :attribute field must be greater than or equal to :value kilobytes.',
+        'numeric' => 'The :attribute field must be greater than or equal to :value.',
+        'string' => 'The :attribute field must be greater than or equal to :value characters.',
+    ],
     'min' => [
         'array' => 'The :attribute field must have at least :min items.',
         'file' => 'The :attribute field must be at least :min kilobytes.',
@@ -43,6 +49,9 @@ return [
 
     'date_format' => 'The :attribute field must match the format :format.',
     'attributes' => [
+        'parts' => 'parts',
+        'parts.*.partNumber' => 'part number',
+        'parts.*.etag' => 'part tag',
         'pinned' => 'pinned',
         'costMinor' => 'cost',
         'detail' => 'detail',

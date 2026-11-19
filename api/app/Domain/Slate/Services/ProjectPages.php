@@ -29,7 +29,7 @@ final class ProjectPages
         // P2-02 half 2: a shared project's children are the owner's (tenancy.md X5b).
         $this->partners->loadOptions($project);
         $checklist = array_values($this->partners->rows($project, ProjectChecklistItem::class)->orderBy('item_key')->get()->all());
-        $links = array_values($this->partners->rows($project, ProjectLink::class)->orderBy('position')->orderBy('id')->get()->all());
+        $links = array_values($this->partners->rows($project, ProjectLink::class)->whereNull('collection')->orderBy('position')->orderBy('id')->get()->all());
         $audience = $this->access->audience($project);
         $comments = ProjectAccess::seesComments($audience) ? $this->partners->rows($project, ProjectComment::class)->count() : 0;
         $ids = array_values(array_filter([$project->created_by, ...array_map(fn (ProjectChecklistItem $i) => $i->done_by, $checklist)], 'is_string'));
@@ -56,6 +56,7 @@ final class ProjectPages
             'seeShortlist' => ProjectAccess::seesShortlist($audience),
             'editShortlist' => $live && $gate->allows('editShortlist', $project),
             'editPrepro' => $live && $gate->allows('editPrepro', $project),
+            'seeMedia' => ProjectAccess::seesVideo($audience),
         ],
             $grant === null ? null : ['id' => $project->company_id, 'name' => $this->companies->names([$project->company_id])[$project->company_id] ?? ''],
             $grant === null ? null : ['id' => $grant->grantId, 'access' => $grant->access],

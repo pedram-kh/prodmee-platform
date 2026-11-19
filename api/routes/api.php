@@ -14,6 +14,7 @@ use App\Domain\Identity\Http\Controllers\ProfileController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
 use App\Domain\Identity\Http\Controllers\SignInsController;
 use App\Domain\Platform\Http\Controllers\NotificationsController;
+use App\Domain\Platform\Http\Controllers\StorageController;
 use App\Domain\Sicala\Http\Controllers\CompanyKeyController;
 use App\Domain\Sicala\Http\Controllers\ConversationsController;
 use App\Domain\Sicala\Http\Controllers\StatusController;
@@ -27,6 +28,7 @@ use App\Domain\Slate\Http\Controllers\PreproController;
 use App\Domain\Slate\Http\Controllers\ProjectAutofillController;
 use App\Domain\Slate\Http\Controllers\ProjectCoverController;
 use App\Domain\Slate\Http\Controllers\ProjectDocumentsController;
+use App\Domain\Slate\Http\Controllers\ProjectMediaController;
 use App\Domain\Slate\Http\Controllers\ProjectOptionsController;
 use App\Domain\Slate\Http\Controllers\ProjectPartnersController;
 use App\Domain\Slate\Http\Controllers\ProjectPeopleController;
@@ -133,6 +135,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/', [CompanyController::class, 'update'])->name('update');
         // Leave this company yourself (P1-07, D6; TD-022).
         Route::post('/leave', LeaveCompanyController::class)->name('leave');
+        // P2-05 (D-B6, C5): storage used against the quota, and what deleted files will free.
+        Route::get('/storage', StorageController::class)->name('storage');
         // P2-02 half 2 (D7): the company's partner code; co-production invitations received; leaving one.
         Route::get('/partner-code', [PartnerCodeController::class, 'show'])->name('partner-code.show');
         Route::post('/partner-code', [PartnerCodeController::class, 'rotate'])->name('partner-code.rotate');
@@ -247,6 +251,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/projects/{project}/budget/items/{item}', [BudgetController::class, 'updateItem'])->whereUuid(['project', 'item'])->name('projects.budget.items.update');
         Route::delete('/projects/{project}/budget/items/{item}', [BudgetController::class, 'destroyItem'])->whereUuid(['project', 'item'])->name('projects.budget.items.destroy');
 
+        // P2-05: post-production and delivery media (D-B6): videos in parts, playback, viewing links.
+        Route::post('/projects/{project}/videos/uploads', [ProjectMediaController::class, 'startVideo'])->whereUuid('project')->name('projects.videos.start');
+        Route::post('/projects/{project}/videos/uploads/{upload}/parts', [ProjectMediaController::class, 'partUrls'])->whereUuid(['project', 'upload'])->name('projects.videos.part-urls');
+        Route::get('/projects/{project}/videos/uploads/{upload}/parts', [ProjectMediaController::class, 'parts'])->whereUuid(['project', 'upload'])->name('projects.videos.parts');
+        Route::post('/projects/{project}/videos/uploads/{upload}/complete', [ProjectMediaController::class, 'completeVideo'])->whereUuid(['project', 'upload'])->name('projects.videos.complete');
+        Route::get('/projects/{project}/documents/{document}/playback', [ProjectMediaController::class, 'playback'])->whereUuid(['project', 'document'])->name('projects.documents.playback');
+        Route::get('/projects/{project}/media-links', [ProjectMediaController::class, 'links'])->whereUuid('project')->name('projects.media-links.index');
+        Route::post('/projects/{project}/media-links', [ProjectMediaController::class, 'addLink'])->whereUuid('project')->name('projects.media-links.store');
+        Route::delete('/projects/{project}/media-links/{link}', [ProjectMediaController::class, 'removeLink'])->whereUuid(['project', 'link'])->name('projects.media-links.destroy');
         // P2-05: pre-production lists.
         Route::get('/projects/{project}/prepro', [PreproController::class, 'index'])->whereUuid('project')->name('projects.prepro.index');
         Route::post('/projects/{project}/prepro', [PreproController::class, 'store'])->whereUuid('project')->name('projects.prepro.store');
@@ -302,6 +315,7 @@ Route::middleware(['auth:sanctum', 'platform.admin'])->prefix('admin')->group(fu
             Route::post('/companies', [AdminCompaniesController::class, 'store'])->name('v1.admin.companies.store');
             Route::post('/companies/{company}/suspend', [AdminCompaniesController::class, 'suspend'])->whereUuid('company')->name('v1.admin.companies.suspend');
             Route::post('/companies/{company}/reactivate', [AdminCompaniesController::class, 'reactivate'])->whereUuid('company')->name('v1.admin.companies.reactivate');
+            Route::put('/companies/{company}/storage-quota', [AdminCompaniesController::class, 'storageQuota'])->whereUuid('company')->name('v1.admin.companies.storage-quota');
             Route::post('/users/{user}/disable', [AdminUsersController::class, 'disable'])->whereUuid('user')->name('v1.admin.users.disable');
             Route::post('/users/{user}/enable', [AdminUsersController::class, 'enable'])->whereUuid('user')->name('v1.admin.users.enable');
             Route::put('/flags/{flag}', [AdminFlagsController::class, 'update'])->where('flag', '[a-z0-9_.]+')->name('v1.admin.flags.update');

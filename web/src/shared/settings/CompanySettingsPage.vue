@@ -32,6 +32,7 @@ import { useImageUpload } from '@/shared/files/useImageUpload'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 import PartnerCodeSettings from '@/doors/slate/PartnerCodeSettings.vue'
 import ProjectOptionsSettings from '@/doors/slate/ProjectOptionsSettings.vue'
+import StorageSettings from './StorageSettings.vue'
 
 /*
  * Company settings (P1-04, D8, P15 = A; prototype Settings → Companies, 4218-4263): the current
@@ -185,6 +186,8 @@ async function removeLogo(): Promise<void> {
       <ProjectOptionsSettings />
       <!-- P2-02 half 2 (D7): the company's partner code, for co-productions. -->
       <PartnerCodeSettings v-if="manages" />
+      <!-- P2-05 (D-B6, C5): storage used against the quota, and what deleted files will free. -->
+      <StorageSettings v-if="manages" />
     </template>
   </div>
 </template>

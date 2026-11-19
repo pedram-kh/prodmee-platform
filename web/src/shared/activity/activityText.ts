@@ -77,6 +77,9 @@ export const COMPANY_EVENTS = [
   'project.shortlist_changed',
   'project.prepro_changed',
   'project.document_pinned',
+  'project.media_link_added',
+  'project.media_link_removed',
+  'company.storage_quota_changed',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
@@ -135,6 +138,8 @@ export function activityText(e: ActivityEntryResource, t: T): string {
     item: typeof p['item'] === 'string' ? t(`slate.checklist.item.${p['item']}`) : '',
     done: p['done'] === true ? t('activity.checklist.ticked') : t('activity.checklist.unticked'),
     kind: typeof p['kind'] === 'string' ? t(`activity.kinds.${p['kind']}`) : '',
+    // P2-05: a storage quota in gigabytes (0: the platform default).
+    gigabytes: typeof p['gigabytes'] === 'number' ? p['gigabytes'] : 0,
     // P2-03: a document's collection.
     collection:
       typeof p['collection'] === 'string' ? t(`documents.collections.${p['collection']}`) : '',

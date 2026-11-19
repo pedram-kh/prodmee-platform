@@ -79,6 +79,14 @@ final class Companies
         return (Currency::tryFrom((string) $currency) ?? Currency::EUR)->exponent();
     }
 
+    /** A company's own storage quota in bytes (P2-05, D-B6), or null for the platform default. A platform table, read by id. */
+    public function storageQuotaBytes(string $companyId): ?int
+    {
+        $quota = Company::query()->whereKey($companyId)->value('storage_quota_bytes');
+
+        return is_numeric($quota) ? (int) $quota : null;
+    }
+
     /** The current company's default currency (P2-05: a budget plan's currency until one is chosen). Scoped, never another company's. */
     public function currentDefaultCurrency(): string
     {

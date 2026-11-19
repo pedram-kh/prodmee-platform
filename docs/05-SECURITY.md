@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1.7 · 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -157,6 +157,19 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
     `X-Robots-Tag: noindex, nofollow`; the web adds a `noindex` meta and a disallow-all
     `robots.txt`.
   - The view count is a number and a time only: no IP, user agent or place is stored.
+- Videos (since P2-05, D-B6): MP4 and MOV screeners of up to 5 GB, uploaded straight to storage in
+  parts (presigned `UploadPart` PUTs, never through the API); checked at completion by their first
+  64 KiB (an ISO base media `ftyp` box with an allowed brand), never decoded or transcoded. Played
+  only for the owner company and its partners (never an external, never a client page), through a
+  presigned GET with the type forced and `inline`, valid **15 minutes**; the page asks for a new
+  one when it expires, and the access check runs again each time, so playback stops within 15
+  minutes of someone losing access. Multipart uploads never completed are aborted by `files:prune`
+  after 24 hours. The files bucket's CORS rule allows `PUT` and exposes `ETag` for the parts, to the
+  web origins only.
+- Storage quota (since P2-05, C5): each company's files (documents, covers, logos, videos) count
+  against its quota, 50 GB unless a platform admin sets another; a partner's upload to a shared
+  project is the owner's file and counts against the owner. An upload past the quota is refused
+  before anything is signed; existing files are never touched.
 - Profiles (since P1-04): `public` is visible to anyone signed in; `private` (the default) only to
   the owner and, through the company route, to members of a company both are active in (externals
   excluded). Links must be https; headline and bio are rendered as text.
@@ -164,7 +177,8 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
   Since P1-01 the production build carries `default-src 'self'; script-src 'self'; style-src 'self';
   img-src 'self' data:; font-src 'self'; connect-src 'self' [API origin]; base-uri 'self';
   form-action 'self'; object-src 'none'` as a meta tag (checked by `scripts/smoke-web.sh`). The
-  Staging phase sends it as a header, with `frame-ancestors` (TD-013).
+  Staging phase sends it as a header, with `frame-ancestors` (TD-013). Since P2-05 it also has
+  `media-src 'self' [storage origin]` for videos played from presigned links.
   Since P1-03:
   - fonts are self-hosted and never inlined as `data:` URIs;
   - no static inline styles (lint);

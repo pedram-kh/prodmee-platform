@@ -6,11 +6,21 @@ import { useI18n } from 'vue-i18n'
 import {
   v1AdminCompaniesReactivate,
   v1AdminCompaniesShow,
+  v1AdminCompaniesStorageQuota,
   v1AdminCompaniesSuspend,
   v1AdminFlagsUpdate,
   type V1AdminCompaniesShow200Data,
 } from '@/api/generated/prodmee'
-import { PmBadge, PmButton, PmCard, PmSwitch, PmTable, useToast } from '@/shared/design-system'
+import {
+  PmBadge,
+  PmButton,
+  PmCard,
+  PmField,
+  PmInput,
+  PmSwitch,
+  PmTable,
+  useToast,
+} from '@/shared/design-system'
 import { useConfirm } from '@/shared/design-system/confirm'
 import { fullDate } from '@/shared/time'
 import AdminGate from './AdminGate.vue'
@@ -33,6 +43,8 @@ const busy = ref(false)
 async function load(): Promise<void> {
   const response = await admin.read(() => v1AdminCompaniesShow(String(route.params.companyId)))
   company.value = response.status === 200 ? response.data.data : null
+  const own = company.value?.storage.quotaBytes
+  quotaGb.value = own === null || own === undefined ? '' : String(Math.round(own / GB))
 }
 // TD-052: load when the console is open on this device, never before the code.
 useAdminReady(() => load())
@@ -57,6 +69,29 @@ async function setSuspended(suspend: boolean): Promise<void> {
   if (response.status === 200) {
     company.value = { ...company.value, ...response.data.data }
     toast.show(suspend ? t('admin.company.suspended') : t('admin.company.reactivated'), 'ok')
+  }
+}
+
+// P2-05 (D-B6, PQ2 = A): the company's storage quota in GB; empty is the platform default.
+const quotaGb = ref('')
+const savingQuota = ref(false)
+const GB = 1024 * 1024 * 1024
+
+async function saveQuota(): Promise<void> {
+  if (!company.value) return
+  const text = quotaGb.value.trim()
+  const gigabytes = text === '' ? null : Number(text)
+  if (gigabytes !== null && (!Number.isInteger(gigabytes) || gigabytes < 1)) {
+    toast.show(t('admin.company.quotaInvalid'), 'error')
+    return
+  }
+  savingQuota.value = true
+  const id = company.value.id
+  const response = await admin.act(() => v1AdminCompaniesStorageQuota(id, { gigabytes }))
+  savingQuota.value = false
+  if (response.status === 200) {
+    company.value = { ...company.value, storage: response.data.data }
+    toast.show(t('admin.company.quotaSaved'), 'ok')
   }
 }
 
@@ -156,6 +191,26 @@ async function switchFlag(flag: string, value: boolean): Promise<void> {
       >
       </PmTable>
 
+      <PmCard data-test="admin-company-storage">
+        <h2 class="admin-subtitle">{{ t('admin.company.storage') }}</h2>
+        <p class="admin-hint">
+          {{ t('admin.company.quotaHint', { gb: Math.round(company.storage.defaultBytes / GB) }) }}
+        </p>
+        <form class="admin-quota" @submit.prevent="saveQuota">
+          <PmField :label="t('admin.company.quota')">
+            <PmInput
+              v-model="quotaGb"
+              inputmode="numeric"
+              :placeholder="String(Math.round(company.storage.defaultBytes / GB))"
+              data-test="admin-company-quota"
+            />
+          </PmField>
+          <PmButton type="submit" :loading="savingQuota" data-test="admin-company-quota-save">{{
+            t('admin.company.quotaSave')
+          }}</PmButton>
+        </form>
+      </PmCard>
+
       <PmCard>
         <h2 class="admin-subtitle">{{ t('admin.nav.flags') }}</h2>
         <PmSwitch
@@ -188,6 +243,17 @@ async function switchFlag(flag: string, value: boolean): Promise<void> {
 }
 .admin-owner {
   display: block;
+}
+.admin-hint {
+  margin: 0 0 var(--sp-4);
+  color: var(--text3);
+  font-size: var(--fs-sm);
+}
+.admin-quota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sp-3);
 }
 .admin-subtitle {
   margin: 0 0 var(--sp-4);

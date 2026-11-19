@@ -393,6 +393,7 @@ describe('the project page sections', () => {
         seeShortlist: false,
         editShortlist: false,
         editPrepro: false,
+        seeMedia: false,
       },
     })
     vi.mocked(api.v1ProjectsCommentsIndex).mockResolvedValue(

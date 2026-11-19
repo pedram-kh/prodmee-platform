@@ -6,6 +6,7 @@ use App\Domain\Identity\Services\AccountRef;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Tenancy\Actions\CreateCompany;
 use App\Domain\Tenancy\Actions\SetCompanyStatus;
+use App\Domain\Tenancy\Actions\SetStorageQuota;
 use App\Domain\Tenancy\Enums\CompanyStatus;
 use App\Domain\Tenancy\Models\Company;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,6 +29,7 @@ final class AdminCompanies
         private readonly Accounts $accounts,
         private readonly CreateCompany $create,
         private readonly SetCompanyStatus $status,
+        private readonly SetStorageQuota $quota,
     ) {}
 
     /**
@@ -152,6 +154,22 @@ final class AdminCompanies
     public function owner(string $email): ?AccountRef
     {
         return $this->accounts->find($email);
+    }
+
+    /** P2-05 (D-B6): a company's storage quota in gigabytes, or null for the platform default. */
+    public function setStorageQuota(string $companyId, ?int $gigabytes, string $actorId): void
+    {
+        ($this->quota)($companyId, $gigabytes, $actorId);
+    }
+
+    /** @return array{quotaBytes: int|null, defaultBytes: int} a company's own quota (null: the default) */
+    public function storage(string $companyId): array
+    {
+        $own = Company::query()->whereKey($companyId)->value('storage_quota_bytes');
+        $default = config('prodmee.files.company_quota_bytes');
+        assert(is_int($default));
+
+        return ['quotaBytes' => is_numeric($own) ? (int) $own : null, 'defaultBytes' => $default];
     }
 
     /** Suspends (true) or reactivates (false) a company; false when it already was. */

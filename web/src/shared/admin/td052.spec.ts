@@ -60,6 +60,7 @@ const company = {
   owners: [],
   usage: { month: '2026-11', totals: {}, byModel: [] },
   flags: [],
+  storage: { quotaBytes: null, defaultBytes: 50 * 1024 * 1024 * 1024 },
 }
 const user = {
   id: 'u1',

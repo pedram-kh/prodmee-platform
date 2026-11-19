@@ -112,7 +112,7 @@ final class ProjectWorkController extends SlateController
     public function unlink(Request $request, Project $project, string $link, ManageLinks $links): ProjectDetailResource
     {
         Gate::authorize('update', $project);
-        $found = $this->partners->rows($project, ProjectLink::class)->whereKey($link)->first() ?? throw new NotFoundHttpException;
+        $found = $this->partners->rows($project, ProjectLink::class)->whereKey($link)->whereNull('collection')->first() ?? throw new NotFoundHttpException;
         $this->writes->run($project, fn () => $links->remove($project, $found, self::actorId($request)));
 
         return new ProjectDetailResource($this->pages->detail($project, self::user($request)));

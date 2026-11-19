@@ -429,7 +429,8 @@
         "ai_key_removed": "{actor} removed the company's own AI key",
         "suspended": "Prodmee suspended the company",
         "reactivated": "Prodmee reactivated the company",
-        "partner_code_rotated": "{actor} made or changed the partner code"
+        "partner_code_rotated": "{actor} made or changed the partner code",
+        "storage_quota_changed": "{actor} set the storage of {subject} to {gigabytes} GB (0: the default)"
       },
       "invitation": {
         "created": "{actor} invited {subject} as {role}",
@@ -488,7 +489,9 @@
         "budget_changed": "{actor} changed the budget of {subject}: {change}",
         "shortlist_changed": "{actor} changed the shortlist of {subject}: {change}",
         "prepro_changed": "{actor} changed pre-production of {subject}: {change}",
-        "document_pinned": "{actor} changed the current shooting plan of {subject}"
+        "document_pinned": "{actor} changed the current shooting plan of {subject}",
+        "media_link_added": "{actor} added a viewing link to {subject}",
+        "media_link_removed": "{actor} removed a viewing link from {subject}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -524,7 +527,8 @@
         "ai_key_removed": "AI key removed",
         "suspended": "Company suspended",
         "reactivated": "Company reactivated",
-        "partner_code_rotated": "Partner code changed"
+        "partner_code_rotated": "Partner code changed",
+        "storage_quota_changed": "Storage quota changed"
       },
       "invitation": {
         "created": "Invitation sent",
@@ -583,7 +587,9 @@
         "budget_changed": "Budget changed",
         "shortlist_changed": "Shortlist changed",
         "prepro_changed": "Pre-production changed",
-        "document_pinned": "Shooting plan pinned"
+        "document_pinned": "Shooting plan pinned",
+        "media_link_added": "Viewing link added",
+        "media_link_removed": "Viewing link removed"
       },
       "slate": {
         "option_created": "Format or genre added",
@@ -879,7 +885,13 @@
       "reactivateText": "Everyone in {name} can open it again, and its owners are told.",
       "suspended": "The company is suspended.",
       "reactivated": "The company is active again.",
-      "usage": "Sícala usage, {month}"
+      "usage": "Sícala usage, {month}",
+      "storage": "Storage",
+      "quota": "Storage quota (GB)",
+      "quotaHint": "Empty: the platform default, {gb} GB. Existing files are kept; only new uploads are refused past it.",
+      "quotaSave": "Save quota",
+      "quotaSaved": "Storage quota saved.",
+      "quotaInvalid": "Type a whole number of gigabytes, or leave it empty."
     },
     "users": {
       "title": "Users",
@@ -1417,14 +1429,24 @@
       "prepro_permits": "Permits & releases",
       "prepro_contracts": "Contracts & insurance",
       "dailies": "Daily reports",
-      "shooting_plans": "Shooting plans"
+      "shooting_plans": "Shooting plans",
+      "post": "Post-production",
+      "delivery": "Delivery"
     },
     "empty": {
       "pitch_deck": "No pitch deck yet. PDF works best; Keynote files are stored but not read by Sícala.",
       "scripts": "No scripts yet. One per episode for a series.",
       "bible": "No series bible yet.",
       "budget": "No budget documents yet. PDF, images, Excel or CSV.",
-      "general": "No files yet. PDFs and images."
+      "general": "No files yet. PDFs and images.",
+      "prepro_breakdown": "No breakdown yet.",
+      "prepro_schedule": "No schedule yet.",
+      "prepro_permits": "No permits or releases yet.",
+      "prepro_contracts": "No contracts or insurance yet.",
+      "dailies": "No daily reports yet.",
+      "shooting_plans": "No shooting plans yet.",
+      "post": "No files yet.",
+      "delivery": "No files yet."
     },
     "kinds": {
       "pdf": "PDF",
@@ -1434,7 +1456,8 @@
       "slides": "PPT",
       "keynote": "KEY",
       "csv": "CSV",
-      "file": "FILE"
+      "file": "FILE",
+      "video": "Video"
     },
     "errors": {
       "type": "This collection does not take this kind of file.",
@@ -1442,7 +1465,9 @@
       "limit": "A collection can have at most {max} documents.",
       "failed": "The upload did not go through. Try again.",
       "timeout": "The file is taking long to check. Refresh the page in a minute.",
-      "rateLimited": "Too many uploads in the last hour. Try again later."
+      "rateLimited": "Too many uploads in the last hour. Try again later.",
+      "storageFull": "Your company's storage is full. Remove files or ask Prodmee for more space.",
+      "notVideo": "This file is not an MP4 or MOV video."
     },
     "rejected": {
       "wrong_type": "This file’s content does not match its type.",
@@ -1710,5 +1735,31 @@
   },
   "production": {
     "title": "Production"
+  },
+  "video": {
+    "play": "Play {name}",
+    "failed": "This video could not be played here.",
+    "hint": "If it does not play in your browser,",
+    "download": "download it",
+    "resume": "Resume upload",
+    "uploaded": "Video uploaded."
+  },
+  "media": {
+    "titles": {
+      "post": "Post-production",
+      "delivery": "Delivery"
+    },
+    "hint": "Viewing links, documents and screeners (MP4 or MOV, up to 5 GB). Your company and its partners only.",
+    "links": "Viewing links",
+    "noLinks": "No viewing links yet.",
+    "linkHint": "e.g. Cut v3 on Frame.io",
+    "files": "Files and screeners"
+  },
+  "storage": {
+    "title": "Storage",
+    "loadFailed": "The storage could not be loaded.",
+    "used": "{used} of {quota} used ({percent}%)",
+    "text": "Documents, covers, logos and videos count, your partners' uploads to your projects included. A deleted file still counts until it is removed for good, 30 days later.",
+    "frees": "{size} freed on {day}"
   }
 }

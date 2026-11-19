@@ -96,9 +96,13 @@ enum ActivityEvent: string
     case ProjectShareLinkRevoked = 'project.share_link_revoked';
     // P2-05 (DB-12): a project's depth. The kind of change, a list or a collection, and counts; never a name, an email or an amount.
     case ProjectBudgetChanged = 'project.budget_changed';
+    // P2-05 (D-B6): a platform admin set a company's storage quota (0 = the platform default).
+    case CompanyStorageQuotaChanged = 'company.storage_quota_changed';
     case ProjectShortlistChanged = 'project.shortlist_changed';
     case ProjectPreproChanged = 'project.prepro_changed';
     case ProjectDocumentPinned = 'project.document_pinned';
+    case ProjectMediaLinkAdded = 'project.media_link_added';
+    case ProjectMediaLinkRemoved = 'project.media_link_removed';
     // P2-04 (DA-T13): showcases. Never the token; views are a counter, not activity.
     case ShowcaseCreated = 'showcase.created';
     case ShowcaseUpdated = 'showcase.updated';
@@ -114,7 +118,7 @@ enum ActivityEvent: string
     private const ROLES = 'enum:owner,admin,member,external';
 
     /** A project document's collection (P2-03; P2-05 the depth collections). */
-    private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts,dailies,shooting_plans';
+    private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts,dailies,shooting_plans,post,delivery';
 
     private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project';
 
@@ -132,6 +136,7 @@ enum ActivityEvent: string
             self::AccountDisabled, self::AccountEnabled, self::SecondFactorReset => ['account', 'platform'],
             self::CompanyCreated, self::CompanySuspended, self::CompanyReactivated => ['company', 'platform'],
             self::FlagChanged => ['company', 'platform'],
+            self::CompanyStorageQuotaChanged => ['company', 'platform'],
             // A tool run is recorded where its conversation lives: a company's or the person's own (P1-06 D4).
             self::SicalaToolProposed, self::SicalaToolConfirmed, self::SicalaToolExecuted, self::SicalaToolRejected, self::SicalaToolFailed => ['company', 'account'],
             default => ['company'],
@@ -168,7 +173,9 @@ enum ActivityEvent: string
             self::ProjectStageChanged => ['from' => self::slateEnum('stages'), 'to' => self::slateEnum('stages')],
             self::PitchStatusChanged => ['from' => 'enum:preparing,sent,in_review,negotiation,closed,passed', 'to' => 'enum:preparing,sent,in_review,negotiation,closed,passed'],
             self::ProjectDocumentAdded, self::ProjectDocumentRemoved, self::ProjectDocumentRelabelled, self::ProjectDocumentsReordered => ['collection' => self::DOCUMENT_COLLECTIONS],
+            self::CompanyStorageQuotaChanged => ['gigabytes' => 'int'],
             self::ProjectBudgetChanged => ['change' => 'enum:currency,standard_loaded,category_added,category_renamed,category_removed,item_added,item_changed,item_removed'],
+            self::ProjectMediaLinkAdded, self::ProjectMediaLinkRemoved => ['collection' => 'enum:post,delivery'],
             self::ProjectDocumentPinned => ['collection' => self::DOCUMENT_COLLECTIONS, 'pinned' => 'bool'],
             self::ProjectPreproChanged => ['list' => 'enum:cast,crew,locations,equipment', 'change' => 'enum:added,updated,removed'],
             self::ProjectShortlistChanged => ['category' => 'enum:director,cast,producer', 'change' => 'enum:added,updated,status,removed'],

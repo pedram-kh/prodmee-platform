@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Pencil,
   Pin,
+  Play,
   Trash2,
   Upload,
 } from '@lucide/vue'
@@ -32,6 +33,7 @@ import {
   useToast,
 } from '@/shared/design-system'
 import { useSicalaStore } from '@/shared/sicala/sicalaStore'
+import VideoPlayer from './VideoPlayer.vue'
 import { acceptFor, useDocumentUpload } from './useDocumentUpload'
 
 /*
@@ -116,6 +118,16 @@ async function choose(collection: CollectionMeta, event: Event): Promise<void> {
   const done = await upload.upload(file, collection.key, collection.types)
   if (done) {
     toast.show(t('documents.uploaded', { name: file.name }), 'ok')
+    uploadingTo.value = null
+    upload.reset()
+  }
+  await load()
+}
+
+/** P2-05: resume a video upload that stopped part-way (only the missing parts are sent). */
+async function resumeUpload(): Promise<void> {
+  if (await upload.resume()) {
+    toast.show(t('video.uploaded'), 'ok')
     uploadingTo.value = null
     upload.reset()
   }
@@ -230,6 +242,8 @@ function meta(doc: DocumentResource): string {
 }
 
 const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'image'
+// P2-05 (D-B6): a video plays in the page, one at a time.
+const playing = ref<string | null>(null)
 </script>
 
 <template>
@@ -314,6 +328,14 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
         :data-test="`documents-upload-error-${c.key}`"
       >
         {{ errorText() }}
+        <PmButton
+          v-if="upload.resumable.value"
+          size="sm"
+          variant="ghost"
+          data-test="documents-upload-resume"
+          @click="resumeUpload"
+          >{{ t('video.resume') }}</PmButton
+        >
       </PmNotice>
 
       <ul v-if="inCollection(c.key).length" class="docs__list">
@@ -365,6 +387,17 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
             </span>
           </div>
           <div v-if="doc.status === 'ready'" class="docs__actions">
+            <PmButton
+              v-if="doc.kind === 'video'"
+              size="sm"
+              variant="ghost"
+              :icon="Play"
+              icon-only
+              :label="t('video.play', { name: title(doc) })"
+              :aria-pressed="playing === doc.id ? 'true' : 'false'"
+              data-test="document-play"
+              @click="playing = playing === doc.id ? null : doc.id"
+            />
             <PmButton
               v-if="opens(doc)"
               size="sm"
@@ -453,6 +486,14 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
               @click="remove(doc)"
             />
           </div>
+          <VideoPlayer
+            v-if="playing === doc.id"
+            class="docs__player"
+            :project-id="project.id"
+            :document-id="doc.id"
+            :title="title(doc)"
+            @download="openDocument(doc, true)"
+          />
         </li>
       </ul>
       <p v-else-if="state === 'ready'" class="docs__none">{{ t(`documents.empty.${c.key}`) }}</p>
@@ -551,6 +592,9 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
   border: var(--hairline) solid var(--border2);
   border-radius: var(--r-md);
   background: var(--card);
+}
+.docs__player {
+  flex: 1 1 100%;
 }
 .docs__kind {
   flex: none;

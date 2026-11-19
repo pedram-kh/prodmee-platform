@@ -81,6 +81,7 @@ const shared = () =>
       seeShortlist: false,
       editShortlist: false,
       editPrepro: false,
+      seeMedia: false,
     },
   })
 
