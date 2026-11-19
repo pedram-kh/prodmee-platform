@@ -19,20 +19,18 @@ _Updated at every close by the docs commit. Keep this close and the previous one
 to `resumption-history.md`._
 
 ### Close — 2026-11-19 (P2-05 built; walk pending; not pushed)
-- Active phase: **2 — Slate**. P2-04 closed and pushed (`baf1a18`); **`main` not yet
-  fast-forwarded**: CI at `baf1a18` was cancelled (the e2e job hit its 15-minute limit after an
-  8.5-minute package install; the other jobs passed); a re-run was refused by Claude Code's
-  permission check. Pedram to re-run it (or allow it), then fast-forward.
+- Active phase: **2 — Slate**. P2-04 closed and pushed; `main` = `origin/main` = `baf1a18`,
+  fast-forwarded after CI attempt 2 was green (https://github.com/pedram-kh/prodmee-platform/actions/runs/44431018142; attempt 1 was cancelled on the e2e job's time
+  limit).
 - **P2-05** built on `chunk/p2-05-depth` from `baf1a18`: B-S1–B-S8 (`39893b5`…`7937c61`), docs
   commit after. Board 19 of 19 at `7937c61`; break-reverts 15. **Not pushed** (D-R2).
 - Review (`P2-05-review.md`): "Draft for review, ready to walk"; change log "Proposed".
 - Open threads:
   - Pedram's walk of P2-05 (`P2-05-walk.md`); he runs `php artisan storage:cors` once first.
-  - `main` at `baf1a18` after a green CI run (TD-008).
   - P2-06 (Part C), from this branch, after P2-05's walk (D-R2).
   - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
   - Tech debt TD-054–TD-056, TD-058, TD-060–TD-064; TD-047 → P2-06; the Staging phase's rows.
-- Next: the walk; Claude's review; then P2-05's push after P2-04's `main` is settled.
+- Next: the walk; Claude's review; then P2-05's push.
 - Owed deploy steps: none (no environment yet).
 - Traps learned:
   - **A new test folder needs `RefreshDatabase` in `Pest.php`**, or its rows outlive the test.

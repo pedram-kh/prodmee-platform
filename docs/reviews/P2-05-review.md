@@ -1,8 +1,7 @@
 # P2-05 A project's depth — review
 
 Status: **Draft for review, ready to walk** · 2026-11-19 · Board 19 of 19 at `7937c61` · Drafted by Claude Code ·
-Branch `chunk/p2-05-depth` (from `baf1a18`, the P2-04 close), **not pushed** (D-R2; and `main` has
-not moved yet, see "Before this chunk").
+Branch `chunk/p2-05-depth` (from `baf1a18`, the P2-04 close), **not pushed** (D-R2).
 
 PROD-DATA RISK: NONE. No environment exists. Six new, empty tables (`budget_plans`,
 `budget_categories`, `budget_items`, `talent_candidates`, `prepro_items`, `distribution_contacts`);
@@ -12,15 +11,11 @@ codes. No migration writes a row; every existing row stays valid.
 
 ## Before this chunk: P2-04's close and `main`
 
-P2-04 was pushed and closed: `f2feacb` (review and close) was green on CI
-(https://github.com/pedram-kh/prodmee-platform/actions/runs/44429599709), then `baf1a18` "P2-04: CI
-green and close" (docs only) was pushed. **CI at `baf1a18` was cancelled, not red**
-(https://github.com/pedram-kh/prodmee-platform/actions/runs/44431018142): the e2e job's "Install
-Chromium system dependencies" step took 8.5 minutes (15 seconds on the run before), and the job hit
-its 15-minute limit while the tests ran. The other four jobs passed. A re-run of that job was
-refused by my permission check, so **`main` was not fast-forwarded**; TD-008 needs a green run at
-that exact commit. P2-05 is built on `baf1a18`, the commit `main` will move to. Your call:
-re-run the e2e job at `baf1a18` (or allow me to), then I fast-forward `main`.
+P2-04 was pushed and closed: `f2feacb` green, then `baf1a18` "P2-04: CI green and close" (docs only).
+CI at `baf1a18` first came back **cancelled** (the e2e job hit its 15-minute limit after an
+8.5-minute package install; the other four jobs passed). Pedram re-ran it: **attempt 2 is green, all
+five jobs** (https://github.com/pedram-kh/prodmee-platform/actions/runs/44431018142). `main` and `origin/main` were then fast-forwarded to `baf1a18` (TD-008);
+`git rev-list --left-right --count origin/main...main` = `0 0`. P2-05 is built on `baf1a18`.
 
 ## What we built and why
 
@@ -202,6 +197,5 @@ named there (the screener `web/e2e/fixtures/screener.mp4`; a MOV of your own; a 
 
 ## For clearance
 
-- **`main`:** the cancelled e2e job at `baf1a18` (above): re-run it, then fast-forward.
 - Deviations 1–13 above.
 - Nothing is pushed until Claude clears it and Pedram says go.

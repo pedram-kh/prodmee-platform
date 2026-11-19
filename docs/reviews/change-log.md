@@ -29,7 +29,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   Migrations: `2026_11_19_100001`–`100005` (structure only) · Flag: none · Package: none.
 - Review: `P2-05-review.md` (draft). Gate board 19 of 19 at `7937c61`; break-reverts 15 (B4 and B12
   survived on a second layer; B4b and B12c fail).
-- Built on `baf1a18`; `main` waits for a green CI run there (the e2e job was cancelled on a timeout).
+- Built on `baf1a18` (`main`, fast-forwarded after CI attempt 2 was green: https://github.com/pedram-kh/prodmee-platform/actions/runs/44431018142).
 
 ---
 
@@ -67,7 +67,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   format list arrived; the dialog now waits), R1 (no project id on the share page), R2 and R3
   (tests). Board 19 of 19; break-reverts BX1–BX8.
 - Approved by Claude at `17c4f67`; push cleared, Pedram's go.
-- CI green at `f2feacb` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44429599709); `main` fast-forwarded (TD-008).
+- CI green at `f2feacb` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44429599709). At `baf1a18` the first attempt was cancelled (the e2e job's 15-minute limit, after an 8.5-minute package install); attempt 2 green (https://github.com/pedram-kh/prodmee-platform/actions/runs/44431018142); `main` fast-forwarded to `baf1a18` (TD-008).
 
 ---
 
