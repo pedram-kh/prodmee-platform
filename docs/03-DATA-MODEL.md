@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v2.0 · 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v2.1 · 2026-11-19 (P2-05: a project's depth as built) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -298,6 +298,34 @@ Files on projects use `files` with collections: `cover`, `script`, `bible`, `bud
 | `project_notifications_sent` | C | company_id, project_id, group, subject, file_id?, sent_by, recipient_count, sent_at | Record of every bulk email |
 
 Production docs (`dailies`, `shooting_plan`) use `files` with `is_current` to pin the current version.
+
+**As built in P2-05** (DB-1–DB-14; tenancy.md v2.6, pii-map v2.1):
+- `budget_plans`: as designed, created on the first write (no row for a project without one); a
+  currency check (`^[A-Z]{3}$`); `unique(company_id, id)` for the composite keys below.
+- `budget_categories`: company_id, **project_id**, plan_id, name, position, **linked_list?** (`cast`,
+  `crew`, `locations`, `equipment`; one per plan among live rows), created_by, deleted_by, soft delete.
+  **No `budget_minor`**: a department's figures are its lines' sums. The eleven standard departments
+  are offered by a button, never seeded (QB11 = A).
+- `budget_items`: company_id, **project_id**, category_id, label, **budget_minor**, **spent_minor**
+  (both ≥ 0), position, soft delete. **No `source_type` / `source_id`** (DB-2 = B: linked costs are
+  read from `prepro_items` by `linked_list`, never copied).
+- `talent_candidates` (the design's `talent_shortlist`): company_id, project_id, category, name,
+  role?, status, note? (≤ 2,000), **source** (`person`, `ai`), position, added_as_company_id? (a
+  partner's addition), soft delete. No `profile_id` yet.
+- `prepro_items`: as designed, plus added_as_company_id? and soft delete; `cost_minor` ≥ 0 in the
+  project's budget currency.
+- `distribution_contacts`: company_id, project_id, name, **email?**, **audience_group** (`group` is a
+  reserved word), soft delete; unique (project_id, lower(email)) among live rows with an email. No
+  `role`.
+- `project_notifications_sent`: **not built** (DB-5 = A: notify opens a draft; TD-064).
+- Documents: the pre-production, production, post and delivery documents are `project_documents`
+  collections (`prepro_breakdown`, `prepro_schedule`, `prepro_permits`, `prepro_contracts`,
+  `dailies`, `shooting_plans`, `post`, `delivery`), not `files`; **`pinned_at`** (one pinned live
+  document per project and collection) replaces `is_current`.
+- `project_links.collection?` (`post`, `delivery`; null = the project's own links).
+- `companies.storage_quota_bytes?` (null = the platform default, 50 GB).
+- Videos (MP4, MOV) are `company_files` rows of the `project_document` collection, uploaded in parts
+  (`meta.multipart` while pending).
 Post and delivery use `files` and `project_links` with collections `post` and `delivery`.
 
 ## 8. Greenlight (phase 3)

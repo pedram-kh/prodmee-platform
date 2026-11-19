@@ -4,6 +4,35 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P2-05 — A project's depth: budget, shortlist, pre-production, production, video, notify — Proposed
+- Why: a project carries its production work in one place: money, talent, pre-production,
+  production documents, screeners and the people to notify, each seen only by the audience it is
+  for.
+- What:
+  - **Budget plan:** departments and lines (budgeted, spent) in any of nine currencies, minor units
+    summed by the server; standard departments; linked pre-production costs. Partners read it.
+  - **Talent shortlist** by category with a status menu; partners with edit add through S7.
+  - **Pre-production:** four lists with costs (an external sees no costs; a partner never sets one,
+    C4) and four document folders (contracts hidden from externals).
+  - **Production documents:** dailies (dated) and shooting plans (one current, pinned or newest);
+    removal by owners and admins.
+  - **Post and delivery:** viewing links, documents and MP4/MOV screeners up to 5 GB uploaded in
+    parts and played for the company and partners (15-minute URLs, access checked again).
+  - **Distribution list and notify:** a draft in the person's own mail program, BCC; nothing sent.
+  - **Storage quota** per company (TD-059 closed): checked before any upload is signed; settings
+    card; the console sets it.
+  - tenancy v2.6, pii-map v2.1, 03-DATA-MODEL v2.1, 05-SECURITY v1.8; TD-027 extended, TD-063, TD-064.
+- Touched: `api/app/Domain/Slate` (budget, shortlist, pre-production, media, distribution,
+  documents' sections and pinning), `Platform` (multipart video, storage quota, prune, CORS),
+  `Tenancy` (currency exponent, quota setting), `Admin`; `web/src/doors/slate`, settings, admin,
+  i18n; CSP and `smoke-web.sh`; e2e `slate-depth.spec.ts`, `web/scripts/make-sample-video.mjs`.
+  Migrations: `2026_11_19_100001`–`100005` (structure only) · Flag: none · Package: none.
+- Review: `P2-05-review.md` (draft). Gate board 19 of 19 at `7937c61`; break-reverts 15 (B4 and B12
+  survived on a second layer; B4b and B12c fail).
+- Built on `baf1a18`; `main` waits for a green CI run there (the e2e job was cancelled on a timeout).
+
+---
+
 ### P2-04 — Sales, share links, showcases — Landed
 - Why: a company sells its slate (pitches to buyers) and shows projects to clients outside the
   platform, safely, with no account and nothing internal exposed.

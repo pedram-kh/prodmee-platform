@@ -119,8 +119,8 @@ cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=
 cd api && php artisan user:second-factor --email= --open|--reset [--dry-run]   # a platform admin's enrolment window, or a reset (lost device)
 cd api && php artisan user:disable --email= [--dry-run]   # disable an account, revoke its tokens (refused for a company's last owner)
 cd api && php artisan company:create --name= --owner-email= [--dry-run]   # a company and its first owner (account must exist)
-cd api && php artisan storage:cors [--dry-run]   # files bucket CORS: the web origins only (run once locally)
-cd api && php artisan files:prune [--dry-run] [--limit=500]   # remove objects of expired uploads and deleted files
+cd api && php artisan storage:cors [--dry-run]   # files bucket CORS: the web origins only; POST, GET, PUT (video parts), ETag exposed (run once locally)
+cd api && php artisan files:prune [--dry-run] [--limit=500]   # remove objects of expired uploads and deleted files; abort video uploads unfinished after 24 h
 cd api && php artisan files:check-worker   # a running worker processes one image end to end
 # Mailpit (local mail): http://localhost:8030
 cd web && nvm use && npm ci             # install; never `npm install` unless changing dependencies
@@ -137,6 +137,7 @@ scripts/smoke-web.sh                    # production web build smoke test (CI jo
 cd web && npm run e2e                   # Playwright end to end (needs docker compose up); CI job `e2e`
                                         # every run keeps output.log, results.json and failure traces in web/test-results/runs/<time>/
 cd web && npm run e2e:dev               # the same suite against the Vite dev server (local only)
+cd web && node scripts/make-sample-video.mjs   # P2-05: record e2e/fixtures/screener.mp4 (H.264 MP4) with Playwright's Chromium
 ```
 
 CI (`.github/workflows/ci.yml`) runs the jobs `api`, `web`, `contract`, `image` and `e2e` on every push and

@@ -3,6 +3,32 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-19 (P2-04 approved; push cleared)
+- Active phase: **2 — Slate**. P2-03 on `main` (`a945f35`). **P2-04** (sales, share links,
+  showcases) walked, re-walked and approved by Claude at `17c4f67`; Pedram's go to push.
+- HEAD: `P2-04: review and close` on `chunk/p2-04-sales-share`, to be pushed; CI then decides.
+  Code: `85341db` (re-walk fixes), board 19 of 19.
+- Review (`P2-04-review.md`): "Approved — walk and re-walk passed; push cleared by Claude,
+  Pedram's go"; change log "Proposed" until CI is green and `main` moves.
+- Done:
+  - Walk fixes F1–F8 (`d35a5be`); re-walk fixes G1, the STOP, R1–R3 (`85341db`).
+  - The STOP proved: Create pressed before `/slate/meta` arrived; the dialog now waits.
+  - Break-reverts 36 (BR1–BR18, BW1–BW10, BX1–BX8).
+- Open threads:
+  - CI at the pushed commit, then the close commit and `main` by fast-forward (TD-008).
+  - Part B, P2-05, on `chunk/p2-05-depth` from the new `main` (cleared plan, C4, C5).
+  - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
+  - Tech debt TD-054–TD-056, TD-058–TD-062; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: push, CI, close; then P2-05.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **Prove a flaky cause before fixing it:** the "sliding sheet" guess was wrong (there is no
+    animation); the trace's request times showed a list not loaded yet.
+  - **A required `<select>` with no options blocks a submit silently:** the browser refuses the
+    form and moves focus; no request is sent.
+  - **Laravel hashes a named limiter's key:** clearing the raw key does nothing; let time pass.
+
 ### Close — 2026-11-18 (P2-03 closed; pushed, CI green)
 - Active phase: **2 — Slate**. **P2-03 closed** (documents, cover, auto-fill, Sícala attachments).
   Next chunk: **P2-04** (buyers, pitches, share links, showcases), waiting for its inventory.
