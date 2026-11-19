@@ -64,6 +64,7 @@ final class ProjectDocumentsController extends SlateController
         $internal = $this->access->audience($project) === ProjectAccess::INTERNAL;
         $names = $internal ? $accounts->summaries(array_values(array_unique(array_filter(array_map(fn (array $i) => $i['document']->added_by, $list), 'is_string')))) : [];
         $manage = Gate::allows('manageDocuments', $project);
+        $current = ProjectDocuments::currentPlan($list);
 
         $views = array_map(fn (array $i) => new DocumentView(
             $i['document'],
@@ -71,6 +72,7 @@ final class ProjectDocumentsController extends SlateController
             $internal && $i['document']->added_by !== null ? ($names[$i['document']->added_by]->name ?? null) : null,
             $manage,
             Gate::forUser($user)->allows('removeDocument', [$project, $i['document']]),
+            $i['document']->id === $current,
         ), $list);
 
         return DocumentResource::collection($views)->additional(['meta' => [
@@ -122,7 +124,7 @@ final class ProjectDocumentsController extends SlateController
     }
 
     /**
-     * Relabel a document, or move it up or down in its collection.
+     * Relabel a document, move it up or down in its collection, or (a shooting plan) pin it as current.
      */
     #[ApiErrors(ProjectArchived::class)]
     public function update(DocumentUpdateRequest $request, Project $project, string $document): Response
@@ -136,6 +138,10 @@ final class ProjectDocumentsController extends SlateController
             }
             if ($request->filled('move')) {
                 $this->manage->move($project, $found, $request->string('move')->toString(), self::actorId($request));
+            }
+            // P2-05 (DB-4): pin a shooting plan as current, or unpin it.
+            if ($request->has('pinned')) {
+                $this->manage->pin($project, $found, $request->boolean('pinned'), self::actorId($request));
             }
         });
 

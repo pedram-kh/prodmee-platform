@@ -116,5 +116,6 @@ return [
         'budget_item_limit' => 'Un departamento puede tener como máximo :max líneas.',
         'shortlist_limit' => 'Una lista corta puede tener como máximo :max nombres.',
         'prepro_limit' => 'Una lista puede tener como máximo :max elementos.',
+        'document_not_pinnable' => 'Solo un plan de rodaje se puede fijar como actual.',
     ],
 ];

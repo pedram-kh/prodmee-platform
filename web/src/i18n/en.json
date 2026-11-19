@@ -487,7 +487,8 @@
         "share_link_revoked": "{actor} stopped sharing {subject}",
         "budget_changed": "{actor} changed the budget of {subject}: {change}",
         "shortlist_changed": "{actor} changed the shortlist of {subject}: {change}",
-        "prepro_changed": "{actor} changed pre-production of {subject}: {change}"
+        "prepro_changed": "{actor} changed pre-production of {subject}: {change}",
+        "document_pinned": "{actor} changed the current shooting plan of {subject}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -581,7 +582,8 @@
         "share_link_revoked": "Sharing stopped",
         "budget_changed": "Budget changed",
         "shortlist_changed": "Shortlist changed",
-        "prepro_changed": "Pre-production changed"
+        "prepro_changed": "Pre-production changed",
+        "document_pinned": "Shooting plan pinned"
       },
       "slate": {
         "option_created": "Format or genre added",
@@ -1413,7 +1415,9 @@
       "prepro_breakdown": "Script breakdown",
       "prepro_schedule": "Shooting schedule",
       "prepro_permits": "Permits & releases",
-      "prepro_contracts": "Contracts & insurance"
+      "prepro_contracts": "Contracts & insurance",
+      "dailies": "Daily reports",
+      "shooting_plans": "Shooting plans"
     },
     "empty": {
       "pitch_deck": "No pitch deck yet. PDF works best; Keynote files are stored but not read by Sícala.",
@@ -1452,7 +1456,12 @@
       "failed": "The file was refused."
     },
     "clientVisible": "Client-visible",
-    "internal": "Internal"
+    "internal": "Internal",
+    "current": "Current",
+    "currentPinned": "Current (pinned)",
+    "superseded": "Superseded",
+    "pin": "Pin {name} as the current plan",
+    "unpin": "Unpin {name}"
   },
   "cover": {
     "title": "Cover",
@@ -1698,5 +1707,8 @@
     "role": "Role",
     "roleHint": "e.g. Lead, Showrunner",
     "add": "Add"
+  },
+  "production": {
+    "title": "Production"
   }
 }

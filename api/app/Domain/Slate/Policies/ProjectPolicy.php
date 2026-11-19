@@ -67,6 +67,10 @@ final class ProjectPolicy
         if (! $this->manageDocuments($user, $project)) {
             return false;
         }
+        // P2-05 (QB5 = C): production documents (dailies, shooting plans) only by the owner company's owners and admins.
+        if (in_array($document->collection, (array) config('prodmee.slate.documents.dated'), true)) {
+            return $project->partnerGrant === null && $this->access->manages();
+        }
         $grant = $project->partnerGrant;
 
         return $grant === null || $document->added_as_company_id === $grant->partnerCompanyId;

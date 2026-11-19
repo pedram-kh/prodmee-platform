@@ -2752,6 +2752,7 @@
                                 "project.budget_changed",
                                 "project.shortlist_changed",
                                 "project.prepro_changed",
+                                "project.document_pinned",
                                 "showcase.created",
                                 "showcase.updated",
                                 "showcase.regenerated",
@@ -11137,7 +11138,8 @@
                             "type": "string",
                             "enum": [
                                 "documents",
-                                "prepro"
+                                "prepro",
+                                "production"
                             ]
                         }
                     }
@@ -11794,7 +11796,7 @@
         "/projects/{project}/documents/{document}": {
             "patch": {
                 "operationId": "v1.projects.documents.update",
-                "summary": "Relabel a document, or move it up or down in its collection",
+                "summary": "Relabel a document, move it up or down in its collection, or (a shooting plan) pin it as current",
                 "tags": [
                     "ProjectDocuments"
                 ],
@@ -20627,7 +20629,9 @@
                             "prepro_breakdown",
                             "prepro_schedule",
                             "prepro_permits",
-                            "prepro_contracts"
+                            "prepro_contracts",
+                            "dailies",
+                            "shooting_plans"
                         ]
                     },
                     "label": {
@@ -20722,6 +20726,13 @@
                             "name"
                         ]
                     },
+                    "pinned": {
+                        "type": "boolean",
+                        "description": "P2-05 (DB-4): a shooting plan pinned as current, and the one that is current (pinned, else newest)."
+                    },
+                    "current": {
+                        "type": "boolean"
+                    },
                     "can": {
                         "type": "object",
                         "properties": {
@@ -20750,6 +20761,8 @@
                     "aiReadable",
                     "addedAt",
                     "addedBy",
+                    "pinned",
+                    "current",
                     "can"
                 ],
                 "title": "DocumentResource"
@@ -20771,6 +20784,10 @@
                             "up",
                             "down"
                         ]
+                    },
+                    "pinned": {
+                        "type": "boolean",
+                        "description": "P2-05 (DB-4): a shooting plan pinned as current, or unpinned."
                     }
                 },
                 "title": "DocumentUpdateRequest"
@@ -20809,7 +20826,9 @@
                             "prepro_breakdown",
                             "prepro_schedule",
                             "prepro_permits",
-                            "prepro_contracts"
+                            "prepro_contracts",
+                            "dailies",
+                            "shooting_plans"
                         ]
                     },
                     "name": {

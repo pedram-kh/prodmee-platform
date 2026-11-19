@@ -42,9 +42,13 @@ final class ProjectDocuments
             ->get()->all();
         $facts = $this->facts($project, array_map(fn (ProjectDocument $d) => $d->file_id, $rows));
 
+        // P2-05 (DB-4): production's dated collections newest first; the others by position.
+        $dated = (array) config('prodmee.slate.documents.dated');
+        $newest = $rows;
+        usort($newest, fn (ProjectDocument $a, ProjectDocument $b) => [$b->created_at->getTimestamp(), $b->id] <=> [$a->created_at->getTimestamp(), $a->id]);
         $list = [];
         foreach ($collections as $collection) {
-            foreach ($rows as $row) {
+            foreach (in_array($collection, $dated, true) ? $newest : $rows as $row) {
                 $file = $facts[$row->file_id] ?? null;
                 if ($row->collection === $collection && $file !== null && in_array($file->status, ['ready', 'processing'], true)) {
                     $list[] = ['document' => $row, 'file' => $file];
@@ -98,6 +102,23 @@ final class ProjectDocuments
         }
 
         return $list;
+    }
+
+    /**
+     * The current shooting plan of a list from of() (P2-05, DB-4): the pinned one, else the newest.
+     *
+     * @param  list<array{document: ProjectDocument, file: DocumentFacts}>  $list
+     */
+    public static function currentPlan(array $list): ?string
+    {
+        $plans = array_values(array_filter($list, fn (array $i) => $i['document']->collection === 'shooting_plans'));
+        foreach ($plans as $i) {
+            if ($i['document']->pinned_at !== null) {
+                return $i['document']->id;
+            }
+        }
+
+        return $plans[0]['document']->id ?? null;
     }
 
     /** Live links in one collection (the per-collection limit, D3). */

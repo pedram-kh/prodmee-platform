@@ -76,6 +76,7 @@ export const COMPANY_EVENTS = [
   'project.budget_changed',
   'project.shortlist_changed',
   'project.prepro_changed',
+  'project.document_pinned',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */

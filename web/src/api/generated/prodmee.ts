@@ -522,6 +522,8 @@ export const DocumentConfirmRequestCollection = {
   prepro_schedule: 'prepro_schedule',
   prepro_permits: 'prepro_permits',
   prepro_contracts: 'prepro_contracts',
+  dailies: 'dailies',
+  shooting_plans: 'shooting_plans',
 } as const
 
 /**
@@ -568,6 +570,9 @@ export interface DocumentResource {
   addedAt: string
   /** @nullable */
   addedBy: DocumentResourceAddedBy
+  /** P2-05 (DB-4): a shooting plan pinned as current, and the one that is current (pinned, else newest). */
+  pinned: boolean
+  current: boolean
   can: DocumentResourceCan
 }
 
@@ -589,6 +594,8 @@ export interface DocumentUpdateRequest {
    */
   label?: string | null
   move?: DocumentUpdateRequestMove
+  /** P2-05 (DB-4): a shooting plan pinned as current, or unpinned. */
+  pinned?: boolean
 }
 
 export type DocumentUploadRequestContentType =
@@ -622,6 +629,8 @@ export const DocumentUploadRequestCollection = {
   prepro_schedule: 'prepro_schedule',
   prepro_permits: 'prepro_permits',
   prepro_contracts: 'prepro_contracts',
+  dailies: 'dailies',
+  shooting_plans: 'shooting_plans',
 } as const
 
 /**
@@ -3836,6 +3845,7 @@ export const V1CompanyActivityEvent = {
   projectbudget_changed: 'project.budget_changed',
   projectshortlist_changed: 'project.shortlist_changed',
   projectprepro_changed: 'project.prepro_changed',
+  projectdocument_pinned: 'project.document_pinned',
   showcasecreated: 'showcase.created',
   showcaseupdated: 'showcase.updated',
   showcaseregenerated: 'showcase.regenerated',
@@ -6927,6 +6937,7 @@ export type V1ProjectsDocumentsIndexSection =
 export const V1ProjectsDocumentsIndexSection = {
   documents: 'documents',
   prepro: 'prepro',
+  production: 'production',
 } as const
 
 export type V1ProjectsDocumentsIndex200MetaCollectionsItem = {
@@ -16309,7 +16320,7 @@ export const getV1ProjectsDocumentsUpdateUrl = (project: string, document: strin
 }
 
 /**
- * @summary Relabel a document, or move it up or down in its collection
+ * @summary Relabel a document, move it up or down in its collection, or (a shooting plan) pin it as current
  */
 export const v1ProjectsDocumentsUpdate = async (
   project: string,

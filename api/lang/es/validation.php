@@ -42,6 +42,7 @@ return [
 
     'date_format' => 'El campo :attribute debe tener el formato :format.',
     'attributes' => [
+        'pinned' => 'fijado',
         'costMinor' => 'coste',
         'detail' => 'detalle',
         'list' => 'lista',

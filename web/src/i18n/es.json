@@ -487,7 +487,8 @@
         "share_link_revoked": "{actor} dejó de compartir {subject}",
         "budget_changed": "{actor} cambió el presupuesto de {subject}: {change}",
         "shortlist_changed": "{actor} cambió la lista corta de {subject}: {change}",
-        "prepro_changed": "{actor} cambió la preproducción de {subject}: {change}"
+        "prepro_changed": "{actor} cambió la preproducción de {subject}: {change}",
+        "document_pinned": "{actor} cambió el plan de rodaje actual de {subject}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -581,7 +582,8 @@
         "share_link_revoked": "Ya no se comparte",
         "budget_changed": "Presupuesto cambiado",
         "shortlist_changed": "Lista corta cambiada",
-        "prepro_changed": "Preproducción cambiada"
+        "prepro_changed": "Preproducción cambiada",
+        "document_pinned": "Plan de rodaje fijado"
       },
       "slate": {
         "option_created": "Formato o género añadido",
@@ -1413,7 +1415,9 @@
       "prepro_breakdown": "Desglose del guion",
       "prepro_schedule": "Plan de rodaje",
       "prepro_permits": "Permisos y autorizaciones",
-      "prepro_contracts": "Contratos y seguros"
+      "prepro_contracts": "Contratos y seguros",
+      "dailies": "Partes diarios",
+      "shooting_plans": "Planes de rodaje"
     },
     "empty": {
       "pitch_deck": "Aún no hay dossier. Mejor en PDF; los archivos de Keynote se guardan, pero Sícala no los lee.",
@@ -1452,7 +1456,12 @@
       "failed": "El archivo fue rechazado."
     },
     "clientVisible": "Visible para el cliente",
-    "internal": "Interno"
+    "internal": "Interno",
+    "current": "Actual",
+    "currentPinned": "Actual (fijado)",
+    "superseded": "Reemplazado",
+    "pin": "Fijar {name} como plan actual",
+    "unpin": "Desfijar {name}"
   },
   "cover": {
     "title": "Portada",
@@ -1698,5 +1707,8 @@
     "role": "Rol",
     "roleHint": "p. ej., Protagonista, Showrunner",
     "add": "Añadir"
+  },
+  "production": {
+    "title": "Producción"
   }
 }

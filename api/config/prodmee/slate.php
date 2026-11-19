@@ -57,15 +57,22 @@ return [
             'prepro_schedule' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
             'prepro_permits' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
             'prepro_contracts' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            // P2-05 (QB4 = B, DB-4): production's daily reports (a dated list, up to 200) and shooting
+            // plans (one current: the pinned one, else the newest).
+            'dailies' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            'shooting_plans' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
         ],
         // P2-05: which section of the project page shows which collections. `documents` is the
         // Documents section (and what Sícala, auto-fill and the public pages list by default).
         'sections' => [
             'documents' => ['pitch_deck', 'scripts', 'bible', 'budget', 'general'],
             'prepro' => ['prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts'],
+            'production' => ['dailies', 'shooting_plans'],
         ],
+        // Production collections: listed newest first, removed by owners and admins only (QB5 = C).
+        'dated' => ['dailies', 'shooting_plans'],
         // A collection's own limit, where it differs from per_collection.
-        'limits' => [],
+        'limits' => ['dailies' => 200],
     ],
     // P2-05: a budget plan's limits (departments per plan, lines per department).
     'budget' => [

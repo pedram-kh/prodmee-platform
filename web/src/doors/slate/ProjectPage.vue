@@ -29,6 +29,7 @@ import ProjectDocuments from './ProjectDocuments.vue'
 import ProjectLinks from './ProjectLinks.vue'
 import ProjectPartners from './ProjectPartners.vue'
 import ProjectPrepro from './ProjectPrepro.vue'
+import ProjectProduction from './ProjectProduction.vue'
 import ProjectShortlist from './ProjectShortlist.vue'
 import ProjectPeople from './ProjectPeople.vue'
 import ShareDialog from './ShareDialog.vue'
@@ -280,6 +281,7 @@ async function restore(): Promise<void> {
         :project="project"
       />
       <ProjectPrepro :key="`prepro-${project.id}`" :project="project" />
+      <ProjectProduction :key="`production-${project.id}`" :project="project" />
       <ProjectDocuments :project="project" />
       <ProjectLinks :project="project" @changed="project = $event" />
       <ProjectComments v-if="project.can.comment" :project="project" />

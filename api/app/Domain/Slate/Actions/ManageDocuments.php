@@ -95,6 +95,28 @@ final class ManageDocuments
         });
     }
 
+    /**
+     * Pin a shooting plan as current, or unpin it (P2-05, DB-4): at most one pinned per project and
+     * collection (the other pin is cleared in the same transaction; the index refuses two). Without a
+     * pin the newest plan is current.
+     */
+    public function pin(Project $project, ProjectDocument $document, bool $pinned, string $actorId): void
+    {
+        $this->live($project);
+        if ($document->collection !== 'shooting_plans') {
+            throw ValidationException::withMessages(['document' => __('slate.validation.document_not_pinnable')]);
+        }
+        DB::transaction(function () use ($project, $document, $pinned, $actorId): void {
+            ProjectDocument::query()->where('project_id', $project->id)->where('collection', $document->collection)
+                ->whereNotNull('pinned_at')->lockForUpdate()->get()
+                ->each(fn (ProjectDocument $d) => $d->forceFill(['pinned_at' => null])->save());
+            if ($pinned) {
+                $document->forceFill(['pinned_at' => now()])->save();
+            }
+            $this->activity->company(ActivityEvent::ProjectDocumentPinned, $actorId, 'project', $project->id, ['collection' => $document->collection, 'pinned' => $pinned]);
+        });
+    }
+
     /** Soft removal of the link and the file (D14); files:prune removes the object later. */
     public function remove(Project $project, ProjectDocument $document, string $actorId): void
     {

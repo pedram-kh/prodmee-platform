@@ -13,6 +13,8 @@ final class DocumentUpdateRequest extends FormRequest
         return [
             'label' => ['sometimes', 'nullable', 'string', 'max:120'],
             'move' => ['sometimes', 'string', 'in:up,down'],
+            // P2-05 (DB-4): a shooting plan pinned as current, or unpinned.
+            'pinned' => ['sometimes', 'boolean'],
         ];
     }
 }

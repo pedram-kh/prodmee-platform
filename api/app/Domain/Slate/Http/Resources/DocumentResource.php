@@ -27,7 +27,7 @@ final class DocumentResource extends JsonResource
         'text/csv' => 'csv',
     ];
 
-    /** @return array{id: string, collection: string, label: string|null, name: string|null, kind: string, sizeBytes: int|null, pages: int|null, status: string, aiReadable: bool, addedAt: string, addedBy: array{id: string, name: string}|null, can: array{manage: bool, remove: bool}} */
+    /** @return array{id: string, collection: string, label: string|null, name: string|null, kind: string, sizeBytes: int|null, pages: int|null, status: string, aiReadable: bool, addedAt: string, addedBy: array{id: string, name: string}|null, pinned: bool, current: bool, can: array{manage: bool, remove: bool}} */
     public function toArray(Request $request): array
     {
         $v = $this->resource;
@@ -47,6 +47,9 @@ final class DocumentResource extends JsonResource
             'aiReadable' => self::aiReadable($kind, $f->encrypted),
             'addedAt' => $d->created_at->toIso8601ZuluString(),
             'addedBy' => $d->added_by === null || $v->addedByName === null ? null : ['id' => $d->added_by, 'name' => $v->addedByName],
+            // P2-05 (DB-4): a shooting plan pinned as current, and the one that is current (pinned, else newest).
+            'pinned' => $d->pinned_at !== null,
+            'current' => $v->current,
             'can' => ['manage' => $v->canManage, 'remove' => $v->canRemove],
         ];
     }

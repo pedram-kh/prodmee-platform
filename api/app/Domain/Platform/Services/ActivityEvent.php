@@ -98,6 +98,7 @@ enum ActivityEvent: string
     case ProjectBudgetChanged = 'project.budget_changed';
     case ProjectShortlistChanged = 'project.shortlist_changed';
     case ProjectPreproChanged = 'project.prepro_changed';
+    case ProjectDocumentPinned = 'project.document_pinned';
     // P2-04 (DA-T13): showcases. Never the token; views are a counter, not activity.
     case ShowcaseCreated = 'showcase.created';
     case ShowcaseUpdated = 'showcase.updated';
@@ -113,7 +114,7 @@ enum ActivityEvent: string
     private const ROLES = 'enum:owner,admin,member,external';
 
     /** A project document's collection (P2-03; P2-05 the depth collections). */
-    private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts';
+    private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts,dailies,shooting_plans';
 
     private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project';
 
@@ -168,6 +169,7 @@ enum ActivityEvent: string
             self::PitchStatusChanged => ['from' => 'enum:preparing,sent,in_review,negotiation,closed,passed', 'to' => 'enum:preparing,sent,in_review,negotiation,closed,passed'],
             self::ProjectDocumentAdded, self::ProjectDocumentRemoved, self::ProjectDocumentRelabelled, self::ProjectDocumentsReordered => ['collection' => self::DOCUMENT_COLLECTIONS],
             self::ProjectBudgetChanged => ['change' => 'enum:currency,standard_loaded,category_added,category_renamed,category_removed,item_added,item_changed,item_removed'],
+            self::ProjectDocumentPinned => ['collection' => self::DOCUMENT_COLLECTIONS, 'pinned' => 'bool'],
             self::ProjectPreproChanged => ['list' => 'enum:cast,crew,locations,equipment', 'change' => 'enum:added,updated,removed'],
             self::ProjectShortlistChanged => ['category' => 'enum:director,cast,producer', 'change' => 'enum:added,updated,status,removed'],
             self::ProjectChecklistChanged => ['item' => self::slateEnum('checklist'), 'done' => 'bool'],

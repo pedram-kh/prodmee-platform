@@ -116,5 +116,6 @@ return [
         'budget_item_limit' => 'A department can have at most :max lines.',
         'shortlist_limit' => 'A shortlist can have at most :max names.',
         'prepro_limit' => 'A list can have at most :max items.',
+        'document_not_pinnable' => 'Only a shooting plan can be pinned as current.',
     ],
 ];

@@ -43,6 +43,7 @@ return [
 
     'date_format' => 'The :attribute field must match the format :format.',
     'attributes' => [
+        'pinned' => 'pinned',
         'costMinor' => 'cost',
         'detail' => 'detail',
         'list' => 'list',

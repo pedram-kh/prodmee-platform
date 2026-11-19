@@ -7,6 +7,7 @@ import {
   ExternalLink,
   MessageSquare,
   Pencil,
+  Pin,
   Trash2,
   Upload,
 } from '@lucide/vue'
@@ -164,6 +165,16 @@ async function saveLabel(doc: DocumentResource): Promise<void> {
     label: draftLabel.value.trim() || null,
   })
   editing.value = null
+  if (response.status !== 204) toast.show(t('errors.generic'), 'error')
+  await load()
+}
+
+// P2-05 (DB-4, QB4 = B): production's dated collections are listed newest first (no move); a
+// shooting plan is Current or Superseded, and can be pinned as current.
+const DATED = ['dailies', 'shooting_plans']
+
+async function pin(doc: DocumentResource, pinned: boolean): Promise<void> {
+  const response = await v1ProjectsDocumentsUpdate(props.project.id, doc.id, { pinned })
   if (response.status !== 204) toast.show(t('errors.generic'), 'error')
   await load()
 }
@@ -343,6 +354,14 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
                 data-test="document-processing"
                 >{{ t('documents.processing') }}</PmBadge
               >
+              <template v-if="doc.collection === 'shooting_plans'">
+                <PmBadge v-if="doc.current" tone="ok" data-test="document-current">{{
+                  doc.pinned ? t('documents.currentPinned') : t('documents.current')
+                }}</PmBadge>
+                <PmBadge v-else data-test="document-superseded">{{
+                  t('documents.superseded')
+                }}</PmBadge>
+              </template>
             </span>
           </div>
           <div v-if="doc.status === 'ready'" class="docs__actions">
@@ -386,6 +405,22 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
                 @click="startEdit(doc)"
               />
               <PmButton
+                v-if="doc.collection === 'shooting_plans'"
+                size="sm"
+                variant="ghost"
+                :icon="Pin"
+                icon-only
+                :label="
+                  doc.pinned
+                    ? t('documents.unpin', { name: title(doc) })
+                    : t('documents.pin', { name: title(doc) })
+                "
+                :aria-pressed="doc.pinned ? 'true' : 'false'"
+                data-test="document-pin"
+                @click="pin(doc, !doc.pinned)"
+              />
+              <PmButton
+                v-if="!DATED.includes(doc.collection)"
                 size="sm"
                 variant="ghost"
                 :icon="ArrowUp"
@@ -396,6 +431,7 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
                 @click="move(doc, 'up')"
               />
               <PmButton
+                v-if="!DATED.includes(doc.collection)"
                 size="sm"
                 variant="ghost"
                 :icon="ArrowDown"
