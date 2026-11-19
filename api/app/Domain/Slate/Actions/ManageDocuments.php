@@ -125,11 +125,20 @@ final class ManageDocuments
 
     private function room(Project $project, string $collection): void
     {
-        $max = config('prodmee.slate.documents.per_collection');
-        assert(is_int($max));
+        $max = self::limit($collection);
         if ($this->documents->count($project, $collection) >= $max) {
             throw ValidationException::withMessages(['collection' => __('slate.validation.document_limit', ['max' => $max])]);
         }
+    }
+
+    /** A collection's limit (P2-05: its own, else the per-collection default). */
+    public static function limit(string $collection): int
+    {
+        $own = config('prodmee.slate.documents.limits.'.$collection);
+        $max = is_int($own) ? $own : config('prodmee.slate.documents.per_collection');
+        assert(is_int($max));
+
+        return $max;
     }
 
     private static function label(?string $label): ?string

@@ -518,6 +518,10 @@ export const DocumentConfirmRequestCollection = {
   bible: 'bible',
   budget: 'budget',
   general: 'general',
+  prepro_breakdown: 'prepro_breakdown',
+  prepro_schedule: 'prepro_schedule',
+  prepro_permits: 'prepro_permits',
+  prepro_contracts: 'prepro_contracts',
 } as const
 
 /**
@@ -614,6 +618,10 @@ export const DocumentUploadRequestCollection = {
   bible: 'bible',
   budget: 'budget',
   general: 'general',
+  prepro_breakdown: 'prepro_breakdown',
+  prepro_schedule: 'prepro_schedule',
+  prepro_permits: 'prepro_permits',
+  prepro_contracts: 'prepro_contracts',
 } as const
 
 /**
@@ -1018,6 +1026,90 @@ export interface PitchUpdateRequest {
   nextStep?: string | null
 }
 
+export type PreproItemRequestList =
+  (typeof PreproItemRequestList)[keyof typeof PreproItemRequestList]
+
+export const PreproItemRequestList = {
+  cast: 'cast',
+  crew: 'crew',
+  locations: 'locations',
+  equipment: 'equipment',
+} as const
+
+/**
+ * A new pre-production item (P2-05): its list and name; a detail and a cost in minor units optionally.
+ */
+export interface PreproItemRequest {
+  list: PreproItemRequestList
+  /**
+   * @maxLength 160
+   * @pattern \S
+   */
+  name: string
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  detail?: string | null
+  /**
+   * @minimum 0
+   * @maximum 100000000000000
+   * @nullable
+   */
+  costMinor?: number | null
+}
+
+/**
+ * A change to a pre-production item (P2-05): its name, detail or cost (minor units, never negative).
+ */
+export interface PreproItemUpdateRequest {
+  /**
+   * @maxLength 160
+   * @pattern \S
+   */
+  name?: string
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  detail?: string | null
+  /**
+   * @minimum 0
+   * @maximum 100000000000000
+   * @nullable
+   */
+  costMinor?: number | null
+}
+
+export type PreproResourceItemsItemCan = {
+  remove: boolean
+}
+
+export type PreproResourceItemsItem = {
+  id: string
+  list: string
+  name: string
+  /** @nullable */
+  detail: string | null
+  /** @nullable */
+  costMinor: number | null
+  can: PreproResourceItemsItemCan
+}
+
+export type PreproResourceCan = {
+  edit: boolean
+  setCost: boolean
+}
+
+export interface PreproResource {
+  /** @nullable */
+  currency: string | null
+  exponent: number
+  seesCosts: boolean
+  items: PreproResourceItemsItem[]
+  can: PreproResourceCan
+}
+
 export type ProfilePhotoUploadRequestContentType =
   (typeof ProfilePhotoUploadRequestContentType)[keyof typeof ProfilePhotoUploadRequestContentType]
 
@@ -1189,6 +1281,7 @@ export type ProjectDetailResourceCan = {
   editBudget: boolean
   seeShortlist: boolean
   editShortlist: boolean
+  editPrepro: boolean
 }
 
 export interface ProjectDetailResource {
@@ -3742,6 +3835,7 @@ export const V1CompanyActivityEvent = {
   projectshare_link_revoked: 'project.share_link_revoked',
   projectbudget_changed: 'project.budget_changed',
   projectshortlist_changed: 'project.shortlist_changed',
+  projectprepro_changed: 'project.prepro_changed',
   showcasecreated: 'showcase.created',
   showcaseupdated: 'showcase.updated',
   showcaseregenerated: 'showcase.regenerated',
@@ -6197,6 +6291,171 @@ export type V1AdminActivity200 = {
   meta: V1AdminActivity200Meta
 }
 
+export type V1ProjectsPreproIndex200 = {
+  data: PreproResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPreproIndex403ErrorCode =
+  (typeof V1ProjectsPreproIndex403ErrorCode)[keyof typeof V1ProjectsPreproIndex403ErrorCode]
+
+export const V1ProjectsPreproIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPreproIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPreproIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPreproIndex403 = {
+  error: V1ProjectsPreproIndex403Error
+}
+
+export type V1ProjectsPreproStore200 = {
+  data: PreproResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPreproStore403ErrorCode =
+  (typeof V1ProjectsPreproStore403ErrorCode)[keyof typeof V1ProjectsPreproStore403ErrorCode]
+
+export const V1ProjectsPreproStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPreproStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPreproStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPreproStore403 = {
+  error: V1ProjectsPreproStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPreproStore409ErrorCode =
+  (typeof V1ProjectsPreproStore409ErrorCode)[keyof typeof V1ProjectsPreproStore409ErrorCode]
+
+export const V1ProjectsPreproStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsPreproStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPreproStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPreproStore409 = {
+  error: V1ProjectsPreproStore409Error
+}
+
+export type V1ProjectsPreproUpdate200 = {
+  data: PreproResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPreproUpdate403ErrorCode =
+  (typeof V1ProjectsPreproUpdate403ErrorCode)[keyof typeof V1ProjectsPreproUpdate403ErrorCode]
+
+export const V1ProjectsPreproUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPreproUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPreproUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPreproUpdate403 = {
+  error: V1ProjectsPreproUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPreproUpdate409ErrorCode =
+  (typeof V1ProjectsPreproUpdate409ErrorCode)[keyof typeof V1ProjectsPreproUpdate409ErrorCode]
+
+export const V1ProjectsPreproUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsPreproUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPreproUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPreproUpdate409 = {
+  error: V1ProjectsPreproUpdate409Error
+}
+
+export type V1ProjectsPreproDestroy200 = {
+  data: PreproResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPreproDestroy403ErrorCode =
+  (typeof V1ProjectsPreproDestroy403ErrorCode)[keyof typeof V1ProjectsPreproDestroy403ErrorCode]
+
+export const V1ProjectsPreproDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsPreproDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPreproDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPreproDestroy403 = {
+  error: V1ProjectsPreproDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsPreproDestroy409ErrorCode =
+  (typeof V1ProjectsPreproDestroy409ErrorCode)[keyof typeof V1ProjectsPreproDestroy409ErrorCode]
+
+export const V1ProjectsPreproDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsPreproDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsPreproDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsPreproDestroy409 = {
+  error: V1ProjectsPreproDestroy409Error
+}
+
 export type V1MeProfileShow200 = {
   data: ProfileResource
 }
@@ -6658,9 +6917,22 @@ export type V1ProjectsCoverDestroy409 = {
   error: V1ProjectsCoverDestroy409Error
 }
 
+export type V1ProjectsDocumentsIndexParams = {
+  section?: V1ProjectsDocumentsIndexSection
+}
+
+export type V1ProjectsDocumentsIndexSection =
+  (typeof V1ProjectsDocumentsIndexSection)[keyof typeof V1ProjectsDocumentsIndexSection]
+
+export const V1ProjectsDocumentsIndexSection = {
+  documents: 'documents',
+  prepro: 'prepro',
+} as const
+
 export type V1ProjectsDocumentsIndex200MetaCollectionsItem = {
   key: string
   types: string | string[]
+  limit: number
 }
 
 export type V1ProjectsDocumentsIndex200Meta = {
@@ -14666,6 +14938,277 @@ export const v1AdminActivity = async (
   })
 }
 
+export type v1ProjectsPreproIndexResponse200 = {
+  data: V1ProjectsPreproIndex200
+  status: 200
+}
+
+export type v1ProjectsPreproIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPreproIndexResponse403 = {
+  data: V1ProjectsPreproIndex403
+  status: 403
+}
+
+export type v1ProjectsPreproIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPreproIndexResponseSuccess = v1ProjectsPreproIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPreproIndexResponseError = (
+  | v1ProjectsPreproIndexResponse401
+  | v1ProjectsPreproIndexResponse403
+  | v1ProjectsPreproIndexResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPreproIndexResponse =
+  v1ProjectsPreproIndexResponseSuccess | v1ProjectsPreproIndexResponseError
+
+export const getV1ProjectsPreproIndexUrl = (project: string) => {
+  return `/api/v1/projects/${project}/prepro`
+}
+
+export const v1ProjectsPreproIndex = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPreproIndexResponse> => {
+  return apiFetch<v1ProjectsPreproIndexResponse>(getV1ProjectsPreproIndexUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsPreproStoreResponse200 = {
+  data: V1ProjectsPreproStore200
+  status: 200
+}
+
+export type v1ProjectsPreproStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPreproStoreResponse403 = {
+  data: V1ProjectsPreproStore403
+  status: 403
+}
+
+export type v1ProjectsPreproStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPreproStoreResponse409 = {
+  data: V1ProjectsPreproStore409
+  status: 409
+}
+
+export type v1ProjectsPreproStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsPreproStoreResponseSuccess = v1ProjectsPreproStoreResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPreproStoreResponseError = (
+  | v1ProjectsPreproStoreResponse401
+  | v1ProjectsPreproStoreResponse403
+  | v1ProjectsPreproStoreResponse404
+  | v1ProjectsPreproStoreResponse409
+  | v1ProjectsPreproStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPreproStoreResponse =
+  v1ProjectsPreproStoreResponseSuccess | v1ProjectsPreproStoreResponseError
+
+export const getV1ProjectsPreproStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/prepro`
+}
+
+export const v1ProjectsPreproStore = async (
+  project: string,
+  preproItemRequest: PreproItemRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPreproStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsPreproStoreResponse>(getV1ProjectsPreproStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(preproItemRequest),
+  })
+}
+
+export type v1ProjectsPreproUpdateResponse200 = {
+  data: V1ProjectsPreproUpdate200
+  status: 200
+}
+
+export type v1ProjectsPreproUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPreproUpdateResponse403 = {
+  data: V1ProjectsPreproUpdate403
+  status: 403
+}
+
+export type v1ProjectsPreproUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPreproUpdateResponse409 = {
+  data: V1ProjectsPreproUpdate409
+  status: 409
+}
+
+export type v1ProjectsPreproUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsPreproUpdateResponseSuccess = v1ProjectsPreproUpdateResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPreproUpdateResponseError = (
+  | v1ProjectsPreproUpdateResponse401
+  | v1ProjectsPreproUpdateResponse403
+  | v1ProjectsPreproUpdateResponse404
+  | v1ProjectsPreproUpdateResponse409
+  | v1ProjectsPreproUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPreproUpdateResponse =
+  v1ProjectsPreproUpdateResponseSuccess | v1ProjectsPreproUpdateResponseError
+
+export const getV1ProjectsPreproUpdateUrl = (project: string, item: string) => {
+  return `/api/v1/projects/${project}/prepro/${item}`
+}
+
+export const v1ProjectsPreproUpdate = async (
+  project: string,
+  item: string,
+  preproItemUpdateRequest?: PreproItemUpdateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPreproUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsPreproUpdateResponse>(getV1ProjectsPreproUpdateUrl(project, item), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(preproItemUpdateRequest),
+  })
+}
+
+export type v1ProjectsPreproDestroyResponse200 = {
+  data: V1ProjectsPreproDestroy200
+  status: 200
+}
+
+export type v1ProjectsPreproDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsPreproDestroyResponse403 = {
+  data: V1ProjectsPreproDestroy403
+  status: 403
+}
+
+export type v1ProjectsPreproDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsPreproDestroyResponse409 = {
+  data: V1ProjectsPreproDestroy409
+  status: 409
+}
+
+export type v1ProjectsPreproDestroyResponseSuccess = v1ProjectsPreproDestroyResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsPreproDestroyResponseError = (
+  | v1ProjectsPreproDestroyResponse401
+  | v1ProjectsPreproDestroyResponse403
+  | v1ProjectsPreproDestroyResponse404
+  | v1ProjectsPreproDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsPreproDestroyResponse =
+  v1ProjectsPreproDestroyResponseSuccess | v1ProjectsPreproDestroyResponseError
+
+export const getV1ProjectsPreproDestroyUrl = (project: string, item: string) => {
+  return `/api/v1/projects/${project}/prepro/${item}`
+}
+
+/**
+ * @summary Remove an item (kept, hidden). A partner removes only what its own people added
+ */
+export const v1ProjectsPreproDestroy = async (
+  project: string,
+  item: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsPreproDestroyResponse> => {
+  return apiFetch<v1ProjectsPreproDestroyResponse>(getV1ProjectsPreproDestroyUrl(project, item), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
 export type v1MeProfileShowResponse200 = {
   data: V1MeProfileShow200
   status: 200
@@ -15421,6 +15964,11 @@ export type v1ProjectsDocumentsIndexResponse404 = {
   status: 404
 }
 
+export type v1ProjectsDocumentsIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
 export type v1ProjectsDocumentsIndexResponseSuccess = v1ProjectsDocumentsIndexResponse200 & {
   headers: Headers
 }
@@ -15428,6 +15976,7 @@ export type v1ProjectsDocumentsIndexResponseError = (
   | v1ProjectsDocumentsIndexResponse401
   | v1ProjectsDocumentsIndexResponse403
   | v1ProjectsDocumentsIndexResponse404
+  | v1ProjectsDocumentsIndexResponse422
 ) & {
   headers: Headers
 }
@@ -15435,8 +15984,23 @@ export type v1ProjectsDocumentsIndexResponseError = (
 export type v1ProjectsDocumentsIndexResponse =
   v1ProjectsDocumentsIndexResponseSuccess | v1ProjectsDocumentsIndexResponseError
 
-export const getV1ProjectsDocumentsIndexUrl = (project: string) => {
-  return `/api/v1/projects/${project}/documents`
+export const getV1ProjectsDocumentsIndexUrl = (
+  project: string,
+  params?: V1ProjectsDocumentsIndexParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/projects/${project}/documents?${stringifiedParams}`
+    : `/api/v1/projects/${project}/documents`
 }
 
 /**
@@ -15445,12 +16009,16 @@ lists those collections and the types each accepts; `meta.perCollection` the lim
  */
 export const v1ProjectsDocumentsIndex = async (
   project: string,
+  params?: V1ProjectsDocumentsIndexParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1ProjectsDocumentsIndexResponse> => {
-  return apiFetch<v1ProjectsDocumentsIndexResponse>(getV1ProjectsDocumentsIndexUrl(project), {
-    ...options,
-    method: 'GET',
-  })
+  return apiFetch<v1ProjectsDocumentsIndexResponse>(
+    getV1ProjectsDocumentsIndexUrl(project, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
 }
 
 export type v1ProjectsDocumentsUploadResponse201 = {

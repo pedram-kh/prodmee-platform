@@ -114,6 +114,21 @@ final class ProjectPolicy
         return $this->update($user, $project);
     }
 
+    /**
+     * Add, edit and remove pre-production items (P2-05, QB3 = B, C4): anyone internal on the project,
+     * and a partner with edit through setter S7 (never a cost: the controller refuses it, 403).
+     */
+    public function editPrepro(Authenticatable $user, Project $project): bool
+    {
+        return $this->update($user, $project);
+    }
+
+    /** Set or change a pre-production cost (C4): the owner company's internal people only. */
+    public function setPreproCost(Authenticatable $user, Project $project): bool
+    {
+        return $project->partnerGrant === null && $this->update($user, $project);
+    }
+
     /** Read and post internal comments: never an external (P3: the list answers 404 to them). */
     public function comment(Authenticatable $user, Project $project): bool
     {

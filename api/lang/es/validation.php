@@ -42,6 +42,9 @@ return [
 
     'date_format' => 'El campo :attribute debe tener el formato :format.',
     'attributes' => [
+        'costMinor' => 'coste',
+        'detail' => 'detalle',
+        'list' => 'lista',
         'category' => 'categoría',
         // P2-05: the budget plan.
         'currency' => 'moneda',

@@ -51,7 +51,21 @@ return [
             'bible' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
             'budget' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
             'general' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+            // P2-05 (DB-9 = A): pre-production's four folders take the budget set (PDF, images, XLSX,
+            // CSV); breakdown and contracts also DOCX. `.xls` stays refused (P2-03 P3 = A).
+            'prepro_breakdown' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            'prepro_schedule' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
+            'prepro_permits' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
+            'prepro_contracts' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
         ],
+        // P2-05: which section of the project page shows which collections. `documents` is the
+        // Documents section (and what Sícala, auto-fill and the public pages list by default).
+        'sections' => [
+            'documents' => ['pitch_deck', 'scripts', 'bible', 'budget', 'general'],
+            'prepro' => ['prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts'],
+        ],
+        // A collection's own limit, where it differs from per_collection.
+        'limits' => [],
     ],
     // P2-05: a budget plan's limits (departments per plan, lines per department).
     'budget' => [
@@ -60,7 +74,8 @@ return [
         // The largest amount accepted, in minor units (a sanity bound, well inside bigint).
         'max_minor' => 100_000_000_000_000,
     ],
-    // P2-05: names on a project's talent shortlist.
+    // P2-05: names on a project's talent shortlist; items per pre-production list.
+    'prepro_per_list' => 200,
     'shortlist_per_project' => 200,
     'options_per_kind' => 50,
     'board_limit' => 500,

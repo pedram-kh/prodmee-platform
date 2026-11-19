@@ -28,13 +28,13 @@ final class ProjectDocuments
      * file is left out).
      *
      * `$audience` is given by a job that runs with no role (auto-fill, internal people only, C3);
-     * otherwise it is the current person's.
+     * otherwise it is the current person's. `$section` (P2-05): the page section's collections.
      *
      * @return list<array{document: ProjectDocument, file: DocumentFacts}>
      */
-    public function of(Project $project, ?string $audience = null): array
+    public function of(Project $project, ?string $audience = null, string $section = 'documents'): array
     {
-        $collections = ProjectAccess::documentCollections($audience ?? $this->access->audience($project));
+        $collections = ProjectAccess::documentCollections($audience ?? $this->access->audience($project), $section);
         /** @var list<ProjectDocument> $rows */
         $rows = $this->partners->rows($project, ProjectDocument::class)
             ->whereIn('project_documents.collection', $collections)

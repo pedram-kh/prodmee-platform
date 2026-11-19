@@ -164,27 +164,35 @@ final class ProjectAccess
         return in_array($audience, [self::INTERNAL, self::PARTNER_EDIT], true);
     }
 
-    /** Documents (P2-03, D6): every collection for every audience that sees the project, except budget documents for an external. */
+    /** P2-05 (QB3 = B, QB8 = B): the collections an external never sees, besides budget documents. */
+    private const EXTERNAL_HIDDEN = ['budget', 'prepro_contracts', 'post', 'delivery'];
+
+    /**
+     * Documents (P2-03, D6; P2-05 D-B1): every collection for every audience that sees the project,
+     * except, for an external, budget documents, pre-production contracts (QB3 = B) and post and
+     * delivery (QB8 = B). A client sees Pitch deck and Files only.
+     */
     public static function seesDocuments(string $audience, string $collection): bool
     {
         if ($audience === self::CLIENT) {
             return in_array($collection, self::CLIENT_COLLECTIONS, true);
         }
 
-        return $collection !== 'budget' || $audience !== self::EXTERNAL;
+        return $audience !== self::EXTERNAL || ! in_array($collection, self::EXTERNAL_HIDDEN, true);
     }
 
     /**
-     * The collections an audience may see (D6), in their order on the page.
+     * The collections an audience may see in one section of the project page (D6; P2-05 sections),
+     * in their order on the page.
      *
      * @return list<string>
      */
-    public static function documentCollections(string $audience): array
+    public static function documentCollections(string $audience, string $section = 'documents'): array
     {
-        /** @var array<string, list<string>> $collections */
-        $collections = config('prodmee.slate.documents.collections');
+        /** @var array<string, list<string>> $sections */
+        $sections = config('prodmee.slate.documents.sections');
 
-        return array_values(array_filter(array_keys($collections), fn (string $c) => self::seesDocuments($audience, $c)));
+        return array_values(array_filter($sections[$section] ?? [], fn (string $c) => self::seesDocuments($audience, $c)));
     }
 
     /** Owners, admins and members (not externals): create projects and read the company's formats and genres. */

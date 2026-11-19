@@ -486,7 +486,8 @@
         "share_link_regenerated": "{actor} made a new share link for {subject}",
         "share_link_revoked": "{actor} stopped sharing {subject}",
         "budget_changed": "{actor} changed the budget of {subject}: {change}",
-        "shortlist_changed": "{actor} changed the shortlist of {subject}: {change}"
+        "shortlist_changed": "{actor} changed the shortlist of {subject}: {change}",
+        "prepro_changed": "{actor} changed pre-production of {subject}: {change}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -579,7 +580,8 @@
         "share_link_regenerated": "Share link replaced",
         "share_link_revoked": "Sharing stopped",
         "budget_changed": "Budget changed",
-        "shortlist_changed": "Shortlist changed"
+        "shortlist_changed": "Shortlist changed",
+        "prepro_changed": "Pre-production changed"
       },
       "slate": {
         "option_created": "Format or genre added",
@@ -645,6 +647,11 @@
       "updated": "{category}, name changed",
       "status": "{category}, status changed",
       "removed": "{category}, name removed"
+    },
+    "preproChanges": {
+      "added": "{list}, item added",
+      "updated": "{list}, item changed",
+      "removed": "{list}, item removed"
     }
   },
   "signIns": {
@@ -1402,7 +1409,11 @@
       "scripts": "Scripts",
       "bible": "Series bible",
       "budget": "Budget",
-      "general": "Files"
+      "general": "Files",
+      "prepro_breakdown": "Script breakdown",
+      "prepro_schedule": "Shooting schedule",
+      "prepro_permits": "Permits & releases",
+      "prepro_contracts": "Contracts & insurance"
     },
     "empty": {
       "pitch_deck": "No pitch deck yet. PDF works best; Keynote files are stored but not read by Sícala.",
@@ -1652,7 +1663,17 @@
       "crew": "Crew",
       "locations": "Locations",
       "equipment": "Equipment"
-    }
+    },
+    "title": "Pre-production",
+    "hint": "Costs count as spent in the matching budget department (cast, crew, locations, equipment).",
+    "empty": "Nothing yet.",
+    "name": "Name",
+    "detail": "Detail",
+    "cost": "Cost",
+    "costOf": "Cost of {name}",
+    "remove": "Remove {name}",
+    "add": "Add",
+    "folders": "Pre-production documents"
   },
   "shortlist": {
     "title": "Talent shortlist",

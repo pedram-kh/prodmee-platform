@@ -88,7 +88,7 @@ test('partner_read: creative fields, links, checklist, budget, people; never not
         ->and($page->json('data.commentCount'))->toBe(0)
         ->and($page->json('data.links.0.label'))->toBe('Bible')
         ->and($page->json('data.checklist.items.0.doneBy.name'))->toBe('Ana')
-        ->and($page->json('data.can'))->toBe(['update' => false, 'comment' => false, 'managePeople' => false, 'managePartners' => false, 'managePartnerPeople' => true, 'leave' => true, 'archive' => false, 'restore' => false, 'manageDocuments' => false, 'removeCover' => false, 'autofill' => false, 'share' => false, 'seeBudget' => true, 'editBudget' => false, 'seeShortlist' => true, 'editShortlist' => false])
+        ->and($page->json('data.can'))->toBe(['update' => false, 'comment' => false, 'managePeople' => false, 'managePartners' => false, 'managePartnerPeople' => true, 'leave' => true, 'archive' => false, 'restore' => false, 'manageDocuments' => false, 'removeCover' => false, 'autofill' => false, 'share' => false, 'seeBudget' => true, 'editBudget' => false, 'seeShortlist' => true, 'editShortlist' => false, 'editPrepro' => false])
         ->and($people->collect('data')->pluck('name')->all())->toBe(['Ana'])
         ->and($body)->not->toContain('Secret note')
         ->and($body)->not->toContain('@example.test')

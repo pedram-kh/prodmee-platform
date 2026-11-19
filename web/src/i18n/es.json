@@ -486,7 +486,8 @@
         "share_link_regenerated": "{actor} creó un enlace nuevo para {subject}",
         "share_link_revoked": "{actor} dejó de compartir {subject}",
         "budget_changed": "{actor} cambió el presupuesto de {subject}: {change}",
-        "shortlist_changed": "{actor} cambió la lista corta de {subject}: {change}"
+        "shortlist_changed": "{actor} cambió la lista corta de {subject}: {change}",
+        "prepro_changed": "{actor} cambió la preproducción de {subject}: {change}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -579,7 +580,8 @@
         "share_link_regenerated": "Enlace reemplazado",
         "share_link_revoked": "Ya no se comparte",
         "budget_changed": "Presupuesto cambiado",
-        "shortlist_changed": "Lista corta cambiada"
+        "shortlist_changed": "Lista corta cambiada",
+        "prepro_changed": "Preproducción cambiada"
       },
       "slate": {
         "option_created": "Formato o género añadido",
@@ -645,6 +647,11 @@
       "updated": "{category}, nombre cambiado",
       "status": "{category}, estado cambiado",
       "removed": "{category}, nombre quitado"
+    },
+    "preproChanges": {
+      "added": "{list}, elemento añadido",
+      "updated": "{list}, elemento cambiado",
+      "removed": "{list}, elemento quitado"
     }
   },
   "signIns": {
@@ -1402,7 +1409,11 @@
       "scripts": "Guiones",
       "bible": "Biblia de la serie",
       "budget": "Presupuesto",
-      "general": "Archivos"
+      "general": "Archivos",
+      "prepro_breakdown": "Desglose del guion",
+      "prepro_schedule": "Plan de rodaje",
+      "prepro_permits": "Permisos y autorizaciones",
+      "prepro_contracts": "Contratos y seguros"
     },
     "empty": {
       "pitch_deck": "Aún no hay dossier. Mejor en PDF; los archivos de Keynote se guardan, pero Sícala no los lee.",
@@ -1652,7 +1663,17 @@
       "crew": "Equipo técnico",
       "locations": "Locaciones",
       "equipment": "Equipamiento"
-    }
+    },
+    "title": "Preproducción",
+    "hint": "Los costes cuentan como gastados en el departamento del presupuesto correspondiente (reparto, equipo técnico, locaciones, equipamiento).",
+    "empty": "Aún no hay nada.",
+    "name": "Nombre",
+    "detail": "Detalle",
+    "cost": "Coste",
+    "costOf": "Coste de {name}",
+    "remove": "Quitar {name}",
+    "add": "Añadir",
+    "folders": "Documentos de preproducción"
   },
   "shortlist": {
     "title": "Lista corta de talento",

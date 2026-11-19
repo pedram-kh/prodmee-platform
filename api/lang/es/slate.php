@@ -115,5 +115,6 @@ return [
         'budget_category_limit' => 'Un presupuesto puede tener como máximo :max departamentos.',
         'budget_item_limit' => 'Un departamento puede tener como máximo :max líneas.',
         'shortlist_limit' => 'Una lista corta puede tener como máximo :max nombres.',
+        'prepro_limit' => 'Una lista puede tener como máximo :max elementos.',
     ],
 ];

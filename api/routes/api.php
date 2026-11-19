@@ -23,6 +23,7 @@ use App\Domain\Slate\Http\Controllers\BuyersController;
 use App\Domain\Slate\Http\Controllers\PartnerInvitationsController;
 use App\Domain\Slate\Http\Controllers\PartnerPeopleController;
 use App\Domain\Slate\Http\Controllers\PitchesController;
+use App\Domain\Slate\Http\Controllers\PreproController;
 use App\Domain\Slate\Http\Controllers\ProjectAutofillController;
 use App\Domain\Slate\Http\Controllers\ProjectCoverController;
 use App\Domain\Slate\Http\Controllers\ProjectDocumentsController;
@@ -246,6 +247,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/projects/{project}/budget/items/{item}', [BudgetController::class, 'updateItem'])->whereUuid(['project', 'item'])->name('projects.budget.items.update');
         Route::delete('/projects/{project}/budget/items/{item}', [BudgetController::class, 'destroyItem'])->whereUuid(['project', 'item'])->name('projects.budget.items.destroy');
 
+        // P2-05: pre-production lists.
+        Route::get('/projects/{project}/prepro', [PreproController::class, 'index'])->whereUuid('project')->name('projects.prepro.index');
+        Route::post('/projects/{project}/prepro', [PreproController::class, 'store'])->whereUuid('project')->name('projects.prepro.store');
+        Route::patch('/projects/{project}/prepro/{item}', [PreproController::class, 'update'])->whereUuid(['project', 'item'])->name('projects.prepro.update');
+        Route::delete('/projects/{project}/prepro/{item}', [PreproController::class, 'destroy'])->whereUuid(['project', 'item'])->name('projects.prepro.destroy');
         // P2-05: the talent shortlist.
         Route::get('/projects/{project}/shortlist', [ShortlistController::class, 'index'])->whereUuid('project')->name('projects.shortlist.index');
         Route::post('/projects/{project}/shortlist', [ShortlistController::class, 'store'])->whereUuid('project')->name('projects.shortlist.store');

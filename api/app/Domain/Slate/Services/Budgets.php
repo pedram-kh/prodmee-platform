@@ -28,13 +28,27 @@ final class Budgets
     }
 
     /**
+     * The currency a project's money is in (P2-05: the plan's, else the company's default; none for a
+     * partner before a plan exists), with its minor-unit digits. Pre-production costs use it too.
+     *
+     * @return array{currency: string|null, exponent: int}
+     */
+    public function currency(Project $project): array
+    {
+        $plan = $this->plan($project);
+        $currency = $plan !== null ? $plan->currency : ($project->partnerGrant === null ? $this->companies->currentDefaultCurrency() : null);
+
+        return ['currency' => $currency, 'exponent' => $this->companies->currencyExponent($currency)];
+    }
+
+    /**
      * @return array{currency: string|null, exponent: int, budgetMinor: int, spentMinor: int, categories: list<array{id: string, name: string, linkedList: string|null, budgetMinor: int, spentMinor: int, linkedMinor: int|null, items: list<array{id: string, label: string, budgetMinor: int, spentMinor: int}>}>}
      */
     public function view(Project $project): array
     {
         $plan = $this->plan($project);
         // No plan yet: the company's own default; a partner (another company) is told none (no read of the owner's settings).
-        $currency = $plan !== null ? $plan->currency : ($project->partnerGrant === null ? $this->companies->currentDefaultCurrency() : null);
+        ['currency' => $currency, 'exponent' => $exponent] = $this->currency($project);
         $categories = [];
         if ($plan !== null) {
             /** @var list<BudgetCategory> $rows */
@@ -65,7 +79,7 @@ final class Budgets
 
         return [
             'currency' => $currency,
-            'exponent' => $this->companies->currencyExponent($currency),
+            'exponent' => $exponent,
             'budgetMinor' => array_sum(array_column($categories, 'budgetMinor')),
             'spentMinor' => array_sum(array_column($categories, 'spentMinor')),
             'categories' => $categories,

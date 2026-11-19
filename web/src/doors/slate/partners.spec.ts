@@ -80,6 +80,7 @@ const shared = () =>
       editBudget: false,
       seeShortlist: false,
       editShortlist: false,
+      editPrepro: false,
     },
   })
 

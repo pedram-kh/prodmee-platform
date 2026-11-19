@@ -56,7 +56,10 @@ final class ProjectDocumentsController extends SlateController
     public function index(Request $request, Project $project, Accounts $accounts): AnonymousResourceCollection
     {
         Gate::authorize('view', $project);
-        $list = $this->documents->of($project);
+        // P2-05: one section of the project page (documents by default; prepro, production, post, delivery).
+        $request->validate(['section' => ['sometimes', 'string', 'in:'.implode(',', array_keys((array) config('prodmee.slate.documents.sections')))]]);
+        $section = $request->string('section', 'documents')->toString();
+        $list = $this->documents->of($project, null, $section);
         $user = self::user($request);
         $internal = $this->access->audience($project) === ProjectAccess::INTERNAL;
         $names = $internal ? $accounts->summaries(array_values(array_unique(array_filter(array_map(fn (array $i) => $i['document']->added_by, $list), 'is_string')))) : [];
@@ -71,7 +74,7 @@ final class ProjectDocumentsController extends SlateController
         ), $list);
 
         return DocumentResource::collection($views)->additional(['meta' => [
-            'collections' => $this->collections($this->access->audience($project)),
+            'collections' => $this->collections($this->access->audience($project), $section),
             'perCollection' => $this->perCollection(),
         ]]);
     }
@@ -174,15 +177,15 @@ final class ProjectDocumentsController extends SlateController
     /**
      * The collections an audience sees, with the types each accepts (D2, D3, D6).
      *
-     * @return list<array{key: string, types: list<string>}>
+     * @return list<array{key: string, types: list<string>, limit: int}>
      */
-    private function collections(string $audience): array
+    private function collections(string $audience, string $section): array
     {
         /** @var array<string, list<string>> $types */
         $types = config('prodmee.slate.documents.collections');
         $list = [];
-        foreach (ProjectAccess::documentCollections($audience) as $c) {
-            $list[] = ['key' => $c, 'types' => $types[$c] ?? []];
+        foreach (ProjectAccess::documentCollections($audience, $section) as $c) {
+            $list[] = ['key' => $c, 'types' => $types[$c] ?? [], 'limit' => ManageDocuments::limit($c)];
         }
 
         return $list;

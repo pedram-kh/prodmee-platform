@@ -19,6 +19,7 @@ import {
   v1ProjectsDocumentsUrl,
   type DocumentResource,
   type ProjectDetailResource,
+  type V1ProjectsDocumentsIndexSection,
 } from '@/api/generated/prodmee'
 import {
   PmBadge,
@@ -39,7 +40,19 @@ import { acceptFor, useDocumentUpload } from './useDocumentUpload'
  * "Discuss with Sícala". Those who manage documents upload (one at a time), relabel, move up and down
  * and remove (a partner only what its company added). Links are asked for on click and live 60 s.
  */
-const props = defineProps<{ project: ProjectDetailResource }>()
+/*
+ * P2-05: `section` shows another part of the project page's documents (pre-production's folders,
+ * production, post, delivery) with the same upload, open and remove; `heading` names it. Each
+ * collection may have its own limit (dailies 200).
+ */
+const props = withDefaults(
+  defineProps<{
+    project: ProjectDetailResource
+    section?: V1ProjectsDocumentsIndexSection
+    heading?: string
+  }>(),
+  { section: 'documents', heading: undefined },
+)
 const { t, locale } = useI18n()
 const toast = useToast()
 const confirm = useConfirm()
@@ -48,6 +61,7 @@ const sicala = useSicalaStore()
 interface CollectionMeta {
   key: string
   types: string[]
+  limit?: number
 }
 const documents = ref<DocumentResource[]>([])
 const collections = ref<CollectionMeta[]>([])
@@ -64,7 +78,10 @@ const upload = useDocumentUpload(() => props.project.id)
 
 const manage = computed(() => props.project.can.manageDocuments)
 const readable = computed(() =>
-  ['pitch_deck', 'general', 'scripts', 'bible', 'budget'].flatMap((c) =>
+  (props.section === 'documents'
+    ? ['pitch_deck', 'general', 'scripts', 'bible', 'budget']
+    : []
+  ).flatMap((c) =>
     documents.value.filter((d) => d.collection === c && d.aiReadable && d.status === 'ready'),
   ),
 )
@@ -74,7 +91,10 @@ function inCollection(key: string): DocumentResource[] {
 }
 
 async function load(): Promise<void> {
-  const response = await v1ProjectsDocumentsIndex(props.project.id)
+  const response = await v1ProjectsDocumentsIndex(
+    props.project.id,
+    props.section === 'documents' ? undefined : { section: props.section },
+  )
   if (response.status === 200) {
     documents.value = response.data.data
     collections.value = response.data.meta.collections as unknown as CollectionMeta[]
@@ -202,9 +222,12 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
 </script>
 
 <template>
-  <section class="docs" data-test="project-documents">
+  <section
+    class="docs"
+    :data-test="section === 'documents' ? 'project-documents' : `project-documents-${section}`"
+  >
     <header class="docs__head">
-      <h2 class="docs__title mono">{{ t('documents.title') }}</h2>
+      <h2 class="docs__title mono">{{ heading ?? t('documents.title') }}</h2>
       <PmButton
         v-if="sicala.available && readable.length"
         size="sm"
@@ -240,7 +263,7 @@ const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'ima
           }}</PmBadge>
         </h3>
         <label
-          v-if="manage && inCollection(c.key).length < perCollection"
+          v-if="manage && inCollection(c.key).length < (c.limit ?? perCollection)"
           class="docs__upload"
           :class="{
             'docs__upload--busy':
