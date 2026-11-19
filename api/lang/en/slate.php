@@ -114,5 +114,6 @@ return [
         'partner_person_not_member' => 'Choose an active member of your company (not an external).',
         'budget_category_limit' => 'A budget plan can have at most :max departments.',
         'budget_item_limit' => 'A department can have at most :max lines.',
+        'shortlist_limit' => 'A shortlist can have at most :max names.',
     ],
 ];

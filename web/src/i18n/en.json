@@ -485,7 +485,8 @@
         "share_link_changed": "{actor} changed the share link of {subject}",
         "share_link_regenerated": "{actor} made a new share link for {subject}",
         "share_link_revoked": "{actor} stopped sharing {subject}",
-        "budget_changed": "{actor} changed the budget of {subject}: {change}"
+        "budget_changed": "{actor} changed the budget of {subject}: {change}",
+        "shortlist_changed": "{actor} changed the shortlist of {subject}: {change}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -577,7 +578,8 @@
         "share_link_changed": "Share link changed",
         "share_link_regenerated": "Share link replaced",
         "share_link_revoked": "Sharing stopped",
-        "budget_changed": "Budget changed"
+        "budget_changed": "Budget changed",
+        "shortlist_changed": "Shortlist changed"
       },
       "slate": {
         "option_created": "Format or genre added",
@@ -637,6 +639,12 @@
       "item_added": "line added",
       "item_changed": "line changed",
       "item_removed": "line removed"
+    },
+    "shortlistChanges": {
+      "added": "{category}, name added",
+      "updated": "{category}, name changed",
+      "status": "{category}, status changed",
+      "removed": "{category}, name removed"
     }
   },
   "signIns": {
@@ -1645,5 +1653,29 @@
       "locations": "Locations",
       "equipment": "Equipment"
     }
+  },
+  "shortlist": {
+    "title": "Talent shortlist",
+    "count": "{count} name | {count} names",
+    "categories": {
+      "director": "Directors",
+      "cast": "Cast",
+      "producer": "Producers"
+    },
+    "statuses": {
+      "potential": "Potential",
+      "contacted": "Contacted",
+      "interested": "Interested",
+      "attached": "Attached",
+      "passed": "Passed"
+    },
+    "aiSuggestion": "AI suggestion — verify",
+    "statusOf": "Status of {name}",
+    "remove": "Remove {name}",
+    "empty": "No names yet.",
+    "name": "Name",
+    "role": "Role",
+    "roleHint": "e.g. Lead, Showrunner",
+    "add": "Add"
   }
 }

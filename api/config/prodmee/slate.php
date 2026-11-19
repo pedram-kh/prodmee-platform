@@ -60,6 +60,8 @@ return [
         // The largest amount accepted, in minor units (a sanity bound, well inside bigint).
         'max_minor' => 100_000_000_000_000,
     ],
+    // P2-05: names on a project's talent shortlist.
+    'shortlist_per_project' => 200,
     'options_per_kind' => 50,
     'board_limit' => 500,
 ];

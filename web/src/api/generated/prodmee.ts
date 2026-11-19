@@ -1187,6 +1187,8 @@ export type ProjectDetailResourceCan = {
   share: boolean
   seeBudget: boolean
   editBudget: boolean
+  seeShortlist: boolean
+  editShortlist: boolean
 }
 
 export interface ProjectDetailResource {
@@ -1814,6 +1816,100 @@ export interface SwitchFlagRequest {
   value: boolean
   /** @nullable */
   companyId?: string | null
+}
+
+export type TalentCandidateRequestCategory =
+  (typeof TalentCandidateRequestCategory)[keyof typeof TalentCandidateRequestCategory]
+
+export const TalentCandidateRequestCategory = {
+  director: 'director',
+  cast: 'cast',
+  producer: 'producer',
+} as const
+
+export type TalentCandidateRequestStatus =
+  (typeof TalentCandidateRequestStatus)[keyof typeof TalentCandidateRequestStatus]
+
+export const TalentCandidateRequestStatus = {
+  potential: 'potential',
+  contacted: 'contacted',
+  interested: 'interested',
+  attached: 'attached',
+  passed: 'passed',
+} as const
+
+/**
+ * A new name on the talent shortlist (P2-05): its category and name; a role, a note and a status optionally.
+ */
+export interface TalentCandidateRequest {
+  category: TalentCandidateRequestCategory
+  /**
+   * @maxLength 160
+   * @pattern \S
+   */
+  name: string
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  role?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  note?: string | null
+  status?: TalentCandidateRequestStatus
+}
+
+export type TalentCandidateResourceCan = {
+  edit: boolean
+  remove: boolean
+}
+
+export interface TalentCandidateResource {
+  id: string
+  category: string
+  name: string
+  /** @nullable */
+  role: string | null
+  status: string
+  /** @nullable */
+  note: string | null
+  source: string
+  can: TalentCandidateResourceCan
+}
+
+export type TalentCandidateUpdateRequestStatus =
+  (typeof TalentCandidateUpdateRequestStatus)[keyof typeof TalentCandidateUpdateRequestStatus]
+
+export const TalentCandidateUpdateRequestStatus = {
+  potential: 'potential',
+  contacted: 'contacted',
+  interested: 'interested',
+  attached: 'attached',
+  passed: 'passed',
+} as const
+
+/**
+ * A change to a shortlist name (P2-05, QB12 = B: the status picked from the five).
+ */
+export interface TalentCandidateUpdateRequest {
+  /**
+   * @maxLength 160
+   * @pattern \S
+   */
+  name?: string
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  role?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  note?: string | null
+  status?: TalentCandidateUpdateRequestStatus
 }
 
 export type UpdateCompanyRequestDefaultLocale =
@@ -3645,6 +3741,7 @@ export const V1CompanyActivityEvent = {
   projectshare_link_regenerated: 'project.share_link_regenerated',
   projectshare_link_revoked: 'project.share_link_revoked',
   projectbudget_changed: 'project.budget_changed',
+  projectshortlist_changed: 'project.shortlist_changed',
   showcasecreated: 'showcase.created',
   showcaseupdated: 'showcase.updated',
   showcaseregenerated: 'showcase.regenerated',
@@ -8612,6 +8709,168 @@ export type V1AdminSecondFactorVerify429Error = {
 
 export type V1AdminSecondFactorVerify429 = {
   error: V1AdminSecondFactorVerify429Error
+}
+
+export type V1ProjectsShortlistIndex200 = {
+  data: TalentCandidateResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShortlistIndex403ErrorCode =
+  (typeof V1ProjectsShortlistIndex403ErrorCode)[keyof typeof V1ProjectsShortlistIndex403ErrorCode]
+
+export const V1ProjectsShortlistIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShortlistIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShortlistIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShortlistIndex403 = {
+  error: V1ProjectsShortlistIndex403Error
+}
+
+export type V1ProjectsShortlistStore201 = {
+  data: TalentCandidateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShortlistStore403ErrorCode =
+  (typeof V1ProjectsShortlistStore403ErrorCode)[keyof typeof V1ProjectsShortlistStore403ErrorCode]
+
+export const V1ProjectsShortlistStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShortlistStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShortlistStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShortlistStore403 = {
+  error: V1ProjectsShortlistStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShortlistStore409ErrorCode =
+  (typeof V1ProjectsShortlistStore409ErrorCode)[keyof typeof V1ProjectsShortlistStore409ErrorCode]
+
+export const V1ProjectsShortlistStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsShortlistStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShortlistStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShortlistStore409 = {
+  error: V1ProjectsShortlistStore409Error
+}
+
+export type V1ProjectsShortlistUpdate200 = {
+  data: TalentCandidateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShortlistUpdate403ErrorCode =
+  (typeof V1ProjectsShortlistUpdate403ErrorCode)[keyof typeof V1ProjectsShortlistUpdate403ErrorCode]
+
+export const V1ProjectsShortlistUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShortlistUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShortlistUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShortlistUpdate403 = {
+  error: V1ProjectsShortlistUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShortlistUpdate409ErrorCode =
+  (typeof V1ProjectsShortlistUpdate409ErrorCode)[keyof typeof V1ProjectsShortlistUpdate409ErrorCode]
+
+export const V1ProjectsShortlistUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsShortlistUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShortlistUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShortlistUpdate409 = {
+  error: V1ProjectsShortlistUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShortlistDestroy403ErrorCode =
+  (typeof V1ProjectsShortlistDestroy403ErrorCode)[keyof typeof V1ProjectsShortlistDestroy403ErrorCode]
+
+export const V1ProjectsShortlistDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsShortlistDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShortlistDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShortlistDestroy403 = {
+  error: V1ProjectsShortlistDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsShortlistDestroy409ErrorCode =
+  (typeof V1ProjectsShortlistDestroy409ErrorCode)[keyof typeof V1ProjectsShortlistDestroy409ErrorCode]
+
+export const V1ProjectsShortlistDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsShortlistDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsShortlistDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsShortlistDestroy409 = {
+  error: V1ProjectsShortlistDestroy409Error
 }
 
 export type V1ShowcasesIndex200 = {
@@ -18139,6 +18398,286 @@ export const v1AdminSecondFactorVerify = async (
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(secondFactorCodeRequest),
   })
+}
+
+export type v1ProjectsShortlistIndexResponse200 = {
+  data: V1ProjectsShortlistIndex200
+  status: 200
+}
+
+export type v1ProjectsShortlistIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShortlistIndexResponse403 = {
+  data: V1ProjectsShortlistIndex403
+  status: 403
+}
+
+export type v1ProjectsShortlistIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShortlistIndexResponseSuccess = v1ProjectsShortlistIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsShortlistIndexResponseError = (
+  | v1ProjectsShortlistIndexResponse401
+  | v1ProjectsShortlistIndexResponse403
+  | v1ProjectsShortlistIndexResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShortlistIndexResponse =
+  v1ProjectsShortlistIndexResponseSuccess | v1ProjectsShortlistIndexResponseError
+
+export const getV1ProjectsShortlistIndexUrl = (project: string) => {
+  return `/api/v1/projects/${project}/shortlist`
+}
+
+/**
+ * @summary The names by category (director, cast, producer), each in the order added
+ */
+export const v1ProjectsShortlistIndex = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShortlistIndexResponse> => {
+  return apiFetch<v1ProjectsShortlistIndexResponse>(getV1ProjectsShortlistIndexUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsShortlistStoreResponse201 = {
+  data: V1ProjectsShortlistStore201
+  status: 201
+}
+
+export type v1ProjectsShortlistStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShortlistStoreResponse403 = {
+  data: V1ProjectsShortlistStore403
+  status: 403
+}
+
+export type v1ProjectsShortlistStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShortlistStoreResponse409 = {
+  data: V1ProjectsShortlistStore409
+  status: 409
+}
+
+export type v1ProjectsShortlistStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsShortlistStoreResponseSuccess = v1ProjectsShortlistStoreResponse201 & {
+  headers: Headers
+}
+export type v1ProjectsShortlistStoreResponseError = (
+  | v1ProjectsShortlistStoreResponse401
+  | v1ProjectsShortlistStoreResponse403
+  | v1ProjectsShortlistStoreResponse404
+  | v1ProjectsShortlistStoreResponse409
+  | v1ProjectsShortlistStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShortlistStoreResponse =
+  v1ProjectsShortlistStoreResponseSuccess | v1ProjectsShortlistStoreResponseError
+
+export const getV1ProjectsShortlistStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/shortlist`
+}
+
+export const v1ProjectsShortlistStore = async (
+  project: string,
+  talentCandidateRequest: TalentCandidateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShortlistStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsShortlistStoreResponse>(getV1ProjectsShortlistStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(talentCandidateRequest),
+  })
+}
+
+export type v1ProjectsShortlistUpdateResponse200 = {
+  data: V1ProjectsShortlistUpdate200
+  status: 200
+}
+
+export type v1ProjectsShortlistUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShortlistUpdateResponse403 = {
+  data: V1ProjectsShortlistUpdate403
+  status: 403
+}
+
+export type v1ProjectsShortlistUpdateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShortlistUpdateResponse409 = {
+  data: V1ProjectsShortlistUpdate409
+  status: 409
+}
+
+export type v1ProjectsShortlistUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsShortlistUpdateResponseSuccess = v1ProjectsShortlistUpdateResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsShortlistUpdateResponseError = (
+  | v1ProjectsShortlistUpdateResponse401
+  | v1ProjectsShortlistUpdateResponse403
+  | v1ProjectsShortlistUpdateResponse404
+  | v1ProjectsShortlistUpdateResponse409
+  | v1ProjectsShortlistUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShortlistUpdateResponse =
+  v1ProjectsShortlistUpdateResponseSuccess | v1ProjectsShortlistUpdateResponseError
+
+export const getV1ProjectsShortlistUpdateUrl = (project: string, candidate: string) => {
+  return `/api/v1/projects/${project}/shortlist/${candidate}`
+}
+
+export const v1ProjectsShortlistUpdate = async (
+  project: string,
+  candidate: string,
+  talentCandidateUpdateRequest?: TalentCandidateUpdateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShortlistUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsShortlistUpdateResponse>(
+    getV1ProjectsShortlistUpdateUrl(project, candidate),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(talentCandidateUpdateRequest),
+    },
+  )
+}
+
+export type v1ProjectsShortlistDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1ProjectsShortlistDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsShortlistDestroyResponse403 = {
+  data: V1ProjectsShortlistDestroy403
+  status: 403
+}
+
+export type v1ProjectsShortlistDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsShortlistDestroyResponse409 = {
+  data: V1ProjectsShortlistDestroy409
+  status: 409
+}
+
+export type v1ProjectsShortlistDestroyResponseSuccess = v1ProjectsShortlistDestroyResponse204 & {
+  headers: Headers
+}
+export type v1ProjectsShortlistDestroyResponseError = (
+  | v1ProjectsShortlistDestroyResponse401
+  | v1ProjectsShortlistDestroyResponse403
+  | v1ProjectsShortlistDestroyResponse404
+  | v1ProjectsShortlistDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsShortlistDestroyResponse =
+  v1ProjectsShortlistDestroyResponseSuccess | v1ProjectsShortlistDestroyResponseError
+
+export const getV1ProjectsShortlistDestroyUrl = (project: string, candidate: string) => {
+  return `/api/v1/projects/${project}/shortlist/${candidate}`
+}
+
+/**
+ * @summary Remove a name (kept, hidden). A partner removes only the names its own people added
+ */
+export const v1ProjectsShortlistDestroy = async (
+  project: string,
+  candidate: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsShortlistDestroyResponse> => {
+  return apiFetch<v1ProjectsShortlistDestroyResponse>(
+    getV1ProjectsShortlistDestroyUrl(project, candidate),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
 }
 
 export type v1ShowcasesIndexResponse200 = {

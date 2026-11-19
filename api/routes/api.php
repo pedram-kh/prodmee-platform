@@ -33,6 +33,7 @@ use App\Domain\Slate\Http\Controllers\ProjectsController;
 use App\Domain\Slate\Http\Controllers\ProjectShareLinkController;
 use App\Domain\Slate\Http\Controllers\ProjectWorkController;
 use App\Domain\Slate\Http\Controllers\PublicShareController;
+use App\Domain\Slate\Http\Controllers\ShortlistController;
 use App\Domain\Slate\Http\Controllers\ShowcasesController;
 use App\Domain\Slate\Http\Controllers\SlateMetaController;
 use App\Domain\Slate\Http\Middleware\PublicPageHeaders;
@@ -244,6 +245,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/projects/{project}/budget/categories/{category}/items', [BudgetController::class, 'storeItem'])->whereUuid(['project', 'category'])->name('projects.budget.items.store');
         Route::patch('/projects/{project}/budget/items/{item}', [BudgetController::class, 'updateItem'])->whereUuid(['project', 'item'])->name('projects.budget.items.update');
         Route::delete('/projects/{project}/budget/items/{item}', [BudgetController::class, 'destroyItem'])->whereUuid(['project', 'item'])->name('projects.budget.items.destroy');
+
+        // P2-05: the talent shortlist.
+        Route::get('/projects/{project}/shortlist', [ShortlistController::class, 'index'])->whereUuid('project')->name('projects.shortlist.index');
+        Route::post('/projects/{project}/shortlist', [ShortlistController::class, 'store'])->whereUuid('project')->name('projects.shortlist.store');
+        Route::patch('/projects/{project}/shortlist/{candidate}', [ShortlistController::class, 'update'])->whereUuid(['project', 'candidate'])->name('projects.shortlist.update');
+        Route::delete('/projects/{project}/shortlist/{candidate}', [ShortlistController::class, 'destroy'])->whereUuid(['project', 'candidate'])->name('projects.shortlist.destroy');
 
         Route::get('/projects/{project}/people', [ProjectPeopleController::class, 'index'])->whereUuid('project')->name('projects.people.index');
         Route::post('/projects/{project}/people', [ProjectPeopleController::class, 'store'])->whereUuid('project')->name('projects.people.store');

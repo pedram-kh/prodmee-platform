@@ -60,6 +60,8 @@ export function detail(overrides: Partial<ProjectDetailResource> = {}): ProjectD
       share: false,
       seeBudget: false,
       editBudget: false,
+      seeShortlist: false,
+      editShortlist: false,
     },
     ...overrides,
   } as ProjectDetailResource

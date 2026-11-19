@@ -74,6 +74,7 @@ export const COMPANY_EVENTS = [
   'showcase.regenerated',
   'showcase.deleted',
   'project.budget_changed',
+  'project.shortlist_changed',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
@@ -112,7 +113,14 @@ export function activityText(e: ActivityEntryResource, t: T): string {
         : // P2-05: the kind of change to a project's depth (DB-12); otherwise a logo change.
           e.event === 'project.budget_changed'
           ? t(`activity.budgetChanges.${p['change']}`)
-          : t(`activity.logo.${p['change']}`),
+          : e.event === 'project.shortlist_changed'
+            ? t(`activity.shortlistChanges.${p['change']}`, {
+                category:
+                  typeof p['category'] === 'string'
+                    ? t(`shortlist.categories.${p['category']}`)
+                    : '',
+              })
+            : t(`activity.logo.${p['change']}`),
     flag: typeof p['flag'] === 'string' ? p['flag'] : '',
     state: p['to'] === true ? t('activity.on') : t('activity.off'),
     tool: typeof p['tool'] === 'string' ? t(`activity.tools.${p['tool']}`) : '',

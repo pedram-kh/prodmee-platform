@@ -485,7 +485,8 @@
         "share_link_changed": "{actor} cambió el enlace de {subject}",
         "share_link_regenerated": "{actor} creó un enlace nuevo para {subject}",
         "share_link_revoked": "{actor} dejó de compartir {subject}",
-        "budget_changed": "{actor} cambió el presupuesto de {subject}: {change}"
+        "budget_changed": "{actor} cambió el presupuesto de {subject}: {change}",
+        "shortlist_changed": "{actor} cambió la lista corta de {subject}: {change}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -577,7 +578,8 @@
         "share_link_changed": "Enlace cambiado",
         "share_link_regenerated": "Enlace reemplazado",
         "share_link_revoked": "Ya no se comparte",
-        "budget_changed": "Presupuesto cambiado"
+        "budget_changed": "Presupuesto cambiado",
+        "shortlist_changed": "Lista corta cambiada"
       },
       "slate": {
         "option_created": "Formato o género añadido",
@@ -637,6 +639,12 @@
       "item_added": "línea añadida",
       "item_changed": "línea cambiada",
       "item_removed": "línea quitada"
+    },
+    "shortlistChanges": {
+      "added": "{category}, nombre añadido",
+      "updated": "{category}, nombre cambiado",
+      "status": "{category}, estado cambiado",
+      "removed": "{category}, nombre quitado"
     }
   },
   "signIns": {
@@ -1645,5 +1653,29 @@
       "locations": "Locaciones",
       "equipment": "Equipamiento"
     }
+  },
+  "shortlist": {
+    "title": "Lista corta de talento",
+    "count": "{count} nombre | {count} nombres",
+    "categories": {
+      "director": "Directores",
+      "cast": "Reparto",
+      "producer": "Productores"
+    },
+    "statuses": {
+      "potential": "Potencial",
+      "contacted": "Contactado",
+      "interested": "Interesado",
+      "attached": "Confirmado",
+      "passed": "Descartado"
+    },
+    "aiSuggestion": "Sugerencia de IA: verificar",
+    "statusOf": "Estado de {name}",
+    "remove": "Quitar a {name}",
+    "empty": "Aún no hay nombres.",
+    "name": "Nombre",
+    "role": "Rol",
+    "roleHint": "p. ej., Protagonista, Showrunner",
+    "add": "Añadir"
   }
 }

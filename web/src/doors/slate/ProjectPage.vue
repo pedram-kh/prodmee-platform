@@ -28,6 +28,7 @@ import OnePager, { type OnePagerFields } from './OnePager.vue'
 import ProjectDocuments from './ProjectDocuments.vue'
 import ProjectLinks from './ProjectLinks.vue'
 import ProjectPartners from './ProjectPartners.vue'
+import ProjectShortlist from './ProjectShortlist.vue'
 import ProjectPeople from './ProjectPeople.vue'
 import ShareDialog from './ShareDialog.vue'
 import SharedProjectPanel from './SharedProjectPanel.vue'
@@ -270,6 +271,11 @@ async function restore(): Promise<void> {
       <ProjectBudget
         v-if="project.can.seeBudget"
         :key="`budget-${project.id}`"
+        :project="project"
+      />
+      <ProjectShortlist
+        v-if="project.can.seeShortlist"
+        :key="`shortlist-${project.id}`"
         :project="project"
       />
       <ProjectDocuments :project="project" />

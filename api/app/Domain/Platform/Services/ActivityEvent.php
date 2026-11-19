@@ -96,6 +96,7 @@ enum ActivityEvent: string
     case ProjectShareLinkRevoked = 'project.share_link_revoked';
     // P2-05 (DB-12): a project's depth. The kind of change, a list or a collection, and counts; never a name, an email or an amount.
     case ProjectBudgetChanged = 'project.budget_changed';
+    case ProjectShortlistChanged = 'project.shortlist_changed';
     // P2-04 (DA-T13): showcases. Never the token; views are a counter, not activity.
     case ShowcaseCreated = 'showcase.created';
     case ShowcaseUpdated = 'showcase.updated';
@@ -163,6 +164,7 @@ enum ActivityEvent: string
             self::PitchStatusChanged => ['from' => 'enum:preparing,sent,in_review,negotiation,closed,passed', 'to' => 'enum:preparing,sent,in_review,negotiation,closed,passed'],
             self::ProjectDocumentAdded, self::ProjectDocumentRemoved, self::ProjectDocumentRelabelled, self::ProjectDocumentsReordered => ['collection' => 'enum:pitch_deck,scripts,bible,budget,general'],
             self::ProjectBudgetChanged => ['change' => 'enum:currency,standard_loaded,category_added,category_renamed,category_removed,item_added,item_changed,item_removed'],
+            self::ProjectShortlistChanged => ['category' => 'enum:director,cast,producer', 'change' => 'enum:added,updated,status,removed'],
             self::ProjectChecklistChanged => ['item' => self::slateEnum('checklist'), 'done' => 'bool'],
             self::SlateOptionCreated, self::SlateOptionRenamed, self::SlateOptionHidden, self::SlateOptionShown, self::SlateOptionDeleted => ['kind' => 'enum:format,genre'],
             default => [],

@@ -114,5 +114,6 @@ return [
         'partner_person_not_member' => 'Elige a un miembro activo de tu empresa (no un externo).',
         'budget_category_limit' => 'Un presupuesto puede tener como máximo :max departamentos.',
         'budget_item_limit' => 'Un departamento puede tener como máximo :max líneas.',
+        'shortlist_limit' => 'Una lista corta puede tener como máximo :max nombres.',
     ],
 ];

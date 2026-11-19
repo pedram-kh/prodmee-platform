@@ -53,6 +53,8 @@ final class ProjectPages
             // P2-05: the depth sections (D-B1).
             'seeBudget' => ProjectAccess::seesMoney($audience),
             'editBudget' => $live && $gate->allows('editBudget', $project),
+            'seeShortlist' => ProjectAccess::seesShortlist($audience),
+            'editShortlist' => $live && $gate->allows('editShortlist', $project),
         ],
             $grant === null ? null : ['id' => $project->company_id, 'name' => $this->companies->names([$project->company_id])[$project->company_id] ?? ''],
             $grant === null ? null : ['id' => $grant->grantId, 'access' => $grant->access],

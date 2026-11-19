@@ -105,6 +105,15 @@ final class ProjectPolicy
         return $project->partnerGrant === null && $this->access->internal() && $this->access->sees($project);
     }
 
+    /**
+     * Add, edit and remove names on the talent shortlist (P2-05, QB1 = B): anyone internal on the
+     * project, and a partner with edit through setter S7; never an external or a read partner.
+     */
+    public function editShortlist(Authenticatable $user, Project $project): bool
+    {
+        return $this->update($user, $project);
+    }
+
     /** Read and post internal comments: never an external (P3: the list answers 404 to them). */
     public function comment(Authenticatable $user, Project $project): bool
     {
