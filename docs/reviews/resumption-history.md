@@ -3,6 +3,29 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-19 (P2-04 closed; pushed; main pending)
+- Active phase: **2 — Slate**. **P2-04 closed** (sales, share links, showcases). Next chunk:
+  **P2-05** (depth: budget, shortlist, pre-production, production, video, notify), plan cleared
+  with conditions C4 and C5; built on `chunk/p2-05-depth` from the new `main`.
+- HEAD: `P2-04: CI green and close` on `chunk/p2-04-sales-share`, pushed. `main` fast-forwarded to
+  it after a green CI run at that exact commit (TD-008). Green at `f2feacb` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44429599709).
+- Review (`P2-04-review.md`): "Closed — approved"; change log "Landed".
+- Done:
+  - Walk, walk fixes F1–F8, re-walk, re-walk fixes G1, the STOP, R1–R3; break-reverts 36.
+  - Rulings at clearance: the STOP's busy-until-ready fix; R1 (also a showcase's project page); G1.
+- Open threads:
+  - P2-05 (Part B), then P2-06 (Part C, the live-ai run is Pedram's).
+  - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
+  - Tech debt TD-054–TD-056, TD-058–TD-062; TD-047 → P2-06; twelve rows → the Staging phase.
+  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
+- Next: build P2-05 sub-step by sub-step; stop at its walk.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **Prove a flaky cause before fixing it:** the "sliding sheet" guess was wrong; the trace's
+    request times showed a list not loaded yet.
+  - **A required `<select>` with no options blocks a submit silently.**
+  - **Laravel hashes a named limiter's key:** clearing the raw key does nothing; let time pass.
+
 ### Close — 2026-11-19 (P2-04 approved; push cleared)
 - Active phase: **2 — Slate**. P2-03 on `main` (`a945f35`). **P2-04** (sales, share links,
   showcases) walked, re-walked and approved by Claude at `17c4f67`; Pedram's go to push.

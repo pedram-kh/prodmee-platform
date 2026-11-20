@@ -1,6 +1,6 @@
 # P2-05 break-reverts
 
-Status: run 2026-11-19 by Claude Code at `7937c61` (clean tree, after the gate board) · Branch
+Status: run 2026-11-19 by Claude Code at `7937c61` (clean tree, after the gate board); walk fixes: R1a, R1b and B12c's re-run (R2) on 2026-11-20 at `44d4df4` (clean tree, after the gate board) · Branch
 `chunk/p2-05-depth`, not pushed.
 
 How each was run (`bxb.py`, the P2-04 pattern): one mutation applied to the committed code; the named
@@ -283,7 +283,7 @@ Failed asserting that 403 is identical to 404.
 
 - Files: `api/app/Domain/Slate/Http/Controllers/ProjectMediaController.php`, `api/app/Domain/Slate/Services/ProjectDocuments.php`
 - Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php -d memory_limit=1G vendor/bin/pest tests/Feature/Depth/VideoTest.php --filter='goes up in parts'`
-- Exit code with the mutation: **not captured** (my capture read `PIPESTATUS` after another command); the runner's own lines say **1 failed**:
+- Exit code with the mutation: **not captured** (my capture read `PIPESTATUS` after another command); the runner's own lines say **1 failed**. **Re-run 2026-11-20 (R2): exit code 1**, below under the walk fixes:
 
 ```
    FAIL  Tests\Feature\Depth\VideoTest
@@ -296,3 +296,69 @@ Failed asserting that 200 is identical to 404.
 ```
 
 - Reverted: `git checkout --` both files; `git status --short` after: `(clean)`
+
+## Walk fixes (2026-11-20)
+
+Run with `brwalk.py` (the same pattern): the exit code is pest's own, returned by the runner with nothing run after it. **3 mutations, 3 failed as expected, every file reverted clean.**
+
+### R1a — R1: an unknown audience falls back to the full list (fails open)
+
+- Files: `api/app/Domain/Slate/Services/ProjectAccess.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php -d memory_limit=1G vendor/bin/pest tests/Feature/Depth/AudienceAllowlistTest.php --filter='unknown audience'`
+- Exit code with the mutation: **1** (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Depth\AudienceAllowlistTest
+  ⨯ it gives an unknown audience nothing: no document, money, shortlist… 0.72s  
+  ⨯ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+  ⨯ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+  ⨯ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+  ⨯ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+  ⨯ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+   FAILED  Tests\Feature\Depth\AudienceAllowlistTest > it gives an unknown a…   
+Failed asserting that true is false.
+  ➜  15▕         expect(ProjectAccess::seesDocuments($audience, $collection))->toBeFalse("{$audience} sees {$collection}");
+   FAILED  Tests\Feature\Depth\AudienceAllowlistTest > it gives an unknown a…   
+Failed asserting that true is false.
+  ➜  15▕         expect(ProjectAccess::seesDocuments($audience, $collection))->toBeFalse("{$audience} sees {$collection}");
+   FAILED  Tests\Feature\Depth\AudienceAllowlistTest > it gives an unknown a…   
+Failed asserting that true is false.
+  ➜  15▕         expect(ProjectAccess::seesDocuments($audience, $collection))->toBeFalse("{$audience} sees {$collection}");
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/ProjectAccess.php`; `git status --short` after: `(clean)`
+
+### R1b — R1: the deny-list shape back (any collection not denied is seen, a made-up one included)
+
+- Files: `api/app/Domain/Slate/Services/ProjectAccess.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php -d memory_limit=1G vendor/bin/pest tests/Feature/Depth/AudienceAllowlistTest.php --filter='made-up new collection'`
+- Exit code with the mutation: **1** (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Depth\AudienceAllowlistTest
+  ⨯ it hides a made-up new collection from every audience until it is l… 0.66s  
+   FAILED  Tests\Feature\Depth\AudienceAllowlistTest > it hides a made-up ne…   
+Failed asserting that true is false.
+  ➜  33▕         expect(ProjectAccess::seesDocuments($audience, 'casting_tapes'))->toBeFalse("{$audience} sees casting_tapes");
+  Tests:    1 failed (1 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Services/ProjectAccess.php`; `git status --short` after: `(clean)`
+
+### B12c — PQ3: playback with both section checks removed (`readable()` and the documents' audience rule), re-run (R2)
+
+- Files: `api/app/Domain/Slate/Http/Controllers/ProjectMediaController.php`, `api/app/Domain/Slate/Services/ProjectDocuments.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php -d memory_limit=1G vendor/bin/pest tests/Feature/Depth/VideoTest.php --filter='goes up in parts'`
+- Exit code with the mutation: **1** (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Depth\VideoTest
+  ⨯ D-B6: a video goes up in parts, is checked, and plays for the compa… 0.88s  
+   FAILED  Tests\Feature\Depth\VideoTest > D-B6: a video goes up in parts, i…   
+  Expected response status code [404] but received 200.
+Failed asserting that 200 is identical to 404.
+  ➜  43▕     getJson("/api/v1/projects/{$w['project']->id}/documents/{$doc}/playback", ($w['as'])('external'))->assertNotFound();
+  Tests:    1 failed (17 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Http/Controllers/ProjectMediaController.php api/app/Domain/Slate/Services/ProjectDocuments.php`; `git status --short` after: `(clean)`

@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -51,6 +51,8 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-062 | A project link does not say which company it belongs to | open | the first chunk that mails a project link (DA-T15) |
 | TD-063 | No full masters: videos stop at 5 GB, no transfer service | open | A company asks to deliver masters through Prodmee, or the Staging phase's storage review |
 | TD-064 | Notify cast and crew opens a draft; Prodmee does not send it | open | The Staging phase (SES, unsubscribe, bounces) |
+| TD-065 | The auth guard keeps its user for an application's life | open | Any long-running server mode (Octane, a FrankenPHP worker, Swoole, RoadRunner) |
+| TD-066 | No import of cast & crew into the distribution list | open | A client asks for it, or P2-06's `add_distribution_contact` |
 
 ## Entry template
 
@@ -736,5 +738,37 @@ a ritual that was skipped, named.
 - Triggered by: the Staging phase (an email provider, unsubscribe, a suppression list, bounces).
 - Resolution: server sending behind `mail.notify_cast_crew` and `mail.outbound`, with
   `List-Unsubscribe`, a suppression list for people outside the platform, and a send record.
+- Owner: Claude Code
+- Status: open
+
+### TD-065 — The auth guard keeps its user for an application's life
+- Where: `api/vendor/laravel/framework/src/Illuminate/Auth/AuthManager.php:74` (guards kept per
+  application), `.../Illuminate/Auth/RequestGuard.php:47-58` (the user kept per guard);
+  `api/docker/Caddyfile:15` (classic mode); `api/public/index.php:18-20`.
+- What we accepted: 2026-11-20, P2-05 walk R4. Each request runs in a new application (FrankenPHP
+  classic mode; `php artisan serve` in development), so a cached user never outlives its request.
+  In tests one application serves a whole test: a second person's request meets the first person's
+  guard (P2-05 deviation 13); the depth tests build headers per request.
+- Risk: under a long-running server (one application for many requests) a request could act as the
+  previous request's person unless the guards are forgotten between requests.
+- Mitigation today: classic mode only; no Octane or worker package installed; `CurrentCompany` is
+  `scoped()`.
+- Triggered by: any long-running server mode (Laravel Octane, a FrankenPHP `worker` directive,
+  Swoole, RoadRunner).
+- Resolution: forget guards and scoped instances between requests (Octane's own listeners, or
+  `Auth::forgetGuards()`), and a test that two requests from two people on one application act as
+  each person.
+- Owner: Claude Code
+- Status: open
+
+### TD-066 — No import of cast & crew into the distribution list
+- Where: `web/src/doors/slate/ProjectDistribution.vue`, `api/app/Domain/Slate/Actions/ManageDistribution.php`
+- What we accepted: 2026-11-20, P2-05 walk R5 (review deviation 10: a plan candidate, not cleared).
+  Contacts are added one by one; the shortlist's and pre-production's names are not offered.
+- Risk: retyping names and emails already on the project.
+- Mitigation today: adding a contact is one short form; notify copies addresses.
+- Triggered by: a client request, or P2-06's `add_distribution_contact` Sícala tool.
+- Resolution: an import that offers the shortlist's and pre-production's people not yet listed,
+  with emails where known, in the owner company only (DB-7 = A).
 - Owner: Claude Code
 - Status: open

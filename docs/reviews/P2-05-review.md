@@ -1,6 +1,6 @@
 # P2-05 A project's depth — review
 
-Status: **Draft for review, ready to walk** · 2026-11-19 · Board 19 of 19 at `7937c61` · Drafted by Claude Code ·
+Status: **Walk passed (Pedram, 2026-11-20); walk fixes built, for Claude's check** · 2026-11-20 · Board 19 of 19 at `44d4df4` · Drafted by Claude Code ·
 Branch `chunk/p2-05-depth` (from `baf1a18`, the P2-04 close), **not pushed** (D-R2).
 
 PROD-DATA RISK: NONE. No environment exists. Six new, empty tables (`budget_plans`,
@@ -77,9 +77,102 @@ Who sees what (D-B1):
 | `c4f3ffb` | B-S6: video in parts, playback, storage quota, post and delivery, CORS, CSP, prune |
 | `1c76b36` | B-S7: distribution list and notify |
 | `7937c61` | B-S8: the depth e2e and the sample screener (amended once before any push: the script's formatting) |
+| `44d4df4` | P2-05: walk fixes — F1, F2, R1, R3 (amended once before any push: an e2e locale fix, below) |
 
 Each sub-step was committed only after the whole local check (API tests, Larastan, Pint, typecheck,
 lint, format, unit tests, i18n, contract) passed.
+
+## Walk and walk fixes (2026-11-20)
+
+Pedram walked P2-05 at `03f464a`: **passed** (B1–B6, T1–T3, R1–R4, D1–D3, V1–V6, N1–N3, Q1–Q2,
+P1–P2; desktop in English, phone width in Spanish). Two findings and Claude's review items, all in
+one code commit, `44d4df4` "P2-05: walk fixes". PROD-DATA RISK: NONE (web layout, one access rule
+made stricter, CI; no table, no migration).
+
+**F1 — the filter bars on one line.** As written ("fits one line at 1280 px; the search box may
+shrink") it could not be met: at 1280 px the content is 984 px, and the list's nine controls with
+Clear and "N shown" measured about 1,140 px in English and 1,350 px in Spanish even with compact
+controls (the option labels are the bulk: "Cualquier presupuesto" alone is 177 px). Asked; the
+ruling (Pedram and Claude, 2026-11-20): a **More filters** menu. As built:
+- The Projects list uses the Board's content width (route meta `wide`, `AppShell.vue`).
+- Both bars keep Search, Format, Genre, People, and **Stage on the list** (it fits in Spanish at
+  1280 px, so it stays); Origin, Budget, Co-production and Archived are in the **More filters**
+  popover (`ProjectFilterBar.vue`), each with a visible label. The button reads "More filters · N"
+  when N of them are set; Clear resets every filter; the address keeps every filter as before. An
+  external's menu has Co-production (and Archived on the list) only, as before.
+- Compact controls in the bar: 13 px text above phone width (phones keep 16 px, so iOS does not
+  zoom), narrower side padding, each select sized to its choice (`field-sizing: content`), a 6 px
+  gap; the search box shrinks to `--filter-search-min-w` (140 px). In Spanish at 1280 px it is at
+  that minimum and its placeholder is cut ("Buscar por título o").
+- The frame (`FilterBar.vue`) is shared with the sales pipeline, which gets the same 6 px gap and
+  the narrower Clear.
+- e2e `slate-filters.spec.ts`: one row at 1280, 1440 and 1920 px, owner and member, list and Board,
+  in EN and ES (both language orders run); the list's left edge and width equal the Board's; no
+  sideways scroll at 1024 px; a filter set in the menu is counted on the button and cleared by
+  Clear; Escape closes the menu and returns focus to its button; axe with it open; at 375 px the
+  menu works on both pages. Unit: the count (stage in the bar not counted), the external's menu.
+
+**F2 — the shortlist's rows.** One compact line per name on desktop: the name and role on the left
+(the role beside the name), the status menu as wide as its content and the remove button on the
+right; Add at normal size beside its two fields; at 375 px the row and the form wrap. No behaviour
+change. e2e: the name and status share a middle, the status narrower than a third of the row, Add
+beside its fields, no sideways scroll, for the owner (desktop and phone) and the read partner
+(desktop and 375 px).
+
+**R1 — `seesDocuments` is an allowlist.** `ProjectAccess::DOCUMENT_COLLECTIONS` lists the collections
+for each of `internal`, `partner_read`, `partner_edit`, `external` and `client`; an audience not
+listed or a collection not listed for it gives false (`ProjectAccess.php`). The other helpers
+(`seesNotes`, `seesBudget`, `seesMoney`, `seesShortlist`, `seesVideo`, `seesComments`,
+`seesDistribution`) were already `in_array` allowlists or `===` comparisons, false for an unknown
+audience; unchanged, and now tested. `AudienceAllowlistTest`: six unknown audiences (`partner`,
+`viewer`, `INTERNAL`, `internal `, empty, `guest`) see no collection, no section and none of the
+seven; a made-up collection (`casting_tapes`) is hidden from all five audiences; the five audiences'
+lists equal the rulings. Break-reverts R1a and R1b.
+
+**R2 — B12c re-run with its exit code: 1** (`P2-05-break-reverts.md`, walk fixes).
+
+**R3 — CI's e2e job** (`.github/workflows/ci.yml`):
+
+| | Before | After |
+|---|---|---|
+| e2e job time limit | 15 minutes (at `baf1a18` the suite step alone took 11 min 40 s; attempt 1 was cancelled at the limit) | **30 minutes** |
+| Chromium's system packages | downloaded every run: the "Install Chromium system dependencies" step took 24 s at `baf1a18` (Chromium itself was already cached by Playwright version) | apt's `.deb` files cached (`actions/cache`, the pinned v6.1.0 already used; key `playwright-apt-<os>-<playwright version>`); the step's time after is **not measured yet**: it shows on the first two runs after the push (the first fills the cache) |
+
+No new action or service. The cache directory is set by an apt config file written in the job.
+
+**R4 — deviation 13 cannot happen in a running server.** One request, one application, one guard:
+- `api/docker/Caddyfile:15`: `php_server` with no `worker` directive, so FrankenPHP runs PHP in
+  classic mode: every request runs `public/index.php` afresh.
+- `api/public/index.php:18-20`: each request builds a new application and handles one request.
+- The cache is per application: `AuthManager::guard()` keeps each guard in `$this->guards`
+  (`api/vendor/laravel/framework/src/Illuminate/Auth/AuthManager.php:74`), and the guard keeps its
+  user for the rest of that application's life (`.../Illuminate/Auth/RequestGuard.php:47-58`).
+- In a Pest test one application serves every request of the test, so the second person's request
+  meets the first person's cached guard. `php artisan serve` (the dev API) is PHP's built-in server:
+  one script run per request too. No Octane, Swoole, RoadRunner or FrankenPHP worker package is
+  installed (`api/composer.json`). Horizon's workers are long-running, but no job reads the request
+  guard (`grep -rn "Auth::\|auth()" api/app`: no match; `CurrentCompany` is `scoped()`, forgotten
+  before every job, `api/app/Support/Tenancy/CurrentCompany.php:12`).
+- **TD-065** records it, triggered by any long-running server mode.
+
+**R5 — TD-066:** "Import cast & crew into the distribution list" (not built).
+
+**Also fixed (found while taking the screenshots):** `slate-depth.spec.ts`'s audience test chose
+Acme in English whatever the project's language, so in the Spanish desktop run (the screenshot
+swap) it waited for "Acme Films · Owner" and timed out (150 s). The cause was read from the run's
+`results.json` and page snapshot (the picker showed "Acme Films · Propietario") before the fix; the
+test now uses the project's language. Amended into the code commit before any push; the Spanish run
+then passed (9 passed, 1 skipped). The board above is at the amended commit.
+
+**Walk-fix deviations and limits:**
+- W1. F1 as written could not be met; the More filters menu is Pedram's and Claude's ruling.
+- W2. In Spanish at 1280 px the search box is at its 140 px minimum, its placeholder cut.
+- W3. `field-sizing: content` is in Chrome and Safari; elsewhere a select is as wide as its longest
+  option (as before) and the bar wraps.
+- W4. The sales pipeline's bar shares the frame: a 6 px gap and a narrower Clear there too.
+- W5. R3's "after" time for the system packages is measured only after the push.
+
+New translation keys (EN and ES): `slate.filters.more`, `slate.filters.moreCount`.
 
 ## Decisions, rulings and conditions, and how each was met
 
@@ -124,14 +217,21 @@ lint, format, unit tests, i18n, contract) passed.
 
 ## Gate board
 
-**19 of 19 at `7937c61`**, clean tree (`P2-05-gate-board.txt`, logs `.gate-board/2026-11-19T01-58-02Z`):
+**Walk fixes: 19 of 19 at `44d4df4`**, clean tree (`P2-05-gate-board.txt`, logs `.gate-board/2026-11-20T01-29-18Z`):
+- API: 1,060 tests (7,312 assertions). Web: 323 unit tests.
+- e2e on the build: 44 passed, 6 skipped (`web/test-results/runs/2026-11-20T01-30-52-699Z`).
+- e2e on the dev server: 44 passed, 6 skipped (`…2026-11-20T01-35-53-929Z-dev`).
+
+Before the walk: **19 of 19 at `7937c61`**, clean tree (`P2-05-gate-board.txt`, logs `.gate-board/2026-11-19T01-58-02Z`):
 - API: 1,052 tests (7,152 assertions). Web: 322 unit tests.
 - e2e on the build: 42 passed, 6 skipped (`web/test-results/runs/2026-11-19T01-59-37-985Z`).
 - e2e on the dev server: 42 passed, 6 skipped (`…2026-11-19T02-04-33-744Z-dev`).
 
 ## Break-reverts
 
-`P2-05-break-reverts.md`: **15 mutations, every file reverted clean.** The 13 planned (B13 is C4)
+**Walk fixes:** R1a (an unknown audience given the full list) and R1b (the deny-list shape back) fail `AudienceAllowlistTest`, exit 1 each; **B12c re-run (R2): exit code 1**, the external's playback answered 200 instead of 404. All reverted clean.
+
+Before the walk: `P2-05-break-reverts.md`: **15 mutations, every file reverted clean.** The 13 planned (B13 is C4)
 plus B4b, B12b and B12c. B1–B3, B5–B11 and B13 failed at once. **B4 and B12 survived**, each
 because a second layer still refused (the documents' audience rule; the project binding and the
 section check). B4's mutation fails the viewing-links test (B4b). For playback, B12b (the other
@@ -170,6 +270,8 @@ captured; the runner's lines say 1 failed.
 
 ## Tech debt
 
+- **TD-065** (new, walk R4): the auth guard's cached user under a long-running server mode.
+- **TD-066** (new, walk R5): import cast & crew into the distribution list.
 - **TD-059 closed** (the storage quota).
 - **TD-027 extended:** `files:prune` aborts multipart uploads after 24 hours; the bucket's lifecycle
   rule stays the Staging phase's.
@@ -187,7 +289,12 @@ API: `errors.storage_full`, `errors.upload_not_video`, the standard departments
 
 ## Screenshots
 
-`docs/reviews/P2-05-screenshots/` (from the e2e run before the budget form opened on demand; the walk shows the final form): the owner's full page `desktop-en-72-project-depth.png` and `phone-es-72-project-depth.png`; the read partner `desktop-en-73-depth-read-partner.png`; the external `desktop-en-74-depth-external.png`.
+**Walk fixes, for Claude's check of F1 and F2** (`docs/reviews/P2-05-screenshots/`, from the e2e on the production build with the walk-fix code, both language orders):
+- F1, the Projects list at 1280 px: `desktop-en-80-filters-list-1280.png`, `desktop-es-80-filters-list-1280.png`; with More filters open: `desktop-en-81-filters-more-1280.png`, `desktop-es-81-filters-more-1280.png`; the Board at 1280 px: `desktop-en-82-filters-board-1280.png`, `desktop-es-82-filters-board-1280.png`; at 375 px with More filters open: `phone-es-80-filters-more.png`, `phone-en-80-filters-more.png`.
+- F2, the shortlist's Cast group: owner `desktop-en-75-shortlist-owner.png`, `desktop-es-75-shortlist-owner.png`, `phone-es-75-shortlist-owner.png`, `phone-en-75-shortlist-owner.png`; read partner `desktop-en-76-shortlist-read-partner.png` and at 375 px `desktop-en-76-shortlist-read-partner-375.png`.
+- Refreshed full pages: `desktop-en-72-project-depth.png`, `phone-es-72-project-depth.png`, `desktop-en-73-depth-read-partner.png`, `desktop-en-74-depth-external.png` (and the ES/EN swap: `desktop-es-72-…`, `phone-en-72-…`).
+
+Before the walk: `docs/reviews/P2-05-screenshots/` (from the e2e run before the budget form opened on demand; the walk shows the final form): the owner's full page `desktop-en-72-project-depth.png` and `phone-es-72-project-depth.png`; the read partner `desktop-en-73-depth-read-partner.png`; the external `desktop-en-74-depth-external.png`.
 
 ## Walk
 
@@ -197,5 +304,6 @@ named there (the screener `web/e2e/fixtures/screener.mp4`; a MOV of your own; a 
 
 ## For clearance
 
-- Deviations 1–13 above.
+- Deviations 1–13 above, and the walk fixes' W1–W5.
+- F1 and F2 on the screenshots named above (no re-walk by Pedram).
 - Nothing is pushed until Claude clears it and Pedram says go.

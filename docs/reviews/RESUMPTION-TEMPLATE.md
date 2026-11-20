@@ -18,7 +18,30 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-19 (P2-05 built; walk pending; not pushed)
+### Close — 2026-11-20 (P2-05 walked and passed; walk fixes built; not pushed)
+- Active phase: **2 — Slate**. `main` = `origin/main` = `baf1a18` (P2-04 closed).
+- **P2-05** on `chunk/p2-05-depth`: B-S1–B-S8, the walk at `03f464a` **passed** (Pedram,
+  2026-11-20), walk fixes `44d4df4` (F1 More filters, F2 compact shortlist, R1 allowlist, R3 CI),
+  docs commit after. Board 19 of 19 at `44d4df4`; break-reverts 15 + 3. **Not pushed.**
+- Review (`P2-05-review.md`): "Walk passed; walk fixes built, for Claude's check"; change log
+  "Proposed".
+- Open threads:
+  - Claude's check of F1 and F2 on the named screenshots (no re-walk), then P2-05's push.
+  - R3's "after" time for the system packages, from the first two CI runs after the push.
+  - P2-06 (Part C), unstarted, from this branch after P2-05 (D-R2).
+  - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
+  - Tech debt TD-054–TD-056, TD-058, TD-060–TD-066; TD-047 → P2-06; the Staging phase's rows.
+- Next: Claude's review of the walk fixes; then push and CI.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **A native select is as wide as its longest option**, not its choice; `field-sizing: content`
+    fixes it where supported.
+  - **One `@media` breakpoint only** (`tokens.spec.ts`): write desktop first, override for phones.
+  - **A test that picks a label in one language** fails only in the swapped-language run; use the
+    project's locale.
+  - **An access helper that compares against a deny-list fails open**; list what each audience sees.
+
+### Previous close — 2026-11-19 (P2-05 built; walk pending; not pushed)
 - Active phase: **2 — Slate**. P2-04 closed and pushed; `main` = `origin/main` = `baf1a18`,
   fast-forwarded after CI attempt 2 was green (https://github.com/pedram-kh/prodmee-platform/actions/runs/44431018142; attempt 1 was cancelled on the e2e job's time
   limit).
@@ -41,25 +64,3 @@ to `resumption-history.md`._
   - **A container loop:** a service needing `Companies` from inside the upload path loops back to
     `Files`; resolve it where it is used.
 
-### Previous close — 2026-11-19 (P2-04 closed; pushed; main pending)
-- Active phase: **2 — Slate**. **P2-04 closed** (sales, share links, showcases). Next chunk:
-  **P2-05** (depth: budget, shortlist, pre-production, production, video, notify), plan cleared
-  with conditions C4 and C5; built on `chunk/p2-05-depth` from the new `main`.
-- HEAD: `P2-04: CI green and close` on `chunk/p2-04-sales-share`, pushed. `main` fast-forwarded to
-  it after a green CI run at that exact commit (TD-008). Green at `f2feacb` (https://github.com/pedram-kh/prodmee-platform/actions/runs/44429599709).
-- Review (`P2-04-review.md`): "Closed — approved"; change log "Landed".
-- Done:
-  - Walk, walk fixes F1–F8, re-walk, re-walk fixes G1, the STOP, R1–R3; break-reverts 36.
-  - Rulings at clearance: the STOP's busy-until-ready fix; R1 (also a showcase's project page); G1.
-- Open threads:
-  - P2-05 (Part B), then P2-06 (Part C, the live-ai run is Pedram's).
-  - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
-  - Tech debt TD-054–TD-056, TD-058–TD-062; TD-047 → P2-06; twelve rows → the Staging phase.
-  - Earlier open questions: data model Q1–Q3, Q5; migration M1–M6, error tracking, domain.
-- Next: build P2-05 sub-step by sub-step; stop at its walk.
-- Owed deploy steps: none (no environment yet).
-- Traps learned:
-  - **Prove a flaky cause before fixing it:** the "sliding sheet" guess was wrong; the trace's
-    request times showed a list not loaded yet.
-  - **A required `<select>` with no options blocks a submit silently.**
-  - **Laravel hashes a named limiter's key:** clearing the raw key does nothing; let time pass.

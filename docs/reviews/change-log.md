@@ -27,8 +27,11 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   `Tenancy` (currency exponent, quota setting), `Admin`; `web/src/doors/slate`, settings, admin,
   i18n; CSP and `smoke-web.sh`; e2e `slate-depth.spec.ts`, `web/scripts/make-sample-video.mjs`.
   Migrations: `2026_11_19_100001`–`100005` (structure only) · Flag: none · Package: none.
-- Review: `P2-05-review.md` (draft). Gate board 19 of 19 at `7937c61`; break-reverts 15 (B4 and B12
-  survived on a second layer; B4b and B12c fail).
+- Walk: passed (Pedram, 2026-11-20). Walk fixes `44d4df4`: the filter bars on one line with a
+  More filters menu (F1), compact shortlist rows (F2), document visibility an allowlist per audience
+  (R1), CI's e2e limit 30 minutes and its system packages cached (R3).
+- Review: `P2-05-review.md` (walk fixes for Claude's check). Gate board 19 of 19 at `44d4df4`;
+  break-reverts 15 + 3 (R1a, R1b, B12c re-run, all fail).
 - Built on `baf1a18` (`main`, fast-forwarded after CI attempt 2 was green: https://github.com/pedram-kh/prodmee-platform/actions/runs/44431018142).
 
 ---

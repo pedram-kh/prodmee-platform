@@ -1,6 +1,6 @@
 # P2-05 walk — a project's depth
 
-Status: **Ready to walk** · 2026-11-19 · Written by: Claude Code · Branch `chunk/p2-05-depth` (from
+Status: **Walk passed, Pedram, 2026-11-20** (at `03f464a`; two findings, fixed in `44d4df4`) · 2026-11-19 · Written by: Claude Code · Branch `chunk/p2-05-depth` (from
 `baf1a18`), not pushed (D-R2: nothing of P2-05 is pushed before P2-04 is closed).
 
 PROD-DATA RISK: NONE. Local stack only. `php artisan migrate` on your dev database adds six
@@ -146,4 +146,11 @@ fills only the one-pager fields and writes nothing in Budget, Shortlist or Pre-p
 
 ## Findings
 
-(Walk 1 to be recorded here.)
+**Walk 1 — Pedram, 2026-11-20, at `03f464a`: passed.** B1–B6, T1–T3, R1–R4, D1–D3, V1–V6, N1–N3,
+Q1–Q2 and P1–P2 all pass, on desktop in English and at phone width in Spanish. Two findings, both
+fixed in `44d4df4` ("P2-05: walk fixes"); Claude checks them on the screenshots (no re-walk).
+
+| # | Finding | Fix |
+|---|---|---|
+| F1 | The Projects list's filter bar wraps to two lines even at 1900 px (nine controls) | The list uses the Board's content width. Both bars keep Search, Format, Genre, People (and Stage on the list); Origin, Budget, Co-production and Archived are under **More filters**, whose button counts the ones set; Clear resets them. One row at 1280, 1440 and 1920 px in EN and ES (ruling, Pedram and Claude, 2026-11-20) |
+| F2 | The talent shortlist's rows are tall and loose | One compact line per name on desktop; the status menu as wide as its content; a normal-sized Add beside its two fields; wraps at 375 px |
