@@ -4,6 +4,40 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P2-06 — Sícala's Slate tools and whole-document reading — Proposed
+- Why: Sícala proposes the changes people ask for on Slate (each a card they confirm), reads whole
+  PDFs as text when it can, says what reading costs, and transcribes scans on request.
+- What:
+  - **`Tool::authorize()`** before the card and again at confirm (D-C1); the card stored with the
+    run (`summary`, Pedram's ruling on C6); the stream's `tool.status.link` for `open_page`.
+  - **Seventeen write tools** through the routes' own rules, policies and actions: project fields,
+    stage, checklist, comment, link, people (several projects in one card), a chat file filed,
+    a cover from a PDF page, buyer, pitch and its status, budget line, talent (an AI suggestion at
+    Potential, C8), talent status, distribution contact; plus `open_page` (TD-047 closed).
+    Partners with edit write through S7; never pitches, buyers, budget or distribution.
+  - **PDF reading in the worker** with poppler-utils (D-C4's limits: argument list, empty
+    environment, timeout, memory and output caps): pages, whole text, scanned and mixed (C7).
+  - **Text routes and caps** (400k/500k characters), the cost note before a message and before
+    auto-fill (TD-061 closed); **transcription** of scans in 12-page batches, checked against the
+    cap and recorded as usage with `document_id`.
+  - **Files in the chat** (`sicala_attachment`, `sicala_conversation_files`): the paperclip, only
+    the sender sees them, pruned after 30 days unless filed.
+  - **A cover from a PDF page**: thumbnails and the cover editor's picker.
+  - tenancy v2.7; 05-SECURITY (poppler); TD-067.
+- Touched: `api/app/Domain/Sicala` (core, chat files, transcriptions), `Slate/Sicala/Tools`,
+  `Platform/Documents` (poppler), `Slate` (cover from a page, sales, budget, shortlist helpers);
+  `web/src/doors/slate`, Sícala panel, settings, i18n; Dockerfile and CI (poppler-utils),
+  `smoke-image.sh`; e2e `slate-sicala-tools.spec.ts`; fixtures `long-script.pdf`, `scanned.pdf`,
+  `protected.pdf`.
+  Migrations: `2026_11_20_100001`–`100003` (structure only) · Flag: none · Package: poppler-utils
+  (system, image and CI).
+- Walk: pending (Pedram), ending with the live-ai run (D-R4).
+- Review: `P2-06-review.md`: draft for review, ready to walk. Gate board 19 of 19 at `af8a79d`;
+  break-reverts 12 (C1–C12, all fail).
+- Built on `74fd541` (`main`, fast-forwarded after CI was green at it: https://github.com/pedram-kh/prodmee-platform/actions/runs/44662904023).
+
+---
+
 ### P2-05 — A project's depth: budget, shortlist, pre-production, production, video, notify — Landed
 - Why: a project carries its production work in one place: money, talent, pre-production,
   production documents, screeners and the people to notify, each seen only by the audience it is
