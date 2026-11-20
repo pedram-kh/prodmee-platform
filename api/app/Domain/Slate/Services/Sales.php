@@ -64,6 +64,14 @@ final class Sales
         return preg_match('/^[0-9a-f-]{36}$/i', $id) === 1 ? Buyer::query()->whereKey($id)->first() : null;
     }
 
+    /** P2-06 C-S7: a buyer of the company by its platform name (unique, any case), or null. */
+    public function buyerNamed(string $platform): ?Buyer
+    {
+        $platform = trim($platform);
+
+        return $platform === '' ? null : Buyer::query()->whereRaw('lower(platform) = ?', [mb_strtolower($platform)])->first();
+    }
+
     /** A live project of the company the person sees, for a pitch; null otherwise (a shared project too). */
     public function project(string $id): ?Project
     {

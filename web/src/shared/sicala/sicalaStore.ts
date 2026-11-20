@@ -440,5 +440,7 @@ function run(d: Record<string, unknown>, risk: 'read' | 'write', status: string)
     reason: null,
     error: null,
     summary: {},
+    // P2-06 (DC-9): a page open_page offers, from the stream's tool.status.
+    link: (d.link as ToolRunResource['link']) ?? null,
   }
 }

@@ -636,7 +636,15 @@
       "add_project_people": "añadir a alguien a proyectos",
       "remove_project_person": "quitar a alguien de un proyecto",
       "place_file": "archivar un documento",
-      "set_project_cover": "poner una portada"
+      "set_project_cover": "poner una portada",
+      "add_buyer": "añadir un comprador",
+      "create_pitch": "ofrecer un proyecto",
+      "update_pitch_status": "mover una oferta",
+      "add_budget_line": "añadir una línea de presupuesto",
+      "add_talent_candidate": "sugerir un nombre",
+      "set_talent_status": "cambiar el estado de un nombre",
+      "add_distribution_contact": "añadir un contacto",
+      "open_page": "abrió una página"
     },
     "reasons": {
       "person": "rechazado",
@@ -703,7 +711,7 @@
   "sicala": {
     "title": "Sícala",
     "subtitle": "IA · Crear · Mover · Preguntar",
-    "open": "Abrir Sícala",
+    "open": "Abrir: {label}",
     "close": "Cerrar Sícala",
     "input": "Pregunta a Sícala…",
     "send": "Enviar",
@@ -784,7 +792,18 @@
       "file": "Archivo",
       "collection": "En",
       "document": "Documento",
-      "page": "Página"
+      "page": "Página",
+      "platform": "Comprador",
+      "buyer": "Comprador",
+      "contact": "Contacto",
+      "contactRole": "Su cargo",
+      "nextStep": "Siguiente paso",
+      "department": "Departamento",
+      "budget": "Presupuestado",
+      "spent": "Gastado",
+      "category": "Categoría",
+      "group": "Grupo",
+      "status": "Estado"
     },
     "tools": {
       "get_my_profile": "Leer tu perfil",
@@ -800,7 +819,15 @@
       "add_project_people": "Añadir a una persona a proyectos",
       "remove_project_person": "Quitar a una persona de un proyecto",
       "place_file": "Archivar un documento",
-      "set_project_cover": "Poner la portada"
+      "set_project_cover": "Poner la portada",
+      "add_buyer": "Añadir un comprador",
+      "create_pitch": "Ofrecer un proyecto",
+      "update_pitch_status": "Mover una oferta",
+      "add_budget_line": "Añadir una línea de presupuesto",
+      "add_talent_candidate": "Sugerir un nombre",
+      "set_talent_status": "Cambiar el estado de un nombre",
+      "add_distribution_contact": "Añadir un contacto",
+      "open_page": "Abrió una página"
     },
     "runStatus": {
       "executed": "hecho",

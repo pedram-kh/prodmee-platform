@@ -27468,6 +27468,32 @@
                         "additionalProperties": {
                             "type": "string"
                         }
+                    },
+                    "link": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "P2-06 (DC-9): a page an executed open_page offered, as the stream's `link`.",
+                        "properties": {
+                            "route": {
+                                "type": "string"
+                            },
+                            "params": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                }
+                            },
+                            "label": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "route",
+                            "params",
+                            "label"
+                        ]
                     }
                 },
                 "required": [
@@ -27477,7 +27503,8 @@
                     "status",
                     "reason",
                     "error",
-                    "summary"
+                    "summary",
+                    "link"
                 ],
                 "title": "ToolRunResource"
             },

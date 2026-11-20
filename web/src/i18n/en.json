@@ -636,7 +636,15 @@
       "add_project_people": "put someone on projects",
       "remove_project_person": "take someone off a project",
       "place_file": "file a document",
-      "set_project_cover": "set a cover"
+      "set_project_cover": "set a cover",
+      "add_buyer": "add a buyer",
+      "create_pitch": "pitch a project",
+      "update_pitch_status": "move a pitch",
+      "add_budget_line": "add a budget line",
+      "add_talent_candidate": "suggest a name",
+      "set_talent_status": "change a name's status",
+      "add_distribution_contact": "add a contact",
+      "open_page": "opened a page"
     },
     "reasons": {
       "person": "rejected",
@@ -703,7 +711,7 @@
   "sicala": {
     "title": "Sícala",
     "subtitle": "AI · Create · Move · Ask",
-    "open": "Open Sícala",
+    "open": "Open: {label}",
     "close": "Close Sícala",
     "input": "Ask Sícala…",
     "send": "Send",
@@ -784,7 +792,18 @@
       "file": "File",
       "collection": "Into",
       "document": "Document",
-      "page": "Page"
+      "page": "Page",
+      "platform": "Buyer",
+      "buyer": "Buyer",
+      "contact": "Contact",
+      "contactRole": "Their role",
+      "nextStep": "Next step",
+      "department": "Department",
+      "budget": "Budgeted",
+      "spent": "Spent",
+      "category": "Category",
+      "group": "Group",
+      "status": "Status"
     },
     "tools": {
       "get_my_profile": "Read your profile",
@@ -800,7 +819,15 @@
       "add_project_people": "Put a person on projects",
       "remove_project_person": "Take a person off a project",
       "place_file": "File a document",
-      "set_project_cover": "Set the cover"
+      "set_project_cover": "Set the cover",
+      "add_buyer": "Add a buyer",
+      "create_pitch": "Pitch a project",
+      "update_pitch_status": "Move a pitch",
+      "add_budget_line": "Add a budget line",
+      "add_talent_candidate": "Suggest a name",
+      "set_talent_status": "Change a name's status",
+      "add_distribution_contact": "Add a contact",
+      "open_page": "Opened a page"
     },
     "runStatus": {
       "executed": "done",

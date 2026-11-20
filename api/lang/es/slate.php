@@ -7,7 +7,7 @@
 
 return [
     // P2-06 C-S2: words on Sícala's cards and the project's origin.
-    'card' => ['page' => 'Página :page', 'done' => 'Hecho', 'pending' => 'Pendiente'],
+    'card' => ['ai_suggestion' => 'Posible · sugerencia de IA, verificar', 'page' => 'Página :page', 'done' => 'Hecho', 'pending' => 'Pendiente'],
     'origin' => ['internal' => 'Interno', 'external' => 'Externo'],
     // P2-06 C-S5: a project document collection's name on Sícala's cards.
     'collections' => [
@@ -24,6 +24,53 @@ return [
         'shooting_plans' => 'Planes de rodaje',
         'post' => 'Postproducción',
         'delivery' => 'Entrega',
+    ],
+    // P2-06 C-S7: a pitch's status on Sícala's cards.
+    'pitch' => [
+        'preparing' => 'Preparando',
+        'sent' => 'Enviado',
+        'in_review' => 'En revisión',
+        'negotiation' => 'Negociación',
+        'closed' => 'Cerrado',
+        'passed' => 'Descartado / No',
+    ],
+    // P2-06 C-S7: the shortlist and distribution words on Sícala's cards.
+    'shortlist' => [
+        'director' => 'Dirección',
+        'cast' => 'Reparto',
+        'producer' => 'Producción',
+    ],
+    'talent' => [
+        'potential' => 'Posible',
+        'contacted' => 'Contactado',
+        'interested' => 'Interesado',
+        'attached' => 'Confirmado',
+        'passed' => 'Descartado',
+    ],
+    'distribution' => [
+        'cast' => 'Reparto',
+        'crew' => 'Equipo',
+        'other' => 'Otros',
+    ],
+    // P2-06 C-S7: open_page's button labels.
+    'pages' => [
+        'project' => 'Proyecto',
+        'slate-board' => 'Tablero',
+        'projects' => 'Proyectos',
+        'sales' => 'Ventas',
+        'members' => 'Equipo',
+        'company-settings' => 'Ajustes de la empresa',
+        'company-activity' => 'Actividad',
+    ],
+    'sections' => [
+        'budget' => 'Presupuesto',
+        'shortlist' => 'Lista corta de talento',
+        'prepro' => 'Preproducción',
+        'production' => 'Producción',
+        'post' => 'Postproducción',
+        'delivery' => 'Entrega',
+        'distribution' => 'Lista de distribución',
+        'documents' => 'Documentos',
     ],
     'stage' => [
         'idea' => 'Idea',

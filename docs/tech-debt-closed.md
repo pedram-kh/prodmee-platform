@@ -2,6 +2,18 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-047 — No Sícala navigation tool
+- Where: `api/app/Domain/*/Sicala/Tools` (PHASES.md phase 1: "first tools are profile and navigation")
+- What we accepted: 2026-11-14, P1-07 P15 = B. Phase 1 has six pages; a tool that links to one adds
+  little. Built: profile and team tools (P1-06 C6).
+- Risk: none.
+- Triggered by: P2-06, Sícala's Slate tools (re-pointed 2026-11-15, P2-01 P13 = A: P2-01 builds two
+  read tools only, D8).
+- Resolution: an `open_page` read tool (a page the web opens as a link), with the Slate's tools.
+- Owner: Claude Code
+- Status: open
+- **Closed 2026-11-20, P2-06 C-S7 (DC-9 = A, QC12 = A):** `open_page` offers a button to a page of a fixed list (a project and its section, the board, the projects list, Sales, the team, the company's settings or activity); never a URL from data; the stream's `tool.status.link` and the transcript carry it; tests `SalesDepthToolsTest`, `CoreTest`, `SicalaPanel.spec.ts`.
+
 ### TD-061 — No cost note for large documents in Sícala
 - Where: the Sícala panel and auto-fill (`web/src/shared/sicala`, `web/src/doors/slate/ProjectAutofill.vue`); Sícala's usage screens
 - What we accepted: 2026-11-18, P2-03 second re-walk. Large documents are sent whole within C1's

@@ -41,6 +41,21 @@ final class Budgets
         return ['currency' => $currency, 'exponent' => $this->companies->currencyExponent($currency)];
     }
 
+    /** P2-06 C-S7: an amount in minor units as a card shows it, in the project's currency. */
+    public function format(Project $project, int $minor, string $locale): string
+    {
+        ['currency' => $currency, 'exponent' => $exponent] = $this->currency($project);
+        $amount = $minor / (10 ** $exponent);
+        if ($currency === null) {
+            return number_format($amount, $exponent);
+        }
+        $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
+        $formatter->setAttribute(\NumberFormatter::FRACTION_DIGITS, $exponent);
+        $text = $formatter->formatCurrency($amount, $currency);
+
+        return $text === false ? $currency.' '.number_format($amount, $exponent) : $text;
+    }
+
     /**
      * @return array{currency: string|null, exponent: int, budgetMinor: int, spentMinor: int, categories: list<array{id: string, name: string, linkedList: string|null, budgetMinor: int, spentMinor: int, linkedMinor: int|null, items: list<array{id: string, label: string, budgetMinor: int, spentMinor: int}>}>}
      */

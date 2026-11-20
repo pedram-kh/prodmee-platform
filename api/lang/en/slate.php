@@ -7,7 +7,7 @@
 
 return [
     // P2-06 C-S2: words on Sícala's cards and the project's origin.
-    'card' => ['page' => 'Page :page', 'done' => 'Done', 'pending' => 'Pending'],
+    'card' => ['ai_suggestion' => 'Potential · AI suggestion, verify', 'page' => 'Page :page', 'done' => 'Done', 'pending' => 'Pending'],
     'origin' => ['internal' => 'Internal', 'external' => 'External'],
     // P2-06 C-S5: a project document collection's name on Sícala's cards.
     'collections' => [
@@ -24,6 +24,53 @@ return [
         'shooting_plans' => 'Shooting plans',
         'post' => 'Post-production',
         'delivery' => 'Delivery',
+    ],
+    // P2-06 C-S7: a pitch's status on Sícala's cards.
+    'pitch' => [
+        'preparing' => 'Preparing',
+        'sent' => 'Sent',
+        'in_review' => 'In review',
+        'negotiation' => 'Negotiation',
+        'closed' => 'Closed',
+        'passed' => 'Passed / No',
+    ],
+    // P2-06 C-S7: the shortlist and distribution words on Sícala's cards.
+    'shortlist' => [
+        'director' => 'Director',
+        'cast' => 'Cast',
+        'producer' => 'Producer',
+    ],
+    'talent' => [
+        'potential' => 'Potential',
+        'contacted' => 'Contacted',
+        'interested' => 'Interested',
+        'attached' => 'Attached',
+        'passed' => 'Passed',
+    ],
+    'distribution' => [
+        'cast' => 'Cast',
+        'crew' => 'Crew',
+        'other' => 'Other',
+    ],
+    // P2-06 C-S7: open_page's button labels.
+    'pages' => [
+        'project' => 'Project',
+        'slate-board' => 'Board',
+        'projects' => 'Projects',
+        'sales' => 'Sales',
+        'members' => 'Team',
+        'company-settings' => 'Company settings',
+        'company-activity' => 'Activity',
+    ],
+    'sections' => [
+        'budget' => 'Budget',
+        'shortlist' => 'Talent shortlist',
+        'prepro' => 'Pre-production',
+        'production' => 'Production',
+        'post' => 'Post-production',
+        'delivery' => 'Delivery',
+        'distribution' => 'Distribution list',
+        'documents' => 'Documents',
     ],
     'stage' => [
         'idea' => 'Idea',

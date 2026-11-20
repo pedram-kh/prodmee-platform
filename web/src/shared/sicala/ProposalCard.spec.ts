@@ -17,6 +17,7 @@ const run = (summary: Record<string, string>, tool = 'update_project'): ToolRunR
   reason: null,
   error: null,
   summary,
+  link: null,
 })
 
 describe('ProposalCard', () => {

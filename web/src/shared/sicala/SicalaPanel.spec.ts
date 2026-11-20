@@ -425,6 +425,42 @@ describe('SicalaPanel: documents', () => {
     expect(panel().querySelector('[data-test="sicala-files"]')).toBeNull()
   })
 
+  // P2-06 C-S7 (DC-9): open_page's link is a button; nothing opens until it is pressed.
+  it('shows a page Sícala offers as an Open button with its label', async () => {
+    await openPanel()
+    const sicala = useSicalaStore()
+    sicala.items = [
+      {
+        id: 'm1',
+        role: 'assistant',
+        text: 'Here is the budget.',
+        createdAt: '',
+        documents: [],
+        toolRuns: [
+          {
+            id: 'r1',
+            tool: 'open_page',
+            risk: 'read',
+            status: 'executed',
+            reason: null,
+            error: null,
+            summary: {},
+            link: {
+              route: 'project',
+              params: { projectId: 'p1', section: 'budget' },
+              label: 'Costa Norte · Budget',
+            },
+          },
+        ],
+      },
+    ]
+    await flushPromises()
+    expect(panel().querySelector('[data-test="sicala-open-project"]')?.textContent?.trim()).toBe(
+      'Open: Costa Norte · Budget',
+    )
+    await expectNoA11yViolations(panel())
+  })
+
   // P2-03 walk fix W4 (TD-057): replies are formatted, and a reply's HTML stays text.
   it('formats a reply (bold, a list, code) and shows HTML in a reply as text', async () => {
     await openPanel()

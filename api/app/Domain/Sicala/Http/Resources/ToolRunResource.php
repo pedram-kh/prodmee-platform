@@ -13,7 +13,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ToolRunResource extends JsonResource
 {
-    /** @return array{id: string, tool: string, risk: 'read'|'write', status: 'proposed'|'confirmed'|'executed'|'rejected'|'failed', reason: string|null, error: string|null, summary: object} */
+    /** @return array{id: string, tool: string, risk: 'read'|'write', status: 'proposed'|'confirmed'|'executed'|'rejected'|'failed', reason: string|null, error: string|null, summary: object, link: array{route: string, params: array<string, string>, label: string}|null} */
     public function toArray(Request $request): array
     {
         $run = $this->resource;
@@ -31,6 +31,8 @@ final class ToolRunResource extends JsonResource
             'error' => $run->error,
             /** @var array<string, string> */
             'summary' => (object) $run->summary,
+            // P2-06 (DC-9): a page an executed open_page offered, as the stream's `link`.
+            'link' => $run->link,
         ];
     }
 }

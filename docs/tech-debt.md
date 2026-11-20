@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -39,7 +39,6 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-043 | Sícala's streamed events are a shared JSON contract, not a formal schema in the OpenAPI spec | open | A second streaming endpoint, or a client generated from a schema for streams |
 | TD-045 | A Sícala turn already streaming finishes after its company is suspended | open | The Staging phase (A14), or the first real suspension |
 | TD-046 | A suspended company's queued jobs still run | open | The Staging phase (A14), or the first real suspension |
-| TD-047 | No Sícala navigation tool (PHASES phase 1: "profile and navigation") | open | P2-06, Sícala's Slate tools (P2-01 P13 = A) |
 | TD-049 | One Sícala prompt: per-door prompts wait for their doors | open | The Content door (phase 4) |
 | TD-051 | The Flags tab lists every company, unpaged | open | About 200 companies, or the Flags tab loading slowly |
 | TD-054 | The board shows at most 500 projects | open | A company with 500 live projects, or the board loading slowly |
@@ -560,17 +559,6 @@ a ritual that was skipped, named.
 - Mitigation today: no environment exists; jobs are short.
 - Triggered by: the Staging phase (A14), or the first real suspension.
 - Resolution: `WithCompany` skips (and logs) a job whose company is suspended, or the job checks.
-- Owner: Claude Code
-- Status: open
-
-### TD-047 — No Sícala navigation tool
-- Where: `api/app/Domain/*/Sicala/Tools` (PHASES.md phase 1: "first tools are profile and navigation")
-- What we accepted: 2026-11-14, P1-07 P15 = B. Phase 1 has six pages; a tool that links to one adds
-  little. Built: profile and team tools (P1-06 C6).
-- Risk: none.
-- Triggered by: P2-06, Sícala's Slate tools (re-pointed 2026-11-15, P2-01 P13 = A: P2-01 builds two
-  read tools only, D8).
-- Resolution: an `open_page` read tool (a page the web opens as a link), with the Slate's tools.
 - Owner: Claude Code
 - Status: open
 

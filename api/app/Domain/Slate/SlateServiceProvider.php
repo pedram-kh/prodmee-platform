@@ -12,17 +12,25 @@ use App\Domain\Slate\Policies\ProjectPolicy;
 use App\Domain\Slate\Services\PartnerAccess;
 use App\Domain\Slate\Services\ProjectAccess;
 use App\Domain\Slate\Services\ProjectDocuments;
+use App\Domain\Slate\Sicala\Tools\AddBudgetLineTool;
+use App\Domain\Slate\Sicala\Tools\AddBuyerTool;
+use App\Domain\Slate\Sicala\Tools\AddDistributionContactTool;
 use App\Domain\Slate\Sicala\Tools\AddProjectCommentTool;
 use App\Domain\Slate\Sicala\Tools\AddProjectLinkTool;
 use App\Domain\Slate\Sicala\Tools\AddProjectPeopleTool;
+use App\Domain\Slate\Sicala\Tools\AddTalentCandidateTool;
+use App\Domain\Slate\Sicala\Tools\CreatePitchTool;
 use App\Domain\Slate\Sicala\Tools\CreateProjectTool;
 use App\Domain\Slate\Sicala\Tools\GetProject;
 use App\Domain\Slate\Sicala\Tools\MoveProjectStageTool;
+use App\Domain\Slate\Sicala\Tools\OpenPageTool;
 use App\Domain\Slate\Sicala\Tools\PlaceFileTool;
 use App\Domain\Slate\Sicala\Tools\RemoveProjectPersonTool;
 use App\Domain\Slate\Sicala\Tools\SearchProjects;
 use App\Domain\Slate\Sicala\Tools\SetChecklistItemTool;
 use App\Domain\Slate\Sicala\Tools\SetProjectCoverTool;
+use App\Domain\Slate\Sicala\Tools\SetTalentStatusTool;
+use App\Domain\Slate\Sicala\Tools\UpdatePitchStatusTool;
 use App\Domain\Slate\Sicala\Tools\UpdateProjectTool;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -46,6 +54,7 @@ class SlateServiceProvider extends ServiceProvider
             CreateProjectTool::class, UpdateProjectTool::class, MoveProjectStageTool::class, SetChecklistItemTool::class,
             AddProjectCommentTool::class, AddProjectLinkTool::class, AddProjectPeopleTool::class, RemoveProjectPersonTool::class,
             PlaceFileTool::class, SetProjectCoverTool::class,
+            AddBuyerTool::class, CreatePitchTool::class, UpdatePitchStatusTool::class, AddBudgetLineTool::class, AddTalentCandidateTool::class, SetTalentStatusTool::class, AddDistributionContactTool::class, OpenPageTool::class,
         ], 'sicala.tools');
     }
 

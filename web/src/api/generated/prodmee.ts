@@ -431,6 +431,18 @@ export const ConversationDetailResourceStatus = {
 
 export type ToolRunResourceSummary = { [key: string]: string }
 
+export type ToolRunResourceLinkParams = { [key: string]: string }
+
+/**
+ * P2-06 (DC-9): a page an executed open_page offered, as the stream's `link`.
+ * @nullable
+ */
+export type ToolRunResourceLink = {
+  route: string
+  params: ToolRunResourceLinkParams
+  label: string
+} | null
+
 export interface ToolRunResource {
   id: string
   tool: string
@@ -441,6 +453,11 @@ export interface ToolRunResource {
   /** @nullable */
   error: string | null
   summary: ToolRunResourceSummary
+  /**
+   * P2-06 (DC-9): a page an executed open_page offered, as the stream's `link`.
+   * @nullable
+   */
+  link: ToolRunResourceLink
 }
 
 export type TranscriptItemResourceDocumentsItem = {

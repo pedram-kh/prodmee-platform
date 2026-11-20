@@ -22,14 +22,18 @@ final class ManageShortlist
 {
     public function __construct(private readonly Activity $activity, private readonly CurrentCompany $current) {}
 
-    /** @param  array{category: string, name: string, role?: string|null, note?: string|null, status?: string}  $fields */
-    public function add(Project $project, array $fields, string $actorId): TalentCandidate
+    /**
+     * `$source` (P2-06 C8): `ai` for a name Sícala added, always at Potential.
+     *
+     * @param  array{category: string, name: string, role?: string|null, note?: string|null, status?: string}  $fields
+     */
+    public function add(Project $project, array $fields, string $actorId, string $source = 'person'): TalentCandidate
     {
         $this->live($project);
         $max = config('prodmee.slate.shortlist_per_project');
         assert(is_int($max));
 
-        return DB::transaction(function () use ($project, $fields, $actorId, $max): TalentCandidate {
+        return DB::transaction(function () use ($project, $fields, $actorId, $max, $source): TalentCandidate {
             if (TalentCandidate::query()->where('project_id', $project->id)->count() >= $max) {
                 throw ValidationException::withMessages(['name' => __('slate.validation.shortlist_limit', ['max' => $max])]);
             }
@@ -40,8 +44,8 @@ final class ManageShortlist
                 'name' => trim($fields['name']),
                 'role' => self::text($fields['role'] ?? null),
                 'note' => self::text($fields['note'] ?? null),
-                'status' => $fields['status'] ?? 'potential',
-                'source' => 'person',
+                'status' => $source === 'ai' ? 'potential' : ($fields['status'] ?? 'potential'),
+                'source' => $source === 'ai' ? 'ai' : 'person',
                 'position' => (is_numeric($position) ? (int) $position : 0) + 1,
                 'added_as_company_id' => $this->current->partnerGrant()?->partnerCompanyId,
                 'created_by' => $actorId,

@@ -47,7 +47,7 @@ function callTool(string $name, array $input, ToolContext $context, ?Company $co
     return $company === null || $user === null ? $call() : asMemberOf($company, $user, $call);
 }
 
-test('sixteen tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
+test('twenty-four tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
     $company = makeCompany();
     $owner = memberOf($company, 'owner');
     $admin = memberOf($company, 'admin');
@@ -55,9 +55,10 @@ test('sixteen tools: identity and companies are context, not tools (C6); each is
     $external = memberOf($company, 'external');
 
     // P2-01 (D8): the Slate's two read tools join the four of P1-06. P2-06 C-S2: eight project writes.
-    $slateWrites = ['add_project_comment', 'add_project_link', 'create_project', 'move_project_stage', 'place_file', 'set_checklist_item', 'set_project_cover', 'update_project'];
+    // P2-06 C-S7: the sales and depth writes; open_page (read) for anyone who sees projects.
+    $slateWrites = ['add_budget_line', 'add_buyer', 'add_distribution_contact', 'add_project_comment', 'add_project_link', 'add_talent_candidate', 'create_pitch', 'create_project', 'move_project_stage', 'place_file', 'set_checklist_item', 'set_project_cover', 'set_talent_status', 'update_pitch_status', 'update_project'];
     $people = ['add_project_people', 'remove_project_person'];
-    $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people];
+    $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people];
     sort($all);
     $offered = function (array $names): array {
         sort($names);
@@ -69,9 +70,9 @@ test('sixteen tools: identity and companies are context, not tools (C6); each is
     expect(offeredTo($owner, $company))->toBe($all)
         ->and(offeredTo($admin, $company))->toBe($all)
         // A member may not invite, nor manage a project's people (D4).
-        ->and(offeredTo($member, $company))->toBe($offered(['get_my_profile', 'get_project', 'list_team_members', 'search_projects', 'update_my_profile', ...$slateWrites]))
+        ->and(offeredTo($member, $company))->toBe($offered(['get_my_profile', 'get_project', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites]))
         // An external may not see the team (the member-list rule) and is offered no write (D-C1).
-        ->and(offeredTo($external, $company))->toBe(['get_my_profile', 'get_project', 'search_projects', 'update_my_profile'])
+        ->and(offeredTo($external, $company))->toBe(['get_my_profile', 'get_project', 'open_page', 'search_projects', 'update_my_profile'])
         // No company, so no company tools.
         ->and(offeredTo($owner))->toBe(['get_my_profile', 'update_my_profile']);
 });

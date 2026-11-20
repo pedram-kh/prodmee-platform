@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   DialogClose,
@@ -12,6 +12,7 @@ import {
 } from 'reka-ui'
 import {
   Check,
+  ExternalLink,
   FileText,
   History,
   Paperclip,
@@ -45,7 +46,34 @@ import { usd } from './usd'
 const { t, locale } = useI18n()
 const route = useRoute()
 const sicala = useSicalaStore()
+const router = useRouter()
 const company = useCompanyStore()
+
+// P2-06 C-S7 (DC-9): open a page Sícala offered (a route of a fixed list; never a URL), then, for a
+// project's section, bring it into view. On a phone the panel closes so the page shows.
+const SECTION_TEST: Record<string, string> = {
+  budget: 'budget',
+  shortlist: 'shortlist',
+  prepro: 'prepro',
+  production: 'project-documents-production',
+  post: 'media-post',
+  delivery: 'media-delivery',
+  distribution: 'distribution',
+  documents: 'project-documents-documents',
+}
+async function openPage(link: { route: string; params: Record<string, string>; label: string }) {
+  const { section, ...params } = link.params
+  await router.push({ name: link.route, params })
+  if (isPhone.value) sicala.open = false
+  const target = section ? SECTION_TEST[section] : undefined
+  if (target) {
+    await nextTick()
+    setTimeout(
+      () => document.querySelector(`[data-test="${target}"]`)?.scrollIntoView({ block: 'start' }),
+      300,
+    )
+  }
+}
 
 // P2-06 C-S5: the paperclip (company conversations). The types a project document takes, no video.
 const CHAT_FILE_TYPES = [
@@ -402,6 +430,16 @@ async function remove(id: string): Promise<void> {
               />
               <!-- eslint-enable vue/no-v-html -->
               <template v-for="r in item.toolRuns" :key="`card-${r.id}`">
+                <!-- P2-06 (DC-9): a page Sícala offers; nothing opens until it is pressed. -->
+                <PmButton
+                  v-if="r.link"
+                  size="sm"
+                  :icon="ExternalLink"
+                  class="sicala-panel__open"
+                  :data-test="`sicala-open-${r.link.route}`"
+                  @click="openPage(r.link)"
+                  >{{ t('sicala.open', { label: r.link.label }) }}</PmButton
+                >
                 <ProposalCard
                   v-if="r.risk === 'write' && Object.keys(r.summary).length > 0"
                   :run="r"
@@ -556,6 +594,11 @@ async function remove(id: string): Promise<void> {
 </template>
 
 <style>
+/* P2-06 C-S7: a page Sícala offers to open. */
+.sicala-panel__open {
+  justify-self: start;
+  margin-top: var(--sp-2);
+}
 /* P2-06 C-S5: a chat file's state and the privacy line under the chips. */
 .sicala-doc__state {
   color: var(--text3);

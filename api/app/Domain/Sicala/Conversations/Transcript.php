@@ -3,10 +3,12 @@
 namespace App\Domain\Sicala\Conversations;
 
 use App\Domain\Sicala\Enums\MessageRole;
+use App\Domain\Sicala\Enums\ToolRunStatus;
 use App\Domain\Sicala\Http\Resources\TranscriptItemView;
 use App\Domain\Sicala\Http\Resources\TranscriptRunView;
 use App\Domain\Sicala\Models\Conversation;
 use App\Domain\Sicala\Models\ToolRun;
+use App\Domain\Sicala\Services\OpensPage;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolRegistry;
 
@@ -55,6 +57,8 @@ final class Transcript
                     error: $run->error_code,
                     // C6: the card as proposed; runs from before P2-06 are rendered from their arguments.
                     summary: $run->risk !== 'write' ? [] : ($run->summary ?? ($tool !== null ? $tool->summary($run->arguments, $context) : [])),
+                    // P2-06 (DC-9): the button again, from the run's own result.
+                    link: $tool instanceof OpensPage && $run->status === ToolRunStatus::Executed && is_array($run->result) ? $tool->link($run->result) : null,
                 );
             }, $runsByMessage[$message->id] ?? []);
             if ($text === '' && $runs === []) {
