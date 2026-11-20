@@ -88,6 +88,12 @@ final class SearchProjects implements Tool
         return Gate::forUser($context->user)->allows('viewAny', Project::class);
     }
 
+    /** P2-06 (DC-2): nothing beyond allowed() and run()'s own checks for this tool. */
+    public function authorize(array $arguments, ToolContext $context): ?string
+    {
+        return null;
+    }
+
     public function summary(array $arguments, ToolContext $context): array
     {
         return [];

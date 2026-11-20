@@ -53,7 +53,8 @@ final class Transcript
                     status: $run->status->value,
                     reason: $run->reason,
                     error: $run->error_code,
-                    summary: $tool !== null && $run->risk === 'write' ? $tool->summary($run->arguments, $context) : [],
+                    // C6: the card as proposed; runs from before P2-06 are rendered from their arguments.
+                    summary: $run->risk !== 'write' ? [] : ($run->summary ?? ($tool !== null ? $tool->summary($run->arguments, $context) : [])),
                 );
             }, $runsByMessage[$message->id] ?? []);
             if ($text === '' && $runs === []) {

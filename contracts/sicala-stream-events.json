@@ -1,5 +1,5 @@
 {
-  "description": "Sícala's Server-Sent Events (P1-06 review fix F2): every event the API streams and its exact data. The OpenAPI spec cannot describe a text/event-stream, so this file is that contract. api/tests/Feature/Sicala/StreamContractTest.php proves the server emits exactly these events with exactly these fields; web/src/api/sicalaStream.spec.ts proves the client accepts exactly these. A new or changed event fails one side until this file and both sides agree. Types: string, string|null, object<string> (a JSON object whose values are strings), list<object<string>> (a JSON array of such objects; P2-03; `documents.cut`, re-walk fix X4).",
+  "description": "Sícala's Server-Sent Events (P1-06 review fix F2): every event the API streams and its exact data. The OpenAPI spec cannot describe a text/event-stream, so this file is that contract. api/tests/Feature/Sicala/StreamContractTest.php proves the server emits exactly these events with exactly these fields; web/src/api/sicalaStream.spec.ts proves the client accepts exactly these. A new or changed event fails one side until this file and both sides agree. Types: string, string|null, object<string> (a JSON object whose values are strings), list<object<string>> (a JSON array of such objects; P2-03; `documents.cut`, re-walk fix X4), link|null (P2-06, DC-9: null, or an object with exactly `route` string, `params` object<string> and `label` string: a page of the app Sícala offers to open).",
   "events": {
     "message.start": {
       "fields": {
@@ -23,12 +23,21 @@
       "fields": {
         "runId": "string",
         "tool": "string",
-        "status": "string"
+        "status": "string",
+        "link": "link|null"
       },
       "example": {
         "runId": "019a8f2e-0000-7000-8000-000000000003",
-        "tool": "list_team_members",
-        "status": "executed"
+        "tool": "open_page",
+        "status": "executed",
+        "link": {
+          "route": "project",
+          "params": {
+            "projectId": "019a8f2e-0000-7000-8000-0000000000a1",
+            "section": "budget"
+          },
+          "label": "Costa Norte · Budget"
+        }
       }
     },
     "tool.proposal": {

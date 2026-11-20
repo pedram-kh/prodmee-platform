@@ -44,8 +44,9 @@ final class ToolRuns
      *
      * @param  array<string, mixed>  $arguments
      * @param  array<string, mixed>|null  $result
+     * @param  array<string, string>|null  $summary  the card, for a proposal (P2-06, C6)
      */
-    public function record(Scope $scope, Conversation $conversation, Message $message, string $toolUseId, string $tool, string $risk, array $arguments, ToolRunStatus $status, ?string $reason = null, ?array $result = null, ?string $error = null): ToolRun
+    public function record(Scope $scope, Conversation $conversation, Message $message, string $toolUseId, string $tool, string $risk, array $arguments, ToolRunStatus $status, ?string $reason = null, ?array $result = null, ?string $error = null, ?array $summary = null): ToolRun
     {
         $run = $scope->isCompany() ? new CompanyToolRun : new UserToolRun;
         $run->fill([
@@ -55,6 +56,7 @@ final class ToolRuns
             'tool' => $tool,
             'risk' => $risk,
             'arguments' => $arguments,
+            'summary' => $summary,
             'status' => $status,
             'reason' => $reason,
             'result' => $result,

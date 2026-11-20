@@ -12,12 +12,13 @@ import { getCompany, getRequestLocale, getToken, notifyUnauthorized, clearToken 
 // contracts/sicala-stream-events.json (P1-06 review fix F2). sicalaStream.spec.ts checks this table
 // against that file, and the API's StreamContractTest checks the server against it, so a new or
 // changed event fails one side until all three agree. The parser accepts nothing else.
-type FieldType = 'string' | 'string|null' | 'object<string>' | 'list<object<string>>'
+type FieldType = 'string' | 'string|null' | 'object<string>' | 'list<object<string>>' | 'link|null'
 
 export const SICALA_STREAM_EVENTS = {
   'message.start': { conversationId: 'string', messageId: 'string|null' },
   'text.delta': { text: 'string' },
-  'tool.status': { runId: 'string', tool: 'string', status: 'string' },
+  // P2-06 (DC-9): `link` is a page Sícala offers to open, or null.
+  'tool.status': { runId: 'string', tool: 'string', status: 'string', link: 'link|null' },
   'tool.proposal': { runId: 'string', tool: 'string', summary: 'object<string>' },
   'tool.result': {
     runId: 'string',
@@ -57,6 +58,15 @@ function ofType(value: unknown, type: FieldType): boolean {
       return isObject(value) && Object.values(value).every((v) => typeof v === 'string')
     case 'list<object<string>>':
       return Array.isArray(value) && value.every((item) => ofType(item, 'object<string>'))
+    case 'link|null':
+      return (
+        value === null ||
+        (isObject(value) &&
+          Object.keys(value).join() === 'route,params,label' &&
+          typeof value.route === 'string' &&
+          typeof value.label === 'string' &&
+          ofType(value.params, 'object<string>'))
+      )
   }
 }
 

@@ -17,6 +17,7 @@ use App\Domain\Sicala\Provider\ModelProvider;
 use App\Domain\Sicala\Provider\ProviderFailed;
 use App\Domain\Sicala\Provider\ProviderRequest;
 use App\Domain\Sicala\Provider\ProviderResult;
+use App\Domain\Sicala\Services\OpensPage;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolRegistry;
 use App\Domain\Sicala\Services\ToolRisk;
@@ -265,7 +266,7 @@ final class TurnRunner
         $check = $this->executor->check($use['name'], $use['input'], $context);
         if (! $check['ok']) {
             $run = $this->runs->record($scope, $conversation, $assistant, $use['id'], mb_substr($use['name'], 0, 48), 'read', $use['input'], ToolRunStatus::Failed, $check['reason'], null, $check['error']);
-            $out->event('tool.status', ['runId' => $run->id, 'tool' => $run->tool, 'status' => 'failed']);
+            $out->event('tool.status', ['runId' => $run->id, 'tool' => $run->tool, 'status' => 'failed', 'link' => null]);
 
             return false;
         }
@@ -273,12 +274,14 @@ final class TurnRunner
         if ($tool->risk() === ToolRisk::Write) {
             if ($alreadyProposed) {
                 $run = $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'write', $check['arguments'], ToolRunStatus::Failed, 'error', null, 'one_change_at_a_time');
-                $out->event('tool.status', ['runId' => $run->id, 'tool' => $run->tool, 'status' => 'failed']);
+                $out->event('tool.status', ['runId' => $run->id, 'tool' => $run->tool, 'status' => 'failed', 'link' => null]);
 
                 return false;
             }
-            $run = $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'write', $check['arguments'], ToolRunStatus::Proposed);
-            $out->event('tool.proposal', ['runId' => $run->id, 'tool' => $tool->name(), 'summary' => $tool->summary($check['arguments'], $context)]);
+            // C6: the card is rendered once, from the validated arguments, and kept with the run.
+            $summary = $tool->summary($check['arguments'], $context);
+            $run = $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'write', $check['arguments'], ToolRunStatus::Proposed, summary: $summary);
+            $out->event('tool.proposal', ['runId' => $run->id, 'tool' => $tool->name(), 'summary' => (object) $summary]);
 
             return true;
         }
@@ -286,7 +289,9 @@ final class TurnRunner
         $run = $outcome['ok']
             ? $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'read', $check['arguments'], ToolRunStatus::Executed, null, $outcome['result'])
             : $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'read', $check['arguments'], ToolRunStatus::Failed, $outcome['reason'], null, $outcome['error']);
-        $out->event('tool.status', ['runId' => $run->id, 'tool' => $run->tool, 'status' => $run->status->value]);
+        // P2-06 (DC-9): a page to open, from a tool's own result, never from the model's text.
+        $link = $outcome['ok'] && $tool instanceof OpensPage ? $tool->link($outcome['result']) : null;
+        $out->event('tool.status', ['runId' => $run->id, 'tool' => $run->tool, 'status' => $run->status->value, 'link' => $link === null ? null : ['route' => $link['route'], 'params' => (object) $link['params'], 'label' => $link['label']]]);
 
         return false;
     }

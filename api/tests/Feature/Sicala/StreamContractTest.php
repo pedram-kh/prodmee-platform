@@ -66,6 +66,10 @@ function ofContractType(mixed $value, string $type): bool
             && array_filter((array) $value, fn (mixed $v) => ! is_string($v)) === [],
         'list<object<string>>' => is_array($value) && array_is_list($value)
             && array_filter($value, fn (mixed $v) => ! ofContractType($v, 'object<string>')) === [],
+        // P2-06 (DC-9): null, or exactly {route, params, label}.
+        'link|null' => $value === null || ($value instanceof stdClass
+            && array_keys(get_object_vars($value)) === ['route', 'params', 'label']
+            && is_string($value->route) && is_string($value->label) && ofContractType($value->params, 'object<string>')),
         default => throw new RuntimeException("Unknown contract type {$type}"),
     };
 }

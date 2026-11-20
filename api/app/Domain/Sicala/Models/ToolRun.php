@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property ToolRunStatus $status
  * @property string|null $reason
  * @property array<string, mixed>|null $result
+ * @property array<string, string>|null $summary the card as proposed (P2-06, C6); null before P2-06
  * @property string|null $error_code
  * @property string|null $decided_by
  * @property Carbon|null $decided_at
@@ -31,11 +32,11 @@ abstract class ToolRun extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['conversation_id', 'message_id', 'tool_use_id', 'tool', 'risk', 'arguments', 'status', 'reason', 'result', 'error_code', 'decided_by', 'decided_at', 'executed_at'];
+    protected $fillable = ['conversation_id', 'message_id', 'tool_use_id', 'tool', 'risk', 'arguments', 'summary', 'status', 'reason', 'result', 'error_code', 'decided_by', 'decided_at', 'executed_at'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['arguments' => 'array', 'result' => 'array', 'status' => ToolRunStatus::class, 'decided_at' => 'datetime', 'executed_at' => 'datetime'];
+        return ['arguments' => 'array', 'summary' => 'array', 'result' => 'array', 'status' => ToolRunStatus::class, 'decided_at' => 'datetime', 'executed_at' => 'datetime'];
     }
 }

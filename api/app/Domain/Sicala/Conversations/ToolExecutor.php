@@ -10,7 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Runs one tool call with every check (P1-06, D3, C1): the tool must be usable here (door and
- * policy), its input must pass its rules, and its action must succeed. Any failure is an outcome
+ * policy), its input must pass its rules, the person must be allowed this call (authorize(), P2-06),
+ * and its action must succeed. Any failure is an outcome
  * with a reason, never an exception the model sees as text.
  */
 final class ToolExecutor
@@ -33,6 +34,11 @@ final class ToolExecutor
             $arguments = $this->tools->validate($tool, $input);
         } catch (ValidationException $e) {
             return ['ok' => false, 'reason' => 'invalid', 'error' => substr('invalid_input:'.implode(',', array_keys($e->errors())), 0, 64)];
+        }
+        // P2-06 (D-C1, DC-2 = A): the route's policy for these arguments, before a card and at confirm.
+        $refusal = $tool->authorize($arguments, $context);
+        if ($refusal !== null) {
+            return ['ok' => false, 'reason' => 'policy', 'error' => substr($refusal, 0, 64)];
         }
 
         return ['ok' => true, 'tool' => $tool, 'arguments' => $arguments];

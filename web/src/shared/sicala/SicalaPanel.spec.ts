@@ -143,7 +143,7 @@ describe('SicalaPanel', () => {
       onEvent({ event: 'message.start', data: {} })
       onEvent({
         event: 'tool.status',
-        data: { runId: 'r0', tool: 'list_team_members', status: 'executed' },
+        data: { runId: 'r0', tool: 'list_team_members', status: 'executed', link: null },
       })
       onEvent({ event: 'text.delta', data: { text: 'You have ' } })
       onEvent({ event: 'text.delta', data: { text: 'two people.' } })

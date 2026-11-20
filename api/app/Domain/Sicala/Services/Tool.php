@@ -8,8 +8,13 @@ namespace App\Domain\Sicala\Services;
  *
  * - allowed(): the same policy as the matching API route. A tool not allowed is never offered,
  *   and is refused again when called and, for a write tool, again at confirm (C1).
+ * - authorize(): the route's policy for these arguments (P2-06, D-C1, DC-2 = A): the project, the
+ *   fields, the audience. Checked before a card is shown and again at confirm; a refusal code
+ *   becomes the tool's result (the model reads it), never a card.
  * - rules(): the same validation as the API request; only validated keys reach run().
- * - summary(): what the confirmation card shows, as label => value pairs of plain text (C2).
+ * - summary(): what the confirmation card shows, as label => value pairs of plain text (C2),
+ *   rendered by the server from the validated arguments (P2-06, C6: a change as "old → new");
+ *   stored with the run when proposed.
  * - run(): calls the same action the API uses, as the person, inside the current company. Returns
  *   data for the model (it reaches the model only as JSON inside a tool_result: data, never
  *   instructions, D6). Throws ToolFailed with a code when the action refuses.
@@ -32,6 +37,14 @@ interface Tool
     public function doors(): array;
 
     public function allowed(ToolContext $context): bool;
+
+    /**
+     * Null when the person may make this call with these arguments, else a refusal code
+     * (`forbidden`, `not_found`, …).
+     *
+     * @param  array<string, mixed>  $arguments  validated
+     */
+    public function authorize(array $arguments, ToolContext $context): ?string;
 
     /**
      * @param  array<string, mixed>  $arguments  validated

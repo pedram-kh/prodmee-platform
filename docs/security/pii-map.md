@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v2.2 · 2026-11-20 (P2-06: Sícala's stored cards; chat files, extracted and transcribed text as built) · v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -55,7 +55,7 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | user_ai_conversations.* | A person's own Sícala conversations: owner and title | Yes | Deleted with their messages and tool runs | 1 |
 | company_ai_messages.content | Chat content: what the person wrote, Sícala's replies, tool calls and the data tools returned (may include colleagues' names and emails) | Yes | Deleted with the conversation | 1 |
 | user_ai_messages.* | A person's own chat content | Yes | Deleted with the conversation | 1 |
-| company_ai_tool_runs.arguments, result, decided_by | What Sícala proposed or ran (for an invitation: the invitee's email and name) and who decided | Yes (own) | Deleted with the conversation | 1 |
+| company_ai_tool_runs.arguments, summary, result, decided_by | What Sícala proposed or ran (for an invitation: the invitee's email and name; P2-06: a project's field values, a person's name on a card) and who decided; `summary` is the card as shown (P2-06) | Yes (own) | Deleted with the conversation | 1 |
 | user_ai_tool_runs.* | What Sícala proposed or ran in a person's own conversations | Yes | Deleted with the conversation | 1 |
 | projects.created_by | Who created a project (id; P2-01) | No (the company's record) | Set null when the account is deleted | 2 |
 | projects.participants, notes, packaging, concept, why_now, references_text, logline, tagline, title, language, episodes, territory | A project's one-pager text: company content that may name third parties (cast, crew, partners) (P2-01) | Company export | Company decides (not erased with a user) | 2 |
