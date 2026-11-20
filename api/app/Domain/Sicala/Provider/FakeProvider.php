@@ -124,6 +124,34 @@ final class FakeProvider implements ModelProvider
         ), $request->model);
     }
 
+    /**
+     * @param  array<array-key, mixed>  $turn
+     * @param  array<int|string, string>  $captures
+     * @return array<string, mixed>
+     */
+    private static function filled(array $turn, array $captures): array
+    {
+        $out = [];
+        foreach ($turn as $key => $value) {
+            $out[(string) $key] = self::fill($value, $captures);
+        }
+
+        return $out;
+    }
+
+    /** @param  array<int|string, string>  $captures */
+    private static function fill(mixed $value, array $captures): mixed
+    {
+        if (is_array($value)) {
+            return array_map(fn (mixed $v) => self::fill($v, $captures), $value);
+        }
+        if (is_string($value) && preg_match('/^\$(\d+)$/', $value, $n) === 1 && isset($captures[(int) $n[1]])) {
+            return trim($captures[(int) $n[1]]);
+        }
+
+        return $value;
+    }
+
     /** @return array<string, mixed> */
     private function nextTurn(ProviderRequest $request): array
     {
@@ -152,8 +180,9 @@ final class FakeProvider implements ModelProvider
             }
         }
         foreach ($this->rules as $rule) {
-            if (preg_match('/'.$rule['match'].'/iu', $text) === 1) {
-                return $rule['turns'][$after] ?? ['blocks' => [['text' => 'Done.']]];
+            if (preg_match('/'.$rule['match'].'/iu', $text, $captures) === 1) {
+                // P2-06 C-S8: a tool input's "$1", "$2" … are the match's groups (ids the e2e names).
+                return self::filled($rule['turns'][$after] ?? ['blocks' => [['text' => 'Done.']]], $captures);
             }
         }
 

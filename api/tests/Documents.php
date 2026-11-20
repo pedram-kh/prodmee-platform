@@ -140,6 +140,36 @@ function pdfWithPages(array $texts): string
     return $pdf.'trailer << /Size '.(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n".$xref."\n%%EOF\n";
 }
 
+/** P2-06 (the live transcription test): a PDF of $pages pages, each the JPEG drawn full page, no text layer. */
+function scannedPdfFromJpeg(string $jpeg, int $pages): string
+{
+    [$w, $h] = getimagesizefromstring($jpeg) ?: [800, 1000];
+    $objects = [1 => '<< /Type /Catalog /Pages 2 0 R >>', 3 => '<< /Type /XObject /Subtype /Image /Width '.$w.' /Height '.$h.' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '.strlen($jpeg)." >>\nstream\n".$jpeg."\nendstream"];
+    $kids = [];
+    for ($i = 0; $i < $pages; $i++) {
+        $page = 4 + $i * 2;
+        $kids[] = $page.' 0 R';
+        $draw = 'q 612 0 0 792 0 0 cm /Im1 Do Q';
+        $objects[$page] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents '.($page + 1).' 0 R /Resources << /XObject << /Im1 3 0 R >> >> >>';
+        $objects[$page + 1] = '<< /Length '.strlen($draw)." >>\nstream\n".$draw."\nendstream";
+    }
+    $objects[2] = '<< /Type /Pages /Kids ['.implode(' ', $kids).'] /Count '.$pages.' >>';
+    ksort($objects);
+    $pdf = "%PDF-1.4\n";
+    $offsets = [];
+    foreach ($objects as $n => $body) {
+        $offsets[$n] = strlen($pdf);
+        $pdf .= $n." 0 obj\n".$body."\nendobj\n";
+    }
+    $xref = strlen($pdf);
+    $pdf .= "xref\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+    foreach ($offsets as $offset) {
+        $pdf .= sprintf("%010d 00000 n \n", $offset);
+    }
+
+    return $pdf.'trailer << /Size '.(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n".$xref."\n%%EOF\n";
+}
+
 /** A page of text long enough to count as text (P2-06: at least 200 non-space characters). */
 function pageText(int $n): string
 {

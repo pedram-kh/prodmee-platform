@@ -2,6 +2,129 @@
   "comment": "The e2e suite's scripted model (P1-06, D13): SICALA_FAKE_SCRIPT points the e2e API at this file, so Sícala never calls Anthropic here. A rule answers the latest person's text that matches it; turn N is used when N assistant messages followed that text (a reply after a confirm continues the rule).",
   "rules": [
     {
+      "match": "Fill in the one-pager of ([0-9a-f-]{36})",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "text": "From the script, here are the fields."
+            },
+            {
+              "tool": "update_project",
+              "input": {
+                "projectId": "$1",
+                "logline": "A lighthouse keeper refuses to leave.",
+                "tagline": "The light stays on."
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Done: the logline and tagline are set."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "Put ([0-9a-f-]{36}) on ([0-9a-f-]{36}) and ([0-9a-f-]{36})",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "tool": "add_project_people",
+              "input": {
+                "memberId": "$1",
+                "projectIds": ["$2", "$3"]
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Done: they are on both projects."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "File ([0-9a-f-]{36}) into ([0-9a-f-]{36})",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "tool": "place_file",
+              "input": {
+                "fileId": "$1",
+                "projectId": "$2",
+                "collection": "scripts",
+                "label": "Treatment"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Filed in Scripts."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "Open the budget of ([0-9a-f-]{36})",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "tool": "open_page",
+              "input": {
+                "page": "project",
+                "projectId": "$1",
+                "section": "budget"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Here is the budget."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "Transcribe them",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "text": "--- Page 1 ---\nINT. LIGHTHOUSE - NIGHT\n\n--- Page 2 ---\nTHE END"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "Read the long one",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "text": "It is long; I read it whole."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "match": "Fill the one-pager",
       "turns": [
         {

@@ -59,7 +59,7 @@ const SECTION_TEST: Record<string, string> = {
   post: 'media-post',
   delivery: 'media-delivery',
   distribution: 'distribution',
-  documents: 'project-documents-documents',
+  documents: 'project-documents',
 }
 async function openPage(link: { route: string; params: Record<string, string>; label: string }) {
   const { section, ...params } = link.params
