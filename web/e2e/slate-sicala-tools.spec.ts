@@ -62,10 +62,23 @@ async function openPanel(page: Page) {
   if (!(await panel.isVisible())) await page.getByTestId('sicala-launcher').click()
   await expect(panel).toBeVisible()
   const input = panel.getByTestId('sicala-input')
+  // The owner's 10 Sícala messages a minute (P1-06) are shared with the other Sícala specs of the
+  // same project's run; a 429 is the product's limit working, so the message waits out the minute
+  // and is sent again (P2-06 board at adfd050: the phone run met the limit after its earlier specs).
   const send = async (text: string) => {
-    await input.fill(text)
-    await expect(panel.getByTestId('sicala-send')).toBeEnabled()
-    await input.press('Enter')
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await input.fill(text)
+      await expect(panel.getByTestId('sicala-send')).toBeEnabled()
+      const posted = page.waitForResponse(
+        (r) =>
+          r.request().method() === 'POST' &&
+          /\/sicala\/conversations\/[^/]+\/messages$/.test(new URL(r.url()).pathname),
+      )
+      await input.press('Enter')
+      if ((await posted).status() !== 429) return
+      await page.waitForTimeout(61_000)
+    }
+    throw new Error('Sícala refused the message twice (429)')
   }
   return { panel, send }
 }
@@ -78,7 +91,7 @@ async function confirmCard(card: Locator, es: boolean): Promise<void> {
 test('Sícala proposes, the person confirms: a one-pager, people on two projects, a page to open', async ({
   page,
 }, info) => {
-  test.setTimeout(150_000)
+  test.setTimeout(240_000)
   const run = readRun()
   const es = String(info.project.metadata.locale) === 'es'
   const checks = guard(page)
@@ -135,7 +148,7 @@ test('a file dropped into the conversation is filed into a project; a long PDF s
     info.project.name !== 'desktop',
     'The paperclip and the documents run once, on desktop.',
   )
-  test.setTimeout(150_000)
+  test.setTimeout(240_000)
   const run = readRun()
   const es = String(info.project.metadata.locale) === 'es'
   const checks = guard(page)
@@ -184,7 +197,7 @@ test('a cover from a PDF page; a scanned PDF transcribed after its cost is shown
   page,
 }, info) => {
   test.skip(info.project.name !== 'desktop', 'Covers and transcription run once, on desktop.')
-  test.setTimeout(150_000)
+  test.setTimeout(240_000)
   const run = readRun()
   const es = String(info.project.metadata.locale) === 'es'
   const checks = guard(page)
