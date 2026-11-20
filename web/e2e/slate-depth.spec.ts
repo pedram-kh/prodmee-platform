@@ -13,12 +13,46 @@ import {
   readRun,
   secondPerson,
   shot,
+  shotOf,
   signInByCode,
   test,
 } from './support'
 
 const DOCUMENTS = new URL('../../api/tests/Fixtures/documents/', import.meta.url).pathname
 const SCREENER = new URL('./fixtures/screener.mp4', import.meta.url).pathname
+
+/**
+ * P2-05 walk F2: on desktop a shortlist row is one line (the name, the status and the remove button
+ * share a middle; the status is as wide as its content, the Add button beside its fields); at phone
+ * width the row may wrap but nothing scrolls sideways.
+ */
+async function expectCompactShortlist(page: Page, phone: boolean): Promise<void> {
+  const row = page.getByTestId('shortlist-name').first()
+  const name = await row.locator('.depth__name').boundingBox()
+  const status = await row
+    .locator('[data-test="shortlist-status"], [data-test="shortlist-status-read"]')
+    .first()
+    .boundingBox()
+  const rowBox = await row.boundingBox()
+  expect(name && status && rowBox, 'the row, its name and its status are visible').toBeTruthy()
+  if (!phone) {
+    const middle = (b: { y: number; height: number }) => b.y + b.height / 2
+    expect(Math.abs(middle(name!) - middle(status!)), 'name and status on one line').toBeLessThan(6)
+    expect(status!.width, 'the status is as wide as its content').toBeLessThan(rowBox!.width / 3)
+    const form = page.getByTestId('shortlist-form-cast')
+    if (await form.count()) {
+      const add = await form.getByTestId('shortlist-add').boundingBox()
+      const field = await form.getByTestId('shortlist-new-role').boundingBox()
+      expect(Math.abs(middle(add!) - middle(field!)), 'Add beside its fields').toBeLessThan(6)
+    }
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+    'no sideways scroll',
+  ).toBeLessThanOrEqual(0)
+}
 
 async function intoAcme(page: Page, es: boolean): Promise<void> {
   await page.goto('/')
@@ -61,6 +95,7 @@ test('the owner fills every depth section; a screener uploads in parts and plays
   test.setTimeout(120_000)
   const run = readRun()
   const es = String(info.project.metadata.locale) === 'es'
+  const phone = info.project.name === 'phone'
   const checks = guard(page)
   await intoAcme(page, es)
   const created = await api(page, 'POST', '/projects', {
@@ -90,10 +125,13 @@ test('the owner fills every depth section; a screener uploads in parts and plays
     .getByTestId('shortlist-form-cast')
     .getByTestId('shortlist-new-name')
     .fill('Ana Torres')
+  await shortlist.getByTestId('shortlist-form-cast').getByTestId('shortlist-new-role').fill('Lead')
   await shortlist.getByTestId('shortlist-form-cast').getByTestId('shortlist-add').click()
   await expect(shortlist.getByTestId('shortlist-name')).toHaveCount(1)
   await shortlist.locator('select[data-test="shortlist-status"]').selectOption('attached')
   await expect(shortlist.locator('select[data-test="shortlist-status"]')).toHaveValue('attached')
+  await expectCompactShortlist(page, phone)
+  await shotOf(shortlist.getByTestId('shortlist-cast'), info, '75-shortlist-owner')
 
   // Pre-production: a cast item with a cost; the budget's linked Cast line counts it.
   const prepro = page.getByTestId('prepro')
@@ -176,7 +214,7 @@ test("an external and a read partner see exactly their audience's depth (D-B1)",
   const { external } = run.people![project]!
   const partner = run.partners![project]!
   const checks = guard(page)
-  await intoAcme(page, false)
+  await intoAcme(page, String(info.project.metadata.locale) === 'es')
 
   // Setup through the API as the owner: a project with something in every section.
   const created = await api(page, 'POST', '/projects', {
@@ -241,6 +279,12 @@ test("an external and a read partner see exactly their audience's depth (D-B1)",
   await expect(theirs.getByTestId('distribution')).toHaveCount(0)
   await expectAccessible(theirs)
   await shot(theirs, info, '73-depth-read-partner')
+  await expectCompactShortlist(theirs, false)
+  await shotOf(theirs.getByTestId('shortlist-cast'), info, '76-shortlist-read-partner')
+  // The same at phone width (375 px): the row wraps, nothing scrolls sideways.
+  await theirs.setViewportSize({ width: 375, height: 812 })
+  await expectCompactShortlist(theirs, true)
+  await shotOf(theirs.getByTestId('shortlist-cast'), info, '76-shortlist-read-partner-375')
   await theirChecks.assertClean()
   await partnerContext.close()
 

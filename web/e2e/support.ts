@@ -153,6 +153,15 @@ export async function shot(
   await page.screenshot({ path: join(dir, `${project}-${locale}-${name}.png`), fullPage: true })
 }
 
+/** Like shot(), of one element only (P2-05 walk F2: a section to check at a glance). */
+export async function shotOf(target: Locator, info: TestInfo, name: string): Promise<void> {
+  const dir = process.env.PRODMEE_E2E_SHOTS
+  if (!dir) return
+  mkdirSync(dir, { recursive: true })
+  const locale = String(info.project.metadata.locale ?? 'en')
+  await target.screenshot({ path: join(dir, `${info.project.name}-${locale}-${name}.png`) })
+}
+
 /** On phones the sidebar is a drawer: open it when the menu button is there. */
 export async function openSidebar(page: Page): Promise<void> {
   const button = page.getByTestId('menu-button')

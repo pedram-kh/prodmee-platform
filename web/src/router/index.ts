@@ -11,6 +11,8 @@ declare module 'vue-router' {
     guestOnly?: boolean
     /** The page fills the viewport: full width and height, no page scroll (P2-01 walk F1, F2). */
     fill?: boolean
+    /** Full width (as a filling page) but the page scrolls as usual (P2-05 walk F1: the list). */
+    wide?: boolean
   }
 }
 
@@ -119,6 +121,8 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             path: 'projects',
             name: 'projects',
             component: () => import('@/doors/slate/ProjectsListPage.vue'),
+            // P2-05 walk F1: the list uses the Board's content width, so its filter bar fits one line.
+            meta: { wide: true },
           },
           {
             path: 'projects/:projectId',

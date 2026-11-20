@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { Search, Users } from '@lucide/vue'
+import { Search, SlidersHorizontal, Users } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import { v1ProjectsPeople, type ProjectPersonResource } from '@/api/generated/prodmee'
@@ -9,6 +9,7 @@ import {
   PmAvatar,
   PmButton,
   PmCheckbox,
+  PmField,
   PmIcon,
   PmInput,
   PmPopover,
@@ -28,7 +29,9 @@ import type { ProjectFilters } from './useProjectFilters'
  * The co-production filter waits for half 2. Format and genre list the built-in
  * items, then the company's own (C7). Search waits 300 ms after typing. Walk F3: every control has
  * one height (the inputs' --control-h) and each select is as wide as its content. The frame, Clear
- * and "N shown" are FilterBar's, shared with the sales pipeline (P2-04 walk F3).
+ * and "N shown" are FilterBar's, shared with the sales pipeline (P2-04 walk F3). P2-05 walk F1:
+ * origin, budget, co-production and "Archived" moved under "More filters" so the bar fits one line
+ * from 1280 px (below STAGE_IN_BAR).
  */
 const props = defineProps<{
   filters: ProjectFilters
@@ -103,6 +106,23 @@ const stages = computed<SelectOption[]>(() => [
   ...(slate.meta?.stages ?? []).map((code) => ({ value: code, label: labels.stage(code) })),
 ])
 
+/*
+ * P2-05 walk F1 (Pedram and Claude): the bar keeps Search, Format, Genre, People (and Stage on the
+ * list); Origin, Budget, Co-production and Archived are under "More filters", whose button counts
+ * the ones set. Clear resets them too; the address keeps every filter as before.
+ */
+const STAGE_IN_BAR = true
+const moreActive = computed(
+  () =>
+    [
+      !props.external && props.filters.origin,
+      !props.external && props.filters.budget,
+      props.filters.coprod,
+      props.withStage && !STAGE_IN_BAR && props.filters.stage,
+      props.withStage && props.filters.archived,
+    ].filter(Boolean).length,
+)
+
 function choose(key: keyof ProjectFilters, value: string | boolean): void {
   emit('change', { [key]: value })
 }
@@ -138,36 +158,9 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         @update:model-value="choose('genre', $event)"
       />
     </label>
-    <label v-if="!external" class="filters__item">
-      <span class="visually-hidden">{{ t('slate.filters.origin') }}</span>
-      <PmSelect
-        :model-value="filters.origin"
-        :options="origins"
-        data-test="filter-origin"
-        @update:model-value="choose('origin', $event)"
-      />
-    </label>
-    <label v-if="!external" class="filters__item">
-      <span class="visually-hidden">{{ t('slate.filters.budget') }}</span>
-      <PmSelect
-        :model-value="filters.budget"
-        :options="budgets"
-        data-test="filter-budget"
-        @update:model-value="choose('budget', $event)"
-      />
-    </label>
-    <label class="filters__item">
-      <span class="visually-hidden">{{ t('slate.filters.coprod') }}</span>
-      <PmSelect
-        :model-value="filters.coprod"
-        :options="coprods"
-        data-test="filter-coprod"
-        @update:model-value="choose('coprod', $event)"
-      />
-    </label>
     <PmPopover :label="t('slate.filters.people')">
       <template #trigger>
-        <PmButton :icon="Users" data-test="filter-people">{{
+        <PmButton :icon="Users" class="filters__compact" data-test="filter-people">{{
           filters.people.length
             ? t('slate.filters.peopleCount', { count: filters.people.length })
             : t('slate.filters.people')
@@ -196,7 +189,7 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         </div>
       </div>
     </PmPopover>
-    <label v-if="withStage" class="filters__item">
+    <label v-if="withStage && STAGE_IN_BAR" class="filters__item">
       <span class="visually-hidden">{{ t('slate.filters.stage') }}</span>
       <PmSelect
         :model-value="filters.stage"
@@ -205,32 +198,93 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         @update:model-value="choose('stage', $event)"
       />
     </label>
-    <PmCheckbox
-      v-if="withStage"
-      :model-value="filters.archived"
-      :label="t('slate.filters.archived')"
-      data-test="filter-archived"
-      @update:model-value="choose('archived', $event)"
-    />
+    <PmPopover :label="t('slate.filters.more')" align="end">
+      <template #trigger>
+        <PmButton :icon="SlidersHorizontal" class="filters__compact" data-test="filter-more">{{
+          moreActive ? t('slate.filters.moreCount', { count: moreActive }) : t('slate.filters.more')
+        }}</PmButton>
+      </template>
+      <div class="filters__more" data-test="filter-more-panel">
+        <p class="filters__peopleTitle mono">{{ t('slate.filters.more') }}</p>
+        <PmField v-if="!external" :label="t('slate.filters.origin')">
+          <PmSelect
+            :model-value="filters.origin"
+            :options="origins"
+            data-test="filter-origin"
+            @update:model-value="choose('origin', $event)"
+          />
+        </PmField>
+        <PmField v-if="!external" :label="t('slate.filters.budget')">
+          <PmSelect
+            :model-value="filters.budget"
+            :options="budgets"
+            data-test="filter-budget"
+            @update:model-value="choose('budget', $event)"
+          />
+        </PmField>
+        <PmField :label="t('slate.filters.coprod')">
+          <PmSelect
+            :model-value="filters.coprod"
+            :options="coprods"
+            data-test="filter-coprod"
+            @update:model-value="choose('coprod', $event)"
+          />
+        </PmField>
+        <PmField v-if="withStage && !STAGE_IN_BAR" :label="t('slate.filters.stage')">
+          <PmSelect
+            :model-value="filters.stage"
+            :options="stages"
+            data-test="filter-stage"
+            @update:model-value="choose('stage', $event)"
+          />
+        </PmField>
+        <PmCheckbox
+          v-if="withStage"
+          :model-value="filters.archived"
+          :label="t('slate.filters.archived')"
+          data-test="filter-archived"
+          @update:model-value="choose('archived', $event)"
+        />
+      </div>
+    </PmPopover>
   </FilterBar>
 </template>
 
 <style scoped>
+/*
+ * P2-05 walk F1: the bar fits one line at 1280 px (the Board's and the list's content width). The
+ * search box takes what is left down to --filter-search-min-w; the selects and the People button
+ * keep the control height but use the buttons' smaller text and side padding.
+ */
 .filters__search {
   display: flex;
-  flex: 1 1 var(--search-min-w);
+  flex: 1 1 var(--filter-search-min-w);
   align-items: center;
   gap: var(--sp-2);
+  min-width: var(--filter-search-min-w);
   color: var(--text3);
 }
 .filters__search :deep(input) {
   flex: 1;
+  min-width: 0;
+  padding-inline: var(--sp-3);
 }
 .filters__item {
   flex: 0 0 auto;
 }
-.filters__item :deep(select) {
+.filters .filters__item :deep(select) {
   width: auto;
+  padding-inline: var(--sp-3);
+  /* As wide as the chosen option, not the longest one (browsers without it: the longest). */
+  field-sizing: content;
+}
+/* The buttons' text size; phones keep 16px (below) so iOS does not zoom into the field. */
+.filters__search :deep(input),
+.filters .filters__item :deep(select) {
+  font-size: var(--fs-md);
+}
+.filters__compact {
+  padding-inline: var(--sp-4);
 }
 .filters__people {
   display: grid;
@@ -240,6 +294,11 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
   overflow-y: auto;
   /* Walk F1: the same spacing as the notification panel's heading (the close button sits top right). */
   padding: var(--sp-5) var(--sp-9) var(--sp-4) var(--sp-5);
+}
+.filters__more {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-9) var(--sp-5) var(--sp-5);
 }
 .filters__peopleTitle {
   margin: 0;
@@ -265,8 +324,12 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
   .filters__item {
     flex: 1 1 40%;
   }
-  .filters__item :deep(select) {
+  .filters .filters__item :deep(select) {
     width: 100%;
+  }
+  .filters__search :deep(input),
+  .filters .filters__item :deep(select) {
+    font-size: var(--fs-input-phone);
   }
 }
 </style>

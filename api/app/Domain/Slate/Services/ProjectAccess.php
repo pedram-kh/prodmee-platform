@@ -37,8 +37,6 @@ final class ProjectAccess
      */
     public const CLIENT = 'client';
 
-    private const CLIENT_COLLECTIONS = ['pitch_deck', 'general'];
-
     private const INTERNAL_ROLES = ['owner', 'admin', 'member'];
 
     private const MANAGERS = ['owner', 'admin'];
@@ -164,21 +162,27 @@ final class ProjectAccess
         return in_array($audience, [self::INTERNAL, self::PARTNER_EDIT], true);
     }
 
-    /** P2-05 (QB3 = B, QB8 = B): the collections an external never sees, besides budget documents. */
-    private const EXTERNAL_HIDDEN = ['budget', 'prepro_contracts', 'post', 'delivery'];
-
     /**
-     * Documents (P2-03, D6; P2-05 D-B1): every collection for every audience that sees the project,
-     * except, for an external, budget documents, pre-production contracts (QB3 = B) and post and
-     * delivery (QB8 = B). A client sees Pitch deck and Files only.
+     * The document collections each audience may see (P2-05 walk, review R1): an allowlist per
+     * audience. An audience not listed here, or a collection not listed for it, sees nothing, so a
+     * new collection stays hidden from everyone until it is added below.
+     *
+     * - internal and both partners: every collection of P2-03 and P2-05 (D6, D11).
+     * - external: not budget documents, pre-production contracts (QB3 = B), post or delivery (QB8 = B).
+     * - client (P2-04, QA5): Pitch deck and Files only.
      */
+    private const DOCUMENT_COLLECTIONS = [
+        self::INTERNAL => ['pitch_deck', 'scripts', 'bible', 'budget', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts', 'dailies', 'shooting_plans', 'post', 'delivery'],
+        self::PARTNER_READ => ['pitch_deck', 'scripts', 'bible', 'budget', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts', 'dailies', 'shooting_plans', 'post', 'delivery'],
+        self::PARTNER_EDIT => ['pitch_deck', 'scripts', 'bible', 'budget', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts', 'dailies', 'shooting_plans', 'post', 'delivery'],
+        self::EXTERNAL => ['pitch_deck', 'scripts', 'bible', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'dailies', 'shooting_plans'],
+        self::CLIENT => ['pitch_deck', 'general'],
+    ];
+
+    /** Documents (P2-03, D6; P2-05 D-B1, walk R1): fails closed, see DOCUMENT_COLLECTIONS. */
     public static function seesDocuments(string $audience, string $collection): bool
     {
-        if ($audience === self::CLIENT) {
-            return in_array($collection, self::CLIENT_COLLECTIONS, true);
-        }
-
-        return $audience !== self::EXTERNAL || ! in_array($collection, self::EXTERNAL_HIDDEN, true);
+        return in_array($collection, self::DOCUMENT_COLLECTIONS[$audience] ?? [], true);
     }
 
     /**

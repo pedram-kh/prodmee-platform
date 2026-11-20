@@ -138,8 +138,13 @@ test('people on a project: a member and an external, the card, the filter, read-
   await expect(rowIn(shared)).toBeVisible()
   await expect(rowIn(hidden)).toHaveCount(0)
   await expect(theirs.getByTestId('new-project')).toHaveCount(0)
+  // P2-05 walk F1: origin and budget would be under "More filters"; open it to look.
+  await theirs.getByTestId('filter-more').click()
+  await expect(theirs.getByTestId('filter-coprod')).toBeVisible()
   await expect(theirs.getByTestId('filter-budget')).toHaveCount(0)
   await expect(theirs.getByTestId('filter-origin')).toHaveCount(0)
+  await theirs.keyboard.press('Escape')
+  await expect(theirs.getByTestId('filter-more-panel')).toBeHidden()
   await expect(theirs.getByTestId('nav-board')).toHaveCount(0)
   await expectAccessible(theirs)
   await shot(theirs, info, '47-external-projects')

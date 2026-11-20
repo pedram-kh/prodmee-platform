@@ -1193,7 +1193,9 @@
       "coprod": "Coproducción",
       "anyCoprod": "Propios y compartidos",
       "coprodYes": "Coproducciones",
-      "coprodNo": "Solo propios"
+      "coprodNo": "Solo propios",
+      "more": "Más filtros",
+      "moreCount": "Más filtros · {count}"
     },
     "list": {
       "title": "Proyectos",

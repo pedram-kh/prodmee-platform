@@ -301,7 +301,8 @@ jobs:
   e2e:
     name: e2e
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # P2-05 walk R3: the suite ran 11 min 40 s of a 15-minute limit at baf1a18.
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -397,6 +398,19 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      # P2-05 walk R3: keep the .deb files Chromium's system packages come from, so a run installs
+      # them without downloading (Chromium itself is cached above).
+      - name: Keep apt's downloaded packages
+        run: |
+          sudo mkdir -p /var/cache/apt-playwright/partial
+          sudo chmod -R 777 /var/cache/apt-playwright
+          printf 'Dir::Cache::Archives "/var/cache/apt-playwright";\nAPT::Keep-Downloaded-Packages "true";\n' | sudo tee /etc/apt/apt.conf.d/99playwright-cache
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /var/cache/apt-playwright/*.deb
+          key: playwright-apt-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Install Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'

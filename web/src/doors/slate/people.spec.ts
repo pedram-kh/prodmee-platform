@@ -354,10 +354,39 @@ describe('the people filter (D12, AND)', () => {
       props: { filters: filters(), shown: 1, external: true },
     })
     await flushPromises()
+    // P2-05 walk F1: origin and budget would be under "More filters"; open it to look.
+    await wrapper.get('[data-test="filter-more"]').trigger('click')
+    await flushPromises()
 
-    expect(wrapper.find('[data-test="filter-origin"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="filter-budget"]').exists()).toBe(false)
+    expect(document.querySelector('[data-test="filter-more-panel"]')).not.toBeNull()
+    expect(document.querySelector('[data-test="filter-coprod"]')).not.toBeNull()
+    expect(document.querySelector('[data-test="filter-origin"]')).toBeNull()
+    expect(document.querySelector('[data-test="filter-budget"]')).toBeNull()
     expect(wrapper.find('[data-test="filter-format"]').exists()).toBe(true)
     await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('counts the filters set under "More filters" on its button (P2-05 walk F1)', async () => {
+    await signedIn()
+    vi.mocked(api.v1ProjectsPeople).mockResolvedValue(reply(200, { data: [] }))
+    const wrapper = mountUi(ProjectFilterBar, {
+      props: {
+        filters: filters({ origin: 'internal', coprod: 'no', archived: true, stage: 'idea' }),
+        shown: 1,
+        withStage: true,
+      },
+    })
+    await flushPromises()
+    // Stage sits in the bar on the list, so it is not counted; origin, co-production and archived are.
+    expect(wrapper.get('[data-test="filter-more"]').text()).toBe('More filters · 3')
+    expect(wrapper.get('[data-test="filter-stage"]').element).toBeTruthy()
+    await wrapper.setProps({ filters: filters() })
+    expect(wrapper.get('[data-test="filter-more"]').text()).toBe('More filters')
+    await wrapper.get('[data-test="filter-more"]').trigger('click')
+    await flushPromises()
+    const panel = document.querySelector('[data-test="filter-more-panel"]')
+    expect(panel?.querySelector('[data-test="filter-archived"]')).not.toBeNull()
+    expect(panel?.querySelectorAll('select')).toHaveLength(3)
+    await expectNoA11yViolations(document.body)
   })
 })

@@ -70,7 +70,10 @@ function skipToContent(): void {
 </script>
 
 <template>
-  <div class="shell" :class="{ 'shell--fill': route.meta.fill === true }">
+  <div
+    class="shell"
+    :class="{ 'shell--fill': route.meta.fill === true, 'shell--wide': route.meta.wide === true }"
+  >
     <a href="#content" class="shell__skip" data-test="skip-link" @click.prevent="skipToContent">{{
       t('shell.skipToContent')
     }}</a>
@@ -232,6 +235,11 @@ function skipToContent(): void {
   max-width: none;
   overflow: hidden;
   padding-bottom: 0;
+}
+/* A page as wide as a filling page (route meta `wide`; P2-05 walk F1: the Projects list uses the
+ * Board's content width), but scrolling as usual. */
+.shell--wide .shell__content {
+  max-width: none;
 }
 @media (max-width: 760px) {
   .shell__header {

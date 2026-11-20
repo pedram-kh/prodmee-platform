@@ -118,10 +118,10 @@ async function remove(candidate: TalentCandidateResource): Promise<void> {
           <li
             v-for="candidate in of(category)"
             :key="candidate.id"
-            class="depth__row"
+            class="depth__row shortlist__row"
             data-test="shortlist-name"
           >
-            <div class="depth__grow">
+            <div class="shortlist__who">
               <span class="depth__name">{{ candidate.name }}</span>
               <span v-if="candidate.role || candidate.note" class="depth__meta">
                 {{ [candidate.role, candidate.note].filter(Boolean).join(' · ') }}
@@ -136,6 +136,7 @@ async function remove(candidate: TalentCandidateResource): Promise<void> {
               :options="statuses"
               size="sm"
               :aria-label="t('shortlist.statusOf', { name: candidate.name })"
+              class="shortlist__status"
               data-test="shortlist-status"
               @update:model-value="setStatus(candidate, $event)"
             />
@@ -157,7 +158,7 @@ async function remove(candidate: TalentCandidateResource): Promise<void> {
         <p v-else class="depth__empty">{{ t('shortlist.empty') }}</p>
         <form
           v-if="project.can.editShortlist"
-          class="depth__add"
+          class="shortlist__add"
           :data-test="`shortlist-form-${category}`"
           @submit.prevent="add(category)"
         >
@@ -173,7 +174,6 @@ async function remove(candidate: TalentCandidateResource): Promise<void> {
           </PmField>
           <PmButton
             type="submit"
-            size="sm"
             :icon="Plus"
             :loading="adding === category"
             data-test="shortlist-add"
@@ -186,3 +186,44 @@ async function remove(candidate: TalentCandidateResource): Promise<void> {
 </template>
 
 <style src="./depth.css"></style>
+<style scoped>
+/*
+ * P2-05 walk F2: one compact line per name on desktop: name and role on the left, the status menu
+ * as wide as its content and the remove button on the right; the Add button (normal size) beside
+ * its two fields. At phone width the row and the form wrap.
+ */
+.shortlist__row {
+  flex-wrap: nowrap;
+  padding: var(--sp-2) var(--sp-4);
+}
+.shortlist__who {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sp-3);
+  min-width: 0;
+}
+.shortlist__row .shortlist__status {
+  flex: 0 0 auto;
+  width: auto;
+  field-sizing: content;
+}
+.shortlist__add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--sp-3);
+}
+@media (max-width: 760px) {
+  .shortlist__row {
+    flex-wrap: wrap;
+  }
+  .shortlist__who {
+    flex-basis: 100%;
+  }
+  .shortlist__add {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

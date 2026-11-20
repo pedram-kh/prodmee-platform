@@ -17,9 +17,13 @@ const { t } = useI18n()
 <template>
   <div class="filters" role="search">
     <slot />
-    <PmButton variant="ghost" :data-test="`${testPrefix}-clear`" @click="emit('clear')">{{
-      t('slate.filters.clear')
-    }}</PmButton>
+    <PmButton
+      variant="ghost"
+      class="filters__clear"
+      :data-test="`${testPrefix}-clear`"
+      @click="emit('clear')"
+      >{{ t('slate.filters.clear') }}</PmButton
+    >
     <span class="filters__shown mono" :data-test="`${testPrefix}-shown`">{{
       t('slate.filters.shown', { count: shown }, shown)
     }}</span>
@@ -31,7 +35,11 @@ const { t } = useI18n()
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
+}
+/* P2-05 walk F1: a ghost button needs little side padding to read as one. */
+.filters__clear {
+  padding-inline: var(--sp-3);
 }
 .filters__shown {
   margin-left: auto;
