@@ -1,7 +1,7 @@
 # P2-05 A project's depth — review
 
-Status: **Approved — walk passed (Pedram, 2026-11-20); push cleared by Claude, Pedram's go** · 2026-11-20 · Board 19 of 19 at `44d4df4` · Drafted by Claude Code, reviewed by Claude ·
-Branch `chunk/p2-05-depth` (from `baf1a18`, the P2-04 close); pushed after this commit, CI decides.
+Status: **Closed — approved** (walk passed, Pedram 2026-11-20; push cleared by Claude, Pedram's go; CI green at `f11bd47`) · 2026-11-20 · Board 19 of 19 at `44d4df4` · Drafted by Claude Code, reviewed by Claude ·
+Branch `chunk/p2-05-depth` (from `baf1a18`, the P2-04 close), pushed.
 
 PROD-DATA RISK: NONE. No environment exists. Six new, empty tables (`budget_plans`,
 `budget_categories`, `budget_items`, `talent_candidates`, `prepro_items`, `distribution_contacts`);
@@ -336,3 +336,13 @@ By Claude, read-only:
   the CI change's effect (measured on the first runs); Pedram's dev database.
 
 Provenance: drafted by Claude Code, reviewed by Claude.
+
+## CI
+
+- Pushed `f11bd47` "P2-05: review and close": **green**, all five jobs (api, web, contract, image,
+  e2e): https://github.com/pedram-kh/prodmee-platform/actions/runs/44660801255
+- R3, measured: the e2e job took **17 min 8 s** (02:26:26–02:43:34), the suite step 14 min 18 s, so
+  the old 15-minute limit would have cancelled it; the new limit is 30. "Install Chromium system
+  dependencies" took **36 s** on this run, the first, which fills the apt cache (24 s at `baf1a18`
+  without one); the cached time shows from the next run.
+- This close commit is docs only; `main` is fast-forwarded after CI is green at it (TD-008).
