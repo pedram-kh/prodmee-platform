@@ -69,6 +69,19 @@ return [
             'max_side' => 8000,
             'variants' => [],
         ],
+        // P2-06 C-S5 (D-C3, QC1 = A): a file dropped into a company Sícala conversation, checked as a
+        // project document is (types, sizes, magic bytes, the worker), never a video. Private to the
+        // conversation's owner; filed into a project by place_file; removed after 30 days if not.
+        'sicala_attachment' => [
+            'owner' => 'company',
+            'kind' => 'document',
+            'types' => array_values(array_filter(array_keys($documentTypes), fn (string $t) => ! str_starts_with($t, 'video/'))),
+            'max_bytes' => 50 * 1024 * 1024,
+            'type_max_bytes' => ['image/jpeg' => 20 * 1024 * 1024, 'image/png' => 20 * 1024 * 1024, 'image/webp' => 20 * 1024 * 1024],
+            'max_pixels' => 40_000_000,
+            'max_side' => 8000,
+            'variants' => [],
+        ],
     ],
 
     'document_types' => $documentTypes,

@@ -18,6 +18,7 @@ use App\Domain\Slate\Sicala\Tools\AddProjectPeopleTool;
 use App\Domain\Slate\Sicala\Tools\CreateProjectTool;
 use App\Domain\Slate\Sicala\Tools\GetProject;
 use App\Domain\Slate\Sicala\Tools\MoveProjectStageTool;
+use App\Domain\Slate\Sicala\Tools\PlaceFileTool;
 use App\Domain\Slate\Sicala\Tools\RemoveProjectPersonTool;
 use App\Domain\Slate\Sicala\Tools\SearchProjects;
 use App\Domain\Slate\Sicala\Tools\SetChecklistItemTool;
@@ -43,6 +44,7 @@ class SlateServiceProvider extends ServiceProvider
             SearchProjects::class, GetProject::class,
             CreateProjectTool::class, UpdateProjectTool::class, MoveProjectStageTool::class, SetChecklistItemTool::class,
             AddProjectCommentTool::class, AddProjectLinkTool::class, AddProjectPeopleTool::class, RemoveProjectPersonTool::class,
+            PlaceFileTool::class,
         ], 'sicala.tools');
     }
 

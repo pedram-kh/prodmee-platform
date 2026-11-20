@@ -51,6 +51,8 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | company_usage_events.user_id | Who used Sícala in a company (id) | Yes (own rows) | Set null: the company's usage record and its cost stay (P1-06 D14) | 1 |
 | user_usage_events.* | A person's own Sícala usage: model, token counts, cost, conversation id | Yes | Deleted | 1 |
 | company_api_keys.created_by | Who set the company's own AI key (id) | No | Kept as an id; the account row is anonymised | 1 |
+| sicala_conversation_files.added_by | Who dropped a file into a Sícala conversation (P2-06) | Yes (own) | Removed with the conversation, or after 30 days if never filed | 1 |
+| company_files objects (`sicala_attachment`) | A file dropped into a Sícala conversation: its contents (P2-06: a script, notes, a deck) | Yes (own) | Removed with the conversation, or after 30 days if never filed; a filed copy is the project's document | 2 |
 | company_ai_conversations.user_id, title | A person's Sícala conversation in a company: its owner and title | Yes | Deleted with its messages and tool runs (P1-06 D14) | 1 |
 | user_ai_conversations.* | A person's own Sícala conversations: owner and title | Yes | Deleted with their messages and tool runs | 1 |
 | company_ai_messages.content | Chat content: what the person wrote, Sícala's replies, tool calls and the data tools returned (may include colleagues' names and emails) | Yes | Deleted with the conversation | 1 |
@@ -122,6 +124,7 @@ must be added to one of the two tables.
 | company_activity.id, company_id, event, subject_type, properties, created_at | Identifier, company, event code, subject kind, validated properties, time |
 | platform_activity.id, event, subject_type, properties, created_at | Identifier, event code, subject kind, validated properties, time |
 | company_usage_events.id, company_id, feature, model, conversation_id, document_id, key_source, input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, cost_micros, currency, created_at | A company's AI usage: identifier, company, feature, model, key used (platform or own), token counts, cost, time (P1-06); the document a transcription read (P2-06) |
+| sicala_conversation_files.id, company_id, conversation_id, file_id, filed_at, created_at | A chat file's link: identifier, company, conversation, file, when it was filed, time (P2-06) |
 | company_ai_conversations.id, company_id, door, title_source, status, last_message_at, created_at, updated_at, deleted_at | Identifier, company, door, how the title was set, state, times |
 | company_ai_messages.id, company_id, conversation_id, role, model, stop_reason, created_at | Identifier, company, conversation, message kind, model, stop reason, time |
 | company_ai_tool_runs.id, company_id, conversation_id, message_id, tool_use_id, tool, risk, status, reason, error_code, decided_at, executed_at, created_at, updated_at | Identifier, company, conversation and message, the model's call id, tool name, risk, state and reason, error code, times |

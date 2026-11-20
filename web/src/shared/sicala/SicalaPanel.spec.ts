@@ -19,6 +19,9 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1CompanySicalaConversationsShow: vi.fn(),
   v1CompanySicalaConversationsUpdate: vi.fn(),
   v1CompanySicalaConversationsDestroy: vi.fn(),
+  v1CompanySicalaFilesUpload: vi.fn(),
+  v1CompanySicalaFilesConfirm: vi.fn(),
+  v1CompanySicalaFilesState: vi.fn(),
   // P2-06 C-S4: the cost note (not large unless a test says so).
   v1CompanySicalaDocumentsEstimate: vi.fn(async () => ({
     status: 200,
@@ -32,6 +35,7 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1MeSicalaConversationsDestroy: vi.fn(),
 }))
 vi.mock('@/api/sicalaStream', () => ({ streamSicala: vi.fn() }))
+vi.mock('@/api/storage', () => ({ uploadToStorage: vi.fn(async () => undefined) }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
 const reply = (status: number, data?: unknown) =>
@@ -368,6 +372,57 @@ describe('SicalaPanel: documents', () => {
       'Reading these documents costs about $0.42 for this message, then about $0.04 for each next one.',
     )
     await expectNoA11yViolations(panel())
+  })
+
+  // P2-06 C-S5 (D-C3): the paperclip drops a file into the conversation; it is sent with the message.
+  it('uploads a dropped file, shows it ready and private, and sends it as fileIds', async () => {
+    await openPanel()
+    vi.mocked(api.v1CompanySicalaConversationsStore).mockResolvedValue(
+      reply(201, { data: { id: 'c1' } }),
+    )
+    vi.mocked(api.v1CompanySicalaFilesUpload).mockResolvedValue(
+      reply(201, {
+        data: { id: 'f1', url: 'https://s3.test/b', fields: {}, maxBytes: 10, expiresAt: '' },
+      }),
+    )
+    vi.mocked(api.v1CompanySicalaFilesConfirm).mockResolvedValue(
+      reply(202, { data: { status: 'processing' } }),
+    )
+    vi.mocked(api.v1CompanySicalaFilesState).mockResolvedValue(
+      reply(200, { data: { status: 'ready' } }),
+    )
+    vi.mocked(stream.streamSicala).mockResolvedValue({ status: 200 })
+
+    const input = panel().querySelector('[data-test="sicala-file-input"]') as HTMLInputElement
+    Object.defineProperty(input, 'files', {
+      value: [new File(['%PDF-1.4'], 'treatment.pdf', { type: 'application/pdf' })],
+    })
+    input.dispatchEvent(new Event('change'))
+    await flushPromises()
+
+    expect(api.v1CompanySicalaFilesUpload).toHaveBeenCalledWith('c1', {
+      contentType: 'application/pdf',
+      sizeBytes: 8,
+      name: 'treatment.pdf',
+    })
+    expect(panel().querySelector('[data-test="sicala-file-ready"]')?.textContent).toContain(
+      'treatment.pdf',
+    )
+    expect(panel().querySelector('[data-test="sicala-files"]')?.textContent).toContain(
+      'Only you see these files.',
+    )
+    await expectNoA11yViolations(panel())
+
+    const textarea = panel().querySelector('[data-test="sicala-input"]') as HTMLTextAreaElement
+    textarea.value = 'Summarise it'
+    textarea.dispatchEvent(new Event('input'))
+    textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await flushPromises()
+    expect(vi.mocked(stream.streamSicala).mock.calls[0]![1]).toMatchObject({
+      text: 'Summarise it',
+      fileIds: ['f1'],
+    })
+    expect(panel().querySelector('[data-test="sicala-files"]')).toBeNull()
   })
 
   // P2-03 walk fix W4 (TD-057): replies are formatted, and a reply's HTML stays text.

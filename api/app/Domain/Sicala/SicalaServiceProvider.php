@@ -2,8 +2,10 @@
 
 namespace App\Domain\Sicala;
 
+use App\Domain\Platform\Services\Files;
 use App\Domain\Sicala\Console\PricesCommand;
 use App\Domain\Sicala\Console\PruneConversationsCommand;
+use App\Domain\Sicala\Conversations\ChatFiles;
 use App\Domain\Sicala\Provider\AnthropicProvider;
 use App\Domain\Sicala\Provider\FakeProvider;
 use App\Domain\Sicala\Provider\ModelProvider;
@@ -38,6 +40,12 @@ final class SicalaServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // P2-06 C-S5 (D-C3): chat files in Platform's files. Ready needs nothing; prune keeps a file
+        // while a conversation links it.
+        $files = $this->app->make(Files::class);
+        $files->onReady(ChatFiles::COLLECTION, fn () => null);
+        $files->referencedBy(ChatFiles::COLLECTION, fn (array $fileIds): array => ChatFiles::referenced(array_values(array_filter($fileIds, 'is_string'))));
+
         // Per person (P6 = A): 10 messages a minute and 200 a day; confirm and reject count.
         RateLimiter::for('sicala', function (Request $request): array {
             $user = $request->user()?->getAuthIdentifier();

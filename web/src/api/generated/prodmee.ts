@@ -257,6 +257,58 @@ export interface CannotDisableSelf {
   messageKey: string
 }
 
+export interface ChatFileResource {
+  id: string
+  /** @nullable */
+  name: string | null
+  mimeType: string
+  /** @nullable */
+  sizeBytes: number | null
+  /** @nullable */
+  pages: number | null
+  status: string
+  /** @nullable */
+  reading: string | null
+  filed: boolean
+  /** @nullable */
+  removedOn: string | null
+}
+
+export type ChatFileUploadRequestContentType =
+  (typeof ChatFileUploadRequestContentType)[keyof typeof ChatFileUploadRequestContentType]
+
+export const ChatFileUploadRequestContentType = {
+  'application/pdf': 'application/pdf',
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'application/vndopenxmlformats-officedocumentwordprocessingmldocument':
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vndopenxmlformats-officedocumentspreadsheetmlsheet':
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vndopenxmlformats-officedocumentpresentationmlpresentation':
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vndapplekeynote': 'application/vnd.apple.keynote',
+  'text/csv': 'text/csv',
+} as const
+
+/**
+ * A file dropped into a company Sícala conversation (P2-06 C-S5, D-C3): its type, size and name.
+ */
+export interface ChatFileUploadRequest {
+  contentType: ChatFileUploadRequestContentType
+  /**
+   * @minimum 1
+   * @maximum 52428800
+   */
+  sizeBytes: number
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  name?: string | null
+}
+
 /**
  * Tick or untick an item: the value wanted, never "flip" (P2-01, D7). The item key in the address
  * must be one of the 27 (422 on `itemKey` otherwise).
@@ -1970,6 +2022,11 @@ export interface SendMessageRequest {
    * @maxItems 5
    */
   documentIds?: string[]
+  /**
+   * P2-06 C-S5 (D-C3): files of this conversation (company conversations), at most five.
+   * @maxItems 5
+   */
+  fileIds?: string[]
 }
 
 /**
@@ -3833,6 +3890,217 @@ export type V1BuyersDestroy409Error = {
 
 export type V1BuyersDestroy409 = {
   error: V1BuyersDestroy409Error
+}
+
+export type V1CompanySicalaFilesIndex200 = {
+  data: ChatFileResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaFilesIndex403ErrorCode =
+  (typeof V1CompanySicalaFilesIndex403ErrorCode)[keyof typeof V1CompanySicalaFilesIndex403ErrorCode]
+
+export const V1CompanySicalaFilesIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaFilesIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaFilesIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaFilesIndex403 = {
+  error: V1CompanySicalaFilesIndex403Error
+}
+
+export type V1CompanySicalaFilesUpload201 = {
+  data: UploadTicketResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaFilesUpload403ErrorCode =
+  (typeof V1CompanySicalaFilesUpload403ErrorCode)[keyof typeof V1CompanySicalaFilesUpload403ErrorCode]
+
+export const V1CompanySicalaFilesUpload403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaFilesUpload403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaFilesUpload403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaFilesUpload403 = {
+  error: V1CompanySicalaFilesUpload403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaFilesUpload429ErrorCode =
+  (typeof V1CompanySicalaFilesUpload429ErrorCode)[keyof typeof V1CompanySicalaFilesUpload429ErrorCode]
+
+export const V1CompanySicalaFilesUpload429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1CompanySicalaFilesUpload429Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaFilesUpload429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaFilesUpload429 = {
+  error: V1CompanySicalaFilesUpload429Error
+}
+
+export type V1CompanySicalaFilesConfirm202 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaFilesConfirm403ErrorCode =
+  (typeof V1CompanySicalaFilesConfirm403ErrorCode)[keyof typeof V1CompanySicalaFilesConfirm403ErrorCode]
+
+export const V1CompanySicalaFilesConfirm403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaFilesConfirm403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaFilesConfirm403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaFilesConfirm403 = {
+  error: V1CompanySicalaFilesConfirm403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaFilesConfirm404ErrorCode =
+  (typeof V1CompanySicalaFilesConfirm404ErrorCode)[keyof typeof V1CompanySicalaFilesConfirm404ErrorCode]
+
+export const V1CompanySicalaFilesConfirm404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1CompanySicalaFilesConfirm404Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaFilesConfirm404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaFilesConfirm404 = {
+  error: V1CompanySicalaFilesConfirm404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaFilesConfirm409ErrorCode =
+  (typeof V1CompanySicalaFilesConfirm409ErrorCode)[keyof typeof V1CompanySicalaFilesConfirm409ErrorCode]
+
+export const V1CompanySicalaFilesConfirm409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+} as const
+
+export type V1CompanySicalaFilesConfirm409Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaFilesConfirm409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaFilesConfirm409 = {
+  error: V1CompanySicalaFilesConfirm409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaFilesConfirm422ErrorCode =
+  (typeof V1CompanySicalaFilesConfirm422ErrorCode)[keyof typeof V1CompanySicalaFilesConfirm422ErrorCode]
+
+export const V1CompanySicalaFilesConfirm422ErrorCode = {
+  upload_missing: 'upload_missing',
+  upload_too_large: 'upload_too_large',
+  upload_wrong_type: 'upload_wrong_type',
+} as const
+
+export type V1CompanySicalaFilesConfirm422Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaFilesConfirm422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaFilesConfirm422 = {
+  error: V1CompanySicalaFilesConfirm422Error
+}
+
+export type V1CompanySicalaFilesState200 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaFilesState403ErrorCode =
+  (typeof V1CompanySicalaFilesState403ErrorCode)[keyof typeof V1CompanySicalaFilesState403ErrorCode]
+
+export const V1CompanySicalaFilesState403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaFilesState403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaFilesState403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaFilesState403 = {
+  error: V1CompanySicalaFilesState403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaFilesState404ErrorCode =
+  (typeof V1CompanySicalaFilesState404ErrorCode)[keyof typeof V1CompanySicalaFilesState404ErrorCode]
+
+export const V1CompanySicalaFilesState404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1CompanySicalaFilesState404Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaFilesState404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaFilesState404 = {
+  error: V1CompanySicalaFilesState404Error
 }
 
 export type V1AdminCompaniesIndexParams = {
@@ -12074,6 +12342,258 @@ export const v1BuyersDestroy = async (
     ...options,
     method: 'DELETE',
   })
+}
+
+export type v1CompanySicalaFilesIndexResponse200 = {
+  data: V1CompanySicalaFilesIndex200
+  status: 200
+}
+
+export type v1CompanySicalaFilesIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaFilesIndexResponse403 = {
+  data: V1CompanySicalaFilesIndex403
+  status: 403
+}
+
+export type v1CompanySicalaFilesIndexResponseSuccess = v1CompanySicalaFilesIndexResponse200 & {
+  headers: Headers
+}
+export type v1CompanySicalaFilesIndexResponseError = (
+  v1CompanySicalaFilesIndexResponse401 | v1CompanySicalaFilesIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaFilesIndexResponse =
+  v1CompanySicalaFilesIndexResponseSuccess | v1CompanySicalaFilesIndexResponseError
+
+export const getV1CompanySicalaFilesIndexUrl = (conversation: string) => {
+  return `/api/v1/company/sicala/conversations/${conversation}/files`
+}
+
+/**
+ * @summary The conversation's files, newest first
+ */
+export const v1CompanySicalaFilesIndex = async (
+  conversation: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaFilesIndexResponse> => {
+  return apiFetch<v1CompanySicalaFilesIndexResponse>(
+    getV1CompanySicalaFilesIndexUrl(conversation),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1CompanySicalaFilesUploadResponse201 = {
+  data: V1CompanySicalaFilesUpload201
+  status: 201
+}
+
+export type v1CompanySicalaFilesUploadResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaFilesUploadResponse403 = {
+  data: V1CompanySicalaFilesUpload403
+  status: 403
+}
+
+export type v1CompanySicalaFilesUploadResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanySicalaFilesUploadResponse429 = {
+  data: V1CompanySicalaFilesUpload429
+  status: 429
+}
+
+export type v1CompanySicalaFilesUploadResponseSuccess = v1CompanySicalaFilesUploadResponse201 & {
+  headers: Headers
+}
+export type v1CompanySicalaFilesUploadResponseError = (
+  | v1CompanySicalaFilesUploadResponse401
+  | v1CompanySicalaFilesUploadResponse403
+  | v1CompanySicalaFilesUploadResponse422
+  | v1CompanySicalaFilesUploadResponse429
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaFilesUploadResponse =
+  v1CompanySicalaFilesUploadResponseSuccess | v1CompanySicalaFilesUploadResponseError
+
+export const getV1CompanySicalaFilesUploadUrl = (conversation: string) => {
+  return `/api/v1/company/sicala/conversations/${conversation}/files`
+}
+
+/**
+ * @summary Ask to upload a file into the conversation. Post `fields` and then the file to `url`, then confirm
+ */
+export const v1CompanySicalaFilesUpload = async (
+  conversation: string,
+  chatFileUploadRequest: ChatFileUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaFilesUploadResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanySicalaFilesUploadResponse>(
+    getV1CompanySicalaFilesUploadUrl(conversation),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(chatFileUploadRequest),
+    },
+  )
+}
+
+export type v1CompanySicalaFilesConfirmResponse202 = {
+  data: V1CompanySicalaFilesConfirm202
+  status: 202
+}
+
+export type v1CompanySicalaFilesConfirmResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaFilesConfirmResponse403 = {
+  data: V1CompanySicalaFilesConfirm403
+  status: 403
+}
+
+export type v1CompanySicalaFilesConfirmResponse404 = {
+  data: V1CompanySicalaFilesConfirm404
+  status: 404
+}
+
+export type v1CompanySicalaFilesConfirmResponse409 = {
+  data: V1CompanySicalaFilesConfirm409
+  status: 409
+}
+
+export type v1CompanySicalaFilesConfirmResponse422 = {
+  data: V1CompanySicalaFilesConfirm422
+  status: 422
+}
+
+export type v1CompanySicalaFilesConfirmResponseSuccess = v1CompanySicalaFilesConfirmResponse202 & {
+  headers: Headers
+}
+export type v1CompanySicalaFilesConfirmResponseError = (
+  | v1CompanySicalaFilesConfirmResponse401
+  | v1CompanySicalaFilesConfirmResponse403
+  | v1CompanySicalaFilesConfirmResponse404
+  | v1CompanySicalaFilesConfirmResponse409
+  | v1CompanySicalaFilesConfirmResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaFilesConfirmResponse =
+  v1CompanySicalaFilesConfirmResponseSuccess | v1CompanySicalaFilesConfirmResponseError
+
+export const getV1CompanySicalaFilesConfirmUrl = (conversation: string, upload: string) => {
+  return `/api/v1/company/sicala/conversations/${conversation}/files/${upload}/confirm`
+}
+
+/**
+ * @summary Confirm the file reached storage: it is checked and linked to the conversation, then processed;
+poll it until `ready` (or `rejected`)
+ */
+export const v1CompanySicalaFilesConfirm = async (
+  conversation: string,
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaFilesConfirmResponse> => {
+  return apiFetch<v1CompanySicalaFilesConfirmResponse>(
+    getV1CompanySicalaFilesConfirmUrl(conversation, upload),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
+export type v1CompanySicalaFilesStateResponse200 = {
+  data: V1CompanySicalaFilesState200
+  status: 200
+}
+
+export type v1CompanySicalaFilesStateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaFilesStateResponse403 = {
+  data: V1CompanySicalaFilesState403
+  status: 403
+}
+
+export type v1CompanySicalaFilesStateResponse404 = {
+  data: V1CompanySicalaFilesState404
+  status: 404
+}
+
+export type v1CompanySicalaFilesStateResponseSuccess = v1CompanySicalaFilesStateResponse200 & {
+  headers: Headers
+}
+export type v1CompanySicalaFilesStateResponseError = (
+  | v1CompanySicalaFilesStateResponse401
+  | v1CompanySicalaFilesStateResponse403
+  | v1CompanySicalaFilesStateResponse404
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaFilesStateResponse =
+  v1CompanySicalaFilesStateResponseSuccess | v1CompanySicalaFilesStateResponseError
+
+export const getV1CompanySicalaFilesStateUrl = (conversation: string, upload: string) => {
+  return `/api/v1/company/sicala/conversations/${conversation}/files/${upload}`
+}
+
+/**
+ * @summary Where your file upload stands: pending, processing, ready or rejected (with the reason)
+ */
+export const v1CompanySicalaFilesState = async (
+  conversation: string,
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaFilesStateResponse> => {
+  return apiFetch<v1CompanySicalaFilesStateResponse>(
+    getV1CompanySicalaFilesStateUrl(conversation, upload),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
 }
 
 export type v1AdminCompaniesIndexResponse200 = {

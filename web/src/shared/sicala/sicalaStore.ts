@@ -8,6 +8,9 @@ import {
   v1CompanySicalaConversationsStore,
   v1CompanySicalaConversationsUpdate,
   v1CompanySicalaDocumentsEstimate,
+  v1CompanySicalaFilesConfirm,
+  v1CompanySicalaFilesState,
+  v1CompanySicalaFilesUpload,
   v1CompanySicalaStatus,
   v1MeSicalaConversationsDestroy,
   v1MeSicalaConversationsIndex,
@@ -22,6 +25,7 @@ import {
 import { errorCode } from '@/api/errors'
 import { streamSicala, type SicalaEvent } from '@/api/sicalaStream'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import { uploadToStorage } from '@/api/storage'
 
 /*
  * Sícala (P1-06, D8, D12, C7). Company conversations when a company is chosen, personal ones
@@ -133,6 +137,7 @@ export const useSicalaStore = defineStore('sicala', () => {
 
   function newConversation(): void {
     conversationId.value = null
+    chatFiles.value = []
     items.value = []
     live.value = null
     error.value = null
@@ -242,6 +247,9 @@ export const useSicalaStore = defineStore('sicala', () => {
     const documents = attached.value
     const project = documents[0]?.projectId ?? projectId
     attached.value = []
+    // P2-06 C-S5: files dropped into this conversation, ready ones only.
+    const files = chatFiles.value.filter((f) => f.status === 'ready')
+    chatFiles.value = chatFiles.value.filter((f) => f.status !== 'ready')
     items.value = [
       ...items.value,
       {
@@ -250,7 +258,7 @@ export const useSicalaStore = defineStore('sicala', () => {
         text: trimmed,
         createdAt: new Date().toISOString(),
         toolRuns: [],
-        documents: documents.map((d) => ({ id: d.id, name: d.name })),
+        documents: [...documents, ...files].map((d) => ({ id: d.id, name: d.name })),
       },
     ]
     await stream(`${base.value}/conversations/${id}/messages`, {
@@ -258,8 +266,62 @@ export const useSicalaStore = defineStore('sicala', () => {
       screen,
       ...(project ? { projectId: project } : {}),
       ...(documents.length ? { documentIds: documents.map((d) => d.id) } : {}),
+      ...(files.length ? { fileIds: files.map((f) => f.id) } : {}),
     })
     void loadConversations()
+  }
+
+  /*
+   * P2-06 C-S5 (D-C3, QC1 = A, QC2 = B): files dropped into a company conversation (the paperclip).
+   * Each goes up through the same checks as a project document, then waits until it is ready; it
+   * is sent with the next message, private to the person until filed into a project.
+   */
+  interface ChatFile {
+    id: string
+    name: string
+    status: 'uploading' | 'ready' | 'rejected'
+  }
+  const chatFiles = ref<ChatFile[]>([])
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+  async function dropFile(file: File): Promise<boolean> {
+    if (!companyId.value) return false
+    const id = await ensureConversation()
+    if (!id) return false
+    const ticket = await v1CompanySicalaFilesUpload(id, {
+      contentType: file.type as never,
+      sizeBytes: file.size,
+      name: file.name,
+    })
+    if (ticket.status !== 201) return false
+    const entry: ChatFile = { id: ticket.data.data.id, name: file.name, status: 'uploading' }
+    chatFiles.value = [...chatFiles.value, entry]
+    try {
+      await uploadToStorage(ticket.data.data, file)
+      const confirmed = await v1CompanySicalaFilesConfirm(id, entry.id)
+      if (confirmed.status !== 202) throw new Error('confirm')
+      for (let i = 0; i < 60; i++) {
+        const state = await v1CompanySicalaFilesState(id, entry.id)
+        const status = state.status === 200 ? state.data.data.status : 'rejected'
+        if (status === 'ready' || status === 'rejected') {
+          setFileStatus(entry.id, status)
+          return status === 'ready'
+        }
+        await wait(1000)
+      }
+    } catch {
+      // Refused or lost: shown as such; the person can try again.
+    }
+    setFileStatus(entry.id, 'rejected')
+    return false
+  }
+
+  function setFileStatus(id: string, status: ChatFile['status']): void {
+    chatFiles.value = chatFiles.value.map((f) => (f.id === id ? { ...f, status } : f))
+  }
+
+  function removeFile(id: string): void {
+    chatFiles.value = chatFiles.value.filter((f) => f.id !== id)
   }
 
   async function decide(runId: string, confirm: boolean): Promise<void> {
@@ -337,6 +399,9 @@ export const useSicalaStore = defineStore('sicala', () => {
     error,
     unseen,
     attached,
+    chatFiles,
+    dropFile,
+    removeFile,
     costNote,
     notSent,
     cut,

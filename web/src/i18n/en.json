@@ -634,7 +634,8 @@
       "add_project_comment": "comment on a project",
       "add_project_link": "add a link",
       "add_project_people": "put someone on projects",
-      "remove_project_person": "take someone off a project"
+      "remove_project_person": "take someone off a project",
+      "place_file": "file a document"
     },
     "reasons": {
       "person": "rejected",
@@ -778,7 +779,9 @@
       "url": "Address",
       "label": "Label",
       "person": "Person",
-      "projects": "Projects"
+      "projects": "Projects",
+      "file": "File",
+      "collection": "Into"
     },
     "tools": {
       "get_my_profile": "Read your profile",
@@ -792,7 +795,8 @@
       "add_project_comment": "Comment on a project",
       "add_project_link": "Add a link",
       "add_project_people": "Put a person on projects",
-      "remove_project_person": "Take a person off a project"
+      "remove_project_person": "Take a person off a project",
+      "place_file": "File a document"
     },
     "runStatus": {
       "executed": "done",
@@ -840,6 +844,14 @@
     },
     "cost": {
       "note": "Reading these documents costs about {first} for this message, then about {cached} for each next one."
+    },
+    "files": {
+      "title": "Files in this conversation",
+      "attach": "Attach a file",
+      "private": "Only you see these files. A file is removed after 30 days unless Sícala files it into a project.",
+      "uploading": "uploading…",
+      "rejected": "refused",
+      "remove": "Remove {name}"
     }
   },
   "sicalaSettings": {

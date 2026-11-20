@@ -19,7 +19,7 @@ final class Attachments
 {
     public const TYPE = 'prodmee_document';
 
-    public function __construct(private readonly ProjectDocuments $documents, private readonly DocumentBlocks $blocks) {}
+    public function __construct(private readonly ProjectDocuments $documents, private readonly DocumentBlocks $blocks, private readonly ChatFiles $chatFiles) {}
 
     /**
      * The reference blocks for a new message, or a 422 when one cannot be read by this person.
@@ -72,7 +72,8 @@ final class Attachments
             }
             foreach ($messages[$i]['content'] as $block) {
                 if (($block['type'] ?? null) === self::TYPE && is_string($block['document_id'] ?? null) && ! isset($order[$block['document_id']])) {
-                    $order[$block['document_id']] = ['project' => self::str($block['project_id'] ?? null), 'name' => self::str($block['name'] ?? null), 'message' => $i];
+                    // P2-06 C-S5: a chat file names its conversation instead of a project.
+                    $order[$block['document_id']] = ['project' => self::str($block['project_id'] ?? null), 'chat' => self::str($block['chat_conversation_id'] ?? null), 'name' => self::str($block['name'] ?? null), 'message' => $i];
                 }
             }
         }
@@ -81,12 +82,22 @@ final class Attachments
         }
 
         $byProject = [];
+        $byChat = [];
         foreach ($order as $id => $ref) {
-            $byProject[$ref['project']][] = (string) $id;
+            if ($ref['chat'] !== '') {
+                $byChat[$ref['chat']][] = (string) $id;
+            } else {
+                $byProject[$ref['project']][] = (string) $id;
+            }
         }
         $readable = [];
         foreach ($byProject as $projectId => $ids) {
-            foreach ($this->documents->readable($projectId, $ids) ?? [] as $doc) {
+            foreach ($this->documents->readable((string) $projectId, $ids) ?? [] as $doc) {
+                $readable[$doc['id']] = $doc;
+            }
+        }
+        foreach ($byChat as $conversationId => $ids) {
+            foreach ($this->chatFiles->readable((string) $conversationId, $ids) as $doc) {
                 $readable[$doc['id']] = $doc;
             }
         }

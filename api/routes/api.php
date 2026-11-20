@@ -15,6 +15,7 @@ use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
 use App\Domain\Identity\Http\Controllers\SignInsController;
 use App\Domain\Platform\Http\Controllers\NotificationsController;
 use App\Domain\Platform\Http\Controllers\StorageController;
+use App\Domain\Sicala\Http\Controllers\ChatFilesController;
 use App\Domain\Sicala\Http\Controllers\CompanyKeyController;
 use App\Domain\Sicala\Http\Controllers\ConversationsController;
 use App\Domain\Sicala\Http\Controllers\StatusController;
@@ -151,6 +152,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/sicala', StatusController::class)->name('sicala.status');
         // P2-06 C-S4 (QC10 = A): the cost of reading documents, before a large read.
         Route::post('/sicala/documents/estimate', [ConversationsController::class, 'estimate'])->name('sicala.documents.estimate');
+        // P2-06 C-S5 (D-C3): files dropped into a company conversation, private to its owner.
+        Route::get('/sicala/conversations/{conversation}/files', [ChatFilesController::class, 'index'])->name('sicala.files.index');
+        Route::post('/sicala/conversations/{conversation}/files', [ChatFilesController::class, 'upload'])->name('sicala.files.upload');
+        Route::post('/sicala/conversations/{conversation}/files/{upload}/confirm', [ChatFilesController::class, 'confirm'])->whereUuid('upload')->name('sicala.files.confirm');
+        Route::get('/sicala/conversations/{conversation}/files/{upload}', [ChatFilesController::class, 'state'])->whereUuid('upload')->name('sicala.files.state');
         Route::get('/sicala/conversations', [ConversationsController::class, 'index'])->name('sicala.conversations.index');
         Route::post('/sicala/conversations', [ConversationsController::class, 'store'])->name('sicala.conversations.store');
         Route::get('/sicala/conversations/{conversation}', [ConversationsController::class, 'show'])->name('sicala.conversations.show');

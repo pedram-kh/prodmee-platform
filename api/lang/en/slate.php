@@ -9,6 +9,22 @@ return [
     // P2-06 C-S2: words on Sícala's cards and the project's origin.
     'card' => ['done' => 'Done', 'pending' => 'Pending'],
     'origin' => ['internal' => 'Internal', 'external' => 'External'],
+    // P2-06 C-S5: a project document collection's name on Sícala's cards.
+    'collections' => [
+        'pitch_deck' => 'Pitch deck',
+        'scripts' => 'Scripts',
+        'bible' => 'Series bible',
+        'budget' => 'Budget',
+        'general' => 'Files',
+        'prepro_breakdown' => 'Script breakdown',
+        'prepro_schedule' => 'Schedule',
+        'prepro_permits' => 'Permits and releases',
+        'prepro_contracts' => 'Contracts and insurance',
+        'dailies' => 'Daily reports',
+        'shooting_plans' => 'Shooting plans',
+        'post' => 'Post-production',
+        'delivery' => 'Delivery',
+    ],
     'stage' => [
         'idea' => 'Idea',
         'development' => 'Development',

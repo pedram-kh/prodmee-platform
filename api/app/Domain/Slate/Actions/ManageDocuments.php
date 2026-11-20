@@ -4,6 +4,7 @@ namespace App\Domain\Slate\Actions;
 
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
+use App\Domain\Platform\Services\DocumentFacts;
 use App\Domain\Platform\Services\Files;
 use App\Domain\Platform\Services\UploadState;
 use App\Domain\Platform\Services\UploadTicket;
@@ -70,6 +71,52 @@ final class ManageDocuments
             $this->activity->company(ActivityEvent::ProjectDocumentAdded, $actorId, 'project', $project->id, ['collection' => $collection]);
 
             return $state;
+        });
+    }
+
+    /**
+     * P2-06 C-S5 (DC-4, place_file): why a file of this type cannot go into the collection now
+     * (`project_archived`, `wrong_type`, `collection_full`), or null.
+     */
+    public function placeRefusal(Project $project, string $collection, string $type): ?string
+    {
+        /** @var array<string, list<string>> $collections */
+        $collections = config('prodmee.slate.documents.collections');
+
+        return match (true) {
+            $project->trashed() => 'project_archived',
+            ! in_array($type, $collections[$collection] ?? [], true) || in_array($type, $this->files->videoTypes(), true) => 'wrong_type',
+            $this->documents->count($project, $collection) >= self::limit($collection) => 'collection_full',
+            default => null,
+        };
+    }
+
+    /**
+     * P2-06 C-S5 (DC-4): a ready document of another collection (a Sícala chat file) placed into
+     * the project's collection as a new file of the current company, copied server side (processed
+     * again when it comes from another company: a partner's chat file, inside S7). The new link's id.
+     */
+    public function place(Project $project, string $collection, DocumentFacts $source, ?string $label, string $actorId): string
+    {
+        $this->live($project);
+        $this->accepts($collection, $source->mimeType);
+
+        return DB::transaction(function () use ($project, $collection, $source, $label, $actorId): string {
+            $this->room($project, $collection);
+            $fileId = $this->files->copyDocument($source, ProjectDocuments::FILES, $actorId);
+            $position = ProjectDocument::query()->withTrashed()->where('project_id', $project->id)->where('collection', $collection)->max('position');
+            $document = ProjectDocument::query()->create([
+                'project_id' => $project->id,
+                'file_id' => $fileId,
+                'collection' => $collection,
+                'label' => self::label($label ?? $source->originalName),
+                'position' => (is_numeric($position) ? (int) $position : 0) + 1,
+                'added_by' => $actorId,
+                'added_as_company_id' => $this->current->partnerGrant()?->partnerCompanyId,
+            ]);
+            $this->activity->company(ActivityEvent::ProjectDocumentAdded, $actorId, 'project', $project->id, ['collection' => $collection]);
+
+            return $document->id;
         });
     }
 

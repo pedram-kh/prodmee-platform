@@ -3,6 +3,7 @@
 namespace App\Domain\Platform\Services;
 
 use App\Domain\Platform\Actions\ConfirmUpload;
+use App\Domain\Platform\Actions\CopyDocument;
 use App\Domain\Platform\Actions\FileRows;
 use App\Domain\Platform\Actions\RequestUpload;
 use App\Domain\Platform\Actions\VideoUpload;
@@ -152,6 +153,16 @@ final class Files
     public function imageUrlsOfReadyFile(string $collection, string $ownerId, string $fileId): ImageUrls
     {
         return $this->urlsForKey(UserFile::baseKey($this->collections->get($collection)->owner, $ownerId, $fileId));
+    }
+
+    /**
+     * P2-06 C-S5 (DC-4): a ready document copied into a new file of the current company in
+     * $collection (verified and ready at once within a company; processed again across companies).
+     * The new file's id.
+     */
+    public function copyDocument(DocumentFacts $source, string $collection, string $actorId): string
+    {
+        return app(CopyDocument::class)($source, $this->collections->get($collection), $actorId)->id;
     }
 
     /** Soft-deletes a file (STANDARDS §2.5); files:prune removes its objects later (C2). */
@@ -305,6 +316,7 @@ final class Files
                 $int('text_chars'),
                 is_array($meta['pages_without_text'] ?? null) ? array_values(array_filter($meta['pages_without_text'], 'is_int')) : [],
                 self::transcription($meta['transcription'] ?? null),
+                $file->checksum,
             );
         }
 

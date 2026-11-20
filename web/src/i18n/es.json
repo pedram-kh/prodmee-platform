@@ -634,7 +634,8 @@
       "add_project_comment": "comentar en un proyecto",
       "add_project_link": "añadir un enlace",
       "add_project_people": "añadir a alguien a proyectos",
-      "remove_project_person": "quitar a alguien de un proyecto"
+      "remove_project_person": "quitar a alguien de un proyecto",
+      "place_file": "archivar un documento"
     },
     "reasons": {
       "person": "rechazado",
@@ -778,7 +779,9 @@
       "url": "Dirección",
       "label": "Etiqueta",
       "person": "Persona",
-      "projects": "Proyectos"
+      "projects": "Proyectos",
+      "file": "Archivo",
+      "collection": "En"
     },
     "tools": {
       "get_my_profile": "Leer tu perfil",
@@ -792,7 +795,8 @@
       "add_project_comment": "Comentar en un proyecto",
       "add_project_link": "Añadir un enlace",
       "add_project_people": "Añadir a una persona a proyectos",
-      "remove_project_person": "Quitar a una persona de un proyecto"
+      "remove_project_person": "Quitar a una persona de un proyecto",
+      "place_file": "Archivar un documento"
     },
     "runStatus": {
       "executed": "hecho",
@@ -840,6 +844,14 @@
     },
     "cost": {
       "note": "Leer estos documentos cuesta unos {first} en este mensaje y luego unos {cached} en cada uno de los siguientes."
+    },
+    "files": {
+      "title": "Archivos de esta conversación",
+      "attach": "Adjuntar un archivo",
+      "private": "Solo tú ves estos archivos. Se eliminan a los 30 días salvo que Sícala los archive en un proyecto.",
+      "uploading": "subiendo…",
+      "rejected": "rechazado",
+      "remove": "Quitar {name}"
     }
   },
   "sicalaSettings": {

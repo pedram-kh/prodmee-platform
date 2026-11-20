@@ -15,7 +15,14 @@ final readonly class ToolContext
         public string $userId,
         public ?string $companyId,
         public ?string $role,
+        /** P2-06 C-S5: the conversation the call comes from (place_file reads its files only). */
+        public ?string $conversationId = null,
     ) {}
+
+    public function inConversation(string $conversationId): self
+    {
+        return new self($this->user, $this->userId, $this->companyId, $this->role, $conversationId);
+    }
 
     public function door(): string
     {

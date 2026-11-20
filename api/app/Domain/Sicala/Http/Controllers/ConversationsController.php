@@ -3,6 +3,7 @@
 namespace App\Domain\Sicala\Http\Controllers;
 
 use App\Domain\Sicala\Conversations\Attachments;
+use App\Domain\Sicala\Conversations\ChatFiles;
 use App\Domain\Sicala\Conversations\Conversations;
 use App\Domain\Sicala\Conversations\ToolRuns;
 use App\Domain\Sicala\Conversations\Transcript;
@@ -47,6 +48,7 @@ final class ConversationsController extends Controller
         private readonly TurnRunner $turns,
         private readonly Transcript $transcript,
         private readonly Attachments $attachments,
+        private readonly ChatFiles $chatFiles,
     ) {}
 
     /**
@@ -147,6 +149,11 @@ final class ConversationsController extends Controller
         $projectId = $request->projectId();
         // P2-03 (D11): checked before the conversation is locked, so a refusal leaves it as it was.
         $documents = $projectId !== null && $request->documentIds() !== [] && $scope->isCompany() ? $this->attachments->references($projectId, $request->documentIds()) : [];
+        // P2-06 C-S5: files of this conversation, the owner's own (company conversations only).
+        if ($request->fileIds() !== [] && $scope->isCompany()) {
+            $documents = [...$documents, ...$this->chatFiles->references($found, $request->fileIds())];
+        }
+        $context = $context->inConversation($found->id);
         $key = $this->turns->prepare($scope, $found, [ConversationStatus::Idle, ConversationStatus::AwaitingConfirmation]);
 
         return SicalaStream::response(fn (Emitter $out) => $this->turns->send($scope, $context, $found, $text, $screen, $key, $out, $projectId, $documents));
@@ -180,6 +187,7 @@ final class ConversationsController extends Controller
             throw new ProposalClosed;
         }
         $conversation = $this->conversations->find($scope, $run->conversation_id);
+        $context = $context->inConversation($conversation->id);
         $key = $this->turns->prepare($scope, $conversation, [ConversationStatus::AwaitingConfirmation]);
         try {
             // C1: the stored proposal only; nothing from this request reaches the tool.

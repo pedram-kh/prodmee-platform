@@ -10,7 +10,17 @@ import {
   DialogRoot,
   DialogTitle,
 } from 'reka-ui'
-import { Check, FileText, History, Pencil, Plus, Trash2, X, TriangleAlert } from '@lucide/vue'
+import {
+  Check,
+  FileText,
+  History,
+  Paperclip,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+  TriangleAlert,
+} from '@lucide/vue'
 
 import type { ToolRunResource, TranscriptItemResource } from '@/api/generated/prodmee'
 import { PmButton, PmIcon, PmNotice } from '@/shared/design-system'
@@ -20,6 +30,7 @@ import ProposalCard from './ProposalCard.vue'
 import SicalaOrb from './SicalaOrb.vue'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
 import { useSicalaStore } from './sicalaStore'
+import { useCompanyStore } from '@/shared/company/companyStore'
 import { formatReply } from './formatReply'
 import { documentCut, documentReason } from './documentReason'
 import { usd } from './usd'
@@ -34,6 +45,26 @@ import { usd } from './usd'
 const { t, locale } = useI18n()
 const route = useRoute()
 const sicala = useSicalaStore()
+const company = useCompanyStore()
+
+// P2-06 C-S5: the paperclip (company conversations). The types a project document takes, no video.
+const CHAT_FILE_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'text/csv',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+].join(',')
+const filePicker = ref<HTMLInputElement | null>(null)
+async function onFile(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (file) await sicala.dropFile(file)
+}
 const confirm = useConfirm()
 const isPhone = useIsPhone()
 const draft = ref('')
@@ -431,6 +462,36 @@ async function remove(id: string): Promise<void> {
             </button>
           </li>
         </ul>
+        <!-- P2-06 C-S5 (D-C3): files dropped into this conversation, private to the person. -->
+        <div
+          v-if="sicala.view === 'chat' && sicala.chatFiles.length"
+          class="sicala-panel__attached"
+          data-test="sicala-files"
+        >
+          <ul class="sicala-docs" :aria-label="t('sicala.files.title')">
+            <li
+              v-for="f in sicala.chatFiles"
+              :key="f.id"
+              class="sicala-doc"
+              :data-test="`sicala-file-${f.status}`"
+            >
+              <PmIcon :icon="Paperclip" />
+              <span class="sicala-doc__name">{{ f.name }}</span>
+              <span v-if="f.status !== 'ready'" class="sicala-doc__state">{{
+                t(`sicala.files.${f.status}`)
+              }}</span>
+              <button
+                type="button"
+                class="sicala-doc__remove"
+                :aria-label="t('sicala.files.remove', { name: f.name })"
+                @click="sicala.removeFile(f.id)"
+              >
+                <PmIcon :icon="X" />
+              </button>
+            </li>
+          </ul>
+          <p class="sicala-files__hint">{{ t('sicala.files.private') }}</p>
+        </div>
         <PmNotice
           v-if="sicala.view === 'chat' && sicala.attached.length && sicala.costNote"
           class="sicala-panel__notice"
@@ -459,6 +520,27 @@ async function remove(id: string): Promise<void> {
             data-test="sicala-input"
             @keydown="onKey"
           />
+          <template v-if="company.activeId">
+            <input
+              ref="filePicker"
+              type="file"
+              class="visually-hidden"
+              :accept="CHAT_FILE_TYPES"
+              tabindex="-1"
+              aria-hidden="true"
+              data-test="sicala-file-input"
+              @change="onFile"
+            />
+            <PmButton
+              variant="ghost"
+              :icon="Paperclip"
+              icon-only
+              :label="t('sicala.files.attach')"
+              :disabled="sicala.streaming"
+              data-test="sicala-attach"
+              @click="filePicker?.click()"
+            />
+          </template>
           <PmButton
             type="submit"
             variant="primary"
@@ -474,6 +556,16 @@ async function remove(id: string): Promise<void> {
 </template>
 
 <style>
+/* P2-06 C-S5: a chat file's state and the privacy line under the chips. */
+.sicala-doc__state {
+  color: var(--text3);
+  font-size: var(--fs-xs);
+}
+.sicala-files__hint {
+  margin: var(--sp-2) 0 0;
+  color: var(--text3);
+  font-size: var(--fs-xs);
+}
 /* P2-03: attached documents (chips above the input, and on the person's sent message). */
 .sicala-docs {
   display: flex;

@@ -23,6 +23,9 @@ final class SendMessageRequest extends FormRequest
             // P2-03 (D11, P12 = A): documents of that project to read, at most five a message.
             'documentIds' => ['sometimes', 'array', 'max:5'],
             'documentIds.*' => ['uuid'],
+            // P2-06 C-S5 (D-C3): files of this conversation (company conversations), at most five.
+            'fileIds' => ['sometimes', 'array', 'max:5'],
+            'fileIds.*' => ['uuid'],
         ];
     }
 
@@ -30,6 +33,14 @@ final class SendMessageRequest extends FormRequest
     public function documentIds(): array
     {
         $ids = $this->input('documentIds', []);
+
+        return is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
+    }
+
+    /** @return list<string> */
+    public function fileIds(): array
+    {
+        $ids = $this->input('fileIds', []);
 
         return is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
     }

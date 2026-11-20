@@ -141,11 +141,11 @@ test('sicala:prune removes conversations deleted over 30 days ago with their mes
 
     // Artisan::call runs at once (a PendingCommand would only run when destroyed, after the next one).
     expect(Artisan::call('sicala:prune', ['--dry-run' => true]))->toBe(0)
-        ->and(Artisan::output())->toContain('[dry-run] would remove 2 conversation(s).');
+        ->and(Artisan::output())->toContain('[dry-run] would remove 2 conversation(s) and 0 chat file(s).');
     expect(inCompany($company, fn () => CompanyConversation::withTrashed()->count()))->toBe(2);
 
     expect(Artisan::call('sicala:prune'))->toBe(0)
-        ->and(Artisan::output())->toContain('removed 2 conversation(s).');
+        ->and(Artisan::output())->toContain('removed 2 conversation(s) and 0 chat file(s).');
     expect(inCompany($company, fn () => CompanyConversation::withTrashed()->pluck('id')->all()))->toBe([$kept->id])
         ->and(inCompany($company, fn () => CompanyMessage::query()->where('conversation_id', $old->id)->count()))->toBe(0)
         ->and(UserConversation::withTrashed()->pluck('id')->all())->toBe([$recentAgain->id]);

@@ -157,8 +157,8 @@ test('company routes require the bearer token and X-Company, and document compan
     // P1-02: 10; P1-04: + 4 logo routes and the member profile; P1-05: + activity; P1-06: + 14 Sícala
     // (the paged usage calls added on Pedram's walk); P1-07: + leave the company; P2-02 half 2: + the
     // partner code (2), partner invitations (3) and leaving a partnership; P2-05: the company's storage;
-    // P2-06: Sícala's document cost estimate.
-    expect($companyOperations)->toBe(39);
+    // P2-06: Sícala's document cost estimate and a conversation's files (4).
+    expect($companyOperations)->toBe(43);
 });
 
 test('routes without X-Company do not declare the company scheme', function () {

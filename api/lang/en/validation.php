@@ -76,6 +76,8 @@ return [
         'now' => 'now',
         'documentIds.*' => 'document',
         'documentIds' => 'documents',
+        'fileIds.*' => 'file',
+        'fileIds' => 'files',
         'collection' => 'collection',
         'move' => 'move',
         // P2-01: projects and the Slate's lists.

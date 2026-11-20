@@ -1,0 +1,209 @@
+<?php
+
+use App\Domain\Identity\Models\User;
+use App\Domain\Platform\Models\CompanyActivity;
+use App\Domain\Platform\Models\CompanyFile;
+use App\Domain\Sicala\Conversations\ToolExecutor;
+use App\Domain\Sicala\Models\ConversationFile;
+use App\Domain\Slate\Models\ProjectDocument;
+use App\Domain\Tenancy\Models\Company;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+use function Pest\Laravel\getJson;
+use function Pest\Laravel\postJson;
+
+/*
+| P2-06 C-S5 (D-C3, QC1 = A, QC2 = B, DC-4; tenancy.md P2-06): files dropped into a company Sícala
+| conversation. Checked as uploads are; seen only by the conversation's owner; read by Sícala in a
+| message; filed into a project by place_file (copied and verified in the company; processed again
+| into a partner's shared project through S7); removed after 30 days if never filed.
+*/
+
+afterEach(function () {
+    clearStoragePrefixes('company-files/');
+    Carbon::setTestNow();
+});
+
+/**
+ * Upload $bytes into the conversation through the routes; the file's id.
+ *
+ * @param  array<string, string>  $h
+ */
+function chatUpload(array $h, string $conversation, string $bytes, string $type = 'application/pdf', string $name = 'notes.pdf'): string
+{
+    app('auth')->forgetGuards();
+    $ticket = postJson("/api/v1/company/sicala/conversations/{$conversation}/files", ['contentType' => $type, 'sizeBytes' => strlen($bytes), 'name' => $name], $h)->assertCreated();
+    /** @var array<string, string> $fields */
+    $fields = $ticket->json('data.fields');
+    expect(postUploadForm(jsonString($ticket, 'data.url'), $fields, $bytes, $type))->toBe(204);
+    app('auth')->forgetGuards();
+    $id = jsonString($ticket, 'data.id');
+    postJson("/api/v1/company/sicala/conversations/{$conversation}/files/{$id}/confirm", [], $h)->assertStatus(202);
+
+    return $id;
+}
+
+/**
+ * place_file as the confirm route runs it: checked again (with the conversation), then run.
+ *
+ * @param  array<string, mixed>  $input
+ * @return array<string, mixed>
+ */
+function placeFile(User $user, Company $company, string $conversation, array $input): array
+{
+    return asMemberOf($company, $user, function () use ($user, $company, $conversation, $input): array {
+        $context = toolContext($user, $company)->inConversation($conversation);
+        $executor = app(ToolExecutor::class);
+        $check = $executor->check('place_file', $input, $context);
+
+        return $check['ok'] ? $executor->run($check['tool'], $check['arguments'], $context) + ['summary' => $check['tool']->summary($check['arguments'], $context)] : $check;
+    });
+}
+
+test('a file dropped into a conversation is checked and listed for its owner only; 30 days to file it', function () {
+    sicalaReady();
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'member');
+    $olga = memberOf($acme, 'owner');
+    $h = actingInCompany($ana, $acme);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+
+    $id = chatUpload($h, $conversation, pdfWithPages([pageText(1)]));
+
+    app('auth')->forgetGuards();
+    expect(getJson("/api/v1/company/sicala/conversations/{$conversation}/files", $h)->assertOk()->json('data'))->toBe([[
+        'id' => $id, 'name' => 'notes.pdf', 'mimeType' => 'application/pdf', 'sizeBytes' => strlen(pdfWithPages([pageText(1)])), 'pages' => 1,
+        'status' => 'ready', 'reading' => 'text', 'filed' => false, 'removedOn' => now()->addDays(30)->toDateString(),
+    ]]);
+    // Another member of the same company: the conversation is not theirs (404 everywhere).
+    app('auth')->forgetGuards();
+    getJson("/api/v1/company/sicala/conversations/{$conversation}/files", actingInCompany($olga, $acme))->assertNotFound();
+    app('auth')->forgetGuards();
+    postJson("/api/v1/company/sicala/conversations/{$conversation}/files", ['contentType' => 'application/pdf', 'sizeBytes' => 10], actingInCompany($olga, $acme))->assertNotFound();
+    // A video is never a chat file; a file that is not what it says is rejected by the checks.
+    app('auth')->forgetGuards();
+    postJson("/api/v1/company/sicala/conversations/{$conversation}/files", ['contentType' => 'video/mp4', 'sizeBytes' => 10], $h)->assertStatus(422);
+    $fake = chatUpload($h, $conversation, '%PDF-1.4 but nothing else', 'application/pdf', 'fake.pdf');
+    expect(inCompany($acme, fn () => CompanyFile::query()->findOrFail($fake)->status->value))->toBe('rejected');
+});
+
+test('a message with fileIds sends the file to Sícala as an attached document; another conversation\'s file is refused', function () {
+    $fake = sicalaReady()->queue(['blocks' => [['text' => 'Read it.']]]);
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'member');
+    $h = actingInCompany($ana, $acme);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+    $other = sicalaConversation($h, '/api/v1/company/sicala');
+    $id = chatUpload($h, $conversation, pdfWithPages([pageText(1)]), name: 'treatment.pdf');
+    $elsewhere = chatUpload($h, $other, pdfWithPages([pageText(2)]), name: 'other.pdf');
+
+    app('auth')->forgetGuards();
+    postJson("/api/v1/company/sicala/conversations/{$conversation}/messages", ['text' => 'Summarise it', 'fileIds' => [$elsewhere]], $h)->assertStatus(422);
+    app('auth')->forgetGuards();
+    postJson("/api/v1/company/sicala/conversations/{$conversation}/messages", ['text' => 'Summarise it', 'fileIds' => [$id]], $h)->assertOk()->streamedContent();
+
+    $sent = (string) json_encode($fake->requests[0]->messages);
+    expect($sent)->toContain('Attached document: treatment.pdf')->toContain('Page 1 The keeper')
+        ->and(str_contains($sent, 'prodmee_document'))->toBeFalse();
+});
+
+test('place_file into the person\'s project: a verified copy, ready at once, in the collection; the chat file is marked filed', function () {
+    sicalaReady();
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'member', ['locale' => 'en']);
+    $project = makeProject($acme, ['title' => 'Faro', 'people' => [$ana]]);
+    $h = actingInCompany($ana, $acme);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+    $id = chatUpload($h, $conversation, pdfWithPages([pageText(1)]), name: 'treatment.pdf');
+
+    $result = placeFile($ana, $acme, $conversation, ['fileId' => $id, 'projectId' => $project->id, 'collection' => 'scripts', 'label' => 'Treatment v1']);
+    expect($result['ok'])->toBeTrue()
+        ->and($result['summary'])->toBe(['file' => 'treatment.pdf', 'project' => 'Faro', 'collection' => 'Scripts', 'label' => 'Treatment v1']);
+
+    [$doc, $copy, $source, $link] = inCompany($acme, fn () => [
+        ProjectDocument::query()->sole(),
+        CompanyFile::query()->where('collection', 'project_document')->sole(),
+        CompanyFile::query()->findOrFail($id),
+        ConversationFile::query()->where('file_id', $id)->sole(),
+    ]);
+    expect([$doc->collection, $doc->label, $doc->file_id])->toBe(['scripts', 'Treatment v1', $copy->id])
+        ->and([$copy->status->value, $copy->checksum, $copy->meta['text'] ?? null])->toBe(['ready', $source->checksum, 'text'])
+        ->and($link->filed_at)->not->toBeNull()
+        ->and(inCompany($acme, fn () => CompanyActivity::query()->where('event', 'project.document_added')->count()))->toBe(1);
+});
+
+test('place_file refuses another conversation\'s file, a collection the type does not fit, a project the person cannot see', function () {
+    sicalaReady();
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'member');
+    $project = makeProject($acme, ['people' => [$ana]]);
+    $hidden = makeProject($acme);
+    $h = actingInCompany($ana, $acme);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+    $other = sicalaConversation($h, '/api/v1/company/sicala');
+    $csv = chatUpload($h, $conversation, "a,b\n1,2\n", 'text/csv', 'figures.csv');
+    $pdf = chatUpload($h, $other, pdfWithPages([pageText(1)]));
+
+    expect(placeFile($ana, $acme, $conversation, ['fileId' => $pdf, 'projectId' => $project->id, 'collection' => 'scripts'])['error'])->toBe('file_not_found')
+        ->and(placeFile($ana, $acme, $conversation, ['fileId' => $csv, 'projectId' => $project->id, 'collection' => 'scripts'])['error'])->toBe('wrong_type')
+        ->and(placeFile($ana, $acme, $conversation, ['fileId' => $csv, 'projectId' => $hidden->id, 'collection' => 'budget'])['error'])->toBe('not_found')
+        ->and(inCompany($acme, fn () => ProjectDocument::query()->count()))->toBe(0);
+});
+
+test('a partner with edit files into the shared project through S7: the owner\'s file, processed again; the partner\'s chat file untouched', function () {
+    sicalaReady();
+    $acme = makeCompany(['name' => 'Acme']);
+    $beta = makeCompany(['name' => 'Beta Studio']);
+    $bea = memberOf($beta, 'owner');
+    $project = makeProject($acme, ['title' => 'The Border']);
+    makePartnership($project, $beta, 'edit');
+    $h = actingInCompany($bea, $beta);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+    $id = chatUpload($h, $conversation, pdfWithPages([pageText(1)]), name: 'notes.pdf');
+
+    expect(placeFile($bea, $beta, $conversation, ['fileId' => $id, 'projectId' => $project->id, 'collection' => 'general'])['ok'])->toBeTrue();
+
+    [$doc, $copy] = inCompany($acme, fn () => [ProjectDocument::query()->sole(), CompanyFile::query()->where('collection', 'project_document')->sole()]);
+    expect([$doc->added_by, $doc->added_as_company_id, $copy->company_id, $copy->uploaded_by])->toBe([$bea->id, $beta->id, $acme->id, $bea->id])
+        // Processed again by the worker in the owner company (the queue runs at once in tests).
+        ->and([$copy->status->value, $copy->meta['pages'] ?? null])->toBe(['ready', 1])
+        ->and(inCompany($beta, fn () => CompanyFile::query()->findOrFail($id)->collection))->toBe('sicala_attachment')
+        ->and(inCompany($acme, fn () => CompanyFile::query()->where('collection', 'sicala_attachment')->count()))->toBe(0);
+});
+
+test('sicala:prune removes a chat file never filed after 30 days; a filed one stays', function () {
+    sicalaReady();
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'member');
+    $project = makeProject($acme, ['people' => [$ana]]);
+    $h = actingInCompany($ana, $acme);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+    $kept = chatUpload($h, $conversation, pdfWithPages([pageText(1)]), name: 'kept.pdf');
+    $gone = chatUpload($h, $conversation, pdfWithPages([pageText(2)]), name: 'gone.pdf');
+    placeFile($ana, $acme, $conversation, ['fileId' => $kept, 'projectId' => $project->id, 'collection' => 'general']);
+
+    Carbon::setTestNow(now()->addDays(29));
+    Artisan::call('sicala:prune');
+    expect(inCompany($acme, fn () => ConversationFile::query()->count()))->toBe(2);
+
+    Carbon::setTestNow(now()->addDays(2));
+    Artisan::call('sicala:prune');
+    expect(Artisan::output())->toContain('1 chat file(s)')
+        ->and(inCompany($acme, fn () => ConversationFile::query()->pluck('file_id')->all()))->toBe([$kept])
+        ->and(inCompany($acme, fn () => CompanyFile::withTrashed()->findOrFail($gone)->trashed()))->toBeTrue();
+});
+
+test('the database refuses a chat-file link that points into another company', function () {
+    $acme = makeCompany();
+    $beta = makeCompany();
+    $ana = memberOf($acme, 'member');
+    sicalaReady();
+    $conversation = sicalaConversation(actingInCompany($ana, $acme), '/api/v1/company/sicala');
+    $betaFile = (string) Str::uuid7();
+    inCompany($beta, fn () => DB::table('company_files')->insert(['id' => $betaFile, 'company_id' => $beta->id, 'collection' => 'sicala_attachment', 'status' => 'ready', 'declared_type' => 'application/pdf', 'declared_bytes' => 10, 's3_key' => 'company-files/'.$beta->id.'/'.$betaFile, 'meta' => '{}', 'created_at' => now(), 'updated_at' => now()]));
+
+    expect(sqlState('insert into sicala_conversation_files (id, company_id, conversation_id, file_id, created_at) values (?, ?, ?, ?, now())', [(string) Str::uuid7(), $acme->id, $conversation, $betaFile]))->toBe('23503');
+});

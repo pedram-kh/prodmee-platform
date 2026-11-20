@@ -75,6 +75,8 @@ return [
         'now' => 'ahora',
         'documentIds.*' => 'documento',
         'documentIds' => 'documentos',
+        'fileIds.*' => 'archivo',
+        'fileIds' => 'archivos',
         'collection' => 'colección',
         'move' => 'movimiento',
         // P2-01: projects and the Slate's lists.

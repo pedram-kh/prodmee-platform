@@ -103,7 +103,7 @@ Status: v2.7 · 2026-11-20 (P2-06 C-S1: Sícala's write tools under the routes' 
    table `sicala_conversation_files` is scope C (`BelongsToCompany`): it refers to its conversation by
    (`company_id`, `conversation_id`) → `company_ai_conversations(company_id, id)` and to its file by
    (`company_id`, `file_id`) → `company_files(company_id, id)`, so the database refuses a link into
-   another company (`ChatFilesSchemaTest`); a row is read only for the conversation's owner (the
+   another company (`ChatFilesTest`); a row is read only for the conversation's owner (the
    conversation's own rule). Chat files exist in company conversations only. `place_file` into a
    project of the person's own company copies the file inside that company. Into a **partner's**
    project (DC-4 = B): the chat file is read in the partner's own company (its own row, before S7

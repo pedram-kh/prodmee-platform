@@ -35,6 +35,7 @@ final readonly class DocumentFacts
         public array $pagesWithoutText = [],
         /** @var array{status: string, done: int, pages: int}|null */
         public ?array $transcription = null,
+        public ?string $checksum = null,
     ) {}
 
     public function ready(): bool
