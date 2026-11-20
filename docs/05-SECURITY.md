@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -137,6 +137,23 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
     minutes after access ends;
   - audiences enforced on the server for lists, links and Sícala: an external never gets a budget
     document.
+- PDF reading with poppler-utils (since P2-06, D-C4, DC-1, CQ3 = A). The worker alone runs
+  `pdfinfo`, `pdftotext` and `pdftoppm` (GPL programs, run as separate processes, never linked;
+  Debian trixie's `25.03.0-5+deb13u4`, pinned in `api/Dockerfile`), on a copy of the PDF in a fresh
+  temporary directory removed afterwards (`PopplerRunner`):
+  - an argument list, never a shell string; only those three binaries;
+  - an empty environment but `PATH` and `LANG` (no secret of the app reaches the process);
+  - 60 seconds of wall clock, and in the image and CI `prlimit` limits of 512 MB of address space
+    and 60 seconds of CPU (`/usr/bin/prlimit`; on a developer's Mac only the wall clock applies);
+  - standard output read up to a cap (2 MB of text): one byte more and the process is stopped and
+    its text refused;
+  - **no network namespace**: Docker's default seccomp profile refuses `unshare` (checked
+    2026-11-20 in the runtime image, as root and as the app user), so the processes could open a
+    socket; poppler's command-line tools make no network calls (they read the local file only).
+    Stated as a limit below.
+  - a PDF that needs a password is kept and marked "protected", one poppler cannot read
+    "unreadable" (C7); neither is read or sent to AI. The text is kept next to the document
+    (`<key>/text`, private, no-store) and removed with it.
 - Public share pages (since P2-04): a project shared with a client by a link (`/share/<token>`),
   and showcases (`/s/<token>`).
   - The token is 32 random bytes (`shr_` or `sc_` + 43 characters). It is stored only as its
@@ -290,6 +307,9 @@ deletions, API-key changes, flag changes, Sícala tool runs.
   in the cap like a turn's. A partner's turn counts in the partner's cap.
 
 ## Honest limits (to state to customers)
+
+- PDF tools run without a network namespace (Docker refuses one by default); they make no network
+  calls by design (P2-06, CQ3 = A).
 
 Uploaded documents are not scanned for viruses until the Staging phase. They are type-checked, and
 everything but PDF and images is downloaded, never opened in the browser.

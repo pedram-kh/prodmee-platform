@@ -1,0 +1,3 @@
+#!/bin/sh
+# P2-06 C-S3 test stand-in: a readable one-page PDF.
+printf "Pages:           1\nEncrypted:       no\n"

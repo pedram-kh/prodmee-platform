@@ -1,0 +1,3 @@
+#!/bin/sh
+# P2-06 C-S3 test stand-in: far more text than the cap allows.
+head -c 50000 /dev/zero | tr "\\0" "x"

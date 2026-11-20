@@ -78,6 +78,10 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      # P2-06 C-S3 (D-C4): the worker reads PDFs with poppler-utils (the image pins Debian's).
+      - name: poppler-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+
       - name: Composer cache directory
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
@@ -364,6 +368,10 @@ jobs:
           extensions: pdo_pgsql, redis, gd, exif, pcntl, posix
           coverage: none
           tools: composer:v2
+
+      # P2-06 C-S3 (D-C4): the worker reads PDFs with poppler-utils (the image pins Debian's).
+      - name: poppler-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
 
       - name: Composer cache directory
         id: composer-cache

@@ -92,7 +92,7 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`; P1-05 adds Horizon, the scheduler, `feature:set`, the prune commands and `scripts/gate-board.sh`; P1-06 adds Sícala's `sicala:prices`, `sicala:prune`, the live test and the `ANTHROPIC_API_KEY` setting; P1-07 adds `user:second-factor`). The API runs on the host (PHP 8.4 + the `redis`, `pcntl` and `posix` extensions); Node 26
+Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`; P1-05 adds Horizon, the scheduler, `feature:set`, the prune commands and `scripts/gate-board.sh`; P1-06 adds Sícala's `sicala:prices`, `sicala:prune`, the live test and the `ANTHROPIC_API_KEY` setting; P1-07 adds `user:second-factor`). The API runs on the host (PHP 8.4 + the `redis`, `pcntl` and `posix` extensions; P2-06: poppler-utils for the worker's PDF reading, `brew install poppler` on a Mac); Node 26
 from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```

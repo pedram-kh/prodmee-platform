@@ -1,0 +1,3 @@
+#!/bin/sh
+# P2-06 C-S3 test stand-in: a pdfinfo that never answers (the timeout test).
+sleep 30

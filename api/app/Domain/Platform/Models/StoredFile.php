@@ -48,6 +48,12 @@ trait StoredFile
         return $this->s3_key.'/original';
     }
 
+    /** A PDF's whole text, extracted or transcribed by the worker (P2-06 C-S3, DC-5 = A). */
+    public function textKey(): string
+    {
+        return $this->s3_key.'/text';
+    }
+
     public function variantKey(string $variant): string
     {
         return $this->s3_key.'/'.$variant.'.webp';
@@ -67,6 +73,9 @@ trait StoredFile
         $keys = [$this->incomingKey(), ...array_map(fn (string $v) => $this->variantKey($v), $this->variants())];
         if (($this->meta['original'] ?? false) === true) {
             $keys[] = $this->originalKey();
+        }
+        if (($this->meta['text_object'] ?? false) === true) {
+            $keys[] = $this->textKey();
         }
 
         return $keys;

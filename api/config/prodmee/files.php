@@ -121,6 +121,22 @@ return [
     'webp_quality' => 82,
 
     // files:prune retention (P1-04 C2 addendum).
+    // P2-06 C-S3 (D-C4, DC-1, DC-11, CQ3 = A, CQ4 = A): poppler-utils in the worker. The binaries are
+    // found in /usr/bin (the image, CI) or Homebrew's; `bin_dir` is set only by tests (stand-ins).
+    'pdf' => [
+        'bin_dir' => null,
+        'timeout_seconds' => 60,
+        // prlimit's address-space and CPU limits, where /usr/bin/prlimit exists (Linux).
+        'prlimit' => true,
+        'memory_bytes' => 512 * 1024 * 1024,
+        // pdftotext's output is read up to this; one byte more and the text is refused (too long).
+        'text_max_bytes' => 2_000_000,
+        // A page has text with at least this many non-space characters; a PDF is "scanned" when
+        // fewer than this share of its pages have text, "mixed" when some do not.
+        'page_text_min_chars' => 200,
+        'scanned_below' => 0.2,
+    ],
+
     'retention' => [
         'pending_hours' => 24,
         'rejected_hours' => 24,

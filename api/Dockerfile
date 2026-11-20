@@ -53,6 +53,12 @@ ENV APP_ENV=production \
     LOG_CHANNEL=stderr \
     LOG_LEVEL=info
 
+# P2-06 C-S3 (D-C4, DC-1, clearance item 11): poppler-utils (GPL), called by the worker as a separate
+# process (pdfinfo, pdftotext, pdftoppm; never linked), its Debian trixie version pinned.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends poppler-utils=25.03.0-5+deb13u4 \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN install-php-extensions pdo_pgsql redis opcache intl pcntl gd exif \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin app \

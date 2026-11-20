@@ -1,0 +1,4 @@
+#!/bin/sh
+# P2-06 C-S3 test stand-in: prints its environment and its arguments, one per line.
+env
+for a in "$@"; do echo "ARG:$a"; done

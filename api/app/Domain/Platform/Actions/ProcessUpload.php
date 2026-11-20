@@ -4,6 +4,7 @@ namespace App\Domain\Platform\Actions;
 
 use App\Domain\Platform\Documents\DocumentChecker;
 use App\Domain\Platform\Documents\DocumentRejected;
+use App\Domain\Platform\Documents\PdfReader;
 use App\Domain\Platform\Enums\FileStatus;
 use App\Domain\Platform\Enums\RejectionReason;
 use App\Domain\Platform\Images\ImageProcessor;
@@ -31,6 +32,7 @@ final class ProcessUpload
         private readonly ImageProcessor $images,
         private readonly FileCollections $collections,
         private readonly DocumentChecker $documents,
+        private readonly PdfReader $pdfs,
     ) {}
 
     public function __invoke(UserFile|CompanyFile $file): void
@@ -87,6 +89,21 @@ final class ProcessUpload
             $this->reject($file, $e->reason);
 
             return;
+        }
+
+        // P2-06 C-S3 (D-C4): a PDF's page count, protection and whole text from poppler, in the
+        // worker. Where poppler is not installed the checker's own facts stand (logged).
+        if ($file->declared_type === 'application/pdf') {
+            if ($this->pdfs->available()) {
+                $read = $this->pdfs->read($bytes);
+                $meta = $read['meta'] + $meta;
+                if ($read['text'] !== null) {
+                    $this->store->put($file->textKey(), $read['text'], 'text/plain; charset=utf-8', 'private, no-store');
+                    $meta['text_object'] = true;
+                }
+            } else {
+                Log::warning('files.pdf.poppler_missing', ['file_id' => $file->id]);
+            }
         }
 
         $this->store->copy($file->incomingKey(), $file->originalKey(), $file->declared_type);

@@ -240,6 +240,12 @@ docker rm -f "${prefix}-scheduler-1" "${prefix}-scheduler-2" >/dev/null
 exts=$(docker run --rm --entrypoint php "$image" -r 'echo json_encode(["gd" => extension_loaded("gd"), "webp" => function_exists("gd_info") && (gd_info()["WebP Support"] ?? false), "jpeg" => function_exists("gd_info") && (gd_info()["JPEG Support"] ?? false), "png" => function_exists("gd_info") && (gd_info()["PNG Support"] ?? false), "exif" => extension_loaded("exif"), "pcntl" => extension_loaded("pcntl"), "posix" => extension_loaded("posix")]);')
 [ "$exts" = '{"gd":true,"webp":true,"jpeg":true,"png":true,"exif":true,"pcntl":true,"posix":true}' ] || fail "6. image extensions: $exts"
 pass "6. gd (JPEG, PNG, WebP), exif, pcntl and posix loaded: $exts"
+# P2-06 C-S3 (D-C4): the worker's PDF tools, their pinned version, and prlimit for their limits.
+pdf=$(docker run --rm --entrypoint sh "$image" -c 'pdfinfo -v 2>&1 | head -1; pdftotext -v 2>&1 | head -1; pdftoppm -v 2>&1 | head -1; [ -x /usr/bin/prlimit ] && echo prlimit' | tr '\n' ' ')
+case "$pdf" in
+    *"pdfinfo version 25.03.0"*"pdftotext version 25.03.0"*"pdftoppm version 25.03.0"*prlimit*) pass "6. poppler-utils and prlimit: $pdf" ;;
+    *) fail "6. poppler-utils 25.03.0 or prlimit missing: $pdf" ;;
+esac
 
 uid=$(docker run --rm --entrypoint id "$image" -u)
 [ "$uid" != 0 ] || fail "6. the image runs as root"

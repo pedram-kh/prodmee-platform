@@ -105,6 +105,97 @@ function pdfBytes(int $pages = 1, string $text = 'A co-production'): string
 }
 
 /**
+ * P2-06 C-S3: a PDF whose pages each carry $text, or nothing but a drawn rectangle when $text is
+ * null (a "scanned" page: no text layer). $texts gives one entry per page.
+ *
+ * @param  list<string|null>  $texts
+ */
+function pdfWithPages(array $texts): string
+{
+    $objects = [1 => '<< /Type /Catalog /Pages 2 0 R >>'];
+    $kids = [];
+    foreach ($texts as $i => $text) {
+        $page = 3 + $i * 2;
+        $kids[] = $page.' 0 R';
+        // Lines of 80 characters, so every word is on the page (pdftotext keeps only what is).
+        $lines = $text === null ? [] : array_map(fn (string $l) => '('.$l.') Tj T*', str_split($text, 80));
+        $stream = $text === null ? '0.5 g 72 72 468 648 re f' : 'BT /F1 9 Tf 11 TL 36 740 Td '.implode(' ', $lines).' ET';
+        $objects[$page] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents '.($page + 1).' 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>';
+        $objects[$page + 1] = '<< /Length '.strlen($stream)." >>\nstream\n".$stream."\nendstream";
+    }
+    $objects[2] = '<< /Type /Pages /Kids ['.implode(' ', $kids).'] /Count '.count($texts).' >>';
+    ksort($objects);
+    $pdf = "%PDF-1.4\n";
+    $offsets = [];
+    foreach ($objects as $n => $body) {
+        $offsets[$n] = strlen($pdf);
+        $pdf .= $n." 0 obj\n".$body."\nendobj\n";
+    }
+    $xref = strlen($pdf);
+    $pdf .= "xref\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+    foreach ($offsets as $offset) {
+        $pdf .= sprintf("%010d 00000 n \n", $offset);
+    }
+
+    return $pdf.'trailer << /Size '.(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n".$xref."\n%%EOF\n";
+}
+
+/** A page of text long enough to count as text (P2-06: at least 200 non-space characters). */
+function pageText(int $n): string
+{
+    return 'Page '.$n.' '.str_repeat('The keeper climbs the stairs at dusk. ', 8);
+}
+
+/**
+ * P2-06 C-S3: a PDF 1.5 whose page objects sit in a compressed object stream with a
+ * cross-reference stream, as many writers save them. P2-03's regex finds no page in it.
+ */
+function objectStreamPdf(int $pages): string
+{
+    $objstm = 3 + 2 * $pages;
+    $xrefNo = $objstm + 1;
+    $plain = [1 => '<< /Type /Catalog /Pages 2 0 R >>'];
+    $kids = [];
+    $inStream = [];
+    for ($i = 1; $i <= $pages; $i++) {
+        $kids[] = (2 + $i).' 0 R';
+        $inStream[2 + $i] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents '.(2 + $pages + $i).' 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>';
+        $content = 'BT /F1 12 Tf 72 720 Td (Object stream page '.$i.') Tj ET';
+        $plain[2 + $pages + $i] = '<< /Length '.strlen($content)." >>\nstream\n".$content."\nendstream";
+    }
+    $plain[2] = '<< /Type /Pages /Kids ['.implode(' ', $kids).'] /Count '.$pages.' >>';
+    $header = '';
+    $data = '';
+    foreach ($inStream as $n => $body) {
+        $header .= $n.' '.strlen($data).' ';
+        $data .= $body."\n";
+    }
+    $packed = (string) gzcompress($header.$data);
+    $plain[$objstm] = '<< /Type /ObjStm /N '.$pages.' /First '.strlen($header).' /Filter /FlateDecode /Length '.strlen($packed)." >>\nstream\n".$packed."\nendstream";
+    ksort($plain);
+
+    $pdf = "%PDF-1.5\n";
+    $offsets = [];
+    foreach ($plain as $n => $body) {
+        $offsets[$n] = strlen($pdf);
+        $pdf .= $n." 0 obj\n".$body."\nendobj\n";
+    }
+    $xrefAt = strlen($pdf);
+    $rows = chr(0).pack('N', 0).pack('n', 65535);
+    $index = 0;
+    for ($n = 1; $n <= $xrefNo; $n++) {
+        $rows .= match (true) {
+            $n === $xrefNo => chr(1).pack('N', $xrefAt).pack('n', 0),
+            isset($inStream[$n]) => chr(2).pack('N', $objstm).pack('n', $index++),
+            default => chr(1).pack('N', $offsets[$n]).pack('n', 0),
+        };
+    }
+    $pdf .= $xrefNo." 0 obj\n<< /Type /XRef /Size ".($xrefNo + 1).' /W [1 4 2] /Root 1 0 R /Length '.strlen($rows)." >>\nstream\n".$rows."\nendstream\nendobj\n";
+
+    return $pdf."startxref\n".$xrefAt."\n%%EOF\n";
+}
+
+/**
  * A ready project document in $company's storage, uploaded through Platform's Files (P2-03).
  */
 function storedDocument(Company $company, string $bytes, string $type, string $name = 'document'): DocumentFacts
