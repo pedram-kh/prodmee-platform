@@ -6,6 +6,9 @@
 */
 
 return [
+    // P2-06 C-S2: words on Sícala's cards and the project's origin.
+    'card' => ['done' => 'Hecho', 'pending' => 'Pendiente'],
+    'origin' => ['internal' => 'Interno', 'external' => 'Externo'],
     'stage' => [
         'idea' => 'Idea',
         'development' => 'Desarrollo',

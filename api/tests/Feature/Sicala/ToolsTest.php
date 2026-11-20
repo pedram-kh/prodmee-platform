@@ -47,25 +47,32 @@ function callTool(string $name, array $input, ToolContext $context, ?Company $co
     return $company === null || $user === null ? $call() : asMemberOf($company, $user, $call);
 }
 
-test('six tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
+test('fourteen tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
     $company = makeCompany();
     $owner = memberOf($company, 'owner');
     $admin = memberOf($company, 'admin');
     $member = memberOf($company, 'member');
     $external = memberOf($company, 'external');
 
-    // P2-01 (D8): the Slate's two read tools join the four of P1-06.
-    expect(array_map(fn (Tool $t) => $t->name(), app(ToolRegistry::class)->all()))
-        ->toBe(['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'search_projects', 'update_my_profile']);
+    // P2-01 (D8): the Slate's two read tools join the four of P1-06. P2-06 C-S2: eight project writes.
+    $slateWrites = ['add_project_comment', 'add_project_link', 'create_project', 'move_project_stage', 'set_checklist_item', 'update_project'];
+    $people = ['add_project_people', 'remove_project_person'];
+    $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people];
+    sort($all);
+    $offered = function (array $names): array {
+        sort($names);
 
-    expect(offeredTo($owner, $company))->toBe(['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'search_projects', 'update_my_profile'])
-        ->and(offeredTo($admin, $company))->toBe(['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'search_projects', 'update_my_profile'])
-        // One thing different: a member may not invite.
-        ->and(offeredTo($member, $company))->toBe(['get_my_profile', 'get_project', 'list_team_members', 'search_projects', 'update_my_profile'])
-        // One thing different: an external may not see the team (the member-list rule). The project
-        // tools are offered, as the list route is: they find nothing until P2-02 (SlateToolsTest).
+        return $names;
+    };
+    expect(array_map(fn (Tool $t) => $t->name(), app(ToolRegistry::class)->all()))->toBe($all);
+
+    expect(offeredTo($owner, $company))->toBe($all)
+        ->and(offeredTo($admin, $company))->toBe($all)
+        // A member may not invite, nor manage a project's people (D4).
+        ->and(offeredTo($member, $company))->toBe($offered(['get_my_profile', 'get_project', 'list_team_members', 'search_projects', 'update_my_profile', ...$slateWrites]))
+        // An external may not see the team (the member-list rule) and is offered no write (D-C1).
         ->and(offeredTo($external, $company))->toBe(['get_my_profile', 'get_project', 'search_projects', 'update_my_profile'])
-        // One thing different: no company, so no company tools.
+        // No company, so no company tools.
         ->and(offeredTo($owner))->toBe(['get_my_profile', 'update_my_profile']);
 });
 

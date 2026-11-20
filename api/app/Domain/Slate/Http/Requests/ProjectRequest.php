@@ -17,7 +17,7 @@ use Illuminate\Validation\Validator;
 final class ProjectRequest extends FormRequest
 {
     /** API name => column. */
-    private const TEXT = [
+    public const TEXT = [
         'title' => 'title', 'language' => 'language', 'episodes' => 'episodes', 'territory' => 'territory',
         'logline' => 'logline', 'tagline' => 'tagline', 'concept' => 'concept', 'whyNow' => 'why_now',
         'references' => 'references_text', 'participants' => 'participants', 'packaging' => 'packaging',
@@ -27,11 +27,21 @@ final class ProjectRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        $lists = app(SlateLists::class);
-        $creating = $this->isMethod('post');
         // P2-02 half 2, C10: a partner cannot write what its audience cannot see (422, nothing written).
         $project = $this->route('project');
-        $partner = $project instanceof Project && $project->partnerGrant !== null;
+
+        return self::rulesFor($this->isMethod('post'), $project instanceof Project && $project->partnerGrant !== null);
+    }
+
+    /**
+     * The rules, shared with Sícala's create_project and update_project (P2-06 C-S2: the same
+     * validation as this request).
+     *
+     * @return array<string, mixed>
+     */
+    public static function rulesFor(bool $creating, bool $partner): array
+    {
+        $lists = app(SlateLists::class);
 
         return [
             'title' => [$creating ? 'required' : 'sometimes', 'string', 'max:200', 'regex:/\S/'],
@@ -62,17 +72,33 @@ final class ProjectRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            foreach (['format', 'genre'] as $kind) {
-                $value = $this->input($kind);
-                if (! is_array($value)) {
-                    continue;
-                }
-                $given = (int) filled($value['code'] ?? null) + (int) filled($value['optionId'] ?? null);
-                if ($given !== 1) {
-                    $validator->errors()->add($kind, (string) __('slate.validation.choose_one'));
-                }
+            foreach (self::notOneChoice($this->all()) as $kind) {
+                $validator->errors()->add($kind, (string) __('slate.validation.choose_one'));
             }
         }];
+    }
+
+    /**
+     * Format or genre given as neither or both of `code` and `optionId` (C7).
+     *
+     * @param  array<array-key, mixed>  $input
+     * @return list<string>
+     */
+    public static function notOneChoice(array $input): array
+    {
+        $wrong = [];
+        foreach (['format', 'genre'] as $kind) {
+            $value = $input[$kind] ?? null;
+            if (! is_array($value)) {
+                continue;
+            }
+            $given = (int) filled($value['code'] ?? null) + (int) filled($value['optionId'] ?? null);
+            if ($given !== 1) {
+                $wrong[] = $kind;
+            }
+        }
+
+        return $wrong;
     }
 
     /**
@@ -82,17 +108,28 @@ final class ProjectRequest extends FormRequest
      */
     public function columns(OptionChoices $choices, ?Project $current = null): array
     {
+        return self::columnsFrom($this->all(), $choices, $current);
+    }
+
+    /**
+     * The columns for the keys present in validated input (shared with Sícala's tools, P2-06).
+     *
+     * @param  array<array-key, mixed>  $input
+     * @return array<string, string|null>
+     */
+    public static function columnsFrom(array $input, OptionChoices $choices, ?Project $current = null): array
+    {
         $columns = [];
         foreach (self::TEXT as $name => $column) {
-            if ($this->has($name)) {
-                $value = $this->input($name);
+            if (array_key_exists($name, $input)) {
+                $value = $input[$name];
                 $columns[$column] = is_string($value) && trim($value) !== '' ? trim($value) : null;
             }
         }
         foreach (['format', 'genre'] as $kind) {
-            if ($this->has($kind)) {
+            if (array_key_exists($kind, $input)) {
                 /** @var array{code?: string|null, optionId?: string|null}|null $value */
-                $value = $this->input($kind);
+                $value = $input[$kind];
                 [$code, $optionId] = $choices->resolve($kind, $value, $current);
                 $columns[$kind] = $code;
                 $columns[$kind.'_option_id'] = $optionId;

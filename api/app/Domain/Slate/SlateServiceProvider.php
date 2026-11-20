@@ -12,8 +12,16 @@ use App\Domain\Slate\Policies\ProjectPolicy;
 use App\Domain\Slate\Services\PartnerAccess;
 use App\Domain\Slate\Services\ProjectAccess;
 use App\Domain\Slate\Services\ProjectDocuments;
+use App\Domain\Slate\Sicala\Tools\AddProjectCommentTool;
+use App\Domain\Slate\Sicala\Tools\AddProjectLinkTool;
+use App\Domain\Slate\Sicala\Tools\AddProjectPeopleTool;
+use App\Domain\Slate\Sicala\Tools\CreateProjectTool;
 use App\Domain\Slate\Sicala\Tools\GetProject;
+use App\Domain\Slate\Sicala\Tools\MoveProjectStageTool;
+use App\Domain\Slate\Sicala\Tools\RemoveProjectPersonTool;
 use App\Domain\Slate\Sicala\Tools\SearchProjects;
+use App\Domain\Slate\Sicala\Tools\SetChecklistItemTool;
+use App\Domain\Slate\Sicala\Tools\UpdateProjectTool;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -30,8 +38,12 @@ class SlateServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Sícala's Slate tools (P2-01, D8): read only; write tools are P2-06's.
-        $this->app->tag([SearchProjects::class, GetProject::class], 'sicala.tools');
+        // Sícala's Slate tools (P2-01, D8: read; P2-06 C-S2: the project writes, each a proposal).
+        $this->app->tag([
+            SearchProjects::class, GetProject::class,
+            CreateProjectTool::class, UpdateProjectTool::class, MoveProjectStageTool::class, SetChecklistItemTool::class,
+            AddProjectCommentTool::class, AddProjectLinkTool::class, AddProjectPeopleTool::class, RemoveProjectPersonTool::class,
+        ], 'sicala.tools');
     }
 
     public function boot(): void
