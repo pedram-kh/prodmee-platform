@@ -711,7 +711,7 @@
   "sicala": {
     "title": "Sícala",
     "subtitle": "AI · Create · Move · Ask",
-    "open": "Open: {label}",
+    "open": "Open Sícala",
     "close": "Close Sícala",
     "input": "Ask Sícala…",
     "send": "Send",
@@ -883,7 +883,8 @@
       "uploading": "uploading…",
       "rejected": "refused",
       "remove": "Remove {name}"
-    }
+    },
+    "openPage": "Open: {label}"
   },
   "sicalaSettings": {
     "title": "Sícala",

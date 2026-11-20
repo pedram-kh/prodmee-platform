@@ -4,6 +4,11 @@
 // and has it filed; a long text PDF shows the cost note before it is read; a cover is set from a PDF
 // page; a scanned PDF is transcribed after its cost is shown. Desktop in English; the phone checks the
 // card and the button at 375 px in Spanish. Axe and the CSP guard on every screen.
+//
+// Named to run after sicala.spec.ts, slate-documents.spec.ts and slate-people.spec.ts (the suite runs
+// files in name order, one worker): its messages count against the owner's 10 Sícala messages a
+// minute (P1-06, a product limit), and putting the seeded member on two projects notifies them, so
+// running first made those specs meet the limit and extra notifications (P2-06 board at 6dd3297).
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, expectAccessible, guard, openSidebar, readRun, shot, test } from './support'

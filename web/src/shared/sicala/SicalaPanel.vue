@@ -438,7 +438,7 @@ async function remove(id: string): Promise<void> {
                   class="sicala-panel__open"
                   :data-test="`sicala-open-${r.link.route}`"
                   @click="openPage(r.link)"
-                  >{{ t('sicala.open', { label: r.link.label }) }}</PmButton
+                  >{{ t('sicala.openPage', { label: r.link.label }) }}</PmButton
                 >
                 <ProposalCard
                   v-if="r.risk === 'write' && Object.keys(r.summary).length > 0"

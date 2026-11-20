@@ -8,6 +8,7 @@ import { setCompany, setToken } from '@/api/session'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { expectNoA11yViolations } from '@/test/axe'
 import { mountUi } from '@/test/mount'
+import SicalaLauncher from './SicalaLauncher.vue'
 import SicalaPanel from './SicalaPanel.vue'
 import { useSicalaStore } from './sicalaStore'
 
@@ -423,6 +424,14 @@ describe('SicalaPanel: documents', () => {
       fileIds: ['f1'],
     })
     expect(panel().querySelector('[data-test="sicala-files"]')).toBeNull()
+  })
+
+  // P2-06 board at 6dd3297: the launcher keeps its own name (the Open button's key is another).
+  it('the launcher is named "Open Sícala"', () => {
+    const launcher = mountUi(SicalaLauncher)
+    expect(launcher.get('[data-test="sicala-launcher"]').attributes('aria-label')).toBe(
+      'Open Sícala',
+    )
   })
 
   // P2-06 C-S7 (DC-9): open_page's link is a button; nothing opens until it is pressed.

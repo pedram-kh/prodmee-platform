@@ -711,7 +711,7 @@
   "sicala": {
     "title": "Sícala",
     "subtitle": "IA · Crear · Mover · Preguntar",
-    "open": "Abrir: {label}",
+    "open": "Abrir Sícala",
     "close": "Cerrar Sícala",
     "input": "Pregunta a Sícala…",
     "send": "Enviar",
@@ -883,7 +883,8 @@
       "uploading": "subiendo…",
       "rejected": "rechazado",
       "remove": "Quitar {name}"
-    }
+    },
+    "openPage": "Abrir: {label}"
   },
   "sicalaSettings": {
     "title": "Sícala",
