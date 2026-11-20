@@ -7,7 +7,7 @@
 
 return [
     // P2-06 C-S2: words on Sícala's cards and the project's origin.
-    'card' => ['done' => 'Done', 'pending' => 'Pending'],
+    'card' => ['page' => 'Page :page', 'done' => 'Done', 'pending' => 'Pending'],
     'origin' => ['internal' => 'Internal', 'external' => 'External'],
     // P2-06 C-S5: a project document collection's name on Sícala's cards.
     'collections' => [
@@ -117,6 +117,7 @@ return [
         ],
     ],
     'validation' => [
+        'cover_page' => 'That page cannot be used: choose a page of a readable PDF of this project.',
         // P2-06 C-S4: why a transcription cannot start.
         'transcription_not_scanned' => 'This document has a text layer: Sícala reads it without a transcription.',
         'transcription_not_readable' => 'This PDF cannot be read, so it cannot be transcribed.',

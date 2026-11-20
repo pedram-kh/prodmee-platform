@@ -635,7 +635,8 @@
       "add_project_link": "añadir un enlace",
       "add_project_people": "añadir a alguien a proyectos",
       "remove_project_person": "quitar a alguien de un proyecto",
-      "place_file": "archivar un documento"
+      "place_file": "archivar un documento",
+      "set_project_cover": "poner una portada"
     },
     "reasons": {
       "person": "rechazado",
@@ -781,7 +782,9 @@
       "person": "Persona",
       "projects": "Proyectos",
       "file": "Archivo",
-      "collection": "En"
+      "collection": "En",
+      "document": "Documento",
+      "page": "Página"
     },
     "tools": {
       "get_my_profile": "Leer tu perfil",
@@ -796,7 +799,8 @@
       "add_project_link": "Añadir un enlace",
       "add_project_people": "Añadir a una persona a proyectos",
       "remove_project_person": "Quitar a una persona de un proyecto",
-      "place_file": "Archivar un documento"
+      "place_file": "Archivar un documento",
+      "set_project_cover": "Poner la portada"
     },
     "runStatus": {
       "executed": "hecho",
@@ -1598,7 +1602,15 @@
     "replace": "Cambiar portada",
     "remove": "Quitar portada",
     "saved": "Portada guardada",
-    "removed": "Portada quitada"
+    "removed": "Portada quitada",
+    "fromPdf": {
+      "title": "O una página de un PDF",
+      "choose": "Elige un PDF de este proyecto",
+      "page": "Página {page}",
+      "use": "Usar la página {page} como portada",
+      "started": "La portada cambiará en unos segundos.",
+      "unavailable": "Este PDF no se puede mostrar por páginas."
+    }
   },
   "autofill": {
     "title": "Autocompletar desde documentos",

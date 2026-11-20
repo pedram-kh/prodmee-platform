@@ -1075,6 +1075,16 @@ export interface NotifyDraftResource {
   capped: boolean
 }
 
+export type PagesResourcePagesItem = {
+  page: number
+  url: string
+}
+
+export interface PagesResource {
+  status: string
+  pages: PagesResourcePagesItem[]
+}
+
 export type PartnerAccessRequestAccess =
   (typeof PartnerAccessRequestAccess)[keyof typeof PartnerAccessRequestAccess]
 
@@ -7743,6 +7753,92 @@ export type V1ProjectsCoverDestroy409Error = {
 
 export type V1ProjectsCoverDestroy409 = {
   error: V1ProjectsCoverDestroy409Error
+}
+
+export type V1ProjectsDocumentsPages200 = {
+  data: PagesResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsPages403ErrorCode =
+  (typeof V1ProjectsDocumentsPages403ErrorCode)[keyof typeof V1ProjectsDocumentsPages403ErrorCode]
+
+export const V1ProjectsDocumentsPages403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsPages403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsPages403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsPages403 = {
+  error: V1ProjectsDocumentsPages403Error
+}
+
+export type V1ProjectsCoverFromPageBody = {
+  documentId: string
+  /**
+   * @minimum 1
+   * @maximum 10000
+   */
+  page: number
+}
+
+export type V1ProjectsCoverFromPage202Data = {
+  status: 'rendering'
+}
+
+export type V1ProjectsCoverFromPage202 = {
+  data: V1ProjectsCoverFromPage202Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverFromPage403ErrorCode =
+  (typeof V1ProjectsCoverFromPage403ErrorCode)[keyof typeof V1ProjectsCoverFromPage403ErrorCode]
+
+export const V1ProjectsCoverFromPage403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsCoverFromPage403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverFromPage403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverFromPage403 = {
+  error: V1ProjectsCoverFromPage403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsCoverFromPage409ErrorCode =
+  (typeof V1ProjectsCoverFromPage409ErrorCode)[keyof typeof V1ProjectsCoverFromPage409ErrorCode]
+
+export const V1ProjectsCoverFromPage409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsCoverFromPage409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsCoverFromPage409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsCoverFromPage409 = {
+  error: V1ProjectsCoverFromPage409Error
 }
 
 export type V1ProjectsDocumentsIndexParams = {
@@ -18192,6 +18288,148 @@ export const v1ProjectsCoverDestroy = async (
   return apiFetch<v1ProjectsCoverDestroyResponse>(getV1ProjectsCoverDestroyUrl(project), {
     ...options,
     method: 'DELETE',
+  })
+}
+
+export type v1ProjectsDocumentsPagesResponse200 = {
+  data: V1ProjectsDocumentsPages200
+  status: 200
+}
+
+export type v1ProjectsDocumentsPagesResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsPagesResponse403 = {
+  data: V1ProjectsDocumentsPages403
+  status: 403
+}
+
+export type v1ProjectsDocumentsPagesResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDocumentsPagesResponseSuccess = v1ProjectsDocumentsPagesResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsDocumentsPagesResponseError = (
+  | v1ProjectsDocumentsPagesResponse401
+  | v1ProjectsDocumentsPagesResponse403
+  | v1ProjectsDocumentsPagesResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsPagesResponse =
+  v1ProjectsDocumentsPagesResponseSuccess | v1ProjectsDocumentsPagesResponseError
+
+export const getV1ProjectsDocumentsPagesUrl = (project: string, document: string) => {
+  return `/api/v1/projects/${project}/documents/${document}/pages`
+}
+
+/**
+ * @summary P2-06 C-S6 (QC6 = C): a PDF of the project as page thumbnails, to pick its cover from. The
+first ask starts the rendering (`rendering`); ask again until `ready`
+ */
+export const v1ProjectsDocumentsPages = async (
+  project: string,
+  document: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsPagesResponse> => {
+  return apiFetch<v1ProjectsDocumentsPagesResponse>(
+    getV1ProjectsDocumentsPagesUrl(project, document),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1ProjectsCoverFromPageResponse202 = {
+  data: V1ProjectsCoverFromPage202
+  status: 202
+}
+
+export type v1ProjectsCoverFromPageResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsCoverFromPageResponse403 = {
+  data: V1ProjectsCoverFromPage403
+  status: 403
+}
+
+export type v1ProjectsCoverFromPageResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsCoverFromPageResponse409 = {
+  data: V1ProjectsCoverFromPage409
+  status: 409
+}
+
+export type v1ProjectsCoverFromPageResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsCoverFromPageResponseSuccess = v1ProjectsCoverFromPageResponse202 & {
+  headers: Headers
+}
+export type v1ProjectsCoverFromPageResponseError = (
+  | v1ProjectsCoverFromPageResponse401
+  | v1ProjectsCoverFromPageResponse403
+  | v1ProjectsCoverFromPageResponse404
+  | v1ProjectsCoverFromPageResponse409
+  | v1ProjectsCoverFromPageResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsCoverFromPageResponse =
+  v1ProjectsCoverFromPageResponseSuccess | v1ProjectsCoverFromPageResponseError
+
+export const getV1ProjectsCoverFromPageUrl = (project: string) => {
+  return `/api/v1/projects/${project}/cover/from-page`
+}
+
+/**
+ * @summary P2-06 C-S6 (QC6 = C, DC-10 = A): set the cover from a page of one of the project's PDFs. It is
+rendered and processed in the background (202); the cover changes when it is ready
+ */
+export const v1ProjectsCoverFromPage = async (
+  project: string,
+  v1ProjectsCoverFromPageBody: V1ProjectsCoverFromPageBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsCoverFromPageResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsCoverFromPageResponse>(getV1ProjectsCoverFromPageUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(v1ProjectsCoverFromPageBody),
   })
 }
 

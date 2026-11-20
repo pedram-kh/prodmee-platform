@@ -13,6 +13,7 @@ import { useSicalaStore } from '@/shared/sicala/sicalaStore'
 import { createAppI18n } from '@/i18n'
 import { expectNoA11yViolations } from '@/test/axe'
 import { mountUi } from '@/test/mount'
+import CoverFromPdf from './CoverFromPdf.vue'
 import ProjectAutofill from './ProjectAutofill.vue'
 import ProjectCard from './ProjectCard.vue'
 import ProjectCoverEdit from './ProjectCoverEdit.vue'
@@ -42,6 +43,8 @@ vi.mock('@/api/generated/prodmee', () => ({
   })),
   v1ProjectsDocumentsTranscription: vi.fn(),
   v1ProjectsDocumentsTranscribe: vi.fn(),
+  v1ProjectsDocumentsPages: vi.fn(),
+  v1ProjectsCoverFromPage: vi.fn(),
   v1CompanySicalaDocumentsEstimate: vi.fn(async () => ({
     status: 200,
     data: { data: { large: false } },
@@ -520,5 +523,51 @@ describe('P2-06 C-S4: how a PDF is read, and a scanned PDF transcribed', () => {
     )
     expect(wrapper.find('[data-test="document-transcribe"]').exists()).toBe(false)
     wrapper.unmount()
+  })
+})
+
+describe('P2-06 C-S6: a cover from a PDF page', () => {
+  it("lists the project's readable PDFs, shows a PDF's pages, and sets the chosen page as the cover", async () => {
+    vi.mocked(api.v1ProjectsDocumentsIndex).mockResolvedValue(
+      listed([
+        doc({ id: 'p1', name: 'deck.pdf', reading: 'text' }),
+        doc({ id: 'p2', name: 'locked.pdf', reading: 'protected' }),
+        doc({ id: 'w1', name: 'notes.docx', kind: 'word' }),
+      ]),
+    )
+    vi.mocked(api.v1ProjectsDocumentsPages).mockResolvedValue(
+      reply(200, {
+        data: {
+          status: 'ready',
+          pages: [
+            { page: 1, url: 'https://s3.test/page-1.jpg' },
+            { page: 2, url: 'https://s3.test/page-2.jpg' },
+          ],
+        },
+      }),
+    )
+    vi.mocked(api.v1ProjectsCoverFromPage).mockResolvedValue(
+      reply(202, { data: { status: 'rendering' } }),
+    )
+    const wrapper = mountUi(CoverFromPdf, { props: { projectId: 'p0' } })
+    await flushPromises()
+
+    const select = wrapper.get('[data-test="cover-pdf-select"]').element as HTMLSelectElement
+    expect(Array.from(select.options).map((o) => o.text)).toEqual([
+      'Choose a PDF of this project',
+      'deck.pdf',
+    ])
+    select.value = 'p1'
+    select.dispatchEvent(new Event('change'))
+    await flushPromises()
+    expect(
+      wrapper.findAll('[data-test="cover-pdf-pages"] img').map((i) => i.attributes('alt')),
+    ).toEqual(['Page 1', 'Page 2'])
+    await expectNoA11yViolations(wrapper.element)
+
+    await wrapper.get('[data-test="cover-pdf-page-2"]').trigger('click')
+    await flushPromises()
+    expect(api.v1ProjectsCoverFromPage).toHaveBeenCalledWith('p0', { documentId: 'p1', page: 2 })
+    expect(wrapper.emitted('changed')).toHaveLength(1)
   })
 })

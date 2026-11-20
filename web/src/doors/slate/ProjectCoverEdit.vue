@@ -11,6 +11,7 @@ import {
 } from '@/api/generated/prodmee'
 import { PmImageUpload, useToast } from '@/shared/design-system'
 import { useImageUpload } from '@/shared/files/useImageUpload'
+import CoverFromPdf from './CoverFromPdf.vue'
 
 /*
  * A project's cover on the edit page (P2-03, D8; prototype 2547-2553, 2632-2638): JPEG, PNG or WebP
@@ -68,6 +69,11 @@ async function remove(): Promise<void> {
       @select="choose"
       @cancel="upload.cancel"
       @remove="remove"
+    />
+    <CoverFromPdf
+      v-if="project.can.manageDocuments"
+      :project-id="project.id"
+      @changed="emit('changed')"
     />
   </div>
 </template>

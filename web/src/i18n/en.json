@@ -635,7 +635,8 @@
       "add_project_link": "add a link",
       "add_project_people": "put someone on projects",
       "remove_project_person": "take someone off a project",
-      "place_file": "file a document"
+      "place_file": "file a document",
+      "set_project_cover": "set a cover"
     },
     "reasons": {
       "person": "rejected",
@@ -781,7 +782,9 @@
       "person": "Person",
       "projects": "Projects",
       "file": "File",
-      "collection": "Into"
+      "collection": "Into",
+      "document": "Document",
+      "page": "Page"
     },
     "tools": {
       "get_my_profile": "Read your profile",
@@ -796,7 +799,8 @@
       "add_project_link": "Add a link",
       "add_project_people": "Put a person on projects",
       "remove_project_person": "Take a person off a project",
-      "place_file": "File a document"
+      "place_file": "File a document",
+      "set_project_cover": "Set the cover"
     },
     "runStatus": {
       "executed": "done",
@@ -1598,7 +1602,15 @@
     "replace": "Replace cover",
     "remove": "Remove cover",
     "saved": "Cover saved",
-    "removed": "Cover removed"
+    "removed": "Cover removed",
+    "fromPdf": {
+      "title": "Or a page of a PDF",
+      "choose": "Choose a PDF of this project",
+      "page": "Page {page}",
+      "use": "Use page {page} as the cover",
+      "started": "The cover will change in a few seconds.",
+      "unavailable": "This PDF cannot be shown as pages."
+    }
   },
   "autofill": {
     "title": "Auto-fill from documents",

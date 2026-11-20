@@ -22,6 +22,7 @@ use App\Domain\Slate\Sicala\Tools\PlaceFileTool;
 use App\Domain\Slate\Sicala\Tools\RemoveProjectPersonTool;
 use App\Domain\Slate\Sicala\Tools\SearchProjects;
 use App\Domain\Slate\Sicala\Tools\SetChecklistItemTool;
+use App\Domain\Slate\Sicala\Tools\SetProjectCoverTool;
 use App\Domain\Slate\Sicala\Tools\UpdateProjectTool;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class SlateServiceProvider extends ServiceProvider
             SearchProjects::class, GetProject::class,
             CreateProjectTool::class, UpdateProjectTool::class, MoveProjectStageTool::class, SetChecklistItemTool::class,
             AddProjectCommentTool::class, AddProjectLinkTool::class, AddProjectPeopleTool::class, RemoveProjectPersonTool::class,
-            PlaceFileTool::class,
+            PlaceFileTool::class, SetProjectCoverTool::class,
         ], 'sicala.tools');
     }
 

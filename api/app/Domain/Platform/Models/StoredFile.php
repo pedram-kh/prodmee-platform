@@ -54,6 +54,12 @@ trait StoredFile
         return $this->s3_key.'/text';
     }
 
+    /** A PDF page's thumbnail (P2-06 C-S6). */
+    public function pageKey(int $page): string
+    {
+        return $this->s3_key.'/page-'.$page.'.jpg';
+    }
+
     public function variantKey(string $variant): string
     {
         return $this->s3_key.'/'.$variant.'.webp';
@@ -79,6 +85,11 @@ trait StoredFile
         }
         if (isset($this->meta['transcription'])) {
             $keys[] = $this->textKey().'.partial';
+        }
+        // P2-06 C-S6: a PDF's page thumbnails.
+        $thumbs = $this->meta['thumbs'] ?? 0;
+        for ($n = 1; is_int($thumbs) && $n <= $thumbs; $n++) {
+            $keys[] = $this->pageKey($n);
         }
 
         return $keys;

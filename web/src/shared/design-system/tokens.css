@@ -208,6 +208,8 @@
   --search-min-w: 240px;
   /* P2-05 walk F1: the filter bar's search box shrinks to this before the bar wraps. */
   --filter-search-min-w: 140px;
+  /* P2-06 C-S6: a PDF page's thumbnail when choosing a cover. */
+  --thumb-w: 96px;
   --people-filter-max-h: 320px;
   /* PmCombobox (P2-04 walk F6): the list scrolls past about eight options. */
   --combo-list-max-h: 280px;

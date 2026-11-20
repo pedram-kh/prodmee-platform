@@ -47,7 +47,7 @@ function callTool(string $name, array $input, ToolContext $context, ?Company $co
     return $company === null || $user === null ? $call() : asMemberOf($company, $user, $call);
 }
 
-test('fifteen tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
+test('sixteen tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
     $company = makeCompany();
     $owner = memberOf($company, 'owner');
     $admin = memberOf($company, 'admin');
@@ -55,7 +55,7 @@ test('fifteen tools: identity and companies are context, not tools (C6); each is
     $external = memberOf($company, 'external');
 
     // P2-01 (D8): the Slate's two read tools join the four of P1-06. P2-06 C-S2: eight project writes.
-    $slateWrites = ['add_project_comment', 'add_project_link', 'create_project', 'move_project_stage', 'place_file', 'set_checklist_item', 'update_project'];
+    $slateWrites = ['add_project_comment', 'add_project_link', 'create_project', 'move_project_stage', 'place_file', 'set_checklist_item', 'set_project_cover', 'update_project'];
     $people = ['add_project_people', 'remove_project_person'];
     $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people];
     sort($all);

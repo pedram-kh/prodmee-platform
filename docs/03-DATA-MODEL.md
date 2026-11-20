@@ -255,7 +255,8 @@ Files on projects use `files` with collections: `cover`, `script`, `bible`, `bud
     for composite keys. `meta.pages` holds a PDF's page count (P2-06: from `pdfinfo`, with
     `meta.pdf` `ok`, `protected` or `unreadable`, `meta.text` `text`, `mixed`, `scanned`, `too_long`
     or `unreadable`, `meta.text_pages`, `meta.text_chars`, and `meta.text_object` when the whole
-    text is kept as the object `<key>/text`). `visibility` is **not** a column: the
+    text is kept as the object `<key>/text`; C-S6: `meta.thumbs`, the number of page thumbnails kept as
+    `<key>/page-N.jpg`, the first 24, rendered on demand to choose a cover). `visibility` is **not** a column: the
     audience rule per collection is in code (TD-050 closed).
   - `project_documents` (C, new): `company_id`, `project_id` → `projects(company_id, id)`,
     `file_id` → `company_files(company_id, id)` (unique), `collection` (`pitch_deck`, `scripts`,

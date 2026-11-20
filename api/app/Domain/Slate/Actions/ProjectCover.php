@@ -4,6 +4,8 @@ namespace App\Domain\Slate\Actions;
 
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
+use App\Domain\Platform\Services\DocumentFacts;
+use App\Domain\Platform\Services\DocumentPages;
 use App\Domain\Platform\Services\Files;
 use App\Domain\Platform\Services\ImageUrls;
 use App\Domain\Platform\Services\UploadState;
@@ -67,6 +69,20 @@ final class ProjectCover
             // The project is gone: the file is never shown; prune removes it.
             $this->files->remove(self::COLLECTION, $fileId);
         }
+    }
+
+    /**
+     * P2-06 C-S6 (QC6 = C, DC-10 = A): a page of one of the project's PDFs as its cover. The worker
+     * renders it at 1,600 px and the image pipeline processes it; when ready it is set as above.
+     * False when that page cannot be rendered (not a readable PDF, or no such page).
+     */
+    public function fromPage(Project $project, DocumentFacts $document, int $page, string $actorId): bool
+    {
+        if ($project->trashed()) {
+            throw new ProjectArchived;
+        }
+
+        return app(DocumentPages::class)->requestPageAsImage($document, $page, self::COLLECTION, $actorId, ['project' => $project->id]);
     }
 
     public function remove(Project $project, string $actorId): void

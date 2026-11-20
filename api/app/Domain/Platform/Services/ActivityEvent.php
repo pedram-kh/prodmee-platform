@@ -122,7 +122,7 @@ enum ActivityEvent: string
     /** A project document's collection (P2-03; P2-05 the depth collections). */
     private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts,dailies,shooting_plans,post,delivery';
 
-    private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project,create_project,update_project,move_project_stage,set_checklist_item,add_project_comment,add_project_link,add_project_people,remove_project_person,place_file';
+    private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project,create_project,update_project,move_project_stage,set_checklist_item,add_project_comment,add_project_link,add_project_people,remove_project_person,place_file,set_project_cover';
 
     /** The fields of a project a person edits, by their activity names (P2-01). */
     private const PROJECT_FIELDS = 'list:title,format,genre,origin,budget_tier,language,episodes,territory,logline,tagline,concept,why_now,references,participants,packaging,notes';

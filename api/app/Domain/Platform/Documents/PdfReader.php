@@ -62,6 +62,40 @@ final class PdfReader
     }
 
     /**
+     * P2-06 C-S6 (QC6 = C, DC-10 = A): pages $from–$to as JPEG thumbnails at 96 dpi, by page number.
+     *
+     * @return array<int, string>
+     */
+    public function thumbnails(string $bytes, int $from, int $to): array
+    {
+        return $this->inTemporaryDirectory($bytes, function (string $dir) use ($from, $to): array {
+            $run = $this->poppler->run('pdftoppm', ['-jpeg', '-r', '96', '-f', (string) $from, '-l', (string) $to, 'document.pdf', 'page'], $dir, 1024);
+            if (! $run->ok()) {
+                return [];
+            }
+            $pages = [];
+            foreach (glob($dir.'/page-*.jpg') ?: [] as $path) {
+                if (preg_match('/page-0*(\d+)\.jpg$/', $path, $m) === 1) {
+                    $pages[(int) $m[1]] = (string) file_get_contents($path);
+                }
+            }
+            ksort($pages);
+
+            return $pages;
+        });
+    }
+
+    /** P2-06 C-S6: one page as a JPEG, its longer side $longSide pixels (a cover), or null. */
+    public function page(string $bytes, int $page, int $longSide): ?string
+    {
+        return $this->inTemporaryDirectory($bytes, function (string $dir) use ($page, $longSide): ?string {
+            $run = $this->poppler->run('pdftoppm', ['-jpeg', '-f', (string) $page, '-l', (string) $page, '-scale-to', (string) $longSide, '-singlefile', 'document.pdf', 'cover'], $dir, 1024);
+
+            return $run->ok() && is_file($dir.'/cover.jpg') ? (string) file_get_contents($dir.'/cover.jpg') : null;
+        });
+    }
+
+    /**
      * The pages $from–$to (1-based) as one PDF (a transcription batch, C-S4), or null.
      */
     public function pages(string $bytes, int $from, int $to): ?string

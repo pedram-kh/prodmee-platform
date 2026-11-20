@@ -244,6 +244,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/projects/{project}/cover/uploads/{upload}/confirm', [ProjectCoverController::class, 'confirm'])->whereUuid(['project', 'upload'])->name('projects.cover.confirm');
         Route::get('/projects/{project}/cover/uploads/{upload}', [ProjectCoverController::class, 'uploadState'])->whereUuid(['project', 'upload'])->name('projects.cover.upload-state');
         Route::delete('/projects/{project}/cover', [ProjectCoverController::class, 'destroy'])->whereUuid('project')->name('projects.cover.destroy');
+        // P2-06 C-S6 (QC6 = C): a cover from a PDF page: the page thumbnails, then the page chosen.
+        Route::get('/projects/{project}/documents/{document}/pages', [ProjectCoverController::class, 'pages'])->whereUuid(['project', 'document'])->name('projects.documents.pages');
+        Route::post('/projects/{project}/cover/from-page', [ProjectCoverController::class, 'fromPage'])->whereUuid('project')->name('projects.cover.from-page');
         Route::get('/projects/{project}/share-link', [ProjectShareLinkController::class, 'show'])->whereUuid('project')->name('projects.share_link.show');
         Route::post('/projects/{project}/share-link', [ProjectShareLinkController::class, 'store'])->whereUuid('project')->name('projects.share_link.store');
         Route::patch('/projects/{project}/share-link', [ProjectShareLinkController::class, 'update'])->whereUuid('project')->name('projects.share_link.update');
