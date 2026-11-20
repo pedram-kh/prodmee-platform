@@ -137,15 +137,18 @@ test('a file dropped into the conversation is filed into a project; a long PDF s
   )
   test.setTimeout(150_000)
   const run = readRun()
+  const es = String(info.project.metadata.locale) === 'es'
   const checks = guard(page)
-  await intoAcme(page, false)
+  await intoAcme(page, es)
   const faro = await newProject(page, `Files ${run.id}`)
   const { panel, send } = await openPanel(page)
 
   // The paperclip: checked as an upload, private to the person.
   await panel.getByTestId('sicala-file-input').setInputFiles(`${DOCUMENTS}one-pager.pdf`)
   await expect(panel.getByTestId('sicala-file-ready')).toBeVisible({ timeout: 30_000 })
-  await expect(panel.getByTestId('sicala-files')).toContainText('Only you see these files.')
+  await expect(panel.getByTestId('sicala-files')).toContainText(
+    es ? 'Solo tú ves estos archivos.' : 'Only you see these files.',
+  )
   await expectAccessible(page)
   const conversations = await api(page, 'GET', '/company/sicala/conversations')
   const conversation = (conversations.data as { data: { id: string }[] }).data[0]!.id
@@ -154,8 +157,8 @@ test('a file dropped into the conversation is filed into a project; a long PDF s
 
   await send(`File ${file} into ${faro}`)
   const place = panel.getByTestId('proposal-place_file').last()
-  await expect(place.getByTestId('proposal-collection')).toHaveText('Scripts')
-  await confirmCard(place, false)
+  await expect(place.getByTestId('proposal-collection')).toHaveText(es ? 'Guiones' : 'Scripts')
+  await confirmCard(place, es)
   await page.goto(`/projects/${faro}`)
   await expect(page.getByTestId('documents-scripts')).toContainText('Treatment')
 
@@ -168,7 +171,7 @@ test('a file dropped into the conversation is filed into a project; a long PDF s
   await expect(long.getByTestId('document-discuss')).toBeVisible({ timeout: 30_000 })
   await long.getByTestId('document-discuss').click()
   await expect(panel.getByTestId('sicala-cost-note')).toContainText(
-    'Reading these documents costs about',
+    es ? 'Leer estos documentos cuesta unos' : 'Reading these documents costs about',
   )
   await expectAccessible(page)
   await shot(page, info, '92-sicala-cost-note')
@@ -183,8 +186,9 @@ test('a cover from a PDF page; a scanned PDF transcribed after its cost is shown
   test.skip(info.project.name !== 'desktop', 'Covers and transcription run once, on desktop.')
   test.setTimeout(150_000)
   const run = readRun()
+  const es = String(info.project.metadata.locale) === 'es'
   const checks = guard(page)
-  await intoAcme(page, false)
+  await intoAcme(page, es)
   const faro = await newProject(page, `Pages ${run.id}`)
   await page.goto(`/projects/${faro}`)
   const docs = page.getByTestId('project-documents')
@@ -195,7 +199,7 @@ test('a cover from a PDF page; a scanned PDF transcribed after its cost is shown
   await expect(scanned.getByTestId('document-reading-scanned')).toBeVisible({ timeout: 30_000 })
   await scanned.getByTestId('document-transcribe').click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText('It costs about')
+  await expect(dialog).toContainText(es ? 'Cuesta unos' : 'It costs about')
   await expectAccessible(page)
   await shot(page, info, '93-transcribe-cost')
   await dialog.getByTestId('transcribe-start').click()
@@ -207,7 +211,7 @@ test('a cover from a PDF page; a scanned PDF transcribed after its cost is shown
   await docs.getByTestId('documents-upload-pitch_deck').setInputFiles(`${DOCUMENTS}one-pager.pdf`)
   await expect(
     page.locator('[data-test^="document-"]', { hasText: 'one-pager.pdf' }).first(),
-  ).toContainText('2 pages', { timeout: 30_000 })
+  ).toContainText(es ? '2 páginas' : '2 pages', { timeout: 30_000 })
   await page.goto(`/projects/${faro}/edit`)
   const picker = page.getByTestId('cover-from-pdf')
   await picker.getByTestId('cover-pdf-select').selectOption({ label: 'one-pager.pdf' })
