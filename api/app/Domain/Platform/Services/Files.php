@@ -230,6 +230,15 @@ final class Files
      */
     public function documentText(DocumentFacts $document, int $maxChars): DocumentText|false|null
     {
+        // P2-06 C-S4 (DC-5 = A): a PDF's whole text, kept by the worker or transcribed by AI.
+        if ($document->mimeType === 'application/pdf') {
+            if (! $document->hasText || ! $document->ready()) {
+                return null;
+            }
+            $text = $this->store->get($document->key.'/text');
+
+            return $text === null ? null : new DocumentText(mb_substr($text, 0, $maxChars, 'UTF-8'), mb_strlen($text, 'UTF-8'));
+        }
         if ($document->mimeType !== 'text/csv' && ! OfficeText::reads($document->mimeType)) {
             return null;
         }
@@ -289,10 +298,27 @@ final class Files
                 $int('width'),
                 $int('height'),
                 $file->rejection_reason?->value,
+                is_string($meta['pdf'] ?? null) ? $meta['pdf'] : null,
+                is_string($meta['text'] ?? null) ? $meta['text'] : null,
+                ($meta['text_object'] ?? false) === true,
+                ($meta['transcribed'] ?? null) === 'ai',
+                $int('text_chars'),
+                is_array($meta['pages_without_text'] ?? null) ? array_values(array_filter($meta['pages_without_text'], 'is_int')) : [],
+                self::transcription($meta['transcription'] ?? null),
             );
         }
 
         return $facts;
+    }
+
+    /** @return array{status: string, done: int, pages: int}|null */
+    private static function transcription(mixed $value): ?array
+    {
+        if (! is_array($value) || ! is_string($value['status'] ?? null)) {
+            return null;
+        }
+
+        return ['status' => $value['status'], 'done' => is_int($value['done'] ?? null) ? $value['done'] : 0, 'pages' => is_int($value['pages'] ?? null) ? $value['pages'] : 0];
     }
 
     /** The name for the plain `filename=` (ASCII only, no quotes); `filename*` carries the real one. */

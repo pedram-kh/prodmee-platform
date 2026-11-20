@@ -145,7 +145,7 @@ test('the server streams exactly the events and fields of the shared contract, a
     config(['prodmee.sicala.documents.max_pages' => 0]);
     $project = makeProject($company, ['people' => [$admin]]);
     app('auth')->forgetGuards();
-    uploadTo($project, $headers, 'general', pdfBytes(), name: 'deck.pdf')->assertStatus(202);
+    uploadTo($project, $headers, 'pitch_deck', pdfBytes(), name: 'deck.pdf')->assertStatus(202);
     $document = inCompany($company, fn () => ProjectDocument::query()->valueOrFail('id'));
     $fake->queue(['blocks' => [['text' => 'I could not read it.']]]);
     app('auth')->forgetGuards();

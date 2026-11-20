@@ -10,6 +10,8 @@ use App\Domain\Sicala\Services\DocumentBlocks;
 | a turn, an image's 7.5 MB and 8,000 px, a text's 60,000 characters). A document over a budget is
 | skipped, never cut; the next is tried. Each sent document follows a text naming it as attached.
 | Sizes and page counts at the limits are set on the facts (the bytes stay small).
+| P2-06: PDFs here are decks (the Pitch deck), so they keep the page route these budgets are for;
+| a PDF read as text is PdfRoutesTest's. The text caps are 400,000 a document, 500,000 a turn.
 */
 
 afterEach(fn () => clearStoragePrefixes('company-files/'));
@@ -22,7 +24,7 @@ const MB24 = 24 * 1024 * 1024;
  */
 function selection(array $files, int $max = 5): array
 {
-    $docs = array_map(fn ($f) => ['id' => $f->id, 'title' => (string) $f->originalName, 'file' => $f], $files);
+    $docs = array_map(fn ($f) => ['id' => $f->id, 'title' => (string) $f->originalName, 'file' => $f, 'collection' => 'pitch_deck'], $files);
     $s = app(DocumentBlocks::class)->build($docs, $max);
     $names = [];
     foreach ($files as $f) {
@@ -93,24 +95,24 @@ test('five documents a turn: the sixth is "over_block_limit", not a size reason 
         ->and(selection($six, 3)['skipped'])->toBe(['d4' => 'over_block_limit', 'd5' => 'over_block_limit', 'd6' => 'over_block_limit']);
 });
 
-test('X4: a CSV of 200,000 characters is sent whole; a longer one is sent cut, after a line saying so ("the first N of M"); an XLSX is sent as its sheets\' rows', function () {
+test('X4: a CSV of 400,000 characters is sent whole; a longer one is sent cut, after a line saying so ("the first N of M"); an XLSX is sent as its sheets\' rows', function () {
     $acme = makeCompany();
-    $fits = storedDocument($acme, str_repeat('a,b'."\n", 50_000), 'text/csv', 'fits');
-    $long = storedDocument($acme, str_repeat('a,b'."\n", 50_000).'x', 'text/csv', 'long');
+    $fits = storedDocument($acme, str_repeat('a,b'."\n", 100_000), 'text/csv', 'fits');
+    $long = storedDocument($acme, str_repeat('a,b'."\n", 100_000).'x', 'text/csv', 'long');
     $sheet = storedDocument($acme, workbook(['Budget' => [['Item', 'Amount'], ['Cast', 120000], ['Locations', 45000]]]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'sheet');
 
     $one = selection([$fits, $sheet]);
     $cut = selection([$long]);
     $text = is_string($cut['blocks'][1]['text'] ?? null) ? $cut['blocks'][1]['text'] : '';
     expect($one['sent'])->toBe(['fits', 'sheet'])
-        ->and(mb_strlen(is_string($one['blocks'][1]['text'] ?? null) ? $one['blocks'][1]['text'] : ''))->toBe(200_000)
+        ->and(mb_strlen(is_string($one['blocks'][1]['text'] ?? null) ? $one['blocks'][1]['text'] : ''))->toBe(400_000)
         ->and($one['cut'])->toBe([])
         ->and($one['blocks'][3]['text'] ?? null)->toBe("Sheet: Budget\nItem\tAmount\nCast\t120000\nLocations\t45000")
         ->and($cut['sent'])->toBe(['long'])
-        ->and($cut['cut'])->toBe(['long' => [200_000, 200_001]])
-        ->and($text)->toStartWith('[Only the first 200,000 characters of 200,001 are attached')
+        ->and($cut['cut'])->toBe(['long' => [400_000, 400_001]])
+        ->and($text)->toStartWith('[Only the first 400,000 characters of 400,001 are attached')
         ->and($text)->toEndWith(str_repeat('a,b'."\n", 2))
-        ->and(mb_strlen($text))->toBeLessThan(200_300);
+        ->and(mb_strlen($text))->toBeLessThan(400_300);
 });
 
 test('C5: every sent document is preceded by "Attached document: <name>"; Keynote and encrypted PDFs are never sent', function () {
@@ -144,16 +146,16 @@ test('W1: Word, PowerPoint and Excel are sent as text blocks after "Attached doc
         ]);
 });
 
-test('X4: a Word file over 200,000 characters is sent cut; the turn holds 400,000 characters of text in all; one that cannot be read is "unreadable" and stays stored; five a turn still holds', function () {
+test('X4: a Word file over 400,000 characters is sent cut; the turn holds 500,000 characters of text in all; one that cannot be read is "unreadable" and stays stored; five a turn still holds', function () {
     $acme = makeCompany();
-    $script = storedDocument($acme, wordDocument([str_repeat('a', 150_000), str_repeat('b', 60_000)]), OfficeText::DOCX, 'feature.docx');
-    $second = storedDocument($acme, wordDocument([str_repeat('c', 200_000)]), OfficeText::DOCX, 'second.docx');
+    $script = storedDocument($acme, wordDocument([str_repeat('a', 300_000), str_repeat('b', 110_000)]), OfficeText::DOCX, 'feature.docx');
+    $second = storedDocument($acme, wordDocument([str_repeat('c', 100_000)]), OfficeText::DOCX, 'second.docx');
     $third = storedDocument($acme, wordDocument(['One more line.']), OfficeText::DOCX, 'third.docx');
     $bomb = storedDocument($acme, wordDocument([], [], '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><w:document '.W_NS.'/>'), OfficeText::DOCX, 'trap.docx');
 
     $s = selection([$script, $second, $third, $bomb]);
     expect($s['sent'])->toBe(['feature.docx', 'second.docx'])
-        ->and($s['cut'])->toBe(['feature.docx' => [200_000, 210_001]])
+        ->and($s['cut'])->toBe(['feature.docx' => [400_000, 410_001]])
         ->and($s['skipped'])->toBe(['third.docx' => 'over_turn_budget', 'trap.docx' => 'unreadable'])
         ->and(app(Files::class)->documentBytes($bomb))->not->toBeNull();
 

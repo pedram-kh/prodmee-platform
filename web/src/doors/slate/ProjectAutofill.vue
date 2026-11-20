@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { Sparkles } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
-import { v1ProjectsAutofillShow, v1ProjectsAutofillStart } from '@/api/generated/prodmee'
+import {
+  v1ProjectsAutofillEstimate,
+  v1ProjectsAutofillShow,
+  v1ProjectsAutofillStart,
+} from '@/api/generated/prodmee'
 import { errorCode } from '@/api/errors'
 import { PmButton, PmNotice } from '@/shared/design-system'
 import { documentCut, documentReason } from '@/shared/sicala/documentReason'
+import { usd } from '@/shared/sicala/usd'
 
 /*
  * Auto-fill from documents on the edit page (P2-03 D9; prototype 2542-2546, 2642-2687): a button,
@@ -40,6 +45,17 @@ const skipped = ref<Skipped[]>([])
 const cut = ref<Cut[]>([])
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// P2-06 C-S4 (QC10 = A): before a large read, what reading the documents costs (as Sícala's panel).
+const costNote = ref<{ first: number; cached: number } | null>(null)
+onMounted(async () => {
+  const response = await v1ProjectsAutofillEstimate(props.projectId)
+  if (response.status === 200 && response.data.data.large)
+    costNote.value = {
+      first: response.data.data.firstMicros,
+      cached: response.data.data.cachedMicros,
+    }
+})
 
 async function run(): Promise<void> {
   phase.value = 'running'
@@ -102,6 +118,12 @@ function fail(reason: string): void {
       >
     </div>
     <p class="autofill__text">{{ t('autofill.text') }}</p>
+    <PmNotice v-if="costNote && phase === 'idle'" data-test="autofill-cost-note">{{
+      t('sicala.cost.note', {
+        first: usd(costNote.first, locale),
+        cached: usd(costNote.cached, locale),
+      })
+    }}</PmNotice>
     <p v-if="phase === 'running'" class="autofill__status" role="status">
       {{ t('autofill.running') }}
     </p>

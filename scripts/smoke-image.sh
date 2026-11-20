@@ -241,9 +241,9 @@ exts=$(docker run --rm --entrypoint php "$image" -r 'echo json_encode(["gd" => e
 [ "$exts" = '{"gd":true,"webp":true,"jpeg":true,"png":true,"exif":true,"pcntl":true,"posix":true}' ] || fail "6. image extensions: $exts"
 pass "6. gd (JPEG, PNG, WebP), exif, pcntl and posix loaded: $exts"
 # P2-06 C-S3 (D-C4): the worker's PDF tools, their pinned version, and prlimit for their limits.
-pdf=$(docker run --rm --entrypoint sh "$image" -c 'pdfinfo -v 2>&1 | head -1; pdftotext -v 2>&1 | head -1; pdftoppm -v 2>&1 | head -1; [ -x /usr/bin/prlimit ] && echo prlimit' | tr '\n' ' ')
+pdf=$(docker run --rm --entrypoint sh "$image" -c 'for t in pdfinfo pdftotext pdftoppm pdfseparate pdfunite; do $t -v 2>&1 | head -1; done; [ -x /usr/bin/prlimit ] && echo prlimit' | tr '\n' ' ')
 case "$pdf" in
-    *"pdfinfo version 25.03.0"*"pdftotext version 25.03.0"*"pdftoppm version 25.03.0"*prlimit*) pass "6. poppler-utils and prlimit: $pdf" ;;
+    *"pdfinfo version 25.03.0"*"pdftotext version 25.03.0"*"pdftoppm version 25.03.0"*"pdfseparate version 25.03.0"*"pdfunite version 25.03.0"*prlimit*) pass "6. poppler-utils and prlimit: $pdf" ;;
     *) fail "6. poppler-utils 25.03.0 or prlimit missing: $pdf" ;;
 esac
 

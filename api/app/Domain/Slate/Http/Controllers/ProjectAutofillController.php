@@ -3,6 +3,8 @@
 namespace App\Domain\Slate\Http\Controllers;
 
 use App\Domain\Slate\Exceptions\ProjectArchived;
+use App\Domain\Slate\Http\Resources\AutofillCostResource;
+use App\Domain\Slate\Http\Resources\AutofillCostView;
 use App\Domain\Slate\Jobs\AutofillProject;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Services\Autofill;
@@ -38,6 +40,17 @@ final class ProjectAutofillController extends SlateController
         AutofillProject::dispatch($project->company_id, $project->id, self::actorId($request), $role, $run);
 
         return response()->json(['data' => ['runId' => $run, 'status' => 'pending']], 202);
+    }
+
+    /**
+     * P2-06 C-S4 (QC10 = A): what the documents auto-fill would read cost, before it starts: `large`
+     * when over 30 pages or 50,000 characters (the page shows a note then).
+     */
+    public function estimate(Request $request, Project $project): AutofillCostResource
+    {
+        Gate::authorize('autofill', $project);
+
+        return new AutofillCostResource(AutofillCostView::of($this->autofill->estimate($project, self::actorId($request), $this->current->require(), (string) $this->current->role())));
     }
 
     /**

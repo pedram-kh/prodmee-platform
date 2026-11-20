@@ -45,11 +45,32 @@ return [
         'max_pages' => 120,
         'image_max_bytes' => 7_864_320,
         'image_max_side' => 8000,
-        // Re-walk fix X4: one document's text (about 80k tokens), and all text documents of a turn.
-        'text_max_chars' => 200_000,
-        'turn_text_chars' => 400_000,
+        // Re-walk fix X4: one document's text, and all text documents of a turn. P2-06 (DC-8 = A,
+        // verified): 400,000 characters a document (about 160k tokens; a PDF with text is read
+        // whole as text, beyond 120 pages) and 500,000 a turn (about 200k tokens) under the 1M context.
+        'text_max_chars' => 400_000,
+        'turn_text_chars' => 500_000,
         // A PDF whose page count could not be read counts as the whole page budget (C1).
         'unknown_pages' => 120,
+        // P2-06 C-S4 (QC10 = A, TD-061): the cost note before a read over 30 pages or 50,000
+        // characters. Estimates: about 4 characters a token; about 2,000 tokens a PDF page read as
+        // pages (text and picture), 1,600 an image.
+        'note_pages' => 30,
+        'note_chars' => 50_000,
+        'chars_per_token' => 4,
+        'tokens_per_page' => 2_000,
+        'tokens_per_image' => 1_600,
+    ],
+
+    // P2-06 C-S4 (QC9 = A, DC-6 = A, CQ5 = A): a scanned PDF transcribed by the company's main model,
+    // 12 pages a batch as a PDF `document` block, at most 16,000 output tokens a batch. The estimate
+    // shown first counts about 2,000 input and 800 output tokens a page.
+    'transcription' => [
+        'batch_pages' => 12,
+        'max_tokens' => 16_000,
+        'input_tokens_per_page' => 2_000,
+        'output_tokens_per_page' => 800,
+        'max_pages' => 600,
     ],
 
     // Auto-fill (P2-03 D9): one short answer, a JSON object.

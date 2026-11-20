@@ -8,7 +8,8 @@ use RuntimeException;
 
 /**
  * Runs one poppler-utils binary on a file the worker wrote (P2-06 C-S3, D-C4, DC-1, CQ3 = A). Only
- * the worker calls it, and only pdfinfo, pdftotext and pdftoppm:
+ * the worker calls it, and only pdfinfo, pdftotext and pdftoppm (and, for a transcription's batch,
+ * pdfseparate and pdfunite):
  * - an argument list, never a shell string (no word of an argument is interpreted);
  * - an empty environment but PATH and LANG, in the given temporary directory;
  * - a wall-clock timeout, and where `prlimit` exists (Linux: the image, CI) an address-space and a
@@ -20,7 +21,8 @@ use RuntimeException;
  */
 final class PopplerRunner
 {
-    private const TOOLS = ['pdfinfo', 'pdftotext', 'pdftoppm'];
+    /** P2-06 C-S4: pdfseparate and pdfunite (the same package) cut a transcription batch's pages. */
+    private const TOOLS = ['pdfinfo', 'pdftotext', 'pdftoppm', 'pdfseparate', 'pdfunite'];
 
     /**
      * @param  list<string>  $arguments

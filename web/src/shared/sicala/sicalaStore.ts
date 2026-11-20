@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import {
   v1CompanySicalaConversationsDestroy,
@@ -7,6 +7,7 @@ import {
   v1CompanySicalaConversationsShow,
   v1CompanySicalaConversationsStore,
   v1CompanySicalaConversationsUpdate,
+  v1CompanySicalaDocumentsEstimate,
   v1CompanySicalaStatus,
   v1MeSicalaConversationsDestroy,
   v1MeSicalaConversationsIndex,
@@ -289,6 +290,32 @@ export const useSicalaStore = defineStore('sicala', () => {
     attached.value = attached.value.filter((d) => d.id !== id)
   }
 
+  /*
+   * P2-06 C-S4 (QC10 = A, TD-061): before a large read (over 30 pages or 50,000 characters), what
+   * reading the attached documents costs on this message and on each next one. Asked again when
+   * the attached documents change; a stale answer is dropped.
+   */
+  const costNote = ref<{ first: number; cached: number } | null>(null)
+  let costAsked = 0
+  watch(
+    () => attached.value.map((d) => d.id).join(','),
+    async () => {
+      const asked = ++costAsked
+      costNote.value = null
+      const docs = attached.value
+      if (!companyId.value || docs.length === 0) return
+      const response = await v1CompanySicalaDocumentsEstimate({
+        projectId: docs[0]!.projectId,
+        documentIds: docs.map((d) => d.id),
+      })
+      if (asked !== costAsked || response.status !== 200 || !response.data.data.large) return
+      costNote.value = {
+        first: response.data.data.firstMicros,
+        cached: response.data.data.cachedMicros,
+      }
+    },
+  )
+
   function reset(): void {
     newConversation()
     conversations.value = []
@@ -310,6 +337,7 @@ export const useSicalaStore = defineStore('sicala', () => {
     error,
     unseen,
     attached,
+    costNote,
     notSent,
     cut,
     attach,

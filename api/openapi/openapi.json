@@ -4671,6 +4671,112 @@
                 }
             }
         },
+        "/company/sicala/documents/estimate": {
+            "post": {
+                "operationId": "v1.company.sicala.documents.estimate",
+                "summary": "P2-06 C-S4 (QC10 = A): what reading these documents of a project would cost, before the person\nsends them: `large` when over 30 pages or 50,000 characters (the panel shows a note then),\n`firstMicros` for the first message and `cachedMicros` for each next one (USD millionths),\nand the documents that would not be read (`notRead`: scanned or password-protected PDFs)",
+                "tags": [
+                    "Conversations"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "projectId": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "documentIds": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 20
+                                    }
+                                },
+                                "required": [
+                                    "projectId",
+                                    "documentIds"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`DocumentCostResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DocumentCostResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
         "/company/sicala/conversations": {
             "get": {
                 "operationId": "v1.company.sicala.conversations.index",
@@ -11097,6 +11203,95 @@
                 ]
             }
         },
+        "/projects/{project}/autofill/estimate": {
+            "get": {
+                "operationId": "v1.projects.autofill.estimate",
+                "summary": "P2-06 C-S4 (QC10 = A): what the documents auto-fill would read cost, before it starts: `large`\nwhen over 30 pages or 50,000 characters (the page shows a note then)",
+                "tags": [
+                    "ProjectAutofill"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "description": "The project ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AutofillCostResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/AutofillCostResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
         "/projects/{project}/autofill/{run}": {
             "get": {
                 "operationId": "v1.projects.autofill.show",
@@ -16033,6 +16228,240 @@
                                                     "description": "Stable machine-readable error code.",
                                                     "enum": [
                                                         "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/projects/{project}/documents/{document}/transcription": {
+            "get": {
+                "operationId": "v1.projects.documents.transcription",
+                "summary": "What a transcription would cost: `pages`, `micros` (USD millionths), `remainingMicros` of the\nmonth's cap (null with the company's own key), and `reason` when it cannot start\n(`not_scanned`, `not_readable`, `too_many_pages`, `running`, `not_configured`, `over_cap`)",
+                "tags": [
+                    "ProjectTranscription"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "description": "The project ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`TranscriptionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TranscriptionResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "v1.projects.documents.transcribe",
+                "summary": "Start (or resume) it. 202 when started; 422 with the reason when it cannot. Also S\u00edcala's own\nrefusals: `sicala_disabled` (403), `sicala_not_configured` (503), `sicala_cap_reached` (422)",
+                "tags": [
+                    "ProjectTranscription"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "description": "The project ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "status": {
+                                                    "type": "string",
+                                                    "const": "running"
+                                                }
+                                            },
+                                            "required": [
+                                                "status"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "409": {
+                        "description": "The project is archived; restore it first",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "project_archived"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
                                                         "company_access_denied"
                                                     ]
                                                 },
@@ -21912,6 +22341,61 @@
                 ],
                 "title": "AdminCompanyResource"
             },
+            "AutofillCostResource": {
+                "type": "object",
+                "properties": {
+                    "large": {
+                        "type": "boolean"
+                    },
+                    "pages": {
+                        "type": "integer"
+                    },
+                    "chars": {
+                        "type": "integer"
+                    },
+                    "firstMicros": {
+                        "type": "integer"
+                    },
+                    "cachedMicros": {
+                        "type": "integer"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "notRead": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "reason": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "reason"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "large",
+                    "pages",
+                    "chars",
+                    "firstMicros",
+                    "cachedMicros",
+                    "currency",
+                    "notRead"
+                ],
+                "title": "AutofillCostResource"
+            },
             "BudgetCategoryRequest": {
                 "type": "object",
                 "description": "A budget department's name (P2-05).",
@@ -22759,6 +23243,61 @@
                 ],
                 "title": "DocumentConfirmRequest"
             },
+            "DocumentCostResource": {
+                "type": "object",
+                "properties": {
+                    "large": {
+                        "type": "boolean"
+                    },
+                    "pages": {
+                        "type": "integer"
+                    },
+                    "chars": {
+                        "type": "integer"
+                    },
+                    "firstMicros": {
+                        "type": "integer"
+                    },
+                    "cachedMicros": {
+                        "type": "integer"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "notRead": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "reason": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "reason"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "large",
+                    "pages",
+                    "chars",
+                    "firstMicros",
+                    "cachedMicros",
+                    "currency",
+                    "notRead"
+                ],
+                "title": "DocumentCostResource"
+            },
             "DocumentResource": {
                 "type": "object",
                 "properties": {
@@ -22811,6 +23350,45 @@
                     "aiReadable": {
                         "type": "boolean"
                     },
+                    "reading": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "P2-06 (C-S3, C-S4, C7): how S\u00edcala reads a PDF, and a transcription under way or stopped.",
+                        "enum": [
+                            "text",
+                            "mixed",
+                            "scanned",
+                            "too_long",
+                            "unreadable",
+                            "protected",
+                            "transcribed",
+                            null
+                        ]
+                    },
+                    "transcription": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "status": {
+                                "type": "string"
+                            },
+                            "done": {
+                                "type": "integer"
+                            },
+                            "pages": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "status",
+                            "done",
+                            "pages"
+                        ]
+                    },
                     "addedAt": {
                         "type": "string"
                     },
@@ -22853,11 +23431,15 @@
                             },
                             "remove": {
                                 "type": "boolean"
+                            },
+                            "transcribe": {
+                                "type": "boolean"
                             }
                         },
                         "required": [
                             "manage",
-                            "remove"
+                            "remove",
+                            "transcribe"
                         ]
                     }
                 },
@@ -22871,6 +23453,8 @@
                     "pages",
                     "status",
                     "aiReadable",
+                    "reading",
+                    "transcription",
                     "addedAt",
                     "addedBy",
                     "pinned",
@@ -26009,6 +26593,47 @@
                     "documents"
                 ],
                 "title": "TranscriptItemResource"
+            },
+            "TranscriptionResource": {
+                "type": "object",
+                "properties": {
+                    "pages": {
+                        "type": "integer"
+                    },
+                    "micros": {
+                        "type": "integer"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "remainingMicros": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "pages",
+                    "micros",
+                    "currency",
+                    "remainingMicros",
+                    "reason",
+                    "status"
+                ],
+                "title": "TranscriptionResource"
             },
             "UpdateCompanyRequest": {
                 "type": "object",

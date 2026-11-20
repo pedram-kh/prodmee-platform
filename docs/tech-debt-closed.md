@@ -2,6 +2,33 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-061 — No cost note for large documents in Sícala
+- Where: the Sícala panel and auto-fill (`web/src/shared/sicala`, `web/src/doors/slate/ProjectAutofill.vue`); Sícala's usage screens
+- What we accepted: 2026-11-18, P2-03 second re-walk. Large documents are sent whole within C1's
+  budget, and nothing tells the person what that costs. A 120-page PDF is about $1.35 on a first
+  turn (about 540k tokens written to the cache on Sonnet 5.5), about $0.05 a later turn while the
+  cache lasts. The cache lasts 5 minutes, so a question asked after a pause pays the first-turn
+  price again. A 200,000-character text document is about $0.20 first, about $0.008 cached.
+- Risk: a company's monthly cap ($50) is spent faster than people expect.
+- Mitigation today: the cap and the 80% warning; C1's budgets (120 pages, 400,000 characters a turn).
+- Triggered by: P2-06, with Sícala's usage screens.
+- Resolution: a short cost note when a large document is attached (its pages or characters, and
+  roughly what a first read costs), shown before a large read, and the per-document cost on the
+  usage screens. With it, P2-06's whole-document reading (Pedram's ruling, 2026-11-18):
+  1. a server-side PDF text reader: a PDF with a text layer is read whole, as text, beyond the page
+     limit;
+  2. a scanned PDF (little or no text layer) is transcribed by AI in batches, marked as such, with
+     the cost shown first;
+  3. decks and visual PDFs keep the page-with-pictures route;
+  4. a higher text cap, sized to a long feature script or bible, with the cost shown before a large
+     read.
+
+  Search inside documents is optional, not the main route. Tested with real client scripts for
+  reading order.
+- Owner: Claude Code
+- Status: open
+- **Closed 2026-11-20, P2-06 C-S4 (QC10 = A):** before a read over 30 pages or 50,000 characters, Sícala's panel and auto-fill show what reading the documents costs on the first message and on each next one (from the prompt cache), with the model's own prices (Haiku's long-prompt prices over 100k tokens): `DocumentCost`, `POST /company/sicala/documents/estimate`, `GET /projects/{project}/autofill/estimate`; tests `PdfRoutesTest`, `SicalaPanel.spec.ts`.
+
 ### TD-059 — No total storage quota per company
 - Where: `api/app/Domain/Platform` (upload request), `config/prodmee/files.php`
 - What we accepted: 2026-11-16, P2-03 (D16 a, P8 = A). A company's documents are bounded per

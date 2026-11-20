@@ -123,7 +123,8 @@ test('C2: with more references than one turn may carry, the most recently attach
     $owner = memberOf($acme, 'owner');
     $project = makeProject($acme, ['people' => [$owner]]);
     $h = actingInCompany($owner, $acme);
-    $docs = documentsOn($project, $h, $acme, array_map(fn (int $i) => ['general', pdfBytes(), 'application/pdf', "d$i"], range(1, 7)));
+    // P2-06: decks keep the page route (a short-text PDF elsewhere is "scanned", PdfRoutesTest).
+    $docs = documentsOn($project, $h, $acme, array_map(fn (int $i) => ['pitch_deck', pdfBytes(), 'application/pdf', "d$i"], range(1, 7)));
     $conversation = sicalaConversation($h, '/api/v1/company/sicala');
 
     ask($h, $conversation, 'one', $project, [$docs['d1'], $docs['d2'], $docs['d3']])->assertOk()->streamedContent();
@@ -149,7 +150,7 @@ test('C1: documents of this message over the budget are not sent, and the person
     $owner = memberOf($acme, 'owner');
     $project = makeProject($acme, ['people' => [$owner]]);
     $h = actingInCompany($owner, $acme);
-    $docs = documentsOn($project, $h, $acme, [['general', pdfBytes(2), 'application/pdf', 'two-pages'], ['general', pdfBytes(1), 'application/pdf', 'one-page']]);
+    $docs = documentsOn($project, $h, $acme, [['pitch_deck', pdfBytes(2), 'application/pdf', 'two-pages'], ['pitch_deck', pdfBytes(1), 'application/pdf', 'one-page']]);
     $conversation = sicalaConversation($h, '/api/v1/company/sicala');
 
     $stream = (string) ask($h, $conversation, 'Read both', $project, [$docs['two-pages'], $docs['one-page']])->assertOk()->streamedContent();
@@ -187,7 +188,7 @@ test('D6, D17: an external cannot attach a budget spreadsheet (422, the conversa
     $owner = memberOf($acme, 'owner');
     $mia = memberOf($acme, 'member');
     $project = makeProject($acme, ['people' => [$owner, $mia]]);
-    $docs = documentsOn($project, actingInCompany($owner, $acme), $acme, [['budget', workbook(['Budget' => [['Cast', 987654]]]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'budget.xlsx'], ['scripts', pdfBytes(), 'application/pdf', 'script.pdf']]);
+    $docs = documentsOn($project, actingInCompany($owner, $acme), $acme, [['budget', workbook(['Budget' => [['Cast', 987654]]]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'budget.xlsx'], ['scripts', pdfWithPages([pageText(1)]), 'application/pdf', 'script.pdf']]);
     $mh = actingInCompany($mia, $acme);
     app('auth')->forgetGuards();
     $conversation = sicalaConversation($mh, '/api/v1/company/sicala');
@@ -229,7 +230,7 @@ test('C4: a partner\'s turn reading a shared document is recorded and capped in 
     $acme = makeCompany();
     $owner = memberOf($acme, 'owner');
     $project = makeProject($acme, ['people' => [$owner]]);
-    $docs = documentsOn($project, actingInCompany($owner, $acme), $acme, [['scripts', pdfBytes(), 'application/pdf', 'script.pdf']]);
+    $docs = documentsOn($project, actingInCompany($owner, $acme), $acme, [['scripts', pdfWithPages([pageText(1)]), 'application/pdf', 'script.pdf']]);
     $beta = makeCompany();
     $bea = memberOf($beta, 'owner');
     makePartnership($project, $beta, 'read');

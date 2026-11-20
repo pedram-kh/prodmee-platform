@@ -2,6 +2,7 @@
 
 namespace App\Domain\Slate\Http\Resources;
 
+use App\Domain\Platform\Services\DocumentFacts;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -30,7 +31,7 @@ final class DocumentResource extends JsonResource
         'video/quicktime' => 'video',
     ];
 
-    /** @return array{id: string, collection: string, label: string|null, name: string|null, kind: string, sizeBytes: int|null, pages: int|null, status: string, aiReadable: bool, addedAt: string, addedBy: array{id: string, name: string}|null, pinned: bool, current: bool, can: array{manage: bool, remove: bool}} */
+    /** @return array{id: string, collection: string, label: string|null, name: string|null, kind: string, sizeBytes: int|null, pages: int|null, status: string, aiReadable: bool, reading: 'text'|'mixed'|'scanned'|'too_long'|'unreadable'|'protected'|'transcribed'|null, transcription: array{status: string, done: int, pages: int}|null, addedAt: string, addedBy: array{id: string, name: string}|null, pinned: bool, current: bool, can: array{manage: bool, remove: bool, transcribe: bool}} */
     public function toArray(Request $request): array
     {
         $v = $this->resource;
@@ -48,13 +49,29 @@ final class DocumentResource extends JsonResource
             'pages' => $f->pages,
             'status' => $f->status,
             'aiReadable' => self::aiReadable($kind, $f->encrypted),
+            // P2-06 (C-S3, C-S4, C7): how Sícala reads a PDF, and a transcription under way or stopped.
+            'reading' => self::reading($f),
+            'transcription' => $f->transcription !== null && $f->transcription['status'] !== 'done' ? $f->transcription : null,
             'addedAt' => $d->created_at->toIso8601ZuluString(),
             'addedBy' => $d->added_by === null || $v->addedByName === null ? null : ['id' => $d->added_by, 'name' => $v->addedByName],
             // P2-05 (DB-4): a shooting plan pinned as current, and the one that is current (pinned, else newest).
             'pinned' => $d->pinned_at !== null,
             'current' => $v->current,
-            'can' => ['manage' => $v->canManage, 'remove' => $v->canRemove],
+            'can' => ['manage' => $v->canManage, 'remove' => $v->canRemove, 'transcribe' => $v->canTranscribe],
         ];
+    }
+
+    /** @return 'text'|'mixed'|'scanned'|'too_long'|'unreadable'|'protected'|'transcribed'|null */
+    public static function reading(DocumentFacts $f): ?string
+    {
+        return match (true) {
+            $f->mimeType !== 'application/pdf' => null,
+            $f->pdf === 'protected' => 'protected',
+            $f->pdf === 'unreadable' => 'unreadable',
+            $f->transcribed => 'transcribed',
+            in_array($f->reading, ['text', 'mixed', 'scanned', 'too_long', 'unreadable'], true) => $f->reading,
+            default => null,
+        };
     }
 
     public static function aiReadable(string $kind, bool $encrypted): bool

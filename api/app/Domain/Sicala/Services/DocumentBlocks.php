@@ -18,13 +18,19 @@ use App\Domain\Platform\Services\Files;
  * `over_turn_budget`). One exception (re-walk fix X4): a text document longer than
  * `text_max_chars` is sent up to that many characters, after a line saying it was cut ("the first N
  * of M characters"), and listed in `cut`. A file whose text could not be read is `unreadable`.
+ *
+ * P2-06 C-S4 (D-C4, DC-5, DC-8, DC-11): a PDF read by the worker goes by its route. With text
+ * (`text`, `mixed`, or transcribed by AI) it is a text block of its whole text, past 120 pages, a
+ * mixed one naming the pages without text and a transcribed one saying so; the Pitch deck (and any
+ * PDF read before P2-06 or without poppler) keeps the page-with-pictures route; a scanned one is
+ * `scanned` (not read; it can be transcribed); a password-protected one `protected` (C7).
  */
 final class DocumentBlocks
 {
     public function __construct(private readonly Files $files) {}
 
     /**
-     * @param  list<array{id: string, title: string, file: DocumentFacts}>  $documents
+     * @param  list<array{id: string, title: string, file: DocumentFacts, collection?: string}>  $documents
      */
     public function build(array $documents, int $maxBlocks): DocumentSelection
     {
@@ -50,6 +56,19 @@ final class DocumentBlocks
             }
             $size = $file->sizeBytes ?? 0;
             $kind = self::kind($file->mimeType);
+            if ($kind === 'pdf') {
+                $route = self::pdfRoute($file, $doc['collection'] ?? null);
+                if ($route !== 'pages' && $route !== 'text') {
+                    $skipped[] = self::skip($doc, $route);
+
+                    continue;
+                }
+                if ($route === 'text') {
+                    // Read as text: no page budget, and its text counts, not its bytes.
+                    $kind = 'pdf_text';
+                    $size = 0;
+                }
+            }
             if ($kind === 'image' && ($size > $int('image_max_bytes') || max($file->width ?? 0, $file->height ?? 0) > $int('image_max_side'))) {
                 $skipped[] = self::skip($doc, 'too_large');
 
@@ -108,6 +127,23 @@ final class DocumentBlocks
         return $pages !== null && $limit !== null ? $skip + ['pages' => $pages, 'limit' => $limit] : $skip;
     }
 
+    /**
+     * How a PDF is read (P2-06): `pages`, `text`, or why it is not read.
+     */
+    public static function pdfRoute(DocumentFacts $file, ?string $collection): string
+    {
+        return match (true) {
+            $file->pdf === 'protected' => 'protected',
+            $file->pdf === 'unreadable' => 'unreadable',
+            $collection === 'pitch_deck' => 'pages',
+            // A scanned PDF keeps its few characters of text too: it is read once transcribed.
+            $file->transcribed && $file->hasText => 'text',
+            $file->reading === 'scanned' => 'scanned',
+            $file->hasText => 'text',
+            default => 'pages',
+        };
+    }
+
     /** Why a document is never sent, or null. */
     private static function refusal(DocumentFacts $file): ?string
     {
@@ -115,6 +151,9 @@ final class DocumentBlocks
             return 'not_readable';
         }
         $kind = self::kind($file->mimeType);
+        if ($kind === 'pdf' && $file->pdf === 'protected') {
+            return 'protected';
+        }
         if ($kind === null || ($kind === 'pdf' && $file->encrypted)) {
             return 'not_readable';
         }
@@ -143,7 +182,7 @@ final class DocumentBlocks
      */
     private function block(DocumentFacts $file, ?string $kind, int $maxChars): array|string
     {
-        if ($kind === 'text') {
+        if ($kind === 'text' || $kind === 'pdf_text') {
             $text = $this->files->documentText($file, $maxChars);
             if ($text === null) {
                 return 'removed';
@@ -152,9 +191,17 @@ final class DocumentBlocks
                 return 'unreadable';
             }
             $sent = $text->chars();
-            $body = $text->cut()
-                ? '[Only the first '.number_format($sent).' characters of '.number_format($text->totalChars).' are attached: the document is longer than Sícala reads at once. Say so if the answer may depend on the rest.]'."\n\n".$text->text
-                : $text->text;
+            $notes = [];
+            if ($kind === 'pdf_text' && $file->transcribed) {
+                $notes[] = '[This text was transcribed by AI from a scanned PDF. It may contain mistakes.]';
+            }
+            if ($kind === 'pdf_text' && $file->reading === 'mixed' && $file->pagesWithoutText !== []) {
+                $notes[] = '[Pages '.implode(', ', $file->pagesWithoutText).' have no text layer (scanned) and were not read. The person can have the document transcribed on the project\'s documents.]';
+            }
+            if ($text->cut()) {
+                $notes[] = '[Only the first '.number_format($sent).' characters of '.number_format($text->totalChars).' are attached: the document is longer than Sícala reads at once. Say so if the answer may depend on the rest.]';
+            }
+            $body = $notes === [] ? $text->text : implode("\n", $notes)."\n\n".$text->text;
 
             return ['block' => ['type' => 'text', 'text' => $body], 'chars' => $sent, 'total' => $text->totalChars];
         }

@@ -97,7 +97,7 @@ final class ProjectDocuments
         foreach ($documentIds as $id) {
             $found = $this->find($project, $id);
             if ($found !== null) {
-                $list[] = ['id' => $found['document']->id, 'title' => $found['document']->label ?? $found['file']->originalName ?? 'document', 'file' => $found['file']];
+                $list[] = ['id' => $found['document']->id, 'title' => $found['document']->label ?? $found['file']->originalName ?? 'document', 'file' => $found['file'], 'collection' => $found['document']->collection];
             }
         }
 

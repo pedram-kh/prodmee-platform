@@ -28,7 +28,7 @@ function autofillProject(): array
     $owner = memberOf($acme, 'owner');
     $project = makeProject($acme, ['title' => 'Untitled', 'format' => 'series', 'logline' => 'Already written.', 'people' => [$owner]]);
     $h = actingInCompany($owner, $acme);
-    uploadTo($project, $h, 'scripts', pdfBytes(), name: 'script.pdf')->assertStatus(202);
+    uploadTo($project, $h, 'scripts', pdfWithPages([pageText(1)]), name: 'script.pdf')->assertStatus(202);
     app('auth')->forgetGuards();
     uploadTo($project, $h, 'pitch_deck', pdfBytes(3), name: 'deck.pdf')->assertStatus(202);
     app('auth')->forgetGuards();
@@ -75,7 +75,8 @@ test('a run reads the pitch deck first, asks only for the empty fields, and sugg
 test('C1: at most three documents are read; the others are listed as skipped', function () {
     $s = autofillProject();
     foreach (['a', 'b'] as $n) {
-        uploadTo($s['project'], $s['h'], 'general', pdfBytes(), name: "$n.pdf")->assertStatus(202);
+        // P2-06: decks keep the page route, so three `document` blocks are read.
+        uploadTo($s['project'], $s['h'], 'pitch_deck', pdfBytes(), name: "$n.pdf")->assertStatus(202);
         app('auth')->forgetGuards();
     }
     $s['fake']->queue(['blocks' => [['text' => '{}']]]);
@@ -100,10 +101,10 @@ test('X2: Pedram\'s re-walk set (a PPTX deck, a script PDF, two DOCX, a bible PD
         app('auth')->forgetGuards();
     };
     $up('pitch_deck', presentation([['The Border']]), OfficeText::PPTX, 'deck.pptx');
-    $up('scripts', pdfBytes(), 'application/pdf', 'script-episode-1.pdf');
+    $up('scripts', pdfWithPages([pageText(1)]), 'application/pdf', 'script-episode-1.pdf');
     $up('scripts', wordDocument(['Bible text']), OfficeText::DOCX, 'series-bible.docx');
     $up('scripts', wordDocument(['Episode 1']), OfficeText::DOCX, 'script-episode-1.docx');
-    $up('bible', pdfBytes(), 'application/pdf', 'bible.pdf');
+    $up('bible', pdfWithPages([pageText(1)]), 'application/pdf', 'bible.pdf');
     $up('budget', workbook(['Top' => [['Cast', 1]]]), OfficeText::XLSX, 'budget.xlsx');
     $fake->queue(['blocks' => [['text' => '{}']]], ['blocks' => [['text' => '{}']]]);
 

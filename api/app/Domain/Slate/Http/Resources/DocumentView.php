@@ -15,5 +15,6 @@ final readonly class DocumentView
         public bool $canManage,
         public bool $canRemove,
         public bool $current = false,
+        public bool $canTranscribe = false,
     ) {}
 }

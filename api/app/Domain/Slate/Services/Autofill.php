@@ -4,6 +4,7 @@ namespace App\Domain\Slate\Services;
 
 use App\Domain\Platform\Services\DocumentFacts;
 use App\Domain\Sicala\Services\DocumentBlocks;
+use App\Domain\Sicala\Services\DocumentCost;
 use App\Domain\Sicala\Services\DocumentSelection;
 use App\Domain\Sicala\Services\OneShot;
 use App\Domain\Slate\Models\Project;
@@ -44,7 +45,23 @@ final class Autofill
         private readonly DocumentBlocks $blocks,
         private readonly ProjectDocuments $documents,
         private readonly SlateLists $lists,
+        private readonly DocumentCost $cost,
     ) {}
+
+    /**
+     * P2-06 C-S4 (QC10 = A): what reading the documents auto-fill would read costs, before it runs:
+     * the run's own selection (its document limit and routes), priced as Sícala's note.
+     *
+     * @return array{large: bool, pages: int, chars: int, firstMicros: int, cachedMicros: int, currency: string, notRead: list<array{id: string, name: string, reason: string}>}
+     */
+    public function estimate(Project $project, string $userId, string $companyId, string $role): array
+    {
+        $chosen = $this->choose($project);
+        $limit = config('prodmee.sicala.documents.autofill_blocks');
+        $sent = array_flip($this->blocks->build($chosen, is_int($limit) ? $limit : 3)->sent);
+
+        return $this->cost->forCompany(array_values(array_filter($chosen, fn (array $d) => isset($sent[$d['id']]))), $userId, $companyId, $role);
+    }
 
     /** Starts a run: checks Sícala is ready for this person (flag, key, cap) and keeps a pending record. */
     public function start(Project $project, string $userId, string $companyId, string $role): string
@@ -139,7 +156,7 @@ final class Autofill
         foreach (self::ORDER as $collection) {
             foreach ($all as $item) {
                 if ($item['document']->collection === $collection) {
-                    $list[] = ['id' => $item['document']->id, 'title' => $item['document']->label ?? $item['file']->originalName ?? 'document', 'file' => $item['file']];
+                    $list[] = ['id' => $item['document']->id, 'title' => $item['document']->label ?? $item['file']->originalName ?? 'document', 'file' => $item['file'], 'collection' => $item['document']->collection];
                 }
             }
         }

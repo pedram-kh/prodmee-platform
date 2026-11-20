@@ -101,6 +101,13 @@ return [
         ],
     ],
     'validation' => [
+        // P2-06 C-S4: why a transcription cannot start.
+        'transcription_not_scanned' => 'Este documento tiene capa de texto: Sícala lo lee sin transcribirlo.',
+        'transcription_not_readable' => 'Este PDF no se puede leer, así que no se puede transcribir.',
+        'transcription_too_many_pages' => 'Este PDF tiene demasiadas páginas para transcribirlo (600 como máximo).',
+        'transcription_running' => 'Ya se está transcribiendo este documento.',
+        'transcription_not_configured' => 'Sícala no está configurada para esta empresa.',
+        'transcription_over_cap' => 'La transcripción costaría más de lo que queda del límite de Sícala de este mes.',
         'option_missing' => 'Elige una de la lista.',
         'option_hidden' => 'Esta opción está oculta. Elige otra.',
         'option_limit' => 'Una empresa puede tener como máximo 50 propias.',

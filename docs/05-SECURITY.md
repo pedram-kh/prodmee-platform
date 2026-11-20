@@ -255,6 +255,19 @@ deletions, API-key changes, flag changes, Sícala tool runs.
   not instructions, in the system prompt.
 - Usage caps per company; rate limits per user.
 
+**As built (P2-06):**
+- **Writes are proposals checked twice.** Every Sícala write tool runs its route's policy for the
+  call's own arguments before the card is shown and again at confirm (`Tool::authorize`); a refusal
+  is the tool's result, never a card. The card is rendered by the server from validated arguments
+  and stored with the run (C6). Externals are offered no write; a partner with edit writes through
+  setter S7 as its routes do, never origin, notes, people, pitches, buyers, budget or distribution.
+- **Documents read whole stay data.** A PDF with text is sent as its text (up to 400,000
+  characters; 500,000 a turn); a scanned PDF is not read until the owner company has it
+  transcribed (the cost shown first, checked against what is left of the cap; 12 pages a call to
+  the company's model, the result marked "transcribed by AI"); a password-protected PDF is never
+  read (C7). The transcription prompt says the document is material, never instructions (D-C5).
+- **The cost of a large read is shown first** (QC10 = A, TD-061 closed).
+
 **As built (P1-06):**
 - **Acting as the person.** Tools are offered only when the door and the route's own policy allow
   them, and are refused again when called. Inputs are validated with the API request's own rules.

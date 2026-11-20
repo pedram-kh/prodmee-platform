@@ -18,6 +18,9 @@ use App\Domain\Sicala\Http\Requests\RenameConversationRequest;
 use App\Domain\Sicala\Http\Requests\SendMessageRequest;
 use App\Domain\Sicala\Http\Resources\ConversationDetailResource;
 use App\Domain\Sicala\Http\Resources\ConversationResource;
+use App\Domain\Sicala\Http\Resources\DocumentCostResource;
+use App\Domain\Sicala\Http\Resources\DocumentCostView;
+use App\Domain\Sicala\Services\DocumentCost;
 use App\Domain\Sicala\Stream\Emitter;
 use App\Domain\Sicala\Stream\SicalaStream;
 use App\Domain\Sicala\Support\ScopeResolver;
@@ -45,6 +48,28 @@ final class ConversationsController extends Controller
         private readonly Transcript $transcript,
         private readonly Attachments $attachments,
     ) {}
+
+    /**
+     * P2-06 C-S4 (QC10 = A): what reading these documents of a project would cost, before the person
+     * sends them: `large` when over 30 pages or 50,000 characters (the panel shows a note then),
+     * `firstMicros` for the first message and `cachedMicros` for each next one (USD millionths),
+     * and the documents that would not be read (`notRead`: scanned or password-protected PDFs).
+     */
+    #[ApiErrors(SicalaDisabled::class)]
+    public function estimate(Request $request, DocumentCost $cost): DocumentCostResource
+    {
+        $scope = $this->scopes->scope($request);
+        $this->turns->ensureEnabled($scope);
+        $request->validate([
+            'projectId' => ['required', 'uuid'],
+            'documentIds' => ['required', 'array', 'min:1', 'max:20'],
+            'documentIds.*' => ['required', 'uuid'],
+        ]);
+        $ids = array_values(array_filter((array) $request->input('documentIds'), 'is_string'));
+        $documents = $this->attachments->documents($request->string('projectId')->toString(), $ids);
+
+        return new DocumentCostResource(DocumentCostView::of($cost->estimate($documents, $this->turns->model($scope))));
+    }
 
     /**
      * Your conversations, most recent first.

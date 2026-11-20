@@ -831,10 +831,15 @@
         "removed": "removed",
         "over_block_limit": "Sícala reads five documents a message",
         "too_many_pages_count": "{pages} pages; Sícala reads up to {limit}",
-        "autofill_limit": "Auto-fill reads three documents at a time"
+        "autofill_limit": "Auto-fill reads three documents at a time",
+        "protected": "password-protected",
+        "scanned": "a scanned PDF: transcribe it from the project's documents first"
       },
       "cut": "Read in part: {list}.",
       "cutItem": "{name} (the first {sent} of {total} characters)"
+    },
+    "cost": {
+      "note": "Reading these documents costs about {first} for this message, then about {cached} for each next one."
     }
   },
   "sicalaSettings": {
@@ -888,7 +893,8 @@
       "features": {
         "sicala": "Sícala chat",
         "sicala_title": "Conversation titles",
-        "autofill": "Auto-fill"
+        "autofill": "Auto-fill",
+        "transcription": "Transcriptions"
       },
       "deleted": "Deleted user"
     }
@@ -1538,7 +1544,40 @@
     "currentPinned": "Current (pinned)",
     "superseded": "Superseded",
     "pin": "Pin {name} as the current plan",
-    "unpin": "Unpin {name}"
+    "unpin": "Unpin {name}",
+    "reading": {
+      "scanned": "Scanned: not read by Sícala yet",
+      "mixed": "Some pages scanned",
+      "protected": "Password-protected: not read",
+      "unreadable": "Could not be read",
+      "too_long": "Too long to read as text",
+      "transcribed": "Transcribed by AI"
+    },
+    "transcribe": {
+      "button": "Transcribe {name} with Sícala",
+      "title": "Transcribe with Sícala",
+      "lead": "Sícala reads the page of {name} and writes out its text, so it can read it like any other document. | Sícala reads the {pages} pages of {name}, 12 at a time, and writes out their text, so it can read it like any other document.",
+      "cost": "It costs about {cost}.",
+      "ownKey": " It is billed to your company's own Anthropic key.",
+      "left": " It comes out of this month's Sícala limit ({left} left).",
+      "note": "The text is marked \"Transcribed by AI\": it may contain mistakes. It runs in the background; you can leave this page.",
+      "start": "Transcribe",
+      "resume": "Resume",
+      "refused": "It could not start. Reload the page to see the document's state.",
+      "progress": "Transcribing: {done} of {pages} pages",
+      "stopped": {
+        "paused": "Transcription paused at page {done}: this month's Sícala limit is reached",
+        "failed": "Transcription stopped at page {done}"
+      },
+      "reasons": {
+        "not_scanned": "This document has a text layer: Sícala reads it without a transcription.",
+        "not_readable": "This PDF cannot be read, so it cannot be transcribed.",
+        "too_many_pages": "This PDF has too many pages to transcribe (600 at most).",
+        "running": "A transcription of this document is already running.",
+        "not_configured": "Sícala is not set up for this company.",
+        "over_cap": "It would cost more than what is left of this month's Sícala limit."
+      }
+    }
   },
   "cover": {
     "title": "Cover",

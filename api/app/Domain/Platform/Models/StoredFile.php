@@ -77,6 +77,9 @@ trait StoredFile
         if (($this->meta['text_object'] ?? false) === true) {
             $keys[] = $this->textKey();
         }
+        if (isset($this->meta['transcription'])) {
+            $keys[] = $this->textKey().'.partial';
+        }
 
         return $keys;
     }

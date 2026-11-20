@@ -19,6 +19,11 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1CompanySicalaConversationsShow: vi.fn(),
   v1CompanySicalaConversationsUpdate: vi.fn(),
   v1CompanySicalaConversationsDestroy: vi.fn(),
+  // P2-06 C-S4: the cost note (not large unless a test says so).
+  v1CompanySicalaDocumentsEstimate: vi.fn(async () => ({
+    status: 200,
+    data: { data: { large: false } },
+  })),
   v1MeSicalaStatus: vi.fn(),
   v1MeSicalaConversationsIndex: vi.fn(),
   v1MeSicalaConversationsStore: vi.fn(),
@@ -336,6 +341,32 @@ describe('SicalaPanel: documents', () => {
     ;(panel().querySelector('[data-test="sicala-detach-d1"]') as HTMLButtonElement).click()
     await flushPromises()
     expect(panel().querySelector('[data-test="sicala-attached"]')).toBeNull()
+    await expectNoA11yViolations(panel())
+  })
+
+  // P2-06 C-S4 (QC10 = A, TD-061): before a large read, what reading the documents costs.
+  it('shows the cost note only when the attached documents make a large read', async () => {
+    await openPanel()
+    const sicala = useSicalaStore()
+    vi.mocked(api.v1CompanySicalaDocumentsEstimate).mockResolvedValueOnce(
+      reply(200, { data: { large: false, firstMicros: 1000, cachedMicros: 100 } }),
+    )
+    sicala.attach([{ id: 'd1', name: 'one-pager.pdf', projectId: 'p1' }])
+    await flushPromises()
+    expect(panel().querySelector('[data-test="sicala-cost-note"]')).toBeNull()
+
+    vi.mocked(api.v1CompanySicalaDocumentsEstimate).mockResolvedValueOnce(
+      reply(200, { data: { large: true, firstMicros: 420_000, cachedMicros: 42_000 } }),
+    )
+    sicala.attach([{ id: 'd2', name: 'feature.pdf', projectId: 'p1' }])
+    await flushPromises()
+    expect(api.v1CompanySicalaDocumentsEstimate).toHaveBeenLastCalledWith({
+      projectId: 'p1',
+      documentIds: ['d1', 'd2'],
+    })
+    expect(panel().querySelector('[data-test="sicala-cost-note"]')?.textContent).toContain(
+      'Reading these documents costs about $0.42 for this message, then about $0.04 for each next one.',
+    )
     await expectNoA11yViolations(panel())
   })
 

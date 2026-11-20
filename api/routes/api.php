@@ -35,6 +35,7 @@ use App\Domain\Slate\Http\Controllers\ProjectPartnersController;
 use App\Domain\Slate\Http\Controllers\ProjectPeopleController;
 use App\Domain\Slate\Http\Controllers\ProjectsController;
 use App\Domain\Slate\Http\Controllers\ProjectShareLinkController;
+use App\Domain\Slate\Http\Controllers\ProjectTranscriptionController;
 use App\Domain\Slate\Http\Controllers\ProjectWorkController;
 use App\Domain\Slate\Http\Controllers\PublicShareController;
 use App\Domain\Slate\Http\Controllers\ShortlistController;
@@ -148,6 +149,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Sícala, company conversations (P1-06, D7): inside the current company.
         Route::get('/sicala', StatusController::class)->name('sicala.status');
+        // P2-06 C-S4 (QC10 = A): the cost of reading documents, before a large read.
+        Route::post('/sicala/documents/estimate', [ConversationsController::class, 'estimate'])->name('sicala.documents.estimate');
         Route::get('/sicala/conversations', [ConversationsController::class, 'index'])->name('sicala.conversations.index');
         Route::post('/sicala/conversations', [ConversationsController::class, 'store'])->name('sicala.conversations.store');
         Route::get('/sicala/conversations/{conversation}', [ConversationsController::class, 'show'])->name('sicala.conversations.show');
@@ -229,6 +232,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/projects/{project}/documents/{document}', [ProjectDocumentsController::class, 'update'])->whereUuid(['project', 'document'])->name('projects.documents.update');
         Route::delete('/projects/{project}/documents/{document}', [ProjectDocumentsController::class, 'destroy'])->whereUuid(['project', 'document'])->name('projects.documents.destroy');
         Route::post('/projects/{project}/autofill', [ProjectAutofillController::class, 'start'])->whereUuid('project')->name('projects.autofill.start');
+        Route::get('/projects/{project}/autofill/estimate', [ProjectAutofillController::class, 'estimate'])->whereUuid('project')->name('projects.autofill.estimate');
         Route::get('/projects/{project}/autofill/{run}', [ProjectAutofillController::class, 'show'])->whereUuid(['project', 'run'])->name('projects.autofill.show');
         Route::post('/projects/{project}/cover/uploads', [ProjectCoverController::class, 'upload'])->whereUuid('project')->name('projects.cover.upload');
         Route::post('/projects/{project}/cover/uploads/{upload}/confirm', [ProjectCoverController::class, 'confirm'])->whereUuid(['project', 'upload'])->name('projects.cover.confirm');
@@ -240,6 +244,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/projects/{project}/share-link/regenerate', [ProjectShareLinkController::class, 'regenerate'])->whereUuid('project')->name('projects.share_link.regenerate');
         Route::delete('/projects/{project}/share-link', [ProjectShareLinkController::class, 'destroy'])->whereUuid('project')->name('projects.share_link.destroy');
         Route::get('/projects/{project}/documents/{document}/url', [ProjectDocumentsController::class, 'url'])->whereUuid(['project', 'document'])->name('projects.documents.url');
+        // P2-06 C-S4 (QC9 = A): a scanned PDF's transcription by Sícala: the estimate, then start.
+        Route::get('/projects/{project}/documents/{document}/transcription', [ProjectTranscriptionController::class, 'show'])->whereUuid(['project', 'document'])->name('projects.documents.transcription');
+        Route::post('/projects/{project}/documents/{document}/transcription', [ProjectTranscriptionController::class, 'start'])->whereUuid(['project', 'document'])->name('projects.documents.transcribe');
         // P2-02 (D4): who is on a project; owners and admins add and remove.
         // P2-05: the budget plan (DB-11 = B).
         Route::get('/projects/{project}/budget', [BudgetController::class, 'show'])->whereUuid('project')->name('projects.budget.show');

@@ -22,6 +22,7 @@ import { useIsPhone } from '@/shared/layout/useIsPhone'
 import { useSicalaStore } from './sicalaStore'
 import { formatReply } from './formatReply'
 import { documentCut, documentReason } from './documentReason'
+import { usd } from './usd'
 
 /*
  * The Sícala panel (P1-06, D12, C7; the prototype's #asstPanel, 1314-1331): header with the orb,
@@ -430,6 +431,17 @@ async function remove(id: string): Promise<void> {
             </button>
           </li>
         </ul>
+        <PmNotice
+          v-if="sicala.view === 'chat' && sicala.attached.length && sicala.costNote"
+          class="sicala-panel__notice"
+          data-test="sicala-cost-note"
+          >{{
+            t('sicala.cost.note', {
+              first: usd(sicala.costNote.first, locale),
+              cached: usd(sicala.costNote.cached, locale),
+            })
+          }}</PmNotice
+        >
 
         <form
           v-if="sicala.view === 'chat'"

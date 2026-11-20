@@ -35,6 +35,17 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1ProjectsCoverUploadState: vi.fn(),
   v1ProjectsCoverDestroy: vi.fn(),
   v1ProjectsAutofillStart: vi.fn(),
+  // P2-06 C-S4: auto-fill's cost note and a scanned PDF's transcription.
+  v1ProjectsAutofillEstimate: vi.fn(async () => ({
+    status: 200,
+    data: { data: { large: false } },
+  })),
+  v1ProjectsDocumentsTranscription: vi.fn(),
+  v1ProjectsDocumentsTranscribe: vi.fn(),
+  v1CompanySicalaDocumentsEstimate: vi.fn(async () => ({
+    status: 200,
+    data: { data: { large: false } },
+  })),
   v1ProjectsAutofillShow: vi.fn(),
   v1MeCompanies: vi.fn(),
 }))
@@ -59,7 +70,9 @@ const doc = (over: Partial<DocumentResource>): DocumentResource =>
     aiReadable: true,
     addedAt: '2026-11-16T10:00:00Z',
     addedBy: { id: 'u1', name: 'Olga Owner' },
-    can: { manage: true, remove: true },
+    reading: null,
+    transcription: null,
+    can: { manage: true, remove: true, transcribe: false },
     ...over,
   }) as DocumentResource
 const ALL = ['pitch_deck', 'scripts', 'bible', 'budget', 'general']
@@ -126,7 +139,7 @@ describe('ProjectDocuments', () => {
   it('an external gets no budget section and no management buttons', async () => {
     vi.mocked(api.v1ProjectsDocumentsIndex).mockResolvedValue(
       listed(
-        [doc({ can: { manage: false, remove: false }, addedBy: null })],
+        [doc({ can: { manage: false, remove: false, transcribe: false }, addedBy: null })],
         ['pitch_deck', 'scripts', 'bible', 'general'],
       ),
     )
@@ -417,5 +430,95 @@ describe('auto-fill', () => {
     expect(wrapper.get('[data-test="autofill-error"]').text()).toBe(
       'This month’s Sícala budget is used up.',
     )
+  })
+})
+
+describe('P2-06 C-S4: how a PDF is read, and a scanned PDF transcribed', () => {
+  it('shows a badge for a scanned, protected or transcribed PDF; none for a PDF with text', async () => {
+    vi.mocked(api.v1ProjectsDocumentsIndex).mockResolvedValue(
+      listed([
+        doc({ id: 'a', reading: 'text', name: 'text.pdf' }),
+        doc({ id: 'b', reading: 'scanned', name: 'scan.pdf' }),
+        doc({ id: 'c', reading: 'protected', name: 'locked.pdf' }),
+        doc({ id: 'd', reading: 'transcribed', name: 'done.pdf' }),
+      ]),
+    )
+    const wrapper = mountUi(ProjectDocuments, { props: { project: managed() } })
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="document-a"] [data-test^="document-reading-"]').exists()).toBe(
+      false,
+    )
+    expect(wrapper.get('[data-test="document-b"]').text()).toContain(
+      'Scanned: not read by Sícala yet',
+    )
+    expect(wrapper.get('[data-test="document-c"]').text()).toContain('Password-protected: not read')
+    expect(wrapper.get('[data-test="document-d"]').text()).toContain('Transcribed by AI')
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('Transcribe shows the cost first, then starts; progress is shown while it runs', async () => {
+    vi.mocked(api.v1ProjectsDocumentsIndex)
+      .mockResolvedValueOnce(
+        listed([
+          doc({
+            id: 's',
+            reading: 'scanned',
+            name: 'scan.pdf',
+            pages: 13,
+            can: { manage: true, remove: true, transcribe: true },
+          }),
+        ]),
+      )
+      .mockResolvedValue(
+        listed([
+          doc({
+            id: 's',
+            reading: 'scanned',
+            name: 'scan.pdf',
+            transcription: { status: 'running', done: 12, pages: 13 },
+            can: { manage: true, remove: true, transcribe: true },
+          }),
+        ]),
+      )
+    vi.mocked(api.v1ProjectsDocumentsTranscription).mockResolvedValue(
+      reply(200, {
+        data: {
+          pages: 13,
+          micros: 420_000,
+          currency: 'USD',
+          remainingMicros: 49_000_000,
+          reason: null,
+          status: null,
+        },
+      }),
+    )
+    vi.mocked(api.v1ProjectsDocumentsTranscribe).mockResolvedValue(
+      reply(202, { data: { status: 'running' } }),
+    )
+    const wrapper = mountUi(ProjectDocuments, {
+      props: { project: managed() },
+      attachTo: document.body,
+    })
+    await flushPromises()
+
+    await wrapper.get('[data-test="document-transcribe"]').trigger('click')
+    await flushPromises()
+    // PmDialog's own attributes do not reach its content: find it by its role.
+    const dialog = document.querySelector('[role="dialog"]')!
+    expect(dialog.textContent).toContain('It costs about $0.42.')
+    expect(dialog.textContent).toContain(
+      'this month’s Sícala limit ($49.00 left)'.replace('’', "'"),
+    )
+    expect(api.v1ProjectsDocumentsTranscribe).not.toHaveBeenCalled()
+    ;(document.querySelector('[data-test="transcribe-start"]') as HTMLButtonElement).click()
+    await flushPromises()
+
+    expect(api.v1ProjectsDocumentsTranscribe).toHaveBeenCalledWith(managed().id, 's')
+    expect(wrapper.get('[data-test="document-transcribing"]').text()).toBe(
+      'Transcribing: 12 of 13 pages',
+    )
+    expect(wrapper.find('[data-test="document-transcribe"]').exists()).toBe(false)
+    wrapper.unmount()
   })
 })

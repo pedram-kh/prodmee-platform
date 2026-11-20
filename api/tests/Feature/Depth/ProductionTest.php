@@ -72,8 +72,8 @@ test('QB5 = C: production documents are removed by the owner company\'s owners a
     $daily = productionDoc($w['project'], ($w['as'])('editor'), 'dailies', 'Day 1.pdf');
     $url = "/api/v1/projects/{$w['project']->id}/documents/{$daily}";
 
-    expect(getJson("/api/v1/projects/{$w['project']->id}/documents?section=production", ($w['as'])('member'))->json('data.0.can'))->toBe(['manage' => true, 'remove' => false])
-        ->and(getJson("/api/v1/projects/{$w['project']->id}/documents?section=production", ($w['as'])('owner'))->json('data.0.can'))->toBe(['manage' => true, 'remove' => true]);
+    expect(getJson("/api/v1/projects/{$w['project']->id}/documents?section=production", ($w['as'])('member'))->json('data.0.can'))->toBe(['manage' => true, 'remove' => false, 'transcribe' => true])
+        ->and(getJson("/api/v1/projects/{$w['project']->id}/documents?section=production", ($w['as'])('owner'))->json('data.0.can'))->toBe(['manage' => true, 'remove' => true, 'transcribe' => true]);
     deleteJson($url, [], ($w['as'])('member'))->assertForbidden();
     // Even the partner whose people added it.
     deleteJson($url, [], ($w['as'])('editor'))->assertForbidden();

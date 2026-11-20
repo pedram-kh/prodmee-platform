@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -47,7 +47,6 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-056 | Native drag and drop is proven in e2e in one browser context only | open | A drag defect reported, or a change to the board's drag code |
 | TD-058 | A partner editing a shared project cannot choose the owner company's own formats or genres | open | A partner asks for it, or the next chunk that touches the edit page's option lists |
 | TD-060 | An expired document link shows the storage's raw XML error | open | Staging phase (a CDN in front of storage; Q-W5 ruled 2026-11-17: wait) |
-| TD-061 | No cost note for large documents in Sícala | open | P2-06, with Sícala's usage screens |
 | TD-062 | A project link does not say which company it belongs to | open | the first chunk that mails a project link (DA-T15) |
 | TD-063 | No full masters: videos stop at 5 GB, no transfer service | open | A company asks to deliver masters through Prodmee, or the Staging phase's storage review |
 | TD-064 | Notify cast and crew opens a draft; Prodmee does not send it | open | The Staging phase (SES, unsubscribe, bounces) |
@@ -662,32 +661,6 @@ a ritual that was skipped, named.
   - B) CloudFront in front of the bucket with a custom 403 page (CloudFront signed URLs in place of
     S3 presigned ones).
 - **Q-W5 ruled (Claude, 2026-11-17):** wait for the Staging phase; this row stays.
-- Owner: Claude Code
-- Status: open
-
-### TD-061 — No cost note for large documents in Sícala
-- Where: the Sícala panel and auto-fill (`web/src/shared/sicala`, `web/src/doors/slate/ProjectAutofill.vue`); Sícala's usage screens
-- What we accepted: 2026-11-18, P2-03 second re-walk. Large documents are sent whole within C1's
-  budget, and nothing tells the person what that costs. A 120-page PDF is about $1.35 on a first
-  turn (about 540k tokens written to the cache on Sonnet 5.5), about $0.05 a later turn while the
-  cache lasts. The cache lasts 5 minutes, so a question asked after a pause pays the first-turn
-  price again. A 200,000-character text document is about $0.20 first, about $0.008 cached.
-- Risk: a company's monthly cap ($50) is spent faster than people expect.
-- Mitigation today: the cap and the 80% warning; C1's budgets (120 pages, 400,000 characters a turn).
-- Triggered by: P2-06, with Sícala's usage screens.
-- Resolution: a short cost note when a large document is attached (its pages or characters, and
-  roughly what a first read costs), shown before a large read, and the per-document cost on the
-  usage screens. With it, P2-06's whole-document reading (Pedram's ruling, 2026-11-18):
-  1. a server-side PDF text reader: a PDF with a text layer is read whole, as text, beyond the page
-     limit;
-  2. a scanned PDF (little or no text layer) is transcribed by AI in batches, marked as such, with
-     the cost shown first;
-  3. decks and visual PDFs keep the page-with-pictures route;
-  4. a higher text cap, sized to a long feature script or bible, with the cost shown before a large
-     read.
-
-  Search inside documents is optional, not the main route. Tested with real client scripts for
-  reading order.
 - Owner: Claude Code
 - Status: open
 

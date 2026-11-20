@@ -26,7 +26,7 @@ final class PdfReader
     /**
      * Facts for the file's meta, and the text to keep (null when there is none to keep).
      *
-     * @return array{meta: array<string, int|string|bool|null>, text: string|null}
+     * @return array{meta: array<string, int|string|bool|list<int>|null>, text: string|null}
      */
     public function read(string $bytes): array
     {
@@ -62,17 +62,44 @@ final class PdfReader
     }
 
     /**
-     * @return array{text: string, text_chars: int, text_pages: int}
+     * The pages $from–$to (1-based) as one PDF (a transcription batch, C-S4), or null.
+     */
+    public function pages(string $bytes, int $from, int $to): ?string
+    {
+        return $this->inTemporaryDirectory($bytes, function (string $dir) use ($from, $to): ?string {
+            $split = $this->poppler->run('pdfseparate', ['-f', (string) $from, '-l', (string) $to, 'document.pdf', 'page-%d.pdf'], $dir, 1024);
+            if (! $split->ok()) {
+                return null;
+            }
+            $parts = array_map(fn (int $n) => 'page-'.$n.'.pdf', range($from, $to));
+            foreach ($parts as $part) {
+                if (! is_file($dir.'/'.$part)) {
+                    return null;
+                }
+            }
+            $joined = $this->poppler->run('pdfunite', [...$parts, 'batch.pdf'], $dir, 1024);
+            $out = $dir.'/batch.pdf';
+
+            return $joined->ok() && is_file($out) ? (string) file_get_contents($out) : null;
+        });
+    }
+
+    /**
+     * @return array{text: string, text_chars: int, text_pages: int, pages_without_text: list<int>}
      */
     public static function textFacts(string $text, int $pages): array
     {
         $min = config('prodmee.files.pdf.page_text_min_chars');
         $below = config('prodmee.files.pdf.scanned_below');
         $withText = 0;
+        $without = [];
         // pdftotext ends every page with a form feed.
-        foreach (array_slice(explode("\f", $text), 0, $pages) as $page) {
-            if (mb_strlen((string) preg_replace('/\s+/u', '', $page)) >= (is_int($min) ? $min : 200)) {
+        $split = explode("\f", $text);
+        for ($n = 1; $n <= $pages; $n++) {
+            if (mb_strlen((string) preg_replace('/\s+/u', '', $split[$n - 1] ?? '')) >= (is_int($min) ? $min : 200)) {
                 $withText++;
+            } elseif (count($without) < 200) {
+                $without[] = $n;
             }
         }
         $kind = match (true) {
@@ -81,7 +108,7 @@ final class PdfReader
             default => 'text',
         };
 
-        return ['text' => $kind, 'text_chars' => mb_strlen($text), 'text_pages' => $withText];
+        return ['text' => $kind, 'text_chars' => mb_strlen($text), 'text_pages' => $withText, 'pages_without_text' => $kind === 'mixed' ? $without : []];
     }
 
     /**

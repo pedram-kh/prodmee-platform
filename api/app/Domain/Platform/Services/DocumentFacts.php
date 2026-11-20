@@ -5,6 +5,10 @@ namespace App\Domain\Platform\Services;
 /**
  * A stored document as other domains see it (P2-03): never a URL, never its key outside Platform.
  * `pages` is a PDF's page count when it could be read (C1); `encrypted` a PDF with `/Encrypt`.
+ * P2-06 (C-S3, C-S4): `pdf` is `ok`, `protected` or `unreadable` (null before P2-06 or without
+ * poppler); `reading` is `text`, `mixed`, `scanned`, `too_long` or `unreadable`; `hasText` when its
+ * whole text is kept; `transcribed` when that text was transcribed by AI; `pagesWithoutText` the
+ * pages of a mixed PDF that have no text; `transcription` a running or stopped transcription.
  */
 final readonly class DocumentFacts
 {
@@ -22,6 +26,15 @@ final readonly class DocumentFacts
         public ?int $width = null,
         public ?int $height = null,
         public ?string $rejectionReason = null,
+        public ?string $pdf = null,
+        public ?string $reading = null,
+        public bool $hasText = false,
+        public bool $transcribed = false,
+        public ?int $textChars = null,
+        /** @var list<int> */
+        public array $pagesWithoutText = [],
+        /** @var array{status: string, done: int, pages: int}|null */
+        public ?array $transcription = null,
     ) {}
 
     public function ready(): bool

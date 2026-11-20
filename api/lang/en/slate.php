@@ -101,6 +101,13 @@ return [
         ],
     ],
     'validation' => [
+        // P2-06 C-S4: why a transcription cannot start.
+        'transcription_not_scanned' => 'This document has a text layer: Sícala reads it without a transcription.',
+        'transcription_not_readable' => 'This PDF cannot be read, so it cannot be transcribed.',
+        'transcription_too_many_pages' => 'This PDF has too many pages to transcribe (at most 600).',
+        'transcription_running' => 'A transcription of this document is already running.',
+        'transcription_not_configured' => 'Sícala is not set up for this company.',
+        'transcription_over_cap' => 'The transcription would cost more than what is left of this month\'s Sícala limit.',
         'option_missing' => 'Choose one of the list.',
         'option_hidden' => 'This option is hidden. Choose another one.',
         'option_limit' => 'A company can have at most 50 of its own.',

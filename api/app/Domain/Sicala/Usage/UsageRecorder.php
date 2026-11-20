@@ -16,7 +16,8 @@ final class UsageRecorder
 {
     public function __construct(private readonly CostCalculator $cost) {}
 
-    public function record(Scope $scope, string $feature, string $model, ?string $conversationId, string $keySource, TokenUsage $usage): UsageEvent
+    /** `$documentId` (P2-06 C-S4, DC-7): the document a transcription read; company rows only. */
+    public function record(Scope $scope, string $feature, string $model, ?string $conversationId, string $keySource, TokenUsage $usage, ?string $documentId = null): UsageEvent
     {
         $row = $scope->isCompany() ? new CompanyUsageEvent : new UserUsageEvent;
         $row->fill([
@@ -33,6 +34,9 @@ final class UsageRecorder
             'cost_micros' => $this->cost->micros($model, $usage),
             'currency' => 'USD',
         ]);
+        if ($row instanceof CompanyUsageEvent && $documentId !== null) {
+            $row->setAttribute('document_id', $documentId);
+        }
         $row->save();
 
         return $row;

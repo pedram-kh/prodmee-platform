@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usd } from './usd'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
@@ -81,15 +82,7 @@ const models = computed<SelectOption[]>(() => [
 ])
 
 // A Sícala call costs fractions of a cent: amounts under a cent show four decimals, not "$0.00".
-const money = (micros: number) => {
-  const digits = micros > 0 && micros < 10_000 ? 4 : 2
-  return new Intl.NumberFormat(locale.value, {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(micros / 1_000_000)
-}
+const money = (micros: number) => usd(micros, locale.value)
 const tokens = (n: number) => new Intl.NumberFormat(locale.value).format(n)
 const isThisMonth = computed(() => month.value === new Date().toISOString().slice(0, 7))
 const monthLabel = computed(() =>

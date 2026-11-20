@@ -70,7 +70,9 @@ test('an owner uploads a PDF into scripts: it is listed with its kind, pages, na
     /** @var array<string, mixed> $doc */
     $doc = $list->json('data.0');
     $docId = jsonString($list, 'data.0.id');
-    expect($doc)->toMatchArray(['collection' => 'scripts', 'label' => 'Episode 1', 'name' => 'Guión.pdf', 'kind' => 'pdf', 'pages' => 2, 'status' => 'ready', 'aiReadable' => true, 'can' => ['manage' => true, 'remove' => true]])
+    expect($doc)->toMatchArray(['collection' => 'scripts', 'label' => 'Episode 1', 'name' => 'Guión.pdf', 'kind' => 'pdf', 'pages' => 2, 'status' => 'ready', 'aiReadable' => true, 'can' => ['manage' => true, 'remove' => true, 'transcribe' => true]])
+        // P2-06: its one short line per page makes it a "scanned" PDF, which its owner company may transcribe.
+        ->and($doc['reading'] ?? null)->toBe('scanned')
         ->and($list->json('data.0.addedBy.name'))->toBe('Olga Owner')
         ->and(array_column((array) $list->json('meta.collections'), 'key'))->toBe(['pitch_deck', 'scripts', 'bible', 'budget', 'general'])
         ->and($list->json('meta.perCollection'))->toBe(20)
@@ -142,7 +144,7 @@ test('D6, D17: an external lists every collection but budget, and gets 404 for a
     expect(array_column((array) $list->json('data'), 'collection'))->toBe(['scripts'])
         ->and(array_column((array) $list->json('meta.collections'), 'key'))->toBe(['pitch_deck', 'scripts', 'bible', 'general'])
         ->and($list->json('data.0.addedBy'))->toBeNull()
-        ->and($list->json('data.0.can'))->toBe(['manage' => false, 'remove' => false]);
+        ->and($list->json('data.0.can'))->toBe(['manage' => false, 'remove' => false, 'transcribe' => false]);
     app('auth')->forgetGuards();
     getJson("/api/v1/projects/{$s['project']->id}/documents/{$ids['budget']}/url", $h)->assertNotFound();
     app('auth')->forgetGuards();
@@ -183,7 +185,7 @@ test('D7, P16: a partner with edit uploads (the owner\'s row, its company record
     app('auth')->forgetGuards();
     $list = getJson("/api/v1/projects/{$s['project']->id}/documents", $bh)->assertOk();
     expect(array_column((array) $list->json('data'), 'addedBy'))->toBe([null, null])
-        ->and(array_column((array) $list->json('data'), 'can'))->toBe([['manage' => true, 'remove' => false], ['manage' => true, 'remove' => true]]);
+        ->and(array_column((array) $list->json('data'), 'can'))->toBe([['manage' => true, 'remove' => false, 'transcribe' => false], ['manage' => true, 'remove' => true, 'transcribe' => false]]);
     app('auth')->forgetGuards();
     deleteJson("/api/v1/projects/{$s['project']->id}/documents/{$ours->id}", [], $bh)->assertForbidden();
     app('auth')->forgetGuards();
@@ -199,7 +201,7 @@ test('D7, P16: a partner with edit uploads (the owner\'s row, its company record
     expect(listedNames($s['project'], $bh))->toBe(['owner.pdf']);
     // The policy itself says no (break-revert BR7); setter S7 would refuse the write too.
     app('auth')->forgetGuards();
-    expect(array_column((array) getJson("/api/v1/projects/{$s['project']->id}/documents", $bh)->assertOk()->json('data'), 'can'))->toBe([['manage' => false, 'remove' => false]])
+    expect(array_column((array) getJson("/api/v1/projects/{$s['project']->id}/documents", $bh)->assertOk()->json('data'), 'can'))->toBe([['manage' => false, 'remove' => false, 'transcribe' => false]])
         ->and(getJson("/api/v1/projects/{$s['project']->id}", $bh)->assertOk()->json('data.can.manageDocuments'))->toBeFalse();
     app('auth')->forgetGuards();
     postJson("/api/v1/projects/{$s['project']->id}/documents/uploads", ['collection' => 'general', 'contentType' => 'application/pdf', 'sizeBytes' => 10], $bh)->assertForbidden();

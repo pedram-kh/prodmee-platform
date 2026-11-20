@@ -2,6 +2,7 @@
 
 namespace App\Domain\Sicala\Conversations;
 
+use App\Domain\Platform\Services\DocumentFacts;
 use App\Domain\Sicala\Services\DocumentBlocks;
 use App\Domain\Slate\Services\ProjectDocuments;
 use Illuminate\Validation\ValidationException;
@@ -34,6 +35,22 @@ final class Attachments
         }
 
         return array_map(fn (array $d) => ['type' => self::TYPE, 'document_id' => $d['id'], 'project_id' => $projectId, 'name' => $d['title']], $found);
+    }
+
+    /**
+     * The documents themselves, as Sícala would read them (P2-06 C-S4: the cost note), or a 422.
+     *
+     * @param  list<string>  $documentIds
+     * @return list<array{id: string, title: string, file: DocumentFacts, collection?: string}>
+     */
+    public function documents(string $projectId, array $documentIds): array
+    {
+        $found = $this->documents->readable($projectId, array_values(array_unique($documentIds)));
+        if ($found === null || count($found) !== count(array_unique($documentIds))) {
+            throw ValidationException::withMessages(['documentIds' => __('slate.validation.document_upload')]);
+        }
+
+        return $found;
     }
 
     /**
@@ -143,6 +160,8 @@ final class Attachments
             'too_many_pages' => $pages !== null && $limit !== null ? "{$pages} pages; Sícala reads up to {$limit}. The person can split it." : 'too large to read.',
             'too_large' => 'too large to read.',
             'unreadable' => 'its text could not be read.',
+            'protected' => 'a password-protected PDF; not read.',
+            'scanned' => 'a scanned PDF with no text layer; not read yet. It can be transcribed by AI on the project\'s documents (the person sees the cost first).',
             'no_access', 'removed' => 'a document the person can no longer open.',
             default => 'a kind of file Sícala cannot read.',
         };

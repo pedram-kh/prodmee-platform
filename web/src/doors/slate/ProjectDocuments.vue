@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   ArrowDown,
   ArrowUp,
@@ -9,6 +9,7 @@ import {
   Pencil,
   Pin,
   Play,
+  ScanText,
   Trash2,
   Upload,
 } from '@lucide/vue'
@@ -33,6 +34,7 @@ import {
   useToast,
 } from '@/shared/design-system'
 import { useSicalaStore } from '@/shared/sicala/sicalaStore'
+import TranscribeDialog from './TranscribeDialog.vue'
 import VideoPlayer from './VideoPlayer.vue'
 import { acceptFor, useDocumentUpload } from './useDocumentUpload'
 
@@ -242,6 +244,29 @@ function meta(doc: DocumentResource): string {
 }
 
 const opens = (doc: DocumentResource) => doc.kind === 'pdf' || doc.kind === 'image'
+
+/*
+ * P2-06 C-S4 (C7, QC9 = A): how Sícala reads a PDF, as a badge (a PDF with text needs none), and a
+ * scanned PDF's transcription: the dialog shows the cost first; while one runs the list is read
+ * again every few seconds for its progress.
+ */
+const READING_BADGES = ['scanned', 'mixed', 'protected', 'unreadable', 'too_long', 'transcribed']
+const transcribing = ref<DocumentResource | null>(null)
+const transcribeOpen = ref(false)
+function transcribe(doc: DocumentResource): void {
+  transcribing.value = doc
+  transcribeOpen.value = true
+}
+let poll: ReturnType<typeof setInterval> | undefined
+watch(documents, (list) => {
+  const running = list.some((d) => d.transcription?.status === 'running')
+  if (running && poll === undefined) poll = setInterval(load, 5000)
+  if (!running && poll !== undefined) {
+    clearInterval(poll)
+    poll = undefined
+  }
+})
+onUnmounted(() => clearInterval(poll))
 // P2-05 (D-B6): a video plays in the page, one at a time.
 const playing = ref<string | null>(null)
 </script>
@@ -376,6 +401,33 @@ const playing = ref<string | null>(null)
                 data-test="document-processing"
                 >{{ t('documents.processing') }}</PmBadge
               >
+              <PmBadge
+                v-if="doc.transcription?.status === 'running'"
+                tone="info"
+                data-test="document-transcribing"
+                >{{
+                  t('documents.transcribe.progress', {
+                    done: doc.transcription.done,
+                    pages: doc.transcription.pages,
+                  })
+                }}</PmBadge
+              >
+              <PmBadge
+                v-else-if="doc.transcription"
+                tone="warn"
+                data-test="document-transcription-stopped"
+                >{{
+                  t(`documents.transcribe.stopped.${doc.transcription.status}`, {
+                    done: doc.transcription.done,
+                  })
+                }}</PmBadge
+              >
+              <PmBadge
+                v-else-if="doc.reading && READING_BADGES.includes(doc.reading)"
+                :tone="doc.reading === 'transcribed' ? 'ok' : 'warn'"
+                :data-test="`document-reading-${doc.reading}`"
+                >{{ t(`documents.reading.${doc.reading}`) }}</PmBadge
+              >
               <template v-if="doc.collection === 'shooting_plans'">
                 <PmBadge v-if="doc.current" tone="ok" data-test="document-current">{{
                   doc.pinned ? t('documents.currentPinned') : t('documents.current')
@@ -416,6 +468,16 @@ const playing = ref<string | null>(null)
               :label="t('documents.download', { name: title(doc) })"
               data-test="document-download"
               @click="openDocument(doc, true)"
+            />
+            <PmButton
+              v-if="doc.can.transcribe && doc.transcription?.status !== 'running'"
+              size="sm"
+              variant="ghost"
+              :icon="ScanText"
+              icon-only
+              :label="t('documents.transcribe.button', { name: title(doc) })"
+              data-test="document-transcribe"
+              @click="transcribe(doc)"
             />
             <PmButton
               v-if="sicala.available && doc.aiReadable"
@@ -498,6 +560,14 @@ const playing = ref<string | null>(null)
       </ul>
       <p v-else-if="state === 'ready'" class="docs__none">{{ t(`documents.empty.${c.key}`) }}</p>
     </section>
+    <TranscribeDialog
+      v-if="transcribing"
+      v-model:open="transcribeOpen"
+      :project-id="project.id"
+      :document-id="transcribing.id"
+      :name="title(transcribing)"
+      @started="load"
+    />
   </section>
 </template>
 

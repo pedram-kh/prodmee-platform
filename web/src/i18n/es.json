@@ -831,10 +831,15 @@
         "removed": "quitado",
         "over_block_limit": "Sícala lee cinco documentos por mensaje",
         "too_many_pages_count": "{pages} páginas; Sícala lee hasta {limit}",
-        "autofill_limit": "Autocompletar lee tres documentos cada vez"
+        "autofill_limit": "Autocompletar lee tres documentos cada vez",
+        "protected": "tiene contraseña",
+        "scanned": "un PDF escaneado: transcríbelo antes desde los documentos del proyecto"
       },
       "cut": "Leído en parte: {list}.",
       "cutItem": "{name} (los primeros {sent} de {total} caracteres)"
+    },
+    "cost": {
+      "note": "Leer estos documentos cuesta unos {first} en este mensaje y luego unos {cached} en cada uno de los siguientes."
     }
   },
   "sicalaSettings": {
@@ -888,7 +893,8 @@
       "features": {
         "sicala": "Chat de Sícala",
         "sicala_title": "Títulos de conversaciones",
-        "autofill": "Autocompletar"
+        "autofill": "Autocompletar",
+        "transcription": "Transcripciones"
       },
       "deleted": "Usuario eliminado"
     }
@@ -1538,7 +1544,40 @@
     "currentPinned": "Actual (fijado)",
     "superseded": "Reemplazado",
     "pin": "Fijar {name} como plan actual",
-    "unpin": "Desfijar {name}"
+    "unpin": "Desfijar {name}",
+    "reading": {
+      "scanned": "Escaneado: Sícala aún no lo lee",
+      "mixed": "Algunas páginas escaneadas",
+      "protected": "Con contraseña: no se lee",
+      "unreadable": "No se pudo leer",
+      "too_long": "Demasiado largo para leerlo como texto",
+      "transcribed": "Transcrito por IA"
+    },
+    "transcribe": {
+      "button": "Transcribir {name} con Sícala",
+      "title": "Transcribir con Sícala",
+      "lead": "Sícala lee la página de {name} y escribe su texto, para leerlo como cualquier otro documento. | Sícala lee las {pages} páginas de {name}, de 12 en 12, y escribe su texto, para leerlo como cualquier otro documento.",
+      "cost": "Cuesta unos {cost}.",
+      "ownKey": " Se cobra en la clave de Anthropic de tu empresa.",
+      "left": " Sale del límite de Sícala de este mes (quedan {left}).",
+      "note": "El texto queda marcado «Transcrito por IA»: puede tener errores. Se hace en segundo plano; puedes salir de esta página.",
+      "start": "Transcribir",
+      "resume": "Reanudar",
+      "refused": "No se pudo empezar. Recarga la página para ver el estado del documento.",
+      "progress": "Transcribiendo: {done} de {pages} páginas",
+      "stopped": {
+        "paused": "Transcripción en pausa en la página {done}: se alcanzó el límite de Sícala de este mes",
+        "failed": "Transcripción detenida en la página {done}"
+      },
+      "reasons": {
+        "not_scanned": "Este documento tiene capa de texto: Sícala lo lee sin transcribirlo.",
+        "not_readable": "Este PDF no se puede leer, así que no se puede transcribir.",
+        "too_many_pages": "Este PDF tiene demasiadas páginas para transcribirlo (600 como máximo).",
+        "running": "Ya se está transcribiendo este documento.",
+        "not_configured": "Sícala no está configurada para esta empresa.",
+        "over_cap": "Costaría más de lo que queda del límite de Sícala de este mes."
+      }
+    }
   },
   "cover": {
     "title": "Portada",

@@ -75,6 +75,22 @@ export interface AdminCompanyResource {
   owners: AdminCompanyResourceOwnersItem[]
 }
 
+export type AutofillCostResourceNotReadItem = {
+  id: string
+  name: string
+  reason: string
+}
+
+export interface AutofillCostResource {
+  large: boolean
+  pages: number
+  chars: number
+  firstMicros: number
+  cachedMicros: number
+  currency: string
+  notRead: AutofillCostResourceNotReadItem[]
+}
+
 /**
  * A budget department's name (P2-05).
  */
@@ -574,6 +590,48 @@ export interface DocumentConfirmRequest {
   label?: string | null
 }
 
+export type DocumentCostResourceNotReadItem = {
+  id: string
+  name: string
+  reason: string
+}
+
+export interface DocumentCostResource {
+  large: boolean
+  pages: number
+  chars: number
+  firstMicros: number
+  cachedMicros: number
+  currency: string
+  notRead: DocumentCostResourceNotReadItem[]
+}
+
+/**
+ * P2-06 (C-S3, C-S4, C7): how Sícala reads a PDF, and a transcription under way or stopped.
+ * @nullable
+ */
+export type DocumentResourceReading =
+  (typeof DocumentResourceReading)[keyof typeof DocumentResourceReading] | null
+
+export const DocumentResourceReading = {
+  text: 'text',
+  mixed: 'mixed',
+  scanned: 'scanned',
+  too_long: 'too_long',
+  unreadable: 'unreadable',
+  protected: 'protected',
+  transcribed: 'transcribed',
+} as const
+
+/**
+ * @nullable
+ */
+export type DocumentResourceTranscription = {
+  status: string
+  done: number
+  pages: number
+} | null
+
 /**
  * @nullable
  */
@@ -587,6 +645,7 @@ export type DocumentResourceAddedBy = {
 export type DocumentResourceCan = {
   manage: boolean
   remove: boolean
+  transcribe: boolean
 }
 
 export interface DocumentResource {
@@ -603,6 +662,13 @@ export interface DocumentResource {
   pages: number | null
   status: string
   aiReadable: boolean
+  /**
+   * P2-06 (C-S3, C-S4, C7): how Sícala reads a PDF, and a transcription under way or stopped.
+   * @nullable
+   */
+  reading: DocumentResourceReading
+  /** @nullable */
+  transcription: DocumentResourceTranscription
   addedAt: string
   /** @nullable */
   addedBy: DocumentResourceAddedBy
@@ -2087,6 +2153,18 @@ export interface TalentCandidateUpdateRequest {
    */
   note?: string | null
   status?: TalentCandidateUpdateRequestStatus
+}
+
+export interface TranscriptionResource {
+  pages: number
+  micros: number
+  currency: string
+  /** @nullable */
+  remainingMicros: number | null
+  /** @nullable */
+  reason: string | null
+  /** @nullable */
+  status: string | null
 }
 
 export type UpdateCompanyRequestDefaultLocale =
@@ -4804,6 +4882,41 @@ export type V1MeSicalaToolRunsReject503 = {
   error: V1MeSicalaToolRunsReject503Error
 }
 
+export type V1CompanySicalaDocumentsEstimateBody = {
+  projectId: string
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  documentIds: string[]
+}
+
+export type V1CompanySicalaDocumentsEstimate200 = {
+  data: DocumentCostResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanySicalaDocumentsEstimate403ErrorCode =
+  (typeof V1CompanySicalaDocumentsEstimate403ErrorCode)[keyof typeof V1CompanySicalaDocumentsEstimate403ErrorCode]
+
+export const V1CompanySicalaDocumentsEstimate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanySicalaDocumentsEstimate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanySicalaDocumentsEstimate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanySicalaDocumentsEstimate403 = {
+  error: V1CompanySicalaDocumentsEstimate403Error
+}
+
 export type V1CompanySicalaConversationsIndex200 = {
   data: ConversationResource[]
 }
@@ -7060,6 +7173,32 @@ export type V1ProjectsAutofillStart409 = {
   error: V1ProjectsAutofillStart409Error
 }
 
+export type V1ProjectsAutofillEstimate200 = {
+  data: AutofillCostResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsAutofillEstimate403ErrorCode =
+  (typeof V1ProjectsAutofillEstimate403ErrorCode)[keyof typeof V1ProjectsAutofillEstimate403ErrorCode]
+
+export const V1ProjectsAutofillEstimate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsAutofillEstimate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsAutofillEstimate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsAutofillEstimate403 = {
+  error: V1ProjectsAutofillEstimate403Error
+}
+
 export type V1ProjectsAutofillShow200 = {
   data: unknown[]
 }
@@ -8868,6 +9007,81 @@ export type V1ProjectsShareLinkRegenerate409Error = {
 
 export type V1ProjectsShareLinkRegenerate409 = {
   error: V1ProjectsShareLinkRegenerate409Error
+}
+
+export type V1ProjectsDocumentsTranscription200 = {
+  data: TranscriptionResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsTranscription403ErrorCode =
+  (typeof V1ProjectsDocumentsTranscription403ErrorCode)[keyof typeof V1ProjectsDocumentsTranscription403ErrorCode]
+
+export const V1ProjectsDocumentsTranscription403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsTranscription403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsTranscription403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsTranscription403 = {
+  error: V1ProjectsDocumentsTranscription403Error
+}
+
+export type V1ProjectsDocumentsTranscribe202Data = {
+  status: 'running'
+}
+
+export type V1ProjectsDocumentsTranscribe202 = {
+  data: V1ProjectsDocumentsTranscribe202Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsTranscribe403ErrorCode =
+  (typeof V1ProjectsDocumentsTranscribe403ErrorCode)[keyof typeof V1ProjectsDocumentsTranscribe403ErrorCode]
+
+export const V1ProjectsDocumentsTranscribe403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsDocumentsTranscribe403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsTranscribe403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsTranscribe403 = {
+  error: V1ProjectsDocumentsTranscribe403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsDocumentsTranscribe409ErrorCode =
+  (typeof V1ProjectsDocumentsTranscribe409ErrorCode)[keyof typeof V1ProjectsDocumentsTranscribe409ErrorCode]
+
+export const V1ProjectsDocumentsTranscribe409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsDocumentsTranscribe409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsDocumentsTranscribe409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsDocumentsTranscribe409 = {
+  error: V1ProjectsDocumentsTranscribe409Error
 }
 
 export type V1ProjectsChecklist200 = {
@@ -13238,6 +13452,85 @@ export const v1MeSicalaToolRunsReject = async (
   })
 }
 
+export type v1CompanySicalaDocumentsEstimateResponse200 = {
+  data: V1CompanySicalaDocumentsEstimate200
+  status: 200
+}
+
+export type v1CompanySicalaDocumentsEstimateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanySicalaDocumentsEstimateResponse403 = {
+  data: V1CompanySicalaDocumentsEstimate403
+  status: 403
+}
+
+export type v1CompanySicalaDocumentsEstimateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanySicalaDocumentsEstimateResponseSuccess =
+  v1CompanySicalaDocumentsEstimateResponse200 & {
+    headers: Headers
+  }
+export type v1CompanySicalaDocumentsEstimateResponseError = (
+  | v1CompanySicalaDocumentsEstimateResponse401
+  | v1CompanySicalaDocumentsEstimateResponse403
+  | v1CompanySicalaDocumentsEstimateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanySicalaDocumentsEstimateResponse =
+  v1CompanySicalaDocumentsEstimateResponseSuccess | v1CompanySicalaDocumentsEstimateResponseError
+
+export const getV1CompanySicalaDocumentsEstimateUrl = () => {
+  return `/api/v1/company/sicala/documents/estimate`
+}
+
+/**
+ * @summary P2-06 C-S4 (QC10 = A): what reading these documents of a project would cost, before the person
+sends them: `large` when over 30 pages or 50,000 characters (the panel shows a note then),
+`firstMicros` for the first message and `cachedMicros` for each next one (USD millionths),
+and the documents that would not be read (`notRead`: scanned or password-protected PDFs)
+ */
+export const v1CompanySicalaDocumentsEstimate = async (
+  v1CompanySicalaDocumentsEstimateBody: V1CompanySicalaDocumentsEstimateBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanySicalaDocumentsEstimateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanySicalaDocumentsEstimateResponse>(
+    getV1CompanySicalaDocumentsEstimateUrl(),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(v1CompanySicalaDocumentsEstimateBody),
+    },
+  )
+}
+
 export type v1CompanySicalaConversationsIndexResponse200 = {
   data: V1CompanySicalaConversationsIndex200
   status: 200
@@ -17010,6 +17303,58 @@ export const v1ProjectsAutofillStart = async (
   })
 }
 
+export type v1ProjectsAutofillEstimateResponse200 = {
+  data: V1ProjectsAutofillEstimate200
+  status: 200
+}
+
+export type v1ProjectsAutofillEstimateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsAutofillEstimateResponse403 = {
+  data: V1ProjectsAutofillEstimate403
+  status: 403
+}
+
+export type v1ProjectsAutofillEstimateResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsAutofillEstimateResponseSuccess = v1ProjectsAutofillEstimateResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsAutofillEstimateResponseError = (
+  | v1ProjectsAutofillEstimateResponse401
+  | v1ProjectsAutofillEstimateResponse403
+  | v1ProjectsAutofillEstimateResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsAutofillEstimateResponse =
+  v1ProjectsAutofillEstimateResponseSuccess | v1ProjectsAutofillEstimateResponseError
+
+export const getV1ProjectsAutofillEstimateUrl = (project: string) => {
+  return `/api/v1/projects/${project}/autofill/estimate`
+}
+
+/**
+ * @summary P2-06 C-S4 (QC10 = A): what the documents auto-fill would read cost, before it starts: `large`
+when over 30 pages or 50,000 characters (the page shows a note then)
+ */
+export const v1ProjectsAutofillEstimate = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsAutofillEstimateResponse> => {
+  return apiFetch<v1ProjectsAutofillEstimateResponse>(getV1ProjectsAutofillEstimateUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
 export type v1ProjectsAutofillShowResponse200 = {
   data: V1ProjectsAutofillShow200
   status: 200
@@ -19506,6 +19851,127 @@ export const v1ProjectsShareLinkRegenerate = async (
 ): Promise<v1ProjectsShareLinkRegenerateResponse> => {
   return apiFetch<v1ProjectsShareLinkRegenerateResponse>(
     getV1ProjectsShareLinkRegenerateUrl(project),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
+export type v1ProjectsDocumentsTranscriptionResponse200 = {
+  data: V1ProjectsDocumentsTranscription200
+  status: 200
+}
+
+export type v1ProjectsDocumentsTranscriptionResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsTranscriptionResponse403 = {
+  data: V1ProjectsDocumentsTranscription403
+  status: 403
+}
+
+export type v1ProjectsDocumentsTranscriptionResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDocumentsTranscriptionResponseSuccess =
+  v1ProjectsDocumentsTranscriptionResponse200 & {
+    headers: Headers
+  }
+export type v1ProjectsDocumentsTranscriptionResponseError = (
+  | v1ProjectsDocumentsTranscriptionResponse401
+  | v1ProjectsDocumentsTranscriptionResponse403
+  | v1ProjectsDocumentsTranscriptionResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsTranscriptionResponse =
+  v1ProjectsDocumentsTranscriptionResponseSuccess | v1ProjectsDocumentsTranscriptionResponseError
+
+export const getV1ProjectsDocumentsTranscriptionUrl = (project: string, document: string) => {
+  return `/api/v1/projects/${project}/documents/${document}/transcription`
+}
+
+/**
+ * @summary What a transcription would cost: `pages`, `micros` (USD millionths), `remainingMicros` of the
+month's cap (null with the company's own key), and `reason` when it cannot start
+(`not_scanned`, `not_readable`, `too_many_pages`, `running`, `not_configured`, `over_cap`)
+ */
+export const v1ProjectsDocumentsTranscription = async (
+  project: string,
+  document: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsTranscriptionResponse> => {
+  return apiFetch<v1ProjectsDocumentsTranscriptionResponse>(
+    getV1ProjectsDocumentsTranscriptionUrl(project, document),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1ProjectsDocumentsTranscribeResponse202 = {
+  data: V1ProjectsDocumentsTranscribe202
+  status: 202
+}
+
+export type v1ProjectsDocumentsTranscribeResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsDocumentsTranscribeResponse403 = {
+  data: V1ProjectsDocumentsTranscribe403
+  status: 403
+}
+
+export type v1ProjectsDocumentsTranscribeResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsDocumentsTranscribeResponse409 = {
+  data: V1ProjectsDocumentsTranscribe409
+  status: 409
+}
+
+export type v1ProjectsDocumentsTranscribeResponseSuccess =
+  v1ProjectsDocumentsTranscribeResponse202 & {
+    headers: Headers
+  }
+export type v1ProjectsDocumentsTranscribeResponseError = (
+  | v1ProjectsDocumentsTranscribeResponse401
+  | v1ProjectsDocumentsTranscribeResponse403
+  | v1ProjectsDocumentsTranscribeResponse404
+  | v1ProjectsDocumentsTranscribeResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsDocumentsTranscribeResponse =
+  v1ProjectsDocumentsTranscribeResponseSuccess | v1ProjectsDocumentsTranscribeResponseError
+
+export const getV1ProjectsDocumentsTranscribeUrl = (project: string, document: string) => {
+  return `/api/v1/projects/${project}/documents/${document}/transcription`
+}
+
+/**
+ * @summary Start (or resume) it. 202 when started; 422 with the reason when it cannot. Also Sícala's own
+refusals: `sicala_disabled` (403), `sicala_not_configured` (503), `sicala_cap_reached` (422)
+ */
+export const v1ProjectsDocumentsTranscribe = async (
+  project: string,
+  document: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsDocumentsTranscribeResponse> => {
+  return apiFetch<v1ProjectsDocumentsTranscribeResponse>(
+    getV1ProjectsDocumentsTranscribeUrl(project, document),
     {
       ...options,
       method: 'POST',

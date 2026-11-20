@@ -44,7 +44,7 @@ final class OneShot
      *
      * @throws SicalaDisabled|NotConfigured|CapReached|ProviderFailed
      */
-    public function ask(string $userId, string $companyId, string $role, string $feature, string $system, array $content, int $maxTokens): string
+    public function ask(string $userId, string $companyId, string $role, string $feature, string $system, array $content, int $maxTokens, ?string $documentId = null): string
     {
         $scope = Scope::company($userId, $companyId, $role);
         $key = $this->readyFor($scope);
@@ -61,7 +61,7 @@ final class OneShot
             // The answer is read whole below.
         }
         $result = $stream->getReturn();
-        $this->usage->record($scope, $feature, $result->model, null, $key->source, $result->usage);
+        $this->usage->record($scope, $feature, $result->model, null, $key->source, $result->usage, $documentId);
 
         return $result->text();
     }
