@@ -30,7 +30,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Walk: passed (Pedram, 2026-11-20). Walk fixes `44d4df4`: the filter bars on one line with a
   More filters menu (F1), compact shortlist rows (F2), document visibility an allowlist per audience
   (R1), CI's e2e limit 30 minutes and its system packages cached (R3).
-- Review: `P2-05-review.md` (walk fixes for Claude's check). Gate board 19 of 19 at `44d4df4`;
+- Review: `P2-05-review.md`: approved by Claude at `a31627d`; push cleared, Pedram's go (Proposed
+  until CI is green and `main` moves). Gate board 19 of 19 at `44d4df4`;
   break-reverts 15 + 3 (R1a, R1b, B12c re-run, all fail).
 - Built on `baf1a18` (`main`, fast-forwarded after CI attempt 2 was green: https://github.com/pedram-kh/prodmee-platform/actions/runs/44431018142).
 

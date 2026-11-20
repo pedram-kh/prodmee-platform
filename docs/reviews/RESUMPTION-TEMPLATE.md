@@ -18,20 +18,22 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-20 (P2-05 walked and passed; walk fixes built; not pushed)
+### Close — 2026-11-20 (P2-05 approved; push cleared)
 - Active phase: **2 — Slate**. `main` = `origin/main` = `baf1a18` (P2-04 closed).
 - **P2-05** on `chunk/p2-05-depth`: B-S1–B-S8, the walk at `03f464a` **passed** (Pedram,
   2026-11-20), walk fixes `44d4df4` (F1 More filters, F2 compact shortlist, R1 allowlist, R3 CI),
-  docs commit after. Board 19 of 19 at `44d4df4`; break-reverts 15 + 3. **Not pushed.**
-- Review (`P2-05-review.md`): "Walk passed; walk fixes built, for Claude's check"; change log
-  "Proposed".
+  docs `a31627d`, then "P2-05: review and close" (this). Board 19 of 19 at `44d4df4`; break-reverts
+  15 + 3. Approved by Claude at `a31627d`; push cleared, Pedram's go; CI then decides.
+- Review (`P2-05-review.md`): "Approved — walk passed; push cleared by Claude, Pedram's go";
+  change log "Proposed" until CI is green and `main` moves.
 - Open threads:
-  - Claude's check of F1 and F2 on the named screenshots (no re-walk), then P2-05's push.
+  - P2-05's push and CI; then the close commit, CI at it, and `main` fast-forwarded (TD-008).
+  - P2-06's walk fixes: a shorter search hint when the box is at its minimum width (ES, 1280 px).
   - R3's "after" time for the system packages, from the first two CI runs after the push.
   - P2-06 (Part C), unstarted, from this branch after P2-05 (D-R2).
   - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
   - Tech debt TD-054–TD-056, TD-058, TD-060–TD-066; TD-047 → P2-06; the Staging phase's rows.
-- Next: Claude's review of the walk fixes; then push and CI.
+- Next: push, CI, close, `main`; then P2-06 on `chunk/p2-06-sicala` from the new `main`.
 - Owed deploy steps: none (no environment yet).
 - Traps learned:
   - **A native select is as wide as its longest option**, not its choice; `field-sizing: content`

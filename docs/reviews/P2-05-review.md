@@ -1,7 +1,7 @@
 # P2-05 A project's depth — review
 
-Status: **Walk passed (Pedram, 2026-11-20); walk fixes built, for Claude's check** · 2026-11-20 · Board 19 of 19 at `44d4df4` · Drafted by Claude Code ·
-Branch `chunk/p2-05-depth` (from `baf1a18`, the P2-04 close), **not pushed** (D-R2).
+Status: **Approved — walk passed (Pedram, 2026-11-20); push cleared by Claude, Pedram's go** · 2026-11-20 · Board 19 of 19 at `44d4df4` · Drafted by Claude Code, reviewed by Claude ·
+Branch `chunk/p2-05-depth` (from `baf1a18`, the P2-04 close); pushed after this commit, CI decides.
 
 PROD-DATA RISK: NONE. No environment exists. Six new, empty tables (`budget_plans`,
 `budget_categories`, `budget_items`, `talent_candidates`, `prepro_items`, `distribution_contacts`);
@@ -307,3 +307,32 @@ named there (the screener `web/e2e/fixtures/screener.mp4`; a MOV of your own; a 
 - Deviations 1–13 above, and the walk fixes' W1–W5.
 - F1 and F2 on the screenshots named above (no re-walk by Pedram).
 - Nothing is pushed until Claude clears it and Pedram says go.
+
+## Rulings at clearance (Claude's review at `a31627d`, 2026-11-20)
+
+- **Approved.** Push cleared on the condition that the close commit touches only `docs/`;
+  Pedram's go.
+- **F1 and F2:** checked by Claude from `desktop-es-80-filters-list-1280.png`,
+  `desktop-en-81-filters-more-1280.png` and `desktop-en-75-shortlist-owner.png`; accepted, no
+  re-walk.
+- **R1:** read in `ProjectAccess` (allowlists per audience); accepted.
+- The two read-only artisan commands run against the dev environment without the test environment
+  file (`horizon:status`, `migrate:status`) are noted; no action.
+- **For P2-06's walk fixes:** in Spanish at 1280 px the search placeholder is cut ("Buscar por título
+  o"); use a shorter hint when the box is at its minimum width.
+
+## Spot-checks performed
+
+By Claude, read-only:
+- Git state at `3abf778`, `03f464a` and `a31627d`: clean, not pushed; `main` = `origin/main` =
+  `baf1a18` confirmed after the fast-forward.
+- Gate boards at `7937c61` and `44d4df4`: header clean, every command `exit=0`, counts as reported.
+- `ProjectAccess`: the `sees…` helpers before (a deny-list for externals, R1 raised from it) and
+  after (allowlists per audience) read.
+- The deviations and tech-debt sections read in full; break-revert headings read (B4 and B12 with
+  their second runs; B12c's exit code now recorded).
+- Three refreshed screenshots opened for F1 and F2.
+- **Not checked:** the video upload and playback code line by line; the quota code; the web diffs;
+  the CI change's effect (measured on the first runs); Pedram's dev database.
+
+Provenance: drafted by Claude Code, reviewed by Claude.
