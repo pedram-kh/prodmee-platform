@@ -111,7 +111,6 @@ async function save(): Promise<void> {
 }
 .prefs thead th {
   color: var(--text3);
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
   letter-spacing: var(--ls-label);
   text-transform: uppercase;

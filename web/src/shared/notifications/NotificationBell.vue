@@ -124,7 +124,6 @@ async function readAll(): Promise<void> {
   border-radius: var(--r-pill);
   background: var(--red);
   color: var(--on-red);
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--fw-bold);
   line-height: var(--lh-tight);
@@ -140,7 +139,6 @@ async function readAll(): Promise<void> {
 .panel__title {
   margin: 0;
   color: var(--text3);
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--fw-bold);
   letter-spacing: var(--ls-wide);

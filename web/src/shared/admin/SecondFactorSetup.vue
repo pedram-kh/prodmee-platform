@@ -129,6 +129,7 @@ async function confirm(): Promise<void> {
   margin: 0;
   padding: 0;
   list-style: none;
+  /* Recovery codes: codes keep the code font (CH-001 part 4). */
   font-family: var(--font-mono);
 }
 </style>

@@ -170,7 +170,6 @@ const showSettings = computed(
 .nav__section {
   padding: var(--sp-5) var(--sp-5) var(--sp-2);
   color: var(--text3);
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--fw-bold);
   letter-spacing: var(--ls-wide);

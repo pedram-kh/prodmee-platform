@@ -195,7 +195,6 @@ async function remove(kind: Kind, option: ProjectOption): Promise<void> {
 .opts__heading {
   margin: 0;
   color: var(--text3);
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--fw-bold);
   letter-spacing: var(--ls-wide);

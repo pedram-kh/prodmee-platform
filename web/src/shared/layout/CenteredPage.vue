@@ -58,7 +58,6 @@ const { t } = useI18n()
 }
 .centered__tagline {
   color: var(--text3);
-  font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;

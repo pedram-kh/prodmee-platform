@@ -372,7 +372,7 @@ const playing = ref<string | null>(null)
           class="docs__row"
           :data-test="`document-${doc.id}`"
         >
-          <span class="docs__kind mono" aria-hidden="true">{{
+          <span class="docs__kind code" aria-hidden="true">{{
             t(`documents.kinds.${doc.kind}`)
           }}</span>
           <div class="docs__body">

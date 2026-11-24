@@ -10,6 +10,10 @@ import {
   PmButton,
   PmCard,
   PmCheckbox,
+  PmChipsInput,
+  PmCombobox,
+  PmImageUpload,
+  PmPopover,
   PmSwitch,
   PmDialog,
   PmEmptyState,
@@ -24,9 +28,20 @@ import {
   PmTable,
   PmTabs,
   PmTextarea,
+  STATUS,
   useConfirm,
   useToast,
+  type StatusKey,
 } from '../index'
+
+// CH-001 part 4: every status pill the app can show, from the one status table.
+const statuses = Object.entries(STATUS).flatMap(([kind, group]) =>
+  Object.keys(group).map((value) => `${kind}.${value}` as StatusKey),
+)
+const pick = ref('')
+const chips = ref(['Drama', 'Thriller'])
+const off = ref(false)
+const noRows: { email: string }[] = []
 
 const text = ref('')
 const bio = ref('')
@@ -75,6 +90,17 @@ async function ask(): Promise<void> {
         <PmButton disabled>Disabled</PmButton>
         <PmButton :icon="Plus" icon-only label="Add" />
       </div>
+      <div class="gallery__row">
+        <PmButton variant="primary" loading>Primary, loading</PmButton>
+        <PmButton variant="primary" disabled>Primary, disabled</PmButton>
+        <PmButton variant="ghost" disabled>Ghost, disabled</PmButton>
+        <PmButton variant="danger" size="sm">Danger, small</PmButton>
+        <PmButton size="sm" :icon="Plus" icon-only label="Add, small" />
+      </div>
+      <p class="gallery__note">
+        Hover and focus: move the pointer over a control, or press Tab, to see those states.
+      </p>
+      <div class="gallery__row"></div>
     </section>
 
     <section class="gallery__section">
@@ -94,8 +120,24 @@ async function ask(): Promise<void> {
           />
         </PmField>
         <PmField label="Bio"><PmTextarea v-model="bio" /></PmField>
+        <PmField label="Disabled"><PmInput model-value="Read only" disabled /></PmField>
+        <PmField label="Notes" error="Too long: 2,000 characters at most."
+          ><PmTextarea model-value="A long note"
+        /></PmField>
+        <PmField label="Project (searchable)"
+          ><PmCombobox
+            v-model="pick"
+            :options="[
+              { value: '', label: 'All projects' },
+              { value: 'faro', label: 'Faro' },
+              { value: 'salt', label: 'The Salt Road' },
+            ]"
+        /></PmField>
+        <PmField label="Genres"><PmChipsInput v-model="chips" :max="5" :max-length="40" /></PmField>
         <PmCheckbox v-model="agree" label="I agree" />
+        <PmCheckbox v-model="off" label="Not checked" />
         <PmSwitch v-model="sicalaOn" label="Sícala" />
+        <PmSwitch v-model="off" label="Mail" />
       </div>
     </section>
 
@@ -115,12 +157,71 @@ async function ask(): Promise<void> {
     </section>
 
     <section class="gallery__section">
+      <h2>Table, empty</h2>
+      <PmTable
+        caption="Invitations"
+        caption-visible
+        :columns="[{ key: 'email', label: 'Email' }]"
+        :rows="noRows"
+        :row-key="() => ''"
+        empty="No pending invitations."
+      />
+    </section>
+
+    <section class="gallery__section">
+      <h2>Status pills (the status table)</h2>
+      <div class="gallery__row">
+        <PmBadge v-for="key in statuses" :key="key" :status="key" :title="key" />
+      </div>
+      <h2>Chips</h2>
+      <div class="gallery__row">
+        <PmBadge>Neutral chip</PmBadge>
+        <PmBadge tone="accent">Owner</PmBadge>
+        <PmBadge tone="info">Coprod</PmBadge>
+        <PmBadge tone="success">This device</PmBadge>
+        <PmBadge tone="warning">Last owner</PmBadge>
+        <PmBadge tone="ai">AI</PmBadge>
+      </div>
+    </section>
+
+    <section class="gallery__section">
+      <h2>Image upload</h2>
+      <div class="gallery__grid">
+        <PmImageUpload
+          name="Acme Films"
+          phase="idle"
+          shape="tile"
+          hint="PNG or JPG, 5 MB at most."
+          choose-label="Choose a logo"
+          replace-label="Replace"
+          remove-label="Remove"
+        />
+        <PmImageUpload
+          name="Acme Films"
+          phase="uploading"
+          :progress="40"
+          choose-label="Choose a logo"
+          replace-label="Replace"
+          remove-label="Remove"
+        />
+        <PmImageUpload
+          name="Acme Films"
+          phase="error"
+          error="This file is not an image."
+          choose-label="Choose a logo"
+          replace-label="Replace"
+          remove-label="Remove"
+        />
+      </div>
+    </section>
+
+    <section class="gallery__section">
       <h2>Tabs</h2>
       <PmTabs
         v-model="tab"
         label="Example tabs"
         :tabs="[
-          { value: 'one', label: 'Users' },
+          { value: 'one', label: 'Users', count: 12 },
           { value: 'two', label: 'API key' },
         ]"
       >
@@ -146,6 +247,10 @@ async function ask(): Promise<void> {
         >
           <template #trigger><PmButton>Menu</PmButton></template>
         </PmMenu>
+        <PmPopover label="Popover">
+          <template #trigger><PmButton>Popover</PmButton></template>
+          <p class="gallery__pop">A popover: the raised surface, radius 10, the overlay shadow.</p>
+        </PmPopover>
       </div>
       <PmDialog
         v-model:open="dialogOpen"
@@ -202,10 +307,18 @@ async function ask(): Promise<void> {
 }
 .gallery__section h2 {
   color: var(--red-text);
-  font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
+}
+.gallery__note {
+  margin: 0;
+  color: var(--text2);
+  font-size: var(--fs-sm);
+}
+.gallery__pop {
+  margin: 0;
+  padding: var(--sp-5) var(--sp-9) var(--sp-5) var(--sp-5);
 }
 .gallery__row {
   display: flex;

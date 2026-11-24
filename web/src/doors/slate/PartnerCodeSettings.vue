@@ -52,7 +52,7 @@ async function rotate(): Promise<void> {
     <h2 class="code__title">{{ t('partners.code.title') }}</h2>
     <p class="code__text">{{ t('partners.code.text') }}</p>
     <PmNotice v-if="state === 'error'" tone="error">{{ t('partners.code.loadFailed') }}</PmNotice>
-    <p v-else-if="code" class="code__value mono" data-test="partner-code-value">{{ code }}</p>
+    <p v-else-if="code" class="code__value code" data-test="partner-code-value">{{ code }}</p>
     <PmButton
       :icon="code ? RefreshCw : KeyRound"
       :loading="busy"

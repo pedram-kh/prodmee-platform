@@ -442,7 +442,6 @@ onMounted(async () => {
 }
 .members__heading {
   color: var(--red-text);
-  font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
   letter-spacing: var(--ls-wide);

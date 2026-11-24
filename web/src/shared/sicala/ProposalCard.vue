@@ -86,7 +86,6 @@ const outcome = computed(() =>
 }
 .sicala-proposal__label {
   color: var(--red-text);
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
   letter-spacing: var(--ls-label);
   text-transform: uppercase;

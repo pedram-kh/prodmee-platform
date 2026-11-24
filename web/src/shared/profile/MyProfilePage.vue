@@ -496,7 +496,6 @@ async function removePhoto(): Promise<void> {
   margin: 0;
   padding: 0;
   color: var(--text3);
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: var(--fw-bold);
   letter-spacing: var(--ls-wide);

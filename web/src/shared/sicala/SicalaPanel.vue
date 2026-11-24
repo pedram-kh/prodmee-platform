@@ -686,7 +686,6 @@ async function remove(id: string): Promise<void> {
 .sicala-panel__subtitle {
   margin: 0;
   color: var(--text3);
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
   letter-spacing: var(--ls-label);
 }
@@ -724,7 +723,6 @@ async function remove(id: string): Promise<void> {
 .sicala-panel__section {
   margin: 0;
   color: var(--red-text);
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
   letter-spacing: var(--ls-label);
   text-transform: uppercase;

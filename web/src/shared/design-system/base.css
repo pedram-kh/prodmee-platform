@@ -57,7 +57,16 @@ a {
   border-radius: var(--r-sm);
 }
 
+/*
+ * CH-001 part 4 (DESIGN-SYSTEM.md §3): the code font is for codes, ids and technical values only
+ * (.code). .mono, used across the app for dates, counts, money and small labels, is now Inter with
+ * tabular figures, so numbers still line up.
+ */
 .mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.code {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
