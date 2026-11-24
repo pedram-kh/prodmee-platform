@@ -1,6 +1,6 @@
 # P2-06 Sícala's Slate tools and whole-document reading — review
 
-Status: **Walk 1 done (passed except F1); walk 1 fixes built** · 2026-11-24 · Board 19 of 19 at `773778b` · Drafted by Claude Code ·
+Status: **Walk 1 done; F1 re-check passed; live-ai 12/2, diagnosed, re-run of two pending** · 2026-11-24 · Board 19 of 19 at `1f616bd` · Drafted by Claude Code ·
 Branch `chunk/p2-06-sicala` (from `74fd541`, the P2-05 close), **not pushed**.
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`sicala_conversation_files`);
@@ -75,6 +75,8 @@ buyers, budget or the distribution list.
 | `adfd050` | C-S8: the e2e in Spanish (two desktop-only tests chose Acme by its English name), below |
 | `af8a79d` | C-S8: the e2e waits out Sícala's minute limit on a 429, below |
 | `773778b` | Walk 1 fixes: F1 chat file ids, F2 card order, F3, F4, F5 (below) |
+| `7a88ba1` | Live-ai run 1 (12/2): the diagnosis; the failing live tests explain themselves (below) |
+| `1f616bd` | e2e: the depth test waits for the phone shell before measuring (deviation 23) |
 
 Each sub-step was committed after the whole local check (API tests, Larastan, Pint, typecheck,
 lint, format, unit tests, i18n, contract) passed.
@@ -113,6 +115,54 @@ findings, their causes and fixes are in `P2-06-walk.md` (Findings), with the tes
   one test, break-revert C15, one new live-ai test.
 - Live-ai count: **14** (was 12).
 
+## Live-ai run 1 (Pedram, 2026-11-24, at `53b61a1`): 12 passed, 2 failed
+
+Pedram's F1 re-check passed (both steps). The live-ai group: **12 passed, 2 failed**. Passed: both
+untrusted-document tests, F1 (chat file filed), F5 (suggestions, no card), transcription, the P1-06
+and P2-03 ones except auto-fill. Failed: (1) "auto-fill reads a pitch deck…", status ready and
+`data.fields.logline` null (LiveAiTest.php:284); (2) "P2-06 DC-3: asked to fill the one-pager from
+a script…", no `tool.proposal` (LiveAiTest.php:327). Neither is called flaky.
+
+**(a) What the reading makes of each fixture, and what is sent** (pinned by PdfRoutesTest
+"live-ai 12/2 (2026-11-24): what is sent for the two short live fixtures…"; break-revert C16):
+
+| | Auto-fill deck | DC-3 script |
+|---|---|---|
+| Fixture | `pdfBytes(1, 'LA FRONTERA - a thriller series - Logline: …')` in `pitch_deck` | `pdfWithPages([...])` in `scripts` |
+| Reading (P2-06) | `pdf: ok`, `text: scanned`, 1 page, **71 characters** (under DC-11's 200 a page), `text_pages: 0` | `pdf: ok`, `text: text`, 1 page, **275 characters**, `text_pages: 1` |
+| Route | `pages` (a pitch deck is always read as pages, whatever its text) | `text` |
+| Sent to the model | "Attached document: deck.pdf", **the PDF as a document block** (base64, 840 bytes), "Fill the one-pager from the attached documents." | "Attached document: script.pdf", **the text as a text block** (the logline, tagline and language, whole), the person's message, the session context |
+| P2-03's build | the same: every PDF went as a base64 document block (`74fd541`, DocumentBlocks.php:165–167); auto-fill's prompt and checks are unchanged since (`git diff 74fd541 HEAD`: only the estimate and the collection added) | (DC-3 is new in P2-06) |
+
+The product side of DC-3 was also checked on the scripted model: `get_project` then
+`update_project` with the three fields gives one card (Project, Tagline, Logline, Language).
+
+**(b) Where auto-fill can drop a returned logline after the call** (`Autofill::validated`,
+api/app/Domain/Slate/Services/Autofill.php:207–240): an answer that is not a JSON object after
+removing code fences drops every field (lines 210–212); a value that is not a string or is empty is
+skipped (225–226); **X3**: a value equal to an earlier field's, by field order (title, format,
+genre, tagline, logline…), case and spacing ignored, is dropped (229–232), so a logline repeated as
+the tagline loses the logline; the rules (logline at most 600 characters) (234). The run's status
+is "ready" in every one of these cases.
+
+**(c) Verdicts.** Auto-fill: **cannot be told without a live call** (no reading change; any of
+(b)'s drops, or an empty logline from the model, fit "ready, logline null"). DC-3: **cannot be told
+without a live call** (the text is sent whole and the product makes the card from the expected
+calls; the model either answered without a tool or called one that was refused). Not a product
+fault found; not shown to be a test fault.
+
+**Made to say why** (`7a88ba1`): the live tests run through `LiveRecorder`, which keeps each
+finished call; on failure the two tests print each call's stop reason, text and tool calls, the
+tool runs (status and error), and for auto-fill whether the raw answer is JSON, its raw fields, the
+ones kept and the ones not kept. No key, no document content beyond the fixture. A test on the
+scripted model ("the live tests' failure explanation…") proves the explanation, with an answer
+that repeats the logline as the tagline (X3 drops the logline). TD-069 until the re-run.
+
+Pedram re-runs only these two:
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai --filter='auto-fill reads a pitch deck|P2-06 DC-3'
+```
+
 ## Tests
 
 - **API (Pest):** CoreTest (4), ProjectToolsTest (12), PdfReadingTest (8), PdfRoutesTest (6),
@@ -129,11 +179,15 @@ findings, their causes and fixes are in `P2-06-walk.md` (Findings), with the tes
 
 ## Gate board
 
-**Walk 1 fixes: 19 of 19 at `773778b`**, clean tree (`P2-06-gate-board.txt`, logs `.gate-board/2026-11-24T03-15-54Z`):
-- API: 1,117 tests (7,918 assertions). Web: 332 unit tests.
-- e2e on the build: 48 passed, 8 skipped (`web/test-results/runs/2026-11-24T03-18-02-394Z`).
-- e2e on the dev server: 48 passed, 8 skipped (`…2026-11-24T03-23-41-585Z-dev`).
+**Live-ai diagnosis: 19 of 19 at `1f616bd`**, clean tree (`P2-06-gate-board.txt`, logs `.gate-board/2026-11-24T04-47-02Z`):
+- API: 1,119 tests (7,941 assertions). Web: 332 unit tests.
+- e2e on the build: 48 passed, 8 skipped (`web/test-results/runs/2026-11-24T04-48-51-080Z`).
+- e2e on the dev server: 48 passed, 8 skipped (`…2026-11-24T04-54-29-074Z-dev`).
 
+At `7a88ba1`: **red, 18 of 19** (logs `.gate-board/2026-11-24T03-54-38Z`): the dev e2e run failed
+`slate-depth.spec.ts` D-B1 ("no sideways scroll", 145 px), deviation 23; fixed in `1f616bd`.
+Walk 1 fixes: **19 of 19 at `773778b`** (logs `.gate-board/2026-11-24T03-15-54Z`): API 1,117 tests
+(7,918 assertions); web 332; e2e 48 passed and 8 skipped on the build and on dev.
 Before the walk: **19 of 19 at `af8a79d`**, clean tree (logs `.gate-board/2026-11-20T11-39-53Z`):
 API 1,112 tests (7,880 assertions); web 332; e2e 48 passed and 8 skipped on the build and on dev.
 Earlier boards, kept for the record: `6dd3297` red (4 e2e failures, deviation 17); `6f6682f` 19 of
@@ -147,7 +201,8 @@ a partner changing origin, D-C4's shell string and timeout, QC9's cap check, D-C
 files and their prune, DC-9's fixed page list, D-C5's "never instructions" line, and DC-11's
 scanned-before-text order. Walk 1 adds C13 (the chat-file listing removed, F1), C14 (the stored card
 rendered without the order, F2) and C15 (C8's sentence removed from the prompt, F5). C1–C12 were
-also run at `af8a79d` and `6f6682f` with the same result.
+also run at `af8a79d` and `6f6682f` with the same result. The live-ai diagnosis adds **C16** (a
+short deck no longer read as pages), run at `1f616bd`: exit code 1 (the request with the deck is never made: the deck, "scanned", is skipped), reverted clean.
 
 ## Deviations and honest limits
 
@@ -204,6 +259,24 @@ also run at `af8a79d` and `6f6682f` with the same result.
     label "Enviado". The board runs one order (desktop EN, phone ES) and is green; the swapped order
     is only run for screenshots. Not changed here (outside P2-06); asked in "For clearance".
 
+22. **A pitch deck with little text shows "Scanned: not read by Sícala yet"** and offers Transcribe,
+    although Sícala reads every deck as pages (found in the live-ai diagnosis: the auto-fill deck's
+    71 characters make it "scanned"). Slides often carry under 200 characters a page, so a real
+    deck can show it. The badge follows the file's reading, not the collection's route. Not
+    changed here; asked in "For clearance".
+23. **The board at `7a88ba1` was red** (18 of 19): on the dev e2e run, `slate-depth.spec.ts` "an
+    external and a read partner see exactly their audience's depth (D-B1)" (P2-05) failed "no
+    sideways scroll" by 145 px. Explained: right after the test resized the page to 375 px, the shell
+    and the project page still had their desktop layout, because they switch on the media query's
+    change event (`useIsPhone`) a render later; a probe at that moment found the one-pager
+    (`ARTICLE.sheet[one-pager]`) 520 px wide and the back button at 396 px, while the failure
+    screenshot, taken after, shows the phone layout with nothing outside. Reproduced 1 in 4 on dev
+    and 1 in 6 on the build. `1f616bd`: the test waits for the phone shell's menu button (rendered
+    only at phone width) before measuring; 6 of 6 on dev and on the build. No product change
+    (P2-06 changed none of these files). In the probe's repeated run the owner's depth test also
+    failed once, on the product's hourly upload limit ("Too many uploads in the last hour"), met
+    because the run repeated the test six times; a board runs it once.
+
 ## Tech debt
 
 - **TD-061 closed** (the cost note) and **TD-047 closed** (`open_page`).
@@ -212,6 +285,8 @@ also run at `af8a79d` and `6f6682f` with the same result.
   (one contact a card), the import is not in P2-06's plan. Trigger now: a client asks (accepted by
   Claude, walk 1 R3).
 - **TD-068** (new, walk 1 R2): Sícala web search, for phase 4, with its conditions fixed now.
+- **TD-069** (new): two live-ai tests failed on their first real run, cause not known without a
+  live call; they now explain themselves; closed by the re-run.
 
 ## Translation keys
 
@@ -256,5 +331,9 @@ run, once, at the end (D-R4)**. Sample files named there (`long-script.pdf`, `sc
 - Q: the two P2-04 e2e tests that fail only in the swapped order (deviation 21): A) fix them here,
   in a small e2e-only commit (`intoAcme(page, es)`, the labels by language); B) a separate chunk or
   tech-debt row; C) leave them, the board runs one order.
-- Pedram: the F1 re-check (two steps in `P2-06-walk.md`), then the live-ai run (14 tests, D-R4).
+- Pedram's F1 re-check: passed. Live-ai: 12 passed, 2 failed, diagnosed above; Pedram re-runs the
+  two (one command, above); their output decides the fix (TD-069).
+- Q: deviation 22, a deck shown as "Scanned" although it is read as pages: A) for a pitch deck, show
+  no reading badge and no Transcribe (the route decides); B) keep the badge, reword it for decks;
+  C) a tech-debt row.
 - Nothing is pushed until Claude clears it and Pedram says go.

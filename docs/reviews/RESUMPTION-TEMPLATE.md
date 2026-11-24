@@ -18,23 +18,27 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-24 (P2-06 walk 1 fixed; F1 re-check and live-ai pending; not pushed)
+### Close — 2026-11-24 (P2-06 live-ai 12/2 diagnosed; re-run of two pending; not pushed)
 - Active phase: **2 — Slate**. `main` = `origin/main` = `74fd541` (P2-05 closed).
 - **P2-06** on `chunk/p2-06-sicala`: C-S1–C-S8, board fixes, docs `5a40d3b`; walk 1 (2026-11-24)
-  passed except F1; walk 1 fixes `773778b` (F1–F5), docs commit after. Board 19 of 19 at `773778b`;
-  break-reverts 15. **Not pushed** (D-R2).
-- Review (`P2-06-review.md`): walk 1 done, fixes built; change log "Proposed".
+  passed except F1; walk 1 fixes `773778b` (F1–F5), docs `53b61a1`; F1 re-check passed;
+  live-ai run 1: 12 passed, 2 failed; diagnosis `7a88ba1`; e2e depth race `1f616bd`; docs after.
+  Board 19 of 19 at `1f616bd`; break-reverts 16. **Not pushed** (D-R2).
+- Review (`P2-06-review.md`): walk 1 done; live-ai 12/2 diagnosed; change log "Proposed".
 - Open threads:
-  - Pedram: the F1 re-check (two steps), then the live-ai run (14 tests, D-R4).
+  - Pedram: re-run the two failing live tests (TD-069); their output decides the fix.
+  - Q (review): a deck shown as "Scanned" though read as pages (deviation 22).
   - Q (review): two P2-04 e2e tests that fail only with the languages swapped (deviation 21).
   - R3: the system-packages step with a warm apt cache, from the next CI run.
   - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
-  - Tech debt TD-054–TD-056, TD-058, TD-060, TD-062–TD-068; the Staging phase's rows.
+  - Tech debt TD-054–TD-056, TD-058, TD-060, TD-062–TD-069; the Staging phase's rows.
 - Rulings recorded (walk 1): short walks and one walk per run (PROCESS.md §3); phase 3 one run in
   two parts (PHASES.md); TD-068 web search; TD-066's trigger; the e2e's single 429 wait.
-- Next: F1 re-check and live-ai; Claude's review; then push, CI, close, `main`.
+- Next: the re-run of the two live tests; Claude's review; then push, CI, close, `main`.
 - Owed deploy steps: none (no environment yet). The image carries poppler-utils.
 - Traps learned:
+  - **A live test that fails must say why**: keep the model's calls (LiveRecorder) and print them;
+    a bare assertion on a real model's answer tells nothing.
   - **jsonb keeps no key order**: anything shown in a stored order needs an order at render.
   - **A tool that takes an id needs the model to be given that id**: recorded replies that already
     carry the right id prove nothing about a real model; a live-ai test does.

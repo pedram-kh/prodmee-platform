@@ -1,6 +1,6 @@
 # P2-06 walk — Sícala's Slate tools and whole-document reading
 
-Status: **Walk 1 done (2026-11-24): passed except step 5 (F1); fixes in `773778b`; F1 re-check and the live-ai run pending** · 2026-11-20 · Written by: Claude Code · Branch `chunk/p2-06-sicala` (from
+Status: **Walk 1 done (2026-11-24); F1 re-check passed; live-ai 12 passed, 2 failed (diagnosis in `7a88ba1`, re-run of the two pending)** · 2026-11-20 · Written by: Claude Code · Branch `chunk/p2-06-sicala` (from
 `74fd541`, the P2-05 close), not pushed.
 
 PROD-DATA RISK: NONE. Local stack only. `php artisan migrate` on your dev database adds one empty
@@ -177,3 +177,26 @@ step 5 failed (F1). F2–F5 are findings from steps that passed.
    into the project's Scripts": a card for that file; Confirm: it is filed.
 
 Then the live-ai run (14 tests), above.
+
+### Walk 1 re-check and the live-ai run (2026-11-24, Pedram, at `53b61a1`)
+
+- **F1 re-check:** both steps passed (a file filed from the same message; a file filed two
+  messages later).
+- **Live-ai: 12 passed, 2 failed.** Passed: both untrusted-document tests, F1 (a chat file filed),
+  F5 (suggestions, no card), the transcription, and the P1-06 and P2-03 ones except auto-fill.
+  Failed:
+  1. "auto-fill reads a pitch deck…": status ready, `data.fields.logline` null (LiveAiTest.php:284).
+  2. "P2-06 DC-3: asked to fill the one-pager from a script…": no `tool.proposal` (LiveAiTest.php:327).
+
+**Cause, without a key** (`7a88ba1`; review "Live-ai run 1"): what P2-06's reading sends is right
+for both fixtures, and the product turns the expected calls into a card. No product fault was
+found; what the model answered can only be seen in a live call. Neither test had ever run against
+the real model before (P2-03's live group was not run, R2; DC-3 is new). The two tests now print,
+when they fail, the model's text, its tool calls, the tool runs and, for auto-fill, the raw, kept
+and dropped fields (TD-069).
+
+**Re-run only these two** (a real key; a fraction of a cent):
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai --filter='auto-fill reads a pitch deck|P2-06 DC-3'
+```
+

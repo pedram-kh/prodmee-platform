@@ -1,6 +1,7 @@
 # P2-06 break-reverts
 
-Status: run 2026-11-24 by Claude Code at `773778b` (clean tree, after the gate board), C1–C15; C1–C12
+Status: run 2026-11-24 by Claude Code at `773778b` (clean tree, after the gate board), C1–C15; C16 at
+`1f616bd` (after its board); C1–C12
 also run at `af8a79d` and `6f6682f` with the same exit codes · Branch `chunk/p2-06-sicala`, not pushed.
 
 How each was run (`brp206.py`, the P2-04 pattern): one mutation applied to the committed code; the
@@ -270,3 +271,19 @@ Failed asserting that 200 is identical to 404.
 ```
 
 - Reverted: `git checkout -- api/app/Domain/Sicala/Conversations/SystemPrompt.php`; `git status --short` after: `(clean)`
+
+### C16 — Live-ai 12/2: a short deck no longer read as pages (its "scanned" reading wins)
+
+- Files: `api/app/Domain/Sicala/Services/DocumentBlocks.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php -d memory_limit=1G vendor/bin/pest tests/Feature/Documents/PdfRoutesTest.php --filter='what is sent for the two short live fixtures'`
+- Exit code with the mutation: **1** (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\PdfRoutesTest
+  ⨯ live-ai 12/2 (2026-11-24): what is sent for the two short live fixt… 0.98s  
+   FAILED  Tests\Feature\Documents\PdfRoutesTest > live-ai 1…  AssertionError   
+  ➜ 199▕     assert(is_array($deck));
+  Tests:    1 failed (4 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short` after: `(clean)`
