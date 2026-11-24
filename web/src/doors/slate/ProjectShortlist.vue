@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StatusKey } from '@/shared/design-system'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { Plus, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
@@ -127,9 +128,11 @@ async function remove(candidate: TalentCandidateResource): Promise<void> {
                 {{ [candidate.role, candidate.note].filter(Boolean).join(' · ') }}
               </span>
             </div>
-            <PmBadge v-if="candidate.source === 'ai'" tone="warn" data-test="shortlist-ai">{{
-              t('shortlist.aiSuggestion')
-            }}</PmBadge>
+            <PmBadge
+              v-if="candidate.source === 'ai'"
+              status="ai.suggestion"
+              data-test="shortlist-ai"
+            />
             <PmSelect
               v-if="candidate.can.edit"
               :model-value="candidate.status"
@@ -140,9 +143,11 @@ async function remove(candidate: TalentCandidateResource): Promise<void> {
               data-test="shortlist-status"
               @update:model-value="setStatus(candidate, $event)"
             />
-            <PmBadge v-else data-test="shortlist-status-read">{{
-              t(`shortlist.statuses.${candidate.status}`)
-            }}</PmBadge>
+            <PmBadge
+              v-else
+              :status="`shortlist.${candidate.status}` as StatusKey"
+              data-test="shortlist-status-read"
+            />
             <PmButton
               v-if="candidate.can.remove"
               size="sm"

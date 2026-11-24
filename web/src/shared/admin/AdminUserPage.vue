@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StatusKey } from '@/shared/design-system'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -72,11 +73,7 @@ async function setDisabled(disable: boolean): Promise<void> {
       <PmCard>
         <p class="admin-line">
           {{ user.email }}
-          <PmBadge
-            :tone="user.status === 'disabled' ? 'red' : 'neutral'"
-            data-test="admin-user-status"
-            >{{ t(`admin.userStatus.${user.status}`) }}</PmBadge
-          >
+          <PmBadge :status="`user.${user.status}` as StatusKey" data-test="admin-user-status" />
           <PmBadge v-if="user.platformAdmin" tone="info">{{
             t('admin.users.platformAdmin')
           }}</PmBadge>

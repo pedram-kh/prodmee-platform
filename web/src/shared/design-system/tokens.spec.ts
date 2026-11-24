@@ -133,6 +133,45 @@ describe('design tokens', () => {
     expect(off).toEqual([])
   })
 
+  it("every status tone's word meets AA on its own 15 % tint, over each surface (CH-001 part 4)", () => {
+    const t = tokens()
+    const hex = (h: string) => {
+      const x = h.replace('#', '')
+      const full = x.length === 3 ? [...x].map((c) => c + c).join('') : x
+      return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16))
+    }
+    const toHex = (c: number[]) =>
+      '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
+    // A tint is "rgb(r g b / a%)" or a hex colour; laid over the surface it sits on.
+    const over = (tint: string, under: string) => {
+      const m = tint.match(/rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/)
+      if (!m) return tint
+      const a = Number(m[4]) / 100
+      const u = hex(under)
+      return toHex([1, 2, 3].map((i, k) => a * Number(m[i]) + (1 - a) * (u[k] as number)))
+    }
+    const TONES: [string, string][] = [
+      ['--ok', '--ok-glow'],
+      ['--info-text', '--info-glow'],
+      ['--warn', '--warn-glow'],
+      ['--danger-text', '--danger-glow'],
+      ['--status-neutral', '--status-neutral-glow'],
+      ['--suggested-text', '--ai-glow'],
+      ['--red-text', '--red-glow2'],
+    ]
+    const failures: string[] = []
+    for (const [fg, tint] of TONES) {
+      for (const bg of BACKGROUNDS) {
+        const ratio = contrast(
+          t.get(fg) as string,
+          over(t.get(tint) as string, t.get(bg) as string),
+        )
+        if (ratio < 4.5) failures.push(`${fg} on ${tint} over ${bg}: ${ratio.toFixed(2)}`)
+      }
+    }
+    expect(failures).toEqual([])
+  })
+
   it('every var(--…) used in the app is defined in tokens.css', () => {
     const defined = new Set(tokens().keys())
     const missing = new Set<string>()

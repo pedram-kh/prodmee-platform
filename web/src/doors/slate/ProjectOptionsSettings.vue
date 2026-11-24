@@ -135,7 +135,7 @@ async function remove(kind: Kind, option: ProjectOption): Promise<void> {
             </form>
             <template v-else>
               <span class="opts__name" data-test="option-name">{{ o.name }}</span>
-              <PmBadge v-if="o.hidden" tone="warn">{{ t('slate.options.hidden') }}</PmBadge>
+              <PmBadge v-if="o.hidden" status="option.hidden" />
               <span class="opts__usage mono">{{
                 t('slate.options.usedBy', { count: o.usage }, o.usage)
               }}</span>

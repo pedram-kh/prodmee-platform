@@ -136,9 +136,7 @@ const project = (row: Record<string, unknown>) => row as unknown as ProjectResou
             class="projects__title"
             >{{ project(row).title }}</RouterLink
           >
-          <PmBadge v-if="project(row).archivedAt" tone="neutral">{{
-            t('slate.project.archivedBadge')
-          }}</PmBadge>
+          <PmBadge v-if="project(row).archivedAt" status="project.archived" />
           <PmBadge v-if="project(row).coprod" tone="info" data-test="row-coprod">{{
             t('partners.coprod')
           }}</PmBadge>

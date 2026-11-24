@@ -127,7 +127,7 @@ defineExpose({ edit })
           <p v-if="s.note" class="showcase__note">{{ s.note }}</p>
           <p class="showcase__projects">{{ s.projects.map((p) => p.title).join(' · ') }}</p>
           <p class="showcase__meta mono">
-            <PmBadge v-if="s.shareDocuments" tone="ok">{{ t('showcases.documentsOn') }}</PmBadge>
+            <PmBadge v-if="s.shareDocuments" status="showcase.documentsOn" />
             <span v-if="s.expiresAt">{{
               t('showcases.expires', { date: shortDate(s.expiresAt, locale) })
             }}</span>

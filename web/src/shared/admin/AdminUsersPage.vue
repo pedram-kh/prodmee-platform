@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StatusKey } from '@/shared/design-system'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -77,9 +78,7 @@ useAdminReady(() => load())
         <PmBadge v-if="row.admin" tone="info">{{ t('admin.users.platformAdmin') }}</PmBadge>
       </template>
       <template #cell-status="{ row }">
-        <PmBadge :tone="row.status === 'disabled' ? 'red' : 'neutral'">{{
-          t(`admin.userStatus.${row.status}`)
-        }}</PmBadge>
+        <PmBadge :status="`user.${row.status}` as StatusKey" />
       </template>
     </PmTable>
     <PmButton v-if="cursor" @click="load(true)">{{ t('activity.loadMore') }}</PmButton>

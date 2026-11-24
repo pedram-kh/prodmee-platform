@@ -1,0 +1,109 @@
+/*
+ * CH-001 part 4 (DESIGN-SYSTEM.md §6, status pill): the ONE table that maps every status value the
+ * app shows to a tone and its label (an i18n key). PmBadge's `status` prop reads it, so a status is
+ * always a pill (a dot, the word, its tone at 15 %), never a bare coloured chip. Anything made by
+ * Sícala uses the ai tone. status.spec.ts checks that every status value the app has is here.
+ */
+export type StatusTone = 'success' | 'info' | 'warning' | 'danger' | 'neutral' | 'ai' | 'accent'
+
+export interface StatusEntry {
+  tone: StatusTone
+  label: string
+}
+
+const e = (tone: StatusTone, label: string): StatusEntry => ({ tone, label })
+
+export const STATUS = {
+  pitch: {
+    preparing: e('neutral', 'sales.status.preparing'),
+    sent: e('info', 'sales.status.sent'),
+    in_review: e('warning', 'sales.status.in_review'),
+    negotiation: e('accent', 'sales.status.negotiation'),
+    closed: e('success', 'sales.status.closed'),
+    passed: e('neutral', 'sales.status.passed'),
+  },
+  shortlist: {
+    potential: e('neutral', 'shortlist.statuses.potential'),
+    contacted: e('info', 'shortlist.statuses.contacted'),
+    interested: e('warning', 'shortlist.statuses.interested'),
+    attached: e('success', 'shortlist.statuses.attached'),
+    passed: e('neutral', 'shortlist.statuses.passed'),
+  },
+  partnership: {
+    invited: e('warning', 'partners.status.invited'),
+    active: e('success', 'partners.status.active'),
+    declined: e('danger', 'partners.status.declined'),
+    removed: e('neutral', 'partners.status.removed'),
+  },
+  member: {
+    invited: e('warning', 'admin.userStatus.invited'),
+    active: e('success', 'members.status.active'),
+    disabled: e('neutral', 'members.status.disabled'),
+    accountDisabled: e('warning', 'members.accountDisabled'),
+  },
+  invitation: {
+    expired: e('warning', 'members.invitations.expired'),
+  },
+  document: {
+    clientVisible: e('success', 'documents.clientVisible'),
+    internal: e('neutral', 'documents.internal'),
+    processing: e('neutral', 'documents.processing'),
+    current: e('success', 'documents.current'),
+    currentPinned: e('success', 'documents.currentPinned'),
+    superseded: e('neutral', 'documents.superseded'),
+    mixed: e('warning', 'documents.reading.mixed'),
+    scanned: e('warning', 'documents.reading.scanned'),
+    too_long: e('warning', 'documents.reading.too_long'),
+    unreadable: e('warning', 'documents.reading.unreadable'),
+    protected: e('warning', 'documents.reading.protected'),
+    transcribed: e('ai', 'documents.reading.transcribed'),
+  },
+  transcription: {
+    running: e('ai', 'documents.transcribe.progress'),
+    paused: e('warning', 'documents.transcribe.stopped.paused'),
+    failed: e('warning', 'documents.transcribe.stopped.failed'),
+  },
+  ai: {
+    suggestion: e('ai', 'shortlist.aiSuggestion'),
+  },
+  project: {
+    archived: e('neutral', 'slate.project.archivedBadge'),
+  },
+  option: {
+    hidden: e('warning', 'slate.options.hidden'),
+  },
+  showcase: {
+    documentsOn: e('success', 'showcases.documentsOn'),
+  },
+  profile: {
+    public: e('success', 'profile.visibility.public'),
+    private: e('neutral', 'profile.visibility.private'),
+  },
+  company: {
+    active: e('success', 'admin.companyStatus.active'),
+    suspended: e('danger', 'admin.companyStatus.suspended'),
+  },
+  user: {
+    invited: e('warning', 'admin.userStatus.invited'),
+    active: e('success', 'admin.userStatus.active'),
+    disabled: e('danger', 'admin.userStatus.disabled'),
+  },
+  health: {
+    ok: e('success', 'health.status.ok'),
+    failing: e('danger', 'health.status.failing'),
+  },
+} as const satisfies Record<string, Record<string, StatusEntry>>
+
+export type StatusKind = keyof typeof STATUS
+export type StatusKey = {
+  [K in StatusKind]: `${K}.${Extract<keyof (typeof STATUS)[K], string>}`
+}[StatusKind]
+
+/** The entry for "kind.value" (for example "pitch.sent"), or null when the table has none. */
+export function statusEntry(key: string): StatusEntry | null {
+  const dot = key.indexOf('.')
+  const kind = key.slice(0, dot) as StatusKind
+  const value = key.slice(dot + 1)
+  const group = STATUS[kind] as Record<string, StatusEntry> | undefined
+  return group?.[value] ?? null
+}

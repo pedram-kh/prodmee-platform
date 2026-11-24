@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StatusKey } from '@/shared/design-system'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   ArrowDown,
@@ -304,13 +305,14 @@ const playing = ref<string | null>(null)
           {{ t(`documents.collections.${c.key}`) }} · {{ inCollection(c.key).length }}
           <PmBadge
             v-if="ownCompany && CLIENT_VISIBLE.includes(c.key)"
-            tone="ok"
+            status="document.clientVisible"
             :data-test="`documents-client-${c.key}`"
-            >{{ t('documents.clientVisible') }}</PmBadge
-          >
-          <PmBadge v-else-if="ownCompany" :data-test="`documents-internal-${c.key}`">{{
-            t('documents.internal')
-          }}</PmBadge>
+          />
+          <PmBadge
+            v-else-if="ownCompany"
+            status="document.internal"
+            :data-test="`documents-internal-${c.key}`"
+          />
         </h3>
         <label
           v-if="manage && inCollection(c.key).length < (c.limit ?? perCollection)"
@@ -397,13 +399,12 @@ const playing = ref<string | null>(null)
               {{ meta(doc) }}
               <PmBadge
                 v-if="doc.status !== 'ready'"
-                tone="neutral"
+                status="document.processing"
                 data-test="document-processing"
-                >{{ t('documents.processing') }}</PmBadge
-              >
+              />
               <PmBadge
                 v-if="doc.transcription?.status === 'running'"
-                tone="info"
+                status="transcription.running"
                 data-test="document-transcribing"
                 >{{
                   t('documents.transcribe.progress', {
@@ -414,7 +415,7 @@ const playing = ref<string | null>(null)
               >
               <PmBadge
                 v-else-if="doc.transcription"
-                tone="warn"
+                :status="`transcription.${doc.transcription.status}` as StatusKey"
                 data-test="document-transcription-stopped"
                 >{{
                   t(`documents.transcribe.stopped.${doc.transcription.status}`, {
@@ -424,17 +425,16 @@ const playing = ref<string | null>(null)
               >
               <PmBadge
                 v-else-if="doc.reading && READING_BADGES.includes(doc.reading)"
-                :tone="doc.reading === 'transcribed' ? 'ok' : 'warn'"
+                :status="`document.${doc.reading}` as StatusKey"
                 :data-test="`document-reading-${doc.reading}`"
-                >{{ t(`documents.reading.${doc.reading}`) }}</PmBadge
-              >
+              />
               <template v-if="doc.collection === 'shooting_plans'">
-                <PmBadge v-if="doc.current" tone="ok" data-test="document-current">{{
-                  doc.pinned ? t('documents.currentPinned') : t('documents.current')
-                }}</PmBadge>
-                <PmBadge v-else data-test="document-superseded">{{
-                  t('documents.superseded')
-                }}</PmBadge>
+                <PmBadge
+                  v-if="doc.current"
+                  :status="doc.pinned ? 'document.currentPinned' : 'document.current'"
+                  data-test="document-current"
+                />
+                <PmBadge v-else status="document.superseded" data-test="document-superseded" />
               </template>
             </span>
           </div>

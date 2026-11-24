@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StatusKey } from '@/shared/design-system'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { Building2, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
@@ -126,9 +127,7 @@ async function remove(p: PartnershipResource): Promise<void> {
       <li v-for="p in shown" :key="p.id" class="partners__row" :data-test="`partnership-${p.id}`">
         <PmIcon :icon="Building2" size="sm" />
         <span class="partners__name">{{ label(p) }}</span>
-        <PmBadge :tone="p.status === 'active' ? 'ok' : 'neutral'" data-test="partnership-status">{{
-          t(`partners.status.${p.status}`)
-        }}</PmBadge>
+        <PmBadge :status="`partnership.${p.status}` as StatusKey" data-test="partnership-status" />
         <label v-if="open(p)" class="partners__access">
           <span class="visually-hidden">{{ t('partners.accessFor', { name: label(p) }) }}</span>
           <PmSelect

@@ -3,7 +3,7 @@ import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { PitchResource } from '@/api/generated/prodmee'
-import { PmSelect } from '@/shared/design-system'
+import { PmSelect, statusEntry } from '@/shared/design-system'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
 
 /*
@@ -17,6 +17,8 @@ import { useIsPhone } from '@/shared/layout/useIsPhone'
  * On a phone the columns snap and a strip jumps to a status, as on the stage board.
  */
 const props = defineProps<{ pitches: PitchResource[]; statuses: string[] }>()
+/** CH-001 part 4: a status's tone, from the one status table. */
+const toneOf = (status: string) => statusEntry(`pitch.${status}`)?.tone ?? 'neutral'
 const emit = defineEmits<{
   move: [pitch: PitchResource, status: string]
   open: [pitch: PitchResource]
@@ -116,7 +118,7 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
         :data-test="`sales-strip-${col.status}`"
         @click="jump(col.status)"
       >
-        <span :class="`dot dot--${col.status}`" aria-hidden="true" />
+        <span class="dot" :class="`dot--${toneOf(col.status)}`" aria-hidden="true" />
         {{ t(`sales.status.${col.status}`) }} · {{ col.cards.length }}
       </button>
     </nav>
@@ -142,8 +144,8 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
         @drop="drop(col.status, $event)"
       >
         <header class="col__head">
-          <span class="col__pill" :class="`col__pill--${col.status}`">
-            <span :class="`dot dot--${col.status}`" aria-hidden="true" />
+          <span class="col__pill" :class="`col__pill--${toneOf(col.status)}`">
+            <span class="dot" aria-hidden="true" />
             <h2 :id="`sales-col-${col.status}`" class="col__title">
               {{ t(`sales.status.${col.status}`) }}
             </h2>
@@ -255,7 +257,7 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
   justify-content: space-between;
   gap: var(--sp-3);
 }
-/* The status as a pill: a 6px dot, the word in sentence case, its tone at 15 % (today's hues). */
+/* The status as a pill: a 6px dot, the word, its tone at 15 %, the tone from the status table. */
 .col__pill {
   display: inline-flex;
   align-items: center;
@@ -266,19 +268,19 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
   background: var(--status-neutral-glow);
   color: var(--status-neutral);
 }
-.col__pill--sent {
+.col__pill--info {
   background: var(--info-glow);
   color: var(--info-text);
 }
-.col__pill--in_review {
+.col__pill--warning {
   background: var(--warn-glow);
   color: var(--warn);
 }
-.col__pill--negotiation {
+.col__pill--accent {
   background: var(--red-glow2);
   color: var(--red-text);
 }
-.col__pill--closed {
+.col__pill--success {
   background: var(--ok-glow);
   color: var(--ok);
 }
@@ -339,18 +341,21 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
   height: var(--stage-dot);
   flex: none;
   border-radius: var(--r-round);
+  background: currentcolor;
+}
+.dot--neutral {
   background: var(--status-neutral);
 }
-.dot--sent {
+.dot--info {
   background: var(--info);
 }
-.dot--in_review {
+.dot--warning {
   background: var(--warn);
 }
-.dot--negotiation {
+.dot--accent {
   background: var(--red);
 }
-.dot--closed {
+.dot--success {
   background: var(--ok);
 }
 /* The project card's frame; every field in today's order (title, buyer, last contact, next step, status). */

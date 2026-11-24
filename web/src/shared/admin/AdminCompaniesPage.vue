@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StatusKey } from '@/shared/design-system'
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -116,9 +117,7 @@ async function create(): Promise<void> {
         }}</RouterLink>
       </template>
       <template #cell-status="{ row }">
-        <PmBadge :tone="row.status === 'active' ? 'ok' : 'red'">{{
-          t(`admin.companyStatus.${row.status}`)
-        }}</PmBadge>
+        <PmBadge :status="`company.${row.status}` as StatusKey" />
       </template>
     </PmTable>
     <PmButton v-if="cursor" @click="load(true)">{{ t('activity.loadMore') }}</PmButton>

@@ -273,13 +273,13 @@ onMounted(async () => {
       </template>
       <template #cell-status="{ row: m }">
         <span class="members__status">
-          <PmBadge :tone="m.status === 'disabled' ? 'neutral' : 'ok'" dot>
-            {{ t(`members.status.${m.status === 'disabled' ? 'disabled' : 'active'}`) }}
-          </PmBadge>
+          <PmBadge :status="m.status === 'disabled' ? 'member.disabled' : 'member.active'" />
           <!-- P2-01 walk F8: Prodmee disabled the account itself; a marker only (no reason, no action). -->
-          <PmBadge v-if="m.accountDisabled" tone="warn" data-test="member-account-disabled">{{
-            t('members.accountDisabled')
-          }}</PmBadge>
+          <PmBadge
+            v-if="m.accountDisabled"
+            status="member.accountDisabled"
+            data-test="member-account-disabled"
+          />
         </span>
       </template>
       <template #cell-actions="{ row: m }">
@@ -330,7 +330,7 @@ onMounted(async () => {
           <PmBadge>{{ t(`roles.${i.role}`) }}</PmBadge>
         </template>
         <template #cell-expires="{ row: i }">
-          <PmBadge v-if="i.expired" tone="warn">{{ t('members.invitations.expired') }}</PmBadge>
+          <PmBadge v-if="i.expired" status="invitation.expired" />
           <span v-else class="mono">{{ d(new Date(i.expiresAt)) }}</span>
           <span v-if="!i.lastSentAt" class="members__muted">{{
             t('members.invitations.notSent')

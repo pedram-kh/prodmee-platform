@@ -59,9 +59,11 @@ const links = computed(() =>
         <p v-if="subline" class="profile__subline" data-test="profile-subline">{{ subline }}</p>
         <div class="profile__chips">
           <PmBadge v-if="profile.availability" tone="ok" dot>{{ profile.availability }}</PmBadge>
-          <PmBadge v-if="own" tone="neutral" data-test="profile-visibility">{{
-            t(`profile.visibility.${profile.visibility === 'public' ? 'public' : 'private'}`)
-          }}</PmBadge>
+          <PmBadge
+            v-if="own"
+            :status="profile.visibility === 'public' ? 'profile.public' : 'profile.private'"
+            data-test="profile-visibility"
+          />
         </div>
         <ul v-if="links.length > 0" class="profile__links">
           <li v-for="link in links" :key="link.key">

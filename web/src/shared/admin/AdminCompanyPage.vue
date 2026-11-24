@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StatusKey } from '@/shared/design-system'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -125,10 +126,9 @@ async function switchFlag(flag: string, value: boolean): Promise<void> {
             <dt>{{ t('admin.status') }}</dt>
             <dd>
               <PmBadge
-                :tone="company.status === 'active' ? 'ok' : 'red'"
+                :status="`company.${company.status}` as StatusKey"
                 data-test="admin-company-status"
-                >{{ t(`admin.companyStatus.${company.status}`) }}</PmBadge
-              >
+              />
             </dd>
           </div>
           <div>

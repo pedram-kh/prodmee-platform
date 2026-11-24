@@ -243,7 +243,7 @@ async function restore(): Promise<void> {
           <PmBadge tone="info" dot data-test="project-stage">{{
             labels.stage(project.stage)
           }}</PmBadge>
-          <PmBadge v-if="project.archivedAt">{{ t('slate.project.archivedBadge') }}</PmBadge>
+          <PmBadge v-if="project.archivedAt" status="project.archived" />
         </template>
         <template #title>
           <p v-if="coLine" class="sheet__co mono" data-test="project-coline">{{ coLine }}</p>

@@ -1,15 +1,40 @@
 <script setup lang="ts">
-// Mono pill (prototype .badge and role pills, lines 82-86, 602), with tone and optional dot.
-withDefaults(defineProps<{ tone?: 'neutral' | 'red' | 'ok' | 'info' | 'warn'; dot?: boolean }>(), {
-  tone: 'neutral',
-  dot: false,
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { statusEntry, type StatusKey, type StatusTone } from './status'
+
+/*
+ * CH-001 part 4 (DESIGN-SYSTEM.md §6): a status is a pill (a 6px dot, the word, its tone at 15 %),
+ * from the ONE status table (status.ts) through `status`; its label comes from the table unless the
+ * slot gives one (a word with a number in it). Without `status`, a chip: a category or attribute
+ * (a role, Coprod, External), the Chip text style on the raised fill or its tone's tint; `dot`
+ * makes it a pill. The old tone names (ok, warn, red) still map.
+ */
+type LegacyTone = 'ok' | 'warn' | 'red'
+const props = withDefaults(
+  defineProps<{ tone?: StatusTone | LegacyTone; status?: StatusKey; dot?: boolean }>(),
+  { tone: 'neutral', status: undefined, dot: false },
+)
+const { t } = useI18n()
+
+const LEGACY: Record<LegacyTone, StatusTone> = { ok: 'success', warn: 'warning', red: 'accent' }
+const entry = computed(() => (props.status ? statusEntry(props.status) : null))
+const tone = computed<StatusTone>(() => {
+  if (entry.value) return entry.value.tone
+  return (LEGACY as Record<string, StatusTone>)[props.tone] ?? (props.tone as StatusTone)
 })
+const pill = computed(() => Boolean(entry.value) || props.dot)
 </script>
 
 <template>
-  <span class="pm-badge" :class="`pm-badge--${tone}`">
-    <span v-if="dot" class="pm-badge__dot" aria-hidden="true" />
-    <slot />
+  <span
+    class="pm-badge"
+    :class="[`pm-badge--${tone}`, pill ? 'pm-badge--pill' : 'pm-badge--chip']"
+    :data-tone="tone"
+  >
+    <span v-if="pill" class="pm-badge__dot" aria-hidden="true" />
+    <slot>{{ entry ? t(entry.label) : '' }}</slot>
   </span>
 </template>
 
@@ -18,42 +43,61 @@ withDefaults(defineProps<{ tone?: 'neutral' | 'red' | 'ok' | 'info' | 'warn'; do
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-3);
-  border: var(--hairline) solid var(--border2);
   border-radius: var(--r-pill);
-  color: var(--text2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-label);
   line-height: var(--lh-tight);
-  text-transform: uppercase;
   white-space: nowrap;
 }
+/* The status pill: Caption strong, a 6px dot, the tone's text on its tint. */
+.pm-badge--pill {
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
 .pm-badge__dot {
-  width: var(--sp-2);
-  height: var(--sp-2);
+  flex: none;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
   border-radius: var(--r-round);
   background: currentcolor;
 }
-.pm-badge--red {
-  border-color: var(--red-line);
-  background: var(--red-glow);
-  color: var(--red-text);
+/* The chip: the Chip text style (10.5, 700, uppercase, +0.4). */
+.pm-badge--chip {
+  padding: var(--hairline) var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-chip);
+  text-transform: uppercase;
 }
-.pm-badge--ok {
-  border-color: var(--ok-line);
+.pm-badge--neutral {
+  background: var(--status-neutral-glow);
+  color: var(--status-neutral);
+}
+.pm-badge--chip.pm-badge--neutral {
+  background: var(--card2);
+  color: var(--text2);
+}
+.pm-badge--success {
   background: var(--ok-glow);
   color: var(--ok);
 }
 .pm-badge--info {
-  border-color: var(--info-line);
   background: var(--info-glow);
   color: var(--info-text);
 }
-.pm-badge--warn {
-  border-color: var(--warn-line);
+.pm-badge--warning {
   background: var(--warn-glow);
   color: var(--warn);
+}
+.pm-badge--danger {
+  background: var(--danger-glow);
+  color: var(--danger-text);
+}
+.pm-badge--ai {
+  background: var(--ai-glow);
+  color: var(--suggested-text);
+}
+.pm-badge--accent {
+  background: var(--red-glow2);
+  color: var(--red-text);
 }
 </style>

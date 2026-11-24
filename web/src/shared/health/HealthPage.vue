@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StatusKey } from '@/shared/design-system'
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -60,9 +61,7 @@ onMounted(load)
         <ul class="health__checks">
           <li v-for="key in checkKeys" :key="key" class="health__check" :data-test="`check-${key}`">
             <span>{{ t(`health.check.${key}`) }}</span>
-            <PmBadge :tone="state.report.checks[key] === 'ok' ? 'ok' : 'red'" dot>
-              {{ t(`health.status.${state.report.checks[key]}`) }}
-            </PmBadge>
+            <PmBadge :status="`health.${state.report.checks[key]}` as StatusKey" />
           </li>
         </ul>
       </template>

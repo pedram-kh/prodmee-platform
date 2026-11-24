@@ -62,6 +62,8 @@
   --suggested: #8b6cff;
   --suggested-text: #a289ff;
   --suggested-glow: rgb(139 108 255 / 28%);
+  /* CH-001 part 4: the ai tone at 15 % (a status pill's tint). */
+  --ai-glow: rgb(139 108 255 / 15%);
   --status-neutral: #a0a0a8;
   --status-neutral-glow: rgb(160 160 168 / 15%);
 
