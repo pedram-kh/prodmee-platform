@@ -161,8 +161,10 @@
   --icon-sm: 14px;
   --icon-md: 16px;
   --icon-lg: 20px;
+  /* CH-001 part 4: the empty state's icon (on its soft circle). */
+  --icon-xl: 32px;
   --avatar-sm: 24px;
-  --avatar-md: 30px;
+  --avatar-md: 32px;
   --avatar-lg: 40px;
   /* P1-04: the profile photo, the mini card, upload progress, the company logo. */
   --avatar-xl: 88px;

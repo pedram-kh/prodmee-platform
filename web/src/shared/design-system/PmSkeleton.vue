@@ -17,9 +17,14 @@ withDefaults(defineProps<{ lines?: number }>(), { lines: 3 })
 .pm-skeleton__line {
   display: block;
   height: var(--sp-5);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   background: var(--card2);
   animation: pm-pulse 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-skeleton__line {
+    animation: none;
+  }
 }
 .pm-skeleton__line:last-child {
   width: 60%;

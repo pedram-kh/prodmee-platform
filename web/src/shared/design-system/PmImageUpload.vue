@@ -142,8 +142,9 @@ function onChange(event: Event): void {
   overflow: hidden;
   width: var(--logo-tile-w);
   height: var(--logo-tile-h);
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r-md);
+  /* CH-001 part 4: the drop area's look: dashed, the strong border, radius 10. */
+  border: var(--hairline) dashed var(--border2);
+  border-radius: var(--r-lg);
   background: var(--bg);
 }
 .pm-upload__logo {
@@ -153,8 +154,8 @@ function onChange(event: Event): void {
 }
 .pm-upload__initials {
   color: var(--text3);
-  font-family: var(--font-mono);
   font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
   letter-spacing: var(--ls-label);
 }
 .pm-upload__progress {

@@ -22,13 +22,17 @@ const icon = computed(
 </template>
 
 <style scoped>
+/*
+ * CH-001 part 4: the banner: the status colour's tint, a 1px border in the status colour, radius 10;
+ * an icon and the words, so colour is never the only signal.
+ */
 .pm-notice {
   display: flex;
   align-items: flex-start;
   gap: var(--sp-4);
   padding: var(--sp-4) var(--sp-5);
   border: var(--hairline) solid var(--info-line);
-  border-radius: var(--r);
+  border-radius: var(--r-lg);
   background: var(--info-glow);
   font-size: var(--fs-md);
 }
@@ -55,8 +59,8 @@ const icon = computed(
   color: var(--warn);
 }
 .pm-notice--error {
-  border-color: var(--red-line);
-  background: var(--red-glow);
+  border-color: var(--danger);
+  background: var(--danger-glow);
 }
 .pm-notice--error .pm-notice__icon {
   color: var(--danger-text);

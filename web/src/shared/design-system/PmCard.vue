@@ -12,11 +12,12 @@ withDefaults(defineProps<{ as?: string; padded?: boolean }>(), { as: 'section', 
 </template>
 
 <style scoped>
+/* CH-001 part 4: the system's card: surface, 1px border, radius 10, padding 20, no shadow. */
 .pm-card {
   display: grid;
   gap: var(--sp-5);
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-lg);
   background: var(--card);
 }
 .pm-card--padded {

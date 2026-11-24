@@ -31,15 +31,21 @@ withDefaults(
   padding: var(--sp-9) var(--sp-6);
   text-align: center;
 }
+/* CH-001 part 4: a large icon on a soft circle, an H3 headline, one sentence, one action. */
 .pm-empty__icon {
-  width: var(--sp-9);
-  height: var(--sp-9);
-  color: var(--text3);
+  box-sizing: content-box;
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+  padding: var(--sp-5);
+  border-radius: var(--r-round);
+  background: var(--card2);
+  color: var(--text2);
   stroke-width: 1.5;
 }
 .pm-empty__title {
   font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
 }
 .pm-empty__text {
   max-width: var(--dialog-w-sm);
