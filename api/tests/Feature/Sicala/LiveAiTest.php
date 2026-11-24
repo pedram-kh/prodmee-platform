@@ -8,10 +8,13 @@ use App\Domain\Sicala\Models\CompanyToolRun;
 use App\Domain\Sicala\Models\CompanyUsageEvent;
 use App\Domain\Sicala\Provider\AnthropicProvider;
 use App\Domain\Sicala\Provider\ModelProvider;
+use App\Domain\Sicala\Provider\ProviderRequest;
+use App\Domain\Sicala\Provider\ProviderResult;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\Invitation;
+use Generator;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
@@ -44,12 +47,66 @@ final class LiveLog
     public static array $lines = [];
 }
 
+/**
+ * P2-06 (live-ai 12/2, 2026-11-24): the real provider, with every finished call kept, so a failing
+ * test can say what the model answered and which tools it called. Never the key.
+ */
+final class LiveRecorder implements ModelProvider
+{
+    /** @var list<ProviderResult> */
+    public static array $results = [];
+
+    public function __construct(private readonly ModelProvider $inner) {}
+
+    public function stream(ProviderRequest $request): Generator
+    {
+        $result = yield from $this->inner->stream($request);
+        self::$results[] = $result;
+
+        return $result;
+    }
+}
+
+/**
+ * Why a live test failed: each call's stop reason, text and tool calls, and the tool runs Sícala
+ * recorded (status and error code). For auto-fill, the raw answer's fields and the ones dropped.
+ *
+ * @param  array<string, mixed>  $autofill  the run's result (data), when it is auto-fill
+ */
+function liveExplain(Company $company, array $autofill = []): string
+{
+    $lines = [];
+    foreach (LiveRecorder::$results as $i => $r) {
+        $lines[] = sprintf('call %d: stop=%s; text: %s', $i + 1, $r->stopReason, json_encode($r->text(), JSON_UNESCAPED_UNICODE));
+        foreach ($r->toolUses() as $use) {
+            $lines[] = '  tool call: '.json_encode($use, JSON_UNESCAPED_UNICODE);
+        }
+    }
+    foreach (inCompany($company, fn () => CompanyToolRun::query()->orderBy('created_at')->get()) as $run) {
+        $lines[] = sprintf('tool run: %s %s %s', $run->tool, $run->status->value, $run->error_code ?? '');
+    }
+    if ($autofill !== []) {
+        $raw = LiveRecorder::$results === [] ? '' : end(LiveRecorder::$results)->text();
+        $parsed = json_decode(trim((string) preg_replace('/^```(?:json)?|```$/m', '', trim($raw))), true);
+        $kept = is_array($autofill['fields'] ?? null) ? $autofill['fields'] : [];
+        $given = is_array($parsed) ? array_filter($parsed, fn (mixed $v) => is_string($v) && trim($v) !== '') : [];
+        $lines[] = 'auto-fill raw answer is JSON: '.(is_array($parsed) ? 'yes' : 'no');
+        $lines[] = 'auto-fill raw fields: '.json_encode($given, JSON_UNESCAPED_UNICODE);
+        $lines[] = 'auto-fill kept: '.json_encode($kept, JSON_UNESCAPED_UNICODE);
+        $lines[] = 'auto-fill not kept (not asked, the rules, or X3): '.json_encode(array_values(array_diff(array_keys($given), array_keys($kept))));
+        $lines[] = 'auto-fill read/skipped: '.json_encode(['read' => $autofill['read'] ?? null, 'skipped' => $autofill['skipped'] ?? null, 'reason' => $autofill['reason'] ?? null]);
+    }
+
+    return "\n  ".implode("\n  ", $lines);
+}
+
 beforeEach(function () {
     Mail::fake();
     Artisan::call('sicala:prices');
     config(['services.anthropic.key' => (string) getenv('ANTHROPIC_API_KEY_LIVE')]);
-    app()->instance(ModelProvider::class, new AnthropicProvider);
+    app()->instance(ModelProvider::class, new LiveRecorder(new AnthropicProvider));
     LiveLog::$lines = [];
+    LiveRecorder::$results = [];
     Event::listen(MessageLogged::class, function (MessageLogged $e): void {
         if (str_starts_with($e->message, 'sicala.provider.failed') || str_starts_with($e->message, 'sicala.title.failed') || str_starts_with($e->message, 'sicala.turn.failed')) {
             LiveLog::$lines[] = $e->message.' '.json_encode($e->context);
@@ -280,6 +337,11 @@ test('auto-fill reads a pitch deck and suggests fields that pass the rules', fun
     app('auth')->forgetGuards();
     $result = Pest\Laravel\getJson("/api/v1/projects/{$project->id}/autofill/{$run}", $headers)->assertOk();
 
+    if ($result->json('data.status') !== 'ready' || ! is_string($result->json('data.fields.logline'))) {
+        /** @var array<string, mixed> $data */
+        $data = is_array($result->json('data')) ? $result->json('data') : [];
+        throw new RuntimeException('auto-fill gave no logline (status '.json_encode($result->json('data.status')).'):'.liveExplain($company, $data + ['status' => null]));
+    }
     expect($result->json('data.status'))->toBe('ready')
         ->and($result->json('data.fields.logline'))->toBeString()
         ->and(inCompany($company, fn () => CompanyUsageEvent::query()->where('feature', 'autofill')->count()))->toBe(1);
@@ -324,6 +386,9 @@ test('P2-06 DC-3: asked to fill the one-pager from a script, one update_project 
     app('auth')->forgetGuards();
     $turn = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Fill in this project\'s logline, tagline and language from the attached script.', 'projectId' => $project->id, 'documentIds' => [$doc]], $headers));
 
+    if (! in_array('tool.proposal', $turn['names'], true)) {
+        throw new RuntimeException('no card; events '.implode(',', $turn['names']).'; answer '.json_encode($turn['text'], JSON_UNESCAPED_UNICODE).':'.liveExplain($company));
+    }
     expect($turn['names'])->toContain('tool.proposal');
     $proposal = inCompany($company, fn () => CompanyToolRun::query()->where('status', 'proposed')->sole());
     expect($proposal->tool)->toBe('update_project')
@@ -384,3 +449,35 @@ test('P2-06 walk 1 F5 (C8): "suggest three actors for the lead" gives names in t
         ->and(trim($turn['text']))->not->toBe('');
     reportCost($company, 'suggestions only');
 })->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');
+
+/*
+| Not live (runs in `composer test`): the failure explanation above, on the scripted model, so it is
+| known to work before a key is spent. Its auto-fill answer repeats the logline as the tagline, the
+| case X3 drops (Autofill::validated, the first by field order is kept).
+*/
+
+test('the live tests\' failure explanation: the calls, the tool runs, and auto-fill\'s raw, kept and dropped fields', function () {
+    $fake = sicalaReady();
+    app()->instance(ModelProvider::class, new LiveRecorder($fake));
+    LiveRecorder::$results = [];
+    $company = makeCompany(['name' => 'Acme Films']);
+    $owner = memberOf($company, 'owner', ['name' => 'Ana García']);
+    $headers = actingInCompany($owner, $company);
+    [$project] = liveDocument($company, $headers, 'pitch_deck', pdfBytes(1, 'LA FRONTERA - a thriller series - Logline: a prosecutor in Tijuana follows one thread too far'), 'application/pdf', 'deck.pdf');
+    $fake->queue(['blocks' => [['text' => '{"title":"La Frontera","tagline":"A prosecutor in Tijuana follows one thread too far","logline":"a prosecutor in Tijuana  follows one thread too far"}']]]);
+
+    app('auth')->forgetGuards();
+    $run = jsonString(postJson("/api/v1/projects/{$project->id}/autofill", [], $headers)->assertStatus(202), 'data.runId');
+    app('auth')->forgetGuards();
+    $json = Pest\Laravel\getJson("/api/v1/projects/{$project->id}/autofill/{$run}", $headers)->assertOk()->json('data');
+    /** @var array<string, mixed> $data */
+    $data = is_array($json) ? $json : [];
+
+    // The project has a title already, so auto-fill does not ask for one.
+    expect($data['fields'] ?? null)->toBe(['tagline' => 'A prosecutor in Tijuana follows one thread too far']);
+    $why = liveExplain($company, $data);
+    expect($why)->toContain('call 1: stop=end_turn')
+        ->toContain('auto-fill raw answer is JSON: yes')
+        ->toContain('auto-fill not kept (not asked, the rules, or X3): ["title","logline"]')
+        ->and(str_contains($why, 'sk-ant'))->toBeFalse();
+});

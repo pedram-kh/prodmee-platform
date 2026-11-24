@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Services\DocumentFacts;
 use App\Domain\Sicala\Provider\FakeProvider;
 use App\Domain\Sicala\Services\DocumentBlocks;
@@ -181,4 +182,38 @@ test('the panel\'s estimate route: the person\'s documents only, the not-read on
     $stranger = memberOf($other, 'owner');
     app('auth')->forgetGuards();
     Pest\Laravel\postJson('/api/v1/company/sicala/documents/estimate', ['projectId' => $project->id, 'documentIds' => [$docs['long.pdf']]], actingInCompany($stranger, $other))->assertStatus(422);
+});
+
+test('live-ai 12/2 (2026-11-24): what is sent for the two short live fixtures: the deck as a PDF (its 71 characters make it "scanned"), the script as its text', function () {
+    $fake = sicalaReady();
+    $acme = makeCompany();
+    $owner = memberOf($acme, 'owner');
+    $h = actingInCompany($owner, $acme);
+
+    $deckProject = makeProject($acme, ['people' => [$owner]]);
+    uploadTo($deckProject, $h, 'pitch_deck', pdfBytes(1, 'LA FRONTERA - a thriller series - Logline: a prosecutor in Tijuana follows one thread too far'), 'application/pdf', 'deck.pdf', 'deck.pdf')->assertStatus(202);
+    $fake->queue(['blocks' => [['text' => '{}']]]);
+    app('auth')->forgetGuards();
+    Pest\Laravel\postJson("/api/v1/projects/{$deckProject->id}/autofill", [], $h)->assertStatus(202);
+    $deck = $fake->requests[0]->messages[0]['content'] ?? null;
+    assert(is_array($deck));
+    expect(inCompany($acme, fn () => CompanyFile::query()->where('collection', 'project_document')->sole()->meta['text'] ?? null))->toBe('scanned')
+        ->and(array_column($deck, 'type'))->toBe(['text', 'document', 'text'])
+        ->and(data_get($deck, '1.source.type'))->toBe('base64')
+        ->and(data_get($deck, '1.source.media_type'))->toBe('application/pdf');
+
+    $scriptProject = makeProject($acme, ['people' => [$owner]]);
+    app('auth')->forgetGuards();
+    uploadTo($scriptProject, $h, 'scripts', pdfWithPages(['FARO - a thriller film. Logline: a lighthouse keeper refuses to leave the island when the storm comes. Tagline: The light stays on. Language: Spanish. '.str_repeat('The keeper climbs the stairs. ', 4)]), 'application/pdf', 'script.pdf', 'script.pdf')->assertStatus(202);
+    $doc = inCompany($acme, fn () => ProjectDocument::query()->where('project_id', $scriptProject->id)->sole()->id);
+    $fake->queue(['blocks' => [['text' => 'ok']]]);
+    app('auth')->forgetGuards();
+    $id = sicalaConversation($h, '/api/v1/company/sicala');
+    app('auth')->forgetGuards();
+    Pest\Laravel\postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Fill it in', 'projectId' => $scriptProject->id, 'documentIds' => [$doc]], $h)->assertOk()->streamedContent();
+    // The turn's request (the first after auto-fill's); the title writer's comes after it.
+    $sent = (string) json_encode($fake->requests[1]->messages, JSON_UNESCAPED_UNICODE);
+    expect($sent)->toContain('Logline: a lighthouse keeper refuses to leave the island')
+        ->toContain('Tagline: The light stays on. Language: Spanish.')
+        ->and(str_contains($sent, '"type":"document"'))->toBeFalse();
 });
