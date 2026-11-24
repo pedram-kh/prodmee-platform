@@ -39,10 +39,10 @@ final class ContextBuilder
             'screen' => $screen,
             // P2-01 (D8): the project on screen, only in a company and only if the person sees it.
             'currentProject' => $scope->isCompany() ? $this->projects->summary($projectId) : null,
-            // P2-06 walk 1 (F1): on every turn, the files dropped into this conversation and not yet
-            // filed, name and id only (their content comes with the message they were attached to).
-            // place_file takes this id as fileId.
-            'chatFiles' => $scope->isCompany() && $conversationId !== null ? $this->chatFiles->unfiled($conversationId) : [],
+            // P2-06 walk 1 (F1), run 2 (L3): on every turn, the files dropped into this chat that can
+            // still be filed into a project, name and id only; place_file takes this id as fileId. It
+            // is not the list of what Sícala can read: attached documents come with their message.
+            'filesToFile' => $scope->isCompany() && $conversationId !== null ? $this->chatFiles->unfiled($conversationId) : [],
             'today' => now()->utc()->toDateString(),
         ];
 

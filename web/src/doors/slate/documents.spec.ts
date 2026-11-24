@@ -460,6 +460,31 @@ describe('P2-06 C-S4: how a PDF is read, and a scanned PDF transcribed', () => {
     await expectNoA11yViolations(wrapper.element)
   })
 
+  it('L4 (live-ai run 2): a low-text deck as the API sends it shows no scan badge and no Transcribe; the same file in Scripts shows both', async () => {
+    vi.mocked(api.v1ProjectsDocumentsIndex).mockResolvedValue(
+      listed([
+        doc({ id: 'deck', collection: 'pitch_deck', reading: null, name: 'deck.pdf' }),
+        doc({
+          id: 'script',
+          collection: 'scripts',
+          reading: 'scanned',
+          name: 'deck.pdf',
+          can: { manage: true, remove: true, transcribe: true },
+        }),
+      ]),
+    )
+    const wrapper = mountUi(ProjectDocuments, { props: { project: managed() } })
+    await flushPromises()
+
+    const deck = wrapper.get('[data-test="document-deck"]')
+    expect(deck.find('[data-test^="document-reading-"]').exists()).toBe(false)
+    expect(deck.text()).not.toContain('Scanned: not read by Sícala yet')
+    expect(deck.find('[data-test="document-transcribe"]').exists()).toBe(false)
+    const script = wrapper.get('[data-test="document-script"]')
+    expect(script.text()).toContain('Scanned: not read by Sícala yet')
+    expect(script.find('[data-test="document-transcribe"]').exists()).toBe(true)
+  })
+
   it('Transcribe shows the cost first, then starts; progress is shown while it runs', async () => {
     vi.mocked(api.v1ProjectsDocumentsIndex)
       .mockResolvedValueOnce(

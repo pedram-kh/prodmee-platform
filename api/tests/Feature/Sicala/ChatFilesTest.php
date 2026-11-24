@@ -3,6 +3,7 @@
 use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Platform\Models\CompanyFile;
+use App\Domain\Sicala\Conversations\SystemPrompt;
 use App\Domain\Sicala\Conversations\ToolExecutor;
 use App\Domain\Sicala\Models\CompanyToolRun;
 use App\Domain\Sicala\Models\ConversationFile;
@@ -193,7 +194,7 @@ test('the database refuses a chat-file link that points into another company', f
 });
 
 /**
- * The chatFiles of the last session context the model received in this request (P2-06 walk 1, F1).
+ * The filesToFile of the last session context the model received in this request (P2-06 walk 1, F1).
  *
  * @return list<array<string, mixed>>|null
  */
@@ -207,7 +208,7 @@ function contextChatFiles(ProviderRequest $request): ?array
         }
     });
     $decoded = is_string($last) ? json_decode(substr($last, (int) strpos($last, "\n") + 1), true) : null;
-    $files = is_array($decoded) ? ($decoded['chatFiles'] ?? null) : null;
+    $files = is_array($decoded) ? ($decoded['filesToFile'] ?? null) : null;
 
     /** @var list<array<string, mixed>>|null $files */
     return is_array($files) ? $files : null;
@@ -287,4 +288,29 @@ test('F1: a made-up file id (the file\'s name, as the real model sent, or anothe
     expect(array_column(sseEvents($stream), 'event'))->not->toContain('tool.proposal')
         ->and(inCompany($acme, fn () => CompanyToolRun::query()->pluck('error_code')->all()))->toBe(['invalid_input:fileId', 'file_not_found'])
         ->and(inCompany($acme, fn () => ProjectDocument::query()->count()))->toBe(0);
+});
+
+test('L3 (live-ai run 2): the prompt says filesToFile is what can still be filed, never what can be read', function () {
+    expect(SystemPrompt::TEXT)
+        ->toContain('Every document attached to a message, a project document or a file dropped into this chat, is read from that message itself.')
+        ->toContain("The session context's filesToFile lists the files dropped into this chat that can still be filed into a project (name and id); it says nothing about what you can read.")
+        ->and(str_contains(SystemPrompt::TEXT, 'chatFiles'))->toBeFalse();
+});
+
+test('L3: a message with a project document and no chat file: the document is sent with the message, and filesToFile is empty', function () {
+    $fake = sicalaReady()->queue(['blocks' => [['text' => 'It is a script.']]]);
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'owner');
+    $project = makeProject($acme, ['title' => 'Faro', 'format' => 'film', 'people' => [$ana]]);
+    $h = actingInCompany($ana, $acme);
+    uploadTo($project, $h, 'scripts', pdfWithPages([pageText(1)]), 'application/pdf', 'script.pdf', 'script.pdf')->assertStatus(202);
+    $doc = inCompany($acme, fn () => ProjectDocument::query()->sole()->id);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+
+    app('auth')->forgetGuards();
+    postJson("/api/v1/company/sicala/conversations/{$conversation}/messages", ['text' => 'What happens in it?', 'projectId' => $project->id, 'documentIds' => [$doc]], $h)->assertOk()->streamedContent();
+
+    $sent = (string) json_encode($fake->requests[0]->messages, JSON_UNESCAPED_UNICODE);
+    expect($sent)->toContain('Attached document: script.pdf')->toContain('Page 1 The keeper')
+        ->and(contextChatFiles($fake->requests[0]))->toBe([]);
 });

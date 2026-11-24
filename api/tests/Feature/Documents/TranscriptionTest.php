@@ -139,3 +139,34 @@ test('only the owner company: a partner with edit and an external get no transcr
     getJson(transcriptionUrl($s), actingInCompany($ext, $s['acme']))->assertForbidden();
     expect(scanMeta($s['acme'], $s['file']))->not->toHaveKey('transcription');
 });
+
+test('L4 (live-ai run 2, Pedram\'s ruling): a low-text PDF in Pitch deck shows no "scanned" reading and no Transcribe; the same PDF in Scripts does', function () {
+    sicalaReady();
+    $acme = makeCompany();
+    $owner = memberOf($acme, 'owner');
+    $project = makeProject($acme, ['people' => [$owner]]);
+    $h = actingInCompany($owner, $acme);
+    $deck = pdfBytes(2, 'LA FRONTERA');
+    uploadTo($project, $h, 'pitch_deck', $deck, name: 'deck.pdf', label: 'Deck')->assertStatus(202);
+    app('auth')->forgetGuards();
+    uploadTo($project, $h, 'scripts', $deck, name: 'deck.pdf', label: 'Same file')->assertStatus(202);
+
+    // Both files are read as "scanned" (a few characters a page); the collection decides what is shown.
+    $deckRow = inCompany($acme, fn () => ProjectDocument::query()->where('collection', 'pitch_deck')->sole());
+    $scriptRow = inCompany($acme, fn () => ProjectDocument::query()->where('collection', 'scripts')->sole());
+    expect([scanMeta($acme, $deckRow->file_id)['text'] ?? null, scanMeta($acme, $scriptRow->file_id)['text'] ?? null])->toBe(['scanned', 'scanned']);
+
+    app('auth')->forgetGuards();
+    $listed = collect((array) getJson("/api/v1/projects/{$project->id}/documents", $h)->assertOk()->json('data'))->keyBy('collection');
+    expect(data_get($listed['pitch_deck'], 'reading'))->toBeNull()
+        ->and(data_get($listed['pitch_deck'], 'can.transcribe'))->toBeFalse()
+        ->and(data_get($listed['scripts'], 'reading'))->toBe('scanned')
+        ->and(data_get($listed['scripts'], 'can.transcribe'))->toBeTrue();
+
+    // Never transcribed, even asked directly.
+    $deckUrl = "/api/v1/projects/{$project->id}/documents/{$deckRow->id}/transcription";
+    app('auth')->forgetGuards();
+    getJson($deckUrl, $h)->assertNotFound();
+    app('auth')->forgetGuards();
+    postJson($deckUrl, [], $h)->assertNotFound();
+});

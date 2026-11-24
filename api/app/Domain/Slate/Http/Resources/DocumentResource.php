@@ -50,7 +50,7 @@ final class DocumentResource extends JsonResource
             'status' => $f->status,
             'aiReadable' => self::aiReadable($kind, $f->encrypted),
             // P2-06 (C-S3, C-S4, C7): how Sícala reads a PDF, and a transcription under way or stopped.
-            'reading' => self::reading($f),
+            'reading' => self::reading($f, $d->collection),
             'transcription' => $f->transcription !== null && $f->transcription['status'] !== 'done' ? $f->transcription : null,
             'addedAt' => $d->created_at->toIso8601ZuluString(),
             'addedBy' => $d->added_by === null || $v->addedByName === null ? null : ['id' => $d->added_by, 'name' => $v->addedByName],
@@ -61,11 +61,17 @@ final class DocumentResource extends JsonResource
         ];
     }
 
-    /** @return 'text'|'mixed'|'scanned'|'too_long'|'unreadable'|'protected'|'transcribed'|null */
-    public static function reading(DocumentFacts $f): ?string
+    /**
+     * Live-ai run 2 (L4, Pedram's ruling on deviation 22): a pitch deck is read as pages, so it is
+     * never "scanned"; another collection follows its file's reading.
+     *
+     * @return 'text'|'mixed'|'scanned'|'too_long'|'unreadable'|'protected'|'transcribed'|null
+     */
+    public static function reading(DocumentFacts $f, ?string $collection = null): ?string
     {
         return match (true) {
             $f->mimeType !== 'application/pdf' => null,
+            $collection === 'pitch_deck' && $f->reading === 'scanned' && ! $f->transcribed && $f->pdf === 'ok' => null,
             $f->pdf === 'protected' => 'protected',
             $f->pdf === 'unreadable' => 'unreadable',
             $f->transcribed => 'transcribed',

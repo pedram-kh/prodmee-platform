@@ -83,7 +83,10 @@ function pdfBytes(int $pages = 1, string $text = 'A co-production'): string
     for ($i = 0; $i < $pages; $i++) {
         $page = 3 + $i * 2;
         $kids[] = $page.' 0 R';
-        $stream = 'BT /F1 18 Tf 72 720 Td ('.$text.' '.($i + 1).') Tj ET';
+        // Lines of at most 40 characters at 18 pt, so every word is on the page (P2-06 live-ai run 2,
+        // L1: one 93-character line ran off the page and was read only up to "Tijuana fo").
+        $lines = array_map(fn (string $l) => '('.$l.') Tj', explode("\n", wordwrap($text.' '.($i + 1), 40, "\n", true)));
+        $stream = 'BT /F1 18 Tf 22 TL 72 720 Td '.implode(' T* ', $lines).' ET';
         $objects[$page] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents '.($page + 1).' 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>';
         $objects[$page + 1] = '<< /Length '.strlen($stream)." >>\nstream\n".$stream."\nendstream";
     }

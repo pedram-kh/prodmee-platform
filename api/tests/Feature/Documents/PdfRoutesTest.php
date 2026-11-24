@@ -184,20 +184,23 @@ test('the panel\'s estimate route: the person\'s documents only, the not-read on
     Pest\Laravel\postJson('/api/v1/company/sicala/documents/estimate', ['projectId' => $project->id, 'documentIds' => [$docs['long.pdf']]], actingInCompany($stranger, $other))->assertStatus(422);
 });
 
-test('live-ai 12/2 (2026-11-24): what is sent for the two short live fixtures: the deck as a PDF (its 71 characters make it "scanned"), the script as its text', function () {
+test('live-ai 12/2 (2026-11-24): what is sent for the two short live fixtures: the deck as a PDF (its few characters make it "scanned"), the script as its text', function () {
     $fake = sicalaReady();
     $acme = makeCompany();
     $owner = memberOf($acme, 'owner');
     $h = actingInCompany($owner, $acme);
 
     $deckProject = makeProject($acme, ['people' => [$owner]]);
-    uploadTo($deckProject, $h, 'pitch_deck', pdfBytes(1, 'LA FRONTERA - a thriller series - Logline: a prosecutor in Tijuana follows one thread too far'), 'application/pdf', 'deck.pdf', 'deck.pdf')->assertStatus(202);
+    uploadTo($deckProject, $h, 'pitch_deck', pdfBytes(1, 'LA FRONTERA, a thriller series. Logline: a prosecutor in Tijuana follows one thread too far.'), 'application/pdf', 'deck.pdf', 'deck.pdf')->assertStatus(202);
     $fake->queue(['blocks' => [['text' => '{}']]]);
     app('auth')->forgetGuards();
     Pest\Laravel\postJson("/api/v1/projects/{$deckProject->id}/autofill", [], $h)->assertStatus(202);
     $deck = $fake->requests[0]->messages[0]['content'] ?? null;
     assert(is_array($deck));
-    expect(inCompany($acme, fn () => CompanyFile::query()->where('collection', 'project_document')->sole()->meta['text'] ?? null))->toBe('scanned')
+    $meta = inCompany($acme, fn () => CompanyFile::query()->where('collection', 'project_document')->sole()->meta);
+    // Run 2 (L1): every word of the fixture is on the page (its one line used to run off at "Tijuana fo").
+    expect($meta['text_chars'] ?? 0)->toBeGreaterThanOrEqual(mb_strlen('LA FRONTERA, a thriller series. Logline: a prosecutor in Tijuana follows one thread too far.'));
+    expect($meta['text'] ?? null)->toBe('scanned')
         ->and(array_column($deck, 'type'))->toBe(['text', 'document', 'text'])
         ->and(data_get($deck, '1.source.type'))->toBe('base64')
         ->and(data_get($deck, '1.source.media_type'))->toBe('application/pdf');

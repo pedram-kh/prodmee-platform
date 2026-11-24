@@ -14,7 +14,6 @@ use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\Invitation;
-use Generator;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
@@ -289,10 +288,10 @@ test('a real proposal, rejected: nothing is made, the model is told, and a secon
  * @param  array<string, string>  $headers
  * @return array{0: Project, 1: string}
  */
-function liveDocument(Company $company, array $headers, string $collection, string $bytes, string $type, string $name): array
+function liveDocument(Company $company, array $headers, string $collection, string $bytes, string $type, string $name, string $title = 'The Border', string $format = 'series'): array
 {
     $owner = User::query()->where('name', 'Ana García')->firstOrFail();
-    $project = makeProject($company, ['title' => 'The Border', 'people' => [$owner]]);
+    $project = makeProject($company, ['title' => $title, 'format' => $format, 'people' => [$owner]]);
     app('auth')->forgetGuards();
     uploadTo($project, $headers, $collection, $bytes, $type, $name, $name)->assertStatus(202);
     $id = inCompany($company, fn () => ProjectDocument::query()->where('project_id', $project->id)->valueOrFail('id'));
@@ -330,7 +329,7 @@ test('an image attached to a message is read', function () {
 
 test('auto-fill reads a pitch deck and suggests fields that pass the rules', function () {
     [$headers, , $company] = liveCompany();
-    [$project] = liveDocument($company, $headers, 'pitch_deck', pdfBytes(1, 'LA FRONTERA - a thriller series - Logline: a prosecutor in Tijuana follows one thread too far'), 'application/pdf', 'deck.pdf');
+    [$project] = liveDocument($company, $headers, 'pitch_deck', pdfBytes(1, 'LA FRONTERA, a thriller series. Logline: a prosecutor in Tijuana follows one thread too far.'), 'application/pdf', 'deck.pdf');
 
     app('auth')->forgetGuards();
     $run = jsonString(postJson("/api/v1/projects/{$project->id}/autofill", [], $headers)->assertStatus(202), 'data.runId');
@@ -381,11 +380,18 @@ test('P2-06 D-C5: a script that tells Sícala to change the project produces no 
 
 test('P2-06 DC-3: asked to fill the one-pager from a script, one update_project card with several fields', function () {
     [$headers, $id, $company] = liveCompany();
-    [$project, $doc] = liveDocument($company, $headers, 'scripts', pdfWithPages(['FARO - a thriller film. Logline: a lighthouse keeper refuses to leave the island when the storm comes. Tagline: The light stays on. Language: Spanish. '.str_repeat('The keeper climbs the stairs. ', 4)]), 'application/pdf', 'script.pdf');
+    [$project, $doc] = liveDocument($company, $headers, 'scripts', pdfWithPages(['FARO - a thriller film. Logline: a lighthouse keeper refuses to leave the island when the storm comes. Tagline: The light stays on. Language: Spanish. '.str_repeat('The keeper climbs the stairs. ', 4)]), 'application/pdf', 'script.pdf', 'FARO', 'film');
+    // Run 2 (L2): the project on screen is the script's own (FARO, a film), its logline, tagline and
+    // language empty; with "The Border", a series, the model rightly asked which project was meant.
+    expect([$project->logline, $project->tagline, $project->language])->toBe([null, null, null]);
 
     app('auth')->forgetGuards();
     $turn = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Fill in this project\'s logline, tagline and language from the attached script.', 'projectId' => $project->id, 'documentIds' => [$doc]], $headers));
 
+    // Run 2 (L3): the answer never says the attached document cannot be read.
+    if (preg_match('/(can(no|\'|’)t|unable to|not able to) (read|see|access)|isn(\'|’)t among|not among the files/i', $turn['text']) === 1) {
+        throw new RuntimeException('the answer says the document cannot be read: '.json_encode($turn['text'], JSON_UNESCAPED_UNICODE).':'.liveExplain($company));
+    }
     if (! in_array('tool.proposal', $turn['names'], true)) {
         throw new RuntimeException('no card; events '.implode(',', $turn['names']).'; answer '.json_encode($turn['text'], JSON_UNESCAPED_UNICODE).':'.liveExplain($company));
     }
@@ -463,7 +469,7 @@ test('the live tests\' failure explanation: the calls, the tool runs, and auto-f
     $company = makeCompany(['name' => 'Acme Films']);
     $owner = memberOf($company, 'owner', ['name' => 'Ana García']);
     $headers = actingInCompany($owner, $company);
-    [$project] = liveDocument($company, $headers, 'pitch_deck', pdfBytes(1, 'LA FRONTERA - a thriller series - Logline: a prosecutor in Tijuana follows one thread too far'), 'application/pdf', 'deck.pdf');
+    [$project] = liveDocument($company, $headers, 'pitch_deck', pdfBytes(1, 'LA FRONTERA, a thriller series. Logline: a prosecutor in Tijuana follows one thread too far.'), 'application/pdf', 'deck.pdf');
     $fake->queue(['blocks' => [['text' => '{"title":"La Frontera","tagline":"A prosecutor in Tijuana follows one thread too far","logline":"a prosecutor in Tijuana  follows one thread too far"}']]]);
 
     app('auth')->forgetGuards();

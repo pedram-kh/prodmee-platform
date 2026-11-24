@@ -73,8 +73,9 @@ final class ProjectDocumentsController extends SlateController
             $manage,
             Gate::forUser($user)->allows('removeDocument', [$project, $i['document']]),
             $i['document']->id === $current,
-            // P2-06 C-S4: the owner company's people who manage documents (tenancy.md P2-06).
-            $manage && $project->partnerGrant === null && in_array($i['file']->reading, ['scanned', 'mixed'], true) && ! $i['file']->transcribed && $i['file']->pdf === 'ok',
+            // P2-06 C-S4: the owner company's people who manage documents (tenancy.md P2-06); never a
+            // pitch deck, which is read as pages (live-ai run 2, L4).
+            $manage && $project->partnerGrant === null && $i['document']->collection !== 'pitch_deck' && in_array($i['file']->reading, ['scanned', 'mixed'], true) && ! $i['file']->transcribed && $i['file']->pdf === 'ok',
         ), $list);
 
         return DocumentResource::collection($views)->additional(['meta' => [

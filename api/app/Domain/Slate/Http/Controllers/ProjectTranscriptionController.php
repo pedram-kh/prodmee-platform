@@ -67,7 +67,8 @@ final class ProjectTranscriptionController extends SlateController
             throw new NotFoundHttpException;
         }
         $found = $this->documents->find($project, $document) ?? throw new NotFoundHttpException;
-        if ($found['file']->mimeType !== 'application/pdf') {
+        // A pitch deck is read as pages and never transcribed (live-ai run 2, L4).
+        if ($found['file']->mimeType !== 'application/pdf' || $found['document']->collection === 'pitch_deck') {
             throw new NotFoundHttpException;
         }
 

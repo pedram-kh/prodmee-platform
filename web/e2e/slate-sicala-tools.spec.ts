@@ -11,7 +11,16 @@
 // running first made those specs meet the limit and extra notifications (P2-06 board at 6dd3297).
 import type { Locator, Page } from '@playwright/test'
 
-import { expect, expectAccessible, guard, openSidebar, readRun, shot, test } from './support'
+import {
+  expect,
+  expectAccessible,
+  guard,
+  openSidebar,
+  readRun,
+  shot,
+  shotOf,
+  test,
+} from './support'
 
 const DOCUMENTS = new URL('../../api/tests/Fixtures/documents/', import.meta.url).pathname
 
@@ -222,9 +231,13 @@ test('a cover from a PDF page; a scanned PDF transcribed after its cost is shown
 
   // A cover from a page of a PDF: the pages as thumbnails, then one chosen.
   await docs.getByTestId('documents-upload-pitch_deck').setInputFiles(`${DOCUMENTS}one-pager.pdf`)
-  await expect(
-    page.locator('[data-test^="document-"]', { hasText: 'one-pager.pdf' }).first(),
-  ).toContainText(es ? '2 páginas' : '2 pages', { timeout: 30_000 })
+  const deck = page.locator('[data-test^="document-"]', { hasText: 'one-pager.pdf' }).first()
+  await expect(deck).toContainText(es ? '2 páginas' : '2 pages', { timeout: 30_000 })
+  // L4 (live-ai run 2, Pedram's ruling): a deck with little text (30 characters on 2 pages, read as
+  // "scanned") is read as pages, so it shows no scan badge and no Transcribe.
+  await expect(deck.locator('[data-test^="document-reading-"]')).toHaveCount(0)
+  await expect(deck.getByTestId('document-transcribe')).toHaveCount(0)
+  await shotOf(docs, info, '95-deck-no-scan-badge')
   await page.goto(`/projects/${faro}/edit`)
   const picker = page.getByTestId('cover-from-pdf')
   await picker.getByTestId('cover-pdf-select').selectOption({ label: 'one-pager.pdf' })
