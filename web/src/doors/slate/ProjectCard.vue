@@ -20,6 +20,12 @@ import { useSlateLabels } from './labels'
  * card with what they may see. The card is a link to the project. Moving: drag it (desktop), Space
  * then arrows (keyboard, handled by the board), or the ⋯ menu (every device; the only way on a
  * phone, P11 = A). P2-03: the cover as a strip at the top. A later chunk adds the shared-link icon.
+ *
+ * CH-001 part 3 (docs/DESIGN-SYSTEM.md §11, Pedram's board): the system's card with a 2px accent line
+ * on top; the cover flush to the card's edges; a label row (an accent dot, format and genre in the
+ * accent, Coprod as a neutral chip, the ⋯ button as a round button at its right); the owner company;
+ * the title; the hook; an inset strip with the people and the budget; the progress. Same fields,
+ * order, data-tests and keyboard paths as before.
  */
 const props = defineProps<{
   project: ProjectResource
@@ -61,7 +67,7 @@ const items = computed<MenuItem[]>(() =>
 <template>
   <article
     class="card"
-    :class="{ 'card--picked': picked, 'card--movable': canMove }"
+    :class="{ 'card--picked': picked, 'card--movable': canMove, 'card--cover': !!project.cover }"
     :data-project="project.id"
     :data-test="`card-${project.id}`"
   >
@@ -88,12 +94,13 @@ const items = computed<MenuItem[]>(() =>
       />
       <span v-if="kind || project.coprod || project.sharedBy" class="card__head">
         <span v-if="kind || project.coprod" class="card__top">
-          <span v-if="kind" class="card__kind mono" data-test="card-kind">{{ kind }}</span>
-          <span v-if="project.coprod" class="card__coprod mono" data-test="card-coprod">{{
+          <span v-if="kind" class="card__dot" aria-hidden="true" />
+          <span v-if="kind" class="card__kind" data-test="card-kind">{{ kind }}</span>
+          <span v-if="project.coprod" class="card__coprod" data-test="card-coprod">{{
             t('partners.coprod')
           }}</span>
         </span>
-        <span v-if="project.sharedBy" class="card__owner mono" data-test="card-owner">{{
+        <span v-if="project.sharedBy" class="card__owner" data-test="card-owner">{{
           project.sharedBy.name
         }}</span>
       </span>
@@ -105,7 +112,7 @@ const items = computed<MenuItem[]>(() =>
         data-test="card-row"
       >
         <PeopleStack :people="project.people" :count="project.peopleCount" />
-        <span v-if="project.budgetTier" class="card__budget mono" data-test="card-budget">{{
+        <span v-if="project.budgetTier" class="card__budget" data-test="card-budget">{{
           labels.budget(project.budgetTier)
         }}</span>
       </span>
@@ -113,7 +120,7 @@ const items = computed<MenuItem[]>(() =>
         <span class="card__bar"
           ><span class="card__fill" :style="{ '--pm-fill': `${progress}%` }"
         /></span>
-        <span class="card__pct mono">{{ progress }}%</span>
+        <span class="card__pct">{{ progress }}%</span>
       </span>
     </RouterLink>
     <!-- Walk F7: visible for sighted keyboard users; screen readers get #board-instructions. -->
@@ -141,18 +148,27 @@ const items = computed<MenuItem[]>(() =>
 </template>
 
 <style scoped>
+/*
+ * CH-001 part 3: the card is the system's card (surface, 1px border, radius 10, no shadow) with a
+ * 2px accent line on top. The link has no side padding so the cover is flush to the card's edges;
+ * every other row is inset by its own margin, so each stays inside the link (e2e support.ts checks
+ * it) and the link's children keep their order (partners.spec.ts).
+ */
 .card {
   position: relative;
   container: card / inline-size;
-  border: var(--hairline) solid var(--border2);
+  border: var(--hairline) solid var(--border);
+  border-top: var(--bw-top-accent) solid var(--red);
   border-radius: var(--r-lg);
   background: var(--card);
   transition: border-color var(--t-fast);
 }
 .card:hover {
-  border-color: var(--red-line);
+  border-color: var(--border2);
+  border-top-color: var(--red);
 }
-.card--picked {
+.card--picked,
+.card--picked:hover {
   border-color: var(--red);
   box-shadow: var(--ring-1) var(--red);
 }
@@ -161,13 +177,22 @@ const items = computed<MenuItem[]>(() =>
   flex-direction: column;
   gap: var(--sp-3);
   min-width: 0;
-  padding: var(--sp-6) var(--sp-6) var(--sp-5);
+  padding: 0 0 var(--sp-5);
   border-radius: var(--r-lg);
   color: inherit;
   text-decoration: none;
 }
-/* The ⋯ button sits over the top right corner: the first line keeps clear of it. */
-.card--movable .card__link > :first-child {
+.card__link > :not(.card__cover) {
+  margin-inline: var(--sp-5);
+}
+/* The first row under the cover (or at the top) keeps the card's top padding. */
+.card__link > :first-child:not(.card__cover),
+.card__cover + * {
+  margin-top: var(--sp-5);
+}
+/* The ⋯ button sits at the right of the first row: that row keeps clear of it. */
+.card--movable .card__link > :first-child:not(.card__cover),
+.card--movable .card__cover + * {
   padding-right: var(--sp-8);
 }
 .card__link:focus-visible {
@@ -178,21 +203,18 @@ const items = computed<MenuItem[]>(() =>
   cursor: grab;
 }
 /*
- * P2-03 (D8): the cover strip, 16:7 like the card variant (640 × 280), inside the card's padding.
- * Walk fix W2: its lower edge fades into the card body (a mask, so it fades into the card's own
- * colour, hover included) instead of a hard cut.
+ * P2-03 (D8): the cover, 16:7 like the card variant (640 × 280); CH-001: flush to the card's edges.
+ * Walk fix W2 (Pedram) stays: its lower edge fades into the card body (a mask, so it fades into the
+ * card's own colour, hover included) instead of a hard cut.
  */
 .card__cover {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 7;
-  border-radius: var(--r-md) var(--r-md) 0 0;
+  border-radius: calc(var(--r-lg) - var(--hairline)) calc(var(--r-lg) - var(--hairline)) 0 0;
   object-fit: cover;
   /* A mask reads only alpha: any opaque token works. */
   mask-image: linear-gradient(to bottom, var(--card) 45%, transparent 100%);
-}
-.card--movable .card__link > .card__cover:first-child {
-  padding-right: 0;
 }
 .card__head {
   display: grid;
@@ -202,38 +224,41 @@ const items = computed<MenuItem[]>(() =>
 .card__top {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
   min-width: 0;
+  min-height: var(--card-menu-size);
+}
+.card__dot {
+  flex: none;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
+  border-radius: var(--r-round);
+  background: var(--red);
 }
 .card__kind {
   min-width: 0;
   overflow: hidden;
-  color: var(--text3);
+  color: var(--red-text);
   font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-label);
+  font-weight: var(--fw-medium);
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .card__coprod {
   flex: none;
-  padding: 0 var(--sp-1);
-  border: var(--hairline) solid var(--info);
-  border-radius: var(--r-sm);
-  color: var(--info);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r);
+  background: var(--card2);
+  color: var(--text2);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  letter-spacing: var(--ls-chip);
 }
 .card__owner {
   overflow: hidden;
   color: var(--text2);
-  font-size: var(--fs-2xs);
-  letter-spacing: var(--ls-wide);
+  font-size: var(--fs-xs);
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .card__title,
@@ -247,14 +272,15 @@ const items = computed<MenuItem[]>(() =>
 .card__title {
   color: var(--text);
   font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-semibold);
   line-height: var(--lh-tight);
 }
 .card__hook {
   color: var(--text2);
-  font-size: var(--fs-md);
-  line-height: var(--lh-body);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
 }
+/* The inset strip: the people on the left, the budget on the right. */
 .card__row {
   display: flex;
   flex-wrap: wrap;
@@ -262,7 +288,9 @@ const items = computed<MenuItem[]>(() =>
   justify-content: space-between;
   gap: var(--sp-1) var(--sp-3);
   min-width: 0;
-  margin-top: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--card2);
 }
 .card__row > :first-child {
   flex: none;
@@ -270,23 +298,22 @@ const items = computed<MenuItem[]>(() =>
 .card__budget {
   flex: none;
   margin-left: auto;
-  color: var(--red-text);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-bold);
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
   white-space: nowrap;
 }
 .card__progress {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  margin-top: var(--sp-2);
 }
 .card__bar {
   flex: 1;
   height: var(--card-progress-h);
   overflow: hidden;
   border-radius: var(--r-pill);
-  background: var(--border2);
+  background: var(--border);
 }
 .card__fill {
   display: block;
@@ -296,37 +323,55 @@ const items = computed<MenuItem[]>(() =>
 }
 .card__pct {
   flex: none;
-  color: var(--text3);
+  color: var(--text2);
   font-size: var(--fs-xs);
 }
 .card__hint {
   margin: 0;
   padding: var(--sp-2) var(--sp-5) var(--sp-4);
-  border-top: var(--hairline) solid var(--border2);
+  border-top: var(--hairline) solid var(--border);
   color: var(--text2);
   font-size: var(--fs-xs);
   line-height: var(--lh-body);
 }
+/*
+ * The ⋯ button, a round 28px button on accent-subtle, at the right of the label row: under the
+ * cover when there is one (the cover is the card's width × 7/16), else at the top.
+ */
 .card__menu {
   position: absolute;
-  top: var(--sp-2);
-  right: var(--sp-2);
+  top: var(--sp-4);
+  right: var(--sp-4);
+}
+.card--cover .card__menu {
+  top: calc(100cqw * 7 / 16 + var(--sp-4));
+}
+.card__menu :deep(.pm-button) {
+  width: var(--card-menu-size);
+  min-width: var(--card-menu-size);
+  height: var(--card-menu-size);
+  min-height: var(--card-menu-size);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--red-glow2);
+  color: var(--red-text);
+}
+.card__menu :deep(.pm-button:hover:not(:disabled)) {
+  background: var(--red-glow2);
+  color: var(--text);
 }
 /*
- * Narrow cards (walk G3): from 220 px, tighter side padding and a smaller budget; from 180 px (the
- * column at --board-col-min), avatars a little closer and the budget smaller again, so four avatars,
- * "+NN" and the widest budget ($10–20M) usually stay on one line; the row's wrap is the guarantee.
+ * Narrow cards (walk G3): from 220 px, tighter insets and a smaller budget; from 180 px, avatars a
+ * little closer, so four avatars, "+NN" and the widest budget usually stay on one line; the row's
+ * wrap is the guarantee.
  */
 @container card (max-width: 220px) {
-  .card__link {
-    padding-right: var(--sp-4);
-    padding-left: var(--sp-4);
+  .card__link > :not(.card__cover) {
+    margin-inline: var(--sp-4);
   }
   .card__row {
     gap: var(--sp-2);
-  }
-  .card__budget {
-    font-size: var(--fs-sm);
+    padding-inline: var(--sp-3);
   }
 }
 @container card (max-width: 180px) {
@@ -338,9 +383,6 @@ const items = computed<MenuItem[]>(() =>
   }
   .card .card__row :deep(.stack__more) {
     margin-left: var(--sp-0);
-  }
-  .card__budget {
-    font-size: var(--fs-xs);
   }
 }
 </style>

@@ -208,6 +208,10 @@
   --video-max-h: 480px;
   --board-col-w-phone: 240px;
   --card-progress-h: 4px;
+  /* CH-001 part 3: the card's accent line, its round ⋯ button and the label row's dot. */
+  --bw-top-accent: 2px;
+  --card-menu-size: 28px;
+  --dot-sm: 6px;
   --dragging-opacity: 0.4;
   --project-hero-min-h: 160px;
   --form-w: 760px;

@@ -425,7 +425,11 @@ export async function expectCardFits(page: Page, title: string, what: string): P
         const b = budget.getBoundingClientRect()
         const sameLine = b.top < a.bottom - 0.5 && a.top < b.bottom - 0.5
         if (sameLine && b.left < a.right - 0.5) out.push('the budget overlaps the people')
-        if (!sameLine && Math.abs(b.right - right) > 1)
+        // CH-001 part 3: the budget sits in the card's inset strip, so on its own line it is
+        // right-aligned to the strip's inner edge (was: the link's content edge).
+        const strip =
+          row!.getBoundingClientRect().right - parseFloat(getComputedStyle(row!).paddingRight)
+        if (!sameLine && Math.abs(b.right - strip) > 1)
           out.push('the budget on its own line is not right-aligned')
       }
       return { out, budget: budget?.getBoundingClientRect().width ?? 0 }
