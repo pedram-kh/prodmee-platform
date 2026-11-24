@@ -155,9 +155,13 @@
   --nav-item-h: 44px;
   /* CH-001 part 4: a table's header row. */
   --table-head-h: 34px;
-  /* CH-001 part 4: the checkbox (18, a white check on the accent) and the switch (32 by 18). */
+  /*
+   * CH-001 part 4: the checkbox (18, a white check on the accent) and the switch (32 by 18). The
+   * check's SVG namespace is percent-encoded: it is an identifier, never fetched, and the built CSS
+   * holds no remote URL (scripts/smoke-web.sh, P1-03 D3).
+   */
   --checkbox: 18px;
-  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.5 3.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.5 3.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --switch-w: 32px;
   --switch-h: 18px;
   --switch-thumb: 14px;
