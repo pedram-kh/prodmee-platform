@@ -238,7 +238,9 @@
   --detail-label-w: 140px;
   --search-min-w: 240px;
   /* P2-05 walk F1: the filter bar's search box shrinks to this before the bar wraps. */
-  --filter-search-min-w: 140px;
+  --filter-search-min-w: 152px;
+  /* CH-001 part 3: the filter row's search field is at most this wide. */
+  --filter-search-max-w: 360px;
   /* P2-06 C-S6: a PDF page's thumbnail when choosing a cover. */
   --thumb-w: 96px;
   --people-filter-max-h: 320px;

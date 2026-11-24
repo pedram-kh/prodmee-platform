@@ -24,7 +24,7 @@ const { t } = useI18n()
       @click="emit('clear')"
       >{{ t('slate.filters.clear') }}</PmButton
     >
-    <span class="filters__shown mono" :data-test="`${testPrefix}-shown`">{{
+    <span class="filters__shown" :data-test="`${testPrefix}-shown`">{{
       t('slate.filters.shown', { count: shown }, shown)
     }}</span>
   </div>
@@ -41,9 +41,11 @@ const { t } = useI18n()
 .filters__clear {
   padding-inline: var(--sp-3);
 }
+/* CH-001 part 3: "N shown" at the far right, in Inter (the code font is for codes and IDs only). */
 .filters__shown {
   margin-left: auto;
   color: var(--text3);
   font-size: var(--fs-xs);
+  white-space: nowrap;
 }
 </style>

@@ -140,7 +140,7 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         data-test="filter-search"
       />
     </label>
-    <label class="filters__item">
+    <label class="filters__item" :class="{ 'filters__item--applied': filters.format }">
       <span class="visually-hidden">{{ t('slate.filters.format') }}</span>
       <PmSelect
         :model-value="filters.format"
@@ -149,7 +149,7 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         @update:model-value="choose('format', $event)"
       />
     </label>
-    <label class="filters__item">
+    <label class="filters__item" :class="{ 'filters__item--applied': filters.genre }">
       <span class="visually-hidden">{{ t('slate.filters.genre') }}</span>
       <PmSelect
         :model-value="filters.genre"
@@ -160,11 +160,17 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
     </label>
     <PmPopover :label="t('slate.filters.people')">
       <template #trigger>
-        <PmButton :icon="Users" class="filters__compact" data-test="filter-people">{{
-          filters.people.length
-            ? t('slate.filters.peopleCount', { count: filters.people.length })
-            : t('slate.filters.people')
-        }}</PmButton>
+        <PmButton
+          :icon="Users"
+          class="filters__compact"
+          :class="{ 'filters__compact--applied': filters.people.length > 0 }"
+          data-test="filter-people"
+          >{{
+            filters.people.length
+              ? t('slate.filters.peopleCount', { count: filters.people.length })
+              : t('slate.filters.people')
+          }}</PmButton
+        >
       </template>
       <div class="filters__people" data-test="filter-people-list">
         <p class="filters__peopleTitle mono">{{ t('slate.filters.peopleHint') }}</p>
@@ -189,7 +195,11 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
         </div>
       </div>
     </PmPopover>
-    <label v-if="withStage && STAGE_IN_BAR" class="filters__item">
+    <label
+      v-if="withStage && STAGE_IN_BAR"
+      class="filters__item"
+      :class="{ 'filters__item--applied': filters.stage }"
+    >
       <span class="visually-hidden">{{ t('slate.filters.stage') }}</span>
       <PmSelect
         :model-value="filters.stage"
@@ -200,9 +210,17 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
     </label>
     <PmPopover :label="t('slate.filters.more')" align="end">
       <template #trigger>
-        <PmButton :icon="SlidersHorizontal" class="filters__compact" data-test="filter-more">{{
-          moreActive ? t('slate.filters.moreCount', { count: moreActive }) : t('slate.filters.more')
-        }}</PmButton>
+        <PmButton
+          :icon="SlidersHorizontal"
+          class="filters__compact"
+          :class="{ 'filters__compact--applied': moreActive > 0 }"
+          data-test="filter-more"
+          >{{
+            moreActive
+              ? t('slate.filters.moreCount', { count: moreActive })
+              : t('slate.filters.more')
+          }}</PmButton
+        >
       </template>
       <div class="filters__more" data-test="filter-more-panel">
         <p class="filters__peopleTitle mono">{{ t('slate.filters.more') }}</p>
@@ -262,6 +280,8 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
   align-items: center;
   gap: var(--sp-2);
   min-width: var(--filter-search-min-w);
+  /* CH-001 part 3: at most 360 wide, so the row breathes; "N shown" stays at the far right. */
+  max-width: var(--filter-search-max-w);
   color: var(--text3);
 }
 .filters__search :deep(input) {
@@ -278,13 +298,28 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
   /* As wide as the chosen option, not the longest one (browsers without it: the longest). */
   field-sizing: content;
 }
-/* The buttons' text size; phones keep 16px (below) so iOS does not zoom into the field. */
+/*
+ * The buttons' text size (--fs-sm, 13 since CH-001 part 2; this pointed at --fs-md, 13 before and
+ * 14 after, which made the Spanish row at 1280 px one line too long). Phones keep 16px (below) so
+ * iOS does not zoom into the field.
+ */
 .filters__search :deep(input),
 .filters .filters__item :deep(select) {
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
 }
+/* CH-001 part 3: the same side padding as the selects, so the Spanish row fits one line at 1280. */
 .filters__compact {
-  padding-inline: var(--sp-4);
+  padding-inline: var(--sp-3);
+}
+/*
+ * CH-001 part 3: an applied filter uses the applied-chip style: the accent at 8 %, an accent
+ * border, the value in accent-text. Same control, same height.
+ */
+.filters .filters__item--applied :deep(select),
+.filters .filters__compact--applied {
+  border-color: var(--red-line);
+  background-color: var(--red-glow);
+  color: var(--red-text);
 }
 .filters__people {
   display: grid;
