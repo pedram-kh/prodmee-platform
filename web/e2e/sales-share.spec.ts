@@ -508,7 +508,12 @@ test('the sales board fills the viewport as the project Board does; the three ta
     expect(fit.scrolls, `${what}: sideways scroll only when the columns do not fit`).toBe(
       fit.need > fit.have + 1,
     )
-    if (width === 1920) expect(fit.scrolls, '1920: all six columns fit').toBe(false)
+    // CH-001 part 3 (option A): every column is at least 256 wide (was: at 1920 all six fit, no
+    // sideways scroll; six of 256 and five gaps of 20 need 1636 px, a little more than 1920 leaves).
+    for (const status of ['preparing', 'negotiation']) {
+      const w = (await page.getByTestId(`sales-col-${status}`).boundingBox())!.width
+      expect(w, `${what}: ${status} at least 256 wide`).toBeGreaterThanOrEqual(256)
+    }
     if (width === 375) {
       expect(fit.scrolls, '375: the columns scroll sideways, as on the Board').toBe(true)
       await expect(page.getByTestId('sales-strip')).toBeVisible()

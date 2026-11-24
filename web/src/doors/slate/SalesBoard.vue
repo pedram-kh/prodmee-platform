@@ -13,7 +13,7 @@ import { useIsPhone } from '@/shared/layout/useIsPhone'
  * cancels, each step announced); and the status menu on every card (every device).
  * Walk F1, F2: the six columns always show ("— Empty —" until a card arrives) and the board is laid
  * out as the stage board: it fills the rest of the viewport, columns share the width (never below
- * --board-col-min, then the board scrolls sideways), reach the bottom and scroll inside themselves.
+ * --board-col-w, then the board scrolls sideways), reach the bottom and scroll inside themselves.
  * On a phone the columns snap and a strip jumps to a status, as on the stage board.
  */
 const props = defineProps<{ pitches: PitchResource[]; statuses: string[] }>()
@@ -142,11 +142,13 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
         @drop="drop(col.status, $event)"
       >
         <header class="col__head">
-          <span :class="`dot dot--${col.status}`" aria-hidden="true" />
-          <h2 :id="`sales-col-${col.status}`" class="col__title mono">
-            {{ t(`sales.status.${col.status}`) }}
-          </h2>
-          <span class="col__count mono">{{ col.cards.length }}</span>
+          <span class="col__pill" :class="`col__pill--${col.status}`">
+            <span :class="`dot dot--${col.status}`" aria-hidden="true" />
+            <h2 :id="`sales-col-${col.status}`" class="col__title">
+              {{ t(`sales.status.${col.status}`) }}
+            </h2>
+          </span>
+          <span class="col__count">{{ col.cards.length }}</span>
         </header>
         <div
           class="col__body"
@@ -196,7 +198,7 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
               />
             </li>
           </ul>
-          <p v-if="col.cards.length === 0" class="col__empty mono" data-test="sales-col-empty">
+          <p v-if="col.cards.length === 0" class="col__empty" data-test="sales-col-empty">
             {{ t('sales.empty') }}
           </p>
         </div>
@@ -214,11 +216,16 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
   min-width: 0;
   min-height: 0;
 }
-/* Walk F2: the stage board's layout (ProjectBoard.vue, P2-01 walk F1, F2). */
+/*
+ * Walk F2: the stage board's layout (ProjectBoard.vue, P2-01 walk F1, F2). CH-001 part 3: the same
+ * width rule (option A: at least --board-col-w, growing when there is room, gap 20; sideways
+ * scrolling inside the board when they do not fit), no box around a column, the status as a pill,
+ * and each pitch in the project card's frame (surface, 1px border, radius 10, a 2px accent line).
+ */
 .board {
   display: flex;
   flex: 1;
-  gap: var(--sp-3);
+  gap: var(--sp-6);
   min-height: 0;
   overflow: auto hidden;
   padding-bottom: var(--sp-3);
@@ -226,45 +233,69 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
 }
 .col {
   display: flex;
-  flex: 1 0 var(--board-col-min);
+  flex: 1 0 var(--board-col-w);
   flex-direction: column;
-  gap: var(--sp-3);
-  min-width: var(--board-col-min);
+  gap: var(--sp-4);
+  min-width: var(--board-col-w);
   min-height: 0;
-  padding: var(--sp-4);
-  border: var(--hairline) solid var(--border);
   border-radius: var(--r-lg);
-  background: var(--surface);
   scroll-snap-align: start;
   transition:
-    border-color var(--t-fast),
+    background var(--t-fast),
     box-shadow var(--t-fast);
 }
 .col--target {
-  border-color: var(--red);
-  box-shadow: var(--ring-1) var(--red-glow2);
+  background: var(--red-glow);
+  box-shadow: var(--ring-1) var(--red);
 }
 .col__head {
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: space-between;
   gap: var(--sp-3);
 }
+/* The status as a pill: a 6px dot, the word in sentence case, its tone at 15 % (today's hues). */
+.col__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--status-neutral-glow);
+  color: var(--status-neutral);
+}
+.col__pill--sent {
+  background: var(--info-glow);
+  color: var(--info-text);
+}
+.col__pill--in_review {
+  background: var(--warn-glow);
+  color: var(--warn);
+}
+.col__pill--negotiation {
+  background: var(--red-glow2);
+  color: var(--red-text);
+}
+.col__pill--closed {
+  background: var(--ok-glow);
+  color: var(--ok);
+}
 .col__title {
-  flex: 1;
+  overflow: hidden;
   margin: 0;
-  color: var(--text2);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .col__count {
-  padding: 0 var(--sp-2);
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r-pill);
-  color: var(--text3);
-  font-size: var(--fs-2xs);
+  flex: none;
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
 }
 .col__body {
   display: grid;
@@ -289,11 +320,12 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
   padding: 0;
   list-style: none;
 }
+/* An empty column keeps its placeholder, as a dashed area. */
 .col__empty {
   margin: 0;
-  padding: var(--sp-5) 0;
+  padding: var(--sp-6) 0;
   border: var(--hairline) dashed var(--border2);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   color: var(--text3);
   font-size: var(--fs-xs);
   text-align: center;
@@ -303,7 +335,7 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
   height: var(--stage-dot);
   flex: none;
   border-radius: var(--r-round);
-  background: var(--text3);
+  background: var(--status-neutral);
 }
 .dot--sent {
   background: var(--info);
@@ -317,16 +349,25 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
 .dot--closed {
   background: var(--ok);
 }
+/* The project card's frame; every field in today's order (title, buyer, last contact, next step, status). */
 .pitch-card {
   display: grid;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r-md);
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: var(--hairline) solid var(--border);
+  border-top: var(--bw-top-accent) solid var(--red);
+  border-radius: var(--r-lg);
   background: var(--card);
+  transition: border-color var(--t-fast);
 }
-.pitch-card--picked {
+.pitch-card:hover {
+  border-color: var(--border2);
+  border-top-color: var(--red);
+}
+.pitch-card--picked,
+.pitch-card--picked:hover {
   border-color: var(--red);
+  box-shadow: var(--ring-1) var(--red);
 }
 .pitch-card--dragging {
   opacity: var(--dragging-opacity);
@@ -348,16 +389,19 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
   box-shadow: var(--focus-ring);
 }
 .pitch-card__title {
-  font-weight: var(--fw-bold);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
   overflow-wrap: anywhere;
 }
 .pitch-card__buyer {
-  color: var(--text2);
-  font-size: var(--fs-sm);
+  color: var(--red-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
 }
 .pitch-card__meta,
 .pitch-card__next {
-  color: var(--text3);
+  color: var(--text2);
   font-size: var(--fs-xs);
   overflow-wrap: anywhere;
 }
