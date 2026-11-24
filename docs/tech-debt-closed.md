@@ -2,6 +2,22 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-070 — e2e specs must pass in both language orders
+- Where: `web/e2e/sales-share.spec.ts` lines 124 (the phone's pitch status chosen by its Spanish
+  label "Enviado") and 391 (Acme chosen by its English label, English text checked)
+- What we accepted: 2026-11-24, ruled by Claude in P2-06 walk 1 (review deviation 21). The gate
+  board runs one order (desktop EN, phone ES); the swapped order, used for screenshots, fails these
+  two tests.
+- Risk: a test that passes in one language only hides a language fault in the other.
+- Mitigation today: the board's order passes; the swapped order is run for screenshots and the two
+  failures are known.
+- Triggered by: the first commit of the next run.
+- Resolution: both tests choose by the project's language (`intoAcme(page, es)`, labels by
+  language); every e2e spec passes in both orders, checked once a run.
+- Owner: Claude Code
+- Status: open
+- **Closed 2026-11-24, CH-001 part 0:** `sales-share.spec.ts` chooses Acme, the pitch status, the Sales tabs and the count texts by the project's language (lines 124 and 391 as named, and the tab names and counts the second test also checked in one language). The whole suite passed in both orders: desktop EN with phone ES 48 passed, 8 skipped; desktop ES with phone EN, the sales spec 9 passed, 1 skipped (the rest of that run had passed before the fix, 47 passed).
+
 ### TD-069 — Two live-ai tests failed on their first real run; cause needs a live call
 - Where: `api/tests/Feature/Sicala/LiveAiTest.php` ("auto-fill reads a pitch deck…", "P2-06 DC-3…")
 - What we accepted: 2026-11-24, P2-06 live-ai run 1 (12 passed, 2 failed). Without a key the

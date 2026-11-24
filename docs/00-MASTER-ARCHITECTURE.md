@@ -1,6 +1,6 @@
 # 00 — Master Architecture
 
-Status: Draft v1.5 · 2026-11-15 (phase 2 re-read; A14: staging is its own phase; Slate as built in P2-01) · was v1.4 2026-11-14 (§6–8 as built in P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v1.6 · 2026-11-24 (re-read at the phase 2 close; §9 Sícala as built in phase 2) · v1.5 · 2026-11-15 (phase 2 re-read; A14: staging is its own phase; Slate as built in P2-01) · was v1.4 2026-11-14 (§6–8 as built in P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 This document is the technical foundation for the new Prodmee platform. It describes the system
 we are building to its final shape (the vJul23 prototype), even though we build it one phase at a
@@ -257,6 +257,36 @@ As built (P1-06):
 - **Spending:** usage and cost per call, a monthly cap per company ($50) and per person ($5), a
   warning at 80%, and 10 messages a minute and 200 a day per person. A company's own key is
   optional.
+
+As built in phase 2 (P2-01, P2-03, P2-06; closed 2026-11-24):
+- **24 tools.** Read (5): `get_my_profile`, `list_team_members`, `search_projects`, `get_project`,
+  `open_page` (a button to a page from a fixed list, never a URL from data). Write (19, each a
+  proposal): `update_my_profile`, `invite_member`; projects: `create_project`, `update_project`,
+  `move_project_stage`, `set_checklist_item`, `add_project_comment`, `add_project_link`,
+  `add_project_people`, `remove_project_person`, `set_project_cover`; files: `place_file`; sales and
+  depth: `add_buyer`, `create_pitch`, `update_pitch_status`, `add_budget_line`,
+  `add_talent_candidate` (always "AI suggestion, verify" at Potential; names are suggested in text,
+  added only when asked), `set_talent_status`, `add_distribution_contact`. Each uses its route's
+  rules, policy and action; a partner with edit writes through setter S7, never pitches, buyers,
+  budget or distribution.
+- **Checked twice.** A write tool's `authorize()` runs before the card is shown and again at
+  confirm, so a call the person may not make never becomes a card, and access lost in between
+  refuses the confirm.
+- **Stored cards.** The card (`summary`) is rendered once by the server and stored with the run, so
+  a reopened conversation shows "old → new" as proposed; its rows are put in one fixed order at
+  every render (`CardOrder`; jsonb keeps no key order).
+- **Whole-document reading.** The worker reads PDFs with poppler (argument list, empty environment,
+  timeout, memory and output caps). A PDF with text is read whole as text, past the page limit
+  (400,000 characters a document, 500,000 a turn), with the cost shown first for a large read; a
+  pitch deck is always read as pages; a scanned PDF is transcribed by AI in 12-page batches on
+  request, after its cost is shown, and marked "Transcribed by AI". Usage rows name the document.
+- **Chat files.** Files dropped into a company conversation (`sicala_attachment`,
+  `sicala_conversation_files`) are seen only by its owner, read with the message they come with,
+  filed into a project by `place_file` (copied and verified; processed again for a partner's shared
+  project), and removed after 30 days if never filed. Each turn's context lists the unfiled ones as
+  `filesToFile` (name and id), never as what Sícala can read.
+- **Evidence.** Recorded replies in every automated test; the live-ai group (14 tests) run by Pedram
+  on the real service, 14 of 14 at `2b08634`.
 
 ## 10. Background work
 

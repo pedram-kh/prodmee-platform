@@ -19,8 +19,9 @@ _Updated at every close by the docs commit. Keep this close and the previous one
 to `resumption-history.md`._
 
 ### Close — 2026-11-24 (P2-06 closed; CI green; `main` next)
-- Active phase: **2 — Slate, closed** (all six chunks landed). `main` is fast-forwarded to "P2-06: CI
-  green and close" after CI is green at it (TD-008); `74fd541` before.
+- Active phase: **2 — Slate, closed** (all six chunks landed). `main` = `origin/main` = `39f085e`
+  ("P2-06: CI green and close", green: https://github.com/pedram-kh/prodmee-platform/actions/runs/45365912655),
+  fast-forwarded on 2026-11-24 (TD-008); `74fd541` before.
 - **P2-06** on `chunk/p2-06-sicala`: C-S1–C-S8; walk 1 and its fixes (`773778b`); live-ai run 1
   (12/2) diagnosed (`7a88ba1`); the depth e2e race (`1f616bd`); run 2's L1–L4 (`f7998c5`); the whole
   live-ai group at `2b08634`: **14 passed (117 assertions), 38.5 s, 35 calls, US$0.00724** (Pedram,
@@ -30,7 +31,6 @@ to `resumption-history.md`._
   "P2-06: CI green and close" (this, docs only).
 - Review (`P2-06-review.md`): "Closed — approved", CI green at `fd2664a`; change log "Landed".
 - Open threads:
-  - CI at "P2-06: CI green and close"; then `main` fast-forwarded to it and pushed.
   - TD-070: both language orders, at the first commit of the next run.
   - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
   - Tech debt TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-070; the Staging phase's rows.

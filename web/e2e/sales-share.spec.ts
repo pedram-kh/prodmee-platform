@@ -121,7 +121,10 @@ test('sales: a buyer and pitches, moved and filtered; a member sees only the pit
   if (info.project.name === 'desktop') {
     await card(ours).dragTo(page.getByTestId('sales-col-sent'))
   } else {
-    await card(ours).getByTestId('pitch-status').selectOption({ label: 'Enviado' })
+    // TD-070: the label in the project's language.
+    await card(ours)
+      .getByTestId('pitch-status')
+      .selectOption({ label: es ? 'Enviado' : 'Sent' })
   }
   await expect(
     page.getByTestId('sales-col-sent').locator('[data-pitch]', { hasText: ours }),
@@ -322,10 +325,12 @@ async function addButtons(
   width: number,
   state: 'empty' | 'data',
   counts: (string | RegExp)[],
+  es: boolean,
 ): Promise<void> {
+  // TD-070: the tabs by their name in the project's language.
   const tabs = [
-    { tab: 'Pipeline', button: 'new-pitch', shot: 'pipeline' },
-    { tab: 'Buyers', button: 'new-buyer', shot: 'buyers' },
+    { tab: es ? 'Embudo' : 'Pipeline', button: 'new-pitch', shot: 'pipeline' },
+    { tab: es ? 'Compradores' : 'Buyers', button: 'new-buyer', shot: 'buyers' },
     { tab: 'Showcases', button: 'new-showcase', shot: 'showcases' },
   ]
   const number = {
@@ -396,8 +401,10 @@ test('the sales board fills the viewport as the project Board does; the three ta
     'Every width is set here, phone included; the phone project walks the flow above.',
   )
   const run = readRun()
+  // TD-070: the project's language, so the test passes in both language orders.
+  const es = String(info.project.metadata.locale) === 'es'
   const checks = guard(page)
-  await intoAcme(page, false)
+  await intoAcme(page, es)
 
   // Empty: the answers of the three lists replaced by none (this company has pitches already).
   for (const path of ['pitches', 'buyers', 'showcases']) {
@@ -415,10 +422,19 @@ test('the sales board fills the viewport as the project Board does; the three ta
     await page.goto('/sales')
     await expect(page.locator('section[data-test^="sales-col-"]')).toHaveCount(6)
     await expect(page.getByTestId('sales-col-empty')).toHaveCount(6)
-    await expect(page.getByTestId('sales-empty')).toContainText('No pitches yet')
+    await expect(page.getByTestId('sales-empty')).toContainText(
+      es ? 'Aún no hay pitches' : 'No pitches yet',
+    )
     await expect(page.getByTestId('sales-empty').getByRole('button')).toHaveCount(0)
     await expect(page.getByTestId('buyers-empty').getByRole('button')).toHaveCount(0)
-    await addButtons(page, info, width, 'empty', ['0 pitches', '0 buyers', '0 showcases'])
+    await addButtons(
+      page,
+      info,
+      width,
+      'empty',
+      ['0 pitches', es ? '0 compradores' : '0 buyers', '0 showcases'],
+      es,
+    )
   }
   await page.setViewportSize({ width: 1280, height: 800 })
   for (const path of ['pitches', 'buyers', 'showcases']) await page.unroute(`**/api/v1/${path}`)
@@ -535,7 +551,7 @@ test('the sales board fills the viewport as the project Board does; the three ta
   }
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/sales')
-  await page.getByRole('tab', { name: 'Buyers' }).click()
+  await page.getByRole('tab', { name: es ? 'Compradores' : 'Buyers' }).click()
   await expect(page.getByTestId('buyers-list')).toBeVisible()
   // The buyers tab scrolls inside the filled page.
   const list = page.getByTestId('buyers-scroll')
@@ -548,7 +564,14 @@ test('the sales board fills the viewport as the project Board does; the three ta
     await page.setViewportSize({ width, height })
     await page.goto('/sales')
     await expect(page.getByTestId('sales-col-sent').getByTestId('pitch-card').first()).toBeVisible()
-    await addButtons(page, info, width, 'data', [/\d+ pitches/, /\d+ buyers/, /\d+ showcases?/])
+    await addButtons(
+      page,
+      info,
+      width,
+      'data',
+      [/\d+ pitches/, es ? /\d+ compradores/ : /\d+ buyers/, /\d+ showcases?/],
+      es,
+    )
   }
   await checks.assertClean()
 })

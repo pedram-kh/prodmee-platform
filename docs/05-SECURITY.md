@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -220,8 +220,8 @@ deletions, API-key changes, flag changes, Sícala tool runs.
 - **Append-only below the application:** triggers refuse UPDATE, DELETE and TRUNCATE (SQLSTATE
   42501), and the models refuse them before any SQL.
   - **The one bypass:** a superuser (`session_replication_role = replica`) or the table owner
-    (disable or drop the trigger). It is closed by the application database role at the Staging
-    chunk (TD-019, ruling C4).
+    (disable or drop the trigger). It is closed by the application database role in the Staging
+    phase (TD-019, ruling C4).
 - **In the transaction:** each row is written in the same transaction as the change, so a change
   that rolls back leaves no record and a committed one always has one.
 - **No personal data in rows:** `properties` hold only what the event's schema allows (ids, codes,
