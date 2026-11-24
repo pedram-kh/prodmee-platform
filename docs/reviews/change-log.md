@@ -34,10 +34,11 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Walk: walk 1 (2026-11-24) passed except F1; walk 1 fixes `773778b` (F1 chat file ids in every
   turn's context, F2 card row order, F3, F4 short search hint, F5 suggestions never a card, C8).
   F1 re-check passed. Live-ai run 1: 12 passed, 2 failed (auto-fill, DC-3); diagnosed without a key
-  in `7a88ba1` (no product fault found; the two tests now explain themselves; TD-069); re-run of the
-  two pending.
-- Review: `P2-06-review.md`. Gate board 19 of 19 at `1f616bd` (walk 1 fixes: 19 of 19 at `773778b`);
-  break-reverts 16 (C1–C16, all fail).
+  in `7a88ba1` (the two tests now explain themselves; TD-069). Run 2 (the two): L1 the deck's text
+  ran off the page, L2 not the script's project (test faults), L3 the files list read as what Sícala
+  can read (`filesToFile`), L4 no scan badge or Transcribe on decks (Pedram's ruling); fixed in
+  `f7998c5`. The whole live-ai group to run once.
+- Review: `P2-06-review.md`. Gate board 19 of 19 at `f7998c5`; break-reverts 18 (C1–C18, all fail).
 - Built on `74fd541` (`main`, fast-forwarded after CI was green at it: https://github.com/pedram-kh/prodmee-platform/actions/runs/44662904023).
 
 ---

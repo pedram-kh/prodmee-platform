@@ -1,7 +1,7 @@
 # P2-06 break-reverts
 
 Status: run 2026-11-24 by Claude Code at `773778b` (clean tree, after the gate board), C1–C15; C16 at
-`1f616bd` (after its board); C1–C12
+`1f616bd` (after its board); C17–C18 at `f7998c5` (after its board); C1–C12
 also run at `af8a79d` and `6f6682f` with the same exit codes · Branch `chunk/p2-06-sicala`, not pushed.
 
 How each was run (`brp206.py`, the P2-04 pattern): one mutation applied to the committed code; the
@@ -287,3 +287,38 @@ Failed asserting that 200 is identical to 404.
 ```
 
 - Reverted: `git checkout -- api/app/Domain/Sicala/Services/DocumentBlocks.php`; `git status --short` after: `(clean)`
+
+### C17 — Run 2 L3: the prompt goes back to listing chat files as "the ones not yet filed", silent on reading
+
+- Files: `api/app/Domain/Sicala/Conversations/SystemPrompt.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php -d memory_limit=1G vendor/bin/pest tests/Feature/Sicala/ChatFilesTest.php --filter='L3'`
+- Exit code with the mutation: **1** (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Sicala\ChatFilesTest
+  ⨯ L3 (live-ai run 2): the prompt says filesToFile is what can still b… 0.84s  
+  ✓ L3: a message with a project document and no chat file: the documen… 0.22s  
+   FAILED  Tests\Feature\Sicala\ChatFilesTest > L3 (live-ai run 2): the prom…   
+  Expected: You are Sícala, the assistant inside Prodmee, a platform for film and television companies to develop, sell and produce projects. You help the person who is signed in.\n
+  ➜ 295▕         ->toContain('Every document attached to a message, a project document or a file dropped into this chat, is read from that message itself.')
+  Tests:    1 failed, 1 passed (8 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Sicala/Conversations/SystemPrompt.php`; `git status --short` after: `(clean)`
+
+### C18 — Run 2 L4: a low-text deck shown as "scanned" again (the collection ignored)
+
+- Files: `api/app/Domain/Slate/Http/Resources/DocumentResource.php`
+- Command (in `api/`): `PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php -d memory_limit=1G vendor/bin/pest tests/Feature/Documents/TranscriptionTest.php --filter='L4'`
+- Exit code with the mutation: **1** (FAILED, as expected)
+
+```
+   FAIL  Tests\Feature\Documents\TranscriptionTest
+  ⨯ L4 (live-ai run 2, Pedram's ruling): a low-text PDF in Pitch deck s… 0.92s  
+   FAILED  Tests\Feature\Documents\TranscriptionTest > L4 (live-ai run 2, Pe…   
+  Failed asserting that 'scanned' is null.
+  ➜ 161▕     expect(data_get($listed['pitch_deck'], 'reading'))->toBeNull()
+  Tests:    1 failed (7 assertions)
+```
+
+- Reverted: `git checkout -- api/app/Domain/Slate/Http/Resources/DocumentResource.php`; `git status --short` after: `(clean)`

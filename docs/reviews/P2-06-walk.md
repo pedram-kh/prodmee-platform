@@ -1,6 +1,6 @@
 # P2-06 walk — Sícala's Slate tools and whole-document reading
 
-Status: **Walk 1 done (2026-11-24); F1 re-check passed; live-ai 12 passed, 2 failed (diagnosis in `7a88ba1`, re-run of the two pending)** · 2026-11-20 · Written by: Claude Code · Branch `chunk/p2-06-sicala` (from
+Status: **Walk 1 done; F1 re-check passed; live-ai run 2 found L1–L4, fixed in `f7998c5`; the whole live-ai group to run once** · 2026-11-20 · Written by: Claude Code · Branch `chunk/p2-06-sicala` (from
 `74fd541`, the P2-05 close), not pushed.
 
 PROD-DATA RISK: NONE. Local stack only. `php artisan migrate` on your dev database adds one empty
@@ -200,3 +200,45 @@ and dropped fields (TD-069).
 cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai --filter='auto-fill reads a pitch deck|P2-06 DC-3'
 ```
 
+### Live-ai run 2 (2026-11-24, Pedram, at `6d6874f`; the two tests only)
+
+Both failed again, and the new output showed why (Claude's findings L1–L3, Pedram's ruling L4);
+fixed in `f7998c5`:
+
+- **L1 (test fault, confirmed):** the auto-fill deck's one line ran off the page. `pdftotext` on
+  the fixture read only "LA FRONTERA - a thriller series - Logline: a prosecutor in Tijuana fo"
+  (an 18-point line from x = 72 on a 612-point page); the model returned `{"genre":"thriller"}`
+  and left the logline empty, rightly. `pdfBytes()` now wraps its text at 40 characters, every word
+  on the page; the fixture is reworded ("LA FRONTERA, a thriller series. Logline: …") so no line
+  ends in " -", which `pdftotext` takes as a hyphenation. No other `pdfBytes()` call passes long
+  text (31 use the default "A co-production", the rest a page count). Pinned: PdfRoutesTest
+  "live-ai 12/2 …" checks the deck's read characters cover the whole fixture text.
+- **L2 (test fault):** DC-3's project was "The Border", a series; the script is "FARO", a film; the
+  model asked which project was meant, rightly. The project on screen is now FARO, a film, with
+  logline, tagline and language empty (asserted before the call).
+- **L3 (product fault, from walk 1's F1 fix):** the model said "the attached script.pdf isn't among
+  the files I can read in this chat", though it had the text: the context's list (`chatFiles`) was
+  empty, and the prompt read as if it were the files Sícala can read. The key is now
+  **`filesToFile`** and the prompt says what it is: files dropped into this chat that can still be
+  filed into a project, name and id; it says nothing about what can be read; every document
+  attached to a message, of either kind, is read from the message itself. `place_file`'s contract
+  is unchanged (its descriptions name `filesToFile`). Tests: ChatFilesTest "L3 (live-ai run 2): the
+  prompt says filesToFile is what can still be filed, never what can be read", "L3: a message with a
+  project document and no chat file: the document is sent with the message, and filesToFile is
+  empty"; break-revert C17. The DC-3 live test also fails if the answer says the document cannot be
+  read.
+- **L4 (Pedram's ruling on deviation 22, option A):** a document in Pitch deck never shows
+  "Scanned: not read by Sícala yet" and never offers Transcribe (a request to transcribe one answers
+  404); the same PDF in another collection follows that collection's rule. Tests: TranscriptionTest
+  "L4 (live-ai run 2, Pedram's ruling): a low-text PDF in Pitch deck shows no "scanned" reading and
+  no Transcribe; the same PDF in Scripts does"; documents.spec.ts "L4 (live-ai run 2): a low-text deck
+  as the API sends it shows no scan badge and no Transcribe; the same file in Scripts shows both";
+  e2e `slate-sicala-tools.spec.ts` (the 30-character `one-pager.pdf` deck, no badge, no Transcribe);
+  break-revert C18; screenshots `desktop-en-95-deck-no-scan-badge.png`,
+  `desktop-es-95-deck-no-scan-badge.png`.
+- Housekeeping: `use Generator;` removed from LiveAiTest.php (it had no effect; PHP warned).
+
+**Next: the whole live-ai group, once** (14 tests; the prompt changed again):
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
+```

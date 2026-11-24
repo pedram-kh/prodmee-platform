@@ -1,6 +1,6 @@
 # P2-06 Sícala's Slate tools and whole-document reading — review
 
-Status: **Walk 1 done; F1 re-check passed; live-ai 12/2, diagnosed, re-run of two pending** · 2026-11-24 · Board 19 of 19 at `1f616bd` · Drafted by Claude Code ·
+Status: **Walk 1 done; live-ai run 2: L1–L4 fixed; the whole live-ai group to run** · 2026-11-24 · Board 19 of 19 at `f7998c5` · Drafted by Claude Code ·
 Branch `chunk/p2-06-sicala` (from `74fd541`, the P2-05 close), **not pushed**.
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`sicala_conversation_files`);
@@ -77,6 +77,7 @@ buyers, budget or the distribution list.
 | `773778b` | Walk 1 fixes: F1 chat file ids, F2 card order, F3, F4, F5 (below) |
 | `7a88ba1` | Live-ai run 1 (12/2): the diagnosis; the failing live tests explain themselves (below) |
 | `1f616bd` | e2e: the depth test waits for the phone shell before measuring (deviation 23) |
+| `f7998c5` | Live-ai run 2: L1 fixture on the page, L2 the script's own project, L3 `filesToFile`, L4 no scan badge on decks (below) |
 
 Each sub-step was committed after the whole local check (API tests, Larastan, Pint, typecheck,
 lint, format, unit tests, i18n, contract) passed.
@@ -163,6 +164,51 @@ Pedram re-runs only these two:
 cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai --filter='auto-fill reads a pitch deck|P2-06 DC-3'
 ```
 
+## Live-ai run 2 (Pedram, 2026-11-24, at `6d6874f`; the two tests only)
+
+Both failed again; the explanations added in `7a88ba1` showed why. The run-1 verdicts ("cannot be
+told without a live call") are now told: two test faults and one product fault, plus Pedram's
+ruling on deviation 22. All fixed in `f7998c5`:
+
+- **L1 (test fault, confirmed):** the auto-fill deck's one line ran off the page. `pdftotext` on
+  the fixture read only "LA FRONTERA - a thriller series - Logline: a prosecutor in Tijuana fo"
+  (an 18-point line from x = 72 on a 612-point page); the model returned `{"genre":"thriller"}`
+  and left the logline empty, rightly. `pdfBytes()` now wraps its text at 40 characters, every word
+  on the page; the fixture is reworded ("LA FRONTERA, a thriller series. Logline: …") so no line
+  ends in " -", which `pdftotext` takes as a hyphenation. No other `pdfBytes()` call passes long
+  text (31 use the default "A co-production", the rest a page count). Pinned: PdfRoutesTest
+  "live-ai 12/2 …" checks the deck's read characters cover the whole fixture text.
+- **L2 (test fault):** DC-3's project was "The Border", a series; the script is "FARO", a film; the
+  model asked which project was meant, rightly. The project on screen is now FARO, a film, with
+  logline, tagline and language empty (asserted before the call).
+- **L3 (product fault, from walk 1's F1 fix):** the model said "the attached script.pdf isn't among
+  the files I can read in this chat", though it had the text: the context's list (`chatFiles`) was
+  empty, and the prompt read as if it were the files Sícala can read. The key is now
+  **`filesToFile`** and the prompt says what it is: files dropped into this chat that can still be
+  filed into a project, name and id; it says nothing about what can be read; every document
+  attached to a message, of either kind, is read from the message itself. `place_file`'s contract
+  is unchanged (its descriptions name `filesToFile`). Tests: ChatFilesTest "L3 (live-ai run 2): the
+  prompt says filesToFile is what can still be filed, never what can be read", "L3: a message with a
+  project document and no chat file: the document is sent with the message, and filesToFile is
+  empty"; break-revert C17. The DC-3 live test also fails if the answer says the document cannot be
+  read.
+- **L4 (Pedram's ruling on deviation 22, option A):** a document in Pitch deck never shows
+  "Scanned: not read by Sícala yet" and never offers Transcribe (a request to transcribe one answers
+  404); the same PDF in another collection follows that collection's rule. Tests: TranscriptionTest
+  "L4 (live-ai run 2, Pedram's ruling): a low-text PDF in Pitch deck shows no "scanned" reading and
+  no Transcribe; the same PDF in Scripts does"; documents.spec.ts "L4 (live-ai run 2): a low-text deck
+  as the API sends it shows no scan badge and no Transcribe; the same file in Scripts shows both";
+  e2e `slate-sicala-tools.spec.ts` (the 30-character `one-pager.pdf` deck, no badge, no Transcribe);
+  break-revert C18; screenshots `desktop-en-95-deck-no-scan-badge.png`,
+  `desktop-es-95-deck-no-scan-badge.png`.
+- Housekeeping: `use Generator;` removed from LiveAiTest.php (it had no effect; PHP warned).
+
+**Next: Pedram runs the whole live-ai group once** (14 tests; the prompt changed again). TD-069
+closes when it passes.
+```bash
+cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
+```
+
 ## Tests
 
 - **API (Pest):** CoreTest (4), ProjectToolsTest (12), PdfReadingTest (8), PdfRoutesTest (6),
@@ -178,6 +224,11 @@ cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-an
   extended, F5), `slate-filters.spec.ts` (the hint fits, F4).
 
 ## Gate board
+
+**Live-ai run 2 fixes: 19 of 19 at `f7998c5`**, clean tree (`P2-06-gate-board.txt`, logs `.gate-board/2026-11-24T08-16-35Z`):
+- API: 1,122 tests (7,965 assertions). Web: 333 unit tests.
+- e2e on the build: 48 passed, 8 skipped (`web/test-results/runs/2026-11-24T08-18-23-343Z`).
+- e2e on the dev server: 48 passed, 8 skipped (`…2026-11-24T08-23-58-343Z-dev`).
 
 **Live-ai diagnosis: 19 of 19 at `1f616bd`**, clean tree (`P2-06-gate-board.txt`, logs `.gate-board/2026-11-24T04-47-02Z`):
 - API: 1,119 tests (7,941 assertions). Web: 332 unit tests.
@@ -203,6 +254,9 @@ scanned-before-text order. Walk 1 adds C13 (the chat-file listing removed, F1), 
 rendered without the order, F2) and C15 (C8's sentence removed from the prompt, F5). C1–C12 were
 also run at `af8a79d` and `6f6682f` with the same result. The live-ai diagnosis adds **C16** (a
 short deck no longer read as pages), run at `1f616bd`: exit code 1 (the request with the deck is never made: the deck, "scanned", is skipped), reverted clean.
+
+Live-ai run 2 adds **C17** (the prompt back to "the ones not yet filed", silent on reading, L3) and
+**C18** (a low-text deck shown as "scanned" again, L4), run at `f7998c5`: each failed its named test with exit code 1, each reverted clean.
 
 ## Deviations and honest limits
 
@@ -257,13 +311,14 @@ short deck no longer read as pages), run at `1f616bd`: exit code 1 (the request 
     English), found in walk 1's screenshot runs: `sales-share.spec.ts` line 391 chooses Acme by its
     English label and checks English text; line 124 chooses the phone's pitch status by its Spanish
     label "Enviado". The board runs one order (desktop EN, phone ES) and is green; the swapped order
-    is only run for screenshots. Not changed here (outside P2-06); asked in "For clearance".
+    is only run for screenshots. Not changed here (outside P2-06); **ruled by Claude: TD-070**, both
+    language orders must pass, fixed in the first commit of the next run.
 
 22. **A pitch deck with little text shows "Scanned: not read by Sícala yet"** and offers Transcribe,
     although Sícala reads every deck as pages (found in the live-ai diagnosis: the auto-fill deck's
     71 characters make it "scanned"). Slides often carry under 200 characters a page, so a real
-    deck can show it. The badge follows the file's reading, not the collection's route. Not
-    changed here; asked in "For clearance".
+    deck can show it. The badge follows the file's reading, not the collection's route.
+    **Ruled by Pedram: option A** (live-ai run 2, L4): built.
 23. **The board at `7a88ba1` was red** (18 of 19): on the dev e2e run, `slate-depth.spec.ts` "an
     external and a read partner see exactly their audience's depth (D-B1)" (P2-05) failed "no
     sideways scroll" by 145 px. Explained: right after the test resized the page to 375 px, the shell
@@ -285,8 +340,10 @@ short deck no longer read as pages), run at `1f616bd`: exit code 1 (the request 
   (one contact a card), the import is not in P2-06's plan. Trigger now: a client asks (accepted by
   Claude, walk 1 R3).
 - **TD-068** (new, walk 1 R2): Sícala web search, for phase 4, with its conditions fixed now.
-- **TD-069** (new): two live-ai tests failed on their first real run, cause not known without a
-  live call; they now explain themselves; closed by the re-run.
+- **TD-069** (new): two live-ai tests failed on their first real run; run 2 showed L1–L3 (fixed);
+  closes when Pedram's run of the whole group passes.
+- **TD-070** (new, Claude's ruling): e2e specs must pass in both language orders;
+  `sales-share.spec.ts` lines 124 and 391 select by a one-language label (deviation 21).
 
 ## Translation keys
 
@@ -296,10 +353,15 @@ short deck no longer read as pages), run at `1f616bd`: exit code 1 (the request 
 `sicalaSettings.usage.features.transcription`; API: `slate.card.*`, `slate.origin.*`,
 `slate.collections.*`, `slate.pitch.*`, `slate.shortlist.*`, `slate.talent.*`,
 `slate.distribution.*`, `slate.pages.*`, `slate.sections.*`, `slate.validation.transcription_*`,
-`slate.validation.cover_page`, `validation.attributes.fileIds`; walk 1: `slate.filters.searchHint`;
+`slate.validation.cover_page`, `validation.attributes.fileIds`; walk 1: `slate.filters.searchHint`
+(live-ai run 2 adds none);
 EN and ES, parity by `npm run i18n:check`.
 
 ## Screenshots
+
+**Live-ai run 2 (L4):** a low-text deck (`one-pager.pdf`, 30 characters on 2 pages) in Pitch deck
+with no scan badge and no Transcribe, `desktop-en-95-deck-no-scan-badge.png` and
+`desktop-es-95-deck-no-scan-badge.png`, from the e2e at the run 2 code, both language orders.
 
 `docs/reviews/P2-06-screenshots/`, all taken again from the e2e at the walk 1 code (the tree
 committed as `773778b`), both language orders (desktop EN with phone ES, then desktop ES with phone
@@ -327,13 +389,6 @@ run, once, at the end (D-R4)**. Sample files named there (`long-script.pdf`, `sc
 
 ## For clearance
 
-- Walk 1 fixes F1–F5 (`773778b`); deviations 20 and 21.
-- Q: the two P2-04 e2e tests that fail only in the swapped order (deviation 21): A) fix them here,
-  in a small e2e-only commit (`intoAcme(page, es)`, the labels by language); B) a separate chunk or
-  tech-debt row; C) leave them, the board runs one order.
-- Pedram's F1 re-check: passed. Live-ai: 12 passed, 2 failed, diagnosed above; Pedram re-runs the
-  two (one command, above); their output decides the fix (TD-069).
-- Q: deviation 22, a deck shown as "Scanned" although it is read as pages: A) for a pitch deck, show
-  no reading badge and no Transcribe (the route decides); B) keep the badge, reword it for decks;
-  C) a tech-debt row.
+- Walk 1 fixes F1–F5 (`773778b`); live-ai run 2 fixes L1–L4 (`f7998c5`); deviations 20–23.
+- Pedram: the whole live-ai group once (14 tests, the command above); TD-069 closes when it passes.
 - Nothing is pushed until Claude clears it and Pedram says go.
