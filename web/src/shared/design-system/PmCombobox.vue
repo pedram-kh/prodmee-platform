@@ -316,9 +316,10 @@ function toggle(): void {
   z-index: var(--z-dropdown);
   min-width: 100%;
   margin: 0;
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r);
-  background: var(--surface);
+  /* CH-001 part 4: an overlay: the raised surface, radius 10, the one overlay shadow. */
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card2);
   box-shadow: var(--shadow-pop);
 }
 .pm-combo__list {
@@ -344,7 +345,7 @@ function toggle(): void {
   cursor: pointer;
 }
 .pm-combo__option--active {
-  background: var(--card2);
+  background: var(--border);
 }
 .pm-combo__option[aria-disabled='true'] {
   color: var(--text3);

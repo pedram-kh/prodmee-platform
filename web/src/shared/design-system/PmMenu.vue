@@ -63,8 +63,9 @@ const emit = defineEmits<{ select: [key: string] }>()
   z-index: var(--z-dropdown);
   min-width: var(--sidebar-w);
   padding: var(--sp-2);
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r-md);
+  /* CH-001 part 4: the raised surface, radius 10, the one overlay shadow. */
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-lg);
   background: var(--card2);
   box-shadow: var(--shadow-pop);
 }
@@ -86,7 +87,7 @@ const emit = defineEmits<{ select: [key: string] }>()
   outline: none;
 }
 .pm-menu__item[data-highlighted] {
-  background: var(--card);
+  background: var(--border);
 }
 .pm-menu__item[aria-current='true'] {
   color: var(--red-text);

@@ -52,9 +52,10 @@ const { t } = useI18n()
   z-index: var(--z-dropdown);
   width: min(var(--popover-w), calc(100vw - 2 * var(--sp-5)));
   overflow: hidden;
-  border: var(--hairline) solid var(--border2);
+  /* CH-001 part 4: the raised surface, radius 10, the one overlay shadow. */
+  border: var(--hairline) solid var(--border);
   border-radius: var(--r-lg);
-  background: var(--card);
+  background: var(--card2);
   box-shadow: var(--shadow-pop);
 }
 .pm-popover:focus-visible {
@@ -75,7 +76,7 @@ const { t } = useI18n()
   cursor: pointer;
 }
 .pm-popover__close:hover {
-  background: var(--card2);
+  background: var(--border);
   color: var(--text);
 }
 </style>

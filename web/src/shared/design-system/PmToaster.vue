@@ -124,7 +124,8 @@ const icons = { ok: CircleCheck, info: Info, error: CircleX }
   align-items: center;
   gap: var(--sp-4);
   padding: var(--sp-4) var(--sp-5);
-  border: var(--hairline) solid var(--border2);
+  /* CH-001 part 4: the raised surface, radius 10, the one overlay shadow; positions unchanged. */
+  border: var(--hairline) solid var(--border);
   border-radius: var(--r-lg);
   background: var(--card2);
   box-shadow: var(--shadow-toast);

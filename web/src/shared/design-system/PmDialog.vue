@@ -93,10 +93,10 @@ const { t } = useI18n()
   max-height: calc(100vh - 2 * var(--sp-7));
   overflow: auto;
   transform: translate(-50%, -50%);
-  border: var(--hairline) solid var(--border2);
-  border-top: var(--bw-accent) solid var(--red);
+  /* CH-001 part 4: the raised surface, radius 10, the one overlay shadow. */
+  border: var(--hairline) solid var(--border);
   border-radius: var(--r-lg);
-  background: var(--card);
+  background: var(--card2);
   box-shadow: var(--shadow-dialog);
 }
 .pm-dialog--sm {
@@ -132,7 +132,7 @@ const { t } = useI18n()
   cursor: pointer;
 }
 .pm-dialog__close:hover {
-  background: var(--card2);
+  background: var(--border);
   color: var(--text);
 }
 .pm-dialog__body {
