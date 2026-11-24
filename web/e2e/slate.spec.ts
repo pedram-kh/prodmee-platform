@@ -483,6 +483,8 @@ test('the board fills the viewport: columns of at least 256 px that scroll sidew
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     )
     expect(pageSideways, `${width}: the page does not scroll sideways`).toBe(false)
+    // CH-001 part 3: the board alone at 1920 and 1440 (compared with docs/design/board.png).
+    if (width !== 1280) await shot(page, info, `49-slate-board-${width}`)
     // Thirty cards: the column scrolls inside itself; its header stays in place.
     const body = page.getByTestId('column-body-delivered')
     const header = column(page, 'delivered').locator('.col__head')

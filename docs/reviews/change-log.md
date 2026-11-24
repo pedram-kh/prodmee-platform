@@ -4,6 +4,40 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-001 — Design system, part 3: the board — Proposed
+- Why: the board and the Sales pipeline in the design system's look (Pedram approved the mockup,
+  `docs/design/board.png`, and chose option A for the column width, 2026-11-24). Rule 0: nothing a
+  screen shows is removed, hidden, shortened, merged or moved.
+- Mode B, visual only. Stop-gate log: before each item the Mode A triggers were checked; none was hit
+  (no schema, API, route, permission, Sícala tool or translation key).
+- What:
+  - **Item 0:** done in `c44fc30` (button and control heights from the control tokens, TD-006's
+    picomatch exception removed, the document corrected to the app).
+  - **Item 1 (`44755a8`), the project card:** the system's card with a 2px accent line; the cover
+    flush to the card's edges (its fade, walk fix W2, kept); a label row (accent dot, format and genre
+    in the accent, Coprod as a neutral chip, the ⋯ button round 28px on accent-subtle); the owner
+    company; the title 15/20 600; the hook; an inset strip with the people and the budget; the
+    progress. `ProjectCard.spec.ts`: every field of today's card, in today's order.
+  - **Item 2 (`419ea7c`), the columns (option A):** at least 256px, growing (gap 20); sideways
+    scrolling inside the board, never the page; no box around a column; the stage as a pill (its
+    tone at 15 %, AA checked); the empty placeholder dashed; phone columns 256.
+  - **Item 3 (`ee844cd`), the filter row:** the applied-chip style; the search at most 360 wide;
+    "N shown" at the far right in Inter. The Spanish row at 1280 px had stopped fitting one line
+    since part 2 (14px text, 8px gaps): the selects take the buttons' text size, People and More
+    filters the selects' side padding, the search's minimum is 152 so its hint stays whole.
+  - **Item 4 (`98de87a`), the Sales board:** the same column rule and style; each pitch in the card
+    frame, every field in today's order.
+- Geometry assertions changed (where the prompt changes the design): `support.ts` the budget on its
+  own line right-aligned to the inset strip (was the link's edge); `slate.spec.ts` at 1920, 1440 and
+  1280 every column at least 256, the board scrolls sideways, the page does not (was: at 1920 all
+  eight inside, no sideways scroll); `sales-share.spec.ts` every column at least 256 (was: at 1920
+  all six fit).
+- Translation and API-shape diffs: none.
+- Screenshots: `docs/reviews/CH-001-screenshots/` (the board at 1440 and 1920, desktop EN; the board
+  on phone ES; the Sales pipeline).
+
+---
+
 ### CH-001 — Design system, part 1 — Proposed
 - Why: Pedram adopted a design system for every screen (2026-11-24): dark, flat, one red accent,
   Inter, the 4px scale. Part 1 is the document and the token values; components, the shell, the
