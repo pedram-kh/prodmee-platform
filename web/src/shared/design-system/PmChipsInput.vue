@@ -123,17 +123,28 @@ function remove(index: number): void {
   min-width: 0;
   height: var(--control-h);
   padding: 0 var(--sp-5);
-  border: var(--hairline) solid var(--border2);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--r);
-  background: var(--card2);
+  background: var(--bg);
   color: var(--text);
   font: inherit;
   font-size: var(--fs-input);
+}
+.pm-chips__input:hover {
+  border-color: var(--border2);
+}
+.pm-chips__input:focus {
+  border-color: var(--red-text);
+  outline: none;
+}
+.pm-chips__input:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 .pm-chips__input[aria-invalid='true'] {
   border-color: var(--danger);
 }
 .pm-chips__add {
+  min-height: var(--control-h);
   padding: 0 var(--sp-5);
   border: var(--hairline) solid var(--border2);
   border-radius: var(--r);

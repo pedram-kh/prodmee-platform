@@ -1,11 +1,15 @@
-/* Shared look of text inputs, textareas and selects (prototype .f input, line 645-652). */
+/*
+ * Shared look of text inputs, textareas and selects (prototype .f input, line 645-652). CH-001
+ * part 4 (DESIGN-SYSTEM.md §6): the canvas fill, a 1px border, radius 8; focus turns the border
+ * accent-text and keeps the 2px focus ring.
+ */
 .pm-control {
   width: 100%;
   min-height: var(--control-h);
   padding: var(--sp-4) var(--sp-5);
-  border: var(--hairline) solid var(--border2);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--r);
-  background: var(--card2);
+  background: var(--bg);
   color: var(--text);
   font-size: var(--fs-input);
   transition: border-color var(--t-fast);
@@ -22,11 +26,15 @@ select.pm-control {
   color: var(--text3);
 }
 .pm-control:hover:not(:disabled) {
-  border-color: var(--text3);
+  border-color: var(--border2);
 }
-.pm-control:focus-visible,
 .pm-control:focus {
-  border-color: var(--red);
+  border-color: var(--red-text);
+  outline: none;
+}
+.pm-control:focus-visible {
+  border-color: var(--red-text);
+  box-shadow: var(--focus-ring);
   outline: none;
 }
 .pm-control[aria-invalid='true'] {

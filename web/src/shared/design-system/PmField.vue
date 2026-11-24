@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, provide, useId } from 'vue'
 
+import { CircleAlert } from '@lucide/vue'
+
+import PmIcon from './PmIcon.vue'
 import { fieldKey } from './field'
 
 /*
@@ -56,7 +59,9 @@ provide(fieldKey, {
       {{ suggested }}
     </p>
     <p v-if="hint" :id="hintId" class="pm-field__hint">{{ hint }}</p>
-    <p v-if="error" :id="errorId" class="pm-field__error">{{ error }}</p>
+    <p v-if="error" :id="errorId" class="pm-field__error">
+      <PmIcon :icon="CircleAlert" size="sm" />{{ error }}
+    </p>
   </div>
 </template>
 
@@ -66,19 +71,20 @@ provide(fieldKey, {
   gap: var(--sp-2);
   min-width: 0;
 }
+/* CH-001 part 4: the label above the field in Caption strong (Inter); errors under it with an icon. */
 .pm-field__label {
-  color: var(--text3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
 }
 .pm-field__hint {
   color: var(--text3);
   font-size: var(--fs-xs);
 }
 .pm-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-1);
   color: var(--danger-text);
   font-size: var(--fs-xs);
 }

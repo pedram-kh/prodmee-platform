@@ -40,9 +40,7 @@ function toggle(): void {
       <span class="pm-switch__thumb" aria-hidden="true" />
     </button>
     <label :for="id" class="pm-switch__label">{{ label }}</label>
-    <span class="pm-switch__state mono" aria-hidden="true">{{
-      model ? t('ui.on') : t('ui.off')
-    }}</span>
+    <span class="pm-switch__state" aria-hidden="true">{{ model ? t('ui.on') : t('ui.off') }}</span>
   </span>
 </template>
 
@@ -52,28 +50,33 @@ function toggle(): void {
   align-items: center;
   gap: var(--sp-3);
 }
+/* CH-001 part 4: 32 by 18, the accent when on. */
 .pm-switch__control {
   position: relative;
   flex: none;
-  width: 2.5rem;
-  height: 1.375rem;
+  width: var(--switch-w);
+  height: var(--switch-h);
   padding: 0;
-  border: var(--hairline) solid var(--text3);
+  border: var(--hairline) solid var(--border2);
   border-radius: var(--r-pill);
   background: transparent;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--t-fast) ease;
 }
 .pm-switch__thumb {
   position: absolute;
   top: 50%;
-  left: var(--sp-1);
-  width: 0.875rem;
-  height: 0.875rem;
+  left: var(--hairline);
+  width: var(--switch-thumb);
+  height: var(--switch-thumb);
   border-radius: 50%;
-  background: var(--text3);
+  background: var(--text2);
   transform: translateY(-50%);
-  transition: transform 0.15s ease;
+  transition: transform var(--t-fast) ease;
+}
+.pm-switch__control:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
 }
 .pm-switch__control--on {
   border-color: var(--red);
@@ -81,7 +84,7 @@ function toggle(): void {
 }
 .pm-switch__control--on .pm-switch__thumb {
   background: var(--on-red);
-  transform: translate(1rem, -50%);
+  transform: translate(var(--switch-travel), -50%);
 }
 .pm-switch__label {
   font-size: var(--fs-md);
@@ -89,9 +92,8 @@ function toggle(): void {
 }
 .pm-switch__state {
   color: var(--text2);
-  font-size: var(--fs-label);
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
 }
 .pm-switch--disabled .pm-switch__control,
 .pm-switch--disabled .pm-switch__label {
