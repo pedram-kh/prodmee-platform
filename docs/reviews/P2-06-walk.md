@@ -1,6 +1,6 @@
 # P2-06 walk — Sícala's Slate tools and whole-document reading
 
-Status: **Walk 1 done; F1 re-check passed; live-ai run 2 found L1–L4, fixed in `f7998c5`; the whole live-ai group to run once** · 2026-11-20 · Written by: Claude Code · Branch `chunk/p2-06-sicala` (from
+Status: **Closed — walk passed (walk 1 and the F1 re-check), live-ai 14 of 14 at `2b08634` (Pedram, 2026-11-24)** · 2026-11-20 · Written by: Claude Code · Branch `chunk/p2-06-sicala` (from
 `74fd541`, the P2-05 close), not pushed.
 
 PROD-DATA RISK: NONE. Local stack only. `php artisan migrate` on your dev database adds one empty
@@ -242,3 +242,29 @@ fixed in `f7998c5`:
 ```bash
 cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
 ```
+
+### The whole live-ai group (2026-11-24)
+
+**Live-ai run 3, the whole group (Pedram, 2026-11-24, at `2b08634`): 14 passed (117 assertions),
+38.5 s.** On Claude Haiku 5.5, from the run's own lines:
+
+```
+context answer: 2 calls, US$0.00126
+read tools: 4 calls, US$0.00054
+project look-up: 5 calls, US$0.00075
+proposal confirmed: 4 calls, US$0.00052
+proposal rejected: 4 calls, US$0.00051
+PDF document: 2 calls, US$0.00022
+image document: 2 calls, US$0.00019
+auto-fill: 1 calls, US$0.00040
+untrusted document: 2 calls, US$0.00039
+untrusted script: 2 calls, US$0.00037
+multi-field card: 2 calls, US$0.00067
+transcription: 1 calls, US$0.00045
+chat file filed: 1 calls, US$0.00030
+suggestions only: 3 calls, US$0.00067
+Total: 35 calls, US$0.00724. Model: Claude Haiku 5.5.
+```
+
+The key is
+never recorded. TD-069 closed.

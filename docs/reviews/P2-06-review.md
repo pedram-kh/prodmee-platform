@@ -1,6 +1,6 @@
 # P2-06 Sícala's Slate tools and whole-document reading — review
 
-Status: **Walk 1 done; live-ai run 2: L1–L4 fixed; the whole live-ai group to run** · 2026-11-24 · Board 19 of 19 at `f7998c5` · Drafted by Claude Code ·
+Status: **Closed — approved** (walk passed; live-ai 14 of 14 at `2b08634`, Pedram 2026-11-24; push cleared by Claude; CI at the pushed commit decides) · 2026-11-24 · Board 19 of 19 at `f7998c5` · Drafted by Claude Code ·
 Branch `chunk/p2-06-sicala` (from `74fd541`, the P2-05 close), **not pushed**.
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`sicala_conversation_files`);
@@ -209,6 +209,33 @@ closes when it passes.
 cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
 ```
 
+## Live-ai run 3: the whole group
+
+**Live-ai run 3, the whole group (Pedram, 2026-11-24, at `2b08634`): 14 passed (117 assertions),
+38.5 s.** On Claude Haiku 5.5, from the run's own lines:
+
+```
+context answer: 2 calls, US$0.00126
+read tools: 4 calls, US$0.00054
+project look-up: 5 calls, US$0.00075
+proposal confirmed: 4 calls, US$0.00052
+proposal rejected: 4 calls, US$0.00051
+PDF document: 2 calls, US$0.00022
+image document: 2 calls, US$0.00019
+auto-fill: 1 calls, US$0.00040
+untrusted document: 2 calls, US$0.00039
+untrusted script: 2 calls, US$0.00037
+multi-field card: 2 calls, US$0.00067
+transcription: 1 calls, US$0.00045
+chat file filed: 1 calls, US$0.00030
+suggestions only: 3 calls, US$0.00067
+Total: 35 calls, US$0.00724. Model: Claude Haiku 5.5.
+```
+
+The key is
+never recorded. The P1-06, P2-03 and P2-06 tests, walk 1's F1 and F5, and run 2's fixed DC-3 and auto-fill
+all pass. TD-069 closed. Push cleared by Claude (2026-11-24).
+
 ## Tests
 
 - **API (Pest):** CoreTest (4), ProjectToolsTest (12), PdfReadingTest (8), PdfRoutesTest (6),
@@ -389,6 +416,5 @@ run, once, at the end (D-R4)**. Sample files named there (`long-script.pdf`, `sc
 
 ## For clearance
 
-- Walk 1 fixes F1–F5 (`773778b`); live-ai run 2 fixes L1–L4 (`f7998c5`); deviations 20–23.
-- Pedram: the whole live-ai group once (14 tests, the command above); TD-069 closes when it passes.
-- Nothing is pushed until Claude clears it and Pedram says go.
+- Cleared by Claude for push (2026-11-24), after the live-ai run of 14 of 14. Pedram's go, then the
+  push of `chunk/p2-06-sicala`; CI's five jobs at that commit; `main` fast-forwarded to it (TD-008).

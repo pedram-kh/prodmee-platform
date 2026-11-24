@@ -2,6 +2,26 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-069 — Two live-ai tests failed on their first real run; cause needs a live call
+- Where: `api/tests/Feature/Sicala/LiveAiTest.php` ("auto-fill reads a pitch deck…", "P2-06 DC-3…")
+- What we accepted: 2026-11-24, P2-06 live-ai run 1 (12 passed, 2 failed). Without a key the
+  reading and the product side were checked and found right (P2-06 review, "Live-ai run 1"); what
+  the model answered was not kept, so the cause is not known.
+- Risk: auto-fill may leave a logline empty that a document states; Sícala may answer a "fill in"
+  request without a card.
+- Mitigation today: the two tests now print the model's text, tool calls, tool runs and auto-fill's
+  raw, kept and dropped fields when they fail (`7a88ba1`).
+- Triggered by: Pedram's re-run of the two:
+  `cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai --filter='auto-fill reads a pitch deck|P2-06 DC-3'`
+- Resolution: fix what the output shows (the prompt, X3, the tool's description, or the test), or
+  close if both pass and the output is kept in the review.
+- Run 2 (2026-11-24): the output showed two test faults (L1, the deck's text off the page; L2, a
+  project that was not the script's) and one product fault (L3, the chat-files list read as what
+  Sícala can read); fixed. Closes when Pedram's run of the whole group passes.
+- Owner: Claude Code
+- Status: open
+- **Closed 2026-11-24, P2-06 close:** run 2's output showed L1 (the deck's text off the page) and L2 (not the script's project), test faults, and L3 (the chat-files list read as what Sícala can read), a product fault; fixed in `f7998c5`. Pedram's run of the whole group at `2b08634`: 14 passed (117 assertions), 38.5 s.
+
 ### TD-047 — No Sícala navigation tool
 - Where: `api/app/Domain/*/Sicala/Tools` (PHASES.md phase 1: "first tools are profile and navigation")
 - What we accepted: 2026-11-14, P1-07 P15 = B. Phase 1 has six pages; a tool that links to one adds
