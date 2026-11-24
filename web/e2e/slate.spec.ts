@@ -227,7 +227,9 @@ test('a stage conflict between two browser contexts is shown and announced (C2)'
   await stale.goto('/slate')
   await expect(cardIn(stale, 'idea', title)).toBeVisible()
 
-  // Device one moves it to Financing.
+  // Device one moves it to Financing. CH-001 part 4: at 1920 px, where the Financing column is on
+  // screen (the shell's 280 sidebar and 32 padding put its middle past 1280).
+  await page.setViewportSize({ width: 1920, height: 1080 })
   await page.goto('/slate')
   await cardIn(page, 'idea', title).getByTestId('card-link').dragTo(column(page, 'financing'))
   await expect(cardIn(page, 'financing', title)).toBeVisible()

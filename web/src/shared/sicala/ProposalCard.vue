@@ -70,14 +70,15 @@ const outcome = computed(() =>
 </template>
 
 <style>
+/* CH-001 part 4: the card style (surface, 1px border, radius 10) with the ai tone: Sícala proposes. */
 .sicala-proposal {
   display: grid;
   gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: var(--bw) solid var(--border2);
-  border-top: var(--bw-accent) solid var(--red);
-  border-radius: var(--r-md);
-  background: var(--card2);
+  padding: var(--sp-5);
+  border: var(--hairline) solid var(--border);
+  border-top: var(--bw-top-accent) solid var(--suggested);
+  border-radius: var(--r-lg);
+  background: var(--card);
 }
 .sicala-proposal__head {
   display: flex;
@@ -85,7 +86,7 @@ const outcome = computed(() =>
   gap: var(--sp-3);
 }
 .sicala-proposal__label {
-  color: var(--red-text);
+  color: var(--suggested-text);
   font-size: var(--fs-label);
   letter-spacing: var(--ls-label);
   text-transform: uppercase;

@@ -62,18 +62,19 @@ const { t } = useI18n()
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
 }
+/* CH-001 part 4: a centred card, the form 360 wide at most, Prodmee's logo above. */
 .centered__card {
   display: grid;
   gap: var(--sp-6);
   padding: var(--sp-8) var(--sp-7);
-  border: var(--hairline) solid var(--border2);
-  border-top: var(--bw-accent) solid var(--red);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--r-lg);
   background: var(--card);
 }
 .centered__title {
   font-size: var(--fs-xl);
-  font-weight: var(--fw-heavy);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
 }
 .centered__below {
   display: flex;

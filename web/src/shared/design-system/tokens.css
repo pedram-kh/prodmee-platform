@@ -145,12 +145,14 @@
   --t-drawer: 0.25s;
 
   /* Sizes */
-  --sidebar-w: 248px;
+  --sidebar-w: 280px;
   --drawer-w: min(84vw, 300px);
-  --topbar-h: 58px;
+  --topbar-h: 65px;
   --sb-head-h: 64px;
   --control-h: 40px;
   --control-h-sm: 32px;
+  /* CH-001 part 4: a navigation item's height. */
+  --nav-item-h: 44px;
   /* CH-001 part 4: a table's header row. */
   --table-head-h: 34px;
   /* CH-001 part 4: the checkbox (18, a white check on the accent) and the switch (32 by 18). */
@@ -177,9 +179,9 @@
   --logo-mark: 22px;
   --dialog-w: 640px;
   --dialog-w-sm: 440px;
-  --login-w: 380px;
+  --login-w: 360px;
   --content-w: 1120px;
-  --page-gutter: 24px;
+  --page-gutter: 32px;
   --page-gutter-phone: 14px;
   --hairline: 1px;
   --bp-phone: 760px;
@@ -231,8 +233,12 @@
   --stage-delivered-tint: rgb(52 199 123 / 15%);
   /* CH-001 part 3 (option A): a board column is at least this wide and grows when there is room. */
   --board-col-w: 256px;
-  /* CH-001 part 4: the Sales pipeline's six columns fit at 1920 px. */
-  --sales-col-w: 248px;
+  /*
+   * CH-001 part 4: the Sales pipeline's six columns fit at 1920 px (0a asked for 248; with the
+   * shell's 280 sidebar and 32 padding, 1920 leaves 1576 px: six columns and five gaps of 20 fit
+   * at 246 at most).
+   */
+  --sales-col-w: 244px;
   /* The board (walk F1): columns share the width, never narrower than this, so at 1920 px all eight fit. */
   --board-col-min: 190px;
   /* P2-05: the project page's depth sections (a form field's smallest width, the progress bar, the currency picker). */

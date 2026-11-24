@@ -54,6 +54,8 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             path: 'members',
             name: 'members',
             component: () => import('@/shared/members/MembersPage.vue'),
+            // CH-001 part 4: tables use the full width.
+            meta: { wide: true },
           },
           // Profiles and company settings (P1-04, D8).
           {
@@ -86,6 +88,8 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             path: 'company/activity',
             name: 'company-activity',
             component: () => import('@/shared/activity/CompanyActivityPage.vue'),
+            // CH-001 part 4: tables use the full width.
+            meta: { wide: true },
           },
           {
             path: 'account/sign-ins',

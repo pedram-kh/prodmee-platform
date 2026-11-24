@@ -182,30 +182,40 @@ const showSettings = computed(
   padding: 0 var(--sp-3);
   list-style: none;
 }
+/*
+ * CH-001 part 4 (DESIGN-SYSTEM.md §6): 44 high, radius 8, a 20px icon and the label in secondary
+ * text; hover on the raised fill; active: accent-subtle, a 1px accent border, label and icon in
+ * accent-text.
+ */
 .nav__item {
   display: flex;
   align-items: center;
   gap: var(--sp-4);
-  padding: var(--sp-3) var(--sp-4);
+  min-height: var(--nav-item-h);
+  padding: 0 var(--sp-4);
   border: var(--hairline) solid transparent;
   border-radius: var(--r);
-  color: var(--text);
+  color: var(--text2);
   font-size: var(--fs-md);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   text-decoration: none;
-  transition: background var(--t-fast);
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
 }
 .nav__item:hover {
-  background: var(--card);
+  background: var(--card2);
+  color: var(--text);
 }
 .nav__item :deep(.pm-icon) {
-  color: var(--text2);
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  color: currentcolor;
 }
-.nav__item--active {
+.nav__item--active,
+.nav__item--active:hover {
   border-color: var(--red-line);
   background: var(--red-glow2);
-}
-.nav__item--active :deep(.pm-icon) {
   color: var(--red-text);
 }
 </style>

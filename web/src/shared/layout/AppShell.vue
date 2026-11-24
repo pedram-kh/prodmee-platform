@@ -159,6 +159,7 @@ function skipToContent(): void {
   position: sticky;
   top: 0;
   flex: none;
+  /* CH-001 part 4: 280 wide, the sidebar's fill, a 1px right border, no shadow. */
   width: var(--sidebar-w);
   height: 100vh;
   border-right: var(--hairline) solid var(--border);
@@ -180,10 +181,11 @@ function skipToContent(): void {
   display: flex;
   align-items: center;
   gap: var(--sp-5);
+  /* CH-001 part 4: the top bar, 65 high on its own fill, a 1px bottom border, no shadow. */
   min-height: var(--topbar-h);
   padding: var(--sp-3) var(--page-gutter);
   border-bottom: var(--hairline) solid var(--border);
-  background: var(--surface);
+  background: var(--bg-topbar);
 }
 .shell__header-slot {
   display: flex;

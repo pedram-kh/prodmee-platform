@@ -658,8 +658,8 @@ async function remove(id: string): Promise<void> {
   display: flex;
   flex-direction: column;
   width: min(var(--sicala-panel-w), 100vw);
-  border-left: var(--bw) solid var(--border2);
-  border-top: var(--bw-accent) solid var(--red);
+  /* CH-001 part 4: the new surfaces and borders; the overlay shadow. */
+  border-left: var(--hairline) solid var(--border);
   background: var(--surface);
   box-shadow: var(--shadow-dialog);
 }
