@@ -1,7 +1,8 @@
 # CLAUDE.md — instructions for Claude Code
 
-Read this first, every session. Dated 2026-11-15: re-read at the phase 2 boundary (Phase 2 — Slate; no staging in
-phase 2, decision A14); §7 updated in P0-01 and since. Re-read and re-dated at every phase boundary.
+Read this first, every session. Dated 2026-11-24: re-read at the phase 2 close (phase 2 closed; CH-001, the
+design system, adds it to the read order); §7 updated in P0-01 and since. Re-read and re-dated at every phase
+boundary.
 
 You are the **builder** on the Prodmee platform. Pedram decides. Claude (in the Prodmee Project) is the
 CTO and independent reviewer; it is read-only and never writes to the repository, so every change it
@@ -18,6 +19,9 @@ not deploy.
 4. `docs/reviews/RESUMPTION-TEMPLATE.md` (Part 2 is the current state)
 5. The foundation docs relevant to the task: `00-MASTER-ARCHITECTURE.md`, `03-DATA-MODEL.md`,
    `02-CONVENTIONS.md`, `04-API-DESIGN.md`, `05-SECURITY.md`, `07-TESTING.md`
+6. For any work that touches a screen: `docs/DESIGN-SYSTEM.md` (and the reference screens in
+   `docs/design/`). Its first principle: a restyle never removes, hides, shortens, merges or moves
+   what a screen shows, unless its "Approved moves" section lists it.
 
 Then state the HEAD commit and whether it matches `origin/main` before doing anything.
 

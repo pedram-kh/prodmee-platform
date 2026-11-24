@@ -1,6 +1,6 @@
 # 02 — Conventions
 
-Status: v1.2 · 2026-11-15 (re-read at the phase 2 boundary; P2-01: the Slate door, live region) · v1.1 2026-11-13 (P1-04) · Owner: Claude (CTO)
+Status: v1.3 · 2026-11-24 (re-read at the phase 2 close; CH-001: the design system document) · v1.2 · 2026-11-15 (re-read at the phase 2 boundary; P2-01: the Slate door, live region) · v1.1 2026-11-13 (P1-04) · Owner: Claude (CTO)
 
 ## Repository and git
 
@@ -52,8 +52,12 @@ src/
 
 ### Design system (since P1-03)
 
+- **The look:** `docs/DESIGN-SYSTEM.md` (adopted by Pedram, 2026-11-24, CH-001) is the design system
+  for every screen: colours, type, spacing, components and Prodmee's patterns, with its token map.
+  It supersedes the palette note below (the vJul23 prototype's palette): the token names stay, their
+  values follow the document.
 - **Tokens:** `src/shared/design-system/tokens.css` is the only file with raw values (the vJul23
-  prototype's palette, AA-adjusted). Everything else uses `var(--…)`. Stylelint rejects hex, colour
+  prototype's palette, AA-adjusted, until CH-001; now the design system's values). Everything else uses `var(--…)`. Stylelint rejects hex, colour
   functions, named colours and `px` outside it; z-index, font weights, families, line heights and
   letter-spacing must be tokens. The one breakpoint is `@media (max-width: 760px)`
   (`tokens.spec.ts` checks it).

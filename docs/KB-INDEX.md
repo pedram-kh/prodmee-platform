@@ -19,6 +19,7 @@ What is uploaded to the Claude Project, and where each file lives in the reposit
 | docs/03-DATA-MODEL.md | docs/03-DATA-MODEL.md | Foundation |
 | docs/04-API-DESIGN.md | docs/04-API-DESIGN.md | Foundation |
 | docs/05-SECURITY.md | docs/05-SECURITY.md | Foundation |
+| docs/DESIGN-SYSTEM.md | docs/DESIGN-SYSTEM.md | Foundation |
 | docs/07-TESTING.md | docs/07-TESTING.md | Foundation |
 | docs/PHASES.md | docs/PHASES.md | Phases |
 | docs/ACTIVE-PHASE.md | docs/ACTIVE-PHASE.md | Phases |
