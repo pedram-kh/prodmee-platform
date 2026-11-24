@@ -4,9 +4,12 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Sicala\Conversations\ToolExecutor;
+use App\Domain\Sicala\Models\CompanyToolRun;
 use App\Domain\Sicala\Models\ConversationFile;
+use App\Domain\Sicala\Provider\ProviderRequest;
 use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Tenancy\Models\Company;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -26,25 +29,6 @@ afterEach(function () {
     clearStoragePrefixes('company-files/');
     Carbon::setTestNow();
 });
-
-/**
- * Upload $bytes into the conversation through the routes; the file's id.
- *
- * @param  array<string, string>  $h
- */
-function chatUpload(array $h, string $conversation, string $bytes, string $type = 'application/pdf', string $name = 'notes.pdf'): string
-{
-    app('auth')->forgetGuards();
-    $ticket = postJson("/api/v1/company/sicala/conversations/{$conversation}/files", ['contentType' => $type, 'sizeBytes' => strlen($bytes), 'name' => $name], $h)->assertCreated();
-    /** @var array<string, string> $fields */
-    $fields = $ticket->json('data.fields');
-    expect(postUploadForm(jsonString($ticket, 'data.url'), $fields, $bytes, $type))->toBe(204);
-    app('auth')->forgetGuards();
-    $id = jsonString($ticket, 'data.id');
-    postJson("/api/v1/company/sicala/conversations/{$conversation}/files/{$id}/confirm", [], $h)->assertStatus(202);
-
-    return $id;
-}
 
 /**
  * place_file as the confirm route runs it: checked again (with the conversation), then run.
@@ -206,4 +190,101 @@ test('the database refuses a chat-file link that points into another company', f
     inCompany($beta, fn () => DB::table('company_files')->insert(['id' => $betaFile, 'company_id' => $beta->id, 'collection' => 'sicala_attachment', 'status' => 'ready', 'declared_type' => 'application/pdf', 'declared_bytes' => 10, 's3_key' => 'company-files/'.$beta->id.'/'.$betaFile, 'meta' => '{}', 'created_at' => now(), 'updated_at' => now()]));
 
     expect(sqlState('insert into sicala_conversation_files (id, company_id, conversation_id, file_id, created_at) values (?, ?, ?, ?, now())', [(string) Str::uuid7(), $acme->id, $conversation, $betaFile]))->toBe('23503');
+});
+
+/**
+ * The chatFiles of the last session context the model received in this request (P2-06 walk 1, F1).
+ *
+ * @return list<array<string, mixed>>|null
+ */
+function contextChatFiles(ProviderRequest $request): ?array
+{
+    $last = null;
+    $messages = $request->messages;
+    array_walk_recursive($messages, function (mixed $value) use (&$last): void {
+        if (is_string($value) && str_starts_with($value, 'Session context from the Prodmee server')) {
+            $last = $value;
+        }
+    });
+    $decoded = is_string($last) ? json_decode(substr($last, (int) strpos($last, "\n") + 1), true) : null;
+    $files = is_array($decoded) ? ($decoded['chatFiles'] ?? null) : null;
+
+    /** @var list<array<string, mixed>>|null $files */
+    return is_array($files) ? $files : null;
+}
+
+test('F1: a file attached with the request in the same message: the context gives its id, and place_file with that id makes the card', function () {
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'member', ['locale' => 'en']);
+    $project = makeProject($acme, ['title' => 'Faro', 'people' => [$ana]]);
+    $h = actingInCompany($ana, $acme);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+    $id = chatUpload($h, $conversation, pdfWithPages([pageText(1)]), name: 'treatment.pdf');
+    $fake = sicalaReady()->queue(
+        ['blocks' => [['tool' => 'place_file', 'input' => ['fileId' => $id, 'projectId' => $project->id, 'collection' => 'scripts', 'label' => 'Treatment']]]],
+    );
+
+    app('auth')->forgetGuards();
+    $stream = postJson("/api/v1/company/sicala/conversations/{$conversation}/messages", ['text' => 'File this into the project\'s Scripts as Treatment', 'fileIds' => [$id]], $h)->assertOk();
+
+    $proposal = sseEvent($stream, 'tool.proposal');
+    expect(contextChatFiles($fake->requests[0]))->toBe([['id' => $id, 'name' => 'treatment.pdf']])
+        ->and($proposal['summary'] ?? null)->toBe(['project' => 'Faro', 'file' => 'treatment.pdf', 'collection' => 'Scripts', 'label' => 'Treatment']);
+});
+
+test('F1: a file attached two messages earlier is still listed (name and id, never its content) and can be filed; once filed it is no longer listed', function () {
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'member', ['locale' => 'en']);
+    $project = makeProject($acme, ['title' => 'Faro', 'people' => [$ana]]);
+    $h = actingInCompany($ana, $acme);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+    $id = chatUpload($h, $conversation, pdfWithPages([pageText(1)]), name: 'treatment.pdf');
+    $fake = sicalaReady()->queue(
+        ['blocks' => [['text' => 'It is a treatment.']]],
+        ['blocks' => [['text' => 'Noted.']]],
+        ['blocks' => [['tool' => 'place_file', 'input' => ['fileId' => $id, 'projectId' => $project->id, 'collection' => 'scripts']]]],
+    );
+    $say = function (string $text, array $fileIds = []) use ($conversation, $h) {
+        app('auth')->forgetGuards();
+
+        return postJson("/api/v1/company/sicala/conversations/{$conversation}/messages", ['text' => $text, 'fileIds' => $fileIds], $h)->assertOk();
+    };
+    $say('What is this?', [$id])->streamedContent();
+    $say('Thanks')->streamedContent();
+    $third = $say('Now file it into the project\'s Scripts');
+
+    $context = (string) json_encode(contextChatFiles($fake->requests[2]));
+    expect(contextChatFiles($fake->requests[2]))->toBe([['id' => $id, 'name' => 'treatment.pdf']])
+        ->and($context)->not->toContain('The keeper')
+        ->and(sseEvent($third, 'tool.proposal')['tool'] ?? null)->toBe('place_file');
+
+    $runId = proposalRunId($third);
+    app('auth')->forgetGuards();
+    $fake->queue(['blocks' => [['text' => 'Filed.']]], ['blocks' => [['text' => 'Ok.']]]);
+    postJson("/api/v1/company/sicala/tool-runs/{$runId}/confirm", [], $h)->assertOk()->streamedContent();
+    $say('Anything else?')->streamedContent();
+    $last = Arr::last($fake->requests);
+    expect($last)->toBeInstanceOf(ProviderRequest::class)
+        ->and($last instanceof ProviderRequest ? contextChatFiles($last) : null)->toBe([]);
+});
+
+test('F1: a made-up file id (the file\'s name, as the real model sent, or another uuid) is refused before a card', function () {
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'member', ['locale' => 'en']);
+    $project = makeProject($acme, ['title' => 'Faro', 'people' => [$ana]]);
+    $h = actingInCompany($ana, $acme);
+    $conversation = sicalaConversation($h, '/api/v1/company/sicala');
+    $id = chatUpload($h, $conversation, pdfWithPages([pageText(1)]), name: 'treatment.pdf');
+    sicalaReady()->queue(
+        ['blocks' => [['tool' => 'place_file', 'input' => ['fileId' => 'treatment.pdf', 'projectId' => $project->id, 'collection' => 'scripts']]]],
+        ['blocks' => [['tool' => 'place_file', 'input' => ['fileId' => (string) Str::uuid7(), 'projectId' => $project->id, 'collection' => 'scripts']]]],
+        ['blocks' => [['text' => 'I could not file it.']]],
+    );
+
+    app('auth')->forgetGuards();
+    $stream = postJson("/api/v1/company/sicala/conversations/{$conversation}/messages", ['text' => 'File it', 'fileIds' => [$id]], $h)->assertOk();
+
+    expect(array_column(sseEvents($stream), 'event'))->not->toContain('tool.proposal')
+        ->and(inCompany($acme, fn () => CompanyToolRun::query()->pluck('error_code')->all()))->toBe(['invalid_input:fileId', 'file_not_found'])
+        ->and(inCompany($acme, fn () => ProjectDocument::query()->count()))->toBe(0);
 });

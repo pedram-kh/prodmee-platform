@@ -71,6 +71,28 @@ final class ChatFiles
         return $list;
     }
 
+    /**
+     * This conversation's files not yet filed and ready to read, oldest first: name and id only,
+     * never content (P2-06 walk 1, F1). The id is the one find() and place_file accept.
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    public function unfiled(string $conversationId): array
+    {
+        $ids = array_values(array_map(fn (ConversationFile $l): string => $l->file_id, ConversationFile::query()
+            ->where('conversation_id', $conversationId)->whereNull('filed_at')->orderBy('created_at')->orderBy('file_id')->get()->all()));
+        $facts = $this->files->documents(self::COLLECTION, $ids);
+        $list = [];
+        foreach ($ids as $id) {
+            $file = $facts[$id] ?? null;
+            if ($file !== null && $file->ready()) {
+                $list[] = ['id' => $id, 'name' => $file->originalName ?? 'file'];
+            }
+        }
+
+        return $list;
+    }
+
     /** A ready file of this conversation, or null. */
     public function find(string $conversationId, string $fileId): ?DocumentFacts
     {

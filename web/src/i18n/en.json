@@ -1259,6 +1259,7 @@
     },
     "filters": {
       "search": "Search by title or logline…",
+      "searchHint": "Title or logline…",
       "format": "Format",
       "genre": "Genre",
       "origin": "Origin",

@@ -95,6 +95,21 @@ async function expectMoreMenu(page: Page, es: boolean): Promise<void> {
   await expect(more).toHaveText(es ? 'Más filtros' : 'More filters')
 }
 
+/** P2-06 walk 1 (F4): the search box's hint is shown whole, not cut, at this width. */
+async function expectHintFits(page: Page): Promise<void> {
+  const fit = await page.getByTestId('filter-search').evaluate((element) => {
+    const input = (element instanceof HTMLInputElement ? element : element.querySelector('input'))!
+    const style = getComputedStyle(input)
+    const context = document.createElement('canvas').getContext('2d')!
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    const room = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    return { text: input.placeholder, needs: context.measureText(input.placeholder).width, room }
+  })
+  expect(fit.needs, `"${fit.text}" needs ${fit.needs}px, has ${fit.room}px`).toBeLessThanOrEqual(
+    fit.room,
+  )
+}
+
 test('the filter bars: one row from 1280 px, the rest under "More filters", for an owner and a member', async ({
   page,
   browser,
@@ -146,6 +161,7 @@ test('the filter bars: one row from 1280 px, the rest under "More filters", for 
   await page.setViewportSize({ width: 1280, height: 800 })
   await expectMoreMenu(page, es)
   await expect(page.locator('[data-test^="project-row-"]').first()).toBeVisible()
+  await expectHintFits(page)
   await shot(page, info, '80-filters-list-1280')
   await page.getByTestId('filter-more').click()
   await shot(page, info, '81-filters-more-1280')

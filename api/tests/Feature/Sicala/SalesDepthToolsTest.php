@@ -9,6 +9,7 @@ use App\Domain\Slate\Models\BudgetItem;
 use App\Domain\Slate\Models\DistributionContact;
 use App\Domain\Slate\Models\Pitch;
 use App\Domain\Slate\Models\TalentCandidate;
+use App\Domain\Slate\Sicala\Tools\AddTalentCandidateTool;
 use App\Domain\Tenancy\Models\Company;
 
 use function Pest\Laravel\postJson;
@@ -101,8 +102,11 @@ test('C8: a name Sícala adds is an AI suggestion at Potential, whatever is aske
     expect(inCompany($acme, fn () => TalentCandidate::query()->where('name', 'Lucía Pérez')->value('added_as_company_id')))->toBe($beta->id);
 });
 
-test('C8: the system prompt says Sícala suggests names only when asked', function () {
-    expect(SystemPrompt::TEXT)->toContain('Suggest names for a shortlist (cast, directors, producers) only when the person asks for suggestions');
+test('C8: the system prompt says Sícala suggests names only when asked, and suggestions are never a proposal (walk 1, F5)', function () {
+    expect(SystemPrompt::TEXT)->toContain('Suggest names for a shortlist (cast, directors, producers) only when the person asks for suggestions')
+        ->toContain('Suggestions are names in your answer, never a proposal: propose add_talent_candidate only when the person asks you to add a name.')
+        ->and(app(AddTalentCandidateTool::class)->description())
+        ->toContain('when they ask for suggestions, give the names in your answer and do not call this tool');
 });
 
 test('add_distribution_contact: the owner company only; the card shows the group', function () {

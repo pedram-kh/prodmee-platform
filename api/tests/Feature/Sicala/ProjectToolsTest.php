@@ -3,6 +3,7 @@
 use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Models\CompanyActivity;
 use App\Domain\Sicala\Conversations\ToolExecutor;
+use App\Domain\Sicala\Services\CardOrder;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectChecklistItem;
 use App\Domain\Slate\Models\ProjectComment;
@@ -262,4 +263,33 @@ test('a read partner gets no card for any project write', function () {
     foreach (['update_project' => ['projectId' => $project->id, 'title' => 'X'], 'move_project_stage' => ['projectId' => $project->id, 'from' => 'idea', 'to' => 'development'], 'add_project_comment' => ['projectId' => $project->id, 'body' => 'Hi'], 'add_project_link' => ['projectId' => $project->id, 'url' => 'https://x.test']] as $tool => $input) {
         expect(cardFor($bea, $beta, $tool, $input)['error'])->toBe('forbidden');
     }
+});
+
+test('F2 (walk 1): the project first, then the fields in the fixed order, on the live card and on the stored card read back', function () {
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'member', ['locale' => 'en']);
+    $project = makeProject($acme, ['title' => 'Faro', 'people' => [$ana]]);
+    $h = actingInCompany($ana, $acme);
+    $id = sicalaConversation($h, '/api/v1/company/sicala');
+    sicalaReady()->queue(['blocks' => [['tool' => 'update_project', 'input' => ['projectId' => $project->id, 'language' => 'Spanish', 'logline' => 'A keeper stays.', 'tagline' => 'The light stays on.']]]]);
+
+    $stream = Pest\Laravel\postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Fill in the logline, tagline and language'], $h)->assertOk();
+    $order = ['project', 'tagline', 'logline', 'language'];
+    expect(array_keys((array) (sseEvent($stream, 'tool.proposal')['summary'] ?? [])))->toBe($order);
+
+    app('auth')->forgetGuards();
+    $runs = [];
+    foreach ((array) Pest\Laravel\getJson("/api/v1/company/sicala/conversations/{$id}", $h)->assertOk()->json('data.items') as $item) {
+        array_push($runs, ...(array) data_get($item, 'toolRuns', []));
+    }
+    // Postgres keeps no key order in jsonb: stored, the card comes back logline, project, tagline.
+    expect(array_keys((array) data_get($runs[0] ?? [], 'summary')))->toBe($order);
+});
+
+test('F2: every card label the web knows has its place in the card order', function () {
+    $en = json_decode((string) file_get_contents(base_path('../web/src/i18n/en.json')), true);
+    $labels = array_keys((array) data_get($en, 'sicala.fields'));
+    expect(array_values(array_diff($labels, CardOrder::KEYS)))->toBe([])
+        ->and(CardOrder::sort(['logline' => 'a', 'project' => 'b', 'zeta' => 'z', 'tagline' => 'c', 'document' => 'd']))
+        ->toBe(['project' => 'b', 'document' => 'd', 'tagline' => 'c', 'logline' => 'a', 'zeta' => 'z']);
 });

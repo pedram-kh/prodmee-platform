@@ -17,6 +17,7 @@ use App\Domain\Sicala\Provider\ModelProvider;
 use App\Domain\Sicala\Provider\ProviderFailed;
 use App\Domain\Sicala\Provider\ProviderRequest;
 use App\Domain\Sicala\Provider\ProviderResult;
+use App\Domain\Sicala\Services\CardOrder;
 use App\Domain\Sicala\Services\OpensPage;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolRegistry;
@@ -120,7 +121,7 @@ final class TurnRunner
             array_push($content, ...$documents);
             $content[] = ['type' => 'text', 'text' => $text];
             $message = $this->conversations->addMessage($conversation, MessageRole::User, $content);
-            $this->conversations->addMessage($conversation, MessageRole::Context, $this->context->blocks($scope, $screen, $projectId));
+            $this->conversations->addMessage($conversation, MessageRole::Context, $this->context->blocks($scope, $screen, $projectId, $conversation->id));
             $out->event('message.start', ['conversationId' => $conversation->id, 'messageId' => $message->id]);
 
             $this->loop($scope, $context, $conversation, $key, $out);
@@ -279,7 +280,7 @@ final class TurnRunner
                 return false;
             }
             // C6: the card is rendered once, from the validated arguments, and kept with the run.
-            $summary = $tool->summary($check['arguments'], $context);
+            $summary = CardOrder::sort($tool->summary($check['arguments'], $context));
             $run = $this->runs->record($scope, $conversation, $assistant, $use['id'], $tool->name(), 'write', $check['arguments'], ToolRunStatus::Proposed, summary: $summary);
             $out->event('tool.proposal', ['runId' => $run->id, 'tool' => $tool->name(), 'summary' => (object) $summary]);
 

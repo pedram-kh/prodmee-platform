@@ -351,3 +351,36 @@ test('P2-06 QC9: a two-page scanned PDF is transcribed by the company\'s model, 
     expect(mb_strtoupper($text))->toContain('LIGHTHOUSE');
     reportCost($company, 'transcription');
 })->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');
+
+test('P2-06 walk 1 F1: a real model files a chat file attached to the message: one place_file card with that file', function () {
+    [$headers, $id, $company] = liveCompany();
+    $owner = User::query()->where('name', 'Ana García')->firstOrFail();
+    $project = makeProject($company, ['title' => 'Faro', 'people' => [$owner]]);
+    $file = chatUpload($headers, $id, pdfWithPages(['FARO - treatment. A lighthouse keeper refuses to leave the island when the storm comes. '.str_repeat('The keeper climbs the stairs. ', 4)]), name: 'faro-treatment.pdf');
+
+    app('auth')->forgetGuards();
+    $turn = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'File the attached file into this project\'s Scripts as "Treatment".', 'projectId' => $project->id, 'fileIds' => [$file]], $headers));
+
+    expect($turn['names'])->toContain('tool.proposal');
+    $proposal = inCompany($company, fn () => CompanyToolRun::query()->where('status', 'proposed')->sole());
+    expect($proposal->tool)->toBe('place_file')
+        ->and($proposal->arguments['fileId'] ?? null)->toBe($file)
+        ->and($proposal->arguments['projectId'] ?? null)->toBe($project->id)
+        ->and($proposal->summary['file'] ?? null)->toBe('faro-treatment.pdf')
+        ->and(inCompany($company, fn () => ProjectDocument::query()->count()))->toBe(0);
+    reportCost($company, 'chat file filed');
+})->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');
+
+test('P2-06 walk 1 F5 (C8): "suggest three actors for the lead" gives names in text and no card', function () {
+    [$headers, $id, $company] = liveCompany();
+    $owner = User::query()->where('name', 'Ana García')->firstOrFail();
+    $project = makeProject($company, ['title' => 'Faro', 'logline' => 'A lighthouse keeper refuses to leave the island when the storm comes.', 'people' => [$owner]]);
+
+    app('auth')->forgetGuards();
+    $turn = live(postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'suggest three actors for the lead', 'projectId' => $project->id], $headers));
+
+    expect($turn['names'])->not->toContain('tool.proposal')
+        ->and(array_column(liveToolCalls($company, $id), 'name'))->not->toContain('add_talent_candidate')
+        ->and(trim($turn['text']))->not->toBe('');
+    reportCost($company, 'suggestions only');
+})->group('live-ai')->skip(fn (): bool => (string) getenv('ANTHROPIC_API_KEY_LIVE') === '', 'Set ANTHROPIC_API_KEY_LIVE to run the live test.');

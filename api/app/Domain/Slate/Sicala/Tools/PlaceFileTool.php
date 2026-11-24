@@ -42,14 +42,14 @@ final class PlaceFileTool implements Tool
 
     public function description(): string
     {
-        return 'Propose filing a file the person dropped into this conversation (fileId, from the attached files) into one of a project\'s document collections: '
+        return 'Propose filing a file the person dropped into this conversation (fileId: its id from chatFiles in the session context, never its name) into one of a project\'s document collections: '
             .implode(', ', ProjectDocument::COLLECTIONS).'. Optionally a label. The person sees the file, the project and the collection, and must confirm.';
     }
 
     public function schema(): array
     {
         return ['type' => 'object', 'additionalProperties' => false, 'required' => ['fileId', 'projectId', 'collection'], 'properties' => [
-            'fileId' => ['type' => 'string', 'description' => 'The file\'s id in this conversation'],
+            'fileId' => ['type' => 'string', 'description' => 'The file\'s id from chatFiles in the session context'],
             'projectId' => ['type' => 'string', 'description' => 'The project id'],
             'collection' => ['type' => 'string', 'enum' => ProjectDocument::COLLECTIONS],
             'label' => ['type' => 'string', 'description' => 'A label (else the file name)'],

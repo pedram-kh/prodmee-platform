@@ -136,7 +136,7 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
       <PmInput
         v-model="q"
         type="search"
-        :placeholder="t('slate.filters.search')"
+        :placeholder="t('slate.filters.searchHint')"
         data-test="filter-search"
       />
     </label>

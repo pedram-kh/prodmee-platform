@@ -27,7 +27,7 @@ final class AddTalentCandidateTool extends SlateWriteTool
 
     public function description(): string
     {
-        return 'Propose adding a name to a project\'s talent shortlist: category (director, cast or producer), name, and optionally role and note. It is saved as an AI suggestion to verify, at status Potential. Suggest names only when the person asks for suggestions. The person sees it and must confirm.';
+        return 'Propose adding a name to a project\'s talent shortlist: category (director, cast or producer), name, and optionally role and note. It is saved as an AI suggestion to verify, at status Potential. Call it only when the person asks to add a name to the shortlist; when they ask for suggestions, give the names in your answer and do not call this tool. The person sees it and must confirm.';
     }
 
     public function schema(): array

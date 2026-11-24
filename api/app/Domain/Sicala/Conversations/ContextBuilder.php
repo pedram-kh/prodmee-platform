@@ -17,10 +17,10 @@ use App\Domain\Tenancy\Services\Companies;
  */
 final class ContextBuilder
 {
-    public function __construct(private readonly Accounts $accounts, private readonly Companies $companies, private readonly CurrentProject $projects) {}
+    public function __construct(private readonly Accounts $accounts, private readonly Companies $companies, private readonly CurrentProject $projects, private readonly ChatFiles $chatFiles) {}
 
     /** @return list<array<string, mixed>> the context message's content blocks */
-    public function blocks(Scope $scope, ?string $screen, ?string $projectId = null): array
+    public function blocks(Scope $scope, ?string $screen, ?string $projectId = null, ?string $conversationId = null): array
     {
         $account = $this->accounts->findById($scope->userId);
         $companies = $this->companies->membershipsOf($scope->userId);
@@ -39,6 +39,10 @@ final class ContextBuilder
             'screen' => $screen,
             // P2-01 (D8): the project on screen, only in a company and only if the person sees it.
             'currentProject' => $scope->isCompany() ? $this->projects->summary($projectId) : null,
+            // P2-06 walk 1 (F1): on every turn, the files dropped into this conversation and not yet
+            // filed, name and id only (their content comes with the message they were attached to).
+            // place_file takes this id as fileId.
+            'chatFiles' => $scope->isCompany() && $conversationId !== null ? $this->chatFiles->unfiled($conversationId) : [],
             'today' => now()->utc()->toDateString(),
         ];
 

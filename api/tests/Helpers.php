@@ -475,3 +475,22 @@ function makePartnership(Project $project, Company $partner, string $access = 'r
 
     return $row;
 }
+
+/**
+ * P2-06: upload $bytes into a company Sícala conversation through the routes; the file's id.
+ *
+ * @param  array<string, string>  $h
+ */
+function chatUpload(array $h, string $conversation, string $bytes, string $type = 'application/pdf', string $name = 'notes.pdf'): string
+{
+    app('auth')->forgetGuards();
+    $ticket = Pest\Laravel\postJson("/api/v1/company/sicala/conversations/{$conversation}/files", ['contentType' => $type, 'sizeBytes' => strlen($bytes), 'name' => $name], $h)->assertCreated();
+    /** @var array<string, string> $fields */
+    $fields = $ticket->json('data.fields');
+    expect(postUploadForm(jsonString($ticket, 'data.url'), $fields, $bytes, $type))->toBe(204);
+    app('auth')->forgetGuards();
+    $id = jsonString($ticket, 'data.id');
+    Pest\Laravel\postJson("/api/v1/company/sicala/conversations/{$conversation}/files/{$id}/confirm", [], $h)->assertStatus(202);
+
+    return $id;
+}
