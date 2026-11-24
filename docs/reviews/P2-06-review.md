@@ -1,6 +1,6 @@
 # P2-06 Sícala's Slate tools and whole-document reading — review
 
-Status: **Closed — approved** (walk passed; live-ai 14 of 14 at `2b08634`, Pedram 2026-11-24; push cleared by Claude; CI at the pushed commit decides) · 2026-11-24 · Board 19 of 19 at `f7998c5` · Drafted by Claude Code ·
+Status: **Closed — approved** (walk passed; live-ai 14 of 14 at `2b08634`, Pedram 2026-11-24; push cleared by Claude, Pedram's go; CI green at `fd2664a`) · 2026-11-24 · Board 19 of 19 at `f7998c5` · Drafted by Claude Code ·
 Branch `chunk/p2-06-sicala` (from `74fd541`, the P2-05 close), **not pushed**.
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`sicala_conversation_files`);
@@ -413,6 +413,18 @@ project first (F2), the `90-sicala-update-card` images. The rest:
 covers (C), sales and depth tools (D), open a page (O), phone and languages (P), and **the live-ai
 run, once, at the end (D-R4)**. Sample files named there (`long-script.pdf`, `scanned.pdf`,
 `protected.pdf`, a deck of your own).
+
+## CI
+
+- Pushed `fd2664a` "P2-06: close": **green**, all five jobs:
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/45363735354
+  - e2e 12 min 34 s (09:17:14–09:29:48)
+  - image 5 min 56 s (09:17:14–09:23:10)
+  - api 3 min 21 s (09:17:14–09:20:35)
+  - web 2 min 42 s (09:17:15–09:19:57)
+  - contract 1 min 46 s (09:17:14–09:19:00)
+- This close commit ("P2-06: CI green and close") is docs only; `main` is fast-forwarded to it after
+  CI is green at it (TD-008).
 
 ## For clearance
 

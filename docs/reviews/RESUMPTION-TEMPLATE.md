@@ -18,18 +18,19 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-24 (P2-06 closed — approved; push cleared; CI and `main` next)
-- Active phase: **2 — Slate**, all six chunks built; closes with P2-06's CI and `main` (TD-008).
-  `main` = `origin/main` = `74fd541` until then.
+### Close — 2026-11-24 (P2-06 closed; CI green; `main` next)
+- Active phase: **2 — Slate, closed** (all six chunks landed). `main` is fast-forwarded to "P2-06: CI
+  green and close" after CI is green at it (TD-008); `74fd541` before.
 - **P2-06** on `chunk/p2-06-sicala`: C-S1–C-S8; walk 1 and its fixes (`773778b`); live-ai run 1
   (12/2) diagnosed (`7a88ba1`); the depth e2e race (`1f616bd`); run 2's L1–L4 (`f7998c5`); the whole
   live-ai group at `2b08634`: **14 passed (117 assertions), 38.5 s, 35 calls, US$0.00724** (Pedram,
   2026-11-24). Board 19 of
-  19 at `f7998c5`; break-reverts 18. Then "P2-06: close" (this, docs only).
-- Review (`P2-06-review.md`): "Closed — approved"; change log "Landed (CI pending at the pushed
-  commit)".
+  19 at `f7998c5`; break-reverts 18. "P2-06: close" `fd2664a`, pushed: **CI green**, all five jobs
+  (https://github.com/pedram-kh/prodmee-platform/actions/runs/45363735354; e2e 12 min 34 s). Then
+  "P2-06: CI green and close" (this, docs only).
+- Review (`P2-06-review.md`): "Closed — approved", CI green at `fd2664a`; change log "Landed".
 - Open threads:
-  - Pedram's go; push; CI's five jobs at the pushed commit; `main` fast-forwarded; the run URL.
+  - CI at "P2-06: CI green and close"; then `main` fast-forwarded to it and pushed.
   - TD-070: both language orders, at the first commit of the next run.
   - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
   - Tech debt TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-070; the Staging phase's rows.

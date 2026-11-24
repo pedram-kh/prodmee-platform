@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P2-06 — Sícala's Slate tools and whole-document reading — Landed (CI pending at the pushed commit)
+### P2-06 — Sícala's Slate tools and whole-document reading — Landed
 - Why: Sícala proposes the changes people ask for on Slate (each a card they confirm), reads whole
   PDFs as text when it can, says what reading costs, and transcribes scans on request.
 - What:
@@ -38,7 +38,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   ran off the page, L2 not the script's project (test faults), L3 the files list read as what Sícala
   can read (`filesToFile`), L4 no scan badge or Transcribe on decks (Pedram's ruling); fixed in
   `f7998c5`. The whole live-ai group at `2b08634`: 14 passed (117 assertions), 38.5 s (Pedram,
-  2026-11-24; 35 calls, US$0.00724 on Haiku 5.5); TD-069 closed. Closed — approved; push cleared by Claude.
+  2026-11-24; 35 calls, US$0.00724 on Haiku 5.5); TD-069 closed. Closed — approved; push cleared by Claude; CI green at `fd2664a`
+  (https://github.com/pedram-kh/prodmee-platform/actions/runs/45363735354); `main` fast-forwarded to
+  the close commit after CI is green at it (TD-008).
 - Review: `P2-06-review.md`. Gate board 19 of 19 at `f7998c5`; break-reverts 18 (C1–C18, all fail).
 - Built on `74fd541` (`main`, fast-forwarded after CI was green at it: https://github.com/pedram-kh/prodmee-platform/actions/runs/44662904023).
 
