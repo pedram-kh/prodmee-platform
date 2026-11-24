@@ -283,6 +283,10 @@ test("an external and a read partner see exactly their audience's depth (D-B1)",
   await shotOf(theirs.getByTestId('shortlist-cast'), info, '76-shortlist-read-partner')
   // The same at phone width (375 px): the row wraps, nothing scrolls sideways.
   await theirs.setViewportSize({ width: 375, height: 812 })
+  // The shell and the project page switch to their phone layout on the media query's change event
+  // (useIsPhone), a render after the resize: measure once the phone shell is there (P2-06 board at
+  // 7a88ba1: the one-pager was still 520 px wide when measured at once).
+  await expect(theirs.getByTestId('menu-button')).toBeVisible()
   await expectCompactShortlist(theirs, true)
   await shotOf(theirs.getByTestId('shortlist-cast'), info, '76-shortlist-read-partner-375')
   await theirChecks.assertClean()
