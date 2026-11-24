@@ -1,13 +1,4 @@
 {
   "description": "Production npm advisories accepted for a time (P2-03, Pedram's ruling 2026-11-17, TD-006). scripts/audit-check.ts fails on any advisory not listed here, and on a listed one past its reviewBy date; it prints each exception it applies. Remove an entry once a fixed version is installed.",
-  "exceptions": [
-    {
-      "id": "GHSA-fc5q-39xc-vjpf",
-      "package": "picomatch",
-      "reason": "ReDoS through single-branch repeated extglobs, picomatch <= 4.0.7. No fixed version is published (4.0.7 is the latest, checked 2026-11-17). npm's only proposed fix is a breaking downgrade of vue-router to 4.6.5 (ruled out).",
-      "evidence": "Build and test time only, matching patterns from this repository's own configuration, never from user input: vite 8.3.8 (vite.config.ts, the source tree), vitest 4.1.12 (vitest.config.ts include/exclude), stylelint 18.0.0 (the package.json lint glob), vue-tsc 3.3.14 (tsconfig include/exclude), and vue-router 5.5.0's unplugin/unplugin-utils file-routing plugin, which this app does not use (vite.config.ts has no vue-router/vite plugin). Not in the production bundle: after npm run build, the 111 files of web/dist (96 .js, .css and .html, no source maps) contain no 'picomatch', 'unplugin', 'extglob' or picomatch's own identifiers (POSIX_REGEX_SOURCE, extglobChars, makeRe, isMatch); vue-router's browser entry (dist/vue-router.js) imports neither. See P2-03-review.md, 'Audit exception'.",
-      "added": "2026-11-17",
-      "reviewBy": "2026-12-01"
-    }
-  ]
+  "exceptions": []
 }

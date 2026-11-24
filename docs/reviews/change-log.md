@@ -24,9 +24,17 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
     on the active nav fill), no size below 10.5px, spacing on the 4px scale. TD-071 (the light
     theme).
 - Translation and API-shape diffs: none.
-- Known, until the components are restyled: every medium button is 42.9 px high, not 40 (its
-  padding, label size and line height now add up past its 40 px minimum), so `sales-share.spec.ts`
-  "Clear the same height" fails by 2.89 px; reported, the test unchanged.
+- **Part 2 rulings (this commit's follow-up):** the new values made every medium button 42.9 px and
+  one-line inputs and selects 46 px (padding plus the label's line past the 40 px minimum), so
+  `sales-share.spec.ts` "Clear the same height" failed by 2.89 px. Fixed in the component, the test
+  unchanged: `PmButton` and the one-line controls (`control.css`) take their height from the control
+  tokens (40; small 32, `--control-h-sm` 30 → 32) with no vertical padding; icon-only buttons stay
+  square; every control in the filter rows measured 40.0 px. TD-006: the picomatch exception removed
+  (GitHub withdrew GHSA-fc5q-39xc-vjpf on 2026-11-18). DESIGN-SYSTEM.md v1.1, corrected to the app
+  (Rule 0): the sidebar head keeps the company's logo or name; Auto-fill stays on the Edit page; the
+  shared-project panel on the People and partners tab (an approved move); phone navigation stays a
+  drawer; the top bar keeps today's content (no search, TD-072; no theme toggle, TD-071); one
+  breakpoint, 760 px.
 - Screenshots: `docs/reviews/CH-001-screenshots/` (board, project page, Projects list, Team, Sales,
   the Sícala panel; desktop EN and phone ES).
 - Built on `39f085e` (`main`, phase 2 closed).

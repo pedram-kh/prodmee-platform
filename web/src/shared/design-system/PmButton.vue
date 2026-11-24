@@ -71,8 +71,12 @@ const classes = computed(() => [
   align-items: center;
   justify-content: center;
   gap: var(--sp-3);
+  /*
+   * CH-001: the height comes from the control tokens (40, small 32), not from padding plus the
+   * label's line, so a button is as high as the inputs beside it; the label is centred.
+   */
   min-height: var(--control-h);
-  padding: var(--sp-4) var(--sp-6);
+  padding: 0 var(--sp-6);
   border: var(--hairline) solid var(--border2);
   border-radius: var(--r);
   background: transparent;
@@ -125,14 +129,15 @@ const classes = computed(() => [
 }
 .pm-button--sm {
   min-height: var(--control-h-sm);
-  padding: var(--sp-2) var(--sp-4);
+  padding: 0 var(--sp-4);
 }
+/* Icon-only buttons stay square: as wide as they are high. */
 .pm-button--icon-only {
-  padding: var(--sp-3);
+  padding: 0;
   min-width: var(--control-h);
 }
 .pm-button--sm.pm-button--icon-only {
   min-width: var(--control-h-sm);
-  padding: var(--sp-2);
+  padding: 0;
 }
 </style>

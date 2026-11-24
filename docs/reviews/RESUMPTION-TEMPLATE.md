@@ -27,15 +27,10 @@ to `resumption-history.md`._
 - Open threads:
   - Pedram looks at the screenshots (`docs/reviews/CH-001-screenshots/`); then the next parts
     (components, the shell, the board card, the project page's tabs), each after his look.
-  - Medium buttons are 42.9 px high until PmButton is restyled; `sales-share.spec.ts` "Clear the
-    same height" fails until then (reported, not edited).
-  - Questions on the document (Rule 0): the sidebar head shows the company's own logo today; the
-    project page's "Auto-fill from documents" lives on the Edit page today; the shared-project panel
-    and "Leave co-production" have no tab yet; the top bar's search, bottom tabs on phones and the
-    theme toggle are not built.
-  - TD-006: the picomatch advisory was withdrawn (2026-11-18); the audit gate says the exception is
-    no longer needed; removing it is proposed, not done.
-  - Tech debt TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071; the Staging phase's rows.
+  - Part 2's rulings done: buttons and one-line controls 40 px from the control tokens; TD-006's
+    picomatch exception removed; DESIGN-SYSTEM.md v1.1 corrected to the app.
+  - Tech debt TD-006 (moderate dev advisories), TD-054–TD-056, TD-058, TD-060, TD-062–TD-068,
+    TD-071, TD-072; the Staging phase's rows.
 - Owed deploy steps: none (no environment yet).
 
 ### Previous close — 2026-11-24 (P2-06 closed; CI green; `main` next)

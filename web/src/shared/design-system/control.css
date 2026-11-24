@@ -10,6 +10,14 @@
   font-size: var(--fs-input);
   transition: border-color var(--t-fast);
 }
+/*
+ * CH-001: a one-line control (an input or a select) is as high as a button, 40 px: no vertical
+ * padding, the text centred. A textarea keeps its padding.
+ */
+input.pm-control,
+select.pm-control {
+  padding-block: 0;
+}
 .pm-control::placeholder {
   color: var(--text3);
 }

@@ -1,6 +1,6 @@
 # Prodmee design system
 
-Status: v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The look of every Prodmee screen. Adopted by Pedram on 2026-11-24 from the Catalyst design system, with Prodmee's red as the one accent and Prodmee's logo. Tokens are CSS custom properties in `web/src/shared/design-system/tokens.css`; components are the `Pm*` components. The two reference screens are kept in `docs/design/` (`board.png` and `project-page.png`, added by Pedram); they show layout and style only, and the names, numbers and texts in them are sample content.
 
@@ -230,7 +230,7 @@ Designed at 1600 wide.
 | Dialog | 640 default, 880 wide |
 | Side drawer | 480 detail, 640 editing |
 
-**Responsive:** sidebar collapses to a drawer on narrow widths. Below tablet width the primary navigation moves to bottom tabs (5 items at most, the rest under "More"). Card grids drop to 3, 2, then 1 column. The right panel stacks under the main column.
+**Responsive:** one breakpoint, 760 px, as today (`@media (max-width: 760px)`, checked by `tokens.spec.ts`). At phone width the sidebar becomes a drawer opened from the top bar's menu button, as today; the navigation stays in it. Card grids drop to fewer columns and the right panel stacks under the main column at that one breakpoint. (Corrected to the app, CH-001: no tablet width, no bottom tabs.)
 
 ### Page patterns
 
@@ -291,7 +291,7 @@ Small, fully rounded or radius 6, Chip text style, `bg-surface-raised` fill or a
 
 ### Top bar
 
-Search (360 wide) on the left. Notification bell with a red count badge and the avatar menu on the right. Theme toggle and sign-out live in the avatar menu.
+Keeps today's content: on phones the menu button that opens the drawer; the page's own header (its title, count and actions); the notification bell with its red count badge on the right. The account menu (with sign-out) stays in the sidebar, as today. No global search: it is a feature, not a restyle (TD-072, when Pedram asks). No theme toggle while only the dark theme is built (TD-071). (Corrected to the app, CH-001.)
 
 ### Tabs
 
@@ -370,7 +370,7 @@ Nothing longer than 250ms. Motion is functional only. Respect `prefers-reduced-m
 
 ### Logo
 
-The Prodmee logo (`web/src/assets/prodmee-mark.png`, white wordmark on the red mark) sits at the top of the sidebar, 150 wide. "Powered by Prodmee" stays where it is today. A company's own name and role stay in the company switcher under the logo.
+The sidebar's head shows the company's own logo, or its name when it has none, as today (P1-07); with no company, Prodmee's logo (`web/src/assets/prodmee-mark.png`). "Powered by Prodmee", with the Prodmee logo, stays at the bottom of the sidebar, as today. The company switcher and the person stay under the head. (Corrected to the app, CH-001, Pedram: A.)
 
 ### Project card (board, lists)
 
@@ -394,9 +394,10 @@ Page header (Display title, a caption line with the count, "New project" as the 
 
 The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
 
-- **Action row:** Back to board, Auto-fill from documents, Edit, Archive (or Restore), and "Share with client" as the one primary button; each shown to the same people as today.
+- **Action row:** Back to board, Edit, Archive (or Restore), and "Share with client" as the one primary button; each shown to the same people as today. "Auto-fill from documents" stays on the Edit page, as today (corrected to the app, CH-001).
 - **Header card:** the cover as a large image with the format, genre and co-production line, the title (Display) and the stage pill on it; under it the eight-stage bar, the current stage marked in the accent.
 - **Tabs** (underline style, counts where a list has items): Overview, People and partners, Documents, Budget, Talent, Pre-production, Production, Post-production, Delivery, Distribution. A tab is shown only to those who see that section today.
+- **People and partners:** the project's people and its partner companies, and, on a project another company shares with yours, the shared-project panel ("Shared by …", your own people on it, Leave co-production) at the top of this tab.
 - **Overview:** main column with the hook (tagline and logline), Concept, Why now, References, Cast and participants, Packaging, Internal notes (marked Internal), Comments with the comment box; a 360 right panel with Details, Production checklist and Links.
 
 ## 12. Approved moves
@@ -406,6 +407,7 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | Date | Move |
 | --- | --- |
 | 2026-11-24 | The project page's sections go behind tabs (section 11). Checklist, links and comments are on the Overview tab |
+| 2026-11-24 | The shared-project panel ("Shared by …", Leave co-production) goes on the People and partners tab (CH-001) |
 
 ---
 
@@ -438,7 +440,7 @@ A11y:        WCAG 2.1 AA
 `web/src/shared/design-system/tokens.css` keeps its token names (the components use them) and takes
 the dark values of this document (CH-001, part 2). Tokens not listed here (layer order, motion,
 sizes such as the sidebar's width, the top bar's height and the avatars, the Sícala orb, the board's
-column widths) are unchanged in part 2; the shell and component parts change the sizes they own.
+column widths) are unchanged in part 2, except the control heights; the shell and component parts change the sizes they own.
 
 | Token | Old value | New value | Design-system token |
 | --- | --- | --- | --- |
@@ -534,6 +536,9 @@ column widths) are unchanged in part 2; the shell and component parts change the
 | `--sp-8` | `30px` | `32px` | space-8 |
 | `--sp-9` | `48px` | `48px` | space-12 |
 | `--sp-10` | `90px` | `64px` | space-16 (the largest step) |
+| **Sizes** | | | |
+| `--control-h` | `40px` | `40px` | button and input height (Md 40) |
+| `--control-h-sm` | `30px` | `32px` | button and input height (Sm 32) |
 
 Every text pair is checked for WCAG AA by `web/src/shared/design-system/tokens.spec.ts`: each text
 colour on `--bg`, `--surface`, `--card`, `--card2` and `--bg-topbar`, white on the accent and on its

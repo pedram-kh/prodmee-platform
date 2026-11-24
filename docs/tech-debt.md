@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -9,7 +9,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | ID | Title | Status | Trigger |
 |---|---|---|---|
 | TD-004 | Health route rate limit | open | Staging phase (A14; before phase 5 at the latest) |
-| TD-006 | npm advisories: moderate ones in web dev tooling; GHSA-fc5q-39xc-vjpf (picomatch, high) accepted as an exception until 2026-12-01 | open | A fixed picomatch is published or 2026-12-01, whichever is first; a cleared dependency update; another high or critical advisory |
+| TD-006 | npm advisories: moderate ones in web dev tooling (the picomatch exception removed 2026-11-24: the advisory was withdrawn) | open | A cleared dependency update; a high or critical advisory |
 | TD-007 | Real S3 bucket CORS rule not yet set or proven | open | Staging phase (A14; before phase 5 at the latest) |
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
 | TD-009 | No vulnerability scan of the API image | open | Staging phase (A14; before phase 5 at the latest), before the first deploy |
@@ -54,6 +54,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-067 | The poppler version pinned in the image can vanish from Debian's mirror | open | The image build fails on the pin, or the next base-image update |
 | TD-068 | Sícala cannot search the web | open | Phase 4, Content marketplace |
 | TD-071 | Only the dark theme is built | open | Pedram asks for the light theme |
+| TD-072 | No global search in the top bar | open | Pedram asks for it |
 
 ## Entry template
 
@@ -136,6 +137,12 @@ a ritual that was skipped, named.
   update the affected packages with a cleared dependency change.
 - Owner: Claude Code
 - Status: open
+- **Picomatch exception removed 2026-11-24 (CH-001):** GitHub withdrew GHSA-fc5q-39xc-vjpf on
+  2026-11-18 (`withdrawn_at` 2026-11-18T15:38:56Z, last updated 2026-11-19); `npm audit` no longer
+  reports it, and `npm run audit:check` said the exception was no longer needed. No fixed picomatch
+  is published (4.0.7 is still the latest, 2026-08-24), none is needed now. The entry is removed from
+  `web/audit-exceptions.json`, which lists no exceptions; `npm run audit:check` passes without it.
+  The row stays open for the moderate advisories in dev tooling (triggers above).
 
 ### TD-007 — Real S3 bucket CORS rule not yet set or proven
 - Where: P0-03 Terraform (the files bucket), `api/tests/Feature/StorageContractTest.php`
@@ -776,5 +783,18 @@ a ritual that was skipped, named.
 - Resolution: the light block from DESIGN-SYSTEM.md §2.2, the choice in the avatar menu (binary,
   dark on first visit, persisted and applied before first paint), AA checked in tokens.spec.ts for
   the light pairs.
+- Owner: Claude Code
+- Status: open
+
+### TD-072 — No global search in the top bar
+- Where: the app shell's top bar (`web/src/shared/layout/AppShell.vue`); no search endpoint.
+- What we accepted: 2026-11-24, CH-001 (Claude, with Pedram's approval): the design system's
+  reference screens show a search box ("Search projects, people, documents"); a global search is a
+  feature (an API route, its permissions per audience), not a restyle.
+- Risk: none; each list keeps its own filter and search.
+- Mitigation today: the board and the Projects list search titles and loglines; Team, Sales and the
+  documents have their own lists.
+- Triggered by: Pedram asks for it.
+- Resolution: a Mode A chunk: what it searches, for which audience, the route, the top bar's box.
 - Owner: Claude Code
 - Status: open
