@@ -40,7 +40,8 @@ function sources(dir: string, out: string[] = []): string[] {
   return out
 }
 
-const BACKGROUNDS = ['--bg', '--surface', '--card', '--card2']
+// CH-001: the design system's dark surfaces (docs/DESIGN-SYSTEM.md, Token map).
+const BACKGROUNDS = ['--bg', '--surface', '--card', '--card2', '--bg-topbar']
 // Every token used as text colour, and the AA ratio it needs (4.5:1 normal text).
 const TEXT = [
   '--text',
@@ -51,6 +52,8 @@ const TEXT = [
   '--info-text',
   '--warn',
   '--danger-text',
+  '--suggested-text',
+  '--status-neutral',
 ]
 
 describe('design tokens', () => {
@@ -63,25 +66,62 @@ describe('design tokens', () => {
         if (ratio < 4.5) failures.push(`${fg} on ${bg}: ${ratio.toFixed(2)}`)
       }
     }
-    // Text on the red button, and on its hover colour.
+    // White on the accent (the primary button), and on its hover colour.
     for (const bg of ['--red', '--red2']) {
       const ratio = contrast(t.get('--on-red') as string, t.get(bg) as string)
       if (ratio < 4.5) failures.push(`--on-red on ${bg}: ${ratio.toFixed(2)}`)
     }
+    // The accent as text on the active nav item's fill (accent-subtle).
+    for (const fg of ['--red-text', '--text']) {
+      const ratio = contrast(t.get(fg) as string, t.get('--red-glow2') as string)
+      if (ratio < 4.5) failures.push(`${fg} on --red-glow2: ${ratio.toFixed(2)}`)
+    }
     expect(failures).toEqual([])
   })
 
-  it('the prototype values are kept except the two lifted for contrast (P5)', () => {
+  it("the design system's dark values (CH-001): surfaces, white on the accent, the accent as text", () => {
     const t = tokens()
     expect([
       t.get('--bg'),
       t.get('--surface'),
       t.get('--card'),
       t.get('--card2'),
-      t.get('--red'),
-    ]).toEqual(['#0b0d12', '#11151d', '#181e2a', '#232a39', '#d23b35'])
-    expect(t.get('--text3')).toBe('#8a919e')
-    expect(t.get('--red-text')).toBe('#de706c')
+      t.get('--bg-topbar'),
+      t.get('--border'),
+      t.get('--border2'),
+    ]).toEqual(['#0b0b0c', '#151516', '#1b1b1d', '#232326', '#18181a', '#2e2e33', '#3a3a40'])
+    expect([t.get('--red'), t.get('--on-red'), t.get('--red-text'), t.get('--red-glow2')]).toEqual([
+      '#d23b35',
+      '#fff',
+      '#e5736e',
+      '#3a1917',
+    ])
+    expect([t.get('--text'), t.get('--text2'), t.get('--text3')]).toEqual([
+      '#ededed',
+      '#a0a0a8',
+      '#8a8a92',
+    ])
+  })
+
+  it('no font size below 10.5px; every spacing step is on the 4px scale (CH-001)', () => {
+    const t = tokens()
+    const small = [...t].filter(([k, v]) => k.startsWith('--fs-') && parseFloat(v) < 10.5)
+    expect(small).toEqual([])
+    const scale = [
+      '0',
+      '4px',
+      '8px',
+      '12px',
+      '16px',
+      '20px',
+      '24px',
+      '32px',
+      '40px',
+      '48px',
+      '64px',
+    ]
+    const off = [...t].filter(([k, v]) => /^--sp-\d+$/.test(k) && !scale.includes(v))
+    expect(off).toEqual([])
   })
 
   it('every var(--…) used in the app is defined in tokens.css', () => {

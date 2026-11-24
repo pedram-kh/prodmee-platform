@@ -430,3 +430,111 @@ Motion:      150ms state, 200ms overlays, no page transitions
 Themes:      dark only for now; light later
 A11y:        WCAG 2.1 AA
 ```
+
+---
+
+## 14. Token map
+
+`web/src/shared/design-system/tokens.css` keeps its token names (the components use them) and takes
+the dark values of this document (CH-001, part 2). Tokens not listed here (layer order, motion,
+sizes such as the sidebar's width, the top bar's height and the avatars, the Sícala orb, the board's
+column widths) are unchanged in part 2; the shell and component parts change the sizes they own.
+
+| Token | Old value | New value | Design-system token |
+| --- | --- | --- | --- |
+| **Colour: surfaces** | | | |
+| `--bg` | `#0b0d12` | `#0b0b0c` | bg-canvas |
+| `--surface` | `#11151d` | `#151516` | bg-sidebar (the shell; today also the project page's panels, which become bg-surface when restyled) |
+| `--card` | `#181e2a` | `#1b1b1d` | bg-surface (cards, tables, panels) |
+| `--card2` | `#232a39` | `#232326` | bg-surface-raised (menus, dialogs, hover rows, today's control fill) |
+| `--bg-topbar` | `(new)` | `#18181a` | bg-topbar (new; the shell part uses it) |
+| `--border` | `#232a39` | `#2e2e33` | border-default |
+| `--border2` | `#2e3645` | `#3a3a40` | border-strong |
+| `--scrim` | `rgb(5 12 22 / 82%)` | `rgb(11 11 12 / 82%)` | none in the system (the overlay backdrop, now neutral) |
+| **Colour: accent** | | | |
+| `--red` | `#d23b35` | `#d23b35` | accent (unchanged) |
+| `--red2` | `#b02f2a` | `#b02f2a` | none in the system (the accent's hover; white on it 6.39:1) |
+| `--red-glow` | `rgb(210 59 53 / 10%)` | `rgb(210 59 53 / 8%)` | the applied filter chip's tint (accent at 8 %) |
+| `--red-glow2` | `rgb(210 59 53 / 18%)` | `#3a1917` | accent-subtle (active nav item, selected row) |
+| `--red-line` | `rgb(210 59 53 / 30%)` | `#d23b35` | the accent as a border (active nav item, applied chip) |
+| `--red-text` | `#de706c` | `#e5736e` | accent-text |
+| `--on-red` | `#fff` | `#fff` | text-on-accent |
+| **Colour: text** | | | |
+| `--white` | `#fff` | `#fff` | text-inverse |
+| `--text` | `#eff2f7` | `#ededed` | text-primary |
+| `--text2` | `#9aa5b8` | `#a0a0a8` | text-secondary |
+| `--text3` | `#8a919e` | `#8a8a92` | text-tertiary |
+| **Colour: status** | | | |
+| `--ok` | `#4dcc88` | `#34c77b` | status-success (fill, dot and text) |
+| `--ok-glow` | `rgb(77 204 136 / 14%)` | `rgb(52 199 123 / 15%)` | status-success at 15 % (pill tint) |
+| `--ok-line` | `rgb(77 204 136 / 40%)` | `#34c77b` | status-success as a border (banner) |
+| `--info` | `#5599dd` | `#4c8dff` | status-info |
+| `--info-text` | `#7fb3e8` | `#70a4ff` | status-info-text |
+| `--info-glow` | `rgb(85 153 221 / 16%)` | `rgb(76 141 255 / 15%)` | status-info at 15 % |
+| `--info-line` | `rgb(85 153 221 / 42%)` | `#4c8dff` | status-info as a border |
+| `--warn` | `#d98a44` | `#f5a524` | status-warning (fill and text) |
+| `--warn-glow` | `rgb(217 138 68 / 16%)` | `rgb(245 165 36 / 15%)` | status-warning at 15 % |
+| `--warn-line` | `rgb(217 138 68 / 42%)` | `#f5a524` | status-warning as a border |
+| `--danger` | `#e0524f` | `#f0506e` | status-danger |
+| `--danger-text` | `#ec7a77` | `#f3738b` | status-danger-text |
+| `--danger-glow` | `rgb(224 82 79 / 14%)` | `rgb(240 80 110 / 15%)` | status-danger at 15 % |
+| `--suggested` | `#8b5cf6` | `#8b6cff` | status-ai (machine-generated content) |
+| `--suggested-text` | `#a78bfa` | `#a289ff` | status-ai-text |
+| `--suggested-glow` | `rgb(139 92 246 / 28%)` | `rgb(139 108 255 / 28%)` | status-ai, the suggested field's glow |
+| `--status-neutral` | `(new)` | `#a0a0a8` | status-neutral (fill, dot and text) |
+| `--status-neutral-glow` | `(new)` | `rgb(160 160 168 / 15%)` | status-neutral at 15 % |
+| **Colour: stages (pill dots)** | | | |
+| `--stage-idea` | `#6b8299` | `#a0a0a8` | idea = neutral |
+| `--stage-development` | `#5599dd` | `#4c8dff` | development = info |
+| `--stage-packaging` | `#ccbb44` | `#8b6cff` | packaging = ai violet |
+| `--stage-financing` | `#d98a44` | `#f5a524` | financing = warning |
+| `--stage-preproduction` | `#8a86e0` | `#f472b6` | pre-production = pink |
+| `--stage-production` | `#3fb6c9` | `#3ecf9e` | production = teal |
+| `--stage-postproduction` | `#46c0a0` | `#34c77b` | post-production = success |
+| `--stage-delivered` | `#5fcf6f` | `#34c77b` | delivered = success |
+| **Radius** | | | |
+| `--r` | `6px` | `8px` | radius-lg (buttons, inputs, selects, nav items; today also PmCard, 10 when restyled) |
+| `--r-sm` | `4px` | `4px` | radius-sm (checkbox) |
+| `--r-md` | `8px` | `8px` | radius-lg |
+| `--r-lg` | `10px` | `10px` | radius-xl (cards, banners, panels, menus, dialogs) |
+| `--r-xl` | `(new)` | `12px` | radius-2xl (large containers, bottom sheets) |
+| `--r-pill` | `999px` | `999px` | radius-full |
+| **Shadows** | | | |
+| `--shadow-pop` | `0 16px 40px -12px rgb(0 0 0 / 70%)` | `0 12px 32px #0000008c` | shadow-overlay (menus, popovers, the Sícala launcher) |
+| `--shadow-dialog` | `0 18px 50px rgb(0 0 0 / 45%)` | `0 12px 32px #0000008c` | shadow-overlay (dialogs, the drawer, the Sícala panel) |
+| `--shadow-toast` | `0 14px 40px rgb(0 0 0 / 50%)` | `0 12px 32px #0000008c` | shadow-overlay (toasts) |
+| `--shadow-btn` | `0 4px 14px rgb(0 0 0 / 35%)` | `none` | no shadow on buttons (unused today) |
+| **Type** | | | |
+| `--fs-label` | `9px` | `11px` | Overline (uppercase section labels) |
+| `--fs-2xs` | `10px` | `10.5px` | Chip |
+| `--fs-xs` | `11px` | `12px` | Caption |
+| `--fs-sm` | `12px` | `13px` | Body small |
+| `--fs-md` | `13px` | `14px` | Body (the body text size) |
+| `--fs-input` | `14px` | `14px` | Body (inputs) |
+| `--fs-input-phone` | `16px` | `16px` | none: phones keep 16 in inputs, so iOS does not zoom |
+| `--fs-lg` | `16px` | `15px` | H4 (panel and group titles; today also the page title) |
+| `--fs-xl` | `20px` | `18px` | H3 |
+| `--fs-2xl` | `22px` | `22px` | H2 |
+| `--fs-h1` | `(new)` | `26px` | H1 |
+| `--fs-display` | `(new)` | `28px` | Display (page title, when the header is restyled) |
+| `--fw-heavy` | `800` | `700` | the heaviest weight the system uses |
+| `--lh-tight` | `1.2` | `1.3` | headings (28/36, 22/28, 18/24) |
+| `--lh-body` | `1.5` | `1.43` | Body 14/20 |
+| `--ls-label` | `1.5px` | `0.6px` | Overline tracking |
+| `--ls-wide` | `2px` | `0.6px` | Overline tracking |
+| `--ls-chip` | `(new)` | `0.4px` | Chip tracking |
+| **Spacing (the 4px scale, nearest step)** | | | |
+| `--sp-1` | `4px` | `4px` | space-1 |
+| `--sp-2` | `6px` | `8px` | space-2 (6 is as near 4 as 8; 8 chosen) |
+| `--sp-3` | `8px` | `8px` | space-2 |
+| `--sp-4` | `11px` | `12px` | space-3 |
+| `--sp-5` | `14px` | `16px` | space-4 (14 is as near 12 as 16; 16 chosen) |
+| `--sp-6` | `18px` | `20px` | space-5 (18 is as near 16 as 20; 20 chosen, the card padding) |
+| `--sp-7` | `24px` | `24px` | space-6 |
+| `--sp-8` | `30px` | `32px` | space-8 |
+| `--sp-9` | `48px` | `48px` | space-12 |
+| `--sp-10` | `90px` | `64px` | space-16 (the largest step) |
+
+Every text pair is checked for WCAG AA by `web/src/shared/design-system/tokens.spec.ts`: each text
+colour on `--bg`, `--surface`, `--card`, `--card2` and `--bg-topbar`, white on the accent and on its
+hover, and `--red-text` on `--red-glow2` (the active nav item).

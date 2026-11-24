@@ -1,8 +1,9 @@
 /*
  * Prodmee design tokens — the ONE file with raw values (P1-03, D3). Everything else uses var(--…)
- * (Stylelint: stylelint-declaration-strict-value). Source: the vJul23 prototype's :root
- * (docs/reference/…vJul23l.html:9-15) and its recurring values; gaps filled from the old
- * platform's style.css (inventory I2). Two text colours are lifted to meet WCAG AA (P5 = A).
+ * (Stylelint: stylelint-declaration-strict-value). Values: docs/DESIGN-SYSTEM.md (CH-001, Pedram's
+ * design system, 2026-11-24), dark theme; its "Token map" lists each token, its old value (the
+ * vJul23 prototype's palette) and the design-system token it stands for. The names are kept, so a
+ * [data-theme='light'] block can be added later without touching components (TD-071).
  *
  * Breakpoint: CSS cannot use a variable inside @media, so the phone breakpoint is written as
  * `@media (max-width: 760px)` wherever it is needed; tokens.spec.ts enforces that exact value.
@@ -12,44 +13,45 @@
   color-scheme: dark;
 
   /* Surfaces (prototype) */
-  --bg: #0b0d12;
-  --surface: #11151d;
-  --card: #181e2a;
-  --card2: #232a39;
-  --border: #232a39;
-  --border2: #2e3645;
-  --scrim: rgb(5 12 22 / 82%);
+  --bg: #0b0b0c;
+  --surface: #151516;
+  --card: #1b1b1d;
+  --card2: #232326;
+  --bg-topbar: #18181a;
+  --border: #2e2e33;
+  --border2: #3a3a40;
+  --scrim: rgb(11 11 12 / 82%);
   --scrim-blur: 6px;
 
   /* Accent (prototype) */
   --red: #d23b35;
   --red2: #b02f2a;
-  --red-glow: rgb(210 59 53 / 10%);
-  --red-glow2: rgb(210 59 53 / 18%);
-  --red-line: rgb(210 59 53 / 30%);
+  --red-glow: rgb(210 59 53 / 8%);
+  --red-glow2: #3a1917;
+  --red-line: #d23b35;
 
   /* Text (prototype; --text3 and --red-text lifted for AA, P5) */
   --white: #fff;
-  --text: #eff2f7;
-  --text2: #9aa5b8;
-  --text3: #8a919e;
-  --red-text: #de706c;
+  --text: #ededed;
+  --text2: #a0a0a8;
+  --text3: #8a8a92;
+  --red-text: #e5736e;
   --on-red: #fff;
 
   /* Semantic tones (prototype's hard-coded hues; old platform's ok/info tokens) */
-  --ok: #4dcc88;
-  --ok-glow: rgb(77 204 136 / 14%);
-  --ok-line: rgb(77 204 136 / 40%);
-  --info: #5599dd;
-  --info-text: #7fb3e8;
-  --info-glow: rgb(85 153 221 / 16%);
-  --info-line: rgb(85 153 221 / 42%);
-  --warn: #d98a44;
-  --warn-glow: rgb(217 138 68 / 16%);
-  --warn-line: rgb(217 138 68 / 42%);
-  --danger: #e0524f;
-  --danger-text: #ec7a77;
-  --danger-glow: rgb(224 82 79 / 14%);
+  --ok: #34c77b;
+  --ok-glow: rgb(52 199 123 / 15%);
+  --ok-line: #34c77b;
+  --info: #4c8dff;
+  --info-text: #70a4ff;
+  --info-glow: rgb(76 141 255 / 15%);
+  --info-line: #4c8dff;
+  --warn: #f5a524;
+  --warn-glow: rgb(245 165 36 / 15%);
+  --warn-line: #f5a524;
+  --danger: #f0506e;
+  --danger-text: #f3738b;
+  --danger-glow: rgb(240 80 110 / 15%);
 
   /*
    * Suggested by Sícala (P2-03 re-walk fix X1): a value auto-fill proposed, not yet edited or saved.
@@ -57,51 +59,57 @@
    * text is lifted to 6.1:1 on --card (AA). There is no light theme. Never colour alone: the field
    * also carries the tag "Suggested by Sícala", read by screen readers.
    */
-  --suggested: #8b5cf6;
-  --suggested-text: #a78bfa;
-  --suggested-glow: rgb(139 92 246 / 28%);
+  --suggested: #8b6cff;
+  --suggested-text: #a289ff;
+  --suggested-glow: rgb(139 108 255 / 28%);
+  --status-neutral: #a0a0a8;
+  --status-neutral-glow: rgb(160 160 168 / 15%);
 
   /* Type */
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
-  --fs-label: 9px;
-  --fs-2xs: 10px;
-  --fs-xs: 11px;
-  --fs-sm: 12px;
-  --fs-md: 13px;
+  --fs-label: 11px;
+  --fs-2xs: 10.5px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
   --fs-input: 14px;
   --fs-input-phone: 16px;
-  --fs-lg: 16px;
-  --fs-xl: 20px;
+  --fs-lg: 15px;
+  --fs-xl: 18px;
   --fs-2xl: 22px;
+  --fs-h1: 26px;
+  --fs-display: 28px;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
-  --fw-heavy: 800;
-  --lh-tight: 1.2;
-  --lh-body: 1.5;
-  --ls-label: 1.5px;
-  --ls-wide: 2px;
+  --fw-heavy: 700;
+  --lh-tight: 1.3;
+  --lh-body: 1.43;
+  --ls-label: 0.6px;
+  --ls-wide: 0.6px;
+  --ls-chip: 0.4px;
 
   /* Spacing (the prototype's recurring values) */
   --sp-0: 0;
   --sp-1: 4px;
-  --sp-2: 6px;
+  --sp-2: 8px;
   --sp-3: 8px;
-  --sp-4: 11px;
-  --sp-5: 14px;
-  --sp-6: 18px;
+  --sp-4: 12px;
+  --sp-5: 16px;
+  --sp-6: 20px;
   --sp-7: 24px;
-  --sp-8: 30px;
+  --sp-8: 32px;
   --sp-9: 48px;
-  --sp-10: 90px;
+  --sp-10: 64px;
 
   /* Radii */
-  --r: 6px;
+  --r: 8px;
   --r-sm: 4px;
   --r-md: 8px;
   --r-lg: 10px;
+  --r-xl: 12px;
   --r-pill: 999px;
   --r-round: 50%;
 
@@ -111,10 +119,10 @@
   --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--red-text);
 
   /* Shadows (prototype) */
-  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 70%);
-  --shadow-toast: 0 14px 40px rgb(0 0 0 / 50%);
-  --shadow-dialog: 0 18px 50px rgb(0 0 0 / 45%);
-  --shadow-btn: 0 4px 14px rgb(0 0 0 / 35%);
+  --shadow-pop: 0 12px 32px #0000008c;
+  --shadow-toast: 0 12px 32px #0000008c;
+  --shadow-dialog: 0 12px 32px #0000008c;
+  --shadow-btn: none;
 
   /*
    * Layers (the prototype ladder, except the dropdown). Menus are teleported to <body>, so a menu
@@ -182,14 +190,14 @@
    * The Slate (P2-01): stage dots (the prototype's STAGES colours, 1342-1350; decorative, never
    * text), the board's columns (min-width 256px, 240px on phones, 703-726), the card's progress bar.
    */
-  --stage-idea: #6b8299;
-  --stage-development: #5599dd;
-  --stage-packaging: #ccbb44;
-  --stage-financing: #d98a44;
-  --stage-preproduction: #8a86e0;
-  --stage-production: #3fb6c9;
-  --stage-postproduction: #46c0a0;
-  --stage-delivered: #5fcf6f;
+  --stage-idea: #a0a0a8;
+  --stage-development: #4c8dff;
+  --stage-packaging: #8b6cff;
+  --stage-financing: #f5a524;
+  --stage-preproduction: #f472b6;
+  --stage-production: #3ecf9e;
+  --stage-postproduction: #34c77b;
+  --stage-delivered: #34c77b;
   --stage-dot: 8px;
   /* The board (walk F1): columns share the width, never narrower than this, so at 1920 px all eight fit. */
   --board-col-min: 190px;

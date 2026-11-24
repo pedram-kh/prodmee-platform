@@ -4,6 +4,35 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-001 — Design system, part 1 — Proposed
+- Why: Pedram adopted a design system for every screen (2026-11-24): dark, flat, one red accent,
+  Inter, the 4px scale. Part 1 is the document and the token values; components, the shell, the
+  board card and the project page's tabs come in later parts, each after Pedram has looked.
+- Mode B (PROCESS.md §3), visual only. Stop-gate log: before each item the Mode A triggers were
+  checked; none was hit (no schema, API, route, permission, Sícala tool or translation key). 0c would
+  have been a dependency change and was not made.
+- What:
+  - **Part 0 (`a465807`):** TD-070 closed (both language orders pass); `main` = `39f085e` written
+    where it was still "pending"; 05-SECURITY's last "Staging chunk"; 00-MASTER-ARCHITECTURE §9
+    Sícala as built in phase 2; foundation docs re-dated at the phase 2 close.
+  - **Part 1 (`7f6155e`):** `docs/DESIGN-SYSTEM.md` (one fact corrected: the font families),
+    `docs/design/` (the two reference screens), CLAUDE.md §1, KB-INDEX, 02-CONVENTIONS.
+  - **Part 2 (this):** `tokens.css` takes the document's dark values under the existing names (the
+    "Token map", DESIGN-SYSTEM.md §14); new tokens `--bg-topbar`, `--status-neutral`,
+    `--status-neutral-glow`, `--r-xl`, `--fs-h1`, `--fs-display`, `--ls-chip`; `tokens.spec.ts`
+    checks the new values, AA for every text pair (with white on the accent and the accent as text
+    on the active nav fill), no size below 10.5px, spacing on the 4px scale. TD-071 (the light
+    theme).
+- Translation and API-shape diffs: none.
+- Known, until the components are restyled: every medium button is 42.9 px high, not 40 (its
+  padding, label size and line height now add up past its 40 px minimum), so `sales-share.spec.ts`
+  "Clear the same height" fails by 2.89 px; reported, the test unchanged.
+- Screenshots: `docs/reviews/CH-001-screenshots/` (board, project page, Projects list, Team, Sales,
+  the Sícala panel; desktop EN and phone ES).
+- Built on `39f085e` (`main`, phase 2 closed).
+
+---
+
 ### P2-06 — Sícala's Slate tools and whole-document reading — Landed
 - Why: Sícala proposes the changes people ask for on Slate (each a card they confirm), reads whole
   PDFs as text when it can, says what reading costs, and transcribes scans on request.
