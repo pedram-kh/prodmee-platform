@@ -2,8 +2,9 @@
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 
 /*
- * Tabs with ARIA tab semantics (Reka UI: arrow keys, Home/End), styled as the prototype's pill
- * row (.pill-row / .pill.on, lines 657-663). Panels are slots named #<value>.
+ * Tabs with ARIA tab semantics (Reka UI: arrow keys, Home/End). CH-001 part 4: the underline style
+ * (DESIGN-SYSTEM.md §6): the active tab in text-primary with a 2px accent line under it; an optional
+ * count badge. Panels are slots named #<value>.
  * `fill` (P2-04 walk F2): the tabs take the rest of a page that fills the viewport, and the open
  * panel is a column that takes the height left under the tab row.
  * `#actions` (P2-04 re-walk G1): the page's add button on the tab row, right-aligned, in the same
@@ -12,6 +13,8 @@ import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 export interface Tab {
   value: string
   label: string
+  /** CH-001 part 4: an optional count, shown as a badge after the label. */
+  count?: number
 }
 
 const model = defineModel<string>({ required: true })
@@ -24,6 +27,7 @@ defineProps<{ tabs: Tab[]; label: string; fill?: boolean }>()
       <TabsList class="pm-tabs__list" :aria-label="label">
         <TabsTrigger v-for="tab in tabs" :key="tab.value" :value="tab.value" class="pm-tabs__tab">
           {{ tab.label }}
+          <span v-if="tab.count !== undefined" class="pm-tabs__count">{{ tab.count }}</span>
         </TabsTrigger>
       </TabsList>
       <div v-if="$slots.actions" class="pm-tabs__actions" data-test="tabs-actions">
@@ -51,25 +55,43 @@ defineProps<{ tabs: Tab[]; label: string; fill?: boolean }>()
 .pm-tabs__list {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--sp-1);
-  padding: var(--sp-1);
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r-pill);
-  background: var(--card);
+  gap: var(--sp-6);
+  border-bottom: var(--hairline) solid var(--border);
 }
 .pm-tabs__tab {
-  padding: var(--sp-2) var(--sp-5);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: calc(var(--hairline) * -1);
+  padding: var(--sp-3) 0;
   border: 0;
-  border-radius: var(--r-pill);
+  border-bottom: var(--bw-top-accent) solid transparent;
   background: transparent;
   color: var(--text2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
   cursor: pointer;
 }
+.pm-tabs__tab:hover {
+  color: var(--text);
+}
+.pm-tabs__tab:focus-visible {
+  border-radius: var(--r-sm);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
 .pm-tabs__tab[data-state='active'] {
-  background: var(--red);
-  color: var(--on-red);
+  border-bottom-color: var(--red);
+  color: var(--text);
+}
+.pm-tabs__count {
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--card2);
+  color: var(--text2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
 }
 .pm-tabs__panel {
   padding-top: var(--sp-6);

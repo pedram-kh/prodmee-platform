@@ -80,10 +80,14 @@ function isEmpty(row: Row, key: string): boolean {
 </template>
 
 <style scoped>
+/*
+ * CH-001 part 4 (DESIGN-SYSTEM.md §6): inside a card; the header 34 high in Caption strong; 1px row
+ * dividers; a hovered row on the raised fill; no zebra.
+ */
 .pm-table {
   overflow-x: auto;
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-lg);
   background: var(--card);
 }
 .pm-table__empty {
@@ -98,30 +102,31 @@ table {
 }
 caption {
   padding: var(--sp-4) var(--sp-5);
-  color: var(--text3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-label);
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
   text-align: left;
-  text-transform: uppercase;
 }
 th {
-  padding: var(--sp-3) var(--sp-5);
-  border-bottom: var(--hairline) solid var(--border2);
-  color: var(--text3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-label);
+  height: var(--table-head-h);
+  padding: 0 var(--sp-5);
+  border-bottom: var(--hairline) solid var(--border);
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
   text-align: left;
-  text-transform: uppercase;
 }
 td {
   padding: var(--sp-4) var(--sp-5);
   border-bottom: var(--hairline) solid var(--border);
   font-size: var(--fs-md);
   vertical-align: middle;
+}
+tbody tr {
+  transition: background var(--t-fast);
+}
+tbody tr:hover {
+  background: var(--card2);
 }
 tbody tr:last-child td {
   border-bottom: 0;
@@ -138,7 +143,7 @@ tbody tr:last-child td {
   }
   tr {
     padding: var(--sp-3) 0;
-    border-bottom: var(--hairline) solid var(--border2);
+    border-bottom: var(--hairline) solid var(--border);
   }
   td {
     padding: var(--sp-1) var(--sp-5);
@@ -151,11 +156,9 @@ tbody tr:last-child td {
   td::before {
     content: attr(data-label);
     display: block;
-    color: var(--text3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
+    color: var(--text2);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
   }
 }
 </style>

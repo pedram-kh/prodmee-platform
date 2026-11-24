@@ -16,7 +16,7 @@ const target = inject(pageHeaderTargetKey, null)
     <div class="pm-page-header">
       <h1 class="pm-page-header__title">{{ title }}</h1>
       <slot name="badge" />
-      <span v-if="count" class="pm-page-header__count mono">{{ count }}</span>
+      <span v-if="count" class="pm-page-header__count">{{ count }}</span>
       <span class="pm-page-header__spacer" />
       <div v-if="$slots.actions" class="pm-page-header__actions"><slot name="actions" /></div>
     </div>
@@ -32,19 +32,24 @@ const target = inject(pageHeaderTargetKey, null)
   gap: var(--sp-5);
   min-width: 0;
 }
+/* CH-001 part 4: the title in H2 (22/28, 600); the count as a neutral chip in Inter. */
 .pm-page-header__title {
   overflow: hidden;
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .pm-page-header__count {
-  padding: var(--sp-1) var(--sp-4);
-  border: var(--hairline) solid var(--border2);
+  padding: var(--sp-1) var(--sp-3);
   border-radius: var(--r-pill);
+  background: var(--card2);
   color: var(--text2);
   font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .pm-page-header__spacer {
   flex: 1;
