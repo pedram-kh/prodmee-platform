@@ -327,6 +327,8 @@ async function ask(): Promise<void> {
   gap: var(--sp-4);
 }
 .gallery__grid {
+  /* Each field at its own height (a tall textarea does not stretch its row's controls). */
+  align-items: start;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--sidebar-w), 1fr));
   gap: var(--sp-5);

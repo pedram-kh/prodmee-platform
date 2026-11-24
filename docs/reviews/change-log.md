@@ -4,6 +4,36 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-001 — Design system, part 4: components and shell — Proposed
+- Why: every shared component and the app's frame in the design system's look (Pedram accepted part
+  3, 2026-11-24). Rule 0: nothing a screen shows is removed, hidden, shortened, merged or moved.
+- Mode B, visual only. Stop-gate log: the Mode A triggers were checked before each item; none was hit
+  (no schema, API, route, permission, Sícala tool or translation key; `Tab.count` is an optional field
+  of a component's own type, unused yet).
+- What:
+  - **Item 0 (`640ca49`):** Sales columns at least 248 (then 244, item 2), Inter "+N", the applied
+    style on the Sales filters; and a part 3 regression fixed: the column body's negative side margin
+    pushed the last column 4px past the board.
+  - **1a (`59e1f29`) controls:** canvas fill, 1px border, radius 8, focus on accent-text with the
+    2px ring; labels in Caption strong; errors with an icon; checkbox 18 (radius 4, a white check on
+    the accent); switch 32 by 18.
+  - **1b (`391fb25`) status:** `status.ts`, the ONE table (each status the app shows, its tone and
+    label); `PmBadge` draws a status as a pill (dot, word, 15 % tint) and anything else as a chip;
+    Sícala's own marks use the ai tone. `status.spec.ts`; tokens.spec.ts checks every tone at AA on
+    its tint.
+  - **1c (`2ba0686`) surfaces, 1d (`169e565`) overlays, 1e (`a1ffd03`) tabs, table and page header,
+    1f (`e037923`) text and the gallery.**
+  - **Item 2 (`1033181`) the shell:** sidebar 280, nav items 44, top bar 65 on its own fill, content
+    padding 32, Team and Activity full width; Sícala's panel and proposal card; the centred pages.
+- Assertions changed (where the prompt changes the design): `sales-share.spec.ts` every column at
+  least 244 and six fit at 1920 (part 3: at least 256); `slate.spec.ts` the conflict test drags at
+  1920 (at 1280 the Financing column's middle is now off screen).
+- Open: the Projects list's filter row does not fit one line at 1280 px in Spanish with the shell's
+  280 sidebar and 32 padding (`slate-filters.spec.ts`, desktop in Spanish); a ruling is asked.
+- Translation and API-shape diffs: none.
+
+---
+
 ### CH-001 — Design system, part 3: the board — Proposed
 - Why: the board and the Sales pipeline in the design system's look (Pedram approved the mockup,
   `docs/design/board.png`, and chose option A for the column width, 2026-11-24). Rule 0: nothing a
