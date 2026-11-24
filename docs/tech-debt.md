@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -50,8 +50,9 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-063 | No full masters: videos stop at 5 GB, no transfer service | open | A company asks to deliver masters through Prodmee, or the Staging phase's storage review |
 | TD-064 | Notify cast and crew opens a draft; Prodmee does not send it | open | The Staging phase (SES, unsubscribe, bounces) |
 | TD-065 | The auth guard keeps its user for an application's life | open | Any long-running server mode (Octane, a FrankenPHP worker, Swoole, RoadRunner) |
-| TD-066 | No import of cast & crew into the distribution list | open | A client asks for it (P2-06's tool built without it; re-pointed for clearance) |
+| TD-066 | No import of cast & crew into the distribution list | open | A client asks for it (re-pointed in P2-06; accepted by Claude, 2026-11-24) |
 | TD-067 | The poppler version pinned in the image can vanish from Debian's mirror | open | The image build fails on the pin, or the next base-image update |
+| TD-068 | Sícala cannot search the web | open | Phase 4, Content marketplace |
 
 ## Entry template
 
@@ -730,7 +731,7 @@ a ritual that was skipped, named.
 - Risk: retyping names and emails already on the project.
 - Mitigation today: adding a contact is one short form; notify copies addresses.
 - Triggered by: a client request. (P2-06 built `add_distribution_contact`, one contact a card;
-  the import stays outside its plan, so this row is re-pointed for clearance.)
+  the import stays outside its plan; re-pointed, accepted by Claude on 2026-11-24.)
 - Resolution: an import that offers the shortlist's and pre-production's people not yet listed,
   with emails where known, in the owner company only (DB-7 = A).
 - Owner: Claude Code
@@ -746,5 +747,19 @@ a ritual that was skipped, named.
   the fix is one line.
 - Triggered by: the image build failing on the pin, or the next base-image update.
 - Resolution: move the pin to the published version (and read its changelog for the PDF reader).
+- Owner: Claude Code
+- Status: open
+
+### TD-068 — Sícala cannot search the web
+- Where: `api/app/Domain/Sicala` (a tool for Anthropic's web search)
+- What we accepted: 2026-11-24, P2-06 walk 1 (R2, Pedram and Claude). Sícala answers from the
+  model's own knowledge, the person's data and attached documents; it does not search the web.
+- Risk: suggestions (names, comparables, market facts) may be out of date.
+- Mitigation today: names Sícala adds are "AI suggestion, verify" (C8).
+- Triggered by: phase 4, Content marketplace.
+- Resolution, with these conditions fixed now: a company switch, off by default; every search
+  counted against the monthly limit and shown in Usage as its own line; searches never contain a
+  project title or script content; web text is untrusted (the same tests as hostile scripts); names
+  stay "AI suggestion, verify"; sources shown as links.
 - Owner: Claude Code
 - Status: open

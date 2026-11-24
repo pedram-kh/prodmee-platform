@@ -1,6 +1,6 @@
 # P2-06 walk — Sícala's Slate tools and whole-document reading
 
-Status: **Ready to walk** · 2026-11-20 · Written by: Claude Code · Branch `chunk/p2-06-sicala` (from
+Status: **Walk 1 done (2026-11-24): passed except step 5 (F1); fixes in `773778b`; F1 re-check and the live-ai run pending** · 2026-11-20 · Written by: Claude Code · Branch `chunk/p2-06-sicala` (from
 `74fd541`, the P2-05 close), not pushed.
 
 PROD-DATA RISK: NONE. Local stack only. `php artisan migrate` on your dev database adds one empty
@@ -146,10 +146,34 @@ With a real key (it spends a few cents; never in CI):
 ```bash
 cd ~/Desktop/PROJECT/Gullio/prodmee-platform/api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai
 ```
-Expect 12 tests: the P1-06 and P2-03 ones, and P2-06's three (a script that tells Sícala to change
-the project makes no card; one card with several fields; a two-page scan transcribed). Paste the
-result into the review.
+Expect **14 tests**: the P1-06 and P2-03 ones, P2-06's three (a script that tells Sícala to change
+the project makes no card; one card with several fields; a two-page scan transcribed), and walk 1's
+two (a real model files an attached chat file: one `place_file` card with that file (F1);
+"suggest three actors for the lead" gives names in text and no card (F5, C8)). Paste the result
+into the review.
 
 ## Findings
 
-(Walk 1 to be recorded here.)
+### Walk 1 — 2026-11-24, Pedram, on the real service (short walk, 17 steps)
+
+Result: **passed except step 5** (filing a chat file). The live-ai run is not done yet; Pedram runs
+it once after the fixes. Per step, as Pedram reported it through Claude: steps 1–4 and 6–17 passed;
+step 5 failed (F1). F2–F5 are findings from steps that passed.
+
+| # | Finding | Cause found | Fix (`773778b`) | Proof |
+|---|---|---|---|---|
+| F1 (blocker) | A chat file could not be filed: (a) attached in message 1 and asked to file in message 2, Sícala said it had the text but no file ID; (b) attached and asked in one message, "File a document · failed", invalid input on the file ID | (b), from the stored run (read only): the model sent `fileId: "30-long-script-130-pages.pdf"`, the file's **name**; the conversation's file is `01a20b46-…`. The model was given each document as "Attached document: <name>" and its content, never the chat file's id, so it used the only handle it had, and `place_file`'s `uuid` rule refused it. (a) is the same gap one message later | Every turn's session context lists the conversation's unfiled, ready chat files as `chatFiles: [{id, name}]` (name and id, never content), the id `place_file` accepts; the system prompt and `place_file`'s description say to use that id, never the name. `place_file` authorizes as before (own conversation; S7 for a partner with edit) | ChatFilesTest: "F1: a file attached with the request in the same message…", "F1: a file attached two messages earlier is still listed…; once filed it is no longer listed", "F1: a made-up file id (the file's name, as the real model sent, or another uuid) is refused before a card"; break-revert C13; live-ai "P2-06 walk 1 F1: a real model files a chat file…" |
+| F2 | On a "Change a project" card, "Project" sat between Logline and Tagline | The stored card is `jsonb`: Postgres keeps no key order (by length, then bytes: logline, project, tagline) | `CardOrder`: what the change is about first (project, document, file, page…), then the fields in one fixed order (a project's in the edit page's order), at every render (the live event and the transcript). Stored cards are not rewritten | ProjectToolsTest: "F2 (walk 1): the project first…, on the live card and on the stored card read back", "F2: every card label the web knows has its place in the card order"; break-revert C14 |
+| F3 | Sícala announced its safety check when nothing was wrong | The prompt said what to do with instructions in a document, not when to mention it | Prompt: it says it did not follow a request only when a document really contains one addressed to it | The hostile-document tests stay green (PromptSafetyTest, D-C5 tests); live-ai D-C5 in Pedram's run |
+| F4 | Spanish search hint cut at 1280 px ("Buscar por título o") | The hint was the field's full label | A short placeholder `slate.filters.searchHint` ("Título o logline…" / "Title or logline…"); the hidden label keeps the full words | e2e `slate-filters.spec.ts` checks the hint is shown whole at 1280 px in both orders (the old hint failed it: 168 px needed, 111 px room); `P2-06-screenshots/desktop-es-80-filters-list-1280.png`, `desktop-en-…` |
+| F5 | A card appeared under "suggest three actors for the lead" | Checked (read only): that was Pedram's only message; in the same turn the model read the project and proposed `add_talent_candidate` for one name, then offered the other two. **C8 was broken** | Prompt and `add_talent_candidate`'s description: suggestions are names in the answer, never a proposal; the tool is called only when the person asks to add a name | SalesDepthToolsTest "C8: the system prompt says… suggestions are never a proposal (walk 1, F5)"; break-revert C15; live-ai "P2-06 walk 1 F5 (C8)…" (only a real model can show it) |
+
+### F1 re-check (Pedram, two steps)
+
+1. In Sícala on a project you are on, press the paperclip, choose `long-script.pdf`, and send in the
+   **same message**: "File this into the project's Scripts as Treatment". A card names the file,
+   the project, Scripts and "Treatment"; Confirm: it is in the project's Scripts.
+2. In a new conversation, attach the file with "What is this?", send "Thanks", then ask "File it
+   into the project's Scripts": a card for that file; Confirm: it is filed.
+
+Then the live-ai run (14 tests), above.

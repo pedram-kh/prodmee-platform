@@ -31,9 +31,10 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   `protected.pdf`.
   Migrations: `2026_11_20_100001`–`100003` (structure only) · Flag: none · Package: poppler-utils
   (system, image and CI).
-- Walk: pending (Pedram), ending with the live-ai run (D-R4).
-- Review: `P2-06-review.md`: draft for review, ready to walk. Gate board 19 of 19 at `af8a79d`;
-  break-reverts 12 (C1–C12, all fail).
+- Walk: walk 1 (2026-11-24) passed except F1; walk 1 fixes `773778b` (F1 chat file ids in every
+  turn's context, F2 card row order, F3, F4 short search hint, F5 suggestions never a card, C8).
+  F1 re-check and the live-ai run (14 tests, D-R4) pending (Pedram).
+- Review: `P2-06-review.md`. Gate board 19 of 19 at `773778b`; break-reverts 15 (C1–C15, all fail).
 - Built on `74fd541` (`main`, fast-forwarded after CI was green at it: https://github.com/pedram-kh/prodmee-platform/actions/runs/44662904023).
 
 ---

@@ -1,6 +1,6 @@
 # Phases
 
-Status: Draft v1.4 · 2026-11-18 (P2-06: whole-document reading, Pedram's ruling) · v1.3 2026-11-18 (P2-06 gains reading long documents, from P2-03's walk) · v1.2 2026-11-15 (phase 2 in six chunks; staging becomes its own phase, decision A14) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: Draft v1.5 · 2026-11-24 (phase 3: one run in two parts, one walk; Pedram's rule) · v1.4 · 2026-11-18 (P2-06: whole-document reading, Pedram's ruling) · v1.3 2026-11-18 (P2-06 gains reading long documents, from P2-03's walk) · v1.2 2026-11-15 (phase 2 in six chunks; staging becomes its own phase, decision A14) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The build is split into nine phases, plus a **Staging** phase started when Pedram says, before phase 5
 at the latest (decision A14, which supersedes A13). Only the phase named in `ACTIVE-PHASE.md` is
@@ -116,6 +116,9 @@ match vJul23. No staging in phase 2 (decision A14).
 - Voting rules (one yes at approver gates, majority at quadrant and committee), close vote early,
   needs development, reopen, reconsider, decision log, feed announcements
 - **Sícala tools** for the greenlight flow
+
+**How it runs (Pedram, 2026-11-24):** one run in two parts, A: the committee flow; B: Sícala's
+greenlight tools; one walk, at the end of the run (PROCESS.md §3, short walks).
 
 **Exit (proven locally and in CI; on staging too if the Staging phase has run, A14):** a project goes from submission to greenlit, every rule covered by tests.
 

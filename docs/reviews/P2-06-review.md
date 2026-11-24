@@ -1,6 +1,6 @@
 # P2-06 Sícala's Slate tools and whole-document reading — review
 
-Status: **Draft for review, ready to walk** · 2026-11-20 · Board 19 of 19 at `af8a79d` · Drafted by Claude Code ·
+Status: **Walk 1 done (passed except F1); walk 1 fixes built** · 2026-11-24 · Board 19 of 19 at `773778b` · Drafted by Claude Code ·
 Branch `chunk/p2-06-sicala` (from `74fd541`, the P2-05 close), **not pushed**.
 
 PROD-DATA RISK: NONE. No environment exists. One new, empty table (`sicala_conversation_files`);
@@ -74,6 +74,7 @@ buyers, budget or the distribution list.
 | `6f6682f` | C-S8: board fixes (the launcher's name, the e2e's order), below |
 | `adfd050` | C-S8: the e2e in Spanish (two desktop-only tests chose Acme by its English name), below |
 | `af8a79d` | C-S8: the e2e waits out Sícala's minute limit on a 429, below |
+| `773778b` | Walk 1 fixes: F1 chat file ids, F2 card order, F3, F4, F5 (below) |
 
 Each sub-step was committed after the whole local check (API tests, Larastan, Pint, typecheck,
 lint, format, unit tests, i18n, contract) passed.
@@ -96,6 +97,22 @@ lint, format, unit tests, i18n, contract) passed.
 | DC-6, DC-7, QC9, CQ5 | 12 pages a batch (pdfseparate + pdfunite), 16,000 output tokens, estimate first, cap checked, resumable, `document_id` on usage |
 | DC-9, DC-10, QC6, QC10, QC12 | as built above |
 
+## Walk 1 (2026-11-24) and its fixes
+
+Pedram walked the short list (17 steps) on the real service: **passed except step 5** (F1). The
+findings, their causes and fixes are in `P2-06-walk.md` (Findings), with the test that proves each:
+- **F1** (blocker): the model was never given a chat file's id; it sent the file's **name** as
+  `fileId` (the stored run: `fileId: "30-long-script-130-pages.pdf"`), refused by the `uuid` rule.
+  Every turn's context now lists the unfiled chat files (name and id). Three tests, break-revert
+  C13, one new live-ai test.
+- **F2:** the stored card is `jsonb`, which keeps no key order; `CardOrder` orders the rows at every
+  render. Two tests, break-revert C14.
+- **F3:** a prompt change; the hostile-document tests stay green.
+- **F4:** a short placeholder key; an e2e check that it is shown whole at 1280 px in ES and EN.
+- **F5:** C8 was broken (a card from "suggest three actors" alone). Prompt and tool description;
+  one test, break-revert C15, one new live-ai test.
+- Live-ai count: **14** (was 12).
+
 ## Tests
 
 - **API (Pest):** CoreTest (4), ProjectToolsTest (12), PdfReadingTest (8), PdfRoutesTest (6),
@@ -105,26 +122,32 @@ lint, format, unit tests, i18n, contract) passed.
 - **Web (Vitest):** ProposalCard.spec (new), the panel (cost note, paperclip, Open button, the
   launcher's name), documents (badges, the Transcribe dialog, the cover picker).
 - **e2e:** `slate-sicala-tools.spec.ts` (three tests on desktop, the first on phone).
-- **Live (the live-ai group, Pedram's run):** three new; two older ones now attach PDFs with text.
+- **Live (the live-ai group, Pedram's run):** three new; two older ones now attach PDFs with text;
+  walk 1 adds two (F1, F5): **14** in all.
+- **Walk 1:** ChatFilesTest (+3, F1), ProjectToolsTest (+2, F2), SalesDepthToolsTest (C8 test
+  extended, F5), `slate-filters.spec.ts` (the hint fits, F4).
 
 ## Gate board
 
-**19 of 19 at `af8a79d`**, clean tree (`P2-06-gate-board.txt`, logs `.gate-board/2026-11-20T11-39-53Z`):
-- API: 1,112 tests (7,880 assertions). Web: 332 unit tests.
-- e2e on the build: 48 passed, 8 skipped (`web/test-results/runs/2026-11-20T11-41-44-571Z`).
-- e2e on the dev server: 48 passed, 8 skipped (`…2026-11-20T11-48-22-686Z-dev`).
+**Walk 1 fixes: 19 of 19 at `773778b`**, clean tree (`P2-06-gate-board.txt`, logs `.gate-board/2026-11-24T03-15-54Z`):
+- API: 1,117 tests (7,918 assertions). Web: 332 unit tests.
+- e2e on the build: 48 passed, 8 skipped (`web/test-results/runs/2026-11-24T03-18-02-394Z`).
+- e2e on the dev server: 48 passed, 8 skipped (`…2026-11-24T03-23-41-585Z-dev`).
 
+Before the walk: **19 of 19 at `af8a79d`**, clean tree (logs `.gate-board/2026-11-20T11-39-53Z`):
+API 1,112 tests (7,880 assertions); web 332; e2e 48 passed and 8 skipped on the build and on dev.
 Earlier boards, kept for the record: `6dd3297` red (4 e2e failures, deviation 17); `6f6682f` 19 of
 19; `adfd050` red, 18 of 19 (one phone e2e met the minute limit, deviation 19).
 
 ## Break-reverts
 
-`P2-06-break-reverts.md`: **12 mutations (C1–C12), run at `af8a79d` after the board, every one
-failed its named test with exit code 1, every file reverted clean.** They cover D-C1's
-`authorize()` before the card and at confirm, an external offered a write tool, a partner changing
-origin, D-C4's shell string and timeout, QC9's cap check, D-C3's owner-only chat files and their
-prune, DC-9's fixed page list, D-C5's "never instructions" line, and DC-11's scanned-before-text
-order. They were also run at `6f6682f` with the same result; only e2e code changed since.
+`P2-06-break-reverts.md`: **15 mutations (C1–C15), run at `773778b` after the board: every one failed its named tests with exit code 1, every file reverted clean.**
+C1–C12 cover D-C1's `authorize()` before the card and at confirm, an external offered a write tool,
+a partner changing origin, D-C4's shell string and timeout, QC9's cap check, D-C3's owner-only chat
+files and their prune, DC-9's fixed page list, D-C5's "never instructions" line, and DC-11's
+scanned-before-text order. Walk 1 adds C13 (the chat-file listing removed, F1), C14 (the stored card
+rendered without the order, F2) and C15 (C8's sentence removed from the prompt, F5). C1–C12 were
+also run at `af8a79d` and `6f6682f` with the same result.
 
 ## Deviations and honest limits
 
@@ -173,12 +196,22 @@ order. They were also run at `6f6682f` with the same result; only e2e code chang
     a 429, waits out the minute and sends again (once). Proved with `--repeat-each=2`: the repeated
     desktop test met the limit and took 1.0 min, all 12 passed. The board above is at `af8a79d`.
 
+20. **The e2e's single 61-second wait** on the product's own 429 in `slate-sicala-tools.spec.ts`
+    (deviation 19) is **accepted by Claude** (walk 1, R4). No other waits or retries.
+21. **Two P2-04 e2e tests fail when the languages are swapped** (desktop in Spanish, phone in
+    English), found in walk 1's screenshot runs: `sales-share.spec.ts` line 391 chooses Acme by its
+    English label and checks English text; line 124 chooses the phone's pitch status by its Spanish
+    label "Enviado". The board runs one order (desktop EN, phone ES) and is green; the swapped order
+    is only run for screenshots. Not changed here (outside P2-06); asked in "For clearance".
+
 ## Tech debt
 
 - **TD-061 closed** (the cost note) and **TD-047 closed** (`open_page`).
 - **TD-067** (new): the poppler version pinned in the image can vanish from Debian's mirror.
-- **TD-066 re-pointed, for clearance:** its trigger named P2-06's `add_distribution_contact`; the
-  tool is built (one contact a card), the import is not in P2-06's plan. Trigger now: a client asks.
+- **TD-066 re-pointed:** its trigger named P2-06's `add_distribution_contact`; the tool is built
+  (one contact a card), the import is not in P2-06's plan. Trigger now: a client asks (accepted by
+  Claude, walk 1 R3).
+- **TD-068** (new, walk 1 R2): Sícala web search, for phase 4, with its conditions fixed now.
 
 ## Translation keys
 
@@ -188,13 +221,16 @@ order. They were also run at `6f6682f` with the same result; only e2e code chang
 `sicalaSettings.usage.features.transcription`; API: `slate.card.*`, `slate.origin.*`,
 `slate.collections.*`, `slate.pitch.*`, `slate.shortlist.*`, `slate.talent.*`,
 `slate.distribution.*`, `slate.pages.*`, `slate.sections.*`, `slate.validation.transcription_*`,
-`slate.validation.cover_page`, `validation.attributes.fileIds`; EN and ES, parity by
-`npm run i18n:check`.
+`slate.validation.cover_page`, `validation.attributes.fileIds`; walk 1: `slate.filters.searchHint`;
+EN and ES, parity by `npm run i18n:check`.
 
 ## Screenshots
 
-`docs/reviews/P2-06-screenshots/`, from the e2e on the production build at `adfd050`, both language
-orders (desktop EN with phone ES, then desktop ES with phone EN):
+`docs/reviews/P2-06-screenshots/`, all taken again from the e2e at the walk 1 code (the tree
+committed as `773778b`), both language orders (desktop EN with phone ES, then desktop ES with phone
+EN). For walk 1: the Projects list at 1280 px with the short hint (F4),
+`desktop-es-80-filters-list-1280.png` and `desktop-en-80-filters-list-1280.png`; the card with the
+project first (F2), the `90-sicala-update-card` images. The rest:
 - A card with old → new (`update_project`): `desktop-en-90-sicala-update-card.png`,
   `desktop-es-90-sicala-update-card.png`, `phone-es-90-sicala-update-card.png`,
   `phone-en-90-sicala-update-card.png`.
@@ -216,6 +252,9 @@ run, once, at the end (D-R4)**. Sample files named there (`long-script.pdf`, `sc
 
 ## For clearance
 
-- Deviations 1–19 above, and TD-066's new trigger.
-- The live-ai run is Pedram's (D-R4), after the walk.
+- Walk 1 fixes F1–F5 (`773778b`); deviations 20 and 21.
+- Q: the two P2-04 e2e tests that fail only in the swapped order (deviation 21): A) fix them here,
+  in a small e2e-only commit (`intoAcme(page, es)`, the labels by language); B) a separate chunk or
+  tech-debt row; C) leave them, the board runs one order.
+- Pedram: the F1 re-check (two steps in `P2-06-walk.md`), then the live-ai run (14 tests, D-R4).
 - Nothing is pushed until Claude clears it and Pedram says go.

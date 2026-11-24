@@ -1,6 +1,6 @@
 # Process — how we work
 
-Status: v1.3 · 2026-11-18 (§3 before a walk: Claude Code brings up the local environment, Pedram's rule) · v1.2 2026-11-16 (§3 Sícala evidence: the walk, Pedram's ruling) · v1.1 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.4 · 2026-11-24 (§3 short walks, one walk per run: Pedram's rule) · v1.3 · 2026-11-18 (§3 before a walk: Claude Code brings up the local environment, Pedram's rule) · v1.2 2026-11-16 (§3 Sícala evidence: the walk, Pedram's ruling) · v1.1 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 This is the one manual for how work moves on the Prodmee platform. The numbered rules live in
 `STANDARDS.md`. Adapted from the Catalyst operating system, with its "do better" lessons applied.
@@ -70,6 +70,11 @@ checks that each answers, and reports the URLs and the command to restart each o
 creates, changes or deletes data in the dev database or its storage bucket: Pedram sets up the
 people and projects himself. Until the walk ends the checkout stays as it is: no branch switch, no
 file change, no test run on 8010 or 5180 or against the dev database.
+
+**Short walks; one walk per run (Pedram's rule, 2026-11-24).** A walk list holds only the steps
+that need a person's eyes: layout, wording, real Sícala answers, and the main flow once. A step an
+automated test proves is left out, and the walk doc names that test instead. There is one walk per
+run, at the end of the run, also when the run has parts.
 
 ### Mode B — direct iteration
 
