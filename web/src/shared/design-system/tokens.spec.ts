@@ -54,6 +54,15 @@ const TEXT = [
   '--danger-text',
   '--suggested-text',
   '--status-neutral',
+  // CH-001 part 3: the stage pills' words.
+  '--stage-idea-text',
+  '--stage-development-text',
+  '--stage-packaging-text',
+  '--stage-financing-text',
+  '--stage-preproduction-text',
+  '--stage-production-text',
+  '--stage-postproduction-text',
+  '--stage-delivered-text',
 ]
 
 describe('design tokens', () => {

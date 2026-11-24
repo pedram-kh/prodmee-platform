@@ -340,7 +340,7 @@ test("the company's own formats: add in Settings, use, rename, hide (C7)", async
   await checks.assertClean()
 })
 
-test('the board fills the viewport: eight columns at 1920 px, columns to the bottom, a long column scrolls inside (walk F1, F2)', async ({
+test('the board fills the viewport: columns of at least 256 px that scroll sideways inside the board, columns to the bottom, a long column scrolls inside (walk F1, F2; CH-001 option A)', async ({
   page,
 }, info) => {
   test.skip(
@@ -468,17 +468,21 @@ test('the board fills the viewport: eight columns at 1920 px, columns to the bot
         `${width}: ${stage} column to the bottom`,
       ).toBeLessThan(20)
     }
-    if (width === 1920) {
-      // All eight columns inside the viewport: no sideways scrolling.
-      for (const stage of ['idea', 'delivered']) {
-        const col = (await column(page, stage).boundingBox())!
-        expect(col.x + col.width, `1920: ${stage} inside`).toBeLessThanOrEqual(1920)
-      }
-      const scrollsSideways = await page
-        .getByTestId('board')
-        .evaluate((el) => el.scrollWidth > el.clientWidth + 1)
-      expect(scrollsSideways, '1920: no horizontal scroll').toBe(false)
+    // CH-001 part 3 (option A, Pedram): every column is at least 256 px wide; eight of them do not
+    // fit at 1920, 1440 or 1280, so the board scrolls sideways inside its own box and the page
+    // itself never does. (Was: at 1920 all eight inside the viewport, no sideways scroll.)
+    for (const stage of ['idea', 'development', 'delivered']) {
+      const col = (await column(page, stage).boundingBox())!
+      expect(col.width, `${width}: ${stage} at least 256 wide`).toBeGreaterThanOrEqual(256)
     }
+    const scrollsSideways = await page
+      .getByTestId('board')
+      .evaluate((el) => el.scrollWidth > el.clientWidth + 1)
+    expect(scrollsSideways, `${width}: the board scrolls sideways`).toBe(true)
+    const pageSideways = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    )
+    expect(pageSideways, `${width}: the page does not scroll sideways`).toBe(false)
     // Thirty cards: the column scrolls inside itself; its header stays in place.
     const body = page.getByTestId('column-body-delivered')
     const header = column(page, 'delivered').locator('.col__head')
@@ -489,7 +493,7 @@ test('the board fills the viewport: eight columns at 1920 px, columns to the bot
     expect((await header.boundingBox())!.y).toBe(before.y)
   }
   await shot(page, info, '48-slate-board-1280')
-  // CI fix: the fullest card at phone width too (the phone column is 240 px).
+  // CI fix: the fullest card at phone width too (the phone column is 256 px, CH-001 part 3).
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/slate')
   await expect(

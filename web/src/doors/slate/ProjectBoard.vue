@@ -192,11 +192,11 @@ function jump(stage: string): void {
         @drop="drop(col.stage, $event)"
       >
         <header class="col__head">
-          <span class="dot" :class="`dot--${col.stage}`" aria-hidden="true" />
-          <h2 :id="`col-${col.stage}`" class="col__title mono">{{ labels.stage(col.stage) }}</h2>
-          <span class="col__count mono" :data-test="`count-${col.stage}`">{{
-            col.cards.length
-          }}</span>
+          <span class="col__pill" :class="`col__pill--${col.stage}`">
+            <span class="dot" :class="`dot--${col.stage}`" aria-hidden="true" />
+            <h2 :id="`col-${col.stage}`" class="col__title">{{ labels.stage(col.stage) }}</h2>
+          </span>
+          <span class="col__count" :data-test="`count-${col.stage}`">{{ col.cards.length }}</span>
         </header>
         <div class="col__body" :data-test="`column-body-${col.stage}`">
           <ul class="col__cards">
@@ -222,7 +222,7 @@ function jump(stage: string): void {
               />
             </li>
           </ul>
-          <p v-if="col.cards.length === 0" class="col__empty mono">
+          <p v-if="col.cards.length === 0" class="col__empty">
             {{ t('slate.board.emptyColumn') }}
           </p>
         </div>
@@ -241,14 +241,17 @@ function jump(stage: string): void {
   min-height: 0;
 }
 /*
- * Walk F1, F2: the board takes the rest of the viewport. Columns share its width, never below
- * --board-col-min (then the board scrolls sideways, its scrollbar at the bottom of the viewport);
- * they stretch to the bottom, and a long column scrolls inside itself under its header.
+ * Walk F1, F2: the board takes the rest of the viewport; columns stretch to the bottom, and a long
+ * column scrolls inside itself under its header. CH-001 part 3 (option A, Pedram): each column is
+ * at least --board-col-w (256px) and grows when there is room (flex 1 0 256px is
+ * minmax(256px, 1fr)); gap 20. When eight do not fit, the board scrolls sideways inside its own
+ * box, its scrollbar at the bottom of the viewport; the page never does. No box around a column;
+ * the whole column stays a drop target for its full height.
  */
 .board {
   display: flex;
   flex: 1;
-  gap: var(--sp-3);
+  gap: var(--sp-6);
   min-height: 0;
   overflow: auto hidden;
   padding-bottom: var(--sp-3);
@@ -256,45 +259,83 @@ function jump(stage: string): void {
 }
 .col {
   display: flex;
-  flex: 1 0 var(--board-col-min);
+  flex: 1 0 var(--board-col-w);
   flex-direction: column;
-  gap: var(--sp-3);
-  min-width: var(--board-col-min);
+  gap: var(--sp-4);
+  min-width: var(--board-col-w);
   min-height: 0;
-  padding: var(--sp-4);
-  border: var(--hairline) solid var(--border);
   border-radius: var(--r-lg);
-  background: var(--surface);
   scroll-snap-align: start;
   transition:
-    border-color var(--t-fast),
+    background var(--t-fast),
     box-shadow var(--t-fast);
 }
 .col--target {
-  border-color: var(--red);
-  box-shadow: var(--ring-1) var(--red-glow2);
+  background: var(--red-glow);
+  box-shadow: var(--ring-1) var(--red);
 }
 .col__head {
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: space-between;
   gap: var(--sp-3);
 }
+/* The stage as a pill: a 6px dot, the stage's name in sentence case, its tone at 15 %. */
+.col__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+}
 .col__title {
-  flex: 1;
+  overflow: hidden;
   margin: 0;
-  color: var(--text2);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.col__pill--idea {
+  background: var(--stage-idea-tint);
+  color: var(--stage-idea-text);
+}
+.col__pill--development {
+  background: var(--stage-development-tint);
+  color: var(--stage-development-text);
+}
+.col__pill--packaging {
+  background: var(--stage-packaging-tint);
+  color: var(--stage-packaging-text);
+}
+.col__pill--financing {
+  background: var(--stage-financing-tint);
+  color: var(--stage-financing-text);
+}
+.col__pill--preproduction {
+  background: var(--stage-preproduction-tint);
+  color: var(--stage-preproduction-text);
+}
+.col__pill--production {
+  background: var(--stage-production-tint);
+  color: var(--stage-production-text);
+}
+.col__pill--postproduction {
+  background: var(--stage-postproduction-tint);
+  color: var(--stage-postproduction-text);
+}
+.col__pill--delivered {
+  background: var(--stage-delivered-tint);
+  color: var(--stage-delivered-text);
 }
 .col__count {
-  padding: 0 var(--sp-2);
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r-pill);
-  color: var(--text3);
-  font-size: var(--fs-2xs);
+  flex: none;
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
 }
 .col__body {
   display: grid;
@@ -314,11 +355,12 @@ function jump(stage: string): void {
   padding: 0;
   list-style: none;
 }
+/* An empty column keeps its placeholder, as a dashed area. */
 .col__empty {
   margin: 0;
-  padding: var(--sp-5) 0;
+  padding: var(--sp-6) 0;
   border: var(--hairline) dashed var(--border2);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   color: var(--text3);
   font-size: var(--fs-xs);
   text-align: center;
