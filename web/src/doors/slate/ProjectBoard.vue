@@ -344,9 +344,13 @@ function jump(stage: string): void {
   gap: var(--sp-3);
   min-height: 0;
   overflow-y: auto;
-  /* Room for a card's focus ring inside the scrolling area. */
+  /*
+   * Room for a card's focus ring inside the scrolling area. CH-001 part 4: only the vertical margin
+   * is negative; since the column has no box, a negative side margin pushed the last column's body
+   * 4px past the board (a sideways scroll at 1920 on Sales).
+   */
   padding: var(--sp-1);
-  margin: calc(var(--sp-1) * -1);
+  margin: calc(var(--sp-1) * -1) 0;
 }
 .col__cards {
   display: grid;

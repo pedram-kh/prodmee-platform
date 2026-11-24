@@ -201,6 +201,7 @@ const count = computed(() => {
           >
             <PmCombobox
               v-model="filterProject"
+              :class="{ 'sales__filter--applied': filterProject }"
               fit
               :options="projectFilter"
               :aria-label="t('sales.filters.project')"
@@ -208,6 +209,7 @@ const count = computed(() => {
             />
             <PmCombobox
               v-model="filterBuyer"
+              :class="{ 'sales__filter--applied': filterBuyer }"
               fit
               :options="buyerFilter"
               :aria-label="t('sales.filters.buyer')"
@@ -285,6 +287,12 @@ const count = computed(() => {
 </template>
 
 <style scoped>
+/* CH-001 part 4 (0c): an applied filter uses the applied-chip style, as on the project board. */
+.sales__filter--applied :deep(.pm-combo__input) {
+  border-color: var(--red-line);
+  background-color: var(--red-glow);
+  color: var(--red-text);
+}
 .sales {
   display: flex;
   flex: 1;

@@ -218,7 +218,7 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
 }
 /*
  * Walk F2: the stage board's layout (ProjectBoard.vue, P2-01 walk F1, F2). CH-001 part 3: the same
- * width rule (option A: at least --board-col-w, growing when there is room, gap 20; sideways
+ * width rule (option A: at least --sales-col-w, 248 so six fit at 1920 (part 4), growing, gap 20; sideways
  * scrolling inside the board when they do not fit), no box around a column, the status as a pill,
  * and each pitch in the project card's frame (surface, 1px border, radius 10, a 2px accent line).
  */
@@ -233,10 +233,10 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
 }
 .col {
   display: flex;
-  flex: 1 0 var(--board-col-w);
+  flex: 1 0 var(--sales-col-w);
   flex-direction: column;
   gap: var(--sp-4);
-  min-width: var(--board-col-w);
+  min-width: var(--sales-col-w);
   min-height: 0;
   border-radius: var(--r-lg);
   scroll-snap-align: start;
@@ -305,9 +305,13 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
   position: relative; /* holds the cards' visually hidden hints, so they never grow the page */
   min-height: 0;
   overflow-y: auto;
-  /* Room for a card's focus ring inside the scrolling area. */
+  /*
+   * Room for a card's focus ring inside the scrolling area. CH-001 part 4: only the vertical margin
+   * is negative; since the column has no box, a negative side margin pushed the last column's body
+   * 4px past the board (a sideways scroll at 1920 on Sales).
+   */
   padding: var(--sp-1);
-  margin: calc(var(--sp-1) * -1);
+  margin: calc(var(--sp-1) * -1) 0;
 }
 /* An empty column never scrolls (a short phone board): nothing in it to reach with the keyboard. */
 .col__body--empty {

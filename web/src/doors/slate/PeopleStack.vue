@@ -32,7 +32,7 @@ const spoken = computed(() =>
       :tone="p.external ? 'external' : 'internal'"
       size="sm"
     />
-    <span v-if="more" class="stack__more mono" aria-hidden="true" data-test="people-more"
+    <span v-if="more" class="stack__more" aria-hidden="true" data-test="people-more"
       >+{{ more }}</span
     >
   </span>
@@ -50,9 +50,11 @@ const spoken = computed(() =>
 .stack > :deep(.pm-avatar) {
   box-shadow: 0 0 0 var(--hairline) var(--card);
 }
+/* CH-001 part 4 (0b): Inter, Caption, tabular figures (the code font is for codes and ids only). */
 .stack__more {
   margin-left: var(--sp-1);
-  color: var(--text3);
-  font-size: var(--fs-2xs);
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
 }
 </style>

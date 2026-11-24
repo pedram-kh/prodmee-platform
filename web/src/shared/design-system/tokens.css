@@ -218,6 +218,8 @@
   --stage-delivered-tint: rgb(52 199 123 / 15%);
   /* CH-001 part 3 (option A): a board column is at least this wide and grows when there is room. */
   --board-col-w: 256px;
+  /* CH-001 part 4: the Sales pipeline's six columns fit at 1920 px. */
+  --sales-col-w: 248px;
   /* The board (walk F1): columns share the width, never narrower than this, so at 1920 px all eight fit. */
   --board-col-min: 190px;
   /* P2-05: the project page's depth sections (a form field's smallest width, the progress bar, the currency picker). */
