@@ -263,6 +263,8 @@
   /* CH-001 part 5: the project page's Overview: the right panel, and the main column's least width before the panel goes under it. */
   --overview-side-w: 360px;
   --overview-main-min: 480px;
+  /* CH-001 Pedram's look W1: a paragraph's readable line length inside a card that fills the page. */
+  --measure: 72ch;
   --detail-label-w: 140px;
   --search-min-w: 240px;
   /* P2-05 walk F1: the filter bar's search box shrinks to this before the bar wraps. */

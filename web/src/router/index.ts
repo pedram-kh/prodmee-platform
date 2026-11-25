@@ -11,8 +11,11 @@ declare module 'vue-router' {
     guestOnly?: boolean
     /** The page fills the viewport: full width and height, no page scroll (P2-01 walk F1, F2). */
     fill?: boolean
-    /** Full width (as a filling page) but the page scrolls as usual (P2-05 walk F1: the list). */
-    wide?: boolean
+    /**
+     * A form page: keeps a readable width (`--content-w`). Every other page fills the available
+     * width (CH-001 Pedram's look W1, DESIGN-SYSTEM.md §5).
+     */
+    form?: boolean
   }
 }
 
@@ -55,13 +58,13 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             name: 'members',
             component: () => import('@/shared/members/MembersPage.vue'),
             // CH-001 part 4: tables use the full width.
-            meta: { wide: true },
           },
           // Profiles and company settings (P1-04, D8).
           {
             path: 'profile',
             name: 'my-profile',
             component: () => import('@/shared/profile/MyProfilePage.vue'),
+            meta: { form: true },
           },
           {
             path: 'people/:userId',
@@ -83,13 +86,13 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             path: 'settings/notifications',
             name: 'notification-settings',
             component: () => import('@/shared/notifications/NotificationPreferencesPage.vue'),
+            meta: { form: true },
           },
           {
             path: 'company/activity',
             name: 'company-activity',
             component: () => import('@/shared/activity/CompanyActivityPage.vue'),
             // CH-001 part 4: tables use the full width.
-            meta: { wide: true },
           },
           {
             path: 'account/sign-ins',
@@ -105,6 +108,7 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             path: 'company/settings',
             name: 'company-settings',
             component: () => import('@/shared/settings/CompanySettingsPage.vue'),
+            meta: { form: true },
           },
           // The Slate (P2-01, D5, D6, P6 = A): the board, the list, a project's page and its edit page.
           {
@@ -126,7 +130,6 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             name: 'projects',
             component: () => import('@/doors/slate/ProjectsListPage.vue'),
             // P2-05 walk F1: the list uses the Board's content width, so its filter bar fits one line.
-            meta: { wide: true },
           },
           {
             path: 'projects/:projectId',
@@ -137,12 +140,14 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             path: 'projects/:projectId/edit',
             name: 'project-edit',
             component: () => import('@/doors/slate/ProjectEditPage.vue'),
+            meta: { form: true },
           },
           // Sícala settings and usage (P1-06, D12): owners and admins.
           {
             path: 'company/sicala',
             name: 'company-sicala',
             component: () => import('@/shared/sicala/SicalaSettingsPage.vue'),
+            meta: { form: true },
           },
           // The platform admin console (P1-07, D2): the API answers 404 for anyone else.
           { path: 'admin', redirect: '/admin/companies' },

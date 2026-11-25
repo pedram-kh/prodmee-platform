@@ -138,6 +138,7 @@ const rows = computed(() => {
   gap: var(--sp-6);
 }
 .overview__hook {
+  max-width: var(--measure);
   margin: 0;
   color: var(--white);
   font-size: var(--fs-xl);
@@ -157,6 +158,7 @@ const rows = computed(() => {
   gap: var(--sp-3);
 }
 .overview__text {
+  max-width: var(--measure);
   margin: 0;
   color: var(--text2);
   font-size: var(--fs-md);

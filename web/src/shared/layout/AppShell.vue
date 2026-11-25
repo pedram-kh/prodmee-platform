@@ -72,7 +72,7 @@ function skipToContent(): void {
 <template>
   <div
     class="shell"
-    :class="{ 'shell--fill': route.meta.fill === true, 'shell--wide': route.meta.wide === true }"
+    :class="{ 'shell--fill': route.meta.fill === true, 'shell--form': route.meta.form === true }"
   >
     <a href="#content" class="shell__skip" data-test="skip-link" @click.prevent="skipToContent">{{
       t('shell.skipToContent')
@@ -201,7 +201,6 @@ function skipToContent(): void {
 .shell__content {
   flex: 1;
   width: 100%;
-  max-width: var(--content-w);
   padding: var(--page-gutter);
   outline: none;
 }
@@ -251,10 +250,13 @@ function skipToContent(): void {
   overflow: hidden;
   padding-bottom: 0;
 }
-/* A page as wide as a filling page (route meta `wide`; P2-05 walk F1: the Projects list uses the
- * Board's content width), but scrolling as usual. */
-.shell--wide .shell__content {
-  max-width: none;
+/*
+ * CH-001 Pedram's look W1: every page fills the available width (DESIGN-SYSTEM.md §5, no centred
+ * max-width column). A form page (route meta `form`: the Edit page, the settings forms) keeps its
+ * readable width.
+ */
+.shell--form .shell__content {
+  max-width: var(--content-w);
 }
 @media (max-width: 760px) {
   .shell__header {
