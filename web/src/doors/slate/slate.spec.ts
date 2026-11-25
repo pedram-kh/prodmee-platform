@@ -19,6 +19,7 @@ import ProjectComments from './ProjectComments.vue'
 import ProjectLinks from './ProjectLinks.vue'
 import ProjectOptionsSettings from './ProjectOptionsSettings.vue'
 import { card, detail } from './fixtures'
+import { phaseOfStage } from './checklistPhase'
 import { choiceBody, choiceValue } from './labels'
 import { useSlateStore, type SlateMeta } from './slateStore'
 import { useChoiceOptions } from './useChoiceOptions'
@@ -316,6 +317,78 @@ describe('the project page sections', () => {
     await wrapper.get('[data-test="check-dev_bible"]').setValue(true)
     expect(api.v1ProjectsChecklist).toHaveBeenCalledWith(project.id, 'dev_bible', { done: true })
     await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('the checklist is an accordion: the stage phase open, each phase a disclosure with its count', async () => {
+    await signedIn()
+    const project = detail({
+      stage: 'financing',
+      checklist: {
+        done: 1,
+        total: 27,
+        items: [
+          { key: 'dev_deck', doneBy: { id: 'u1', name: 'Ana' }, doneAt: '2026-11-12T09:00:00Z' },
+        ],
+      },
+    })
+    const wrapper = mountUi(ProjectChecklist, { props: { project } })
+    const toggle = (phase: string) => wrapper.get(`[data-test="check-phase-toggle-${phase}"]`)
+    const items = (phase: string) => wrapper.get(`[data-test="check-phase-${phase}"] ul`)
+    // The phase of the stage (financing) is open; the others are closed.
+    expect(toggle('financing').attributes('aria-expanded')).toBe('true')
+    expect(items('financing').isVisible()).toBe(true)
+    for (const phase of [
+      'development',
+      'preproduction',
+      'production',
+      'postproduction',
+      'delivery',
+    ]) {
+      expect(toggle(phase).attributes('aria-expanded'), phase).toBe('false')
+      expect(items(phase).isVisible(), phase).toBe(false)
+    }
+    // The button controls its list; its name says the phase and its count.
+    expect(toggle('development').attributes('aria-controls')).toBe(
+      items('development').attributes('id'),
+    )
+    expect(toggle('development').text()).toContain('Development')
+    expect(toggle('development').text()).toContain('1/5')
+    expect(toggle('development').text()).toContain('1 of 5 done')
+    // Opening and closing; the total is unchanged.
+    await toggle('development').trigger('click')
+    expect(toggle('development').attributes('aria-expanded')).toBe('true')
+    expect(items('development').isVisible()).toBe(true)
+    await toggle('financing').trigger('click')
+    expect(items('financing').isVisible()).toBe(false)
+    expect(wrapper.get('[data-test="checklist-progress"]').text()).toBe('1/27 · 4%')
+    // Every item is reachable: 27 boxes, each in a phase that opens.
+    expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(27)
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('every stage opens a phase that exists; idea and packaging open development', () => {
+    const stages = [
+      'idea',
+      'development',
+      'packaging',
+      'financing',
+      'preproduction',
+      'production',
+      'postproduction',
+      'delivered',
+    ]
+    const phases = [
+      'development',
+      'financing',
+      'preproduction',
+      'production',
+      'postproduction',
+      'delivery',
+    ]
+    for (const stage of stages) expect(phases, stage).toContain(phaseOfStage(stage))
+    expect(phaseOfStage('idea')).toBe('development')
+    expect(phaseOfStage('packaging')).toBe('development')
+    expect(phaseOfStage('delivered')).toBe('delivery')
   })
 
   it('comments: delete only where the server allows it; a gone author is "Deleted user"', async () => {

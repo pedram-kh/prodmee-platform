@@ -409,6 +409,7 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-11-24 | The project page's sections go behind tabs (section 11). Checklist, links and comments are on the Overview tab |
 | 2026-11-24 | The shared-project panel ("Shared by …", Leave co-production) goes on the People and partners tab (CH-001) |
 | 2026-11-24 | On the Projects list, the Stage filter moves under "More filters" (CH-001 part 4, Pedram: A, by his P2-05 rule: with the 280 sidebar and 32 padding it no longer fits one line at 1280 px in Spanish). The list's bar is then the Board's |
+| 2026-11-25 | The production checklist becomes an accordion (Pedram's look W3, a shortening he approved): each phase is a row with its name, its count and a chevron that opens its items; the phase of the project's stage opens at first (idea and packaging open Development, delivered opens Delivery), the others are closed. Every item is still there, one click away; ticking, permissions and the total are unchanged. The title is the H4 title with the total as a caption |
 
 ---
 

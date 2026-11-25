@@ -1193,6 +1193,7 @@
     "checklist": {
       "title": "Production checklist",
       "progress": "{done}/{total} · {percent}%",
+      "phaseDone": "{done} of {total} done",
       "doneBy": "{name} · {date}",
       "phase": {
         "development": "Development",
