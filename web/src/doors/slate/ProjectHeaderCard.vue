@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { useEdgeFade } from '@/shared/design-system/edgeFade'
 import { useSlateLabels } from './labels'
 import type { OnePagerFields } from './OnePager.vue'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
@@ -25,6 +26,10 @@ const { eyebrow } = useOnePagerParts(() => props.sheet)
 const current = computed(() => props.stages.indexOf(props.stage))
 // On a phone the bar scrolls sideways in its card: it takes focus so the keyboard can scroll it.
 const isPhone = useIsPhone()
+// CH-001 final polish 10: on a phone, where it is cut, the bar fades at the cut edge as the tab
+// row does, and draws no scrollbar (edgeFade.ts).
+const bar = ref<HTMLElement | null>(null)
+const fade = useEdgeFade(() => bar.value)
 </script>
 
 <template>
@@ -49,7 +54,10 @@ const isPhone = useIsPhone()
     </div>
     <ol
       v-if="stages.length"
+      ref="bar"
       class="head__stages"
+      :class="fade.classes.value"
+      :data-cut="fade.cut.value"
       :aria-label="t('slate.project.stageBar')"
       :tabindex="isPhone ? 0 : undefined"
       data-test="project-stage-bar"

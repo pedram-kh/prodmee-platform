@@ -308,6 +308,11 @@ test("Pedram's look: the page fills the width, the tab row, the checklist accord
     await expect(actions.locator('.pm-button--primary')).toHaveCount(1)
     await expect(page.getByTestId('project-share')).toHaveClass(/pm-button--primary/)
     await expect(page.getByTestId('project-archive')).toHaveClass(/pm-button--danger/)
+    // Final polish 7: on Overview the comment form's Post is Soft; Share is the page's only filled
+    // primary.
+    await expect(page.getByTestId('comment-post')).toHaveClass(/pm-button--soft/)
+    await expect(page.locator('#content .pm-button--primary:visible')).toHaveCount(0)
+    await expect(page.locator('.pm-button--primary:visible')).toHaveCount(1)
 
     // W1 and W2 at 1920 and at 1280 (the desktop project's own size).
     for (const width of [1920, 1280]) {
@@ -411,6 +416,26 @@ test("Pedram's look: the page fills the width, the tab row, the checklist accord
     await expect(page.getByTestId('notification-bell')).toBeVisible()
     await page.getByTestId('notification-bell').click({ trial: true })
     await shotOf(page.locator('.shell__header'), info, '98-look-phone-top-bar')
+    // Final polish 10: the stage bar is cut on a phone and fades at its cut edge as the tab row
+    // does, with no scrollbar.
+    const stages = page.getByTestId('project-stage-bar')
+    await expect(stages).toHaveAttribute('data-cut', 'end')
+    expect(
+      await stages.evaluate((el) => getComputedStyle(el).scrollbarWidth),
+      'phone: the stage bar hides its scrollbar',
+    ).toBe('none')
+    expect(
+      await stages.evaluate((el) => getComputedStyle(el).maskImage),
+      'phone: the stage bar fades at its end',
+    ).toContain('gradient')
+    await stages.evaluate((el) => {
+      el.scrollLeft = el.scrollWidth
+    })
+    await expect(stages).toHaveAttribute('data-cut', 'start')
+    await stages.evaluate((el) => {
+      el.scrollLeft = 0
+    })
+    await shotOf(page.getByTestId('project-header'), info, '98-look-phone-stage-bar')
     // W2 on a phone: the row is cut, faded, no scrollbar, the open tab clear of the fade.
     const row = await tabRow(page)
     expect(row.bar, 'phone: no scrollbar drawn').toBe(0)

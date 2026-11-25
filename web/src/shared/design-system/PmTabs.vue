@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
+
+import { useEdgeFade } from './edgeFade'
 
 /*
  * Tabs with ARIA tab semantics (Reka UI: arrow keys, Home/End). CH-001 part 4: the underline style
@@ -43,34 +45,11 @@ watch(model, () => void showOpen().then(measure))
 
 /*
  * CH-001 Pedram's look W2: no scrollbar is drawn on the tab row. When the tabs do not fit, the row
- * scrolls sideways and fades at each edge that cuts a tab (`cut` is where: start, end, both or none).
+ * scrolls sideways and fades at each edge that cuts a tab (edgeFade.ts; `data-cut` is where).
  */
-const cutStart = ref(false)
-const cutEnd = ref(false)
-let list: HTMLElement | null = null
-let resize: ResizeObserver | null = null
-function measure(): void {
-  if (!list) return
-  const room = list.scrollWidth - list.clientWidth
-  // Right to left, scrollLeft runs from 0 down to -room.
-  const at = Math.abs(list.scrollLeft)
-  cutStart.value = room > 1 && at > 1
-  cutEnd.value = room > 1 && at < room - 1
-}
-onMounted(() => {
-  list = bar.value?.querySelector<HTMLElement>('[role="tablist"]') ?? null
-  list?.addEventListener('scroll', measure, { passive: true })
-  if (list && typeof ResizeObserver !== 'undefined') {
-    resize = new ResizeObserver(measure)
-    resize.observe(list)
-  }
-  measure()
-  void showOpen().then(measure)
-})
-onBeforeUnmount(() => {
-  list?.removeEventListener('scroll', measure)
-  resize?.disconnect()
-})
+const fade = useEdgeFade(() => bar.value?.querySelector<HTMLElement>('[role="tablist"]'))
+const measure = fade.measure
+onMounted(() => void showOpen().then(measure))
 </script>
 
 <template>
@@ -78,9 +57,9 @@ onBeforeUnmount(() => {
     <div ref="bar" class="pm-tabs__bar">
       <TabsList
         class="pm-tabs__list"
-        :class="{ 'pm-tabs__list--cut-start': cutStart, 'pm-tabs__list--cut-end': cutEnd }"
+        :class="fade.classes.value"
         :aria-label="label"
-        :data-cut="cutStart && cutEnd ? 'both' : cutStart ? 'start' : cutEnd ? 'end' : 'none'"
+        :data-cut="fade.cut.value"
       >
         <TabsTrigger
           v-for="tab in tabs"
@@ -125,7 +104,7 @@ onBeforeUnmount(() => {
 /*
  * One row; when the tabs do not fit, the row scrolls sideways (CH-001 part 5), never the page. No
  * scrollbar is drawn (Pedram's look W2): the cut edge fades instead (a mask reads only alpha, so any
- * opaque token works).
+ * opaque token works; `.pm-edge-fade`, base.css).
  */
 .pm-tabs__list {
   display: inline-flex;
@@ -134,30 +113,7 @@ onBeforeUnmount(() => {
   gap: var(--sp-6);
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: none;
   border-bottom: var(--hairline) solid var(--border);
-}
-.pm-tabs__list::-webkit-scrollbar {
-  display: none;
-}
-.pm-tabs__list--cut-end {
-  mask-image: linear-gradient(
-    to right,
-    var(--card) calc(100% - var(--tabs-fade)),
-    transparent 100%
-  );
-}
-.pm-tabs__list--cut-start {
-  mask-image: linear-gradient(to right, transparent 0, var(--card) var(--tabs-fade));
-}
-.pm-tabs__list--cut-start.pm-tabs__list--cut-end {
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    var(--card) var(--tabs-fade),
-    var(--card) calc(100% - var(--tabs-fade)),
-    transparent 100%
-  );
 }
 .pm-tabs__tab {
   display: inline-flex;

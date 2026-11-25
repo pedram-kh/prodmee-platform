@@ -83,6 +83,37 @@ a {
   border: 0;
 }
 
+/*
+ * CH-001 (Pedram's look W2; final polish 10): a row that scrolls sideways (the tab row, the phone's
+ * stage bar) draws no scrollbar and fades at each edge that cuts its content (edgeFade.ts sets the
+ * classes). A mask reads only alpha, so any opaque token works.
+ */
+.pm-edge-fade {
+  scrollbar-width: none;
+}
+.pm-edge-fade::-webkit-scrollbar {
+  display: none;
+}
+.pm-edge-fade--end {
+  mask-image: linear-gradient(
+    to right,
+    var(--card) calc(100% - var(--tabs-fade)),
+    transparent 100%
+  );
+}
+.pm-edge-fade--start {
+  mask-image: linear-gradient(to right, transparent 0, var(--card) var(--tabs-fade));
+}
+.pm-edge-fade--start.pm-edge-fade--end {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    var(--card) var(--tabs-fade),
+    var(--card) calc(100% - var(--tabs-fade)),
+    transparent 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
