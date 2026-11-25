@@ -257,8 +257,10 @@ async function restore(): Promise<void> {
           v-if="project?.can.update"
           :icon="Pencil"
           :to="{ name: 'project-edit', params: { projectId: project.id } }"
+          :icon-only="isPhone"
+          :label="isPhone ? t('slate.project.edit') : undefined"
           data-test="project-edit"
-          >{{ t('slate.project.edit') }}</PmButton
+          >{{ isPhone ? '' : t('slate.project.edit') }}</PmButton
         >
         <PmButton
           v-if="project?.can.share"
@@ -275,9 +277,11 @@ async function restore(): Promise<void> {
           :icon="Archive"
           variant="danger"
           :loading="busy"
+          :icon-only="isPhone"
+          :label="isPhone ? t('slate.project.archive') : undefined"
           data-test="project-archive"
           @click="archive"
-          >{{ t('slate.project.archive') }}</PmButton
+          >{{ isPhone ? '' : t('slate.project.archive') }}</PmButton
         >
         <PmButton
           v-if="project?.can.restore"

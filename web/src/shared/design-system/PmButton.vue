@@ -7,7 +7,8 @@ import PmSpinner from './PmSpinner.vue'
 
 /*
  * Button (prototype .btn, line 695): primary (red), secondary (outline), ghost, danger; md and sm.
- * Icon-only buttons need `label` (it becomes the accessible name). `to` renders a RouterLink.
+ * Icon-only buttons need `label` (it becomes the accessible name, and the tooltip: CH-001 Pedram's
+ * look F3). `to` renders a RouterLink.
  */
 const props = withDefaults(
   defineProps<{
@@ -47,7 +48,13 @@ const classes = computed(() => [
 </script>
 
 <template>
-  <RouterLink v-if="to" :to="to" :class="classes" :aria-label="iconOnly ? label : undefined">
+  <RouterLink
+    v-if="to"
+    :to="to"
+    :class="classes"
+    :aria-label="iconOnly ? label : undefined"
+    :title="iconOnly ? label : undefined"
+  >
     <PmIcon v-if="icon" :icon="icon" size="sm" />
     <slot v-if="!iconOnly" />
   </RouterLink>
@@ -58,6 +65,7 @@ const classes = computed(() => [
     :disabled="disabled || loading"
     :aria-busy="loading ? 'true' : undefined"
     :aria-label="iconOnly ? label : undefined"
+    :title="iconOnly ? label : undefined"
   >
     <PmSpinner v-if="loading" size="sm" />
     <PmIcon v-else-if="icon" :icon="icon" size="sm" />
