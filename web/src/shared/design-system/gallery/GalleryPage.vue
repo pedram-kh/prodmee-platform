@@ -3,7 +3,9 @@
 // registered only when import.meta.env.DEV; scripts/smoke-web.sh checks dist/). English only (P13).
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Inbox, Plus, Trash2 } from '@lucide/vue'
+import { Archive, Bell, Inbox, Pencil, Plus, Share2, Trash2 } from '@lucide/vue'
+
+import NavMenu from '@/shared/layout/NavMenu.vue'
 
 import {
   PmAvatar,
@@ -106,6 +108,24 @@ async function ask(): Promise<void> {
         Hover and focus: move the pointer over a control, or press Tab, to see those states.
       </p>
       <div class="gallery__row"></div>
+    </section>
+
+    <section class="gallery__section" data-test="gallery-icon-motion">
+      <h2>Icon hover and press</h2>
+      <p class="gallery__note">
+        An icon-only button's icon grows about 10% and lifts 2px on hover, and settles to 96% on
+        press (150ms, transform only; nothing around it moves). Not on a disabled button; none under
+        reduced motion. A sidebar item's icon grows 6% on hover, without lifting.
+      </p>
+      <div class="gallery__row">
+        <PmButton :icon="Pencil" icon-only label="Edit" />
+        <PmButton variant="primary" :icon="Share2" icon-only label="Share with client" />
+        <PmButton variant="danger" :icon="Archive" icon-only label="Archive" />
+        <PmButton variant="ghost" :icon="Bell" icon-only label="Notifications" />
+        <PmButton size="sm" :icon="Plus" icon-only label="Add, small" />
+        <PmButton :icon="Plus" icon-only label="Add, disabled" disabled />
+      </div>
+      <div class="gallery__nav"><NavMenu /></div>
     </section>
 
     <section class="gallery__section">
@@ -326,6 +346,12 @@ async function ask(): Promise<void> {
 .gallery__pop {
   margin: 0;
   padding: var(--sp-5) var(--sp-9) var(--sp-5) var(--sp-5);
+}
+.gallery__nav {
+  width: var(--sidebar-w);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
 }
 .gallery__row {
   display: flex;

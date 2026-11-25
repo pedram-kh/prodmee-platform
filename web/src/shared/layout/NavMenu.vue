@@ -211,6 +211,19 @@ const showSettings = computed(
   width: var(--icon-lg);
   height: var(--icon-lg);
   color: currentcolor;
+  transition: transform var(--t-fast) ease;
+}
+/* CH-001 icon hover (DESIGN-SYSTEM.md §8): the icon only grows, gently, no lift; the row and its
+   label do not move. None under reduced motion. */
+.nav__item:hover :deep(.pm-icon) {
+  transform: var(--nav-icon-hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav__item :deep(.pm-icon),
+  .nav__item:hover :deep(.pm-icon) {
+    transition: none;
+    transform: none;
+  }
 }
 .nav__item--active,
 .nav__item--active:hover {

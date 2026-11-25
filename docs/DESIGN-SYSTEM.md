@@ -346,6 +346,17 @@ One line-icon set for the whole product. Sizes 16 (dense), 20 (buttons, nav), 24
 
 Nothing longer than 250ms. Motion is functional only. Respect `prefers-reduced-motion`.
 
+**Icon hover and press** (approved by Pedram, 2026-11-25). One rule in the shared button and one in
+the sidebar's menu item; no per-page CSS, no floating or idle animation; tooltips unchanged.
+
+| Where | Hover | Press | Timing |
+| --- | --- | --- | --- |
+| Icon-only button (the icon) | `scale(1.1) translateY(-2px)` (`--icon-hover`) | `scale(0.96)` (`--icon-press`) | 150ms ease, transform only |
+| Sidebar menu item (the icon only; the row and its label do not move) | `scale(1.06)` (`--nav-icon-hover`), no lift | none | 150ms ease, transform only |
+
+Transform only, so nothing around the icon moves. Not on a disabled button. Under
+`prefers-reduced-motion: reduce`, no transform. Shown in `/_gallery` ("Icon hover and press").
+
 ## 9. Writing
 
 - Sentence case everywhere: buttons, headings and tabs.

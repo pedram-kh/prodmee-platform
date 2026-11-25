@@ -148,4 +148,26 @@ const classes = computed(() => [
   min-width: var(--control-h-sm);
   padding: 0;
 }
+/*
+ * CH-001 icon hover (DESIGN-SYSTEM.md §8, Pedram): an icon-only button's icon grows about 10% and
+ * lifts 2px on hover, and settles to 96% on press; 150ms ease, transform only, so nothing around it
+ * moves. Not on a disabled button; none under reduced motion.
+ */
+.pm-button--icon-only .pm-icon {
+  transition: transform var(--t-fast) ease;
+}
+.pm-button--icon-only:hover:not(:disabled) .pm-icon {
+  transform: var(--icon-hover);
+}
+.pm-button--icon-only:active:not(:disabled) .pm-icon {
+  transform: var(--icon-press);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-button--icon-only .pm-icon,
+  .pm-button--icon-only:hover:not(:disabled) .pm-icon,
+  .pm-button--icon-only:active:not(:disabled) .pm-icon {
+    transition: none;
+    transform: none;
+  }
+}
 </style>
