@@ -3,6 +3,21 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-24 (CH-001 part 1 built; not pushed)
+- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
+  Pedram.
+- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: part 0
+  `a465807` (housekeeping, TD-070 closed), part 1 `7f6155e` (the document), part 2 (the tokens).
+  **Not pushed.**
+- Open threads:
+  - Pedram looks at the screenshots (`docs/reviews/CH-001-screenshots/`); then the next parts
+    (components, the shell, the board card, the project page's tabs), each after his look.
+  - Part 2's rulings done: buttons and one-line controls 40 px from the control tokens; TD-006's
+    picomatch exception removed; DESIGN-SYSTEM.md v1.1 corrected to the app.
+  - Tech debt TD-006 (moderate dev advisories), TD-054–TD-056, TD-058, TD-060, TD-062–TD-068,
+    TD-071, TD-072; the Staging phase's rows.
+- Owed deploy steps: none (no environment yet).
+
 ### Close — 2026-11-24 (P2-06 closed; CI green; `main` next)
 - Active phase: **2 — Slate, closed** (all six chunks landed). `main` = `origin/main` = `39f085e`
   ("P2-06: CI green and close", green: https://github.com/pedram-kh/prodmee-platform/actions/runs/45365912655),

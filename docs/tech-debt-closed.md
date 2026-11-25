@@ -2,6 +2,25 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-073 — On a phone, the project page's actions overlap the bell
+- Where: the top bar on a phone (`web/src/shared/layout/AppShell.vue` header, `PmPageHeader.vue`
+  actions), the project page for someone who can archive (owner or admin).
+- What we accepted: 2026-11-25, CH-001 part 5 (found in its screenshots, not caused by it: the
+  page header and its actions are unchanged in part 5). At 375 px the row is the menu button, Back
+  and Share icon-only, Edit and Archive with their words, then the bell: measured, Archive spans
+  x 259–360 and the bell 321–361, so Archive covers part of the bell. The P2 walk's F2 keeps the
+  phone header on one row.
+- Risk: the bell is partly covered on that page for owners and admins on a phone; it can still be
+  reached from other pages.
+- Mitigation today: none.
+- Triggered by: Pedram's ruling (options in the CH-001 part 5 report: A) Edit and Archive icon-only
+  on phones, as Back and Share are, their names kept for screen readers; B) the actions wrap under
+  the title on phones; C) Archive moves into a ⋯ menu on phones).
+- Resolution: the chosen option, with a test at 375 that no action overlaps the bell.
+- Owner: Claude Code
+- Status: open
+- **Closed 2026-11-25, CH-001 Pedram's look F3 (Pedram: A), `3604dc2`:** on a phone the project page's Edit and Archive show their icon only, as Back and Share do; each keeps its name as its accessible name and its tooltip (PmButton: an icon-only button's label is also its `title`). DESIGN-SYSTEM.md §12 lists the move. `slate-tabs.spec.ts` ("Pedram's look", phone) checks that Back, Edit, Share and Archive are icon-only with their names and tooltips and that none overlaps the bell or leaves the 375 screen; reverting the Archive change fails it (`CH-001-look-break-reverts.md`).
+
 ### TD-070 — e2e specs must pass in both language orders
 - Where: `web/e2e/sales-share.spec.ts` lines 124 (the phone's pitch status chosen by its Spanish
   label "Enviado") and 391 (Acme chosen by its English label, English text checked)

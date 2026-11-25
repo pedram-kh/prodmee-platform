@@ -4,6 +4,37 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-001 — Design system: Pedram's look (findings W1–W3, F1–F3) — Proposed
+- Why: Pedram looked at part 5 (2026-11-25); Claude's prompt "CH-001 — Pedram's look: findings and
+  fixes" adds the CTO's own findings from the screenshots. PROD-DATA RISK: none (templates, CSS,
+  tests). Rule 0: nothing removed; every action, accessible name and data-test kept; two moves added
+  to DESIGN-SYSTEM.md §12 (the checklist accordion, the phone's icon-only Edit and Archive).
+- Mode B. Stop-gate log: new translation keys (`slate.checklist.phaseDone`, `slate.people.heading`)
+  and one value changed (`slate.links.title`, "Links · {count}" → "Links", the count now a caption);
+  labels only. No schema, API field, route, permission or Sícala tool.
+- What:
+  - **W1 (`37101ea`):** every page fills the width; form pages (route meta `form`) keep 1,120; the
+    `wide` meta removed (now the default); Overview's paragraphs capped at 72ch.
+  - **W2 (`517823e`):** the tab row draws no scrollbar; when cut it fades at the cut edge (`data-cut`)
+    and keeps the open tab clear of the fade.
+  - **W3 (`614a8db`):** the checklist as an accordion; the stage's phase open at first (idea and
+    packaging → development, delivered → delivery); the choice kept across tabs; no storage.
+  - **F2 (`863892f`):** the project page's section titles in the H4 style, counts as captions.
+  - **F1 (`0e87181`):** Share with client is the one primary button.
+  - **F3 (`3604dc2`, TD-073, Pedram: A):** Edit and Archive icon-only on phones; an icon-only
+    button's label is also its tooltip.
+  - **Tests (`9c87759`, `cc3bed5`):** `slate-tabs.spec.ts` "Pedram's look" (desktop at 1920 and
+    1280, phone) and the external's read-only accordion in the audiences test; `cc3bed5` made the
+    fade check settle (one failure on unchanged code, explained; TD-035 note) and asserts the row's
+    `scrollbar-width: none`.
+  - Board 19 of 19 at `cc3bed5`, both orders (`CH-001-look-gate-board*.txt`).
+- Assertions changed: `people.spec.ts` "People · 2" → the title and `people-count` "2" (F2).
+  Geometry: none changed; new ones only.
+- Tech debt: TD-073 closed; TD-075 (an open tab Sícala changed); TD-074 routed to CH-002; TD-035
+  note.
+- Review: `CH-001-review.md` §9. Break-reverts: `CH-001-look-break-reverts.md`. Screenshots:
+  `docs/reviews/CH-001-screenshots/look/`.
+
 ### CH-001 — Design system, part 5: the project page with tabs — Proposed
 - Why: the project page was one long column; Pedram approved the page with tabs (DESIGN-SYSTEM.md
   §11, `docs/design/project-page.png`). Plan `CH-001-part5-plan.md`, cleared 2026-11-25 (P1–P7 = A,

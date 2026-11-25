@@ -1,6 +1,6 @@
-# CH-001 — The design system — Review (parts 0–5)
+# CH-001 — The design system — Review (parts 0–5, and Pedram's look)
 
-Status: **Proposed** · 2026-11-25 · branch `chunk/ch-001-design-system` from `39f085e` (`main`, phase 2
+Status: **Proposed** · 2026-11-25 (Pedram's look, §9, added the same day) · branch `chunk/ch-001-design-system` from `39f085e` (`main`, phase 2
 closed) · **not pushed**.
 
 Mode B throughout (visual only), with one plan for part 5 (`CH-001-part5-plan.md`, cleared with
@@ -80,9 +80,9 @@ sales-share specs.
 |---|---|---|---|---|---|---|---|
 | Title in the page header | ✓ | ✓ | ✓ | ✓ | ✓ | Top bar, as today | every project spec (screenshots) |
 | Back (`project-back`) | ✓ | ✓ | ✓ | ✓ | ✓ | Action row, as today | `slate`, `people` |
-| Edit (`project-edit`) | ✓ | ✓ | — | — | ✓ | Action row | `people` (M ✓, X —), `copro` (E ✓, R —) |
+| Edit (`project-edit`) | ✓ | ✓ | — | — | ✓ | Action row (icon only on phones, §9.5) | `people` (M ✓, X —), `copro` (E ✓, R —), `tabs` |
 | Share with client (`project-share`) | ✓ | ✓ | — | — | — | Action row | `share` |
-| Archive / Restore | ✓ | — | — | — ¹ | — ¹ | Action row | `slate` |
+| Archive / Restore | ✓ | — | — | — ¹ | — ¹ | Action row (Archive icon only on phones, §9.5) | `slate`, `tabs` |
 | Loading; `project-missing`; `project-error` | ✓ | ✓ | ✓ | ✓ | ✓ | Instead of the card and tabs, as today | `slate` (C3 test), `copro`, `people` |
 | `project-external` notice | — | — | ✓ | — | — | Above the header card (P1) | `people`, `aud` |
 | `project-archived` notice | ✓ | ✓ | ✓ | ✓ | ✓ | Above the header card (P1) | `slate` (archive and restore) |
@@ -112,7 +112,7 @@ sales-share specs.
 | Shared-project panel (`shared-project`) | — | — | — | ✓ | ✓ | People and partners (§12) | `copro`, `aud` |
 | People (`project-people`) | manage | read | read | read | read | People and partners | `people`, `aud` |
 | Partners (`project-partners`) | ✓ | — | — | — | — | People and partners | `copro`, `aud` (M —) |
-| Checklist (`checklist`) | ✓ | ✓ | read | read | ✓ | Overview, right panel (§12) | `slate`, `aud` |
+| Checklist (`checklist`) | ✓ | ✓ | read | read | ✓ | Overview, right panel (§12); an accordion since Pedram's look (§9.5) | `slate`, `aud`, `tabs` |
 | Budget (`budget`) | ✓ | ✓ | — | read | read | Budget | `depth`, `tabs`, `aud` |
 | Talent shortlist (`shortlist`) | ✓ | ✓ | — | read | ✓ | Talent | `depth`, `aud` |
 | Pre-production (`prepro`) | ✓ | ✓ | read, no costs, no contracts | read | ✓ | Pre-production | `depth`, `aud` |
@@ -222,7 +222,8 @@ the same structure (action row, header card with the stage bar, the underline ta
 columns, Details as label/value rows). Differences: no Auto-fill button (it stays on the Edit page,
 §11), no tab counts (P3 = A), no Origin row (P4 = A), the full checklist instead of the per-phase
 summary (P5 = A); the checklist, links and comments keep today's own section style (their titles in
-the red mono label), where the reference titles them like the other cards.
+the red mono label), where the reference titles them like the other cards. Pedram's look (§9)
+changed both: the checklist is an accordion and the titles are H4.
 
 ## 7. Deviations and honest limits
 
@@ -262,4 +263,143 @@ the red mono label), where the reference titles them like the other cards.
   the orb over the invite button, the stale tab's address, two break-reverts, and one measuring spec
   of mine that picked the wrong company. Note added under TD-035.
 - **TD-073 (new):** the phone top bar's actions overlap the bell on a project the person can archive.
+  **Closed in Pedram's look (F3, `3604dc2`, Pedram: A).**
 - **TD-074 (new):** a sign-in check that does not finish (aborted, network error) signs the person out.
+  Open; its own change, CH-002, after CH-001 is pushed (Claude, 2026-11-25).
+- **TD-075 (new, Pedram's look):** a tab that is open when Sícala changes its data shows the change
+  only when it is opened again (§7 item 3, now a row). Trigger: user feedback or the next Sícala
+  chunk.
+- **TD-035:** in Pedram's look, the one failure on unchanged code is explained and fixed (§9.6).
+
+## 9. Pedram's look (2026-11-25): findings and fixes
+
+Claude's prompt "CH-001 — Pedram's look: findings and fixes" (Pedram's W1–W3, Claude's F1–F3).
+PROD-DATA RISK: none (templates, CSS, tests); nothing written to the dev database. One commit per
+item, then the tests:
+
+| Item | Commit | What was built |
+|---|---|---|
+| W1 | `37101ea` | Every page fills the width (DESIGN-SYSTEM.md §5): the shell's content has no max-width. A form page (route meta `form`) keeps 1,120. The old `wide` meta is now the default and is removed. On Overview the main column grows and the right panel stays 360; its paragraphs keep a readable line (`--measure`, 72ch). |
+| W2 | `517823e` | The tab row never draws a scrollbar. When the tabs fit, nothing; when cut (1280, phones) the row scrolls sideways and fades (`--tabs-fade`, 48) at each cut edge (`data-cut` start/end/both/none); the open tab is scrolled clear of the fade, so no label is cut without it. |
+| W3 | `614a8db` | The checklist as an accordion (§12, approved shortening). Each phase a disclosure button (`aria-expanded`, `aria-controls`): its name, its count "1/5" (announced "1 of 5 done"), a chevron. The stage's phase open at first, the others closed. The choice kept while on the project (the Overview panel stays mounted; another project starts from its own stage); no storage. Ticking, permissions and the total unchanged. |
+| F2 | `863892f` | The project page's section titles in the H4 style (15/20, 600, text-primary), as "Details" and "The concept"; counts as captions. |
+| F1 | `0e87181` | Share with client is the page's one primary button; Archive stays the outlined danger button. Share shows on a live project only and Restore (primary) on an archived one only, so never two. |
+| F3 | `3604dc2` | TD-073 (Pedram: A): on phones Edit and Archive icon-only, as Back and Share; names kept; an icon-only button's label is also its tooltip (PmButton, every icon-only button). TD-073 closed. |
+| Tests | `9c87759` | `slate-tabs.spec.ts` "Pedram's look" (desktop at 1920 and 1280, phone) and the external's read-only accordion in the audiences test. |
+
+### 9.1 W1: the pages and their width
+
+Fill the width now (were capped at 1,120): home, a person's profile (`/people/:id`, `/team/:id`),
+notifications, sign-ins, security, the project page, and the seven admin pages (companies, a
+company, users, a user, usage, flags, activity). Already full width before: members, company
+activity, the Projects list (the old `wide`), the Board and Sales (`fill`).
+Keep their readable width (meta `form`, 1,120): my profile, notification settings, company
+settings, the project Edit page (its form itself 760, as before), Sícala settings. Outside the
+shell, unchanged: sign-in (360), accepting an invitation, the status page, the public share and
+showcase pages (their own widths).
+
+### 9.2 W3: stage → phase (eight stages, six phases)
+
+Not one to one. Resolved in `web/src/doors/slate/checklistPhase.ts` (a unit test checks every
+stage opens a phase that exists): a stage with a phase of its own name opens it (development,
+financing, preproduction, production, postproduction); **idea → development** (no phase before
+development; its items are the idea's next steps); **packaging → development** (packaging's item
+`dev_pkg` is in development); **delivered → delivery**. The config has no stage→phase mapping;
+this is the web's, display only.
+
+### 9.3 F1: the one-primary audit (every page, as the owner, desktop; admin pages from source)
+
+Measured with a temporary spec (visible `.pm-button--primary` outside dialogs; removed after):
+
+| Page | Primary buttons |
+|---|---|
+| Members | Invite |
+| My profile | Edit profile |
+| Notification settings | Save |
+| Company settings | Save settings |
+| Board, Projects list | New project |
+| Sales | New pitch |
+| Project, every tab but Overview | Share with client |
+| **Project, Overview** | **two:** Share with client and the comment form's Post |
+| Project Edit | Save changes |
+| Sícala settings | Save |
+| Admin: companies, a company, a user | one each (from source) |
+| **None:** home, notifications, company activity, sign-ins, security; admin users, usage, flags, activity | no primary button |
+
+Not changed here: whether Overview's Post becomes secondary, and whether read pages need a primary,
+are rulings (listed in the report).
+
+### 9.4 F2: other section titles still in the old style (found, not changed)
+
+Small red capitals elsewhere: the Members page headings (`members__heading`), Sícala's panel
+sections (`sicala-panel__section`), Sícala settings sections (`sicala-settings__section`), my
+profile's kicker (`my-profile__kicker`), the share dialog's labels (`share__label`), the client
+one-pager (`OnePager.vue` `sheet__label`, the public page), the gallery. Neutral small capitals
+(not red) also remain on company settings, profile sections, the notification panel and filters.
+Listed for a ruling; restyling them is outside the project page.
+
+### 9.5 Rule 0 audit, where it changed
+
+| Item | Before | Now | Found by |
+|---|---|---|---|
+| Checklist items (27) | All visible in six phase columns, the whole list collapsible | In six phases, one open at first; every item one click away; the whole-list toggle replaced by the phases' (§12) | unit (27 boxes, default phase), `tabs` (all 27 visible after opening, keyboard, kept across tabs), `aud` (external opens, cannot tick) |
+| Checklist total "x/27 · y%" (`checklist-progress`) | Red mono label row | Caption beside the H4 title | `slate`, unit |
+| Phase counts | — | New, "1/5" per phase | unit, `tabs` |
+| Links count | In the title "Links · 2" | Caption beside "Links" (`links-count`) | screenshots |
+| People count | In the title "People · 2" | Caption beside "People" (`people-count`) | `people.spec` (changed) |
+| Edit, Archive on phones | Words | Icon only, name and tooltip kept (§12) | `tabs` (phone) |
+
+Nothing removed; every action, accessible name and data-test kept (new data-tests: `check-phase-*`,
+`check-phase-toggle-*`, `links-count`, `people-count`).
+
+### 9.6 Tests and break-reverts
+
+Assertions changed: `people.spec.ts` "People · 2" → the title and `people-count` "2" (F2). No
+geometry assertion changed; the look's are new. Break-reverts (`CH-001-look-break-reverts.md`,
+verbatim):
+
+| Revert | Fails at (verbatim) | Run |
+|---|---|---|
+| W1: `max-width: var(--content-w)` back on `.shell__content` | "1920: the content reaches the window's right edge" Expected > 1918, Received 1400 | `2026-11-25T18-15-33-911Z-dev` |
+| W2: `scrollbar-width: thin` | "1920: the row hides its scrollbar" and "phone: the row hides its scrollbar", Expected "none", Received "thin" | `2026-11-25T18-20-05-600Z-dev` |
+| W2: the end fade never set | "1280: Overview open, cut at the end" and "phone: cut at the end", Expected "end", Received "none" | `2026-11-25T18-20-29-865Z-dev` |
+| W3: every phase open at first | "financing" aria-expanded Expected "false", Received "true" (desktop, phone); the audiences test's external toggle Expected "true", Received "false" (it closed an open phase) | `2026-11-25T18-20-57-253Z-dev` |
+| F1: Share not primary | the action row's primary count Expected 1, Received 0 | `2026-11-25T18-17-26-275Z-dev` |
+| F3: Archive with words on phones | "project-archive: icon only" Received "pm-button pm-button--danger pm-button--md" | `2026-11-25T18-18-03-773Z-dev` |
+
+**Found by the break-reverts, fixed (`cc3bed5`):** my first W2-fade and W3 reverts did not apply (my
+script's replacement changed nothing), so those two runs tested unchanged code; the W3 one failed "1280
+Distribution: the open tab clear of the fade" (`2026-11-25T18-16-58-115Z-dev`), as had the first
+W2 run (`2026-11-25T18-15-59-646Z-dev`). Cause: the check read `data-cut` once, between the row's
+scroll and the scroll event that updates it, and applied an end fade the row no longer drew. The
+check now polls and takes the fade from the scroll position; PmTabs re-measures right after
+scrolling the open tab clear. The first W2 run also showed that in headless Chromium a scrollbar
+overlays and takes no height, so the test now also asserts the row's `scrollbar-width: none`.
+Then: the look test 3 times on each project, 10 passed; the three reverts run again (above).
+
+### 9.7 Deviations
+
+1. Translation keys: `slate.checklist.phaseDone` and `slate.people.heading` new; `slate.links.title`
+   now "Links" (was "Links · {count}", used only by that title). EN and ES.
+2. F2 went past the three named titles to every section title on the project page's tabs (People,
+   Co-producing companies, Documents, Budget, Talent, Pre-production, Post-production, Delivery,
+   Distribution): the same title kind on the same page.
+3. The tooltip (F3) is PmButton's, so every icon-only button in the app now has one.
+4. The checklist's whole-list collapse (a `<details>`) is gone: the phases open and close instead.
+5. On a phone the header card's stage bar still cuts its last stage name without a fade; it is
+   display only and scrolls inside itself (part 5); W2 is about the tab row. Named, not changed.
+
+### 9.8 Gate board and screenshots
+
+Gate board **19 of 19 at `cc3bed5`** on a clean tree, both orders (`CH-001-look-gate-board.txt`,
+`CH-001-look-gate-board-swapped.txt`; full logs `.gate-board/2026-11-25T18-22-37Z` and
+`.gate-board/2026-11-25T18-56-31Z`): API 1122 passed (7965 assertions); web unit 345 passed (70
+files); e2e on the build and on the dev server each 55 passed, 11 skipped, in both orders.
+
+Screenshots `docs/reviews/CH-001-screenshots/look/`: the ten tabs at 1920
+(`desktop-en-98-look-1920-tab-*`) and at 1280 (`desktop-en-96-project-tab-*`), desktop EN; on the
+phone, ES (`phone-es-96-project-tab-*`); the checklist as it opens and with one phase open
+(`*-98-look-checklist-default`, `*-98-look-checklist-one-open`), desktop and phone; the phone's top
+bar (`phone-es-98-look-phone-top-bar`). Full-page shots draw the fixed orb and the sticky sidebar
+where they were on screen; that is the screenshot, not the page. At 1280 the Overview tab shows its
+focus ring: the test used the keyboard on it just before.

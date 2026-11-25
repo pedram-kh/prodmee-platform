@@ -18,7 +18,34 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-25 (CH-001 parts 0–5 built; not pushed)
+### Close — 2026-11-25 (CH-001 parts 0–5 and Pedram's look built; not pushed)
+- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
+  Pedram.
+- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–5
+  (to `bfe3974`), then Pedram's look (Claude's prompt "CH-001 — Pedram's look: findings and
+  fixes"): `37101ea` W1 (pages fill the width; forms keep 1,120), `517823e` W2 (the tab row: no
+  scrollbar, a fade where cut), `614a8db` W3 (the checklist accordion), `863892f` F2 (section
+  titles H4), `0e87181` F1 (Share the one primary), `3604dc2` F3 (TD-073: Edit and Archive
+  icon-only on phones), `9c87759` and `cc3bed5` (tests), then the docs commit. **Not pushed.**
+- Review: `CH-001-review.md` §9 (the look); break-reverts `CH-001-look-break-reverts.md`. Board 19 of
+  19 at `cc3bed5`, both language orders.
+- Open threads:
+  - Claude reviews the look; rulings asked in the report: Overview's two primaries (Share and the
+    comment's Post), pages with no primary, the old-style titles outside the project page (§9.3,
+    §9.4).
+  - After CH-001 is pushed: CH-002 (TD-074), its own change with a short plan.
+  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-074,
+    TD-075; TD-035 open.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **A drawn scrollbar is invisible to a headless test:** Chromium headless overlays scrollbars
+    (no height taken); assert the CSS rule (`scrollbar-width`) as well as the geometry.
+  - **An attribute set from a scroll event lags the scroll:** a test that reads it right after a
+    click must poll, or read the scroll position itself.
+  - **A break-revert that did not apply still runs green or red:** check each revert's diff names
+    the file it breaks before trusting its run (two of the look's first reverts changed nothing).
+
+### Previous close — 2026-11-25 (CH-001 parts 0–5 built; not pushed)
 - Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
   Pedram.
 - **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–4
@@ -41,17 +68,3 @@ to `resumption-history.md`._
   - **A grid or flex item is as wide as its content's least width:** a sideways-scrolling row inside
     one needs `min-width: 0` on every ancestor item, or the page scrolls instead.
 
-### Previous close — 2026-11-24 (CH-001 part 1 built; not pushed)
-- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
-  Pedram.
-- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: part 0
-  `a465807` (housekeeping, TD-070 closed), part 1 `7f6155e` (the document), part 2 (the tokens).
-  **Not pushed.**
-- Open threads:
-  - Pedram looks at the screenshots (`docs/reviews/CH-001-screenshots/`); then the next parts
-    (components, the shell, the board card, the project page's tabs), each after his look.
-  - Part 2's rulings done: buttons and one-line controls 40 px from the control tokens; TD-006's
-    picomatch exception removed; DESIGN-SYSTEM.md v1.1 corrected to the app.
-  - Tech debt TD-006 (moderate dev advisories), TD-054–TD-056, TD-058, TD-060, TD-062–TD-068,
-    TD-071, TD-072; the Staging phase's rows.
-- Owed deploy steps: none (no environment yet).

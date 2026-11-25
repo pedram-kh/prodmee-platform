@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -55,8 +55,8 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-068 | Sícala cannot search the web | open | Phase 4, Content marketplace |
 | TD-071 | Only the dark theme is built | open | Pedram asks for the light theme |
 | TD-072 | No global search in the top bar | open | Pedram asks for it |
-| TD-073 | On a phone, the project page's actions overlap the bell | open | Pedram's ruling (options in the CH-001 part 5 report) |
-| TD-074 | A sign-in check that does not finish signs the person out | open | Pedram's ruling (an auth change outside CH-001) |
+| TD-074 | A sign-in check that does not finish signs the person out | open | CH-002, its own change with a short plan, after CH-001 is pushed (Claude, 2026-11-25) |
+| TD-075 | A tab that is open when Sícala changes its data shows the change only when opened again | open | User feedback, or the next Sícala chunk |
 
 ## Entry template
 
@@ -475,6 +475,11 @@ a ritual that was skipped, named.
   stopped) failed three tests from the new spec's place in the run and TD-074; fixed in
   `3fba58d`. Since: `2026-11-25T10-26-28-084Z` (53 passed) and both boards at `3fba58d` (four e2e
   runs, each 53 passed, 0 failed).
+- Note 2026-11-25 (CH-001 Pedram's look): one failure on unchanged code, explained and fixed. The
+  new fade check ("1280 Distribution: the open tab clear of the fade",
+  `2026-11-25T18-16-58-115Z-dev`) read the tab row's `data-cut` between its scroll and the scroll
+  event; the check now polls the scroll position (`cc3bed5`). Since: 3 repeats on each project
+  (10 passed) and both boards at `cc3bed5` (four e2e runs, each 55 passed, 0 failed).
 - Owner: Claude Code
 - Status: open
 
@@ -824,24 +829,6 @@ a ritual that was skipped, named.
 - Owner: Claude Code
 - Status: open
 
-### TD-073 — On a phone, the project page's actions overlap the bell
-- Where: the top bar on a phone (`web/src/shared/layout/AppShell.vue` header, `PmPageHeader.vue`
-  actions), the project page for someone who can archive (owner or admin).
-- What we accepted: 2026-11-25, CH-001 part 5 (found in its screenshots, not caused by it: the
-  page header and its actions are unchanged in part 5). At 375 px the row is the menu button, Back
-  and Share icon-only, Edit and Archive with their words, then the bell: measured, Archive spans
-  x 259–360 and the bell 321–361, so Archive covers part of the bell. The P2 walk's F2 keeps the
-  phone header on one row.
-- Risk: the bell is partly covered on that page for owners and admins on a phone; it can still be
-  reached from other pages.
-- Mitigation today: none.
-- Triggered by: Pedram's ruling (options in the CH-001 part 5 report: A) Edit and Archive icon-only
-  on phones, as Back and Share are, their names kept for screen readers; B) the actions wrap under
-  the title on phones; C) Archive moves into a ⋯ menu on phones).
-- Resolution: the chosen option, with a test at 375 that no action overlaps the bell.
-- Owner: Claude Code
-- Status: open
-
 ### TD-074 — A sign-in check that does not finish signs the person out
 - Where: `web/src/shared/auth/authStore.ts` `loadMe()`: any answer but 200 calls `forget()` (the
   token removed). `web/src/api/http.ts` answers a request that never completes (a network error,
@@ -854,8 +841,27 @@ a ritual that was skipped, named.
 - Risk: an unexpected sign-out (a new code by email); no data is lost or exposed.
 - Mitigation today: a 401 is the only answer meant to sign out (http.ts already handles it); the
   test waits for the board before moving on.
-- Triggered by: Pedram's ruling (an auth behaviour change outside CH-001, CLAUDE.md §4).
+- Triggered by: Pedram's ruling (an auth behaviour change outside CH-001, CLAUDE.md §4). Claude,
+  2026-11-25 (Pedram's look prompt): not in CH-001; its own change, CH-002, with a short plan,
+  after CH-001 is pushed.
 - Resolution: `loadMe()` forgets the token on 401 only (and answers null without forgetting on
   status 0 or 5xx, so the next page tries again), with a unit test in `authStore.spec.ts`.
+- Owner: Claude Code
+- Status: open
+
+### TD-075 — A tab that is open when Sícala changes its data shows the change only when opened again
+- Where: `web/src/doors/slate/ProjectPage.vue` (the tabs' refresh signal, `tabRefresh.ts`),
+  `web/src/shared/sicala/SicalaPanel.vue` (a confirmed proposal card).
+- What we accepted: 2026-11-25, CH-001 Pedram's look (Claude: recorded, not fixed here). Part 5's
+  C1 reloads a tab's sections each time the tab is opened again. When Sícala changes a section's
+  data (a budget line, a shortlist entry) while that section's tab is the open one, the tab keeps
+  what it showed until the person opens another tab and comes back, or reloads the page.
+- Risk: a person beside Sícala's panel sees the old figures for a moment and may think the change
+  failed; no data is lost (the server holds the change).
+- Mitigation today: Sícala's card says Done; opening the tab again shows the change (C1, under
+  test in `slate-tabs.spec.ts`).
+- Triggered by: user feedback, or the next Sícala chunk.
+- Resolution: a confirmed card that touched a project signals that project's open page, which
+  refreshes the open tab (the same `onTabRefresh` signal), with an e2e test.
 - Owner: Claude Code
 - Status: open
