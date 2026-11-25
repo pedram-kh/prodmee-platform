@@ -440,12 +440,12 @@ onMounted(async () => {
   display: grid;
   gap: var(--sp-4);
 }
+/* CH-001 final polish 9: the H4 title (15/20, 600, text-primary), no longer red capitals. */
 .members__heading {
-  color: var(--red-text);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
 }
 .members__none {
   color: var(--text2);

@@ -181,7 +181,7 @@ const views = computed(() =>
     }}</PmNotice>
     <div v-else class="share">
       <section class="share__sees" data-test="share-sees">
-        <h3 class="share__label mono">{{ t('share.seesTitle') }}</h3>
+        <h3 class="share__label">{{ t('share.seesTitle') }}</h3>
         <p class="share__text">{{ t('share.sees') }}</p>
         <p class="share__text share__text--muted">{{ t('share.never') }}</p>
       </section>
@@ -276,13 +276,13 @@ const views = computed(() =>
   border-radius: var(--r-md);
   background: var(--surface);
 }
+/* CH-001 final polish 9: the H4 title (15/20, 600, text-primary), no longer red capitals. */
 .share__label {
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
 }
 .share__text {
   margin: 0;

@@ -468,12 +468,13 @@ watch(
   justify-content: flex-end;
   gap: var(--sp-3);
 }
+/* CH-001 final polish 9: the H4 title (15/20, 600, text-primary), no longer red capitals. */
 .sicala-settings__section {
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
 }
 .sicala-settings__sub {
   margin: var(--sp-5) 0 var(--sp-3);

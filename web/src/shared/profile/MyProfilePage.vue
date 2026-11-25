@@ -203,7 +203,7 @@ async function removePhoto(): Promise<void> {
       </template>
     </PmPageHeader>
 
-    <p class="my-profile__kicker mono">{{ t('profile.kicker') }}</p>
+    <p class="my-profile__kicker">{{ t('profile.kicker') }}</p>
     <p class="my-profile__subtitle">{{ t('profile.subtitle') }}</p>
 
     <PmSkeleton v-if="!store.mine" />
@@ -475,13 +475,13 @@ async function removePhoto(): Promise<void> {
   display: grid;
   gap: var(--sp-5);
 }
+/* CH-001 final polish 9: the H4 title (15/20, 600, text-primary), no longer red capitals. */
 .my-profile__kicker {
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
 }
 .my-profile__subtitle {
   margin: calc(-1 * var(--sp-4)) 0 0;

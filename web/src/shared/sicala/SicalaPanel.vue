@@ -725,12 +725,13 @@ async function remove(id: string): Promise<void> {
   overflow-y: auto;
   padding: var(--sp-5);
 }
+/* CH-001 final polish 9: the H4 title (15/20, 600, text-primary), no longer red capitals. */
 .sicala-panel__section {
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
 }
 .sicala-panel__muted {
   margin: 0;

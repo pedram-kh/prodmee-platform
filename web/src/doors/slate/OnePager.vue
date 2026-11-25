@@ -59,26 +59,26 @@ const { references, details, eyebrow } = useOnePagerParts(() => props.sheet)
         {{ sheet.logline }}
       </p>
       <section v-if="sheet.concept">
-        <h3 class="sheet__label mono">{{ t('slate.project.sections.concept') }}</h3>
+        <h3 class="sheet__label">{{ t('slate.project.sections.concept') }}</h3>
         <p class="sheet__text">{{ sheet.concept }}</p>
       </section>
       <div class="sheet__grid">
         <section v-if="sheet.whyNow">
-          <h3 class="sheet__label mono">{{ t('slate.project.sections.whyNow') }}</h3>
+          <h3 class="sheet__label">{{ t('slate.project.sections.whyNow') }}</h3>
           <p class="sheet__text">{{ sheet.whyNow }}</p>
         </section>
         <section v-if="references.length">
-          <h3 class="sheet__label mono">{{ t('slate.project.sections.references') }}</h3>
+          <h3 class="sheet__label">{{ t('slate.project.sections.references') }}</h3>
           <ul class="sheet__bullets">
             <li v-for="r in references" :key="r">{{ r }}</li>
           </ul>
         </section>
         <section v-if="sheet.participants">
-          <h3 class="sheet__label mono">{{ t('slate.project.sections.cast') }}</h3>
+          <h3 class="sheet__label">{{ t('slate.project.sections.cast') }}</h3>
           <p class="sheet__text">{{ sheet.participants }}</p>
         </section>
         <section v-if="details.length">
-          <h3 class="sheet__label mono">{{ t('slate.project.sections.details') }}</h3>
+          <h3 class="sheet__label">{{ t('slate.project.sections.details') }}</h3>
           <dl class="sheet__details" data-test="project-details">
             <div v-for="d in details" :key="d.key" :data-test="`detail-${d.key}`">
               <dt>{{ d.label }}</dt>
@@ -88,7 +88,7 @@ const { references, details, eyebrow } = useOnePagerParts(() => props.sheet)
         </section>
       </div>
       <section v-if="sheet.packaging" class="sheet__box">
-        <h3 class="sheet__label mono">{{ t('slate.project.sections.packaging') }}</h3>
+        <h3 class="sheet__label">{{ t('slate.project.sections.packaging') }}</h3>
         <p class="sheet__text">{{ sheet.packaging }}</p>
       </section>
       <slot />
@@ -152,13 +152,13 @@ const { references, details, eyebrow } = useOnePagerParts(() => props.sheet)
   line-height: var(--lh-body);
   white-space: pre-wrap;
 }
+/* CH-001 final polish 9: the H4 title (15/20, 600, text-primary), no longer red capitals. */
 .sheet__label {
   margin: 0 0 var(--sp-3);
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
 }
 .sheet__grid {
   display: grid;
