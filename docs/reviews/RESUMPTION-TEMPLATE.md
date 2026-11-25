@@ -18,7 +18,30 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-24 (CH-001 part 1 built; not pushed)
+### Close — 2026-11-25 (CH-001 parts 0–5 built; not pushed)
+- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
+  Pedram.
+- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–4
+  (`a465807` … `44a37eb`) and part 5, the project page with tabs: `fbcd43b` (tabs and address),
+  `32f85fa` (header card, stage bar, Overview), `59679d4` (Sícala's Open on the tab), `83e2373`,
+  `e4cf5fa`, `3fba58d` (tests), then the docs commit. **Not pushed.**
+- Review: `CH-001-review.md` (all parts: what shipped, the Rule 0 audit, every assertion changed,
+  deviations). Board 19 of 19 at `3fba58d`, both language orders.
+- Open threads:
+  - Pedram looks at part 5 (screenshots in `docs/reviews/CH-001-screenshots/part5/`; the walk
+    environment is up) and rules on TD-073 (phone top bar) and TD-074 (sign-out on an unfinished
+    sign-in check).
+  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071–TD-074; TD-035 open.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **A spec's name is its place in the run:** a new spec that adds the seeded member to a project
+    or makes projects breaks the specs after it that count them; name it to run after them.
+  - **Leaving a page while its sign-in check is in flight signs out** (TD-074): in a test, wait for
+    the page before going on.
+  - **A grid or flex item is as wide as its content's least width:** a sideways-scrolling row inside
+    one needs `min-width: 0` on every ancestor item, or the page scrolls instead.
+
+### Previous close — 2026-11-24 (CH-001 part 1 built; not pushed)
 - Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
   Pedram.
 - **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: part 0
@@ -32,37 +55,3 @@ to `resumption-history.md`._
   - Tech debt TD-006 (moderate dev advisories), TD-054–TD-056, TD-058, TD-060, TD-062–TD-068,
     TD-071, TD-072; the Staging phase's rows.
 - Owed deploy steps: none (no environment yet).
-
-### Previous close — 2026-11-24 (P2-06 closed; CI green; `main` next)
-- Active phase: **2 — Slate, closed** (all six chunks landed). `main` = `origin/main` = `39f085e`
-  ("P2-06: CI green and close", green: https://github.com/pedram-kh/prodmee-platform/actions/runs/45365912655),
-  fast-forwarded on 2026-11-24 (TD-008); `74fd541` before.
-- **P2-06** on `chunk/p2-06-sicala`: C-S1–C-S8; walk 1 and its fixes (`773778b`); live-ai run 1
-  (12/2) diagnosed (`7a88ba1`); the depth e2e race (`1f616bd`); run 2's L1–L4 (`f7998c5`); the whole
-  live-ai group at `2b08634`: **14 passed (117 assertions), 38.5 s, 35 calls, US$0.00724** (Pedram,
-  2026-11-24). Board 19 of
-  19 at `f7998c5`; break-reverts 18. "P2-06: close" `fd2664a`, pushed: **CI green**, all five jobs
-  (https://github.com/pedram-kh/prodmee-platform/actions/runs/45363735354; e2e 12 min 34 s). Then
-  "P2-06: CI green and close" (this, docs only).
-- Review (`P2-06-review.md`): "Closed — approved", CI green at `fd2664a`; change log "Landed".
-- Open threads:
-  - TD-070: both language orders, at the first commit of the next run.
-  - TD-006: the picomatch exception, by 2026-12-01 or when a fix is published.
-  - Tech debt TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-070; the Staging phase's rows.
-- Next: after `main` moves, Pedram chooses the next phase (Staging or phase 3). Nothing started.
-- Owed deploy steps: none (no environment yet). The image carries poppler-utils.
-- Traps learned:
-  - **A fixture's text must fit its page**: text past the page edge is not text (pdftotext reads
-    what is on the page); and a line ending in " -" is read as a hyphenation.
-  - **A context key is read by its name**: "chatFiles" read as "the files I can read"; name a
-    list for what it is for (filesToFile) and say what it is not.
-  - **A live test that fails must say why**: keep the model's calls (LiveRecorder) and print them;
-    a bare assertion on a real model's answer tells nothing.
-  - **jsonb keeps no key order**: anything shown in a stored order needs an order at render.
-  - **A tool that takes an id needs the model to be given that id**: recorded replies that already
-    carry the right id prove nothing about a real model; a live-ai test does.
-  - **A test that picks a label in one language** fails only in the swapped-language run; use the
-    project's locale (P2-04's `sales-share.spec.ts` still does this, deviation 21).
-  - **e2e specs share seeded people**: a message that may meet the minute limit waits it out on a
-    429 (accepted once, R4).
-

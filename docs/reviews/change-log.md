@@ -4,6 +4,42 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-001 — Design system, part 5: the project page with tabs — Proposed
+- Why: the project page was one long column; Pedram approved the page with tabs (DESIGN-SYSTEM.md
+  §11, `docs/design/project-page.png`). Plan `CH-001-part5-plan.md`, cleared 2026-11-25 (P1–P7 = A,
+  conditions C1–C5). Rule 0: nothing removed, hidden, shortened or merged; the moves are §12's.
+- Mode B. Stop-gate log: one Mode A trigger hit and recorded as a deviation: new translation keys
+  (`slate.project.tabs.{label, overview, people, talent, distribution}`, `slate.project.stageBar`),
+  labels only. No schema, API field, route, permission or Sícala tool.
+- What:
+  - **Step 1 (`fbcd43b`):** ten tabs, each shown by today's flags; the open tab is `?tab=` on the
+    existing route, replaced (P6 = A); panels mount when first opened and stay mounted (C2); a tab
+    opened again reloads its sections and the project quietly (C1).
+  - **Step 2 (`32f85fa`):** the header card (cover, format and genre, title, stage pill, archived
+    pill, co-production line) and the eight-stage bar, display only (P2 = A); the notices above it
+    (P1 = A); Overview in two columns: the story, internal notes and comments (P7 = A) in the main
+    column; Details (no Origin, P4 = A), the full checklist (P5 = A) and the links in the 360 panel.
+    Found on the way: the tab row widened phone pages; the orb covered a short page's last button
+    (the shell's content now scrolls its end clear of the orb); the links form wraps.
+  - **Step 3 (`59679d4`):** Sícala's Open button opens the section's tab (`shortlist` → Talent) and
+    focuses it (C3).
+  - **Step 4 (`83e2373`, `e4cf5fa`, `3fba58d`):** `slate-tabs.spec.ts` (the address, the keyboard, axe on every
+    tab, C1, C2, each of the five audiences); a hidden tab is dropped from the address; the tab's
+    focus ring drawn inside the tab. The first board run at `e4cf5fa` was stopped: the spec, then
+    `project-tabs.spec.ts`, ran before specs that count seeded state; renamed (`3fba58d`). It also
+    surfaced TD-074 (an aborted sign-in check signs out; not changed, a ruling is asked).
+- Assertions changed: `slate.spec.ts` the title in `project-header` (was `one-pager`);
+  `slate-sicala-tools.spec.ts` the Open button lands on `?tab=budget` with the tab focused (was the
+  plain address). Tests that reached a section by scrolling open its tab first (30 openings in six
+  specs, listed in the review); the audiences test also checks hidden tabs are absent.
+- Translation diffs: the six keys above (EN, ES). API-shape diffs: none.
+- Tech debt: TD-073 (phone top bar: Archive over the bell), TD-074 (an unfinished sign-in check
+  signs out); TD-035 note (part 5's failures, all explained).
+- Board: 19 of 19 at `3fba58d`, both language orders (`CH-001-gate-board.txt`, `-swapped.txt`).
+- Review: `CH-001-review.md` (parts 0–5). Screenshots: `docs/reviews/CH-001-screenshots/part5/`.
+
+---
+
 ### CH-001 — Design system, part 4: components and shell — Proposed
 - Why: every shared component and the app's frame in the design system's look (Pedram accepted part
   3, 2026-11-24). Rule 0: nothing a screen shows is removed, hidden, shortened, merged or moved.
