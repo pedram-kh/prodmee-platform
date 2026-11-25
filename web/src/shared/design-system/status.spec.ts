@@ -108,4 +108,21 @@ describe('the status table', () => {
     }
     expect(offences).toEqual([])
   })
+
+  it('the accent is not a status tone; pitch and user tones as ruled (CH-001 part 4)', () => {
+    const tones = Object.values(STATUS).flatMap((g) =>
+      Object.values(g).map((x) => x.tone as string),
+    )
+    expect(tones).not.toContain('accent')
+    expect([STATUS.pitch.in_review.tone, STATUS.pitch.negotiation.tone]).toEqual([
+      'info',
+      'warning',
+    ])
+    expect([STATUS.user.disabled.tone, STATUS.member.disabled.tone]).toEqual(['neutral', 'neutral'])
+    expect([
+      STATUS.company.suspended.tone,
+      STATUS.partnership.declined.tone,
+      STATUS.health.failing.tone,
+    ]).toEqual(['danger', 'danger', 'danger'])
+  })
 })

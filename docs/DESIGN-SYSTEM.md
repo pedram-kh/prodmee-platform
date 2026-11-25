@@ -408,6 +408,7 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | --- | --- |
 | 2026-11-24 | The project page's sections go behind tabs (section 11). Checklist, links and comments are on the Overview tab |
 | 2026-11-24 | The shared-project panel ("Shared by …", Leave co-production) goes on the People and partners tab (CH-001) |
+| 2026-11-24 | On the Projects list, the Stage filter moves under "More filters" (CH-001 part 4, Pedram: A, by his P2-05 rule: with the 280 sidebar and 32 padding it no longer fits one line at 1280 px in Spanish). The list's bar is then the Board's |
 
 ---
 

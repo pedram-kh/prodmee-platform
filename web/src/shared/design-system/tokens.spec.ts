@@ -157,7 +157,6 @@ describe('design tokens', () => {
       ['--danger-text', '--danger-glow'],
       ['--status-neutral', '--status-neutral-glow'],
       ['--suggested-text', '--ai-glow'],
-      ['--red-text', '--red-glow2'],
     ]
     const failures: string[] = []
     for (const [fg, tint] of TONES) {

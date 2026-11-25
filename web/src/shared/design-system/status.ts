@@ -4,7 +4,8 @@
  * always a pill (a dot, the word, its tone at 15 %), never a bare coloured chip. Anything made by
  * Sícala uses the ai tone. status.spec.ts checks that every status value the app has is here.
  */
-export type StatusTone = 'success' | 'info' | 'warning' | 'danger' | 'neutral' | 'ai' | 'accent'
+/* The six status tones (DESIGN-SYSTEM.md §6). The accent is not a status tone (CH-001 part 4 ruling). */
+export type StatusTone = 'success' | 'info' | 'warning' | 'danger' | 'neutral' | 'ai'
 
 export interface StatusEntry {
   tone: StatusTone
@@ -17,8 +18,8 @@ export const STATUS = {
   pitch: {
     preparing: e('neutral', 'sales.status.preparing'),
     sent: e('info', 'sales.status.sent'),
-    in_review: e('warning', 'sales.status.in_review'),
-    negotiation: e('accent', 'sales.status.negotiation'),
+    in_review: e('info', 'sales.status.in_review'),
+    negotiation: e('warning', 'sales.status.negotiation'),
     closed: e('success', 'sales.status.closed'),
     passed: e('neutral', 'sales.status.passed'),
   },
@@ -86,7 +87,7 @@ export const STATUS = {
   user: {
     invited: e('warning', 'admin.userStatus.invited'),
     active: e('success', 'admin.userStatus.active'),
-    disabled: e('danger', 'admin.userStatus.disabled'),
+    disabled: e('neutral', 'admin.userStatus.disabled'),
   },
   health: {
     ok: e('success', 'health.status.ok'),

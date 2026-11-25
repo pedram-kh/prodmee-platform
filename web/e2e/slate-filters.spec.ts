@@ -18,17 +18,18 @@ import {
 } from './support'
 
 const WIDE = [1280, 1440, 1920]
-const LIST = [
+const BOARD = [
   'filter-search',
   'filter-format',
   'filter-genre',
   'filter-people',
-  'filter-stage',
   'filter-more',
   'filter-clear',
   'filter-shown',
 ]
-const BOARD = LIST.filter((c) => c !== 'filter-stage')
+// CH-001 part 4 (Pedram: A): the list's Stage is under "More filters", so the list's bar is the
+// Board's (was: Stage in the list's bar, between People and More filters).
+const LIST = BOARD
 
 /** The bar's own children (the controls, Clear and "N shown"), each with its box. */
 async function barItems(bar: Locator) {
@@ -75,7 +76,7 @@ async function expectOneRow(page: Page, where: string, controls: string[]): Prom
 }
 
 /** A filter set inside "More filters" is counted on its button, and Clear resets it. */
-async function expectMoreMenu(page: Page, es: boolean): Promise<void> {
+async function expectMoreMenu(page: Page, es: boolean, withStage = false): Promise<void> {
   const more = page.getByTestId('filter-more')
   await expect(more).toHaveText(es ? 'Más filtros' : 'More filters')
   await more.click()
@@ -83,6 +84,8 @@ async function expectMoreMenu(page: Page, es: boolean): Promise<void> {
   await expect(panel).toBeVisible()
   await expect(page.getByTestId('filter-origin')).toBeVisible()
   await expect(page.getByTestId('filter-budget')).toBeVisible()
+  // CH-001 part 4: on the list, Stage is in this panel.
+  await expect(panel.getByTestId('filter-stage')).toHaveCount(withStage ? 1 : 0)
   await page.getByTestId('filter-coprod').selectOption('no')
   await expect(page).toHaveURL(/coprod=no/)
   await expect(more).toHaveText(es ? 'Más filtros · 1' : 'More filters · 1')
@@ -159,7 +162,7 @@ test('the filter bars: one row from 1280 px, the rest under "More filters", for 
   expect(Math.abs(listBox!.width - boardBox!.width)).toBeLessThan(1)
   await expectOneRow(page, 'owner list', LIST)
   await page.setViewportSize({ width: 1280, height: 800 })
-  await expectMoreMenu(page, es)
+  await expectMoreMenu(page, es, true)
   await expect(page.locator('[data-test^="project-row-"]').first()).toBeVisible()
   await expectHintFits(page)
   await shot(page, info, '80-filters-list-1280')

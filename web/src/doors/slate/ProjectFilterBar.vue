@@ -107,11 +107,13 @@ const stages = computed<SelectOption[]>(() => [
 ])
 
 /*
- * P2-05 walk F1 (Pedram and Claude): the bar keeps Search, Format, Genre, People (and Stage on the
- * list); Origin, Budget, Co-production and Archived are under "More filters", whose button counts
- * the ones set. Clear resets them too; the address keeps every filter as before.
+ * P2-05 walk F1 (Pedram and Claude): the bar keeps Search, Format, Genre and People; Origin,
+ * Budget, Co-production and Archived are under "More filters", whose button counts the ones set.
+ * Clear resets them too; the address keeps every filter as before. Stage sat in the list's bar
+ * while it fitted at 1280 px in Spanish (Pedram's P2-05 rule); with the design system's shell it no
+ * longer does, so it is under "More filters" too (CH-001 part 4, Pedram: A; DESIGN-SYSTEM.md §12).
  */
-const STAGE_IN_BAR = true
+const STAGE_IN_BAR = false
 const moreActive = computed(
   () =>
     [

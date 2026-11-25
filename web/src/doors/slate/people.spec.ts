@@ -377,16 +377,18 @@ describe('the people filter (D12, AND)', () => {
       },
     })
     await flushPromises()
-    // Stage sits in the bar on the list, so it is not counted; origin, co-production and archived are.
-    expect(wrapper.get('[data-test="filter-more"]').text()).toBe('More filters · 3')
-    expect(wrapper.get('[data-test="filter-stage"]').element).toBeTruthy()
+    // CH-001 part 4 (Pedram: A): Stage is under "More filters" on the list too, so it is counted
+    // with origin, co-production and archived (was: Stage in the bar, not counted, 3).
+    expect(wrapper.get('[data-test="filter-more"]').text()).toBe('More filters · 4')
+    expect(wrapper.find('[data-test="filter-stage"]').exists()).toBe(false)
     await wrapper.setProps({ filters: filters() })
     expect(wrapper.get('[data-test="filter-more"]').text()).toBe('More filters')
     await wrapper.get('[data-test="filter-more"]').trigger('click')
     await flushPromises()
     const panel = document.querySelector('[data-test="filter-more-panel"]')
     expect(panel?.querySelector('[data-test="filter-archived"]')).not.toBeNull()
-    expect(panel?.querySelectorAll('select')).toHaveLength(3)
+    expect(panel?.querySelector('[data-test="filter-stage"]')).not.toBeNull()
+    expect(panel?.querySelectorAll('select')).toHaveLength(4)
     await expectNoA11yViolations(document.body)
   })
 })

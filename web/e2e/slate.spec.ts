@@ -253,6 +253,53 @@ test('a stage conflict between two browser contexts is shown and announced (C2)'
   await checks.assertClean()
 })
 
+test('at 1280 px a card reaches a column that is off screen, by the Move menu and by the keyboard (CH-001 part 4)', async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== 'desktop',
+    'Desktop at 1280 px; the phone has its own Move menu test.',
+  )
+  const run = readRun()
+  const checks = guard(page)
+  const es = String(info.project.metadata.locale) === 'es'
+  const title = `Far ${run.id}`
+  await chooseAcme(page, es)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/slate')
+  await page.getByTestId('new-project').click()
+  await page.getByTestId('new-title').fill(title)
+  await page.getByTestId('new-create').click()
+  await expect(page).toHaveURL(/\/projects\//)
+  await page.goto('/slate')
+
+  // Delivered, the last column, is outside the 1280 px viewport.
+  const far = (await column(page, 'delivered').boundingBox())!
+  expect(far.x, 'Delivered starts off screen at 1280').toBeGreaterThan(1280)
+
+  // The Move menu: Idea to Delivered.
+  await cardIn(page, 'idea', title).getByTestId('card-move').click()
+  await page.getByTestId('menu-delivered').click()
+  await expect(cardIn(page, 'delivered', title)).toHaveCount(1)
+  await expect(cardIn(page, 'idea', title)).toHaveCount(0)
+
+  // The keyboard: Space, Left twice, Space: Delivered to Production (also off screen), announced.
+  await cardIn(page, 'delivered', title).getByTestId('card-link').focus()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByTestId('live-region')).toHaveText(
+    es ? 'Sobre Producción.' : 'Over Production.',
+  )
+  await page.keyboard.press('Space')
+  await expect(cardIn(page, 'production', title)).toHaveCount(1)
+  await expect(cardIn(page, 'delivered', title)).toHaveCount(0)
+  await expect(page.getByTestId('live-region')).toHaveText(
+    es ? `${title} movido a Producción.` : `${title} moved to Production.`,
+  )
+  await checks.assertClean()
+})
+
 test('a project of another company, or a wrong address, has its own page; switching company goes to the board (C3)', async ({
   page,
 }, info) => {

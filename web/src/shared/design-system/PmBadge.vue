@@ -12,17 +12,19 @@ import { statusEntry, type StatusKey, type StatusTone } from './status'
  * makes it a pill. The old tone names (ok, warn, red) still map.
  */
 type LegacyTone = 'ok' | 'warn' | 'red'
+/** A chip may also use the accent (an owner's role); a status never does. */
+type ChipTone = StatusTone | 'accent'
 const props = withDefaults(
-  defineProps<{ tone?: StatusTone | LegacyTone; status?: StatusKey; dot?: boolean }>(),
+  defineProps<{ tone?: ChipTone | LegacyTone; status?: StatusKey; dot?: boolean }>(),
   { tone: 'neutral', status: undefined, dot: false },
 )
 const { t } = useI18n()
 
-const LEGACY: Record<LegacyTone, StatusTone> = { ok: 'success', warn: 'warning', red: 'accent' }
+const LEGACY: Record<LegacyTone, ChipTone> = { ok: 'success', warn: 'warning', red: 'accent' }
 const entry = computed(() => (props.status ? statusEntry(props.status) : null))
-const tone = computed<StatusTone>(() => {
+const tone = computed<ChipTone>(() => {
   if (entry.value) return entry.value.tone
-  return (LEGACY as Record<string, StatusTone>)[props.tone] ?? (props.tone as StatusTone)
+  return (LEGACY as Record<string, ChipTone>)[props.tone] ?? (props.tone as ChipTone)
 })
 const pill = computed(() => Boolean(entry.value) || props.dot)
 </script>

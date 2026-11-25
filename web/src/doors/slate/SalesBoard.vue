@@ -276,10 +276,6 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
   background: var(--warn-glow);
   color: var(--warn);
 }
-.col__pill--accent {
-  background: var(--red-glow2);
-  color: var(--red-text);
-}
 .col__pill--success {
   background: var(--ok-glow);
   color: var(--ok);
@@ -351,9 +347,6 @@ function keydown(pitch: PitchResource, event: KeyboardEvent): void {
 }
 .dot--warning {
   background: var(--warn);
-}
-.dot--accent {
-  background: var(--red);
 }
 .dot--success {
   background: var(--ok);

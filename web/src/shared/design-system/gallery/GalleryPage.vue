@@ -2,6 +2,7 @@
 // Component gallery (P1-03, D8): development only, never in the production build (the route is
 // registered only when import.meta.env.DEV; scripts/smoke-web.sh checks dist/). English only (P13).
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Inbox, Plus, Trash2 } from '@lucide/vue'
 
 import {
@@ -29,6 +30,7 @@ import {
   PmTabs,
   PmTextarea,
   STATUS,
+  statusEntry,
   useConfirm,
   useToast,
   type StatusKey,
@@ -38,6 +40,9 @@ import {
 const statuses = Object.entries(STATUS).flatMap(([kind, group]) =>
   Object.keys(group).map((value) => `${kind}.${value}` as StatusKey),
 )
+// Sample values for the labels with a number in them (Transcribing: 4 of 12 pages).
+const SAMPLE = { done: 4, pages: 12 }
+const { t } = useI18n()
 const pick = ref('')
 const chips = ref(['Drama', 'Thriller'])
 const off = ref(false)
@@ -171,7 +176,9 @@ async function ask(): Promise<void> {
     <section class="gallery__section">
       <h2>Status pills (the status table)</h2>
       <div class="gallery__row">
-        <PmBadge v-for="key in statuses" :key="key" :status="key" :title="key" />
+        <PmBadge v-for="key in statuses" :key="key" :status="key" :title="key">{{
+          t(statusEntry(key)?.label ?? '', SAMPLE)
+        }}</PmBadge>
       </div>
       <h2>Chips</h2>
       <div class="gallery__row">

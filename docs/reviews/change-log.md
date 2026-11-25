@@ -28,8 +28,15 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Assertions changed (where the prompt changes the design): `sales-share.spec.ts` every column at
   least 244 and six fit at 1920 (part 3: at least 256); `slate.spec.ts` the conflict test drags at
   1920 (at 1280 the Financing column's middle is now off screen).
-- Open: the Projects list's filter row does not fit one line at 1280 px in Spanish with the shell's
-  280 sidebar and 32 padding (`slate-filters.spec.ts`, desktop in Spanish); a ruling is asked.
+- Rulings (CH-001 part 4): the Projects list's Stage filter moves under "More filters" (Pedram: A, his
+  P2-05 rule; DESIGN-SYSTEM.md §12), so its bar fits one line at 1280 px in both languages
+  (`slate-filters.spec.ts`: the list's bar is the Board's; the More panel holds Stage on the list;
+  `people.spec.ts`: "More filters · 4"). The accent is not a status tone: pitch In review info,
+  Negotiation warning; a user's Disabled neutral (`status.spec.ts`). New test: at 1280 px a card
+  reaches an off-screen column by the Move menu and by the keyboard (`slate.spec.ts`). The
+  ERR_NETWORK_CHANGED run recorded under TD-035. The gallery's numbered labels show sample values.
+  Accepted: the conflict drag at 1920, Sales columns 244, avatars 32, the toast's position, no drop
+  area.
 - Translation and API-shape diffs: none.
 
 ---
