@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 
 /*
@@ -25,22 +25,63 @@ const model = defineModel<string>({ required: true })
  */
 defineProps<{ tabs: Tab[]; label: string; fill?: boolean; keepMounted?: boolean }>()
 
-// CH-001 part 5: when the row scrolls, the open tab is kept in view.
+// CH-001 part 5: when the row scrolls, the open tab is kept in view (Pedram's look W2: clear of the
+// fade at the edge, so its label is never under it).
 const bar = ref<HTMLElement | null>(null)
 async function showOpen(): Promise<void> {
   await nextTick()
-  bar.value
-    ?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
-    ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  const row = bar.value?.querySelector<HTMLElement>('[role="tablist"]')
+  const open = row?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+  if (!row || !open || row.scrollWidth <= row.clientWidth) return
+  const fade = parseFloat(getComputedStyle(row).getPropertyValue('--tabs-fade')) || 0
+  const box = row.getBoundingClientRect()
+  const tab = open.getBoundingClientRect()
+  if (tab.left < box.left + fade) row.scrollLeft -= box.left + fade - tab.left
+  else if (tab.right > box.right - fade) row.scrollLeft += tab.right - (box.right - fade)
 }
 watch(model, showOpen)
-onMounted(showOpen)
+
+/*
+ * CH-001 Pedram's look W2: no scrollbar is drawn on the tab row. When the tabs do not fit, the row
+ * scrolls sideways and fades at each edge that cuts a tab (`cut` is where: start, end, both or none).
+ */
+const cutStart = ref(false)
+const cutEnd = ref(false)
+let list: HTMLElement | null = null
+let resize: ResizeObserver | null = null
+function measure(): void {
+  if (!list) return
+  const room = list.scrollWidth - list.clientWidth
+  // Right to left, scrollLeft runs from 0 down to -room.
+  const at = Math.abs(list.scrollLeft)
+  cutStart.value = room > 1 && at > 1
+  cutEnd.value = room > 1 && at < room - 1
+}
+onMounted(() => {
+  list = bar.value?.querySelector<HTMLElement>('[role="tablist"]') ?? null
+  list?.addEventListener('scroll', measure, { passive: true })
+  if (list && typeof ResizeObserver !== 'undefined') {
+    resize = new ResizeObserver(measure)
+    resize.observe(list)
+  }
+  measure()
+  void showOpen().then(measure)
+})
+onBeforeUnmount(() => {
+  list?.removeEventListener('scroll', measure)
+  resize?.disconnect()
+})
 </script>
 
 <template>
   <TabsRoot v-model="model" class="pm-tabs" :class="{ 'pm-tabs--fill': fill }">
     <div ref="bar" class="pm-tabs__bar">
-      <TabsList class="pm-tabs__list" :aria-label="label">
+      <TabsList
+        class="pm-tabs__list"
+        :class="{ 'pm-tabs__list--cut-start': cutStart, 'pm-tabs__list--cut-end': cutEnd }"
+        :aria-label="label"
+        :data-cut="cutStart && cutEnd ? 'both' : cutStart ? 'start' : cutEnd ? 'end' : 'none'"
+      >
         <TabsTrigger
           v-for="tab in tabs"
           :key="tab.value"
@@ -81,15 +122,42 @@ onMounted(showOpen)
   gap: var(--sp-3);
   margin-left: auto;
 }
-/* One row; when the tabs do not fit, the row scrolls sideways (CH-001 part 5), never the page. */
+/*
+ * One row; when the tabs do not fit, the row scrolls sideways (CH-001 part 5), never the page. No
+ * scrollbar is drawn (Pedram's look W2): the cut edge fades instead (a mask reads only alpha, so any
+ * opaque token works).
+ */
 .pm-tabs__list {
   display: inline-flex;
   min-width: 0;
   max-width: 100%;
   gap: var(--sp-6);
   overflow-x: auto;
-  scrollbar-width: thin;
+  overflow-y: hidden;
+  scrollbar-width: none;
   border-bottom: var(--hairline) solid var(--border);
+}
+.pm-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+.pm-tabs__list--cut-end {
+  mask-image: linear-gradient(
+    to right,
+    var(--card) calc(100% - var(--tabs-fade)),
+    transparent 100%
+  );
+}
+.pm-tabs__list--cut-start {
+  mask-image: linear-gradient(to right, transparent 0, var(--card) var(--tabs-fade));
+}
+.pm-tabs__list--cut-start.pm-tabs__list--cut-end {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    var(--card) var(--tabs-fade),
+    var(--card) calc(100% - var(--tabs-fade)),
+    transparent 100%
+  );
 }
 .pm-tabs__tab {
   display: inline-flex;

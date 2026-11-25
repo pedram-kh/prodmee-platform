@@ -265,6 +265,8 @@
   --overview-main-min: 480px;
   /* CH-001 Pedram's look W1: a paragraph's readable line length inside a card that fills the page. */
   --measure: 72ch;
+  /* CH-001 Pedram's look W2: how far the tab row fades at an edge that cuts a tab. */
+  --tabs-fade: 48px;
   --detail-label-w: 140px;
   --search-min-w: 240px;
   /* P2-05 walk F1: the filter bar's search box shrinks to this before the bar wraps. */
