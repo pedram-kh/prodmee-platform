@@ -453,3 +453,8 @@ For this change: the restyled titles in `*-04-team`, `*-15-profile`, `*-24-sical
 `*-28-sicala-settings`, `*-61-share-dialog`, `*-62-share-client`; Post as Soft in
 `desktop-en-96-project-tab-overview` and `desktop-en-98-look-1920-tab-overview`; the phone's stage
 bar in `phone-es-98-look-phone-stage-bar`.
+
+### 10.4 Close
+
+Pedram's last look on the walk environment at `961e9cc`; his "go" on 2026-11-25. Closed — approved;
+push cleared. CI at the pushed commit and `main`'s fast-forward recorded in the next commit.

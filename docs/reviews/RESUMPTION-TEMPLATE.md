@@ -18,19 +18,19 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-25 (CH-001 icon hover and final polish built; not pushed)
+### Close — 2026-11-25 (CH-001 cleared to push)
 - Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
   Pedram.
 - **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–5,
   Pedram's look (to `0ffe6d5`), then Claude's prompt "CH-001 — Icon hover, final polish and push
   clearance": `df8a474` (icon hover and press), `4d421fd` (Post Soft; one filled primary per page),
   `263b82a` (old red-capitals titles take the H4 title), `85f1681` (the phone's stage bar fades;
-  `edgeFade.ts`), `5f5a024` (§11 stage → phase), then the docs commit. **Not pushed.**
+  `edgeFade.ts`), `5f5a024` (§11 stage → phase), the docs commit `961e9cc`, then this close. Pushed on Pedram's "go".
 - Review: `CH-001-review.md` §10; break-reverts `CH-001-polish-break-reverts.md`. Board 19 of 19 at
   `5f5a024`, both language orders.
 - Open threads:
-  - Pedram's last look (the walk environment is up on 5180/8010); on his "go": the close commit,
-    push, CI green, fast-forward `main` (the prompt's items 15–18).
+  - Pedram's last look done; his "go" (2026-11-25): the close commit, push, CI green, then the
+    "CI green and close" commit, CI green again, fast-forward `main` (the prompt's items 15–18).
   - After CH-001 is pushed: CH-002 (TD-074), its own change with a short plan. Not started.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-074,
     TD-075; TD-035 open.
