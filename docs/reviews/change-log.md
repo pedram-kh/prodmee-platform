@@ -4,6 +4,29 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-001 — Design system: icon hover and final polish — Proposed
+- Why: Claude's prompt "CH-001 — Icon hover, final polish and push clearance" (Pedram's icon hover;
+  the CTO's last polish items). PROD-DATA RISK: none (web only; no file under `api/`, no
+  migration). Look and motion only; Rule 0 holds, no §12 row added.
+- Mode B. Stop-gate log: no translation key, schema, API field, route, permission or Sícala tool.
+- What:
+  - **Icon hover (`df8a474`):** icon-only buttons lift and grow on hover, press down; sidebar icons
+    grow; transform only, 150 ms, none when disabled or under reduced motion (DESIGN-SYSTEM.md §8,
+    `/_gallery`).
+  - **One primary (`4d421fd`):** Post is the new Soft variant; "at most one filled primary per page"
+    in §6.
+  - **Titles (`263b82a`):** the old red-capitals titles outside the project page take the H4 title
+    (Members, Sícala panel and settings, My profile, share dialog, the client one-pager).
+  - **Stage bar (`85f1681`):** on phones no scrollbar and an edge fade, as the tab row (one shared
+    `edgeFade.ts` and `.pm-edge-fade`).
+  - **§11 (`5f5a024`):** the stage → phase mapping written down.
+  - Board 19 of 19 at `5f5a024`, both orders (`CH-001-polish-gate-board*.txt`).
+- Assertions changed: none; new ones only (`iconMotion.spec.ts`; `slate-tabs.spec.ts` Post Soft,
+  one primary, the phone's stage bar).
+- Tech debt: none new.
+- Review: `CH-001-review.md` §10. Break-reverts: `CH-001-polish-break-reverts.md`. Screenshots:
+  `docs/reviews/CH-001-screenshots/polish/`.
+
 ### CH-001 — Design system: Pedram's look (findings W1–W3, F1–F3) — Proposed
 - Why: Pedram looked at part 5 (2026-11-25); Claude's prompt "CH-001 — Pedram's look: findings and
   fixes" adds the CTO's own findings from the screenshots. PROD-DATA RISK: none (templates, CSS,

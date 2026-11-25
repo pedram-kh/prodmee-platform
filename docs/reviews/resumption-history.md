@@ -3,6 +3,29 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-25 (CH-001 parts 0–5 built; not pushed)
+- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
+  Pedram.
+- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–4
+  (`a465807` … `44a37eb`) and part 5, the project page with tabs: `fbcd43b` (tabs and address),
+  `32f85fa` (header card, stage bar, Overview), `59679d4` (Sícala's Open on the tab), `83e2373`,
+  `e4cf5fa`, `3fba58d` (tests), then the docs commit. **Not pushed.**
+- Review: `CH-001-review.md` (all parts: what shipped, the Rule 0 audit, every assertion changed,
+  deviations). Board 19 of 19 at `3fba58d`, both language orders.
+- Open threads:
+  - Pedram looks at part 5 (screenshots in `docs/reviews/CH-001-screenshots/part5/`; the walk
+    environment is up) and rules on TD-073 (phone top bar) and TD-074 (sign-out on an unfinished
+    sign-in check).
+  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071–TD-074; TD-035 open.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **A spec's name is its place in the run:** a new spec that adds the seeded member to a project
+    or makes projects breaks the specs after it that count them; name it to run after them.
+  - **Leaving a page while its sign-in check is in flight signs out** (TD-074): in a test, wait for
+    the page before going on.
+  - **A grid or flex item is as wide as its content's least width:** a sideways-scrolling row inside
+    one needs `min-width: 0` on every ancestor item, or the page scrolls instead.
+
 ### Close — 2026-11-24 (CH-001 part 1 built; not pushed)
 - Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
   Pedram.

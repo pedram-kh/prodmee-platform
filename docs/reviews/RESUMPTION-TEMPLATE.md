@@ -18,7 +18,28 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-25 (CH-001 parts 0–5 and Pedram's look built; not pushed)
+### Close — 2026-11-25 (CH-001 icon hover and final polish built; not pushed)
+- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
+  Pedram.
+- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–5,
+  Pedram's look (to `0ffe6d5`), then Claude's prompt "CH-001 — Icon hover, final polish and push
+  clearance": `df8a474` (icon hover and press), `4d421fd` (Post Soft; one filled primary per page),
+  `263b82a` (old red-capitals titles take the H4 title), `85f1681` (the phone's stage bar fades;
+  `edgeFade.ts`), `5f5a024` (§11 stage → phase), then the docs commit. **Not pushed.**
+- Review: `CH-001-review.md` §10; break-reverts `CH-001-polish-break-reverts.md`. Board 19 of 19 at
+  `5f5a024`, both language orders.
+- Open threads:
+  - Pedram's last look (the walk environment is up on 5180/8010); on his "go": the close commit,
+    push, CI green, fast-forward `main` (the prompt's items 15–18).
+  - After CH-001 is pushed: CH-002 (TD-074), its own change with a short plan. Not started.
+  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-074,
+    TD-075; TD-035 open.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **No e2e spec opens `/_gallery`:** it exists only on the dev server; gallery changes are seen
+    there, not in the suite's screenshots.
+
+### Previous close — 2026-11-25 (CH-001 parts 0–5 and Pedram's look built; not pushed)
 - Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
   Pedram.
 - **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–5
@@ -44,27 +65,3 @@ to `resumption-history.md`._
     click must poll, or read the scroll position itself.
   - **A break-revert that did not apply still runs green or red:** check each revert's diff names
     the file it breaks before trusting its run (two of the look's first reverts changed nothing).
-
-### Previous close — 2026-11-25 (CH-001 parts 0–5 built; not pushed)
-- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
-  Pedram.
-- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–4
-  (`a465807` … `44a37eb`) and part 5, the project page with tabs: `fbcd43b` (tabs and address),
-  `32f85fa` (header card, stage bar, Overview), `59679d4` (Sícala's Open on the tab), `83e2373`,
-  `e4cf5fa`, `3fba58d` (tests), then the docs commit. **Not pushed.**
-- Review: `CH-001-review.md` (all parts: what shipped, the Rule 0 audit, every assertion changed,
-  deviations). Board 19 of 19 at `3fba58d`, both language orders.
-- Open threads:
-  - Pedram looks at part 5 (screenshots in `docs/reviews/CH-001-screenshots/part5/`; the walk
-    environment is up) and rules on TD-073 (phone top bar) and TD-074 (sign-out on an unfinished
-    sign-in check).
-  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071–TD-074; TD-035 open.
-- Owed deploy steps: none (no environment yet).
-- Traps learned:
-  - **A spec's name is its place in the run:** a new spec that adds the seeded member to a project
-    or makes projects breaks the specs after it that count them; name it to run after them.
-  - **Leaving a page while its sign-in check is in flight signs out** (TD-074): in a test, wait for
-    the page before going on.
-  - **A grid or flex item is as wide as its content's least width:** a sideways-scrolling row inside
-    one needs `min-width: 0` on every ancestor item, or the page scrolls instead.
-

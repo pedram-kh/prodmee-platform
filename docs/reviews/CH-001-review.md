@@ -403,3 +403,53 @@ phone, ES (`phone-es-96-project-tab-*`); the checklist as it opens and with one 
 bar (`phone-es-98-look-phone-top-bar`). Full-page shots draw the fixed orb and the sticky sidebar
 where they were on screen; that is the screenshot, not the page. At 1280 the Overview tab shows its
 focus ring: the test used the keyboard on it just before.
+
+## 10. Icon hover, final polish (2026-11-25)
+
+Claude's prompt "CH-001 — Icon hover, final polish and push clearance". PROD-DATA RISK: none (web
+only; no file under `api/`, no migration; nothing written to the dev database). Look and motion
+only; Rule 0 holds: nothing removed, hidden, shortened, merged or moved, and no §12 row added.
+
+| Item | Commit | What was built |
+|---|---|---|
+| 1–6 | `df8a474` | Icon hover and press (DESIGN-SYSTEM.md §8). An icon-only button's icon: hover `scale(1.1) translateY(-2px)`, press `scale(0.96)`, 150 ms ease, transform only, never when disabled (tokens `--icon-hover`, `--icon-press`). A sidebar item's icon: `scale(1.06)`, no lift (`--nav-icon-hover`). One rule each, in PmButton and NavMenu; no per-page CSS; tooltips unchanged; nothing moves under reduced motion. Shown in `/_gallery` ("Icon hover and press": six icon-only buttons and the sidebar menu). Unit test `iconMotion.spec.ts` (4 tests). |
+| 7, 8 | `4d421fd` | The comment form's Post uses the new Soft variant (red tint, red label, 5.26:1); Share with client is Overview's one filled primary. DESIGN-SYSTEM.md §6: "At most one filled primary per page"; a page with no main action has none (left alone). |
+| 9 | `263b82a` | The old red-capitals titles outside the project page take the H4 title (15/20, 600, text-primary): the Members headings, Sícala's panel sections, Sícala settings sections, My profile's kicker, the share dialog's labels, the client one-pager's labels (the public share pages). Text and order unchanged. |
+| 10 | `85f1681` | The phone's stage bar draws no scrollbar and fades at its cut edge, as the tab row. The fade is now one composable (`edgeFade.ts`) and one global class (`.pm-edge-fade` in `base.css`), used by both. |
+| 11 | `5f5a024` | The stage → phase mapping in DESIGN-SYSTEM.md §11 (Production checklist). |
+
+### 10.1 Tests and break-reverts
+
+New: `iconMotion.spec.ts`; in `slate-tabs.spec.ts` "Pedram's look", Post is Soft and the page has
+one visible primary (desktop), and the phone's stage bar has no scrollbar, a fade, and `data-cut`
+end → start when scrolled. No assertion changed. Break-reverts (`CH-001-polish-break-reverts.md`,
+verbatim), each failing as expected:
+
+| Revert | Failed |
+|---|---|
+| Icon-only hover rule removed (PmButton) | `iconMotion.spec.ts`: "a rule for .pm-button--icon-only:hover:not(:disabled) .pm-icon" (1 failed, 3 passed) |
+| Post back to primary | `slate-tabs` desktop: expected `/pm-button--soft/`, received `pm-button--primary` (1 failed, 5 passed) |
+| Stage bar without the fade class | `slate-tabs` phone: "the stage bar hides its scrollbar", expected `none`, received `auto` (1 failed, 5 passed) |
+
+### 10.2 Deviations
+
+1. Item 10 moved the tab row's fade out of PmTabs into `edgeFade.ts` and `.pm-edge-fade`, so the
+   two bars share one rule; the tab row's behaviour and its tests are unchanged.
+2. The gallery shows the real `NavMenu` for the sidebar hover, not a copy.
+3. Item 9: the public pages' grey small-caps captions ("Shared by …", the card eyebrow) are not red
+   titles and were left as they are. `PublicShowcasePage.vue` not restructured.
+4. No gallery screenshot: no e2e spec opens `/_gallery`; it is live on 5180 for the look.
+
+### 10.3 Gate board and screenshots
+
+Gate board **19 of 19 at `5f5a024`** on a clean tree, both orders (`CH-001-polish-gate-board.txt`,
+`CH-001-polish-gate-board-swapped.txt`; full logs `.gate-board/2026-11-25T20-16-32Z` and
+`.gate-board/2026-11-25T20-50-17Z`): API 1122 passed (7965 assertions); web unit 349 passed (71
+files); e2e on the build and on the dev server each 55 passed, 11 skipped, in both orders.
+
+Screenshots `docs/reviews/CH-001-screenshots/polish/` (the full suite on the build, 192 shots, the
+login shots dropped; run `web/test-results/runs/2026-11-25T21-23-37-240Z`, 55 passed, 11 skipped).
+For this change: the restyled titles in `*-04-team`, `*-15-profile`, `*-24-sicala-empty`,
+`*-28-sicala-settings`, `*-61-share-dialog`, `*-62-share-client`; Post as Soft in
+`desktop-en-96-project-tab-overview` and `desktop-en-98-look-1920-tab-overview`; the phone's stage
+bar in `phone-es-98-look-phone-stage-bar`.
