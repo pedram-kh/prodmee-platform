@@ -112,8 +112,9 @@ onMounted(showOpen)
 }
 .pm-tabs__tab:focus-visible {
   border-radius: var(--r-sm);
-  box-shadow: var(--focus-ring);
-  outline: none;
+  /* CH-001 part 5: drawn inside the tab, so the row's sideways scrolling does not clip it. */
+  outline: var(--bw-top-accent) solid var(--red-text);
+  outline-offset: calc(var(--bw-top-accent) * -1);
 }
 .pm-tabs__tab[data-state='active'] {
   border-bottom-color: var(--red);
