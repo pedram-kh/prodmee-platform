@@ -7,6 +7,9 @@
 // confirmed Sícala card added shows when Budget is opened next). Then each audience (owner, member,
 // external, read partner, edit partner): each tab it has opens and holds its sections; each tab it
 // does not have is absent; a stale ?tab= of a hidden tab opens Overview.
+// CH-001 Pedram's look (2026-11-25): the page fills the width (W1), the tab row draws no scrollbar
+// and fades where it cuts a tab (W2), the checklist is an accordion (W3), Share is the one primary
+// button (F1), and on a phone no action covers the bell (F3, TD-073).
 import type { Browser, Page } from '@playwright/test'
 
 import {
@@ -243,6 +246,224 @@ test('the project page: the address, the keyboard, every tab with axe, nothing t
   await checks.assertClean()
 })
 
+/** The tab row: no scrollbar drawn (no height taken by one), and where it is cut. */
+async function tabRow(page: Page): Promise<{ cut: string; overflows: boolean; bar: number }> {
+  return page.getByRole('tablist').evaluate((el: HTMLElement) => ({
+    cut: el.getAttribute('data-cut') ?? '',
+    overflows: el.scrollWidth > el.clientWidth + 1,
+    // A drawn horizontal scrollbar takes height: the box less its borders less the client area.
+    bar:
+      el.offsetHeight -
+      el.clientHeight -
+      parseFloat(getComputedStyle(el).borderTopWidth) -
+      parseFloat(getComputedStyle(el).borderBottomWidth),
+  }))
+}
+
+/** The open tab lies wholly inside the row, clear of the fade at either edge. */
+async function expectOpenTabClear(page: Page, what: string): Promise<void> {
+  const clear = await page.getByRole('tablist').evaluate((row) => {
+    const tab = row.querySelector('[role="tab"][data-state="active"]')!.getBoundingClientRect()
+    const box = row.getBoundingClientRect()
+    const fade = parseFloat(getComputedStyle(row).getPropertyValue('--tabs-fade')) || 0
+    const cut = row.getAttribute('data-cut')
+    const start = cut === 'start' || cut === 'both' ? fade : 0
+    const end = cut === 'end' || cut === 'both' ? fade : 0
+    return tab.left >= box.left + start - 1 && tab.right <= box.right - end + 1
+  })
+  expect(clear, `${what}: the open tab clear of the fade`).toBe(true)
+}
+
+test("Pedram's look: the page fills the width, the tab row, the checklist accordion, one primary, the phone's bell (W1–W3, F1, F3)", async ({
+  page,
+}, info) => {
+  test.setTimeout(240_000)
+  const run = readRun()
+  const es = String(info.project.metadata.locale) === 'es'
+  const phone = info.project.name === 'phone'
+  const checks = guard(page)
+  await intoAcme(page, es)
+  const id = await newProject(page, `Look ${info.project.name} ${run.id}`)
+  await page.goto('/slate')
+  await expect(page.getByTestId('board')).toBeVisible()
+  await page.goto(`/projects/${id}`)
+  await expect(page.getByTestId('project-header')).toBeVisible()
+
+  if (!phone) {
+    // F1: Share with client is the page's one primary button; Archive the outlined danger one.
+    const actions = page.locator('.pm-page-header__actions')
+    await expect(actions.locator('.pm-button--primary')).toHaveCount(1)
+    await expect(page.getByTestId('project-share')).toHaveClass(/pm-button--primary/)
+    await expect(page.getByTestId('project-archive')).toHaveClass(/pm-button--danger/)
+
+    // W1 and W2 at 1920 and at 1280 (the desktop project's own size).
+    for (const width of [1920, 1280]) {
+      await page.setViewportSize({ width, height: 1080 })
+      await openTab(page, 'overview')
+      const content = (await page.locator('#content').boundingBox())!
+      const header = (await page.getByTestId('project-header').boundingBox())!
+      // W1: the page fills the content area (no centred max-width column): the header card spans it.
+      expect(
+        content.x + content.width,
+        `${width}: the content reaches the window's right edge`,
+      ).toBeGreaterThan(width - 2)
+      expect(header.width, `${width}: the header card fills the content`).toBeGreaterThan(
+        content.width - 2 * 32 - 2,
+      )
+      // The right panel stays 360; the main column takes the rest.
+      const main = (await page.getByTestId('project-hook').boundingBox())!
+      const side = (await page.getByTestId('project-internal').boundingBox())!
+      expect(Math.abs(side.width - 360), `${width}: the right panel 360`).toBeLessThanOrEqual(1)
+      expect(side.x + side.width, `${width}: the panel at the right edge`).toBeGreaterThan(
+        header.x + header.width - 2,
+      )
+      expect(main.width, `${width}: the main column grows`).toBeGreaterThan(
+        header.width - 360 - 24 - 2,
+      )
+      // Paragraphs keep a readable line length inside their cards.
+      expect(
+        await page
+          .locator('.overview__text')
+          .first()
+          .evaluate((el) => getComputedStyle(el).maxWidth),
+        `${width}: a paragraph's line length`,
+      ).not.toBe('none')
+      // W2: never a scrollbar on the tab row.
+      const row = await tabRow(page)
+      expect(row.bar, `${width}: no scrollbar drawn`).toBe(0)
+      if (width === 1920) {
+        expect(row.overflows, '1920: all tabs fit').toBe(false)
+        expect(row.cut, '1920: nothing cut, no fade').toBe('none')
+      } else if (row.overflows) {
+        // Cut: the fade is at the cut edge, and the open tab is kept clear of it.
+        expect(row.cut, `${width}: Overview open, cut at the end`).toBe('end')
+        await openTab(page, 'distribution')
+        expect
+          .poll(async () => (await tabRow(page)).cut, {
+            message: `${width}: Distribution open, cut at the start`,
+          })
+          .toBe('start')
+        await expectOpenTabClear(page, `${width} Distribution`)
+        await openTab(page, 'budget')
+        await expectOpenTabClear(page, `${width} Budget`)
+        await openTab(page, 'overview')
+      } else expect(row.cut, `${width}: nothing cut`).toBe('none')
+      for (const tab of ALL) {
+        await openTab(page, tab)
+        if (width === 1920) await shot(page, info, `98-look-1920-tab-${tab}`)
+      }
+      await openTab(page, 'overview')
+    }
+    // W1: another page fills the width too; a form page keeps its readable width.
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await page.goto('/notifications')
+    const list = (await page.locator('#content').boundingBox())!
+    expect(list.width, 'the notifications page fills').toBeGreaterThan(1920 - 280 - 2)
+    await page.goto(`/projects/${id}/edit`)
+    await expect(page.getByTestId('edit-form')).toBeVisible()
+    expect(
+      await page.locator('#content').evaluate((el) => getComputedStyle(el).maxWidth),
+      'the Edit page keeps its readable width',
+    ).toBe('1120px')
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto(`/projects/${id}`)
+    await expect(page.getByTestId('project-header')).toBeVisible()
+  } else {
+    // F3 (TD-073, Pedram: A): Back, Edit, Share and Archive icon-only, each with its name (and its
+    // tooltip); none covers the bell, and none leaves the screen.
+    for (const [test, name] of [
+      ['project-back', es ? 'tablero' : 'board'],
+      ['project-edit', es ? 'Editar' : 'Edit'],
+      ['project-share', es ? 'Compartir con cliente' : 'Share with client'],
+      ['project-archive', es ? 'Archivar' : 'Archive'],
+    ] as const) {
+      const button = page.getByTestId(test)
+      await expect(button, test).toBeVisible()
+      await expect(button, `${test}: icon only`).toHaveClass(/pm-button--icon-only/)
+      await expect(button, `${test}: its name`).toHaveAccessibleName(new RegExp(name, 'i'))
+      await expect(button, `${test}: its tooltip`).toHaveAttribute('title', new RegExp(name, 'i'))
+    }
+    const bell = (await page.getByTestId('notification-bell').boundingBox())!
+    for (const test of ['project-back', 'project-edit', 'project-share', 'project-archive']) {
+      const box = (await page.getByTestId(test).boundingBox())!
+      const overlaps =
+        box.x < bell.x + bell.width &&
+        box.x + box.width > bell.x &&
+        box.y < bell.y + bell.height &&
+        box.y + box.height > bell.y
+      expect(overlaps, `${test} does not cover the bell`).toBe(false)
+      expect(box.x + box.width, `${test} on screen`).toBeLessThanOrEqual(375)
+    }
+    await expect(page.getByTestId('notification-bell')).toBeVisible()
+    await page.getByTestId('notification-bell').click({ trial: true })
+    await shotOf(page.locator('.shell__header'), info, '98-look-phone-top-bar')
+    // W2 on a phone: the row is cut, faded, no scrollbar, the open tab clear of the fade.
+    const row = await tabRow(page)
+    expect(row.bar, 'phone: no scrollbar drawn').toBe(0)
+    expect(row.overflows, 'phone: the row is cut').toBe(true)
+    expect(row.cut, 'phone: cut at the end').toBe('end')
+    await openTab(page, 'delivery')
+    expect
+      .poll(async () => (await tabRow(page)).cut, { message: 'phone: cut at both ends' })
+      .toMatch(/^(both|start)$/)
+    await expectOpenTabClear(page, 'phone Delivery')
+    await openTab(page, 'overview')
+  }
+
+  // W3: the checklist as an accordion. A new project is an Idea: Development is open, the rest
+  // closed; each phase a button with its count; the choice kept across tabs; every item reachable.
+  const PHASES = [
+    'development',
+    'financing',
+    'preproduction',
+    'production',
+    'postproduction',
+    'delivery',
+  ]
+  const checklist = page.getByTestId('checklist')
+  const toggle = (phase: string) => checklist.getByTestId(`check-phase-toggle-${phase}`)
+  await expect(toggle('development')).toHaveAttribute('aria-expanded', 'true')
+  for (const phase of PHASES.slice(1)) {
+    await expect(toggle(phase), phase).toHaveAttribute('aria-expanded', 'false')
+  }
+  await expect(page.getByTestId('check-dev_deck')).toBeVisible()
+  await expect(page.getByTestId('check-fin_topsheet')).toBeHidden()
+  await expect(toggle('development')).toHaveAccessibleName(
+    new RegExp(es ? 'Desarrollo.*0 de 5 hechos' : 'Development.*0 of 5 done'),
+  )
+  await shotOf(checklist, info, '98-look-checklist-default')
+  // Ticking is unchanged; the phase's count and the total follow.
+  await page.getByTestId('check-dev_deck').check()
+  await expect(toggle('development')).toContainText('1/5')
+  await expect(page.getByTestId('checklist-progress')).toContainText('1/27')
+  // By keyboard: Financing opens with Enter, Development closes with Space.
+  await toggle('financing').focus()
+  await page.keyboard.press('Enter')
+  await expect(toggle('financing')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByTestId('check-fin_topsheet')).toBeVisible()
+  await toggle('development').focus()
+  await page.keyboard.press('Space')
+  await expect(toggle('development')).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByTestId('check-dev_deck')).toBeHidden()
+  await expectAccessible(page)
+  // Kept across tabs while the person stays on the project.
+  await openTab(page, 'budget')
+  await openTab(page, 'overview')
+  await expect(toggle('financing')).toHaveAttribute('aria-expanded', 'true')
+  await expect(toggle('development')).toHaveAttribute('aria-expanded', 'false')
+  // Every item is reachable: all phases open, 27 boxes visible.
+  for (const phase of PHASES) {
+    if ((await toggle(phase).getAttribute('aria-expanded')) !== 'true') await toggle(phase).click()
+  }
+  await expect(checklist.locator('input[type="checkbox"]:visible')).toHaveCount(27)
+  await toggle('development').click()
+  for (const phase of PHASES.slice(2)) await toggle(phase).click()
+  await shotOf(checklist, info, '98-look-checklist-one-open')
+  // The other tabs on a phone, for the screenshots.
+  if (phone) for (const tab of ALL) await openTab(page, tab)
+  await checks.assertClean()
+})
+
 test('C1: a budget line added by a confirmed Sícala card shows when Budget is opened next', async ({
   page,
 }, info) => {
@@ -350,6 +571,15 @@ test('each audience reaches everything it sees today, behind its tabs (Rule 0, p
     'external',
   )
   await expect(x.page.getByTestId('detail-budget')).toHaveCount(0)
+  // W3: a read-only audience opens and closes the checklist's phases but ticks nothing.
+  const phaseToggle = x.page.getByTestId('check-phase-toggle-financing')
+  await phaseToggle.click()
+  await expect(phaseToggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(x.page.getByTestId('check-fin_topsheet')).toBeVisible()
+  await expect(x.page.getByTestId('check-fin_topsheet')).toBeDisabled()
+  await phaseToggle.click()
+  await expect(phaseToggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(x.page.getByTestId('check-dev_deck')).toBeDisabled()
   await expect(x.page.getByTestId('project-notes')).toHaveCount(0)
   await expect(x.page.getByTestId('comments')).toHaveCount(0)
   await expectAccessible(x.page)
