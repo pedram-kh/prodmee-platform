@@ -90,6 +90,7 @@ async function ask(): Promise<void> {
       <div class="gallery__row">
         <PmButton variant="primary">Primary</PmButton>
         <PmButton>Secondary</PmButton>
+        <PmButton variant="soft">Soft</PmButton>
         <PmButton variant="ghost">Ghost</PmButton>
         <PmButton variant="danger" :icon="Trash2">Danger</PmButton>
         <PmButton size="sm">Small</PmButton>
@@ -100,6 +101,7 @@ async function ask(): Promise<void> {
       <div class="gallery__row">
         <PmButton variant="primary" loading>Primary, loading</PmButton>
         <PmButton variant="primary" disabled>Primary, disabled</PmButton>
+        <PmButton variant="soft" disabled>Soft, disabled</PmButton>
         <PmButton variant="ghost" disabled>Ghost, disabled</PmButton>
         <PmButton variant="danger" size="sm">Danger, small</PmButton>
         <PmButton size="sm" :icon="Plus" icon-only label="Add, small" />

@@ -257,6 +257,11 @@ Designed at 1600 wide.
 | Ghost | transparent | `text-secondary` | none | Tertiary, inside rows and cards |
 | Danger | transparent | danger text | 1px `status-danger` | Destructive actions |
 
+**At most one filled primary per page** (principle 3). Every other positive action on that page uses
+Soft: on the project page "Share with client" is the one primary and the comment form's "Post" is
+Soft. A page with no main action has no primary; one is not added for its own sake. Soft in the
+dark theme: `accent-text` on `accent-subtle`, 5.26:1.
+
 Sizes: **Md 40** high (default), **Sm 32** high. Radius 8. No uppercase. Disabled is reduced opacity, not a different colour. Icon-only buttons are square and always carry a tooltip and an accessible label. A submitting button shows a 14px inline spinner.
 
 ### Input, select, textarea

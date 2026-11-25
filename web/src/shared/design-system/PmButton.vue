@@ -6,13 +6,15 @@ import PmIcon from './PmIcon.vue'
 import PmSpinner from './PmSpinner.vue'
 
 /*
- * Button (prototype .btn, line 695): primary (red), secondary (outline), ghost, danger; md and sm.
+ * Button (prototype .btn, line 695): primary (red), secondary (outline), soft (DESIGN-SYSTEM.md §6:
+ * accent-subtle fill, accent-text label, no border), ghost, danger; md and sm. At most one filled
+ * primary per page.
  * Icon-only buttons need `label` (it becomes the accessible name, and the tooltip: CH-001 Pedram's
  * look F3). `to` renders a RouterLink.
  */
 const props = withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+    variant?: 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger'
     size?: 'md' | 'sm'
     type?: 'button' | 'submit' | 'reset'
     icon?: Component
@@ -117,6 +119,15 @@ const classes = computed(() => [
 }
 .pm-button--secondary {
   color: var(--text2);
+}
+/* Soft (DESIGN-SYSTEM.md §6): a positive action that is not the page's one primary. */
+.pm-button--soft {
+  border-color: transparent;
+  background: var(--red-glow2);
+  color: var(--red-text);
+}
+.pm-button--soft:hover:not(:disabled) {
+  border-color: var(--red-line);
 }
 .pm-button--ghost {
   border-color: transparent;

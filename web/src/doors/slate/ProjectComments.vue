@@ -132,7 +132,7 @@ const authorName = (c: CommentResource) =>
       </PmField>
       <PmButton
         type="submit"
-        variant="primary"
+        variant="soft"
         :loading="posting"
         :disabled="body.trim() === ''"
         data-test="comment-post"
