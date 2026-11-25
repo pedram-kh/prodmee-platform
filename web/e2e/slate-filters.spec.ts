@@ -135,7 +135,8 @@ test('the filter bars: one row from 1280 px, the rest under "More filters", for 
     // 375 px: the bar wraps, nothing scrolls sideways, and the menu works by touch.
     for (const path of ['/projects', '/slate']) {
       await page.goto(path)
-      await expectMoreMenu(page, es)
+      // CH-001 part 4: the list's Stage is in the More panel; the Board has none.
+      await expectMoreMenu(page, es, path === '/projects')
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
