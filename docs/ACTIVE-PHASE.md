@@ -5,9 +5,10 @@ is green in CI at `fd2664a` (https://github.com/pedram-kh/prodmee-platform/actio
 `main` = `origin/main` = `39f085e` ("P2-06: CI green and close"), green in CI
 (https://github.com/pedram-kh/prodmee-platform/actions/runs/45365912655) and fast-forwarded on
 2026-11-24 (TD-008). The next phase (Staging or phase 3) is not started until Pedram says; changes
-meanwhile are CH-nnn. CH-001 (the design system) is cleared to push (Pedram's "go", 2026-11-25);
-it lands when CI is green at the pushed commit and `main` is fast-forwarded to it. CH-002 (TD-074) is
+meanwhile are CH-nnn. CH-001 (the design system) landed 2026-11-25: Pedram's "go", CI green at
+`788f301` (https://github.com/pedram-kh/prodmee-platform/actions/runs/45708323457), `main` fast-forwarded to
+"CH-001: CI green and close" after CI is green at it. CH-002 (TD-074) is
 not started.
 
-Changed: 2026-11-25 (CH-001 cleared) · 2026-11-24 (phase 2 closed) · 2026-11-15 · Previous: Phase 1 — Foundation, closed 2026-11-15
+Changed: 2026-11-25 (CH-001 landed) · 2026-11-24 (phase 2 closed) · 2026-11-15 · Previous: Phase 1 — Foundation, closed 2026-11-15
 (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07)

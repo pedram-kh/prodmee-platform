@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### CH-001 — Design system: icon hover and final polish — Landed (CI pending at the pushed commit)
+### CH-001 — Design system: icon hover and final polish — Landed
 - Why: Claude's prompt "CH-001 — Icon hover, final polish and push clearance" (Pedram's icon hover;
   the CTO's last polish items). PROD-DATA RISK: none (web only; no file under `api/`, no
   migration). Look and motion only; Rule 0 holds, no §12 row added.
@@ -28,8 +28,10 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   `docs/reviews/CH-001-screenshots/polish/`.
 - Closed — Pedram's last look done; push cleared by Pedram ("go", 2026-11-25). All CH-001 parts land
   together on `main` (fast-forward after CI is green).
+- CI green at `788f301`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45708323457. `main` fast-forwarded to the "CI green and close"
+  commit after CI is green at it.
 
-### CH-001 — Design system: Pedram's look (findings W1–W3, F1–F3) — Landed (CI pending at the pushed commit)
+### CH-001 — Design system: Pedram's look (findings W1–W3, F1–F3) — Landed
 - Why: Pedram looked at part 5 (2026-11-25); Claude's prompt "CH-001 — Pedram's look: findings and
   fixes" adds the CTO's own findings from the screenshots. PROD-DATA RISK: none (templates, CSS,
   tests). Rule 0: nothing removed; every action, accessible name and data-test kept; two moves added
@@ -60,7 +62,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Review: `CH-001-review.md` §9. Break-reverts: `CH-001-look-break-reverts.md`. Screenshots:
   `docs/reviews/CH-001-screenshots/look/`.
 
-### CH-001 — Design system, part 5: the project page with tabs — Landed (CI pending at the pushed commit)
+### CH-001 — Design system, part 5: the project page with tabs — Landed
 - Why: the project page was one long column; Pedram approved the page with tabs (DESIGN-SYSTEM.md
   §11, `docs/design/project-page.png`). Plan `CH-001-part5-plan.md`, cleared 2026-11-25 (P1–P7 = A,
   conditions C1–C5). Rule 0: nothing removed, hidden, shortened or merged; the moves are §12's.
@@ -96,7 +98,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### CH-001 — Design system, part 4: components and shell — Landed (CI pending at the pushed commit)
+### CH-001 — Design system, part 4: components and shell — Landed
 - Why: every shared component and the app's frame in the design system's look (Pedram accepted part
   3, 2026-11-24). Rule 0: nothing a screen shows is removed, hidden, shortened, merged or moved.
 - Mode B, visual only. Stop-gate log: the Mode A triggers were checked before each item; none was hit
@@ -133,7 +135,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### CH-001 — Design system, part 3: the board — Landed (CI pending at the pushed commit)
+### CH-001 — Design system, part 3: the board — Landed
 - Why: the board and the Sales pipeline in the design system's look (Pedram approved the mockup,
   `docs/design/board.png`, and chose option A for the column width, 2026-11-24). Rule 0: nothing a
   screen shows is removed, hidden, shortened, merged or moved.
@@ -167,7 +169,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### CH-001 — Design system, part 1 — Landed (CI pending at the pushed commit)
+### CH-001 — Design system, part 1 — Landed
 - Why: Pedram adopted a design system for every screen (2026-11-24): dark, flat, one red accent,
   Inter, the 4px scale. Part 1 is the document and the token values; components, the shell, the
   board card and the project page's tabs come in later parts, each after Pedram has looked.

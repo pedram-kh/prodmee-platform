@@ -18,7 +18,7 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-25 (CH-001 cleared to push)
+### Close — 2026-11-25 (CH-001 landed; CI green; `main` next)
 - Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
   Pedram.
 - **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–5,
@@ -29,8 +29,8 @@ to `resumption-history.md`._
 - Review: `CH-001-review.md` §10; break-reverts `CH-001-polish-break-reverts.md`. Board 19 of 19 at
   `5f5a024`, both language orders.
 - Open threads:
-  - Pedram's last look done; his "go" (2026-11-25): the close commit, push, CI green, then the
-    "CI green and close" commit, CI green again, fast-forward `main` (the prompt's items 15–18).
+  - Pedram's "go" (2026-11-25): close `788f301` pushed, CI green (https://github.com/pedram-kh/prodmee-platform/actions/runs/45708323457);
+    "CH-001: CI green and close" pushed; `main` fast-forwarded to it once CI is green at it.
   - After CH-001 is pushed: CH-002 (TD-074), its own change with a short plan. Not started.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-074,
     TD-075; TD-035 open.
