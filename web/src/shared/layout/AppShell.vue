@@ -123,7 +123,13 @@ function skipToContent(): void {
         <!-- The bell, on every width (P1-05, P9 = A). -->
         <NotificationBell />
       </header>
-      <main id="content" ref="main" class="shell__content" tabindex="-1">
+      <main
+        id="content"
+        ref="main"
+        class="shell__content"
+        :class="{ 'shell__content--orb': sicala.available }"
+        tabindex="-1"
+      >
         <RouterView />
       </main>
     </div>
@@ -199,6 +205,13 @@ function skipToContent(): void {
   padding: var(--page-gutter);
   outline: none;
 }
+/*
+ * CH-001 part 5: where Sícala's orb floats over the bottom right, a page can scroll its last row
+ * clear of it (the project page's tabs made pages short enough that the orb sat on a form's button).
+ */
+.shell__content--orb {
+  padding-bottom: calc(var(--orb-fab) + var(--orb-fab-gap) * 2);
+}
 .shell__backdrop {
   position: fixed;
   inset: 0;
@@ -249,6 +262,9 @@ function skipToContent(): void {
   }
   .shell__content {
     padding: var(--page-gutter-phone);
+  }
+  .shell__content--orb {
+    padding-bottom: calc(var(--orb-fab) + var(--page-gutter-phone) * 2);
   }
   .shell--fill .shell__content {
     padding-bottom: 0;

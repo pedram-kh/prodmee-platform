@@ -62,8 +62,10 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
   await shot(page, info, '40-slate-new')
   await page.getByTestId('new-create').click()
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/)
-  await expect(page.getByTestId('one-pager')).toContainText(title)
+  // CH-001 part 5: the title is in the header card, above the tabs; the stage bar marks Idea.
+  await expect(page.getByTestId('project-header')).toContainText(title)
   await expect(page.getByTestId('project-stage')).toHaveText('Idea')
+  await expect(page.getByTestId('stage-step-idea')).toHaveAttribute('aria-current', 'step')
   // Walk F6: format and genre each under their own name. Walk F4: Projects is highlighted.
   await expect(page.getByTestId('detail-format')).toContainText(es ? 'Formato' : 'Format')
   await expect(page.getByTestId('detail-format')).toContainText(es ? 'Serie' : 'Series')

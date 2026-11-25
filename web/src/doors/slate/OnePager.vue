@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useSlateLabels, type ChoiceLabel } from './labels'
+import { type ChoiceLabel } from './labels'
+import { useOnePagerParts } from './onePagerParts'
 
 /** The creative fields of a project's one-pager (P2-01; P2-04: also the client's page). */
 export interface OnePagerFields {
@@ -30,28 +30,8 @@ export interface OnePagerFields {
  */
 const props = defineProps<{ sheet: OnePagerFields }>()
 const { t } = useI18n()
-const labels = useSlateLabels()
 
-const references = computed(() =>
-  (props.sheet.references ?? '')
-    .split(/[,\n]/)
-    .map((r) => r.trim())
-    .filter(Boolean),
-)
-// Walk F6: each detail under its own name (the prototype's "Format" list showed the genre first).
-const details = computed(() => {
-  const p = props.sheet
-  return [
-    { key: 'format', label: t('slate.project.fields.format'), value: labels.format(p.format) },
-    { key: 'genre', label: t('slate.project.fields.genre'), value: labels.genre(p.genre) },
-    { key: 'language', label: t('slate.project.fields.language'), value: p.language ?? '' },
-    { key: 'episodes', label: t('slate.project.fields.episodes'), value: p.episodes ?? '' },
-    { key: 'territory', label: t('slate.project.fields.territory'), value: p.territory ?? '' },
-  ].filter((d) => d.value !== '')
-})
-const eyebrow = computed(() =>
-  [labels.format(props.sheet.format), labels.genre(props.sheet.genre)].filter(Boolean).join(' · '),
-)
+const { references, details, eyebrow } = useOnePagerParts(() => props.sheet)
 </script>
 
 <template>

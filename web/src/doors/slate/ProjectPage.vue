@@ -26,7 +26,9 @@ import {
 import ProjectBudget from './ProjectBudget.vue'
 import ProjectChecklist from './ProjectChecklist.vue'
 import ProjectComments from './ProjectComments.vue'
-import OnePager, { type OnePagerFields } from './OnePager.vue'
+import { type OnePagerFields } from './OnePager.vue'
+import ProjectHeaderCard from './ProjectHeaderCard.vue'
+import ProjectOverview from './ProjectOverview.vue'
 import ProjectDistribution from './ProjectDistribution.vue'
 import ProjectDocuments from './ProjectDocuments.vue'
 import ProjectLinks from './ProjectLinks.vue'
@@ -312,40 +314,35 @@ async function restore(): Promise<void> {
           : t('slate.project.archivedNoticeMember')
       }}</PmNotice>
 
+      <ProjectHeaderCard :sheet="sheet" :stage="project.stage" :stages="slate.meta?.stages ?? []">
+        <template #badges>
+          <PmBadge v-if="project.archivedAt" status="project.archived" />
+        </template>
+        <template #coline>
+          <p v-if="coLine" class="sheet__co" data-test="project-coline">{{ coLine }}</p>
+          <PmBadge v-else-if="project.coprod" tone="info" data-test="project-coprod">{{
+            t('partners.coprod')
+          }}</PmBadge>
+        </template>
+      </ProjectHeaderCard>
+
       <PmTabs v-model="tab" :tabs="tabs" :label="t('slate.project.tabs.label')" keep-mounted>
         <template #overview>
           <ProjectTabPanel v-if="has('overview')" :signal="refresh.overview ?? 0">
-            <OnePager :sheet="sheet" data-test="one-pager">
-              <template #eyebrow>
-                <PmBadge tone="info" dot data-test="project-stage">{{
-                  labels.stage(project.stage)
-                }}</PmBadge>
-                <PmBadge v-if="project.archivedAt" status="project.archived" />
+            <ProjectOverview
+              :sheet="sheet"
+              :stage="labels.stage(project.stage)"
+              :budget="external ? undefined : labels.budget(project.budgetTier)"
+              :notes="internal ? project.notes : undefined"
+            >
+              <template #main-end>
+                <ProjectComments v-if="project.can.comment" :project="project" />
               </template>
-              <template #title>
-                <p v-if="coLine" class="sheet__co mono" data-test="project-coline">{{ coLine }}</p>
-                <PmBadge v-else-if="project.coprod" tone="info" data-test="project-coprod">{{
-                  t('partners.coprod')
-                }}</PmBadge>
+              <template #side-end>
+                <ProjectChecklist :project="project" @changed="project = $event" />
+                <ProjectLinks :project="project" @changed="project = $event" />
               </template>
-              <dl class="sheet__internal" data-test="project-internal">
-                <div>
-                  <dt class="mono">{{ t('slate.project.sections.stage') }}</dt>
-                  <dd>{{ labels.stage(project.stage) }}</dd>
-                </div>
-                <div v-if="!external">
-                  <dt class="mono">{{ t('slate.project.sections.budget') }}</dt>
-                  <dd class="sheet__budget">{{ labels.budget(project.budgetTier) || '—' }}</dd>
-                </div>
-                <div v-if="internal" class="sheet__notes">
-                  <dt class="mono">{{ t('slate.project.sections.notes') }}</dt>
-                  <dd>{{ project.notes ?? '—' }}</dd>
-                </div>
-              </dl>
-            </OnePager>
-            <ProjectChecklist :project="project" @changed="project = $event" />
-            <ProjectLinks :project="project" @changed="project = $event" />
-            <ProjectComments v-if="project.can.comment" :project="project" />
+            </ProjectOverview>
           </ProjectTabPanel>
         </template>
         <template #people>
@@ -419,39 +416,7 @@ async function restore(): Promise<void> {
 .sheet__co {
   margin: 0;
   color: var(--text2);
-  font-size: var(--fs-xs);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-}
-.sheet__internal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-8);
-  margin: 0;
-  padding: var(--sp-6);
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r-md);
-  background: var(--surface);
-}
-.sheet__internal dt {
-  margin-bottom: var(--sp-1);
-  color: var(--text3);
-  font-size: var(--fs-label);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-}
-.sheet__internal dd {
-  margin: 0;
-  color: var(--text);
-  font-size: var(--fs-md);
-}
-.sheet__budget {
-  color: var(--red-text);
-  font-weight: var(--fw-bold);
-}
-.sheet__notes {
-  flex: 1;
-  min-width: 0;
+  font-size: var(--fs-sm);
 }
 :deep(.sheet__hero--cover) .sheet__co {
   color: var(--white);

@@ -160,7 +160,8 @@ async function remove(id: string): Promise<void> {
 }
 .links__add {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  /* CH-001 part 5: in Overview's 360 panel the fields share a row and the button goes under them. */
+  grid-template-columns: repeat(auto-fit, minmax(var(--depth-field-min), 1fr));
   align-items: end;
   gap: var(--sp-3);
 }

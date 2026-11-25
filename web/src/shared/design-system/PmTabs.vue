@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 
 /*
@@ -23,11 +24,22 @@ const model = defineModel<string>({ required: true })
  * open), so what a person typed in it survives switching tabs.
  */
 defineProps<{ tabs: Tab[]; label: string; fill?: boolean; keepMounted?: boolean }>()
+
+// CH-001 part 5: when the row scrolls, the open tab is kept in view.
+const bar = ref<HTMLElement | null>(null)
+async function showOpen(): Promise<void> {
+  await nextTick()
+  bar.value
+    ?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+    ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+}
+watch(model, showOpen)
+onMounted(showOpen)
 </script>
 
 <template>
   <TabsRoot v-model="model" class="pm-tabs" :class="{ 'pm-tabs--fill': fill }">
-    <div class="pm-tabs__bar">
+    <div ref="bar" class="pm-tabs__bar">
       <TabsList class="pm-tabs__list" :aria-label="label">
         <TabsTrigger
           v-for="tab in tabs"
@@ -69,14 +81,20 @@ defineProps<{ tabs: Tab[]; label: string; fill?: boolean; keepMounted?: boolean 
   gap: var(--sp-3);
   margin-left: auto;
 }
+/* One row; when the tabs do not fit, the row scrolls sideways (CH-001 part 5), never the page. */
 .pm-tabs__list {
   display: inline-flex;
-  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
   gap: var(--sp-6);
+  overflow-x: auto;
+  scrollbar-width: thin;
   border-bottom: var(--hairline) solid var(--border);
 }
 .pm-tabs__tab {
   display: inline-flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: var(--sp-2);
   margin-bottom: calc(var(--hairline) * -1);
@@ -109,6 +127,15 @@ defineProps<{ tabs: Tab[]; label: string; fill?: boolean; keepMounted?: boolean 
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
   font-variant-numeric: tabular-nums;
+}
+/*
+ * CH-001 part 5: never wider than its column. A grid or flex parent would otherwise widen to the tab
+ * row's full width (an item's least width is its content's), and the page would scroll sideways.
+ */
+.pm-tabs,
+.pm-tabs__bar,
+.pm-tabs__panel {
+  min-width: 0;
 }
 .pm-tabs__panel {
   padding-top: var(--sp-6);
