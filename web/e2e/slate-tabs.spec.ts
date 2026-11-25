@@ -1,4 +1,6 @@
 // CH-001 part 5: the project page with tabs (DESIGN-SYSTEM.md §11; plan docs/reviews/CH-001-part5-plan.md).
+// Named slate-tabs so it runs after the specs that count the seeded member's notifications and the
+// owner's projects (specs share seeded people; it adds the member to a project and makes projects).
 // The owner: the address (?tab=, replaced; Back leaves the page), the tab list by keyboard, every tab
 // checked with axe (desktop in English, phone in Spanish), nothing typed lost on switching tabs (C2),
 // no stale tab (C1: a pre-production cost shows in Budget when it is opened again; a budget line a
@@ -137,7 +139,10 @@ test('the project page: the address, the keyboard, every tab with axe, nothing t
   const url = `/projects/${id}`
 
   // The address: ?tab=budget opens Budget; a click replaces the address; Back leaves the page.
+  // The board first, loaded (leaving a page while its sign-in check is in flight drops the sign-in:
+  // TD-074), then the project's Budget tab by its address.
   await page.goto('/slate')
+  await expect(page.getByTestId('board')).toBeVisible()
   await page.goto(`${url}?tab=budget`)
   await expect(page.getByTestId('tab-budget')).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByTestId('budget')).toBeVisible()
