@@ -16,6 +16,7 @@ import {
   shotOf,
   signInByCode,
   test,
+  openTab,
 } from './support'
 
 const DOCUMENTS = new URL('../../api/tests/Fixtures/documents/', import.meta.url).pathname
@@ -106,6 +107,7 @@ test('the owner fills every depth section; a screener uploads in parts and plays
   await page.goto(`/projects/${(created.data as { data: { id: string } }).data.id}`)
 
   // Budget: the standard departments, a line in Cast.
+  await openTab(page, 'budget')
   const budget = page.getByTestId('budget')
   await budget.getByTestId('budget-standard').click()
   await expect(budget.getByTestId('budget-category')).toHaveCount(11)
@@ -120,6 +122,7 @@ test('the owner fills every depth section; a screener uploads in parts and plays
   await expect(budget.getByTestId('budget-total')).toContainText('13')
 
   // Shortlist: a cast name, attached from the menu (QB12 = B).
+  await openTab(page, 'talent')
   const shortlist = page.getByTestId('shortlist')
   await shortlist
     .getByTestId('shortlist-form-cast')
@@ -134,6 +137,7 @@ test('the owner fills every depth section; a screener uploads in parts and plays
   await shotOf(shortlist.getByTestId('shortlist-cast'), info, '75-shortlist-owner')
 
   // Pre-production: a cast item with a cost; the budget's linked Cast line counts it.
+  await openTab(page, 'prepro')
   const prepro = page.getByTestId('prepro')
   const castList = prepro.getByTestId('prepro-form-cast')
   await castList.getByTestId('prepro-new-name').fill('Ana Torres')
@@ -141,9 +145,11 @@ test('the owner fills every depth section; a screener uploads in parts and plays
   await castList.getByTestId('prepro-add').click()
   await expect(prepro.getByTestId('prepro-item')).toHaveCount(1)
   await page.reload()
+  await openTab(page, 'budget')
   await expect(page.getByTestId('budget-linked').first()).toContainText(/1[.,]?000[.,]00/)
 
   // Production: a daily report and two shooting plans; pin the older as current.
+  await openTab(page, 'production')
   const production = page.getByTestId('project-documents-production')
   await production
     .getByTestId('documents-upload-dailies')
@@ -165,6 +171,7 @@ test('the owner fills every depth section; a screener uploads in parts and plays
   await expect(plans.nth(0).getByTestId('document-superseded')).toBeVisible()
 
   // Post-production: the screener uploaded in parts, then played in the page.
+  await openTab(page, 'post')
   const post = page.getByTestId('media-post')
   const parts = page.waitForResponse(
     (r) => r.url().includes('/videos/uploads/') && r.url().endsWith('/parts'),
@@ -183,12 +190,14 @@ test('the owner fills every depth section; a screener uploads in parts and plays
   expect(await video.count()).toBeGreaterThanOrEqual(0)
 
   // Delivery: a viewing link.
+  await openTab(page, 'delivery')
   const delivery = page.getByTestId('media-delivery')
   await delivery.getByTestId('media-link-url').fill('vimeo.com/123')
   await delivery.getByTestId('media-link-add').click()
   await expect(delivery.getByTestId('media-link')).toHaveCount(1)
 
   // Distribution and notify: the draft's address is checked, never opened.
+  await openTab(page, 'distribution')
   const distribution = page.getByTestId('distribution')
   await distribution.getByTestId('distribution-new-name').fill('Ana Torres')
   await distribution.getByTestId('distribution-new-email').fill('ana.torres@example.com')
@@ -270,13 +279,22 @@ test("an external and a read partner see exactly their audience's depth (D-B1)",
   // The read partner: budget and shortlist read-only, pre-production with costs, post and delivery;
   // never the distribution list.
   await theirs.goto(`/projects/${id}`)
+  await openTab(theirs, 'budget')
   await expect(theirs.getByTestId('budget-category')).toHaveCount(11)
   await expect(theirs.getByTestId('budget-standard')).toHaveCount(0)
+  await expectAccessible(theirs)
+  await openTab(theirs, 'prepro')
+  await expect(theirs.getByTestId('prepro-cost-read')).toBeVisible()
+  await expectAccessible(theirs)
+  await openTab(theirs, 'post')
+  await expect(theirs.getByTestId('media-post').getByTestId('media-link')).toHaveCount(1)
+  await expectAccessible(theirs)
+  // CH-001 part 5: the distribution list is behind its own tab, which a partner does not have.
+  await expect(theirs.getByTestId('tab-distribution')).toHaveCount(0)
+  await expect(theirs.getByTestId('distribution')).toHaveCount(0)
+  await openTab(theirs, 'talent')
   await expect(theirs.getByTestId('shortlist-name')).toHaveCount(1)
   await expect(theirs.locator('select[data-test="shortlist-status"]')).toHaveCount(0)
-  await expect(theirs.getByTestId('prepro-cost-read')).toBeVisible()
-  await expect(theirs.getByTestId('media-post').getByTestId('media-link')).toHaveCount(1)
-  await expect(theirs.getByTestId('distribution')).toHaveCount(0)
   await expectAccessible(theirs)
   await shot(theirs, info, '73-depth-read-partner')
   await expectCompactShortlist(theirs, false)
@@ -301,10 +319,17 @@ test("an external and a read partner see exactly their audience's depth (D-B1)",
   await signInByCode(ext, external.email, 'en')
   await expect(ext.getByTestId('greeting')).toBeVisible()
   await ext.goto(`/projects/${id}`)
+  // CH-001 part 5: what an external never sees has no tab at all.
+  for (const tab of ['budget', 'talent', 'post', 'delivery', 'distribution']) {
+    await expect(ext.getByTestId(`tab-${tab}`)).toHaveCount(0)
+  }
+  await openTab(ext, 'prepro')
   await expect(ext.getByTestId('prepro-item')).toHaveCount(1)
   await expect(ext.getByTestId('prepro-cost-read')).toHaveCount(0)
   await expect(ext.getByTestId('documents-prepro_contracts')).toHaveCount(0)
   await expect(ext.getByTestId('documents-prepro_breakdown')).toBeVisible()
+  await expectAccessible(ext)
+  await openTab(ext, 'production')
   await expect(ext.getByTestId('project-documents-production')).toBeVisible()
   for (const hidden of ['budget', 'shortlist', 'media-post', 'media-delivery', 'distribution']) {
     await expect(ext.getByTestId(hidden)).toHaveCount(0)

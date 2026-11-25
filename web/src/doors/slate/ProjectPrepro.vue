@@ -17,6 +17,7 @@ import { PmButton, PmField, PmInput, PmSkeleton, useToast } from '@/shared/desig
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 import ProjectDocuments from './ProjectDocuments.vue'
 import { formatMinor, minorToInput, toMinor } from './money'
+import { onTabRefresh } from './tabRefresh'
 
 /*
  * Pre-production (P2-05 B-S4; prototype 3666–3719, 3755): the cast, crew, locations and equipment
@@ -52,6 +53,8 @@ async function load(): Promise<void> {
   if (response.status === 200) prepro.value = response.data.data
 }
 onMounted(load)
+// CH-001 part 5 (C1): loaded again each time its tab is opened again.
+onTabRefresh(load)
 
 async function write(call: () => Promise<{ status: number; data: unknown }>): Promise<boolean> {
   fields.clear()

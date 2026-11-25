@@ -18,6 +18,7 @@ import {
   shot,
   signInByCode,
   test,
+  openTab,
 } from './support'
 
 const cardIn = (page: Page, title: string) => page.locator('[data-project]', { hasText: title })
@@ -68,6 +69,7 @@ test('co-production: a partner with no Acme membership is invited by code, accep
   await expect(page.getByTestId('home-company')).toContainText('Acme Films')
   const hiddenUrl = await newProject(page, hidden)
   const sharedUrl = await newProject(page, shared)
+  await openTab(page, 'people')
   const partners = page.getByTestId('project-partners')
   await partners.getByTestId('partner-invite-code').fill('ZZZZ-ZZZZ-ZZZZ')
   await partners.getByTestId('partner-invite-submit').click()
@@ -115,9 +117,11 @@ test('co-production: a partner with no Acme membership is invited by code, accep
 
   // Gamma edits the shared project (edit access) and cannot open Acme's other project.
   await theirs.goto(sharedUrl)
+  await openTab(theirs, 'people')
   await expect(theirs.getByTestId('shared-project')).toContainText(
     es ? 'Compartido por Acme Films · puedes editarlo' : 'Shared by Acme Films · you can edit it',
   )
+  await openTab(theirs, 'overview')
   await expect(theirs.getByTestId('project-coline')).toHaveText('Acme Films × Gamma Pictures')
   await theirs.getByTestId('project-edit').click()
   await expect(theirs.getByTestId('edit-notes')).toHaveCount(0)
@@ -140,12 +144,14 @@ test('co-production: a partner with no Acme membership is invited by code, accep
   await expect(partners).toContainText('Gamma Pictures')
   await partners.getByTestId('partnership-access').selectOption('read')
   await expect(partners.getByTestId('partnership-access')).toHaveValue('read')
+  await openTab(page, 'overview')
   await expect(page.getByTestId('one-pager')).toContainText(
     es ? 'Una coproducción.' : 'A co-production.',
   )
 
   // Gamma can no longer edit; it leaves (confirmed first) and the project leaves its board.
   await theirs.goto(sharedUrl)
+  await openTab(theirs, 'people')
   await expect(theirs.getByTestId('shared-project')).toContainText(
     es ? 'puedes leerlo' : 'you can read it',
   )
@@ -158,6 +164,7 @@ test('co-production: a partner with no Acme membership is invited by code, accep
   await expect(cardIn(theirs, shared)).toHaveCount(0)
 
   await page.reload()
+  await openTab(page, 'people')
   await expect(partners.getByTestId('partnership-status')).toHaveText(es ? 'Terminada' : 'Ended')
   await theirChecks.assertClean()
   await gammaContext.close()

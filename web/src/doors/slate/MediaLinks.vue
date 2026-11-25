@@ -12,6 +12,7 @@ import {
 } from '@/api/generated/prodmee'
 import { PmButton, PmField, PmIcon, PmInput, useToast } from '@/shared/design-system'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
+import { onTabRefresh } from './tabRefresh'
 
 /*
  * Viewing links of post-production or delivery (P2-05, DB-6; prototype 3863–3896): Frame.io, Vimeo or
@@ -40,6 +41,8 @@ async function load(): Promise<void> {
   if (response.status === 200) links.value = response.data.data
 }
 onMounted(load)
+// CH-001 part 5 (C1): loaded again each time its tab is opened again.
+onTabRefresh(load)
 
 async function add(): Promise<void> {
   fields.clear()

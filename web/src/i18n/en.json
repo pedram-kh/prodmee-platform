@@ -1362,7 +1362,14 @@
       },
       "backToBoard": "Back to board",
       "backToProjects": "Back to projects",
-      "externalNotice": "You see this project as an external collaborator: read only. Budget, internal notes and comments are not shown."
+      "externalNotice": "You see this project as an external collaborator: read only. Budget, internal notes and comments are not shown.",
+      "tabs": {
+        "label": "Project sections",
+        "overview": "Overview",
+        "people": "People and partners",
+        "talent": "Talent",
+        "distribution": "Distribution"
+      }
     },
     "comments": {
       "title": "Internal comments",

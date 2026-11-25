@@ -1362,7 +1362,14 @@
       },
       "backToBoard": "Volver al tablero",
       "backToProjects": "Volver a proyectos",
-      "externalNotice": "Ves este proyecto como colaborador externo: solo lectura. No se muestran el presupuesto, las notas internas ni los comentarios."
+      "externalNotice": "Ves este proyecto como colaborador externo: solo lectura. No se muestran el presupuesto, las notas internas ni los comentarios.",
+      "tabs": {
+        "label": "Secciones del proyecto",
+        "overview": "Resumen",
+        "people": "Personas y coproductoras",
+        "talent": "Talento",
+        "distribution": "Distribución"
+      }
     },
     "comments": {
       "title": "Comentarios internos",

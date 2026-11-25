@@ -18,6 +18,7 @@ import {
   shot,
   signInByCode,
   test,
+  openTab,
 } from './support'
 
 const DOCUMENTS = new URL('../../api/tests/Fixtures/documents/', import.meta.url).pathname
@@ -178,6 +179,7 @@ test('share: the client sees the one-pager signed out and signed in, documents o
   await page.getByTestId('edit-save').click()
   await expect(page).toHaveURL(url)
   // A deck in Pitch deck, a budget in Budget.
+  await openTab(page, 'documents')
   const docs = page.getByTestId('project-documents')
   await expect(docs.getByTestId('documents-client-pitch_deck')).toBeVisible()
   await expect(docs.getByTestId('documents-client-budget')).toHaveCount(0)

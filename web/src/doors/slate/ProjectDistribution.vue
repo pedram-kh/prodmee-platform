@@ -22,6 +22,7 @@ import {
   type SelectOption,
 } from '@/shared/design-system'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
+import { onTabRefresh } from './tabRefresh'
 
 /*
  * The distribution list and "Notify cast and crew" (P2-05 B-S7; prototype 3773–3796, QB6 = C,
@@ -67,6 +68,8 @@ async function load(): Promise<void> {
   if (response.status === 200) contacts.value = response.data.data
 }
 onMounted(load)
+// CH-001 part 5 (C1): loaded again each time its tab is opened again.
+onTabRefresh(load)
 
 async function add(): Promise<void> {
   if (!form.name.trim()) return

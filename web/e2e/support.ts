@@ -454,3 +454,15 @@ export async function expectCardFits(page: Page, title: string, what: string): P
     expect(wider.budget / normal.budget, `${what}: the wider font`).toBeGreaterThanOrEqual(1.1)
   expect(wider.out, `${what}: the card fits with a wider font`).toEqual([])
 }
+
+/**
+ * CH-001 part 5: the project page's sections are behind tabs. Opens one (by its address name:
+ * overview, people, documents, budget, talent, prepro, production, post, delivery, distribution)
+ * and waits until it is the open tab.
+ */
+export async function openTab(page: Page, tab: string): Promise<void> {
+  const trigger = page.getByTestId(`tab-${tab}`)
+  await trigger.click()
+  await expect(trigger).toHaveAttribute('aria-selected', 'true')
+  await expect(page).toHaveURL(new RegExp(`[?&]tab=${tab}(&|$)`))
+}

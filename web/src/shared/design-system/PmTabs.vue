@@ -18,14 +18,24 @@ export interface Tab {
 }
 
 const model = defineModel<string>({ required: true })
-defineProps<{ tabs: Tab[]; label: string; fill?: boolean }>()
+/*
+ * `keepMounted` (CH-001 part 5): a panel stays mounted once rendered (hidden while another tab is
+ * open), so what a person typed in it survives switching tabs.
+ */
+defineProps<{ tabs: Tab[]; label: string; fill?: boolean; keepMounted?: boolean }>()
 </script>
 
 <template>
   <TabsRoot v-model="model" class="pm-tabs" :class="{ 'pm-tabs--fill': fill }">
     <div class="pm-tabs__bar">
       <TabsList class="pm-tabs__list" :aria-label="label">
-        <TabsTrigger v-for="tab in tabs" :key="tab.value" :value="tab.value" class="pm-tabs__tab">
+        <TabsTrigger
+          v-for="tab in tabs"
+          :key="tab.value"
+          :value="tab.value"
+          class="pm-tabs__tab"
+          :data-test="`tab-${tab.value}`"
+        >
           {{ tab.label }}
           <span v-if="tab.count !== undefined" class="pm-tabs__count">{{ tab.count }}</span>
         </TabsTrigger>
@@ -34,7 +44,14 @@ defineProps<{ tabs: Tab[]; label: string; fill?: boolean }>()
         <slot name="actions" />
       </div>
     </div>
-    <TabsContent v-for="tab in tabs" :key="tab.value" :value="tab.value" class="pm-tabs__panel">
+    <TabsContent
+      v-for="tab in tabs"
+      :key="tab.value"
+      :value="tab.value"
+      :force-mount="keepMounted || undefined"
+      class="pm-tabs__panel"
+      :data-test="`panel-${tab.value}`"
+    >
       <slot :name="tab.value" />
     </TabsContent>
   </TabsRoot>
@@ -96,6 +113,10 @@ defineProps<{ tabs: Tab[]; label: string; fill?: boolean }>()
 .pm-tabs__panel {
   padding-top: var(--sp-6);
 }
+/* A kept-mounted panel that is not open (Reka marks it inactive; `hidden` is not set then). */
+.pm-tabs .pm-tabs__panel[data-state='inactive'] {
+  display: none;
+}
 .pm-tabs--fill {
   display: flex;
   flex: 1;
@@ -107,7 +128,7 @@ defineProps<{ tabs: Tab[]; label: string; fill?: boolean }>()
   flex: none;
 }
 /* Not the hidden panels: `display` here would override their `hidden` and share out the height. */
-.pm-tabs--fill .pm-tabs__panel:not([hidden]) {
+.pm-tabs--fill .pm-tabs__panel:not([hidden]):not([data-state='inactive']) {
   display: flex;
   flex: 1;
   flex-direction: column;

@@ -30,6 +30,7 @@ import {
 } from '@/shared/design-system'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 import { formatMinor, minorToInput, percent, toMinor } from './money'
+import { onTabRefresh } from './tabRefresh'
 
 /*
  * The budget plan (P2-05 B-S2; prototype budget tracker 3936–3975): spent against budget for the
@@ -71,6 +72,8 @@ async function load(): Promise<void> {
   if (response.status === 200) budget.value = response.data.data
 }
 onMounted(load)
+// CH-001 part 5 (C1): loaded again each time its tab is opened again.
+onTabRefresh(load)
 
 /** One write: the answer is the whole plan; a refused field is shown, anything else a toast. */
 async function write(call: () => Promise<{ status: number; data: unknown }>): Promise<boolean> {

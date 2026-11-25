@@ -38,6 +38,7 @@ import { useSicalaStore } from '@/shared/sicala/sicalaStore'
 import TranscribeDialog from './TranscribeDialog.vue'
 import VideoPlayer from './VideoPlayer.vue'
 import { acceptFor, useDocumentUpload } from './useDocumentUpload'
+import { onTabRefresh } from './tabRefresh'
 
 /*
  * A project's documents (P2-03, D2–D7; prototype Files, Pitch deck, Scripts, Series bible and Budget
@@ -110,6 +111,8 @@ async function load(): Promise<void> {
 }
 
 onMounted(load)
+// CH-001 part 5 (C1): loaded again each time its tab is opened again.
+onTabRefresh(load)
 watch(() => props.project.id, load)
 
 async function choose(collection: CollectionMeta, event: Event): Promise<void> {

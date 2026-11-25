@@ -25,6 +25,7 @@ import {
   type SelectOption,
 } from '@/shared/design-system'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
+import { onTabRefresh } from './tabRefresh'
 
 /*
  * The companies co-producing a project, for its owner company's owners and admins (prototype
@@ -65,6 +66,8 @@ async function load(): Promise<void> {
   } else state.value = 'error'
 }
 onMounted(load)
+// CH-001 part 5 (C1): loaded again each time its tab is opened again.
+onTabRefresh(load)
 
 async function invite(): Promise<void> {
   saving.value = true

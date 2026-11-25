@@ -24,6 +24,7 @@ import {
   type SelectOption,
 } from '@/shared/design-system'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
+import { onTabRefresh } from './tabRefresh'
 
 /*
  * A project another company shares with yours (P2-02 half 2, D9, D10, P16 = B): who shares it and
@@ -62,6 +63,8 @@ async function load(): Promise<void> {
   if (all.status === 200) members.value = all.data.data
 }
 onMounted(load)
+// CH-001 part 5 (C1): loaded again each time its tab is opened again.
+onTabRefresh(load)
 
 async function add(): Promise<void> {
   if (!choice.value) return

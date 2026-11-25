@@ -20,6 +20,7 @@ import {
 } from '@/shared/design-system'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 import { fullDate } from '@/shared/time'
+import { onTabRefresh } from './tabRefresh'
 
 /*
  * Internal comments (prototype commentsBlock, 2679-2727): "Only visible to your team — never
@@ -51,6 +52,8 @@ watch(
   () => props.project.id,
   () => load(),
 )
+// CH-001 part 5 (C1): loaded again each time its tab is opened again.
+onTabRefresh(() => load())
 
 async function post(): Promise<void> {
   posting.value = true

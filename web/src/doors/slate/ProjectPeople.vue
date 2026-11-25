@@ -24,6 +24,7 @@ import {
   type SelectOption,
 } from '@/shared/design-system'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
+import { onTabRefresh } from './tabRefresh'
 
 /*
  * Who is on the project (prototype "Project access", 2598-2607; P2-02 D4, D5): names and photos,
@@ -97,6 +98,8 @@ async function loadMembers(): Promise<void> {
 
 onMounted(() => Promise.all([load(), loadMembers()]))
 watch(() => props.project.id, load)
+// CH-001 part 5 (C1): loaded again each time its tab is opened again.
+onTabRefresh(load)
 watch(manage, loadMembers)
 
 async function add(): Promise<void> {

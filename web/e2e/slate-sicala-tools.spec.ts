@@ -20,6 +20,7 @@ import {
   shot,
   shotOf,
   test,
+  openTab,
 } from './support'
 
 const DOCUMENTS = new URL('../../api/tests/Fixtures/documents/', import.meta.url).pathname
@@ -146,6 +147,7 @@ test('Sícala proposes, the person confirms: a one-pager, people on two projects
   await shot(page, info, '91-sicala-open-page')
   await open.click()
   await expect(page).toHaveURL(new RegExp(`/projects/${faro}$`))
+  await openTab(page, 'budget')
   await expect(page.getByTestId('budget')).toBeVisible()
   await checks.assertClean()
 })
@@ -182,6 +184,7 @@ test('a file dropped into the conversation is filed into a project; a long PDF s
   await expect(place.getByTestId('proposal-collection')).toHaveText(es ? 'Guiones' : 'Scripts')
   await confirmCard(place, es)
   await page.goto(`/projects/${faro}`)
+  await openTab(page, 'documents')
   await expect(page.getByTestId('documents-scripts')).toContainText('Treatment')
 
   // A 130-page text PDF: Discuss shows what reading it costs before anything is sent.
@@ -213,6 +216,7 @@ test('a cover from a PDF page; a scanned PDF transcribed after its cost is shown
   await intoAcme(page, es)
   const faro = await newProject(page, `Pages ${run.id}`)
   await page.goto(`/projects/${faro}`)
+  await openTab(page, 'documents')
   const docs = page.getByTestId('project-documents')
 
   // A scanned PDF: marked, transcribed from its row after the cost is shown, then marked again.

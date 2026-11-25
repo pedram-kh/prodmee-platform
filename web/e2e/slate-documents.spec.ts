@@ -18,6 +18,7 @@ import {
   shot,
   signInByCode,
   test,
+  openTab,
 } from './support'
 
 const DOCUMENTS = new URL('../../api/tests/Fixtures/documents/', import.meta.url).pathname
@@ -53,6 +54,7 @@ test('documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a c
   const url = await newProject(page, title)
 
   // Upload a PDF into Scripts, an image into Files and a CSV into Budget.
+  await openTab(page, 'documents')
   const docs = page.getByTestId('project-documents')
   await docs.getByTestId('documents-upload-scripts').setInputFiles(`${DOCUMENTS}one-pager.pdf`)
   const script = docs
@@ -182,6 +184,7 @@ test('documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a c
 
   // The external, put on the project: every collection but Budget.
   await page.goto(url)
+  await openTab(page, 'people')
   const people = page.getByTestId('project-people')
   await people
     .getByTestId('people-choice')
@@ -198,6 +201,7 @@ test('documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a c
   await theirs.goto(url)
   await signInByCode(theirs, external.email, locale)
   await expect(theirs).toHaveURL(url)
+  await openTab(theirs, 'documents')
   const theirDocs = theirs.getByTestId('project-documents')
   await expect(theirDocs.getByTestId('documents-scripts')).toContainText('one-pager.pdf')
   await expect(theirDocs.getByTestId('documents-budget')).toHaveCount(0)

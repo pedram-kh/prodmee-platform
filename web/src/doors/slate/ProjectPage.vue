@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Archive, ChevronLeft, FileQuestion, Pencil, RotateCcw, Share2 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
@@ -18,8 +18,10 @@ import {
   PmNotice,
   PmPageHeader,
   PmSkeleton,
+  PmTabs,
   useConfirm,
   useToast,
+  type Tab,
 } from '@/shared/design-system'
 import ProjectBudget from './ProjectBudget.vue'
 import ProjectChecklist from './ProjectChecklist.vue'
@@ -34,6 +36,7 @@ import ProjectProduction from './ProjectProduction.vue'
 import ProjectShortlist from './ProjectShortlist.vue'
 import ProjectMedia from './ProjectMedia.vue'
 import ProjectPeople from './ProjectPeople.vue'
+import ProjectTabPanel from './ProjectTabPanel.vue'
 import ShareDialog from './ShareDialog.vue'
 import SharedProjectPanel from './SharedProjectPanel.vue'
 import { useSlateLabels } from './labels'
@@ -83,6 +86,77 @@ const back = computed(() =>
     ? { label: t('slate.project.backToProjects'), to: slate.returnTo.path }
     : { label: t('slate.project.backToBoard'), to: slate.returnTo?.path ?? '/slate' },
 )
+
+/*
+ * CH-001 part 5 (DESIGN-SYSTEM.md §11, plan cleared 2026-11-25): the sections behind tabs. A tab is
+ * shown only when its whole section is shown to this audience today (the same flags as before).
+ * The open tab is `?tab=` on this route (P6 = A: choosing one replaces the address); a missing or
+ * hidden tab opens Overview. A tab's panel is rendered the first time it is opened and then kept
+ * (C2: nothing typed is lost); opened again, its sections load their data again and the project is
+ * fetched again quietly (C1: no stale tab).
+ */
+type TabKey =
+  | 'overview'
+  | 'people'
+  | 'documents'
+  | 'budget'
+  | 'talent'
+  | 'prepro'
+  | 'production'
+  | 'post'
+  | 'delivery'
+  | 'distribution'
+const tabs = computed<Tab[]>(() => {
+  const p = project.value
+  if (!p) return []
+  const list: Tab[] = [
+    { value: 'overview', label: t('slate.project.tabs.overview') },
+    { value: 'people', label: t('slate.project.tabs.people') },
+    { value: 'documents', label: t('documents.title') },
+  ]
+  if (p.can.seeBudget) list.push({ value: 'budget', label: t('budget.title') })
+  if (p.can.seeShortlist) list.push({ value: 'talent', label: t('slate.project.tabs.talent') })
+  list.push({ value: 'prepro', label: t('prepro.title') })
+  list.push({ value: 'production', label: t('production.title') })
+  if (p.can.seeMedia) {
+    list.push({ value: 'post', label: t('media.titles.post') })
+    list.push({ value: 'delivery', label: t('media.titles.delivery') })
+  }
+  if (p.can.manageDistribution)
+    list.push({ value: 'distribution', label: t('slate.project.tabs.distribution') })
+  return list
+})
+const tab = computed<string>({
+  get: () => {
+    const asked = typeof route.query.tab === 'string' ? route.query.tab : ''
+    return tabs.value.some((x) => x.value === asked) ? asked : 'overview'
+  },
+  set: (value) => void router.replace({ query: { ...route.query, tab: value } }),
+})
+const opened = reactive(new Set<string>())
+const refresh = reactive<Record<string, number>>({})
+const has = (key: TabKey) => opened.has(key)
+watch(
+  tab,
+  (now) => {
+    if (opened.has(now)) {
+      refresh[now] = (refresh[now] ?? 0) + 1
+      void refetch()
+    }
+    opened.add(now)
+  },
+  { immediate: true },
+)
+watch(id, () => {
+  opened.clear()
+  opened.add(tab.value)
+})
+
+/** The project again, without the loading state (a tab opened again; C1). */
+async function refetch(): Promise<void> {
+  const response = await v1ProjectsShow(id.value)
+  if (response.status === 200) project.value = response.data.data
+}
 
 async function load(): Promise<void> {
   state.value = 'loading'
@@ -238,64 +312,94 @@ async function restore(): Promise<void> {
           : t('slate.project.archivedNoticeMember')
       }}</PmNotice>
 
-      <OnePager :sheet="sheet" data-test="one-pager">
-        <template #eyebrow>
-          <PmBadge tone="info" dot data-test="project-stage">{{
-            labels.stage(project.stage)
-          }}</PmBadge>
-          <PmBadge v-if="project.archivedAt" status="project.archived" />
+      <PmTabs v-model="tab" :tabs="tabs" :label="t('slate.project.tabs.label')" keep-mounted>
+        <template #overview>
+          <ProjectTabPanel v-if="has('overview')" :signal="refresh.overview ?? 0">
+            <OnePager :sheet="sheet" data-test="one-pager">
+              <template #eyebrow>
+                <PmBadge tone="info" dot data-test="project-stage">{{
+                  labels.stage(project.stage)
+                }}</PmBadge>
+                <PmBadge v-if="project.archivedAt" status="project.archived" />
+              </template>
+              <template #title>
+                <p v-if="coLine" class="sheet__co mono" data-test="project-coline">{{ coLine }}</p>
+                <PmBadge v-else-if="project.coprod" tone="info" data-test="project-coprod">{{
+                  t('partners.coprod')
+                }}</PmBadge>
+              </template>
+              <dl class="sheet__internal" data-test="project-internal">
+                <div>
+                  <dt class="mono">{{ t('slate.project.sections.stage') }}</dt>
+                  <dd>{{ labels.stage(project.stage) }}</dd>
+                </div>
+                <div v-if="!external">
+                  <dt class="mono">{{ t('slate.project.sections.budget') }}</dt>
+                  <dd class="sheet__budget">{{ labels.budget(project.budgetTier) || '—' }}</dd>
+                </div>
+                <div v-if="internal" class="sheet__notes">
+                  <dt class="mono">{{ t('slate.project.sections.notes') }}</dt>
+                  <dd>{{ project.notes ?? '—' }}</dd>
+                </div>
+              </dl>
+            </OnePager>
+            <ProjectChecklist :project="project" @changed="project = $event" />
+            <ProjectLinks :project="project" @changed="project = $event" />
+            <ProjectComments v-if="project.can.comment" :project="project" />
+          </ProjectTabPanel>
         </template>
-        <template #title>
-          <p v-if="coLine" class="sheet__co mono" data-test="project-coline">{{ coLine }}</p>
-          <PmBadge v-else-if="project.coprod" tone="info" data-test="project-coprod">{{
-            t('partners.coprod')
-          }}</PmBadge>
+        <template #people>
+          <ProjectTabPanel v-if="has('people')" :signal="refresh.people ?? 0">
+            <SharedProjectPanel v-if="project.sharedBy" :project="project" />
+            <ProjectPeople :project="project" />
+            <ProjectPartners v-if="project.can.managePartners" :project="project" @changed="load" />
+          </ProjectTabPanel>
         </template>
-        <dl class="sheet__internal" data-test="project-internal">
-          <div>
-            <dt class="mono">{{ t('slate.project.sections.stage') }}</dt>
-            <dd>{{ labels.stage(project.stage) }}</dd>
-          </div>
-          <div v-if="!external">
-            <dt class="mono">{{ t('slate.project.sections.budget') }}</dt>
-            <dd class="sheet__budget">{{ labels.budget(project.budgetTier) || '—' }}</dd>
-          </div>
-          <div v-if="internal" class="sheet__notes">
-            <dt class="mono">{{ t('slate.project.sections.notes') }}</dt>
-            <dd>{{ project.notes ?? '—' }}</dd>
-          </div>
-        </dl>
-      </OnePager>
-
-      <SharedProjectPanel v-if="project.sharedBy" :project="project" />
-      <ProjectPeople :project="project" />
-      <ProjectPartners v-if="project.can.managePartners" :project="project" @changed="load" />
-      <ProjectChecklist :project="project" @changed="project = $event" />
-      <!-- P2-05 (QB9 = A): the depth sections after the checklist, in the prototype's order. -->
-      <ProjectBudget
-        v-if="project.can.seeBudget"
-        :key="`budget-${project.id}`"
-        :project="project"
-      />
-      <ProjectShortlist
-        v-if="project.can.seeShortlist"
-        :key="`shortlist-${project.id}`"
-        :project="project"
-      />
-      <ProjectPrepro :key="`prepro-${project.id}`" :project="project" />
-      <ProjectProduction :key="`production-${project.id}`" :project="project" />
-      <template v-if="project.can.seeMedia">
-        <ProjectMedia :key="`post-${project.id}`" :project="project" collection="post" />
-        <ProjectMedia :key="`delivery-${project.id}`" :project="project" collection="delivery" />
-      </template>
-      <ProjectDistribution
-        v-if="project.can.manageDistribution"
-        :key="`distribution-${project.id}`"
-        :project="project"
-      />
-      <ProjectDocuments :project="project" />
-      <ProjectLinks :project="project" @changed="project = $event" />
-      <ProjectComments v-if="project.can.comment" :project="project" />
+        <template #documents>
+          <ProjectTabPanel v-if="has('documents')" :signal="refresh.documents ?? 0">
+            <ProjectDocuments :project="project" />
+          </ProjectTabPanel>
+        </template>
+        <template #budget>
+          <ProjectTabPanel v-if="has('budget')" :signal="refresh.budget ?? 0">
+            <ProjectBudget :key="`budget-${project.id}`" :project="project" />
+          </ProjectTabPanel>
+        </template>
+        <template #talent>
+          <ProjectTabPanel v-if="has('talent')" :signal="refresh.talent ?? 0">
+            <ProjectShortlist :key="`shortlist-${project.id}`" :project="project" />
+          </ProjectTabPanel>
+        </template>
+        <template #prepro>
+          <ProjectTabPanel v-if="has('prepro')" :signal="refresh.prepro ?? 0">
+            <ProjectPrepro :key="`prepro-${project.id}`" :project="project" />
+          </ProjectTabPanel>
+        </template>
+        <template #production>
+          <ProjectTabPanel v-if="has('production')" :signal="refresh.production ?? 0">
+            <ProjectProduction :key="`production-${project.id}`" :project="project" />
+          </ProjectTabPanel>
+        </template>
+        <template #post>
+          <ProjectTabPanel v-if="has('post')" :signal="refresh.post ?? 0">
+            <ProjectMedia :key="`post-${project.id}`" :project="project" collection="post" />
+          </ProjectTabPanel>
+        </template>
+        <template #delivery>
+          <ProjectTabPanel v-if="has('delivery')" :signal="refresh.delivery ?? 0">
+            <ProjectMedia
+              :key="`delivery-${project.id}`"
+              :project="project"
+              collection="delivery"
+            />
+          </ProjectTabPanel>
+        </template>
+        <template #distribution>
+          <ProjectTabPanel v-if="has('distribution')" :signal="refresh.distribution ?? 0">
+            <ProjectDistribution :key="`distribution-${project.id}`" :project="project" />
+          </ProjectTabPanel>
+        </template>
+      </PmTabs>
       <ShareDialog v-if="project.can.share" v-model:open="sharing" :project="project" />
     </template>
   </div>

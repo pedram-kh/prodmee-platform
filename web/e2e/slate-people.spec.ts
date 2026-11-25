@@ -17,6 +17,7 @@ import {
   shot,
   signInByCode,
   test,
+  openTab,
 } from './support'
 
 const cardIn = (page: Page, title: string) => page.locator('[data-project]', { hasText: title })
@@ -54,6 +55,7 @@ test('people on a project: a member and an external, the card, the filter, read-
   await expect(page.getByTestId('home-company')).toContainText('Acme Films')
   const privateUrl = await newProject(page, hidden)
   const sharedUrl = await newProject(page, shared)
+  await openTab(page, 'people')
   const people = page.getByTestId('project-people')
   await expect(people).toContainText(owner.name)
 
@@ -118,6 +120,8 @@ test('people on a project: a member and an external, the card, the filter, read-
   await mine.goto(sharedUrl)
   await expect(mine.getByTestId('project-edit')).toBeVisible()
   await expect(mine.getByTestId('comments')).toBeVisible()
+  await openTab(mine, 'people')
+  await expect(mine.getByTestId('project-people')).toBeVisible()
   await expect(mine.getByTestId('people-add')).toHaveCount(0)
   await mine.goto(privateUrl)
   await expect(mine.getByTestId('project-missing')).toBeVisible()
@@ -156,6 +160,7 @@ test('people on a project: a member and an external, the card, the filter, read-
     es ? 'Presupuesto' : 'Budget',
   )
   await expect(theirs.getByTestId('link-form')).toHaveCount(0)
+  await openTab(theirs, 'people')
   await expect(theirs.getByTestId('project-people')).toContainText(member.name)
   await expect(theirs.getByTestId('people-add')).toHaveCount(0)
   await expectAccessible(theirs)
@@ -168,6 +173,7 @@ test('people on a project: a member and an external, the card, the filter, read-
 
   // The owner takes the external off (confirmed first); their page says it is not here.
   await page.goto(sharedUrl)
+  await openTab(page, 'people')
   const remove = page.getByTestId('project-people').getByRole('button', {
     name: es
       ? `Quitar a ${external.name} del proyecto`
