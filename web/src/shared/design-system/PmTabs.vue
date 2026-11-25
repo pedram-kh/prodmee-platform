@@ -39,7 +39,7 @@ async function showOpen(): Promise<void> {
   if (tab.left < box.left + fade) row.scrollLeft -= box.left + fade - tab.left
   else if (tab.right > box.right - fade) row.scrollLeft += tab.right - (box.right - fade)
 }
-watch(model, showOpen)
+watch(model, () => void showOpen().then(measure))
 
 /*
  * CH-001 Pedram's look W2: no scrollbar is drawn on the tab row. When the tabs do not fit, the row

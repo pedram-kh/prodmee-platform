@@ -247,9 +247,12 @@ test('the project page: the address, the keyboard, every tab with axe, nothing t
 })
 
 /** The tab row: no scrollbar drawn (no height taken by one), and where it is cut. */
-async function tabRow(page: Page): Promise<{ cut: string; overflows: boolean; bar: number }> {
+async function tabRow(
+  page: Page,
+): Promise<{ cut: string; overflows: boolean; bar: number; scrollbar: string }> {
   return page.getByRole('tablist').evaluate((el: HTMLElement) => ({
     cut: el.getAttribute('data-cut') ?? '',
+    scrollbar: getComputedStyle(el).scrollbarWidth,
     overflows: el.scrollWidth > el.clientWidth + 1,
     // A drawn horizontal scrollbar takes height: the box less its borders less the client area.
     bar:
@@ -260,18 +263,28 @@ async function tabRow(page: Page): Promise<{ cut: string; overflows: boolean; ba
   }))
 }
 
-/** The open tab lies wholly inside the row, clear of the fade at either edge. */
+/**
+ * The open tab lies wholly inside the row, clear of the fade at each edge the row is cut at (by its
+ * scroll position, as drawn), once the row has settled.
+ */
 async function expectOpenTabClear(page: Page, what: string): Promise<void> {
-  const clear = await page.getByRole('tablist').evaluate((row) => {
-    const tab = row.querySelector('[role="tab"][data-state="active"]')!.getBoundingClientRect()
-    const box = row.getBoundingClientRect()
-    const fade = parseFloat(getComputedStyle(row).getPropertyValue('--tabs-fade')) || 0
-    const cut = row.getAttribute('data-cut')
-    const start = cut === 'start' || cut === 'both' ? fade : 0
-    const end = cut === 'end' || cut === 'both' ? fade : 0
-    return tab.left >= box.left + start - 1 && tab.right <= box.right - end + 1
-  })
-  expect(clear, `${what}: the open tab clear of the fade`).toBe(true)
+  await expect
+    .poll(
+      () =>
+        page.getByRole('tablist').evaluate((row: HTMLElement) => {
+          const tab = row
+            .querySelector('[role="tab"][data-state="active"]')!
+            .getBoundingClientRect()
+          const box = row.getBoundingClientRect()
+          const fade = parseFloat(getComputedStyle(row).getPropertyValue('--tabs-fade')) || 0
+          const room = row.scrollWidth - row.clientWidth
+          const start = row.scrollLeft > 1 ? fade : 0
+          const end = row.scrollLeft < room - 1 ? fade : 0
+          return tab.left >= box.left + start - 1 && tab.right <= box.right - end + 1
+        }),
+      { message: `${what}: the open tab clear of the fade` },
+    )
+    .toBe(true)
 }
 
 test("Pedram's look: the page fills the width, the tab row, the checklist accordion, one primary, the phone's bell (W1–W3, F1, F3)", async ({
@@ -331,6 +344,7 @@ test("Pedram's look: the page fills the width, the tab row, the checklist accord
       // W2: never a scrollbar on the tab row.
       const row = await tabRow(page)
       expect(row.bar, `${width}: no scrollbar drawn`).toBe(0)
+      expect(row.scrollbar, `${width}: the row hides its scrollbar`).toBe('none')
       if (width === 1920) {
         expect(row.overflows, '1920: all tabs fit').toBe(false)
         expect(row.cut, '1920: nothing cut, no fade').toBe('none')
@@ -400,6 +414,7 @@ test("Pedram's look: the page fills the width, the tab row, the checklist accord
     // W2 on a phone: the row is cut, faded, no scrollbar, the open tab clear of the fade.
     const row = await tabRow(page)
     expect(row.bar, 'phone: no scrollbar drawn').toBe(0)
+    expect(row.scrollbar, 'phone: the row hides its scrollbar').toBe('none')
     expect(row.overflows, 'phone: the row is cut').toBe(true)
     expect(row.cut, 'phone: cut at the end').toBe('end')
     await openTab(page, 'delivery')
