@@ -104,7 +104,7 @@ async function remove(candidate: TalentCandidateResource): Promise<void> {
 <template>
   <section class="depth shortlist" data-test="shortlist">
     <div class="depth__head">
-      <h2 class="depth__title mono">{{ t('shortlist.title') }}</h2>
+      <h2 class="depth__title">{{ t('shortlist.title') }}</h2>
       <span v-if="names" class="depth__figure mono">{{
         t('shortlist.count', { count: names.length }, names.length)
       }}</span>

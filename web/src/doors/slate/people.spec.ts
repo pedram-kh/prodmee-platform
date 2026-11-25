@@ -128,7 +128,9 @@ describe('ProjectPeople', () => {
     const wrapper = mountUi(ProjectPeople, { props: { project } })
     await flushPromises()
 
-    expect(wrapper.text()).toContain('People · 2')
+    // CH-001 Pedram's look F2: the title, its count as a caption beside it.
+    expect(wrapper.get('.people__title').text()).toContain('People')
+    expect(wrapper.get('[data-test="people-count"]').text()).toBe('2')
     expect(wrapper.get('[data-test="person-u2"]').text()).toContain('External')
     expect(wrapper.find('[data-test="person-u1"] [data-test="person-external"]').exists()).toBe(
       false,

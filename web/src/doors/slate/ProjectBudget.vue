@@ -164,7 +164,7 @@ const value = (e: Event) => (e.target as HTMLInputElement).value
 <template>
   <section class="depth budget" data-test="budget" :aria-busy="busy ? 'true' : undefined">
     <div class="depth__head">
-      <h2 class="depth__title mono">{{ t('budget.title') }}</h2>
+      <h2 class="depth__title">{{ t('budget.title') }}</h2>
       <span v-if="budget" class="depth__figure mono" data-test="budget-total">
         {{
           t('budget.figure', {

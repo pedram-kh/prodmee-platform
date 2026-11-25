@@ -123,7 +123,7 @@ async function remove(p: PartnershipResource): Promise<void> {
 
 <template>
   <section class="partners" data-test="project-partners">
-    <h2 class="partners__title mono">{{ t('partners.title') }}</h2>
+    <h2 class="partners__title">{{ t('partners.title') }}</h2>
     <p class="partners__text">{{ t('partners.text') }}</p>
     <PmNotice v-if="state === 'error'" tone="error">{{ t('partners.loadFailed') }}</PmNotice>
     <ul v-if="shown.length" class="partners__list">
@@ -195,13 +195,12 @@ async function remove(p: PartnershipResource): Promise<void> {
   border-radius: var(--r-lg);
   background: var(--surface);
 }
+/* CH-001 Pedram's look F2: the H4 title (15/20, 600), as "Details" and "The concept". */
 .partners__title {
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
 }
 .partners__text,
 .partners__none {

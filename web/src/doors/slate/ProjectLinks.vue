@@ -58,7 +58,10 @@ async function remove(id: string): Promise<void> {
 
 <template>
   <section class="links" data-test="links">
-    <h2 class="links__title mono">{{ t('slate.links.title', { count: project.links.length }) }}</h2>
+    <h2 class="links__title">
+      {{ t('slate.links.title') }}
+      <span class="links__count" data-test="links-count">{{ project.links.length }}</span>
+    </h2>
     <ul v-if="project.links.length" class="links__list">
       <li
         v-for="link in project.links"
@@ -111,13 +114,22 @@ async function remove(id: string): Promise<void> {
   border-radius: var(--r-lg);
   background: var(--surface);
 }
+/* CH-001 Pedram's look F2: the H4 title (15/20, 600), as "Details" and "The concept". */
 .links__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+/* The count beside the title, as a caption. */
+.links__count {
+  color: var(--text3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
 }
 .links__list {
   display: grid;

@@ -103,7 +103,7 @@ const value = (e: Event) => (e.target as HTMLInputElement).value
 <template>
   <section class="depth prepro" data-test="prepro">
     <div class="depth__head">
-      <h2 class="depth__title mono">{{ t('prepro.title') }}</h2>
+      <h2 class="depth__title">{{ t('prepro.title') }}</h2>
     </div>
     <PmSkeleton v-if="!prepro" :lines="2" />
     <template v-else>

@@ -281,7 +281,7 @@ const playing = ref<string | null>(null)
     :data-test="section === 'documents' ? 'project-documents' : `project-documents-${section}`"
   >
     <header class="docs__head">
-      <h2 class="docs__title mono">{{ heading ?? t('documents.title') }}</h2>
+      <h2 class="docs__title">{{ heading ?? t('documents.title') }}</h2>
       <PmButton
         v-if="sicala.available && readable.length"
         size="sm"
@@ -590,13 +590,12 @@ const playing = ref<string | null>(null)
   justify-content: space-between;
   gap: var(--sp-3);
 }
+/* CH-001 Pedram's look F2: the H4 title (15/20, 600), as "Details" and "The concept". */
 .docs__title {
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
 }
 .docs__collection {
   display: grid;

@@ -18,13 +18,12 @@
   justify-content: space-between;
   gap: var(--sp-3);
 }
+/* CH-001 Pedram's look F2: the H4 title (15/20, 600), as "Details" and "The concept". */
 .depth__title {
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
 }
 .depth__figure {
   color: var(--text2);

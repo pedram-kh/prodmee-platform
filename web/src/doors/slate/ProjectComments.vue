@@ -88,7 +88,7 @@ const authorName = (c: CommentResource) =>
 
 <template>
   <section class="comments" data-test="comments">
-    <h2 class="comments__title mono">{{ t('slate.comments.title') }}</h2>
+    <h2 class="comments__title">{{ t('slate.comments.title') }}</h2>
     <p class="comments__hint">{{ t('slate.comments.hint') }}</p>
     <ul v-if="comments.length" class="comments__list">
       <li v-for="c in comments" :key="c.id" class="comments__item" :data-test="`comment-${c.id}`">
@@ -151,13 +151,12 @@ const authorName = (c: CommentResource) =>
   border-radius: var(--r-lg);
   background: var(--surface);
 }
+/* CH-001 Pedram's look F2: the H4 title (15/20, 600), as "Details" and "The concept". */
 .comments__title {
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
 }
 .comments__hint,
 .comments__empty {

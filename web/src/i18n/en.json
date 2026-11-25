@@ -1387,7 +1387,7 @@
       "loadMore": "Load more"
     },
     "links": {
-      "title": "Links · {count}",
+      "title": "Links",
       "label": "Label",
       "labelHint": "For example: Trailer",
       "url": "Web address",
@@ -1423,6 +1423,7 @@
     },
     "people": {
       "title": "People · {count}",
+      "heading": "People",
       "onProject": "{count} person on the project: {names} | {count} people on the project: {names}",
       "external": "External",
       "none": "No one is on this project yet.",

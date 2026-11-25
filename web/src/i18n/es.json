@@ -1387,7 +1387,7 @@
       "loadMore": "Cargar más"
     },
     "links": {
-      "title": "Enlaces · {count}",
+      "title": "Enlaces",
       "label": "Etiqueta",
       "labelHint": "Por ejemplo: Tráiler",
       "url": "Dirección web",
@@ -1423,6 +1423,7 @@
     },
     "people": {
       "title": "Personas · {count}",
+      "heading": "Personas",
       "onProject": "{count} persona en el proyecto: {names} | {count} personas en el proyecto: {names}",
       "external": "Externo",
       "none": "Todavía no hay nadie en este proyecto.",

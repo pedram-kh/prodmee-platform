@@ -18,7 +18,7 @@ const { t } = useI18n()
 <template>
   <section class="depth" :data-test="`media-${collection}`">
     <div class="depth__head">
-      <h2 class="depth__title mono">{{ t(`media.titles.${collection}`) }}</h2>
+      <h2 class="depth__title">{{ t(`media.titles.${collection}`) }}</h2>
     </div>
     <p class="depth__hint">{{ t('media.hint') }}</p>
     <MediaLinks :project="project" :collection="collection" />

@@ -139,8 +139,9 @@ async function remove(person: ProjectPersonResource): Promise<void> {
 
 <template>
   <section class="people" data-test="project-people">
-    <h2 class="people__title mono">
-      {{ t('slate.people.title', { count: people.length }) }}
+    <h2 class="people__title">
+      {{ t('slate.people.heading') }}
+      <span class="people__count" data-test="people-count">{{ people.length }}</span>
     </h2>
     <PmNotice v-if="state === 'error'" tone="error" data-test="people-error">{{
       t('slate.people.loadFailed')
@@ -208,13 +209,22 @@ async function remove(person: ProjectPersonResource): Promise<void> {
   border-radius: var(--r-lg);
   background: var(--surface);
 }
+/* CH-001 Pedram's look F2: the H4 title (15/20, 600), as "Details" and "The concept". */
 .people__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
   margin: 0;
-  color: var(--red-text);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+/* The count beside the title, as a caption. */
+.people__count {
+  color: var(--text3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
 }
 .people__none {
   margin: 0;

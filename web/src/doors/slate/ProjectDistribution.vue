@@ -116,7 +116,7 @@ async function copy(): Promise<void> {
 <template>
   <section class="depth" data-test="distribution">
     <div class="depth__head">
-      <h2 class="depth__title mono">{{ t('distribution.title') }}</h2>
+      <h2 class="depth__title">{{ t('distribution.title') }}</h2>
       <span v-if="contacts" class="depth__figure mono">{{
         t('distribution.count', { count: contacts.length }, contacts.length)
       }}</span>
