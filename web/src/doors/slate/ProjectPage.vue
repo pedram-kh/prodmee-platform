@@ -263,6 +263,7 @@ async function restore(): Promise<void> {
         <PmButton
           v-if="project?.can.share"
           :icon="Share2"
+          variant="primary"
           :icon-only="isPhone"
           :label="isPhone ? t('share.open') : undefined"
           data-test="project-share"
