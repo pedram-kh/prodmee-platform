@@ -101,6 +101,31 @@
       ]
     },
     {
+      "match": "Add a budget line Lead to ([0-9a-f-]{36}) in (.+)$",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "tool": "add_budget_line",
+              "input": {
+                "projectId": "$1",
+                "department": "$2",
+                "label": "Lead",
+                "budgetMinor": 150000
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Added to the budget."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "match": "Transcribe them",
       "turns": [
         {

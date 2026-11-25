@@ -464,5 +464,7 @@ export async function openTab(page: Page, tab: string): Promise<void> {
   const trigger = page.getByTestId(`tab-${tab}`)
   await trigger.click()
   await expect(trigger).toHaveAttribute('aria-selected', 'true')
-  await expect(page).toHaveURL(new RegExp(`[?&]tab=${tab}(&|$)`))
+  // The address names the tab; an address with no tab is Overview (clicking the open tab changes
+  // nothing).
+  await expect.poll(() => new URL(page.url()).searchParams.get('tab') ?? 'overview').toBe(tab)
 }

@@ -135,6 +135,15 @@ const tab = computed<string>({
   },
   set: (value) => void router.replace({ query: { ...route.query, tab: value } }),
 })
+// A tab this person does not have (a stale link) or no tab at all: Overview, and the address says
+// so, replaced (no history entry, no error).
+watch([tabs, () => route.query.tab], ([list, asked]) => {
+  if (list.length && typeof asked === 'string' && !list.some((x) => x.value === asked)) {
+    const query = { ...route.query }
+    delete query.tab
+    void router.replace({ query })
+  }
+})
 const opened = reactive(new Set<string>())
 const refresh = reactive<Record<string, number>>({})
 const has = (key: TabKey) => opened.has(key)
