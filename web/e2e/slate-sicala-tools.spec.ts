@@ -146,8 +146,11 @@ test('Sícala proposes, the person confirms: a one-pager, people on two projects
   await expectAccessible(page)
   await shot(page, info, '91-sicala-open-page')
   await open.click()
-  await expect(page).toHaveURL(new RegExp(`/projects/${faro}$`))
-  await openTab(page, 'budget')
+  // CH-001 part 5 (C3): the project opens on its Budget tab, and that tab has the focus (was: the
+  // project's address, the page scrolled to the budget section).
+  await expect(page).toHaveURL(new RegExp(`/projects/${faro}\\?tab=budget$`))
+  await expect(page.getByTestId('tab-budget')).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByTestId('tab-budget')).toBeFocused()
   await expect(page.getByTestId('budget')).toBeVisible()
   await checks.assertClean()
 })

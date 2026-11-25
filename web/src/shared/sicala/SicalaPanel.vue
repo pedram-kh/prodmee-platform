@@ -49,30 +49,35 @@ const sicala = useSicalaStore()
 const router = useRouter()
 const company = useCompanyStore()
 
-// P2-06 C-S7 (DC-9): open a page Sícala offered (a route of a fixed list; never a URL), then, for a
-// project's section, bring it into view. On a phone the panel closes so the page shows.
-const SECTION_TEST: Record<string, string> = {
+// P2-06 C-S7 (DC-9): open a page Sícala offered (a route of a fixed list; never a URL). CH-001
+// part 5: a project's section is a tab of the project page, so the page opens on that tab
+// (`?tab=`; the API's section names, `shortlist` is the Talent tab) and the tab takes the focus
+// (C3). On a phone the panel closes so the page shows.
+const SECTION_TAB: Record<string, string> = {
   budget: 'budget',
-  shortlist: 'shortlist',
+  shortlist: 'talent',
   prepro: 'prepro',
-  production: 'project-documents-production',
-  post: 'media-post',
-  delivery: 'media-delivery',
+  production: 'production',
+  post: 'post',
+  delivery: 'delivery',
   distribution: 'distribution',
-  documents: 'project-documents',
+  documents: 'documents',
+}
+/** The element once it is on the page (the project loads first), or null after a few seconds. */
+async function appears(selector: string, ms = 5000): Promise<HTMLElement | null> {
+  const end = Date.now() + ms
+  for (;;) {
+    const el = document.querySelector<HTMLElement>(selector)
+    if (el || Date.now() > end) return el
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
 }
 async function openPage(link: { route: string; params: Record<string, string>; label: string }) {
   const { section, ...params } = link.params
-  await router.push({ name: link.route, params })
+  const tab = section ? SECTION_TAB[section] : undefined
+  await router.push({ name: link.route, params, query: tab ? { tab } : {} })
   if (isPhone.value) sicala.open = false
-  const target = section ? SECTION_TEST[section] : undefined
-  if (target) {
-    await nextTick()
-    setTimeout(
-      () => document.querySelector(`[data-test="${target}"]`)?.scrollIntoView({ block: 'start' }),
-      300,
-    )
-  }
+  if (tab) (await appears(`[data-test="tab-${tab}"]`))?.focus()
 }
 
 // P2-06 C-S5: the paperclip (company conversations). The types a project document takes, no video.
