@@ -415,6 +415,11 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
 - **Tabs** (underline style, counts where a list has items): Overview, People and partners, Documents, Budget, Talent, Pre-production, Production, Post-production, Delivery, Distribution. A tab is shown only to those who see that section today.
 - **People and partners:** the project's people and its partner companies, and, on a project another company shares with yours, the shared-project panel ("Shared by …", your own people on it, Leave co-production) at the top of this tab.
 - **Overview:** main column with the hook (tagline and logline), Concept, Why now, References, Cast and participants, Packaging, Internal notes (marked Internal), Comments with the comment box; a 360 right panel with Details, Production checklist and Links.
+- **Production checklist** (an accordion, §12): each phase is a row with its name, its count and a
+  chevron. The phase of the project's stage opens at first, the others are closed: a stage opens the
+  phase of the same name (Development, Financing, Pre-production, Production, Post-production);
+  **Idea and Packaging open Development**; **Delivered opens Delivery**. What the person opens is
+  kept while they stay on the project; nothing is stored. (`web/src/doors/slate/checklistPhase.ts`.)
 
 ## 12. Approved moves
 
