@@ -47,6 +47,21 @@ async function api(page: Page, method: string, path: string, body?: unknown) {
   )
 }
 
+/** F2: the address names the centred project (replaced, not pushed). */
+async function expectAddress(page: Page, path: string, project: string, view?: string) {
+  await expect
+    .poll(() => {
+      const url = new URL(page.url())
+      return [url.pathname, url.searchParams.get('project'), url.searchParams.get('view')]
+    })
+    .toEqual([path, project, view ?? null])
+}
+
+/** Screenshots show the cards as a visitor sees them, without a keyboard focus ring (F3). */
+async function blur(page: Page) {
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+}
+
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
 
@@ -125,7 +140,10 @@ test('a client moves through a showcase carousel, opens the centre project, show
   const clientChecks = guard(client)
   await client.goto(five)
   // The visitor reads the page in the project's language (the phone in Spanish): the page's own switch.
-  if (es) await client.getByTestId('locale-es').click()
+  const spanish = async () => {
+    if (es) await client.getByTestId('locale-es').click()
+  }
+  await spanish()
   const carousel = client.getByTestId('public-showcase-carousel')
   await expect(carousel).toBeVisible()
   await expect(client.getByTestId('public-showcase-projects')).toHaveCount(0)
@@ -161,9 +179,50 @@ test('a client moves through a showcase carousel, opens the centre project, show
   await client.keyboard.press('ArrowLeft')
   await client.keyboard.press('ArrowRight')
   await expectCentre(carousel, 2, 5, titles[2]!, es)
-  await expect(client).toHaveURL(new RegExp(`${five}$`))
+  expect(new URL(client.url()).pathname, 'no project opened').toBe(five)
   expect(await noHorizontalScroll(client)).toBe(true)
+  await expectAddress(client, five, ids[2]!)
+  // F1: every card shown is opaque; a side card is dimmed by a dark layer (about 30 % at ±1, 55 % at
+  // ±2), and a nearer card covers a further one where they overlap.
+  for (const [n, dim] of [
+    [2, '0'],
+    [1, '0.3'],
+    [3, '0.3'],
+    [0, '0.55'],
+    [4, '0.55'],
+  ] as const) {
+    const item = client.getByTestId(`carousel-item-${ids[n]}`)
+    expect(await item.evaluate((el) => getComputedStyle(el).opacity), `card ${n + 1} opaque`).toBe(
+      '1',
+    )
+    expect(
+      await client
+        .getByTestId(`public-card-${ids[n]}`)
+        .evaluate((el) => getComputedStyle(el, '::after').opacity),
+      `card ${n + 1} dark layer`,
+    ).toBe(dim)
+  }
+  // Where two cards overlap on screen, the nearer one is on top: the centre over ±1 (desktop and
+  // phone), ±1 over ±2 (desktop; on a phone ±2 is off screen).
+  const onTop = async (nearer: number, further: number) => {
+    const a = (await client.getByTestId(`public-card-${ids[nearer]}`).boundingBox())!
+    const b = (await client.getByTestId(`public-card-${ids[further]}`).boundingBox())!
+    const left = Math.max(a.x, b.x, 0)
+    const right = Math.min(a.x + a.width, b.x + b.width, client.viewportSize()!.width)
+    expect(
+      right - left,
+      `cards ${nearer + 1} and ${further + 1} overlap on screen`,
+    ).toBeGreaterThan(4)
+    return client.evaluate(
+      ([x, y]) =>
+        document.elementFromPoint(x!, y!)?.closest('[data-card]')?.getAttribute('data-test'),
+      [(left + right) / 2, a.y + a.height / 2],
+    )
+  }
+  expect(await onTop(2, 1), 'the centre card covers card 2').toBe(`public-card-${ids[2]}`)
+  if (!phone) expect(await onTop(1, 0), 'card 2 covers card 1').toBe(`public-card-${ids[1]}`)
   await expectAccessibleCarousel(client)
+  await blur(client)
   await shot(client, info, 'c3-02-carousel-middle')
 
   // By small card, to the last: Next is disabled and the arrow key does not wrap.
@@ -179,12 +238,13 @@ test('a client moves through a showcase carousel, opens the centre project, show
     'true',
   )
   await expectAccessibleCarousel(client)
+  await blur(client)
   await shot(client, info, 'c3-03-carousel-last')
 
   // A side card's click brings it to the centre and does not open it.
   await client.getByTestId(`public-card-${ids[3]}`).click()
   await expectCentre(carousel, 3, 5, titles[3]!, es)
-  await expect(client).toHaveURL(new RegExp(`${five}$`))
+  expect(new URL(client.url()).pathname, 'no project opened').toBe(five)
 
   // A drag (desktop) or a swipe (phone) to the left moves to the next; it never opens a project.
   const box = (await client.getByTestId(`public-card-${ids[3]}`).boundingBox())!
@@ -208,19 +268,37 @@ test('a client moves through a showcase carousel, opens the centre project, show
     await client.mouse.up()
   }
   await expectCentre(carousel, 4, 5, titles[4]!, es)
-  await expect(client).toHaveURL(new RegExp(`${five}$`))
+  expect(new URL(client.url()).pathname, 'no project opened').toBe(five)
   await expect(client.getByTestId('public-one-pager')).toHaveCount(0)
 
   // The centre card opens its project; Back to the showcase.
   await client.getByTestId(`public-card-${ids[4]}`).click()
   await expect(client.getByTestId('public-one-pager')).toContainText(titles[4]!)
   await client.getByTestId('public-back').click()
+  // F2: Back opens the carousel on the project just left; so does a reload.
   await expect(carousel).toBeVisible()
+  await expectCentre(carousel, 4, 5, titles[4]!, es)
+  await expectAddress(client, five, ids[4]!)
+  await client.getByTestId('carousel-prev').click()
+  await expectCentre(carousel, 3, 5, titles[3]!, es)
+  await client.reload()
+  // The public pages do not keep the visitor's language across a reload (not CH-003's).
+  await spanish()
+  await expectCentre(carousel, 3, 5, titles[3]!, es)
+  // An id that is not in the showcase opens the first project.
+  await client.goto(`${five}?project=not-a-project`)
+  // The public pages do not keep the visitor's language across a reload (not CH-003's).
+  await spanish()
+  await expectCentre(carousel, 0, 5, titles[0]!, es)
+  await client.goto(`${five}?project=${ids[3]}`)
+  // The public pages do not keep the visitor's language across a reload (not CH-003's).
+  await spanish()
+  await expectCentre(carousel, 3, 5, titles[3]!, es)
 
   // Show all: the grid, every project at once; kept in the address, replaced (not a new entry).
   const entries = await client.evaluate(() => history.length)
   await client.getByTestId('public-view-all').click()
-  await expect(client).toHaveURL(new RegExp(`${five}\\?view=all$`))
+  await expectAddress(client, five, ids[3]!, 'all')
   await expect(client.getByTestId('public-view-all')).toHaveAttribute('aria-pressed', 'true')
   await expect(client.getByTestId('public-showcase-projects').locator('li')).toHaveCount(5)
   await expect(carousel).toHaveCount(0)
@@ -229,13 +307,22 @@ test('a client moves through a showcase carousel, opens the centre project, show
   await expectAccessible(client)
   await shot(client, info, 'c3-04-show-all')
   await client.reload()
+  // The public pages do not keep the visitor's language across a reload (not CH-003's).
+  await spanish()
+  await expect(client.getByTestId('public-showcase-projects').locator('li')).toHaveCount(5)
+  // Back to the carousel, on the same project; from a project opened in Show all, Back returns there.
+  await client.getByTestId(`public-card-${ids[1]}`).click()
+  await expect(client.getByTestId('public-one-pager')).toContainText(titles[1]!)
+  await client.getByTestId('public-back').click()
   await expect(client.getByTestId('public-showcase-projects').locator('li')).toHaveCount(5)
   await client.getByTestId('public-view-carousel').click()
-  await expect(client).toHaveURL(new RegExp(`${five}$`))
-  await expect(carousel).toBeVisible()
+  await expectAddress(client, five, ids[3]!)
+  await expectCentre(carousel, 3, 5, titles[3]!, es)
 
   // One project: a single centred card; no switch, no arrows, no small cards.
   await client.goto(one)
+  // The public pages do not keep the visitor's language across a reload (not CH-003's).
+  await spanish()
   await expect(carousel).toBeVisible()
   await expect(carousel.locator('.carousel__item')).toHaveCount(1)
   await expect(client.getByTestId(`public-card-${ids[0]}`)).toContainText(titles[0]!)

@@ -129,10 +129,10 @@ export function guard(page: Page): { assertClean: () => Promise<void> } {
 }
 
 /**
- * The same axe run as expectAccessible (WCAG 2.1 A and AA), with one tolerance, open as Q1 in
- * CH-002-003-review.md: colour contrast inside the faded side cards (opacity about 0.8 and 0.45 as
- * approved; aria-hidden previews of projects the centre card, the small cards and the buttons name).
- * Every other rule, and contrast anywhere else, must pass; the tolerance is counted, not hidden.
+ * The same axe run as expectAccessible (WCAG 2.1 A and AA), with one approved exception (CH-003 Q1,
+ * ruled A, 2026-11-26; DESIGN-SYSTEM.md §11 "Client showcase"): colour contrast inside the dimmed
+ * ±1 and ±2 side cards, aria-hidden previews whose text is at full contrast on the centre card and in
+ * Show all. Every other rule, and contrast anywhere else, must pass.
  */
 export async function expectAccessibleCarousel(page: Page): Promise<void> {
   const result = await new AxeBuilder({ page })

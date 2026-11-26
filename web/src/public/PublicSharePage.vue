@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { ChevronLeft, Download, ExternalLink, Link2Off } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
@@ -26,6 +26,24 @@ const state = ref<'loading' | 'ready' | 'unavailable' | 'busy' | 'error'>('loadi
 const token = computed(() => String(route.params.token ?? ''))
 const projectId = computed(() => String(route.params.projectId ?? ''))
 const kind = computed<'share' | 'showcase'>(() => (projectId.value ? 'showcase' : 'share'))
+
+/*
+ * CH-003 F2: Back keeps the place. The showcase address this page was opened from (its view and its
+ * centred project, both in the query) when there is one; otherwise the showcase centred on this
+ * project.
+ */
+const router = useRouter()
+const backTo = computed<RouteLocationRaw>(() => {
+  const showcase = `/s/${token.value}`
+  const back: unknown = router.options.history.state.back
+  if (typeof back === 'string' && (back === showcase || back.startsWith(`${showcase}?`)))
+    return back
+  return {
+    name: 'public-showcase',
+    params: { token: token.value },
+    query: { project: projectId.value },
+  }
+})
 
 async function load(): Promise<void> {
   state.value = 'loading'
@@ -140,7 +158,7 @@ async function openDocument(doc: PublicDocumentResource, download: boolean): Pro
           v-if="kind === 'showcase'"
           class="public__back"
           :icon="ChevronLeft"
-          :to="{ name: 'public-showcase', params: { token } }"
+          :to="backTo"
           data-test="public-back"
           >{{ t('publicShare.backToShowcase') }}</PmButton
         >

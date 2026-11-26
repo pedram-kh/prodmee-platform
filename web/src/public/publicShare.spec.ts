@@ -259,6 +259,13 @@ describe('the client showcase', () => {
     )
   })
 
+  it("CH-003 F2: a showcase project's Back opens the carousel on that project", async () => {
+    fetchMock.mockResolvedValueOnce(answer(200, { data: page() }))
+    const wrapper = await mountShowcase(`/s/${SC}/p1`)
+
+    expect(wrapper.get('[data-test="public-back"]').attributes('href')).toBe(`/s/${SC}?project=p1`)
+  })
+
   it('an unavailable showcase says so', async () => {
     fetchMock.mockResolvedValue(answer(404, { error: { code: 'link_unavailable' } }))
     const wrapper = await mountShowcase(`/s/${SC}`)

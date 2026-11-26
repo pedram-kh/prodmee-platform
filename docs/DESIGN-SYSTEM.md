@@ -433,7 +433,9 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
 A client's showcase page (`/s/:token`, outside the shell, no token, no X-Company; CH-003, not in
 the prototype, added at Pedram's request) shows its projects in one of two views, chosen with a
 two-button switch above the list, on the right: **Carousel** (the default) and **Show all** (the
-grid, as before). The choice is kept in the address (`?view=all`), replaced, not pushed. The company
+grid, as before). The choice is kept in the address (`?view=all`), replaced, not pushed; so is the
+centred project (`?project=<id>`), so Back from a project's page and a reload open the carousel on
+it (an unknown id opens the first). The company
 bar, "Shared by", the title, the note, the footer and the loading, unavailable, busy and error states
 are the same in both.
 
@@ -441,16 +443,22 @@ are the same in both.
   the 2px accent line; it shows exactly what the grid's card shows (cover or the neutral fill,
   format · genre, title, tagline or else logline) and opens the same project page.
 - **The stage** (our own Vue and CSS 3D; no WebGL, no canvas, no dependency): the centre card faces
-  the viewer. The cards one to a side stand aside, set back and turned about 40°, at opacity about
-  0.8; two to a side, further back, turned about 55°, at about 0.45. Further cards are not shown and
-  not focusable (`inert`). No loop: it stops at the first and the last project; a project is never
+  the viewer. The cards one to a side stand aside, set back and turned about 40°, dimmed by a dark
+  layer at about 30% (`--carousel-dim-1`); two to a side, further back, turned about 55°, dimmed
+  at about 55% (`--carousel-dim-2`). Every card shown is opaque (never see-through): a nearer card
+  covers a further one. Further cards are not shown and not focusable (`inert`). No loop: it stops at the first and the last project; a project is never
   repeated. No automatic movement.
 - **Moving:** drag or swipe sideways; the round Previous and Next buttons (disabled at the ends);
   the left and right arrow keys while focus is inside the carousel; a click on a side card brings it
   to the centre. A click on the centre card opens the project. A drag never counts as a click.
-- **Only the centre card is a card for the keyboard and screen readers.** A side card is a faded
+- **Only the centre card is a card for the keyboard and screen readers.** A side card is a dimmed
   preview (`aria-hidden`, out of the tab order; a click centres it). The buttons and the small cards
   name and reach every project.
+- **Approved exception: contrast inside the side cards** (Claude's ruling on CH-003 Q1, A,
+  2026-11-26). A side card's text is below AA because the card is dimmed; that is allowed there
+  only, because the same text is at full contrast on the centre card and in Show all. The automated
+  accessibility check (`expectAccessibleCarousel`) tolerates colour contrast inside the ±1 and ±2
+  side cards and nowhere else; every other rule must pass.
 - **The small cards:** under the stage, centred, one per project (its cover or the neutral fill),
   44 by 60; the centred one has the accent border and `aria-current`; a click centres its project.
   Beside them "3 of 8" and the centred title, in a polite live region. When they do not fit, the row

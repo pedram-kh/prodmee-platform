@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
@@ -11,11 +11,12 @@ import { useEdgeFade } from '@/shared/design-system/edgeFade'
 
 /*
  * CH-003: the client showcase as a carousel (DESIGN-SYSTEM.md §11 "Client showcase"; not in the
- * prototype, added at Pedram's request). Our own Vue and CSS 3D: the cards are real links with
- * real text. The centre card faces the viewer; ±1 and ±2 stand aside, set back, turned and faded;
- * further cards are hidden and inert. Only the centre card is a card for the keyboard and screen
- * readers: a side card is a faded preview (aria-hidden, out of the tab order; a click centres it);
- * the buttons and the small cards name and reach every project. No loop, no automatic movement. Each card shows exactly what
+ * prototype, added at Pedram's request). Our own Vue and CSS 3D: the cards are real links with real
+ * text. The centre card faces the viewer; ±1 and ±2 stand aside, set back, turned and dimmed by a
+ * dark layer. Every card is opaque, so a nearer card covers a further one (F1); further cards are
+ * hidden and inert. Only the centre card is a card for the keyboard and screen readers: a side card
+ * is a preview (aria-hidden, out of the tab order; a click centres it); the buttons and the small
+ * cards name and reach every project. No loop, no automatic movement. Each card shows exactly what
  * the grid's card shows (cover, format · genre, title, tagline or logline) and opens the same page.
  */
 const props = defineProps<{ projects: PublicProjectCardResource[]; token: string }>()
@@ -23,7 +24,18 @@ const props = defineProps<{ projects: PublicProjectCardResource[]; token: string
 const { t } = useI18n()
 const labels = useSlateLabels()
 
-const index = ref(0)
+// F2: the centred project is kept in the address (?project=<id>, replaced), so Back and a reload
+// open the carousel on it; an unknown id opens the first project.
+const route = useRoute()
+const router = useRouter()
+const start = props.projects.findIndex((p) => p.id === route.query.project)
+const index = ref(Math.max(start, 0))
+watch(index, (i) => {
+  const id = props.projects[i]?.id
+  if (id && route.query.project !== id) {
+    void router.replace({ query: { ...route.query, project: id } })
+  }
+})
 const last = computed(() => props.projects.length - 1)
 const many = computed(() => props.projects.length > 1)
 const centre = computed(() => props.projects[index.value])
@@ -282,7 +294,6 @@ watch(index, async () => {
   display: grid;
   justify-items: center;
   padding-block: var(--carousel-pad);
-  perspective: var(--carousel-perspective);
   touch-action: pan-y;
   user-select: none;
 }
@@ -320,14 +331,16 @@ watch(index, async () => {
   margin: 0;
   padding: 0;
   list-style: none;
-  transform-style: preserve-3d;
+  perspective: var(--carousel-perspective);
 }
 .carousel__item {
   --pm-shift: 0;
   --pm-depth: 0;
   --pm-turn: 0deg;
+  --pm-dim: 0;
   --pm-opacity: 1;
 
+  z-index: var(--z-carousel-centre);
   display: grid;
   grid-area: 1 / 1;
   opacity: var(--pm-opacity);
@@ -344,7 +357,9 @@ watch(index, async () => {
 .carousel__item--left-1,
 .carousel__item--right-1 {
   --pm-depth: var(--carousel-depth-1);
-  --pm-opacity: var(--carousel-fade-1);
+  --pm-dim: var(--carousel-dim-1);
+
+  z-index: var(--z-carousel-near);
 }
 .carousel__item--left-1 {
   --pm-shift: calc(-1 * var(--pm-shift-1));
@@ -359,7 +374,9 @@ watch(index, async () => {
 .carousel__item--gone-left,
 .carousel__item--gone-right {
   --pm-depth: var(--carousel-depth-2);
-  --pm-opacity: var(--carousel-fade-2);
+  --pm-dim: var(--carousel-dim-2);
+
+  z-index: var(--z-carousel-far);
 }
 .carousel__item--left-2,
 .carousel__item--gone-left {
@@ -371,13 +388,16 @@ watch(index, async () => {
   --pm-shift: var(--pm-shift-2);
   --pm-turn: calc(-1 * var(--carousel-turn-2));
 }
+/* Out of sight: never shown, never focusable (inert); the only cards ever transparent. */
 .carousel__item--gone-left,
 .carousel__item--gone-right {
   --pm-opacity: 0;
 
+  z-index: 0;
   visibility: hidden;
 }
 .ccard {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
@@ -391,6 +411,20 @@ watch(index, async () => {
   color: var(--text);
   text-decoration: none;
   cursor: pointer;
+}
+/* F1: the dark layer that dims a side card; the card itself stays opaque. */
+.ccard::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bg);
+  content: '';
+  opacity: var(--pm-dim);
+  pointer-events: none;
+  transition: opacity var(--t-carousel) var(--ease-carousel);
+}
+.carousel__stage--dragging .ccard::after {
+  transition: none;
 }
 .ccard:focus-visible {
   outline: none;
@@ -478,7 +512,7 @@ watch(index, async () => {
   border-radius: var(--r-sm);
   background: linear-gradient(160deg, var(--card2), var(--surface));
   cursor: pointer;
-  opacity: var(--carousel-fade-1);
+  opacity: var(--carousel-thumb-dim);
   transition:
     opacity var(--t-fast) ease,
     border-color var(--t-fast) ease;
@@ -543,6 +577,7 @@ watch(index, async () => {
 @media (prefers-reduced-motion: reduce) {
   .carousel__item,
   .carousel__glow,
+  .ccard::after,
   .thumb {
     transition: none;
   }

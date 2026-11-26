@@ -213,6 +213,31 @@ describe('the client showcase carousel (CH-003)', () => {
     await expectNoA11yViolations(wrapper.element)
   })
 
+  it('F2: the centred project is kept in the address (replaced) and opens the carousel on it', async () => {
+    const { wrapper, router } = await mountShowcase(five, '?project=p3')
+    const replace = vi.spyOn(router, 'replace')
+    const push = vi.spyOn(router, 'push')
+
+    expect(centre(wrapper)).toBe(2)
+    await wrapper.get('[data-test="carousel-next"]').trigger('click')
+    await flushPromises()
+
+    expect(centre(wrapper)).toBe(3)
+    expect(router.currentRoute.value.query.project).toBe('p4')
+    expect(replace).toHaveBeenCalledTimes(1)
+    expect(push).not.toHaveBeenCalled()
+
+    // Show all keeps the place, and so does coming back to the carousel.
+    await wrapper.get('[data-test="public-view-all"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ project: 'p4', view: 'all' })
+  })
+
+  it('F2: an id that is not in the showcase opens the first project', async () => {
+    const { wrapper } = await mountShowcase(five, '?project=nope')
+    expect(centre(wrapper)).toBe(0)
+  })
+
   it('one project: a single centred card; no arrows, no small cards, no switch', async () => {
     const { wrapper } = await mountShowcase([card(1)], '?view=all')
 

@@ -303,8 +303,13 @@
   --carousel-depth-2: -320px;
   --carousel-turn-1: 40deg;
   --carousel-turn-2: 55deg;
-  --carousel-fade-1: 0.8;
-  --carousel-fade-2: 0.45;
+  /* F1: side cards are opaque; a dark layer over each dims it, and a nearer card covers a further one. */
+  --carousel-dim-1: 0.3;
+  --carousel-dim-2: 0.55;
+  --carousel-thumb-dim: 0.8;
+  --z-carousel-far: 1;
+  --z-carousel-near: 2;
+  --z-carousel-centre: 3;
   --carousel-pad: 40px;
   --carousel-glow-blur: 56px;
   --carousel-glow-scale: 1.2;
