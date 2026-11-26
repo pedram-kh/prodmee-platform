@@ -358,6 +358,8 @@ test('a client moves through a showcase carousel, opens the centre project, show
     const standard = client.viewportSize()!
     await client.setViewportSize({ width: 1280, height: 720 })
     await client.goto(`${five}?project=${ids[2]}`)
+    // The public pages do not keep the visitor's language across a reload (not CH-003's).
+    await spanish()
     await expectCentre(carousel, 2, 5, titles[2]!, es)
     expect(await client.evaluate(() => window.scrollY), 'not scrolled').toBe(0)
     const fits = async (what: string, target: Locator) => {
