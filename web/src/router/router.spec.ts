@@ -167,6 +167,63 @@ describe('the route guard', () => {
     expect(useCompanyStore().companies.map((c) => c.id)).toEqual([gamma])
   })
 
+  // CH-002 (TD-074): a sign-in check that got no answer (status 0: a page left while /me was in
+  // flight, or the network dropped; or a 5xx) does not send the person to Sign in, and does not loop:
+  // the page opens signed in, and the next navigation checks again. A 401 still goes to Sign in.
+  it.each([0, 503])(
+    'a check answered %i keeps the person signed in; the next page checks again',
+    async (status) => {
+      setToken('uuid|prodmee_t')
+      vi.mocked(api.v1MeShow).mockResolvedValueOnce({
+        status,
+        data: {},
+        headers: new Headers(),
+      } as unknown as Awaited<ReturnType<typeof api.v1MeShow>>)
+      const router = createAppRouter()
+
+      await router.push('/slate')
+      expect(router.currentRoute.value.name).toBe('slate-board')
+      expect(useAuthStore().isSignedIn).toBe(true)
+      expect(api.v1MeShow).toHaveBeenCalledTimes(1)
+
+      // Sign in is not offered to someone still signed in: /login goes home. The redirect runs the
+      // guard once more (one check each for /login and /), then stops: no loop.
+      vi.mocked(api.v1MeShow).mockResolvedValue({
+        status,
+        data: {},
+        headers: new Headers(),
+      } as unknown as Awaited<ReturnType<typeof api.v1MeShow>>)
+      await router.push('/login')
+      expect(router.currentRoute.value.name).toBe('home')
+      expect(api.v1MeShow).toHaveBeenCalledTimes(3)
+
+      vi.mocked(api.v1MeShow).mockResolvedValueOnce({
+        status: 200,
+        data: { data: user },
+        headers: new Headers(),
+      } as Awaited<ReturnType<typeof api.v1MeShow>>)
+      await router.push('/projects')
+      expect(router.currentRoute.value.name).toBe('projects')
+      expect(useAuthStore().user?.email).toBe(user.email)
+      expect(api.v1MeShow).toHaveBeenCalledTimes(4)
+    },
+  )
+
+  it('a check answered 401 sends the person to Sign in', async () => {
+    setToken('uuid|prodmee_t')
+    vi.mocked(api.v1MeShow).mockResolvedValueOnce({
+      status: 401,
+      data: { error: {} },
+      headers: new Headers(),
+    } as unknown as Awaited<ReturnType<typeof api.v1MeShow>>)
+    const router = createAppRouter()
+
+    await router.push('/slate')
+
+    expect(router.currentRoute.value.name).toBe('login')
+    expect(useAuthStore().isSignedIn).toBe(false)
+  })
+
   it('lets anyone see the status page', async () => {
     const router = createAppRouter()
 

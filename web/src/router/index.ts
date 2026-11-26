@@ -234,18 +234,22 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
   // Every page needs a signed-in user unless it is marked public (P1-01, D13).
   router.beforeEach(async (to) => {
     const auth = useAuthStore()
-    const user = auth.isSignedIn ? await auth.loadMe() : null
+    if (auth.isSignedIn) await auth.loadMe()
+    // CH-002 (TD-074): signed in means a token is stored. loadMe() forgets it on a 401 only; a check
+    // that got no answer (status 0, 5xx) keeps it, so the person goes on signed in, is never sent to
+    // Sign in for it, and the next navigation checks again. No retry here, so no loop.
+    const signedIn = auth.isSignedIn
 
-    if (!to.meta.public && !user) {
+    if (!to.meta.public && !signedIn) {
       return { name: 'login', query: to.fullPath !== '/' ? { redirect: to.fullPath } : {} }
     }
-    if (to.meta.guestOnly && user) {
+    if (to.meta.guestOnly && signedIn) {
       return { name: 'home' }
     }
     // P2-03 CI fix (4df9f1b): the company is chosen before a signed-in page mounts. A page sends its
     // company requests from its own onMounted, before the shell's; with no company stored (a link
     // opened in a fresh browser, then sign-in) they went out with no X-Company and were refused.
-    if (user && !to.meta.public) {
+    if (signedIn && !to.meta.public) {
       const company = useCompanyStore()
       if (!company.loaded) await company.load()
     }

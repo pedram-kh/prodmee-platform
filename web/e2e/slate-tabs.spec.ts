@@ -142,10 +142,9 @@ test('the project page: the address, the keyboard, every tab with axe, nothing t
   const url = `/projects/${id}`
 
   // The address: ?tab=budget opens Budget; a click replaces the address; Back leaves the page.
-  // The board first, loaded (leaving a page while its sign-in check is in flight drops the sign-in:
-  // TD-074), then the project's Budget tab by its address.
+  // The board first, then at once the project's Budget tab by its address (CH-002: leaving a page
+  // while its sign-in check is in flight no longer signs out, so no wait for the board).
   await page.goto('/slate')
-  await expect(page.getByTestId('board')).toBeVisible()
   await page.goto(`${url}?tab=budget`)
   await expect(page.getByTestId('tab-budget')).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByTestId('budget')).toBeVisible()

@@ -68,15 +68,21 @@ export const useAuthStore = defineStore('auth', () => {
     return response.data.data.user
   }
 
-  /** Loads the user for a stored token (after a reload). Returns null when signed out. */
+  /**
+   * Loads the user for a stored token (after a reload). Returns null when signed out, or when the
+   * check got no answer. Only a 401 (the API refused the token) forgets the token. Status 0 (the
+   * request was aborted, a page left while it was in flight, or the network dropped) and a 5xx
+   * keep it: the person is still signed in and the next navigation checks again (CH-002, TD-074).
+   */
   async function loadMe(): Promise<UserResource | null> {
     if (!token.value) return null
     if (user.value) return user.value
     const response = await v1MeShow()
-    if (response.status !== 200) {
+    if (response.status === 401) {
       forget()
       return null
     }
+    if (response.status !== 200) return null
     user.value = response.data.data
     return user.value
   }

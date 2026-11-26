@@ -107,6 +107,54 @@ describe('authStore', () => {
     expect(fresh.isSignedIn).toBe(false)
   })
 
+  // CH-002 (TD-074): only a 401 signs out. A check with no answer keeps the token and the company.
+  describe('loadMe: what each answer does to the session', () => {
+    it('200: the user, still signed in', async () => {
+      setToken('uuid|prodmee_t')
+      vi.mocked(api.v1MeShow).mockResolvedValueOnce(reply(200, { data: user }))
+      const auth = useAuthStore()
+
+      expect(await auth.loadMe()).toEqual(user)
+      expect(auth.isSignedIn).toBe(true)
+      expect(getToken()).toBe('uuid|prodmee_t')
+    })
+
+    it('401: the token and the company are forgotten', async () => {
+      setToken('uuid|prodmee_t')
+      setCompany('0192f0c8-0000-7000-8000-00000000000a')
+      vi.mocked(api.v1MeShow).mockResolvedValueOnce(reply(401, { error: {} }))
+      const auth = useAuthStore()
+
+      expect(await auth.loadMe()).toBeNull()
+      expect(auth.isSignedIn).toBe(false)
+      expect(getToken()).toBeNull()
+      expect(getCompany()).toBeNull()
+    })
+
+    it.each([
+      [0, 'no answer: aborted (a page left in flight) or the network dropped'],
+      [503, 'the API is down'],
+      [500, 'a server error'],
+    ])(
+      '%i (%s): null, the token and the company kept; the next check asks again',
+      async (status) => {
+        setToken('uuid|prodmee_t')
+        setCompany('0192f0c8-0000-7000-8000-00000000000a')
+        vi.mocked(api.v1MeShow).mockResolvedValueOnce(reply(status, {}))
+        const auth = useAuthStore()
+
+        expect(await auth.loadMe()).toBeNull()
+        expect(auth.isSignedIn).toBe(true)
+        expect(getToken()).toBe('uuid|prodmee_t')
+        expect(getCompany()).toBe('0192f0c8-0000-7000-8000-00000000000a')
+
+        vi.mocked(api.v1MeShow).mockResolvedValueOnce(reply(200, { data: user }))
+        expect(await auth.loadMe()).toEqual(user)
+        expect(api.v1MeShow).toHaveBeenCalledTimes(2)
+      },
+    )
+  })
+
   it('signing out clears the stored company', async () => {
     setToken('uuid|prodmee_t')
     setCompany('0192f0c8-0000-7000-8000-00000000000a')
