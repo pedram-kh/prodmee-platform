@@ -1,6 +1,6 @@
 # CH-002 + CH-003 — sign-out fix and the client showcase carousel — review
 
-Status: Open (built; waiting for Pedram's look) · Tip: see the docs commit after `ae0b96d` · CI: not
+Status: Open (built; Q1 ruled; F1–F3 fixed; waiting for Pedram's look) · Tip: see the docs commit after `ae0b96d` · CI: not
 pushed
 
 PROD-DATA RISK: NONE — web and docs only. No file under `api/` changed, no migration, no new API
@@ -144,6 +144,48 @@ B) Side cards show their cover and accent line only; their text appears when the
 C) Raise the side cards' text to AA (dim the card, not its text): full axe, no tolerance; the
    neighbours look less faded than the mockup.
 
+## Q1 ruling and three fixes (Claude's prompt "CH-003 — Ruling on Q1 and three fixes", 2026-11-26)
+
+Commit `cc2d752`. PROD-DATA RISK: none (web only).
+
+- **Q1: A, as built.** Recorded in DESIGN-SYSTEM.md §11 as an approved exception, with its reason
+  (the same text is at full contrast on the centre card and in Show all); `expectAccessibleCarousel`
+  says so. One wording note: the ruling calls the side cards "inert". They are `aria-hidden` and out
+  of the tab order but not `inert`, because `inert` would also block the mouse click that brings a
+  side card to the centre (B3). The cards beyond ±2 are `inert`.
+- **F1: side cards are never see-through.** Every card shown is opaque; a dark layer (`::after`,
+  `--bg`) dims a side card, `--carousel-dim-1` 0.3 at ±1 and `--carousel-dim-2` 0.55 at ±2. The
+  perspective moved from the stage to the track and the cards are ordered by z-index
+  (`--z-carousel-centre`, `-near`, `-far`) instead of sharing one 3D space (`preserve-3d`), so a
+  nearer card always covers a further one and tilted cards never cut through each other. Only the
+  cards out of sight (beyond ±2) are transparent, and they are hidden and inert. e2e (desktop and
+  phone): each shown card's computed opacity is 1 and its dark layer 0, 0.3 or 0.55; where two cards
+  overlap on screen, `elementFromPoint` finds the nearer one (centre over ±1 on both; ±1 over ±2 on
+  desktop, where ±2 is on screen). Compare `desktop-en-c3-02-carousel-middle.png` before (card 1's
+  title through card 2) and now.
+- **F2: Back keeps the place.** The centred project is in the address (`?project=<id>`,
+  `router.replace`). The project page's Back returns to the showcase address it was opened from
+  (view and project, from the router's history) or, opened directly, the showcase centred on that
+  project. A reload keeps it; an unknown id opens the first project. Unit: `?project=p3` opens on
+  the third, Next replaces (no push) with `p4`, Show all keeps it, an unknown id opens the first,
+  the project page's Back link is `/s/…?project=p1`. e2e: Back from the fifth project opens on the
+  fifth; a reload keeps the fourth; an unknown id opens the first; Back from a project opened in Show
+  all returns to Show all, and the carousel then opens on the same project.
+- **F3: the ring was the keyboard focus ring,** not a permanent style: `.ccard` draws it only on
+  `:focus-visible` (`--focus-ring`, the system's ring). The middle and last screenshots showed it
+  because the test had just used the keyboard on the card. The screenshots now drop focus before
+  they are taken; the centre card is the system card with its 2px accent line.
+
+Runs (as asked: the unit tests and `visitor-showcase.spec.ts` only; the full gate board runs once
+at the final commit, after Pedram's look): web unit 72 files, 368 passed; `visitor-showcase.spec.ts`
+6 passed on the build (desktop and phone; run `web/test-results/runs/2026-11-26T02-18-24-311Z`),
+which also took the ten screenshots.
+
+Two test faults found and fixed on the way (the code was right): the overlap check first sampled a
+point off the phone's screen (the far-left cards are off screen there); and after a reload the
+spec expected Spanish, but the public pages do not keep the visitor's language across a reload
+(below, limit 10), so the spec picks Spanish again after each reload or new address.
+
 ## Deviations and honest limits
 
 1. **Translation keys (a Mode A trigger, labels only),** as in CH-001: `publicShare.showcase.view`,
@@ -153,8 +195,7 @@ C) Raise the side cards' text to AA (dim the card, not its text): full axe, no t
 3. **The guard changed, not only `loadMe()`** (A2): "signed in" is the stored token. Without it a
    null answer still sent the person to Sign in.
 4. **After a check with no answer** the user menu has no name until the next navigation (A2 table).
-5. **Back from a project opens the carousel at the first project,** not the one left. Not asked;
-   named, not changed.
+5. **Back from a project opened the carousel at the first project;** fixed in `cc2d752` (F2).
 6. **On a phone the round buttons sit under the stage's corners,** not beside the card, so they do
    not cover the centre card at 375.
 7. **The new e2e spec is `visitor-showcase.spec.ts`,** named to run after the specs that count an
@@ -164,6 +205,9 @@ C) Raise the side cards' text to AA (dim the card, not its text): full axe, no t
 9. **Docker had restarted** before the run (Catalyst's containers came back, Prodmee's had exited
    cleanly); I started Prodmee's with `docker compose up -d --wait` (existing volumes, no data
    written).
+10. **The public pages do not keep the visitor's language across a reload** (the language switch
+    is not stored): after a reload a Spanish visitor sees English again. Existing behaviour, not
+    CH-003's; named, not changed.
 
 ## Deferred
 

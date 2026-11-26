@@ -18,8 +18,11 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: NONE — web and docs only
 - Deploy obligation: none
 - Assertions changed: `sales-share.spec.ts`'s showcase step follows the carousel (review, Tests).
-- Open: Q1, contrast on the faded side cards (review).
-- Commits: `3ebd610` (feature), the docs commits · CI: not pushed
+- Q1 ruled A (Claude, 2026-11-26): the contrast exception inside the side cards only (DESIGN-SYSTEM.md
+  §11). Fixes `cc2d752`: side cards opaque, dimmed by a dark layer, the nearer on top (F1); the centred
+  project kept in the address, so Back and a reload keep the place (F2); the ring was the focus ring
+  (F3).
+- Commits: `3ebd610` (feature), `cc2d752` (fixes), the docs commits · CI: not pushed
 - Review: docs/reviews/CH-002-003-review.md (break-reverts `CH-002-003-break-reverts.md`,
   screenshots `docs/reviews/CH-003-screenshots/`)
 

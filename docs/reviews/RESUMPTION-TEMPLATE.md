@@ -24,12 +24,14 @@ to `resumption-history.md`._
 - **CH-002 + CH-003** on `chunk/ch-002-003-signout-showcase` from `1fabe17` (Claude's prompt is the
   cleared plan, `CH-002-003-plan.md`): `6eb4d65` CH-002 (sign out on a 401 only; TD-074 closed),
   `3ebd610` CH-003 (the client showcase as a carousel; Show all as before), `ae0b96d` (plan record;
-  change-log history; PROCESS §3 the board's language orders), then the docs commit. **Not pushed.**
+  change-log history; PROCESS §3 the board's language orders), the docs commit, `cc2d752` (Q1 ruling,
+  F1–F3) and its docs commit. **Not pushed.**
 - Review: `CH-002-003-review.md`; break-reverts `CH-002-003-break-reverts.md`. Board 19 of 19 at
   `ae0b96d` (normal order); the swapped order, end-to-end only, 59 passed on the build and on dev.
 - Open threads:
-  - Pedram's look (the environment is up on 5180/8010); Q1, contrast on the faded side cards
-    (A keep the tolerance, B covers only on side cards, C brighter side-card text).
+  - Q1 ruled A; fixes F1–F3 in `cc2d752` (unit and `visitor-showcase.spec.ts` only). Pedram's look
+    (the environment is up on 5180/8010). Then the full gate board once, at the final commit, before
+    the push.
   - On Pedram's "go": the close commit, push, CI green, "CI green and close", CI green, fast-forward
     `main`.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075; TD-035
