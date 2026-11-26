@@ -94,34 +94,37 @@ function eyebrow(card: PublicShowcaseResource['projects'][number]): string {
           <p class="public__shared mono">
             {{ t('publicShare.sharedBy', { company: page.company.name }) }}
           </p>
-          <h1 class="public__title">{{ page.title }}</h1>
+          <!-- Pedram's look L2: the view switch on the title's row, at the right (under it on phones). -->
+          <div class="public__title-row">
+            <h1 class="public__title">{{ page.title }}</h1>
+            <div
+              v-if="page.projects.length > 1"
+              class="public__views"
+              role="group"
+              :aria-label="t('publicShare.showcase.view')"
+              data-test="public-view-switch"
+            >
+              <button
+                type="button"
+                class="public__view"
+                :aria-pressed="view === 'carousel'"
+                data-test="public-view-carousel"
+                @click="setView('carousel')"
+              >
+                {{ t('publicShare.showcase.viewCarousel') }}
+              </button>
+              <button
+                type="button"
+                class="public__view"
+                :aria-pressed="view === 'all'"
+                data-test="public-view-all"
+                @click="setView('all')"
+              >
+                {{ t('publicShare.showcase.viewAll') }}
+              </button>
+            </div>
+          </div>
           <p v-if="page.note" class="public__note">{{ page.note }}</p>
-        </div>
-        <div
-          v-if="page.projects.length > 1"
-          class="public__views"
-          role="group"
-          :aria-label="t('publicShare.showcase.view')"
-          data-test="public-view-switch"
-        >
-          <button
-            type="button"
-            class="public__view"
-            :aria-pressed="view === 'carousel'"
-            data-test="public-view-carousel"
-            @click="setView('carousel')"
-          >
-            {{ t('publicShare.showcase.viewCarousel') }}
-          </button>
-          <button
-            type="button"
-            class="public__view"
-            :aria-pressed="view === 'all'"
-            data-test="public-view-all"
-            @click="setView('all')"
-          >
-            {{ t('publicShare.showcase.viewAll') }}
-          </button>
         </div>
         <ShowcaseCarousel v-if="!showAll" :key="token" :projects="page.projects" :token="token" />
         <ul v-else class="public__grid" data-test="public-showcase-projects">
@@ -223,9 +226,16 @@ function eyebrow(card: PublicShowcaseResource['projects'][number]): string {
   line-height: var(--lh-body);
   white-space: pre-wrap;
 }
+.public__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
 .public__views {
   display: inline-flex;
-  justify-self: end;
+  margin-left: auto;
   padding: var(--sp-1);
   border: var(--hairline) solid var(--border);
   border-radius: var(--r-md);

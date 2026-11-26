@@ -1,6 +1,8 @@
 // CH-003: a client opens a showcase as a carousel (DESIGN-SYSTEM.md §11 "Client showcase"). Moves by
 // button, key, small card, side-card click and drag or swipe; opens the centre project; Show all and
 // back; one project. Named to run after the specs that count an owner's projects (it makes five).
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Locator, Page } from '@playwright/test'
 
 import {
@@ -318,6 +320,69 @@ test('a client moves through a showcase carousel, opens the centre project, show
   await client.getByTestId('public-view-carousel').click()
   await expectAddress(client, five, ids[3]!)
   await expectCentre(carousel, 3, 5, titles[3]!, es)
+
+  // Pedram's look L1: a landscape card, its photo 16:9 across the full width; the small cards 16:9.
+  const centreCard = client.getByTestId(`public-card-${ids[3]}`)
+  const photo = (await centreCard.locator('.ccard__cover').boundingBox())!
+  const cardBox = (await centreCard.boundingBox())!
+  expect(photo.width / photo.height, 'the photo is 16:9').toBeCloseTo(16 / 9, 1)
+  expect(cardBox.width - photo.width, 'the photo spans the card (inside its border)').toBeLessThan(
+    3,
+  )
+  const thumb = (await client.getByTestId(`carousel-thumb-${ids[0]}`).boundingBox())!
+  expect(thumb.width / thumb.height, 'the small cards are 16:9').toBeCloseTo(16 / 9, 1)
+  expect(thumb.height).toBeGreaterThanOrEqual(44)
+  // The photo is the cover's hero (the large, uncropped variant) as the public API gives it, not the
+  // card crop.
+  const token = five.split('/').pop()!
+  const covers = await client.evaluate(async (t) => {
+    const r = await fetch(`/api/v1/public/showcase/${t}`, {
+      headers: { Accept: 'application/json' },
+    })
+    const body = (await r.json()) as {
+      data: { projects: { id: string; cover: { card: string; hero: string } | null }[] }
+    }
+    return body.data.projects
+  }, token)
+  const third = covers.find((c) => c.id === ids[2])!.cover!
+  expect(third.hero).not.toBe(third.card)
+  const shown = await client
+    .getByTestId(`public-card-${ids[2]}`)
+    .locator('.ccard__cover')
+    .evaluate((el) => getComputedStyle(el).getPropertyValue('--pm-cover'))
+  expect(shown).toContain(third.hero)
+
+  // Pedram's look L2 (desktop): at 1280 by 720 the title, the whole centre card, the small cards and
+  // "n of m" are on screen with the page not scrolled; from 1440 by 900 the card is full size (420).
+  if (!phone) {
+    const standard = client.viewportSize()!
+    await client.setViewportSize({ width: 1280, height: 720 })
+    await client.goto(`${five}?project=${ids[2]}`)
+    await expectCentre(carousel, 2, 5, titles[2]!, es)
+    expect(await client.evaluate(() => window.scrollY), 'not scrolled').toBe(0)
+    const fits = async (what: string, target: Locator) => {
+      const box = (await target.boundingBox())!
+      expect(box.y, `${what}: top on screen`).toBeGreaterThanOrEqual(0)
+      expect(box.y + box.height, `${what}: bottom on screen at 720`).toBeLessThanOrEqual(720)
+    }
+    await fits('the title', client.getByRole('heading', { level: 1 }))
+    await fits('the centre card', client.getByTestId(`public-card-${ids[2]}`))
+    await fits('the small cards', client.getByTestId('carousel-thumbs'))
+    await fits('n of m', client.getByTestId('carousel-status'))
+    const dir = process.env.PRODMEE_E2E_SHOTS
+    if (dir) {
+      mkdirSync(dir, { recursive: true })
+      await blur(client)
+      // The window as the visitor sees it (not the full page).
+      await client.screenshot({ path: join(dir, 'desktop-en-c3-06-carousel-1280x720.png') })
+    }
+    await client.setViewportSize({ width: 1440, height: 900 })
+    await expect
+      .poll(async () => (await client.getByTestId(`public-card-${ids[2]}`).boundingBox())!.width)
+      .toBeCloseTo(420, 0)
+    if (dir) await client.screenshot({ path: join(dir, 'desktop-en-c3-07-carousel-1440x900.png') })
+    await client.setViewportSize(standard)
+  }
 
   // One project: a single centred card; no switch, no arrows, no small cards.
   await client.goto(one)

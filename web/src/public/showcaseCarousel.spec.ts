@@ -98,7 +98,7 @@ describe('the client showcase carousel (CH-003)', () => {
     expect(one.get('.ccard__title').text()).toBe('Project 1')
     expect(one.get('.ccard__hook').text()).toBe('Tagline 1.')
     expect(one.get('.ccard__cover').classes()).toContain('ccard__cover--image')
-    expect(one.get('.ccard__cover').attributes('style')).toContain('p1-card.jpg')
+    expect(one.get('.ccard__cover').attributes('style')).toContain('p1-hero.jpg')
     // No tagline: the logline, as on the grid.
     expect(wrapper.get('[data-test="public-card-p2"] .ccard__hook').text()).toBe('Logline 2.')
     // No format, genre or hook: an empty eyebrow and no hook, as on the grid; the neutral cover.

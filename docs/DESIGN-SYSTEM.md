@@ -430,45 +430,56 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
 
 ### Client showcase
 
-A client's showcase page (`/s/:token`, outside the shell, no token, no X-Company; CH-003, not in
-the prototype, added at Pedram's request) shows its projects in one of two views, chosen with a
-two-button switch above the list, on the right: **Carousel** (the default) and **Show all** (the
-grid, as before). The choice is kept in the address (`?view=all`), replaced, not pushed; so is the
-centred project (`?project=<id>`), so Back from a project's page and a reload open the carousel on
-it (an unknown id opens the first). The company
-bar, "Shared by", the title, the note, the footer and the loading, unavailable, busy and error states
-are the same in both.
+A client's showcase page (`/s/:token`, outside the shell, no token, no X-Company; CH-003, not in the
+prototype, added at Pedram's request) shows its projects in one of two views, chosen with a
+two-button switch on the showcase title's row, at the right (it wraps under the title on phones):
+**Carousel** (the default) and **Show all** (the grid, as before). The choice is kept in the address
+(`?view=all`), replaced, not pushed; so is the centred project (`?project=<id>`), so Back from a
+project's page and a reload open the carousel on it (an unknown id opens the first). The company
+bar, "Shared by", the title, the note, the footer and the loading, unavailable, busy and error
+states are the same in both.
 
-- **The card:** about 300 by 410 (`--carousel-card-w`, `--carousel-card-h`), the system's card with
-  the 2px accent line; it shows exactly what the grid's card shows (cover or the neutral fill,
-  format · genre, title, tagline or else logline) and opens the same project page.
-- **The stage** (our own Vue and CSS 3D; no WebGL, no canvas, no dependency): the centre card faces
-  the viewer. The cards one to a side stand aside, set back and turned about 40°, dimmed by a dark
-  layer at about 30% (`--carousel-dim-1`); two to a side, further back, turned about 55°, dimmed
-  at about 55% (`--carousel-dim-2`). Every card shown is opaque (never see-through): a nearer card
-  covers a further one. Further cards are not shown and not focusable (`inert`). No loop: it stops at the first and the last project; a project is never
-  repeated. No automatic movement.
+- **The card** (landscape, Pedram's look 2026-11-26): 420 wide on desktop (`--carousel-card-max`),
+  the system's card with the 2px accent line. On top, a 16:9 photo across the card's full width
+  (`--carousel-photo`): the cover's **hero** image (the large, uncropped variant), filling the
+  frame (cover, centred, no bars); no cover, the neutral fill in the same 16:9 area. Under it, as
+  on the grid's card: format · genre, title, tagline or else logline. It opens the same project
+  page.
+- **The height rule:** the card's width follows the window's height, keeping its proportions:
+  `clamp(300, (100vh − 230) × 0.84, 420)` (`--carousel-card-w`). At 1280 by 720 the title, the
+  whole centre card, the small cards and "n of m" are on screen without scrolling; from about 760
+  tall (so at 1440 by 900 and larger) the card is full size. The space between the intro and the
+  stage is small (`--carousel-pad`).
+- **The stage** (our own Vue and CSS 3D; no WebGL, no canvas, no dependency): the centre card
+  faces the viewer. The cards one to a side stand aside, set back and turned about 40°, dimmed by
+  a dark layer at about 30% (`--carousel-dim-1`); two to a side, further back, turned about 55°,
+  dimmed at about 55% (`--carousel-dim-2`). Every card shown is opaque (never see-through): a
+  nearer card covers a further one (z-index order, no shared 3D space). At 1440 wide the centre
+  card and one neighbour each side are clearly visible; the cards two to a side only peek in at
+  the edges. Further cards are not shown and not focusable (`inert`). No loop: it stops at the
+  first and the last project; a project is never repeated. No automatic movement.
 - **Moving:** drag or swipe sideways; the round Previous and Next buttons (disabled at the ends);
-  the left and right arrow keys while focus is inside the carousel; a click on a side card brings it
-  to the centre. A click on the centre card opens the project. A drag never counts as a click.
+  the left and right arrow keys while focus is inside the carousel; a click on a side card brings
+  it to the centre. A click on the centre card opens the project. A drag never counts as a click.
 - **Only the centre card is a card for the keyboard and screen readers.** A side card is a dimmed
-  preview (`aria-hidden`, out of the tab order; a click centres it). The buttons and the small cards
-  name and reach every project.
+  preview (`aria-hidden`, out of the tab order; a click centres it). The buttons and the small
+  cards name and reach every project.
 - **Approved exception: contrast inside the side cards** (Claude's ruling on CH-003 Q1, A,
   2026-11-26). A side card's text is below AA because the card is dimmed; that is allowed there
-  only, because the same text is at full contrast on the centre card and in Show all. The automated
-  accessibility check (`expectAccessibleCarousel`) tolerates colour contrast inside the ±1 and ±2
-  side cards and nowhere else; every other rule must pass.
+  only, because the same text is at full contrast on the centre card and in Show all. The
+  automated accessibility check (`expectAccessibleCarousel`) tolerates colour contrast inside the
+  ±1 and ±2 side cards and nowhere else; every other rule must pass.
 - **The small cards:** under the stage, centred, one per project (its cover or the neutral fill),
-  44 by 60; the centred one has the accent border and `aria-current`; a click centres its project.
-  Beside them "3 of 8" and the centred title, in a polite live region. When they do not fit, the row
-  scrolls sideways with the shared edge fade (`edgeFade.ts`) and keeps the current one in view.
+  16:9 at 78 by 44 (`--carousel-thumb-w`, `--carousel-thumb-h`); the centred one has the accent
+  border and `aria-current`; a click centres its project. Beside them "3 of 8" and the centred
+  title, in a polite live region. When they do not fit, the row scrolls sideways with the shared
+  edge fade (`edgeFade.ts`) and keeps the current one in view.
 - **The glow:** under the centre card, a blurred, enlarged copy of its cover at low opacity (CSS
   only); no cover, the accent-subtle fill. It cross-fades when the centre changes.
 - **One project:** one centred card; no arrows, no small cards, no switch. Two or three: as above.
-- **Phone** (760 and below): the centre card nearly full width, the neighbours peeking at the edges,
-  the round buttons under the stage's corners, the small cards below. The page never scrolls
-  sideways.
+- **Phone** (760 and below): the centre card nearly full width (`--carousel-card-w-phone`) with
+  its 16:9 photo on top, the neighbours peeking at the edges, the round buttons under the stage's
+  corners, the small cards below. The page never scrolls sideways.
 - **Motion:** the turn takes at most 480ms (section 8, the one exception); none under reduced
   motion.
 - Per-card values (the cover, the drag offset) go through `--pm-…` custom properties set from

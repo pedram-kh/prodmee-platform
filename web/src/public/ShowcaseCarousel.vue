@@ -44,8 +44,10 @@ function eyebrow(card: PublicProjectCardResource): string {
   return [labels.format(card.format), labels.genre(card.genre)].filter(Boolean).join(' · ')
 }
 
+// Pedram's look L1: the landscape card shows the cover's hero (the large, uncropped variant); the
+// glow and the small cards use the same image (one download each).
 function cover(card: PublicProjectCardResource): Record<string, string> | undefined {
-  return card.cover ? { '--pm-cover': `url(${JSON.stringify(card.cover.card)})` } : undefined
+  return card.cover ? { '--pm-cover': `url(${JSON.stringify(card.cover.hero)})` } : undefined
 }
 
 /** Where a card stands: the centre, one or two to a side, or out of sight. */
@@ -310,7 +312,7 @@ watch(index, async () => {
 .carousel__glow {
   grid-area: 1 / 1;
   width: var(--pm-card-w);
-  height: var(--carousel-card-h);
+  aspect-ratio: var(--carousel-glow-ratio);
   border-radius: var(--r-xl);
   background: var(--red-glow2);
   filter: blur(var(--carousel-glow-blur));
@@ -401,7 +403,6 @@ watch(index, async () => {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  min-height: var(--carousel-card-h);
   padding: 0 0 var(--sp-5);
   overflow: hidden;
   border: var(--hairline) solid var(--border);
@@ -436,7 +437,8 @@ watch(index, async () => {
 }
 .ccard__cover {
   flex: none;
-  height: var(--carousel-cover-h);
+  width: 100%;
+  aspect-ratio: var(--carousel-photo);
   background: linear-gradient(160deg, var(--card2), var(--surface));
 }
 .ccard__cover--image {
