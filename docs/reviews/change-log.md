@@ -4,7 +4,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### CH-004 — Symfony 8.1.12 (security) — Landed (CI pending at the pushed commit)
+### CH-004 — Symfony 8.1.12 (security) — Landed
+- CI green at `657f2a4`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45906987772. `main` fast-forwarded to the "CI green and close"
+  commit after CI is green at it.
 - Why: CI's `composer audit` at `31a36a4` reported five advisories (published 2026-11-25):
   CVE-2026-133743 (http-kernel), CVE-2026-133751 and CVE-2026-133755 (mailer), CVE-2026-133746 and
   CVE-2026-133754 (routing). Rulings A, then "exactly these six" (2026-11-26).
@@ -16,10 +18,12 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Tech debt: none new.
 - Deviation (ruled): the full local board is not re-run; the API gates, contract and image smoke test
   were (`CH-004-gates.txt`); CI's e2e job is the end-to-end evidence.
-- Commits: `3712dc8` (feature), the docs commit · CI: pending
+- Commits: `3712dc8` (feature), `657f2a4` (docs) · CI: green at `657f2a4`
 - Review: docs/reviews/CH-004-review.md
 
-### CH-003 — The client showcase as a carousel; Show all as before — Landed (CI pending at the pushed commit)
+### CH-003 — The client showcase as a carousel; Show all as before — Landed
+- CI green at `657f2a4`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45906987772. `main` fast-forwarded to the "CI green and close"
+  commit after CI is green at it.
 - Why: Pedram asked for a carousel on the client's showcase page and approved the mockup
   (2026-11-26). Not in the prototype (its grid, 3982–4068, stays as Show all).
 - What: two views, a switch above the list: Carousel (default) and Show all (the grid, unchanged),
@@ -48,7 +52,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Closed — Pedram's look done, all ok; push cleared by Pedram ("go", 2026-11-26). CH-002 and CH-003
   land together on `main` (fast-forward after CI is green).
 
-### CH-002 — Sign out on a 401 only (TD-074) — Landed (CI pending at the pushed commit)
+### CH-002 — Sign out on a 401 only (TD-074) — Landed
+- CI green at `657f2a4`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45906987772. `main` fast-forwarded to the "CI green and close"
+  commit after CI is green at it.
 - Why: a sign-in check that got no answer (a page left while it was in flight, a dropped network)
   signed the person out (TD-074).
 - What: `loadMe()` forgets the token on a 401 only; status 0 and 5xx keep it and the next page checks
