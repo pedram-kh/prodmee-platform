@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### CH-003 — The client showcase as a carousel; Show all as before — Proposed
+### CH-003 — The client showcase as a carousel; Show all as before — Landed (CI pending at the pushed commit)
 - Why: Pedram asked for a carousel on the client's showcase page and approved the mockup
   (2026-11-26). Not in the prototype (its grid, 3982–4068, stays as Show all).
 - What: two views, a switch above the list: Carousel (default) and Show all (the grid, unchanged),
@@ -30,8 +30,10 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   passed ×2 · CI: not pushed
 - Review: docs/reviews/CH-002-003-review.md (break-reverts `CH-002-003-break-reverts.md`,
   screenshots `docs/reviews/CH-003-screenshots/`)
+- Closed — Pedram's look done, all ok; push cleared by Pedram ("go", 2026-11-26). CH-002 and CH-003
+  land together on `main` (fast-forward after CI is green).
 
-### CH-002 — Sign out on a 401 only (TD-074) — Proposed
+### CH-002 — Sign out on a 401 only (TD-074) — Landed (CI pending at the pushed commit)
 - Why: a sign-in check that got no answer (a page left while it was in flight, a dropped network)
   signed the person out (TD-074).
 - What: `loadMe()` forgets the token on a 401 only; status 0 and 5xx keep it and the next page checks
@@ -44,6 +46,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Tech debt: TD-074 closed.
 - Commits: `6eb4d65` (feature), the docs commits · CI: not pushed
 - Review: docs/reviews/CH-002-003-review.md
+- Closed — push cleared by Pedram ("go", 2026-11-26), with CH-003.
 
 ### CH-001 — Design system: icon hover and final polish — Landed
 - Why: Claude's prompt "CH-001 — Icon hover, final polish and push clearance" (Pedram's icon hover;

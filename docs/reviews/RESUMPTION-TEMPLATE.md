@@ -18,14 +18,14 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-26 (CH-002 and CH-003 built; not pushed)
+### Close — 2026-11-26 (CH-002 and CH-003 cleared; pushed; `main` next)
 - Phase 2 closed; `main` = `origin/main` = `1fabe17` (CH-001 landed). The next phase (Staging or
   phase 3) waits for Pedram.
 - **CH-002 + CH-003** on `chunk/ch-002-003-signout-showcase` from `1fabe17` (Claude's prompt is the
   cleared plan, `CH-002-003-plan.md`): `6eb4d65` CH-002 (sign out on a 401 only; TD-074 closed),
   `3ebd610` CH-003 (the client showcase as a carousel; Show all as before), `ae0b96d` (plan record;
   change-log history; PROCESS §3 the board's language orders), the docs commit, `cc2d752` (Q1 ruling,
-  F1–F3), `c1a126e` (L1–L2), `cf85978` (test fix) and their docs commits. **Not pushed.**
+  F1–F3), `c1a126e` (L1–L2), `cf85978` (test fix) and their docs commits, then this close. Pushed on Pedram's "go".
 - Review: `CH-002-003-review.md`; break-reverts `CH-002-003-break-reverts.md`. **Final board 19 of
   19 at `cf85978`** (normal order); the swapped order, end to end only, 59 passed on the build and on
   dev (`CH-002-003-final-gate-board*.txt`). The first final run at `01f277f` failed one swapped test
@@ -33,8 +33,8 @@ to `resumption-history.md`._
 - Open threads:
   - Q1 ruled A; F1–F3 in `cc2d752`; Pedram's look L1–L2 in `c1a126e`; Pedram's look done, all ok
     (2026-11-26).
-  - On Pedram's "go": the close commit, push, CI green, "CI green and close", CI green, fast-forward
-    `main`.
+  - Pedram's "go" (2026-11-26): the close pushed; CI green at it; "CH-002 + CH-003: CI green and
+    close" pushed; `main` fast-forwarded to it once CI is green at it.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075; TD-035
     open.
 - Owed deploy steps: none (no environment yet).

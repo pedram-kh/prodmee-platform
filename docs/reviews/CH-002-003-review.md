@@ -265,6 +265,11 @@ Commit `c1a126e`. PROD-DATA RISK: none (web only; the public API already returns
     is not stored): after a reload a Spanish visitor sees English again. Existing behaviour, not
     CH-003's; named, not changed.
 
+## Close
+
+Pedram's look done, all ok; Pedram's "go" on 2026-11-26 after the final board at `cf85978` and the
+docs commit `f95d831`. Pushed; CI at the pushed commit and the run URL follow in "CI green and close".
+
 ## Deferred
 
 None new. Tech debt: TD-074 closed; no new row (Q1 is a question, not debt).
