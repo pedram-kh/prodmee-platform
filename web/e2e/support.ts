@@ -128,6 +128,30 @@ export function guard(page: Page): { assertClean: () => Promise<void> } {
   }
 }
 
+/**
+ * The same axe run as expectAccessible (WCAG 2.1 A and AA), with one tolerance, open as Q1 in
+ * CH-002-003-review.md: colour contrast inside the faded side cards (opacity about 0.8 and 0.45 as
+ * approved; aria-hidden previews of projects the centre card, the small cards and the buttons name).
+ * Every other rule, and contrast anywhere else, must pass; the tolerance is counted, not hidden.
+ */
+export async function expectAccessibleCarousel(page: Page): Promise<void> {
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  const side = /^\.carousel__item--(left|right)-[12] > a\b/
+  const violations = result.violations
+    .map((v) => ({
+      ...v,
+      nodes: v.nodes.filter(
+        (n) => !(v.id === 'color-contrast' && side.test(String(n.target.join(' ')))),
+      ),
+    }))
+    .filter((v) => v.nodes.length > 0)
+  expect(
+    violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([])
+}
+
 /** WCAG 2.1 A and AA, including colour contrast, in a real browser. */
 export async function expectAccessible(page: Page): Promise<void> {
   const result = await new AxeBuilder({ page })

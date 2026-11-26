@@ -1784,7 +1784,18 @@
     "busy": "Too many requests. Wait a minute and try again.",
     "retry": "Try again",
     "footer": "Shared through Prodmee",
-    "backToShowcase": "Back to the showcase"
+    "backToShowcase": "Back to the showcase",
+    "showcase": {
+      "view": "How to show the projects",
+      "viewCarousel": "Carousel",
+      "viewAll": "Show all",
+      "carousel": "Projects",
+      "previous": "Previous project",
+      "next": "Next project",
+      "position": "{position} of {total}",
+      "goTo": "Go to {title}",
+      "thumbs": "Choose a project"
+    }
   },
   "showcases": {
     "intro": "Several projects behind one link, for a buyer or a market.",

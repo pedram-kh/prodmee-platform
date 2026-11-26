@@ -1784,7 +1784,18 @@
     "busy": "Demasiadas solicitudes. Espera un minuto y vuelve a intentarlo.",
     "retry": "Reintentar",
     "footer": "Compartido a través de Prodmee",
-    "backToShowcase": "Volver al showcase"
+    "backToShowcase": "Volver al showcase",
+    "showcase": {
+      "view": "Cómo mostrar los proyectos",
+      "viewCarousel": "Carrusel",
+      "viewAll": "Ver todos",
+      "carousel": "Proyectos",
+      "previous": "Proyecto anterior",
+      "next": "Proyecto siguiente",
+      "position": "{position} de {total}",
+      "goTo": "Ir a {title}",
+      "thumbs": "Elige un proyecto"
+    }
   },
   "showcases": {
     "intro": "Varios proyectos tras un solo enlace, para un comprador o un mercado.",

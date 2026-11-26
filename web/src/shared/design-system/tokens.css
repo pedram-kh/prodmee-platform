@@ -284,4 +284,34 @@
   /* PmCombobox (P2-04 walk F6): the list scrolls past about eight options. */
   --combo-list-max-h: 280px;
   --ring-1: 0 0 0 1px;
+  /*
+   * CH-003: the client showcase's carousel (DESIGN-SYSTEM.md §11 "Client showcase"). The card,
+   * the 3D stage, where the neighbours stand (a share of the card's width, set back, turned, faded),
+   * the glow under the centre card, the small cards. The turn is the one motion longer than 250 ms
+   * (§8, approved 2026-11-26).
+   */
+  --carousel-card-w: 300px;
+  --carousel-card-h: 410px;
+  --carousel-card-w-phone: min(300px, calc(100vw - 96px));
+  --carousel-cover-h: 230px;
+  --carousel-perspective: 1200px;
+  --carousel-shift-1: 0.78;
+  --carousel-shift-2: 1.38;
+  --carousel-shift-1-phone: 0.9;
+  --carousel-shift-2-phone: 1.6;
+  --carousel-depth-1: -160px;
+  --carousel-depth-2: -320px;
+  --carousel-turn-1: 40deg;
+  --carousel-turn-2: 55deg;
+  --carousel-fade-1: 0.8;
+  --carousel-fade-2: 0.45;
+  --carousel-pad: 40px;
+  --carousel-glow-blur: 56px;
+  --carousel-glow-scale: 1.2;
+  --carousel-glow-opacity: 0.35;
+  --carousel-nav: 44px;
+  --carousel-thumb-w: 44px;
+  --carousel-thumb-h: 60px;
+  --t-carousel: 0.48s;
+  --ease-carousel: cubic-bezier(0.22, 0.61, 0.36, 1);
 }

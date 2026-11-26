@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { Link2Off } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
@@ -9,13 +9,17 @@ import { publicShowcase } from '@/api/publicFetch'
 import { useSlateLabels } from '@/doors/slate/labels'
 import LocaleSwitch from '@/shared/LocaleSwitch.vue'
 import { PmButton, PmEmptyState, PmNotice, PmSkeleton } from '@/shared/design-system'
+import ShowcaseCarousel from './ShowcaseCarousel.vue'
 
 /*
  * A client's showcase page (P2-04; prototype 3982-4068): the company's name and logo, the title and
  * note, and each live project as a card (cover, format, genre, title, the hook) opening its own
  * page. Outside the shell; no person's token, no X-Company (C3). One "no longer available" (D-A4).
+ * CH-003: two views. The carousel (default) and "Show all", the grid as before; the choice is kept
+ * in the address (?view=all), replaced, not pushed. One project: a single card, no switch.
  */
 const route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
 const labels = useSlateLabels()
 
@@ -38,6 +42,14 @@ async function load(): Promise<void> {
 }
 onMounted(load)
 watch(token, load)
+
+const view = computed<'carousel' | 'all'>(() => (route.query.view === 'all' ? 'all' : 'carousel'))
+const showAll = computed(() => view.value === 'all' && (page.value?.projects.length ?? 0) > 1)
+
+function setView(next: 'carousel' | 'all'): void {
+  if (next === view.value) return
+  void router.replace({ query: { ...route.query, view: next === 'all' ? 'all' : undefined } })
+}
 
 function eyebrow(card: PublicShowcaseResource['projects'][number]): string {
   return [labels.format(card.format), labels.genre(card.genre)].filter(Boolean).join(' · ')
@@ -85,7 +97,34 @@ function eyebrow(card: PublicShowcaseResource['projects'][number]): string {
           <h1 class="public__title">{{ page.title }}</h1>
           <p v-if="page.note" class="public__note">{{ page.note }}</p>
         </div>
-        <ul class="public__grid" data-test="public-showcase-projects">
+        <div
+          v-if="page.projects.length > 1"
+          class="public__views"
+          role="group"
+          :aria-label="t('publicShare.showcase.view')"
+          data-test="public-view-switch"
+        >
+          <button
+            type="button"
+            class="public__view"
+            :aria-pressed="view === 'carousel'"
+            data-test="public-view-carousel"
+            @click="setView('carousel')"
+          >
+            {{ t('publicShare.showcase.viewCarousel') }}
+          </button>
+          <button
+            type="button"
+            class="public__view"
+            :aria-pressed="view === 'all'"
+            data-test="public-view-all"
+            @click="setView('all')"
+          >
+            {{ t('publicShare.showcase.viewAll') }}
+          </button>
+        </div>
+        <ShowcaseCarousel v-if="!showAll" :key="token" :projects="page.projects" :token="token" />
+        <ul v-else class="public__grid" data-test="public-showcase-projects">
           <li v-for="card in page.projects" :key="card.id">
             <RouterLink
               class="card"
@@ -183,6 +222,40 @@ function eyebrow(card: PublicShowcaseResource['projects'][number]): string {
   font-size: var(--fs-md);
   line-height: var(--lh-body);
   white-space: pre-wrap;
+}
+.public__views {
+  display: inline-flex;
+  justify-self: end;
+  padding: var(--sp-1);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.public__view {
+  min-height: var(--control-h-sm);
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition:
+    background var(--t-fast) ease,
+    color var(--t-fast) ease;
+}
+.public__view:hover {
+  color: var(--text);
+}
+.public__view[aria-pressed='true'] {
+  background: var(--card2);
+  color: var(--text);
+}
+.public__view:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 .public__grid {
   display: grid;

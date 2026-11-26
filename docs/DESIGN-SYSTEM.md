@@ -349,7 +349,14 @@ One line-icon set for the whole product. Sizes 16 (dense), 20 (buttons, nav), 24
 | Sidebar collapse | 250ms ease-in-out |
 | Route change | none |
 
-Nothing longer than 250ms. Motion is functional only. Respect `prefers-reduced-motion`.
+Nothing longer than 250ms, with one exception below. Motion is functional only. Respect
+`prefers-reduced-motion`.
+
+**The one exception: the client showcase's turn** (approved by Pedram from the mockup, 2026-11-26;
+CH-003). When the carousel's centre changes, the cards turn and move in at most 480ms
+(`--t-carousel`, `--ease-carousel`), transform and opacity only; the glow under the centre card
+cross-fades in the same time. Nothing moves on its own, ever. Under `prefers-reduced-motion: reduce`
+there is no transition: the centre changes at once. Nothing else may be longer than 250ms.
 
 **Icon hover and press** (approved by Pedram, 2026-11-25). One rule in the shared button and one in
 the sidebar's menu item; no per-page CSS, no floating or idle animation; tooltips unchanged.
@@ -421,6 +428,44 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
   **Idea and Packaging open Development**; **Delivered opens Delivery**. What the person opens is
   kept while they stay on the project; nothing is stored. (`web/src/doors/slate/checklistPhase.ts`.)
 
+### Client showcase
+
+A client's showcase page (`/s/:token`, outside the shell, no token, no X-Company; CH-003, not in
+the prototype, added at Pedram's request) shows its projects in one of two views, chosen with a
+two-button switch above the list, on the right: **Carousel** (the default) and **Show all** (the
+grid, as before). The choice is kept in the address (`?view=all`), replaced, not pushed. The company
+bar, "Shared by", the title, the note, the footer and the loading, unavailable, busy and error states
+are the same in both.
+
+- **The card:** about 300 by 410 (`--carousel-card-w`, `--carousel-card-h`), the system's card with
+  the 2px accent line; it shows exactly what the grid's card shows (cover or the neutral fill,
+  format · genre, title, tagline or else logline) and opens the same project page.
+- **The stage** (our own Vue and CSS 3D; no WebGL, no canvas, no dependency): the centre card faces
+  the viewer. The cards one to a side stand aside, set back and turned about 40°, at opacity about
+  0.8; two to a side, further back, turned about 55°, at about 0.45. Further cards are not shown and
+  not focusable (`inert`). No loop: it stops at the first and the last project; a project is never
+  repeated. No automatic movement.
+- **Moving:** drag or swipe sideways; the round Previous and Next buttons (disabled at the ends);
+  the left and right arrow keys while focus is inside the carousel; a click on a side card brings it
+  to the centre. A click on the centre card opens the project. A drag never counts as a click.
+- **Only the centre card is a card for the keyboard and screen readers.** A side card is a faded
+  preview (`aria-hidden`, out of the tab order; a click centres it). The buttons and the small cards
+  name and reach every project.
+- **The small cards:** under the stage, centred, one per project (its cover or the neutral fill),
+  44 by 60; the centred one has the accent border and `aria-current`; a click centres its project.
+  Beside them "3 of 8" and the centred title, in a polite live region. When they do not fit, the row
+  scrolls sideways with the shared edge fade (`edgeFade.ts`) and keeps the current one in view.
+- **The glow:** under the centre card, a blurred, enlarged copy of its cover at low opacity (CSS
+  only); no cover, the accent-subtle fill. It cross-fades when the centre changes.
+- **One project:** one centred card; no arrows, no small cards, no switch. Two or three: as above.
+- **Phone** (760 and below): the centre card nearly full width, the neighbours peeking at the edges,
+  the round buttons under the stage's corners, the small cards below. The page never scrolls
+  sideways.
+- **Motion:** the turn takes at most 480ms (section 8, the one exception); none under reduced
+  motion.
+- Per-card values (the cover, the drag offset) go through `--pm-…` custom properties set from
+  script; every other value is a token.
+
 ## 12. Approved moves
 
 Moves of content that Pedram has approved. Anything not listed here stays where it is today.
@@ -432,6 +477,7 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-11-24 | On the Projects list, the Stage filter moves under "More filters" (CH-001 part 4, Pedram: A, by his P2-05 rule: with the 280 sidebar and 32 padding it no longer fits one line at 1280 px in Spanish). The list's bar is then the Board's |
 | 2026-11-25 | The production checklist becomes an accordion (Pedram's look W3, a shortening he approved): each phase is a row with its name, its count and a chevron that opens its items; the phase of the project's stage opens at first (idea and packaging open Development, delivered opens Delivery), the others are closed. Every item is still there, one click away; ticking, permissions and the total are unchanged. The title is the H4 title with the total as a caption |
 | 2026-11-25 | On phones, the project page's Edit and Archive buttons show their icon only, as Back and Share already do (TD-073, Pedram: A), so no action covers the bell. Each keeps its name for screen readers and as its tooltip |
+| 2026-11-26 | The client showcase opens as a carousel; 'Show all' shows every project at once, as before (CH-003, section 11 "Client showcase") |
 
 ---
 

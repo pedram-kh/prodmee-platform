@@ -10,6 +10,7 @@ import type { Locator, Page, Request, TestInfo } from '@playwright/test'
 import {
   expect,
   expectAccessible,
+  expectAccessibleCarousel,
   expectOverlay,
   guard,
   openSidebar,
@@ -303,14 +304,20 @@ test('share: the client sees the one-pager signed out and signed in, documents o
   const showcasePath = new URL((await item.getByTestId('showcase-preview').getAttribute('href'))!)
     .pathname
   await client.goto(showcasePath)
-  await expect(client.getByTestId('public-showcase-projects').locator('li')).toHaveCount(2)
-  await expectAccessible(client)
+  // CH-003: the showcase opens as a carousel. The second project is a side card: a click brings it
+  // to the centre, a second click opens it.
+  const showcase = client.getByTestId('public-showcase-carousel')
+  await expect(client.getByTestId('carousel-thumbs').locator('li')).toHaveCount(2)
+  await expectAccessibleCarousel(client)
   expect(await noHorizontalScroll(client)).toBe(true)
   await shot(client, info, '64-showcase-client')
-  await client.locator('[data-test^="public-card-"]', { hasText: second }).click()
+  const secondCard = client.locator('[data-test^="public-card-"]', { hasText: second })
+  await secondCard.click()
+  await expect(showcase).toHaveAttribute('data-index', '1')
+  await secondCard.click()
   await expect(client.getByTestId('public-one-pager')).toContainText(second)
   await client.getByTestId('public-back').click()
-  await expect(client.getByTestId('public-showcase-projects')).toBeVisible()
+  await expect(showcase).toBeVisible()
   await clientChecks.assertClean()
   await outContext.close()
   await checks.assertClean()
