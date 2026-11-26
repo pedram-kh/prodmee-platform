@@ -45,8 +45,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   small cards (L1); the switch on the title row, a smaller gap, the card's size following the window's
   height so 1280 by 720 shows it all (L2).
 - Commits: `3ebd610` (feature), `cc2d752` (fixes), `c1a126e` (look fixes), `cf85978` (the 1280 by
-  720 check picks Spanish again), the docs commits · Board 19 of 19 at `cf85978`, swapped e2e 59
-  passed ×2 · CI: not pushed
+  720 check picks Spanish again), the docs commits, the close `31a36a4` · Board 19 of 19 at `cf85978`, swapped e2e 59
+  passed ×2 · CI: red at `31a36a4` (audit only; CH-004), green at `657f2a4`
 - Review: docs/reviews/CH-002-003-review.md (break-reverts `CH-002-003-break-reverts.md`,
   screenshots `docs/reviews/CH-003-screenshots/`)
 - Closed — Pedram's look done, all ok; push cleared by Pedram ("go", 2026-11-26). CH-002 and CH-003
@@ -65,7 +65,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: NONE — web only
 - Deploy obligation: none
 - Tech debt: TD-074 closed.
-- Commits: `6eb4d65` (feature), the docs commits · CI: not pushed
+- Commits: `6eb4d65` (feature), the docs commits · CI: green at `657f2a4`
 - Review: docs/reviews/CH-002-003-review.md
 - Closed — push cleared by Pedram ("go", 2026-11-26), with CH-003.
 

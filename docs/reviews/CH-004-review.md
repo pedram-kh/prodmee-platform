@@ -112,4 +112,10 @@ moves only after CI is green at that exact commit.
 
 None new.
 
+## CI
+
+CI at the first pushed close `31a36a4`: red in the `api` job's audit only ([run 45824809913](https://github.com/pedram-kh/prodmee-platform/actions/runs/45824809913)); CH-004 followed.
+CI green at `657f2a4`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45906987772 (e2e 24m10s, image 4m40s, web 3m54s, api 3m29s, contract 1m13s). `main` is fast-forwarded to "CI green and close"
+after CI is green at it.
+
 _Provenance: drafted by Claude Code_

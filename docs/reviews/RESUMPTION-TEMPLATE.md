@@ -18,7 +18,7 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-26 (CH-002 and CH-003 cleared; pushed; `main` next)
+### Close — 2026-11-27 (CH-002, CH-003 and CH-004 landed; CI green; `main` next)
 - Phase 2 closed; `main` = `origin/main` = `1fabe17` (CH-001 landed). The next phase (Staging or
   phase 3) waits for Pedram.
 - **CH-002 + CH-003** on `chunk/ch-002-003-signout-showcase` from `1fabe17` (Claude's prompt is the
@@ -36,7 +36,7 @@ to `resumption-history.md`._
 - Open threads:
   - Q1 ruled A; F1–F3 in `cc2d752`; Pedram's look L1–L2 in `c1a126e`; Pedram's look done, all ok
     (2026-11-26).
-  - Pedram's "go" (2026-11-26): the close pushed; CI green at the CH-004 docs commit; "CH-002 + CH-003: CI green and
+  - Pedram's "go" (2026-11-26): CI green at `657f2a4` (https://github.com/pedram-kh/prodmee-platform/actions/runs/45906987772); "CH-002 + CH-003: CI green and
     close" pushed; `main` fast-forwarded to it once CI is green at it.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075; TD-035
     open.
