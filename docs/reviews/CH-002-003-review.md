@@ -1,6 +1,6 @@
 # CH-002 + CH-003 — sign-out fix and the client showcase carousel — review
 
-Status: Open (built; Q1 ruled; F1–F3 fixed; waiting for Pedram's look) · Tip: see the docs commit after `ae0b96d` · CI: not
+Status: Open (built; Q1 ruled; F1–F3 and Pedram's look L1–L2 fixed; waiting for his next look) · Tip: see the docs commit after `ae0b96d` · CI: not
 pushed
 
 PROD-DATA RISK: NONE — web and docs only. No file under `api/` changed, no migration, no new API
@@ -185,6 +185,38 @@ Two test faults found and fixed on the way (the code was right): the overlap che
 point off the phone's screen (the far-left cards are off screen there); and after a reload the
 spec expected Spanish, but the public pages do not keep the visitor's language across a reload
 (below, limit 10), so the spec picks Spanish again after each reload or new address.
+
+## Pedram's look: two fixes (Claude's prompt "CH-003 — Pedram's look: two fixes", 2026-11-26)
+
+Commit `c1a126e`. PROD-DATA RISK: none (web only; the public API already returns `cover.hero`).
+
+- **L1, a landscape card.** 420 wide on desktop (`--carousel-card-max`). The photo is 16:9 across
+  the card's full width (`--carousel-photo`), flush inside its border, using `cover.hero` (the
+  image's large variant, uncropped) with `background-size: cover`, centred: no bars. Text under it
+  unchanged; no cover, the neutral fill in the same 16:9 area. The glow and the small cards use the
+  hero as well (one download per cover); the small cards are 16:9, 78 by 44. The poses keep their
+  shares of the card's width (±1 at 0.78, ±2 at 1.38; turned 40° and 55°); at 1440 the centre and
+  one neighbour each side are clearly visible and the ±2 cards only peek in at the stage's edges
+  (`desktop-en-c3-07-carousel-1440x900.png`); the nearer card stays on top (F1's check passes on the
+  wider card). Show all unchanged. Phone: the card is `min(420, 100vw − 72)` (303 at 375) with the
+  photo on top.
+- **L2, short screens.** The switch is on the title's row, right-aligned, and wraps under the title
+  on a narrow phone (at 375 the short test title and the switch share the row); its own row is gone.
+  The stage's padding is 16 (was 40). The card's width follows the window's height:
+  `clamp(300, (100vh − 230) × 0.84, 420)`, so the height follows with the 16:9 photo. A first
+  formula (`100vh − 400`) shrank the card to its 300 minimum at 720 with about 140 px to spare; eased
+  so a 720 window shows a card of about 410 (`desktop-en-c3-06-carousel-1280x720.png`, the window
+  only, not the full page) and the full 420 from about 760 tall.
+- **Tests.** e2e (both projects): the photo is 16:9 and spans the card; the small cards are 16:9 and
+  at least 44 tall; the photo's image is the hero the public API returns (not the card crop).
+  Desktop: at 1280 by 720, not scrolled, the title, the whole centre card, the small cards and
+  "n of m" lie inside the window; at 1440 by 900 the card is 420 wide. Unit: the card's photo is the
+  hero (**assertion changed:** `p1-card.jpg` → `p1-hero.jpg`, L1).
+- **Runs** (as asked: unit and `visitor-showcase.spec.ts` only): web unit 72 files, 368 passed;
+  `visitor-showcase.spec.ts` 6 passed on the build (run
+  `web/test-results/runs/2026-11-26T02-35-50-828Z`), which took the screenshots: the ten, plus
+  `desktop-en-c3-06-carousel-1280x720` (asked) and `desktop-en-c3-07-carousel-1440x900` (added, to
+  show the poses at full size).
 
 ## Deviations and honest limits
 

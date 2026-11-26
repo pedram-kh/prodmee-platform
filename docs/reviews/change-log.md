@@ -22,7 +22,11 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   §11). Fixes `cc2d752`: side cards opaque, dimmed by a dark layer, the nearer on top (F1); the centred
   project kept in the address, so Back and a reload keep the place (F2); the ring was the focus ring
   (F3).
-- Commits: `3ebd610` (feature), `cc2d752` (fixes), the docs commits · CI: not pushed
+- Pedram's look (`c1a126e`): a landscape card, 420 wide, its 16:9 photo the cover's hero; 16:9
+  small cards (L1); the switch on the title row, a smaller gap, the card's size following the window's
+  height so 1280 by 720 shows it all (L2).
+- Commits: `3ebd610` (feature), `cc2d752` (fixes), `c1a126e` (look fixes), the docs commits · CI:
+  not pushed
 - Review: docs/reviews/CH-002-003-review.md (break-reverts `CH-002-003-break-reverts.md`,
   screenshots `docs/reviews/CH-003-screenshots/`)
 

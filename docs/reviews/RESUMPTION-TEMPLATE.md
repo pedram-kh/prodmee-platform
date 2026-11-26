@@ -29,9 +29,9 @@ to `resumption-history.md`._
 - Review: `CH-002-003-review.md`; break-reverts `CH-002-003-break-reverts.md`. Board 19 of 19 at
   `ae0b96d` (normal order); the swapped order, end-to-end only, 59 passed on the build and on dev.
 - Open threads:
-  - Q1 ruled A; fixes F1–F3 in `cc2d752` (unit and `visitor-showcase.spec.ts` only). Pedram's look
-    (the environment is up on 5180/8010). Then the full gate board once, at the final commit, before
-    the push.
+  - Q1 ruled A; fixes F1–F3 in `cc2d752`; Pedram's look L1–L2 (landscape card, short screens) in
+    `c1a126e` (unit and `visitor-showcase.spec.ts` only). Pedram's next look (the environment is up
+    on 5180/8010). Then the full gate board once, at the final commit, before the push.
   - On Pedram's "go": the close commit, push, CI green, "CI green and close", CI green, fast-forward
     `main`.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075; TD-035
