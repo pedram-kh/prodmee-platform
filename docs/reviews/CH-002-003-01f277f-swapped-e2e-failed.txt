@@ -1,0 +1,274 @@
+commit: 01f277f
+tree: 0 changed files
+
+$ cd web && PRODMEE_E2E_SWAP_LOCALES=1 npm run e2e
+
+> prodmee-web@0.0.0 e2e
+> node scripts/e2e-preflight.mjs && node scripts/e2e-run.mjs
+
+
+Running 70 tests using 1 worker
+
+  ✓   1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (167ms)
+  ✓   2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.6s)
+  ✓   3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (2.6s)
+  ✓   4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (1.5s)
+  ✓   5 [desktop] › e2e/admin.spec.ts:18:1 › admin: enrol, create, flag, suspend and reactivate; sign out another device (8.5s)
+  ✓   6 [desktop] › e2e/company-settings.spec.ts:14:1 › company settings: upload a logo; it shows on the page and beside the switcher (2.9s)
+  ✓   7 [desktop] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity (5.5s)
+  ✓   8 [desktop] › e2e/profile.spec.ts:17:1 › profile: edit everything, upload a photo, see it on the profile and in the sidebar (3.9s)
+  ✓   9 [desktop] › e2e/sales-share.spec.ts:66:1 › sales: a buyer and pitches, moved and filtered; a member sees only the pitches of their projects (14.5s)
+  ✓  10 [desktop] › e2e/sales-share.spec.ts:163:1 › share: the client sees the one-pager signed out and signed in, documents only when shared; a new link stops the old; a showcase (14.3s)
+  ✓  11 [desktop] › e2e/sales-share.spec.ts:405:1 › the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5) (7.4s)
+  ✓  12 [desktop] › e2e/security.spec.ts:6:1 › security: devices, your companies, leaving as the last owner; sign-in history shows the device (766ms)
+  ✓  13 [desktop] › e2e/session.spec.ts:15:1 › a sign-in check that does not finish keeps the person signed in (TD-074) (635ms)
+  ✓  14 [desktop] › e2e/sicala.spec.ts:16:1 › sicala: read, propose, reject, confirm, history, usage (2.8s)
+  ✓  15 [desktop] › e2e/slate-coproduction.spec.ts:36:1 › co-production: a partner with no Acme membership is invited by code, accepts, edits, is narrowed to read, and leaves (7.0s)
+  ✓  16 [desktop] › e2e/slate-depth.spec.ts:93:1 › the owner fills every depth section; a screener uploads in parts and plays; notify drafts a mail, never sent (10.0s)
+  ✓  17 [desktop] › e2e/slate-depth.spec.ts:215:1 › an external and a read partner see exactly their audience's depth (D-B1) (5.9s)
+  ✓  18 [desktop] › e2e/slate-documents.spec.ts:36:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget (22.4s)
+  ✓  19 [desktop] › e2e/slate-filters.spec.ts:116:1 › the filter bars: one row from 1280 px, the rest under "More filters", for an owner and a member (3.5s)
+  ✓  20 [desktop] › e2e/slate-people.spec.ts:35:1 › people on a project: a member and an external, the card, the filter, read-only for the external (15.7s)
+  ✓  21 [desktop] › e2e/slate-sicala-tools.spec.ts:101:1 › Sícala proposes, the person confirms: a one-pager, people on two projects, a page to open (1.8s)
+  ✓  22 [desktop] › e2e/slate-sicala-tools.spec.ts:158:1 › a file dropped into the conversation is filed into a project; a long PDF shows the cost note first (7.4s)
+  ✓  23 [desktop] › e2e/slate-sicala-tools.spec.ts:211:1 › a cover from a PDF page; a scanned PDF transcribed after its cost is shown (18.1s)
+  ✓  24 [desktop] › e2e/slate-tabs.spec.ts:131:1 › the project page: the address, the keyboard, every tab with axe, nothing typed lost, no stale tab (C1, C2, C3) (5.3s)
+  ✓  25 [desktop] › e2e/slate-tabs.spec.ts:289:1 › Pedram's look: the page fills the width, the tab row, the checklist accordion, one primary, the phone's bell (W1–W3, F1, F3) (3.5s)
+  ✓  26 [desktop] › e2e/slate-tabs.spec.ts:506:1 › C1: a budget line added by a confirmed Sícala card shows when Budget is opened next (1.3s)
+  ✓  27 [desktop] › e2e/slate-tabs.spec.ts:551:1 › each audience reaches everything it sees today, behind its tabs (Rule 0, plan §1–§2) (8.8m)
+  ✓  28 [desktop] › e2e/slate.spec.ts:34:1 › the Slate: create, fill, move by drag, keyboard and menu, filter, archive and restore (5.0s)
+  ✓  29 [desktop] › e2e/slate.spec.ts:201:1 › a stage conflict between two browser contexts is shown and announced (C2) (1.8s)
+  ✓  30 [desktop] › e2e/slate.spec.ts:258:1 › at 1280 px a card reaches a column that is off screen, by the Move menu and by the keyboard (CH-001 part 4) (1.0s)
+  ✓  31 [desktop] › e2e/slate.spec.ts:305:1 › a project of another company, or a wrong address, has its own page; switching company goes to the board (C3) (1.4s)
+  ✓  32 [desktop] › e2e/slate.spec.ts:337:1 › the company's own formats: add in Settings, use, rename, hide (C7) (2.6s)
+  ✓  33 [desktop] › e2e/slate.spec.ts:394:1 › the board fills the viewport: columns of at least 256 px that scroll sideways inside the board, columns to the bottom, a long column scrolls inside (walk F1, F2; CH-001 option A) (9.1s)
+  ✓  34 [desktop] › e2e/slate.spec.ts:560:1 › New project: Create pressed before the format list arrives waits for it, then creates (P2-04 re-walk STOP) (2.5s)
+  ✓  35 [desktop] › e2e/switch-company.spec.ts:4:1 › switch company (1.1s)
+  ✓  36 [desktop] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (5.4s)
+  ✘  37 [desktop] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) (21.4s)
+  -  38 [phone] › e2e/admin.spec.ts:18:1 › admin: enrol, create, flag, suspend and reactivate; sign out another device
+  ✓  39 [phone] › e2e/company-settings.spec.ts:14:1 › company settings: upload a logo; it shows on the page and beside the switcher (4.0s)
+  ✓  40 [phone] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity (5.3s)
+  ✓  41 [phone] › e2e/profile.spec.ts:17:1 › profile: edit everything, upload a photo, see it on the profile and in the sidebar (4.1s)
+  ✓  42 [phone] › e2e/sales-share.spec.ts:66:1 › sales: a buyer and pitches, moved and filtered; a member sees only the pitches of their projects (14.9s)
+  ✓  43 [phone] › e2e/sales-share.spec.ts:163:1 › share: the client sees the one-pager signed out and signed in, documents only when shared; a new link stops the old; a showcase (19.6s)
+  -  44 [phone] › e2e/sales-share.spec.ts:405:1 › the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5)
+  ✓  45 [phone] › e2e/security.spec.ts:6:1 › security: devices, your companies, leaving as the last owner; sign-in history shows the device (897ms)
+  ✓  46 [phone] › e2e/session.spec.ts:15:1 › a sign-in check that does not finish keeps the person signed in (TD-074) (684ms)
+  ✓  47 [phone] › e2e/sicala.spec.ts:16:1 › sicala: read, propose, reject, confirm, history, usage (2.8s)
+  ✓  48 [phone] › e2e/slate-coproduction.spec.ts:36:1 › co-production: a partner with no Acme membership is invited by code, accepts, edits, is narrowed to read, and leaves (7.2s)
+  ✓  49 [phone] › e2e/slate-depth.spec.ts:93:1 › the owner fills every depth section; a screener uploads in parts and plays; notify drafts a mail, never sent (12.0s)
+  -  50 [phone] › e2e/slate-depth.spec.ts:215:1 › an external and a read partner see exactly their audience's depth (D-B1)
+  ✓  51 [phone] › e2e/slate-documents.spec.ts:36:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget (25.7s)
+  ✓  52 [phone] › e2e/slate-filters.spec.ts:116:1 › the filter bars: one row from 1280 px, the rest under "More filters", for an owner and a member (1.5s)
+  ✓  53 [phone] › e2e/slate-people.spec.ts:35:1 › people on a project: a member and an external, the card, the filter, read-only for the external (8.6s)
+  ✓  54 [phone] › e2e/slate-sicala-tools.spec.ts:101:1 › Sícala proposes, the person confirms: a one-pager, people on two projects, a page to open (1.1m)
+  -  55 [phone] › e2e/slate-sicala-tools.spec.ts:158:1 › a file dropped into the conversation is filed into a project; a long PDF shows the cost note first
+  -  56 [phone] › e2e/slate-sicala-tools.spec.ts:211:1 › a cover from a PDF page; a scanned PDF transcribed after its cost is shown
+  ✓  57 [phone] › e2e/slate-tabs.spec.ts:131:1 › the project page: the address, the keyboard, every tab with axe, nothing typed lost, no stale tab (C1, C2, C3) (5.1s)
+  ✓  58 [phone] › e2e/slate-tabs.spec.ts:289:1 › Pedram's look: the page fills the width, the tab row, the checklist accordion, one primary, the phone's bell (W1–W3, F1, F3) (2.3s)
+  -  59 [phone] › e2e/slate-tabs.spec.ts:506:1 › C1: a budget line added by a confirmed Sícala card shows when Budget is opened next
+  -  60 [phone] › e2e/slate-tabs.spec.ts:551:1 › each audience reaches everything it sees today, behind its tabs (Rule 0, plan §1–§2)
+  ✓  61 [phone] › e2e/slate.spec.ts:34:1 › the Slate: create, fill, move by drag, keyboard and menu, filter, archive and restore (9.5s)
+  -  62 [phone] › e2e/slate.spec.ts:201:1 › a stage conflict between two browser contexts is shown and announced (C2)
+  -  63 [phone] › e2e/slate.spec.ts:258:1 › at 1280 px a card reaches a column that is off screen, by the Move menu and by the keyboard (CH-001 part 4)
+  ✓  64 [phone] › e2e/slate.spec.ts:305:1 › a project of another company, or a wrong address, has its own page; switching company goes to the board (C3) (1.4s)
+  -  65 [phone] › e2e/slate.spec.ts:337:1 › the company's own formats: add in Settings, use, rename, hide (C7)
+  -  66 [phone] › e2e/slate.spec.ts:394:1 › the board fills the viewport: columns of at least 256 px that scroll sideways inside the board, columns to the bottom, a long column scrolls inside (walk F1, F2; CH-001 option A)
+  ✓  67 [phone] › e2e/slate.spec.ts:560:1 › New project: Create pressed before the format list arrives waits for it, then creates (P2-04 re-walk STOP) (2.5s)
+  ✓  68 [phone] › e2e/switch-company.spec.ts:4:1 › switch company (1.2s)
+  ✓  69 [phone] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (4.8s)
+  ✓  70 [phone] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) (12.9s)
+
+
+  1) [desktop] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('public-showcase-carousel').getByTestId('carousel-status')
+    Expected substring: "3 de 5"
+    Received string:    "3 of 5Carousel 3 desktop mwwzey9c"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('public-showcase-carousel').getByTestId('carousel-status') with timeout 10000ms
+      - waiting for getByTestId('public-showcase-carousel').getByTestId('carousel-status')
+        24 × locator resolved to <p data-v-ba7caa47="" aria-live="polite" class="carousel__status" data-test="carousel-status">…</p>
+           - unexpected value "3 of 5Carousel 3 desktop mwwzey9c"
+
+
+      77 | ) {
+      78 |   await expect(carousel).toHaveAttribute('data-index', String(index))
+    > 79 |   await expect(carousel.getByTestId('carousel-status')).toContainText(
+         |                                                         ^
+      80 |     es ? `${index + 1} de ${of}` : `${index + 1} of ${of}`,
+      81 |   )
+      82 |   await expect(carousel.getByTestId('carousel-status')).toContainText(title)
+        at expectCentre (/Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/e2e/visitor-showcase.spec.ts:79:57)
+        at /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/e2e/visitor-showcase.spec.ts:361:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/runs/2026-11-26T03-17-17-249Z/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/runs/2026-11-26T03-17-17-249Z/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/runs/2026-11-26T03-17-17-249Z/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/runs/2026-11-26T03-17-17-249Z/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/runs/2026-11-26T03-17-17-249Z/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [desktop] › e2e/slate-tabs.spec.ts (8.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [desktop] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) 
+  11 skipped
+  58 passed (16.2m)
+
+e2e: exit 1; full output, results and failure traces in web/test-results/runs/2026-11-26T03-17-17-249Z
+exit=1 (npm run e2e)
+
+$ cd web && PRODMEE_E2E_SWAP_LOCALES=1 npm run e2e:dev
+
+> prodmee-web@0.0.0 e2e:dev
+> PRODMEE_E2E_WEB=dev npm run e2e
+
+
+> prodmee-web@0.0.0 e2e
+> node scripts/e2e-preflight.mjs && node scripts/e2e-run.mjs
+
+
+Running 70 tests using 1 worker
+
+  ✓   1 [seed] › e2e/seed.setup.ts:6:1 › the e2e API reads no .env file: only the empty environment file and the variables set (166ms)
+  ✓   2 [seed] › e2e/seed.setup.ts:13:1 › seed a fresh database with one owner per project and two companies each (4.9s)
+  ✓   3 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (desktop owner) (3.0s)
+  ✓   4 [setup] › e2e/auth.setup.ts:8:3 › sign in by code (phone owner) (857ms)
+  ✓   5 [desktop] › e2e/admin.spec.ts:18:1 › admin: enrol, create, flag, suspend and reactivate; sign out another device (12.3s)
+  ✓   6 [desktop] › e2e/company-settings.spec.ts:14:1 › company settings: upload a logo; it shows on the page and beside the switcher (2.1s)
+  ✓   7 [desktop] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity (7.6s)
+  ✓   8 [desktop] › e2e/profile.spec.ts:17:1 › profile: edit everything, upload a photo, see it on the profile and in the sidebar (5.3s)
+  ✓   9 [desktop] › e2e/sales-share.spec.ts:66:1 › sales: a buyer and pitches, moved and filtered; a member sees only the pitches of their projects (17.3s)
+  ✓  10 [desktop] › e2e/sales-share.spec.ts:163:1 › share: the client sees the one-pager signed out and signed in, documents only when shared; a new link stops the old; a showcase (16.2s)
+  ✓  11 [desktop] › e2e/sales-share.spec.ts:405:1 › the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5) (9.3s)
+  ✓  12 [desktop] › e2e/security.spec.ts:6:1 › security: devices, your companies, leaving as the last owner; sign-in history shows the device (1.1s)
+  ✓  13 [desktop] › e2e/session.spec.ts:15:1 › a sign-in check that does not finish keeps the person signed in (TD-074) (2.0s)
+  ✓  14 [desktop] › e2e/sicala.spec.ts:16:1 › sicala: read, propose, reject, confirm, history, usage (3.4s)
+  ✓  15 [desktop] › e2e/slate-coproduction.spec.ts:36:1 › co-production: a partner with no Acme membership is invited by code, accepts, edits, is narrowed to read, and leaves (10.9s)
+  ✓  16 [desktop] › e2e/slate-depth.spec.ts:93:1 › the owner fills every depth section; a screener uploads in parts and plays; notify drafts a mail, never sent (12.6s)
+  ✓  17 [desktop] › e2e/slate-depth.spec.ts:215:1 › an external and a read partner see exactly their audience's depth (D-B1) (7.6s)
+  ✓  18 [desktop] › e2e/slate-documents.spec.ts:36:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget (26.7s)
+  ✓  19 [desktop] › e2e/slate-filters.spec.ts:116:1 › the filter bars: one row from 1280 px, the rest under "More filters", for an owner and a member (4.6s)
+  ✓  20 [desktop] › e2e/slate-people.spec.ts:35:1 › people on a project: a member and an external, the card, the filter, read-only for the external (11.8s)
+  ✓  21 [desktop] › e2e/slate-sicala-tools.spec.ts:101:1 › Sícala proposes, the person confirms: a one-pager, people on two projects, a page to open (2.1s)
+  ✓  22 [desktop] › e2e/slate-sicala-tools.spec.ts:158:1 › a file dropped into the conversation is filed into a project; a long PDF shows the cost note first (6.9s)
+  ✓  23 [desktop] › e2e/slate-sicala-tools.spec.ts:211:1 › a cover from a PDF page; a scanned PDF transcribed after its cost is shown (17.6s)
+  ✓  24 [desktop] › e2e/slate-tabs.spec.ts:131:1 › the project page: the address, the keyboard, every tab with axe, nothing typed lost, no stale tab (C1, C2, C3) (6.5s)
+  ✓  25 [desktop] › e2e/slate-tabs.spec.ts:289:1 › Pedram's look: the page fills the width, the tab row, the checklist accordion, one primary, the phone's bell (W1–W3, F1, F3) (4.6s)
+  ✓  26 [desktop] › e2e/slate-tabs.spec.ts:506:1 › C1: a budget line added by a confirmed Sícala card shows when Budget is opened next (1.8s)
+  ✓  27 [desktop] › e2e/slate-tabs.spec.ts:551:1 › each audience reaches everything it sees today, behind its tabs (Rule 0, plan §1–§2) (8.7m)
+  ✓  28 [desktop] › e2e/slate.spec.ts:34:1 › the Slate: create, fill, move by drag, keyboard and menu, filter, archive and restore (5.7s)
+  ✓  29 [desktop] › e2e/slate.spec.ts:201:1 › a stage conflict between two browser contexts is shown and announced (C2) (2.9s)
+  ✓  30 [desktop] › e2e/slate.spec.ts:258:1 › at 1280 px a card reaches a column that is off screen, by the Move menu and by the keyboard (CH-001 part 4) (1.6s)
+  ✓  31 [desktop] › e2e/slate.spec.ts:305:1 › a project of another company, or a wrong address, has its own page; switching company goes to the board (C3) (2.1s)
+  ✓  32 [desktop] › e2e/slate.spec.ts:337:1 › the company's own formats: add in Settings, use, rename, hide (C7) (4.0s)
+  ✓  33 [desktop] › e2e/slate.spec.ts:394:1 › the board fills the viewport: columns of at least 256 px that scroll sideways inside the board, columns to the bottom, a long column scrolls inside (walk F1, F2; CH-001 option A) (10.5s)
+  ✓  34 [desktop] › e2e/slate.spec.ts:560:1 › New project: Create pressed before the format list arrives waits for it, then creates (P2-04 re-walk STOP) (3.0s)
+  ✓  35 [desktop] › e2e/switch-company.spec.ts:4:1 › switch company (1.7s)
+  ✓  36 [desktop] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (5.2s)
+  ✘  37 [desktop] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) (24.2s)
+  -  38 [phone] › e2e/admin.spec.ts:18:1 › admin: enrol, create, flag, suspend and reactivate; sign out another device
+  ✓  39 [phone] › e2e/company-settings.spec.ts:14:1 › company settings: upload a logo; it shows on the page and beside the switcher (3.2s)
+  ✓  40 [phone] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity (7.3s)
+  ✓  41 [phone] › e2e/profile.spec.ts:17:1 › profile: edit everything, upload a photo, see it on the profile and in the sidebar (5.2s)
+  ✓  42 [phone] › e2e/sales-share.spec.ts:66:1 › sales: a buyer and pitches, moved and filtered; a member sees only the pitches of their projects (16.7s)
+  ✓  43 [phone] › e2e/sales-share.spec.ts:163:1 › share: the client sees the one-pager signed out and signed in, documents only when shared; a new link stops the old; a showcase (20.8s)
+  -  44 [phone] › e2e/sales-share.spec.ts:405:1 › the sales board fills the viewport as the project Board does; the three tabs, empty and with data (walk F1–F5)
+  ✓  45 [phone] › e2e/security.spec.ts:6:1 › security: devices, your companies, leaving as the last owner; sign-in history shows the device (1.3s)
+  ✓  46 [phone] › e2e/session.spec.ts:15:1 › a sign-in check that does not finish keeps the person signed in (TD-074) (2.0s)
+  ✓  47 [phone] › e2e/sicala.spec.ts:16:1 › sicala: read, propose, reject, confirm, history, usage (3.0s)
+  ✓  48 [phone] › e2e/slate-coproduction.spec.ts:36:1 › co-production: a partner with no Acme membership is invited by code, accepts, edits, is narrowed to read, and leaves (9.4s)
+  ✓  49 [phone] › e2e/slate-depth.spec.ts:93:1 › the owner fills every depth section; a screener uploads in parts and plays; notify drafts a mail, never sent (13.6s)
+  -  50 [phone] › e2e/slate-depth.spec.ts:215:1 › an external and a read partner see exactly their audience's depth (D-B1)
+  ✓  51 [phone] › e2e/slate-documents.spec.ts:36:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget (25.8s)
+  ✓  52 [phone] › e2e/slate-filters.spec.ts:116:1 › the filter bars: one row from 1280 px, the rest under "More filters", for an owner and a member (2.0s)
+  ✓  53 [phone] › e2e/slate-people.spec.ts:35:1 › people on a project: a member and an external, the card, the filter, read-only for the external (10.7s)
+  ✓  54 [phone] › e2e/slate-sicala-tools.spec.ts:101:1 › Sícala proposes, the person confirms: a one-pager, people on two projects, a page to open (2.1s)
+  -  55 [phone] › e2e/slate-sicala-tools.spec.ts:158:1 › a file dropped into the conversation is filed into a project; a long PDF shows the cost note first
+  -  56 [phone] › e2e/slate-sicala-tools.spec.ts:211:1 › a cover from a PDF page; a scanned PDF transcribed after its cost is shown
+  ✓  57 [phone] › e2e/slate-tabs.spec.ts:131:1 › the project page: the address, the keyboard, every tab with axe, nothing typed lost, no stale tab (C1, C2, C3) (6.2s)
+  ✓  58 [phone] › e2e/slate-tabs.spec.ts:289:1 › Pedram's look: the page fills the width, the tab row, the checklist accordion, one primary, the phone's bell (W1–W3, F1, F3) (2.9s)
+  -  59 [phone] › e2e/slate-tabs.spec.ts:506:1 › C1: a budget line added by a confirmed Sícala card shows when Budget is opened next
+  -  60 [phone] › e2e/slate-tabs.spec.ts:551:1 › each audience reaches everything it sees today, behind its tabs (Rule 0, plan §1–§2)
+  ✓  61 [phone] › e2e/slate.spec.ts:34:1 › the Slate: create, fill, move by drag, keyboard and menu, filter, archive and restore (10.2s)
+  -  62 [phone] › e2e/slate.spec.ts:201:1 › a stage conflict between two browser contexts is shown and announced (C2)
+  -  63 [phone] › e2e/slate.spec.ts:258:1 › at 1280 px a card reaches a column that is off screen, by the Move menu and by the keyboard (CH-001 part 4)
+  ✓  64 [phone] › e2e/slate.spec.ts:305:1 › a project of another company, or a wrong address, has its own page; switching company goes to the board (C3) (2.2s)
+  -  65 [phone] › e2e/slate.spec.ts:337:1 › the company's own formats: add in Settings, use, rename, hide (C7)
+  -  66 [phone] › e2e/slate.spec.ts:394:1 › the board fills the viewport: columns of at least 256 px that scroll sideways inside the board, columns to the bottom, a long column scrolls inside (walk F1, F2; CH-001 option A)
+  ✓  67 [phone] › e2e/slate.spec.ts:560:1 › New project: Create pressed before the format list arrives waits for it, then creates (P2-04 re-walk STOP) (3.0s)
+  ✓  68 [phone] › e2e/switch-company.spec.ts:4:1 › switch company (1.7s)
+  ✓  69 [phone] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable (6.3s)
+  ✓  70 [phone] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) (13.0s)
+
+
+  1) [desktop] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('public-showcase-carousel').getByTestId('carousel-status')
+    Expected substring: "3 de 5"
+    Received string:    "3 of 5Carousel 3 desktop mwwzzmfh"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('public-showcase-carousel').getByTestId('carousel-status') with timeout 10000ms
+      - waiting for getByTestId('public-showcase-carousel').getByTestId('carousel-status')
+        24 × locator resolved to <p data-v-eea44add="" aria-live="polite" class="carousel__status" data-test="carousel-status">…</p>
+           - unexpected value "3 of 5Carousel 3 desktop mwwzzmfh"
+
+
+      77 | ) {
+      78 |   await expect(carousel).toHaveAttribute('data-index', String(index))
+    > 79 |   await expect(carousel.getByTestId('carousel-status')).toContainText(
+         |                                                         ^
+      80 |     es ? `${index + 1} de ${of}` : `${index + 1} of ${of}`,
+      81 |   )
+      82 |   await expect(carousel.getByTestId('carousel-status')).toContainText(title)
+        at expectCentre (/Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/e2e/visitor-showcase.spec.ts:79:57)
+        at /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/e2e/visitor-showcase.spec.ts:361:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/runs/2026-11-26T03-33-28-193Z-dev/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/runs/2026-11-26T03-33-28-193Z-dev/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/runs/2026-11-26T03-33-28-193Z-dev/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/runs/2026-11-26T03-33-28-193Z-dev/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/runs/2026-11-26T03-33-28-193Z-dev/artifacts/visitor-showcase-a-client--16e4a-e-project-shows-all-CH-003--desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [desktop] › e2e/slate-tabs.spec.ts (8.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [desktop] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) 
+  11 skipped
+  58 passed (15.9m)
+
+e2e: exit 1; full output, results and failure traces in web/test-results/runs/2026-11-26T03-33-28-193Z-dev
+exit=1 (npm run e2e:dev)

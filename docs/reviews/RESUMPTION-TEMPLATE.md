@@ -25,13 +25,14 @@ to `resumption-history.md`._
   cleared plan, `CH-002-003-plan.md`): `6eb4d65` CH-002 (sign out on a 401 only; TD-074 closed),
   `3ebd610` CH-003 (the client showcase as a carousel; Show all as before), `ae0b96d` (plan record;
   change-log history; PROCESS §3 the board's language orders), the docs commit, `cc2d752` (Q1 ruling,
-  F1–F3) and its docs commit. **Not pushed.**
-- Review: `CH-002-003-review.md`; break-reverts `CH-002-003-break-reverts.md`. Board 19 of 19 at
-  `ae0b96d` (normal order); the swapped order, end-to-end only, 59 passed on the build and on dev.
+  F1–F3), `c1a126e` (L1–L2), `cf85978` (test fix) and their docs commits. **Not pushed.**
+- Review: `CH-002-003-review.md`; break-reverts `CH-002-003-break-reverts.md`. **Final board 19 of
+  19 at `cf85978`** (normal order); the swapped order, end to end only, 59 passed on the build and on
+  dev (`CH-002-003-final-gate-board*.txt`). The first final run at `01f277f` failed one swapped test
+  (a missing `spanish()` after a page load in the test); the fix is `cf85978`.
 - Open threads:
-  - Q1 ruled A; fixes F1–F3 in `cc2d752`; Pedram's look L1–L2 (landscape card, short screens) in
-    `c1a126e` (unit and `visitor-showcase.spec.ts` only). Pedram's next look (the environment is up
-    on 5180/8010). Then the full gate board once, at the final commit, before the push.
+  - Q1 ruled A; F1–F3 in `cc2d752`; Pedram's look L1–L2 in `c1a126e`; Pedram's look done, all ok
+    (2026-11-26).
   - On Pedram's "go": the close commit, push, CI green, "CI green and close", CI green, fast-forward
     `main`.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075; TD-035
@@ -40,6 +41,8 @@ to `resumption-history.md`._
 - Traps learned:
   - **axe measures contrast through opacity and inside aria-hidden:** a faded card's text fails
     AA however it is hidden from assistive technology.
+  - **Every page load in a swapped-order spec picks the language again:** the public pages forget it
+    on load (known limit 10).
   - **Measure after a transition ends:** a check run mid-turn reads a half-faded card; wait for
     `document.getAnimations()` to finish.
   - **A pipeline in a subshell reports its last command's status:** read a tool's own result line,

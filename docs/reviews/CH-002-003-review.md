@@ -121,6 +121,30 @@ used for this run's board.
   `exit=0` lines are my wrapper's and report the output filter, not the suite: the suite's own line
   is `e2e: exit 0` for both, which is the one to read.
 
+### The final gate board, after Pedram's look (2026-11-26)
+
+- **First run, at `01f277f`** (clean tree). The normal order passed 19 of 19 (API 1122, web unit 368,
+  e2e 59 passed ×2). The swapped order failed: 58 passed and 1 failed on the build and on the dev
+  server (`e2e: exit 1` both; `CH-002-003-01f277f-swapped-e2e-failed.txt`). The failing test was
+  `visitor-showcase.spec.ts:361` on desktop, which runs in Spanish in that order:
+  `Expected substring: "3 de 5"`, `Received string: "3 of 5…"`.
+- **Cause.** The new L2 check (1280 by 720) loads the showcase again with `client.goto`. The public
+  pages forget the visitor's language when a page loads (known limit 10). Every other load in that
+  spec picks Spanish again with `spanish()`; this one did not. The error was in the test. The app is
+  unchanged, and so is what the test expects.
+- **Fix, `cf85978`.** `await spanish()` added after that `goto`. Before the board ran again, the spec
+  passed 6 of 6 in each language order.
+- **Final run, at `cf85978`** (clean tree):
+  - Normal order, every gate: **19 of 19** (`CH-002-003-final-gate-board.txt`; full logs
+    `.gate-board/2026-11-26T03-51-25Z`). API 1122 passed (7965 assertions). Web unit 368 passed
+    (72 files). E2e on the build: 59 passed, 11 skipped (16.0 m). E2e on the dev server: 59 passed,
+    11 skipped (15.6 m). The contract, image and web smoke tests passed.
+  - Swapped order, end to end only (`CH-002-003-final-gate-board-swapped-e2e.txt`). Build: 59
+    passed, 11 skipped (15.9 m), `e2e: exit 0`. Dev server: 59 passed, 11 skipped (15.7 m),
+    `e2e: exit 0`.
+- The board at `ae0b96d` above is kept as the record of that commit. The final board is the one at
+  `cf85978`.
+
 ## Screenshots
 
 `docs/reviews/CH-003-screenshots/` (the build, run `web/test-results/runs/2026-11-26T02-06-07-066Z`,
