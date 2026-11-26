@@ -37,5 +37,6 @@ What is uploaded to the Claude Project, and where each file lives in the reposit
 | docs/KB-INDEX.md | docs/KB-INDEX.md | This file |
 
 Kept in the repository only (not uploaded): `docs/tech-debt-closed.md`, `docs/reviews/resumption-history.md`,
+`docs/reviews/change-log-history.md` (the phase 0 and phase 1 change-log entries),
 per-chunk files (`<chunk>-inventory | plan | review | break-reverts | walk.md`) once their chunk is closed.
 Open chunks' plan and review files are uploaded while under review, then removed.

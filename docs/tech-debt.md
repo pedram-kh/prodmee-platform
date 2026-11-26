@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -55,7 +55,6 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-068 | Sícala cannot search the web | open | Phase 4, Content marketplace |
 | TD-071 | Only the dark theme is built | open | Pedram asks for the light theme |
 | TD-072 | No global search in the top bar | open | Pedram asks for it |
-| TD-074 | A sign-in check that does not finish signs the person out | open | CH-002, its own change with a short plan, after CH-001 is pushed (Claude, 2026-11-25) |
 | TD-075 | A tab that is open when Sícala changes its data shows the change only when opened again | open | User feedback, or the next Sícala chunk |
 
 ## Entry template
@@ -826,26 +825,6 @@ a ritual that was skipped, named.
   documents have their own lists.
 - Triggered by: Pedram asks for it.
 - Resolution: a Mode A chunk: what it searches, for which audience, the route, the top bar's box.
-- Owner: Claude Code
-- Status: open
-
-### TD-074 — A sign-in check that does not finish signs the person out
-- Where: `web/src/shared/auth/authStore.ts` `loadMe()`: any answer but 200 calls `forget()` (the
-  token removed). `web/src/api/http.ts` answers a request that never completes (a network error,
-  or the page left while it was in flight) with status 0.
-- What we accepted: 2026-11-25, found in CH-001 part 5's gate board (not caused by part 5). The
-  e2e test opened `/slate` and, before the board had loaded, opened a project: the browser aborted
-  the `/me` request of the first page, `loadMe()` saw status 0 and removed the token, and the next
-  page showed Sign in (trace in `web/test-results/runs/2026-11-25T10-14-04-530Z/`). A person who
-  leaves a page quickly, or whose network drops for a moment at that point, is signed out.
-- Risk: an unexpected sign-out (a new code by email); no data is lost or exposed.
-- Mitigation today: a 401 is the only answer meant to sign out (http.ts already handles it); the
-  test waits for the board before moving on.
-- Triggered by: Pedram's ruling (an auth behaviour change outside CH-001, CLAUDE.md §4). Claude,
-  2026-11-25 (Pedram's look prompt): not in CH-001; its own change, CH-002, with a short plan,
-  after CH-001 is pushed.
-- Resolution: `loadMe()` forgets the token on 401 only (and answers null without forgetting on
-  status 0 or 5xx, so the next page tries again), with a unit test in `authStore.spec.ts`.
 - Owner: Claude Code
 - Status: open
 

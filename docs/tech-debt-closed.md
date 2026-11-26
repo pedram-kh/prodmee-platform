@@ -2,6 +2,34 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-074 — A sign-in check that does not finish signs the person out
+- Where: `web/src/shared/auth/authStore.ts` `loadMe()`: any answer but 200 calls `forget()` (the
+  token removed). `web/src/api/http.ts` answers a request that never completes (a network error,
+  or the page left while it was in flight) with status 0.
+- What we accepted: 2026-11-25, found in CH-001 part 5's gate board (not caused by part 5). The
+  e2e test opened `/slate` and, before the board had loaded, opened a project: the browser aborted
+  the `/me` request of the first page, `loadMe()` saw status 0 and removed the token, and the next
+  page showed Sign in (trace in `web/test-results/runs/2026-11-25T10-14-04-530Z/`). A person who
+  leaves a page quickly, or whose network drops for a moment at that point, is signed out.
+- Risk: an unexpected sign-out (a new code by email); no data is lost or exposed.
+- Mitigation today: a 401 is the only answer meant to sign out (http.ts already handles it); the
+  test waits for the board before moving on.
+- Triggered by: Pedram's ruling (an auth behaviour change outside CH-001, CLAUDE.md §4). Claude,
+  2026-11-25 (Pedram's look prompt): not in CH-001; its own change, CH-002, with a short plan,
+  after CH-001 is pushed.
+- Resolution: `loadMe()` forgets the token on 401 only (and answers null without forgetting on
+  status 0 or 5xx, so the next page tries again), with a unit test in `authStore.spec.ts`.
+- Owner: Claude Code
+- Status: open
+- **Closed 2026-11-26, CH-002, `6eb4d65`:** `loadMe()` forgets the token on a 401 only; status 0
+  (a page left while `/me` was in flight, a dropped network) and a 5xx keep it and answer null, and
+  the next navigation checks again. The router guard reads "signed in" from the stored token, so a
+  check with no answer never sends the person to Sign in and never loops. Tests: `authStore.spec.ts`
+  (200, 401, 0, 503, 500), `router.spec.ts` (0 and 503 stay signed in; 401 goes to Sign in), e2e
+  `session.spec.ts` (leaving a page with `/me` in flight, a dropped and a 503 check). The wait in
+  `slate-tabs.spec.ts` that worked around it is removed. With the old `loadMe()` restored, the unit
+  tests and the e2e test fail (`CH-002-003-break-reverts.md`).
+
 ### TD-073 — On a phone, the project page's actions overlap the bell
 - Where: the top bar on a phone (`web/src/shared/layout/AppShell.vue` header, `PmPageHeader.vue`
   actions), the project page for someone who can archive (owner or admin).
