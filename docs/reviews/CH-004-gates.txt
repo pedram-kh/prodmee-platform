@@ -1,0 +1,1528 @@
+branch chunk/ch-002-003-signout-showcase at 31a36a4 + api/composer.lock (uncommitted)
+Thu Nov 26 22:43:37 UTC 2026
+$ cd api && composer audit --no-dev --abandoned=report
+exit=0
+$ cd api && composer test
+exit=0
+$ cd api && composer analyse
+exit=0
+$ cd api && composer format:check
+exit=0
+$ scripts/check-contract.sh
+exit=0
+$ docker build -t prodmee-api:local api/
+exit=0
+$ scripts/smoke-image.sh prodmee-api:local
+exit=0
+
+===== full output
+No security vulnerability advisories found.
+
+   INFO  Configuration cache cleared successfully.  
+
+
+   PASS  Tests\ArchTest
+  ✓ no debug calls in app                                                0.72s  
+  ✓ a domain uses another domain only through its Services               0.01s  
+  ✓ migrations contain no row writes
+
+   PASS  Tests\Feature\Activity\EventsTest
+  ✓ signing in records auth.signed_in; a wrong code records auth.sign_i… 0.99s  
+  ✓ every refused sign-in leaves its record in the database after the 4… 0.06s  
+  ✓ the fifth wrong code records auth.locked                             0.05s  
+  ✓ signing out, disabling an account, creating a company each record t… 0.07s  
+  ✓ settings changes record the changed fields only; logo set and remov… 6.64s  
+  ✓ invite, resend, revoke and accept are recorded with the right actor  0.12s  
+  ✓ role changes record from and to; disable and enable are recorded     0.10s  
+  ✓ if the record cannot be written, the change itself rolls back (acti… 0.05s  
+  ✓ a refused change under the last-owner guard records nothing          0.06s  
+  ✓ a profile save records profile.visibility_changed only when visibil… 0.06s  
+
+   PASS  Tests\Feature\Admin\AdminAccessTest
+  ✓ the admin area has routes, and every one is behind the platform-adm… 0.01s  
+  ✓ the admin area does not exist for anyone but a platform admin (404)… 0.08s  
+  ✓ the admin area does not exist for anyone but a platform admin (404)… 0.08s  
+  ✓ the admin area does not exist for anyone but a platform admin (404)… 0.07s  
+  ✓ the admin area does not exist for anyone but a platform admin (404)… 0.07s  
+  ✓ the admin area does not exist for anyone but a platform admin (404)… 0.07s  
+  ✓ a platform admin whose device has not passed the second factor reac… 0.08s  
+  ✓ a sensitive action needs a pass from the last 15 minutes (step-up)   0.04s  
+  ✓ a disabled platform admin is refused (401); a demoted one is refuse… 0.03s  
+
+   PASS  Tests\Feature\Admin\AdminActivityTest
+  ✓ platform activity lists admin actions newest first, naming the acto… 0.07s  
+
+   PASS  Tests\Feature\Admin\AdminArchTest
+  ✓ the X7 files are listed in tenancy.md and exist                      0.01s  
+  ✓ the console reads about companies, never into them (D3)              0.01s  
+  ✓ no console response carries content keys: no token, text, content,…  0.05s  
+
+   PASS  Tests\Feature\Admin\AdminCompaniesTest
+  ✓ companies are listed newest first with their active member count an… 0.04s  
+  ✓ a company is created with an existing owner, recorded on the platfo… 0.04s  
+  ✓ an owner with no account gets an invited account and can sign in by… 0.03s  
+  ✓ suspending cuts the members off at their next request, tells each o… 0.08s  
+  ✓ a company detail shows this month's usage by model and its flags, a… 0.03s  
+  ✓ a membership row of another status never counts as a member or an o… 0.03s  
+
+   PASS  Tests\Feature\Admin\AdminFlagsTest
+  ✓ every registered flag is listed with its global value or its compan… 0.03s  
+  ✓ a global flag switch reads back and is recorded on the platform      0.03s  
+  ✓ a company flag switch needs the company, reads back, and is recorde… 0.04s  
+  ✓ a console switch of a company's Sícala shows in that company's stat… 0.06s  
+  ✓ a company flag lists every company with its value, the same value i… 0.04s  
+
+   PASS  Tests\Feature\Admin\AdminUsersTest
+  ✓ accounts are listed newest first with their number of companies, an… 0.05s  
+  ✓ a user's companies are listed with owned companies first             0.03s  
+  ✓ a user's companies say which ones block disabling the account: thos… 0.03s  
+  ✓ disabling signs the account out everywhere and is recorded on the a… 0.05s  
+  ✓ disabling your own account is refused                                0.02s  
+  ✓ the last active platform admin cannot be disabled (defence in depth… 0.03s  
+  ✓ the last active owner of a company cannot be disabled; the console…  0.05s  
+
+   PASS  Tests\Feature\Admin\PlatformUsageTest
+  ✓ usage per company and model for a month matches the rows; own-key s… 0.03s  
+
+   PASS  Tests\Feature\Admin\SecondFactorTest
+  ✓ enrolment works only while an operator has opened it, and the secre… 0.05s  
+  ✓ an expired enrolment window is closed                                0.02s  
+  ✓ user:create --platform-admin opens enrolment; --dry-run writes noth… 0.02s  
+  ✓ a pass is bound to the token that entered the code: another device…  0.03s  
+  ✓ a pass lasts 12 hours (P2)                                           0.03s  
+  ✓ a code is accepted once: replay is refused, even within its 30 seco… 0.03s  
+  ✓ replay is one SQL condition: a row whose last step is the current o… 0.03s  
+  ✓ one step of tolerance each side, and no more                         0.03s  
+  ✓ five wrong codes lock the second factor for 15 minutes; a right cod… 0.06s  
+  ✓ the attempt limit is one SQL statement: a row already at four failu… 0.02s  
+  ✓ the lockout is one SQL condition: a row locked in the database refu… 0.02s  
+  ✓ a recovery code works once, and counts as an attempt (C1, P7)        0.05s  
+  ✓ the reset command removes the factor, signs out everywhere and open… 0.03s  
+  ✓ no secret, code or recovery code reaches the logs or the activity r… 0.05s  
+
+   PASS  Tests\Feature\Admin\TotpTest
+  ✓ the RFC 6238 test vectors (SHA-1) pass with (59, '94287082')         0.01s  
+  ✓ the RFC 6238 test vectors (SHA-1) pass with (1111111109, '07081804'… 0.01s  
+  ✓ the RFC 6238 test vectors (SHA-1) pass with (1111111111, '14050471'… 0.01s  
+  ✓ the RFC 6238 test vectors (SHA-1) pass with (1234567890, '89005924'… 0.01s  
+  ✓ the RFC 6238 test vectors (SHA-1) pass with (2000000000, '69279037'… 0.01s  
+  ✓ the RFC 6238 test vectors (SHA-1) pass with (20000000000, '65353130… 0.01s  
+  ✓ base32 round-trips any bytes, and a new secret is 160 bits           0.01s  
+  ✓ one time step of tolerance each side, and no more (C1)               0.01s  
+  ✓ anything but six digits is refused before any comparison with ('')   0.01s  
+  ✓ anything but six digits is refused before any comparison with ('123… 0.01s  
+  ✓ anything but six digits is refused before any comparison with ('123… 0.01s  
+  ✓ anything but six digits is refused before any comparison with ('abc… 0.01s  
+  ✓ anything but six digits is refused before any comparison with ('12…  0.01s  
+  ✓ anything but six digits is refused before any comparison with ('١٢٣… 0.01s  
+  ✓ the comparison is constant-time: the code is compared with hash_equ… 0.01s  
+  ✓ the otpauth URI names Prodmee, SHA1, 6 digits and 30 seconds         0.01s  
+
+   PASS  Tests\Feature\Concurrency\ConcurrentPartnerWriteTest
+  ✓ the owner removes the partner while its write waits: the write is r… 1.36s  
+  ✓ the owner narrows edit to read while a checklist tick waits: the ti… 1.41s  
+
+   PASS  Tests\Feature\Concurrency\ConcurrentStageMoveTest
+  ✓ two moves of one card from the same stage at once: the first wins,…  1.35s  
+  ✓ a move waiting on the row lock goes through when the stage it saw i… 1.34s  
+
+   PASS  Tests\Feature\Concurrency\OwnerLockTest
+  ✓ two connections changing owners at once are serialised by the compa… 2.29s  
+  ✓ leaving waits for the company row lock: the last-owner check is nev… 2.26s  
+
+   PASS  Tests\Feature\Coproduction\CoproductionSchemaTest
+  ✓ a partner people row must point at a partnership of its own company… 0.03s  
+  ✓ one open partnership per project and partner; never with itself; ac… 0.03s  
+  ✓ a partnership points at a project of its owner company (23503)       0.02s  
+
+   PASS  Tests\Feature\Coproduction\PartnerCodesTest
+  ✓ owners and admins make, see and rotate the code; the old one stops…  0.04s  
+  ✓ owners and admins make, see and rotate the code; the old one stops…  0.04s  
+  ✓ members and externals cannot see or rotate the code with ('member')  0.02s  
+  ✓ members and externals cannot see or rotate the code with ('external… 0.02s  
+  ✓ a code is 12 letters of the alphabet; anything else matches nothing… 0.01s  
+  ✓ a code is 12 letters of the alphabet; anything else matches nothing… 0.01s  
+  ✓ a code is 12 letters of the alphabet; anything else matches nothing… 0.01s  
+  ✓ a code is 12 letters of the alphabet; anything else matches nothing… 0.01s  
+  ✓ a code is 12 letters of the alphabet; anything else matches nothing… 0.01s  
+
+   PASS  Tests\Feature\Coproduction\PartnerPeopleTest
+  ✓ the partner's owners and admins put a member on the shared project;… 0.07s  
+  ✓ the partner's owners and admins put a member on the shared project;… 0.07s  
+  ✓ a partner member cannot manage the partner's people; an external of… 0.05s  
+  ✓ removing a partner person ends their access; a partner member who l… 0.09s  
+  ✓ C5: adding a partner person waits for an archived project to be res… 0.04s  
+
+   PASS  Tests\Feature\Coproduction\PartnerReadsTest
+  ✓ the partner sees a shared project on its board with the owner's nam… 0.07s  
+  ✓ partner_read: creative fields, links, checklist, budget, people; ne… 0.06s  
+  ✓ partner_edit reads the comments (D11)                                0.05s  
+  ✓ a partner member sees a shared project only when the partner put th… 0.09s  
+  ✓ nothing is shared before acceptance, after a decline, a removal or…  0.05s  
+  ✓ nothing is shared before acceptance, after a decline, a removal or…  0.05s  
+  ✓ nothing is shared before acceptance, after a decline, a removal or…  0.05s  
+  ✓ a third company sees nothing of a shared project                     0.05s  
+  ✓ C8: a suspended owner's shared project leaves the partner's board a… 0.06s  
+  ✓ C5: an archived shared project is read-only for the partner and lis… 0.07s  
+  ✓ filters: coprod yes and no; origin ignores shared rows; the people…  0.15s  
+  ✓ walk G1: the people list names its companies, the owner first; each… 0.08s  
+  ✓ walk G1: a project with no partner lists one company                 0.04s  
+
+   PASS  Tests\Feature\Coproduction\PartnerSetterTest
+  ✓ asPartner enters the owner company as "partner", keeps the person,…  0.02s  
+  ✓ asPartner refuses nesting, runAs inside it, and a start outside the… 0.03s  
+  ✓ inside S7 only the granted project is visible, its audience comes f… 0.03s  
+  ✓ PartnerAccess grants: owners and admins of the partner all, members… 0.04s  
+  ✓ PartnerAccess grants only active partnerships of an active owner co… 0.02s  
+  ✓ PartnerAccess grants only active partnerships of an active owner co… 0.02s  
+  ✓ PartnerAccess grants only active partnerships of an active owner co… 0.02s  
+  ✓ PartnerAccess grants only active partnerships of an active owner co… 0.02s  
+  ✓ PartnerAccess grants only active partnerships of an active owner co… 0.02s  
+  ✓ the grant re-read (C2) sees a removal and a narrowed access          0.03s  
+  ✓ the Tenancy policies refuse an unknown role instead of failing (C1:… 0.02s  
+  ✓ review R6: as_company_id is written only inside S7, and only as the… 0.03s  
+
+   PASS  Tests\Feature\Coproduction\PartnerWritesTest
+  ✓ a partner with edit changes fields, recorded in the owner's log wit… 0.04s  
+  ✓ C10: a partner's update with notes or origin is 422 and writes noth… 0.03s  
+  ✓ C10: a partner's update with notes or origin is 422 and writes noth… 0.03s  
+  ✓ C10: a partner's update with notes or origin is 422 and writes noth… 0.03s  
+  ✓ a partner with edit ticks the checklist, adds and removes links, co… 0.12s  
+  ✓ a read-only partner cannot write: every write route is 403 and noth… 0.06s  
+  ✓ C1: a partner owner with edit cannot archive, restore, manage peopl… 0.07s  
+  ✓ C5: every partner write on an archived shared project is 409 projec… 0.05s  
+  ✓ a third company cannot write to a shared project (404)               0.03s  
+  ✓ G2: a partner's write is in both logs: the owner's with the partner… 0.07s  
+  ✓ G2: once the partnership has ended, or the owner is suspended, the…  0.05s  
+  ✓ G2: once the partnership has ended, or the owner is suspended, the…  0.05s  
+  ✓ G2: a refused write (read grant) is in neither log; a third company… 0.06s  
+  ✓ G2: a partnership id in another company's log resolves no title (X5… 0.06s  
+
+   PASS  Tests\Feature\Coproduction\PartnershipsTest
+  ✓ an owner or admin invites by code: one invited row, unnamed (P6), b… 0.06s  
+  ✓ an owner or admin invites by code: one invited row, unnamed (P6), b… 0.06s  
+  ✓ an unknown code, or the company's own, is 422 code_not_recognised:…  0.03s  
+  ✓ an unknown code, or the company's own, is 422 code_not_recognised:…  0.03s  
+  ✓ 10 code attempts an hour per company, valid or not; the 11th is 429… 0.09s  
+  ✓ only the owner company's owners and admins manage partners; an open… 0.07s  
+  ✓ C9: a pending invitation shows the partner exactly the inviting com… 0.07s  
+  ✓ the partner's owners and admins accept (D7 b); its members cannot;…  0.07s  
+  ✓ the partner's owners and admins accept (D7 b); its members cannot;…  0.06s  
+  ✓ the partner's owners and admins accept (D7 b); its members cannot;…  0.03s  
+  ✓ declining shares nothing; the owner sees "declined" without the nam… 0.05s  
+  ✓ C5: an invitation to an archived project waits for a restore; decli… 0.05s  
+  ✓ C8: a suspended owner company's invitations are not shown and canno… 0.04s  
+  ✓ the owner changes the access and removes a partner; the partner is…  0.06s  
+  ✓ the partner's owners and admins leave; its members cannot; the owne… 0.05s  
+  ✓ the partner's owners and admins leave; its members cannot; the owne… 0.05s  
+  ✓ the partner's owners and admins leave; its members cannot; the owne… 0.03s  
+  ✓ C5, P20: archiving and restoring a shared project keeps the partner… 0.06s  
+
+   PASS  Tests\Feature\CorsTest
+  ✓ CORS allows the configured web origin                                0.01s  
+  ✓ CORS refuses an origin that is not configured                        0.01s  
+
+   PASS  Tests\Feature\Depth\AudienceAllowlistTest
+  ✓ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+  ✓ it gives an unknown audience nothing: no document, money, shortlist… 0.02s  
+  ✓ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+  ✓ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+  ✓ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+  ✓ it gives an unknown audience nothing: no document, money, shortlist… 0.01s  
+  ✓ it hides a made-up new collection from every audience until it is l… 0.01s  
+  ✓ it keeps the rulings: internal and partners see every collection, a… 0.01s  
+
+   PASS  Tests\Feature\Depth\BudgetTest
+  ✓ D-B1, QB2: the company and both partners read the plan; an external… 0.11s  
+  ✓ QB2 = B: only the owner company's people on the project write; both… 0.10s  
+  ✓ DB-3: minor units with the exponent (CLP 0); totals from the databa… 0.09s  
+  ✓ DB-3: amounts are whole minor units and never negative               0.07s  
+  ✓ DB-2: a linked department counts its pre-production list's live cos… 0.09s  
+  ✓ QB11: the eleven standard departments, the four linked ones linked;… 0.11s  
+  ✓ the standard departments are named in the person's language          0.08s  
+  ✓ removing a department removes its lines and nothing else (soft); a…  0.11s  
+  ✓ a line is edited in part; the activity row names the kind of change… 0.08s  
+  ✓ DB-13: every budget write on an archived project is 409; reading st… 0.07s  
+  ✓ limits: 50 departments a plan                                        0.07s  
+
+   PASS  Tests\Feature\Depth\DepthSchemaTest
+  ✓ a budget plan, department and line belong to a project of their own… 0.04s  
+  ✓ a shortlist name and a pre-production item: own company, codes, nev… 0.03s  
+  ✓ a distribution contact: own company; a repeated email on one projec… 0.03s  
+  ✓ documents take the eight new collections; one pinned live document…  0.04s  
+
+   PASS  Tests\Feature\Depth\DistributionTest
+  ✓ DB-7 = A: the owner company's people on the project read and write;… 0.13s  
+  ✓ DB-8 = A: an email is optional, valid, unique per project ignoring…  0.11s  
+  ✓ D-B4, DB-5: notify returns a group's addresses only, capped, record… 0.10s  
+  ✓ DB-13: list writes on an archived project are 409                    0.07s  
+
+   PASS  Tests\Feature\Depth\PreproTest
+  ✓ QB3 = B: everyone on the project reads the lists; an external sees…  0.10s  
+  ✓ C4: a partner with edit adds and renames items but never sets or ch… 0.11s  
+  ✓ a read partner and an external never write (403); a partner removes… 0.11s  
+  ✓ lists in order (cast, crew, locations, equipment); an unknown list…  0.12s  
+  ✓ DB-12, DB-13: activity names the list and the change, never the nam… 0.08s  
+  ✓ QB3 = B, DB-9: the four folders in the prepro section; an external…  0.35s  
+
+   PASS  Tests\Feature\Depth\ProductionTest
+  ✓ QB4 = B: dailies newest first; the newest shooting plan is current…  0.56s  
+  ✓ QB5 = C: production documents are removed by the owner company's ow… 0.30s  
+  ✓ dailies have their own limit (200 by default)                        0.33s  
+
+   PASS  Tests\Feature\Depth\ShortlistTest
+  ✓ QB1 = B: the company and both partners read the shortlist; an exter… 0.10s  
+  ✓ a member and a partner with edit add names (the partner through S7,… 0.08s  
+  ✓ QB12 = B: the status is picked from five; anything else is 422; the… 0.07s  
+  ✓ a partner with edit changes any name but removes only what its own…  0.11s  
+  ✓ a name of another project is 404; removal is soft and removes only…  0.07s  
+  ✓ DB-12: activity names the category and the kind of change, never a…  0.08s  
+  ✓ DB-13: every shortlist write on an archived project is 409; reading… 0.06s  
+
+   PASS  Tests\Feature\Depth\VideoTest
+  ✓ D-B6: a video goes up in parts, is checked, and plays for the compa… 0.17s  
+  ✓ resume: the parts received are listed; a complete with a part missi… 0.15s  
+  ✓ the first bytes decide: a renamed file that is not MP4 or MOV is re… 0.12s  
+  ✓ who uploads: internal people and a partner with edit; a read partne… 0.09s  
+  ✓ C5, TD-059: the quota counts pending, ready and deleted-not-pruned…  0.10s  
+  ✓ D-B6: a platform admin sets a company's quota (gigabytes, or null f… 0.09s  
+  ✓ TD-027: files:prune aborts a multipart upload never completed after… 1.10s  
+  ✓ DB-6: viewing links in post and delivery, for the company and its p… 0.21s  
+
+   PASS  Tests\Feature\Documents\AutofillTest
+  ✓ a run reads the pitch deck first, asks only for the empty fields, a… 0.28s  
+  ✓ C1: at most three documents are read; the others are listed as skip… 0.43s  
+  ✓ X2: Pedram's re-walk set (a PPTX deck, a script PDF, two DOCX, a bi… 0.40s  
+  ✓ X3: the prompt forbids the same text in two fields and asks for emp… 0.25s  
+  ✓ C3: a member on the project may run it; a member not on it, a partn… 0.30s  
+  ✓ C6: a run is readable only by the person who started it, for that p… 0.26s  
+  ✓ the cap reached, Sícala off or an archived project refuse a run bef… 0.26s  
+  ✓ a failed call is reported, never retried                             0.25s  
+
+   PASS  Tests\Feature\Documents\CoverFromPageTest
+  ✓ thumbnails: the first ask starts the rendering; then each page's pi… 0.23s  
+  ✓ a page becomes the cover through the image pipeline (WebP variants)… 0.23s  
+  ✓ refused: a page the PDF has not, a password-protected PDF; an exter… 0.21s  
+  ✓ set_project_cover: the card names the project, the document and the… 0.26s  
+
+   PASS  Tests\Feature\Documents\DocumentBlocksTest
+  ✓ 24 MB in total is sent; one byte more is skipped; a smaller documen… 0.09s  
+  ✓ X5: 120 PDF pages are sent, 121 are not and say so (pages and the l… 0.11s  
+  ✓ an image of 8,000 px and 7.5 MB is sent; one more pixel or byte is…  0.05s  
+  ✓ five documents a turn: the sixth is "over_block_limit", not a size…  0.13s  
+  ✓ X4: a CSV of 400,000 characters is sent whole; a longer one is sent… 0.11s  
+  ✓ C5: every sent document is preceded by "Attached document: <name>"; Keyno… 0.12s  
+  ✓ W1: Word, PowerPoint and Excel are sent as text blocks after "Attac<name>… 0.10s  
+  ✓ X4: a Word file over 400,000 characters is sent cut; the turn holds… 0.21s  
+
+   PASS  Tests\Feature\Documents\DocumentsSchemaTest
+  ✓ company files take the new collections and long Office types; any o… 0.03s  
+  ✓ a document link points at a project and a file of its own company (… 0.03s  
+  ✓ the collection is a code, and the adding partner is never the owner… 0.02s  
+  ✓ a cover is a file of the project's own company (23503)               0.02s  
+
+   PASS  Tests\Feature\Documents\OfficeTextTest
+  ✓ a Word file: the body's paragraphs, tabs and breaks; headers, comme… 0.01s  
+  ✓ a presentation: every slide in the presentation's order (not the fi… 0.01s  
+  ✓ a workbook: every sheet in order, named, its rows tab-separated thr… 0.01s  
+  ✓ X4: only the first characters up to the cap are kept; the rest is c… 0.02s  
+  ✓ a compression bomb is refused at the per-part cap, and many parts a… 0.04s  
+  ✓ a part whose header understates its size is refused (it does not in… 0.01s  
+  ✓ XXE and billion laughs: a part carrying a DTD is refused; nothing i… 0.01s  
+  ✓ XML nested deeper than 64 levels, malformed XML and too many sheets… 0.01s  
+  ✓ a file over the time limit is refused                                0.01s  
+  ✓ Keynote and any other type are not read; a Word file with no text p… 0.01s  
+
+   PASS  Tests\Feature\Documents\PdfReadingTest
+  ✓ a text PDF beyond 120 pages: every page counted by pdfinfo, the who… 0.10s  
+  ✓ pdfinfo counts the pages of an object-stream PDF, which P2-03's pat… 0.08s  
+  ✓ scanned and mixed: pages without text are told apart (200 character… 0.24s  
+  ✓ C7: a password-protected PDF is "protected", a damaged one "unreada… 0.12s  
+  ✓ the timeout stops a process that never answers: the PDF is "unreada… 1.03s  
+  ✓ an output over the cap is cut and refused: "too_long", no text kept  0.07s  
+  ✓ no shell: an argument is one word, never run; the environment holds… 0.03s  
+  ✓ only the three poppler tools can be run                              0.02s  
+
+   PASS  Tests\Feature\Documents\PdfRoutesTest
+  ✓ a PDF with text is read whole as text, past 120 pages; the Pitch de… 0.13s  
+  ✓ mixed names its pages without text; scanned and protected are not s… 0.24s  
+  ✓ Sícala and the person are told why a scanned or protected PDF was n… 0.26s  
+  ✓ QC10: the cost note is "large" over 30 pages or 50,000 characters,…  0.20s  
+  ✓ QC10: Haiku's long-prompt prices are used over 100,000 tokens        0.11s  
+  ✓ the panel's estimate route: the person's documents only, the not-re… 0.26s  
+  ✓ live-ai 12/2 (2026-11-24): what is sent for the two short live fixt… 0.31s  
+
+   PASS  Tests\Feature\Documents\ProjectCoverTest
+  ✓ an owner sets a cover: a 640 × 280 card strip and a hero within 1,6… 0.30s  
+  ✓ a partner with edit sets a cover (both logs) but cannot remove it;…  0.16s  
+  ✓ a third company gets 404; an archived project answers 409; a PDF is… 0.05s  
+  ✓ files:prune keeps the cover in use and removes a replaced one after… 0.15s  
+
+   PASS  Tests\Feature\Documents\ProjectDocumentsTest
+  ✓ an owner uploads a PDF into scripts: it is listed with its kind, pa… 0.14s  
+  ✓ W1: Word, PowerPoint, Excel, CSV, PDF and images are marked readabl… 0.02s  
+  ✓ each collection takes its own types: a DOCX on budget, a CSV on scr… 0.05s  
+  ✓ each collection takes its own types: a DOCX on budget, a CSV on scr… 0.04s  
+  ✓ each collection takes its own types: a DOCX on budget, a CSV on scr… 0.05s  
+  ✓ each collection takes its own types: a DOCX on budget, a CSV on scr… 0.04s  
+  ✓ each collection takes its own types: a DOCX on budget, a CSV on scr… 0.05s  
+  ✓ each collection takes its own types: a DOCX on budget, a CSV on scr… 0.04s  
+  ✓ each collection takes its own types: a DOCX on budget, a CSV on scr… 0.04s  
+  ✓ 20 documents per collection: the 21st is refused at request and at…  0.15s  
+  ✓ D6, D17: an external lists every collection but budget, and gets 40… 0.21s  
+  ✓ D7: a member on the project manages documents; a member not on it d… 0.14s  
+  ✓ D7, P16: a partner with edit uploads (the owner's row, its company…  0.41s  
+  ✓ a third company gets 404 on the list, a URL, an upload, a confirm a… 0.17s  
+  ✓ C5: an archived project answers 409 on upload, relabel and remove,…  0.16s  
+  ✓ relabel and move up and down inside a collection are recorded        0.33s  
+  ✓ a file the worker refuses is taken off the list, and its upload say… 0.09s  
+  ✓ D14: removal is soft; files:prune deletes the object after 30 days,… 0.24s  
+
+   PASS  Tests\Feature\Documents\SicalaDocumentsTest
+  ✓ an owner discusses a PDF and an image: blocks are built at send, th… 0.30s  
+  ✓ C2: with more references than one turn may carry, the most recently… 0.82s  
+  ✓ C1: documents of this message over the budget are not sent, and the… 0.27s  
+  ✓ X4, X5: a long text document is sent in part and both Sícala and th… 0.22s  
+  ✓ D6, D17: an external cannot attach a budget spreadsheet (422, the c… 0.26s  
+  ✓ a removed document is no longer sent; a third company cannot attach… 0.23s  
+  ✓ C4: a partner's turn reading a shared document is recorded and capp… 0.21s  
+  ✓ auto-fill's request passes the Messages API rules too                0.19s  
+
+   PASS  Tests\Feature\Documents\TranscriptionTest
+  ✓ the estimate first: pages, the cost, what is left of the cap; nothi… 0.15s  
+  ✓ two batches of 12 and 1 pages, one usage row each naming the docume… 0.32s  
+  ✓ refused over what is left of the month's cap: nothing starts         0.17s  
+  ✓ a failed batch stops it where it is; starting again resumes at the…  0.35s  
+  ✓ only the owner company: a partner with edit and an external get no…  0.17s  
+  ✓ L4 (live-ai run 2, Pedram's ruling): a low-text PDF in Pitch deck s… 0.25s  
+
+   PASS  Tests\Feature\ErrorEnvelopeTest
+  ✓ API errors use the error envelope with dataset "401 unauthenticated… 0.02s  
+  ✓ API errors use the error envelope with dataset "403 forbidden"       0.01s  
+  ✓ API errors use the error envelope with dataset "404 not_found"       0.01s  
+  ✓ API errors use the error envelope with dataset "405 method_not_allo… 0.01s  
+  ✓ API errors use the error envelope with dataset "422 validation_fail… 0.01s  
+  ✓ API errors use the error envelope with dataset "422 domain error"    0.01s  
+  ✓ API errors use the error envelope with dataset "429 rate_limited"    0.01s  
+  ✓ API errors use the error envelope with dataset "500 server_error"    0.01s  
+  ✓ validation errors list the invalid fields                            0.01s  
+  ✓ a rate-limited answer carries Retry-After                            0.01s  
+  ✓ a server error never exposes its details                             0.01s  
+  ✓ error messages follow Accept-Language                                0.01s  
+
+   PASS  Tests\Feature\HealthTest
+  ✓ health reports ok for every check when all services are up           0.02s  
+  ✓ health reports the database as failing when the database is unreach… 0.01s  
+  ✓ health reports redis as failing when redis is unreachable            0.02s  
+  ✓ health reports storage as failing when the bucket does not exist     0.02s  
+  ✓ health returns 503 when any check is failing with ('database')       0.01s  
+  ✓ health returns 503 when any check is failing with ('redis')          0.02s  
+  ✓ health returns 503 when any check is failing with ('storage')        0.02s  
+  ✓ health never leaks exception messages or hosts                       0.01s  
+  ✓ health is reachable without authentication                           0.02s  
+
+   PASS  Tests\Feature\HealthTimeoutTest
+  ✓ health reports the database as failing within the connect timeout w… 3.02s  
+  ✓ health reports redis as failing within the connect timeout when the… 2.04s  
+
+   PASS  Tests\Feature\Identity\DevicesTest
+  ✓ the device label is the browser and system family, and nothing else… 0.02s  
+  ✓ the device label is the browser and system family, and nothing else… 0.02s  
+  ✓ the device label is the browser and system family, and nothing else… 0.01s  
+  ✓ the device label is the browser and system family, and nothing else… 0.01s  
+  ✓ the device label is the browser and system family, and nothing else… 0.01s  
+  ✓ the device label is the browser and system family, and nothing else… 0.01s  
+  ✓ signing in records the device label on the token, never the raw Use… 0.04s  
+  ✓ behind a trusted proxy, the country comes from the edge header       0.03s  
+  ✓ a person lists their own devices, newest first, with the current on… 0.06s  
+  ✓ a person signs one device out; it is refused at once; another perso… 0.06s  
+  ✓ signing out everywhere else keeps only the current device            0.05s  
+  ✓ sign-in history shows where while the device is signed in, and noth… 0.04s  
+
+   PASS  Tests\Feature\Identity\LoginTest
+  ✓ the right code returns a bearer token and the user                   0.03s  
+  ✓ the first login activates an invited user and sets email_verified_a… 0.03s  
+  ✓ an expired code is rejected                                          0.03s  
+  ✓ a used code cannot be used again                                     0.03s  
+  ✓ a wrong code counts an attempt                                       0.02s  
+  ✓ the sixth attempt is rejected even with the right code               0.04s  
+  ✓ the fifth attempt with the right code still works                    0.04s  
+  ✓ another user's code is rejected                                      0.02s  
+  ✓ a disabled user cannot sign in with a code issued before being disa… 0.02s  
+  ✓ an unknown email gets the same failure as a wrong code               0.02s  
+  ✓ the eleventh verify in a minute from one IP is rate limited          0.04s  
+  ✓ a code can be consumed only once even when two verifies race         0.03s  
+  ✓ login events are logged without the code or the raw email            0.05s  
+  ✓ a code with five attempts used is refused even with the right code,… 0.03s  
+  ✓ the attempt limit is enforced by the database update, not by the va… 0.03s  
+
+   PASS  Tests\Feature\Identity\MeTest
+  ✓ me returns the signed-in user                                        0.02s  
+  ✓ me without a token answers 401 in the error envelope                 0.01s  
+  ✓ updating me changes name and locale                                  0.02s  
+  ✓ updating me rejects an unsupported locale with ('pt')                0.02s  
+  ✓ updating me rejects an unsupported locale with ('fr')                0.02s  
+  ✓ updating me rejects an unsupported locale with ('de')                0.02s  
+  ✓ updating me rejects an unsupported locale with ('')                  0.02s  
+  ✓ updating me cannot change email, status or platform role with ('ema… 0.02s  
+  ✓ updating me cannot change email, status or platform role with ('sta… 0.02s  
+  ✓ updating me cannot change email, status or platform role with ('pla… 0.02s  
+  ✓ updating me cannot change email, status or platform role with ('pla… 0.02s  
+
+   PASS  Tests\Feature\Identity\ProfileTest
+  ✓ GET me/profile without a profile returns a default and writes no ro… 0.04s  
+  ✓ PUT me/profile saves the whole document and returns it               0.06s  
+  ✓ saving replaces only my own roles, locations and credits             0.07s  
+  ✓ every limit is enforced with dataset "no name"                       0.03s  
+  ✓ every limit is enforced with dataset "name too long"                 0.02s  
+  ✓ every limit is enforced with dataset "headline too long"             0.03s  
+  ✓ every limit is enforced with dataset "bio too long"                  0.02s  
+  ✓ every limit is enforced with dataset "availability too long"         0.03s  
+  ✓ every limit is enforced with dataset "seven languages"               0.02s  
+  ✓ every limit is enforced with dataset "unknown language"              0.02s  
+  ✓ every limit is enforced with dataset "duplicate language"            0.03s  
+  ✓ every limit is enforced with dataset "twenty-one skills"             0.02s  
+  ✓ every limit is enforced with dataset "skill too long"                0.03s  
+  ✓ every limit is enforced with dataset "duplicate skill, other case"   0.02s  
+  ✓ every limit is enforced with dataset "six roles"                     0.03s  
+  ✓ every limit is enforced with dataset "empty role"                    0.02s  
+  ✓ every limit is enforced with dataset "role too long"                 0.02s  
+  ✓ every limit is enforced with dataset "four locations"                0.03s  
+  ✓ every limit is enforced with dataset "unknown country"               0.02s  
+  ✓ every limit is enforced with dataset "city too long"                 0.03s  
+  ✓ every limit is enforced with dataset "fifty-one credits"             0.04s  
+  ✓ every limit is enforced with dataset "credit without title"          0.03s  
+  ✓ every limit is enforced with dataset "credit year too early"         0.02s  
+  ✓ every limit is enforced with dataset "credit year too late"          0.02s  
+  ✓ every limit is enforced with dataset "unknown link key"              0.03s  
+  ✓ every limit is enforced with dataset "visibility unknown"            0.02s  
+  ✓ source and verified cannot be set by the client                      0.03s  
+  ✓ links must be https and on their own host with dataset "imdb on imd… 0.04s  
+  ✓ links must be https and on their own host with dataset "imdb over h… 0.03s  
+  ✓ links must be https and on their own host with dataset "imdb on ano… 0.02s  
+  ✓ links must be https and on their own host with dataset "linkedin su… 0.03s  
+  ✓ links must be https and on their own host with dataset "instagram j… 0.03s  
+  ✓ links must be https and on their own host with dataset "website any… 0.04s  
+  ✓ links must be https and on their own host with dataset "website ove… 0.03s  
+  ✓ field messages are localised                                         0.03s  
+  ✓ a public profile is visible to any signed-in user; private and conn… 0.09s  
+  ✓ connections cannot be chosen yet                                     0.02s  
+  ✓ an unauthenticated request is 401 with ('GET', '/api/v1/me/profile'… 0.02s  
+  ✓ an unauthenticated request is 401 with ('PUT', '/api/v1/me/profile'… 0.02s  
+  ✓ an unauthenticated request is 401 with ('POST', '/api/v1/me/profile… 0.02s  
+  ✓ an unauthenticated request is 401 with ('DELETE', '/api/v1/me/profi… 0.01s  
+  ✓ an unauthenticated request is 401 with ('GET', '/api/v1/profiles/01… 0.02s  
+  ✓ an upload request is refused for a type outside the collection, a s… 0.02s  
+  ✓ an upload request is refused for a type outside the collection, a s… 0.03s  
+  ✓ an upload request is refused for a type outside the collection, a s… 0.02s  
+  ✓ an upload request is refused for a type outside the collection, a s… 0.02s  
+  ✓ an upload request is refused for a type outside the collection, a s… 0.03s  
+  ✓ a photo upload becomes the profile photo, creating the profile from… 0.06s  
+  ✓ a ready photo replaces the previous one, which is soft-deleted (row… 0.10s  
+  ✓ a rejected photo answers its reason and leaves the profile unchange… 0.04s  
+
+   PASS  Tests\Feature\Identity\RequestLoginCodeTest
+  ✓ requesting a code answers 202 with the same body for a known, an un… 0.02s  
+  ✓ requesting a code runs no database query and dispatches exactly one… 0.01s  
+  ✓ requesting a code runs no database query and dispatches exactly one… 0.02s  
+  ✓ requesting a code runs no database query and dispatches exactly one… 0.01s  
+  ✓ requesting a code rejects a malformed email with validation_failed…  0.02s  
+  ✓ requesting a code rejects a malformed email with validation_failed…  0.01s  
+  ✓ requesting a code rejects a malformed email with validation_failed…  0.01s  
+  ✓ requesting a code rejects a malformed email with validation_failed…  0.01s  
+  ✓ the seventh request in a minute from one IP is rate limited          0.02s  
+  ✓ the fourth request in ten minutes for one email is rate limited, al… 0.02s  
+  ✓ the fourth request in ten minutes for one email is rate limited, al… 0.02s  
+  ✓ the per-email limit allows a request again after ten minutes         0.02s  
+
+   PASS  Tests\Feature\Identity\SendLoginCodeTest
+  ✓ the job stores a six-digit code as a hash and mails it to an active… 0.02s  
+  ✓ the job stores nothing and sends nothing for an unknown email        0.02s  
+  ✓ the job stores nothing and sends nothing for a disabled user         0.01s  
+  ✓ a new request deletes the earlier codes for that email               0.02s  
+  ✓ the login mail is rendered in English for an English user            0.01s  
+  ✓ the login mail is rendered in Spanish for a Spanish user             0.02s  
+  ✓ the code is never in the subject                                     0.01s  
+
+   PASS  Tests\Feature\Identity\TokenGuardTest
+  ✓ a malformed bearer token answers 401, not 500 with dataset "not a u… 0.01s  
+  ✓ a malformed bearer token answers 401, not 500 with dataset "uuid wi… 0.02s  
+  ✓ a malformed bearer token answers 401, not 500 with dataset "no pipe… 0.01s  
+  ✓ a malformed bearer token answers 401, not 500 with dataset "only a…  0.01s  
+  ✓ a malformed bearer token answers 401, not 500 with dataset "sql-loo… 0.01s  
+  ✓ a valid token is accepted and its id is a UUIDv7                     0.02s  
+  ✓ users are stored with a UUIDv7 key and a lowercased email            0.01s  
+  ✓ the database refuses an email that is not lowercase                  0.01s  
+
+   PASS  Tests\Feature\Identity\TokenTest
+  ✓ a token stops working after its lifetime                             0.02s  
+  ✓ a token without its own expiry is still capped at 30 days            0.01s  
+  ✓ a revoked token is refused                                           0.02s  
+  ✓ logout revokes only the current token                                0.02s  
+  ✓ disabling a user revokes all their tokens                            0.02s  
+  ✓ a token of a disabled user is refused even if it was not deleted     0.02s  
+
+   PASS  Tests\Feature\Identity\UserCommandsTest
+  ✓ user:create creates an invited user                                  0.02s  
+  ✓ user:create --platform-admin creates a platform admin                0.02s  
+  ✓ user:create --dry-run writes nothing                                 0.02s  
+  ✓ user:create refuses a duplicate email                                0.02s  
+  ✓ user:create refuses a malformed email with ('not-an-email')          0.01s  
+  ✓ user:create refuses a malformed email with ('')                      0.01s  
+  ✓ user:create refuses a malformed email with ('a@')                    0.01s  
+  ✓ user:create refuses a malformed email with ('@example.test')         0.01s  
+  ✓ user:disable disables the user and revokes their tokens              0.02s  
+  ✓ user:disable --dry-run writes nothing                                0.02s  
+  ✓ user:disable refuses an unknown email                                0.02s  
+
+   PASS  Tests\Feature\LiveTest
+  ✓ live answers 200 with status ok                                      0.01s  
+  ✓ live does not touch the database, redis or storage                   0.01s  
+
+   PASS  Tests\Feature\OpenApiTest
+  ✓ the committed OpenAPI spec matches the code                          1.26s  
+  ✓ health documents 200 and 503 with the report schema                  0.01s  
+  ✓ live documents 200 with status ok                                    0.01s  
+  ✓ the auth routes are documented with their errors in the envelope     0.01s  
+  ✓ health, live and the sign-in routes are public in the spec; the res… 0.01s  
+  ✓ company routes require the bearer token and X-Company, and document… 0.08s  
+  ✓ routes without X-Company do not declare the company scheme           0.01s  
+  ✓ invitation and member errors are documented with every code          0.02s  
+
+   PASS  Tests\Feature\Platform\ActivityArchTest
+  ✓ every activity table has the append-only triggers                    0.04s  
+  ✓ only the recorder and the read service use the activity models       0.02s  
+
+   PASS  Tests\Feature\Platform\ActivityTest
+  ✓ the database refuses UPDATE, DELETE and TRUNCATE on every activity…  0.04s  
+  ✓ activity models refuse update and delete before any SQL              0.01s  
+  ✓ the recorder refuses properties outside the event's rules with data… 0.01s  
+  ✓ the recorder refuses properties outside the event's rules with data… 0.01s  
+  ✓ the recorder refuses properties outside the event's rules with data… 0.01s  
+  ✓ the recorder refuses properties outside the event's rules with data… 0.01s  
+  ✓ the recorder refuses properties outside the event's rules with data… 0.01s  
+  ✓ an event goes only to its own table                                  0.02s  
+  ✓ a failed change records nothing; a committed change records exactly… 0.02s  
+  ✓ company activity is behind the company scope: another company's row… 0.02s  
+
+   PASS  Tests\Feature\Platform\DocumentFilesTest
+  ✓ every accepted type is checked and kept as uploaded at <key>/original, w… 0.10s  
+  ✓ every accepted type is checked and kept as uploaded at <key>/original, w… 0.05s  
+  ✓ every accepted type is checked and kept as uploaded at <key>/original, w… 0.05s  
+  ✓ every accepted type is checked and kept as uploaded at <key>/original, w… 0.05s  
+  ✓ every accepted type is checked and kept as uploaded at <key>/original, w… 0.05s  
+  ✓ every accepted type is checked and kept as uploaded at <key>/original, w… 0.05s  
+  ✓ every accepted type is checked and kept as uploaded at <key>/original, w… 0.05s  
+  ✓ every accepted type is checked and kept as uploaded at <key>/original, w… 0.05s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.04s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.04s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.04s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.04s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.05s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.04s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.05s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.04s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.04s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.04s  
+  ✓ a file renamed as another type is refused, at confirm by its first…  0.05s  
+  ✓ a refused upload tells the owning domain (onRejected), at confirm a… 0.05s  
+  ✓ C7: the ZIP reader refuses each crafted defect with dataset "encryp… 0.03s  
+  ✓ C7: the ZIP reader refuses each crafted defect with dataset "multi-… 0.02s  
+  ✓ C7: the ZIP reader refuses each crafted defect with dataset "ZIP64…  0.02s  
+  ✓ C7: the ZIP reader refuses each crafted defect with dataset "ZIP64…  0.03s  
+  ✓ C7: the ZIP reader refuses each crafted defect with dataset "direct… 0.02s  
+  ✓ C7: the ZIP reader refuses each crafted defect with dataset "count…  0.03s  
+  ✓ C7: the ZIP reader refuses each crafted defect with dataset "local…  0.02s  
+  ✓ C7: the ZIP reader refuses each crafted defect with dataset "bytes…  0.02s  
+  ✓ C7: the ZIP reader refuses each crafted defect with dataset "an ent… 0.03s  
+  ✓ C7: an archive over the size limit or with too many entries is refu… 0.02s  
+  ✓ the size limit is per type: an image over 20 MB is refused at the r… 0.03s  
+  ✓ a download URL carries the checked type, inline only for PDF and im… 0.11s  
+  ✓ facts are read in the current company only; documentsIn reads one n… 0.11s  
+  ✓ files:prune removes a removed document's original object after the…  0.11s  
+
+   PASS  Tests\Feature\Platform\FeatureFlagsTest
+  ✓ with mail.outbound off no invitation mail is sent, and the suppress… 0.06s  
+  ✓ with mail.outbound off a sign-in code is still sent, and the exempt… 0.02s  
+  ✓ with mail.outbound on, mail is sent                                  0.04s  
+  ✓ the default is on in local and off elsewhere                         0.02s  
+  ✓ if the flag cannot be read, non-exempt mail is not sent and the fai… 0.05s  
+  ✓ the sign-in exemption cannot be forged by a header, a subject or a…  0.05s  
+  ✓ feature:set reads back, records flag.changed, and --dry-run changes… 0.02s  
+  ✓ feature:set refuses an unknown flag, a bad state, --company on a gl… 0.02s  
+  ✓ every flag in code is in docs/feature-flags.md and the reverse       0.01s  
+  ✓ a worker sees a flag change between two jobs                         0.02s  
+
+   PASS  Tests\Feature\Platform\FilesTest
+  ✓ requesting an upload returns a policy bound to a server-built key w… 0.03s  
+  ✓ confirm rejects a missing object                                     0.03s  
+  ✓ confirm rejects an object larger than the collection allows          0.03s  
+  ✓ confirm rejects bytes that are not the declared type (HTML named pn… 0.04s  
+  ✓ confirm by another user is 404, and a second confirm is 409          0.05s  
+  ✓ processing writes lg and sm WebP variants, applies EXIF orientation… 0.05s  
+  ✓ a logo keeps its aspect ratio and is never upscaled                  0.06s  
+  ✓ processing rejects an undecodable image, an image over 40 MP and a…  0.04s  
+  ✓ processing rejects an undecodable image, an image over 40 MP and a…  0.04s  
+  ✓ processing rejects an undecodable image, an image over 40 MP and a…  0.05s  
+  ✓ image URLs are stable within a time window and change in the next    0.05s  
+  ✓ upload requests are rate-limited per user per collection             0.05s  
+  ✓ files:check-worker processes a generated image through the queue an… 0.30s  
+
+   PASS  Tests\Feature\Platform\NotificationsTest
+  ✓ accepting an invitation notifies the inviter, not the invitee        0.09s  
+  ✓ a role change, disable and enable notify the member, never the acto… 0.09s  
+  ✓ the notifier itself never notifies the person who acted, even when…  0.02s  
+  ✓ company:create notifies the new owner                                0.03s  
+  ✓ preferences turn in-app and email off per type; defaults apply with… 0.03s  
+  ✓ notification mail is in the recipient's language and queued on defa… 0.02s  
+  ✓ emailed_at is set only when the mail is really sent (mail.outbound)  0.03s  
+  ✓ unread count, list (newest first, cursor), mark read, mark all read… 0.06s  
+  ✓ notifications are created after commit only                          0.01s  
+  ✓ notifications:prune removes only read ones after 90 days and unread… 0.02s  
+
+   PASS  Tests\Feature\Platform\PersonalDataMapTest
+  ✓ every user-linked column is registered in the personal-data map      0.11s  
+
+   PASS  Tests\Feature\Platform\PruneFilesTest
+  ✓ files:prune --dry-run changes nothing                                0.07s  
+  ✓ files:prune removes objects past retention and sets purged_at, and…  0.08s  
+  ✓ files:prune respects --limit and leaves files inside their retentio… 0.05s  
+  ✓ files:prune runs company files inside each company only, and keeps…  0.06s  
+
+   PASS  Tests\Feature\Platform\SchedulerTest
+  ✓ the schedule runs the prune commands daily and the heartbeat every…  0.02s  
+  ✓ auth:prune removes only expired codes and tokens past retention; --… 0.03s  
+  ✓ a job that fails all its tries is kept in failed_jobs, and jobs:pru… 0.02s  
+  ✓ the Horizon dashboard does not exist, even locally                   0.01s  
+  ✓ jobs run on their queues: login code critical, invitation default,…  0.01s  
+  ✓ scheduler:heartbeat counts one run per minute and --show reports th… 0.01s  
+
+   PASS  Tests\Feature\Platform\ValidationMessagesTest
+  ✓ validation field messages follow Accept-Language in English and Spa… 0.02s  
+  ✓ validation messages in a company request are Spanish too             0.03s  
+  ✓ every rule used by a form request has an English and a Spanish mess… 0.02s  
+
+   PASS  Tests\Feature\PublicRoutesTest
+  ✓ every route requires authentication except the public allowlist      0.02s  
+
+   PASS  Tests\Feature\Sales\PublicLookupTest
+  ✓ a live link is found by its token in any company; its stored row ne… 0.02s  
+  ✓ revoked, expired, unknown or malformed tokens, and a suspended comp… 0.03s  
+  ✓ C2: a deleted showcase stops at once; a legacy-shaped token is acce… 0.02s  
+
+   PASS  Tests\Feature\Sales\PublicPagesTest
+  ✓ D-A1, DA-T10: the page has exactly the allowlisted keys; no stage,…  0.03s  
+  ✓ C1, QA5, DA-T9: documents only when shared, Pitch deck and Files on… 0.45s  
+  ✓ D-A4, QA10: unknown, malformed, revoked, expired, archived and susp… 0.05s  
+  ✓ C3: the page ignores a person's token and X-Company; it reads only…  0.03s  
+  ✓ S8: the page is read with no person and every write refused; the vi… 0.04s  
+  ✓ DA-T8: every public answer, a 404 and a 429 included, is no-store a… 0.03s  
+  ✓ DA-T7: the 61st request in a minute from one IP is 429; so is the 2… 0.20s  
+  ✓ D-A2: the token is never written to a log, even when a page fails    0.03s  
+  ✓ R3: the company block is exactly its name and its logo, with a logo… 0.03s  
+  ✓ R2: unavailable links (revoked, expired, archived project, suspende… 0.04s  
+  ✓ R2: a request refused by the miss limiter (429) counts no view       0.04s  
+  ✓ R2: a request refused by the per-minute limiter (the 61st) counts n… 0.26s  
+
+   PASS  Tests\Feature\Sales\PublicSetterTest
+  ✓ S8 enters the owner company as "public", with no person, and restor… 0.02s  
+  ✓ S8 reads the owner company's rows only                               0.02s  
+  ✓ every write is refused inside S8: create, save, update, increment,…  0.02s  
+  ✓ every write is refused inside S8: create, save, update, increment,…  0.02s  
+  ✓ every write is refused inside S8: create, save, update, increment,…  0.02s  
+  ✓ every write is refused inside S8: create, save, update, increment,…  0.02s  
+  ✓ every write is refused inside S8: create, save, update, increment,…  0.02s  
+  ✓ every write is refused inside S8: create, save, update, increment,…  0.02s  
+  ✓ every write is refused inside S8: create, save, update, increment,…  0.02s  
+  ✓ every write is refused inside S8: create, save, update, increment,…  0.02s  
+  ✓ nothing nests inside S8, and S8 cannot start inside S7               0.02s  
+
+   PASS  Tests\Feature\Sales\PublicShowcaseTest
+  ✓ D-A1: the showcase has exactly its keys; cards have exactly theirs;… 0.04s  
+  ✓ a project page only for a live project in the showcase; exact keys;… 0.04s  
+  ✓ C1, QA5: documents only when the showcase shares them; Pitch deck a… 0.28s  
+  ✓ D-A4: expired, deleted, all projects archived, or a suspended compa… 0.05s  
+  ✓ R3: the showcase's company block is exactly its name and its logo,…  0.04s  
+  ✓ R2: an unavailable showcase project page and both kinds of 429 coun… 0.31s  
+
+   PASS  Tests\Feature\Sales\SalesApiTest
+  ✓ QA2: owners see every pitch; a member only the pitches of projects…  0.07s  
+  ✓ D-A6: an external and a partner company get nothing of buyers or pi… 0.06s  
+  ✓ QA12: a pitch is created, its status moved (dated, logged from → to… 0.05s  
+  ✓ QA11: only owners and admins delete a buyer, and not while it has p… 0.07s  
+  ✓ DA-T12: a second buyer with the same platform name (any case) is re… 0.04s  
+  ✓ an archived project's pitches leave the board and cannot be changed… 0.04s  
+  ✓ the activity log names a buyer by its platform and a pitch as "proj… 0.06s  
+
+   PASS  Tests\Feature\Sales\SalesSchemaTest
+  ✓ a pitch joins a project and a buyer of its own company (23503); its… 0.03s  
+  ✓ one live buyer per platform name in a company, ignoring case; a del… 0.02s  
+  ✓ at most one live share link per project (23505); revoked ones are k… 0.02s  
+  ✓ C1: share links and showcases are created with documents off         0.02s  
+  ✓ a showcase holds only its own company's projects (23503), each once… 0.02s  
+
+   PASS  Tests\Feature\Sales\ShareLinksApiTest
+  ✓ QA4: owners, admins and members on the project share; a member not…  0.07s  
+  ✓ D-A6: a partner company, read or edit, cannot see or make a share l… 0.07s  
+  ✓ C1: a new link shares no documents unless asked; creating again ret… 0.04s  
+  ✓ QA7, QA9: the switch and the expiry change; a past expiry is refuse… 0.06s  
+  ✓ regenerate gives a new URL with the same settings, the old stops; r… 0.09s  
+  ✓ an archived project cannot be shared again (409); its link can stil… 0.05s  
+  ✓ DA-T13: created, regenerated and revoked are activity; the token is… 0.05s  
+
+   PASS  Tests\Feature\Sales\ShowcasesApiTest
+  ✓ C1: a new showcase shares no documents unless asked; the answer has… 0.04s  
+  ✓ DA-T14: a member sees only showcases whose projects they all see; o… 0.08s  
+  ✓ DA-T14: adding a project the person does not see, or of another com… 0.05s  
+  ✓ QA4, D-A6: externals and partner companies get nothing               0.06s  
+  ✓ an archived project cannot be added (409)                            0.03s  
+  ✓ C2: changing the projects removes only the dropped row and reorders… 0.07s  
+  ✓ a new link stops the old one at once; activity names the change, ne… 0.07s  
+
+   PASS  Tests\Feature\Sicala\AnthropicProviderTest
+  ✓ the adapter sends the wire format with the key header and both cach… 0.01s  
+  ✓ a tool call with no arguments goes back to the API with an empty ob… 0.02s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ provider errors become codes; a 4xx keeps the API's error type and…  0.01s  
+  ✓ a refusal stop reason becomes the refused code                       0.01s  
+
+   PASS  Tests\Feature\Sicala\ChatFilesTest
+  ✓ a file dropped into a conversation is checked and listed for its ow… 0.20s  
+  ✓ a message with fileIds sends the file to Sícala as an attached docu… 0.27s  
+  ✓ place_file into the person's project: a verified copy, ready at onc… 0.18s  
+  ✓ place_file refuses another conversation's file, a collection the ty… 0.20s  
+  ✓ a partner with edit files into the shared project through S7: the o… 0.24s  
+  ✓ sicala:prune removes a chat file never filed after 30 days; a filed… 0.28s  
+  ✓ the database refuses a chat-file link that points into another comp… 0.05s  
+  ✓ F1: a file attached with the request in the same message: the conte… 0.20s  
+  ✓ F1: a file attached two messages earlier is still listed (name and…  0.35s  
+  ✓ F1: a made-up file id (the file's name, as the real model sent, or…  0.22s  
+  ✓ L3 (live-ai run 2): the prompt says filesToFile is what can still b… 0.02s  
+  ✓ L3: a message with a project document and no chat file: the documen… 0.19s  
+
+   PASS  Tests\Feature\Sicala\ConversationsTest
+  ✓ a personal conversation streams the reply, writes a title from the…  0.07s  
+  ✓ history: list, open and continue, rename, delete (C7)                0.09s  
+  ✓ a read tool runs at once and its result goes back to the model as a… 0.10s  
+  ✓ a write tool is proposed with the exact email and role; confirm run… 0.12s  
+  ✓ reject changes nothing and the model is told the person rejected it  0.09s  
+  ✓ a new message supersedes a pending proposal, whose call still gets…  0.11s  
+  ✓ a conversation of another person, or of the same person in another…  0.13s  
+  ✓ the history sent to the model comes from the server; anything else…  0.06s  
+  ✓ a second send while one is being answered is refused with sicala_bu… 0.03s  
+  ✓ a refusal or a provider error becomes a code on the stream, and the… 0.04s  
+
+   PASS  Tests\Feature\Sicala\CoreTest
+  ✓ a refused call never becomes a card: the model reads the refusal, t… 0.09s  
+  ✓ authorize() runs again at confirm: access ended between card and co… 0.10s  
+  ✓ C6: the card is rendered once by the server and kept; a decided car… 0.11s  
+  ✓ a read tool that opens a page sends it as the stream's link; other…  0.08s  
+
+   PASS  Tests\Feature\Sicala\CostTest
+  ✓ cost is the sum of five token kinds at the model's price valid at t… 0.03s  
+  ✓ haiku 5.5 prompts over 100K tokens use the long-prompt prices for t… 0.02s  
+  ✓ sicala:prices loads the price table, --dry-run writes nothing, and…  0.02s  
+  ✓ an unpriced model is an error, never a free call                     0.01s  
+
+   PASS  Tests\Feature\Sicala\KeyTest
+  ✓ the company key is used when set, otherwise the platform key; with…  0.02s  
+  ✓ an api key never prints: string, json, var_dump and serialize        0.01s  
+
+   PASS  Tests\Feature\Sicala\LimitsTest
+  ✓ at the monthly cap a send is refused with sicala_cap_reached; own-k… 0.08s  
+  ✓ a company's own cap from settings applies; owners and admins change… 0.06s  
+  ✓ at 80% owners and admins get one usage warning per month             0.11s  
+  ✓ the rate limit refuses the message after the per-minute limit        0.08s  
+  ✓ with sicala.enabled off the company routes answer sicala_disabled;…  0.06s  
+  ✓ with no key for the platform or the company, Sícala answers sicala_… 0.03s  
+
+   PASS  Tests\Feature\Sicala\LiveAiTest
+  ✓ the live tests' failure explanation: the calls, the tool runs, and…  0.15s  
+
+   PASS  Tests\Feature\Sicala\MessagesApiContractTest
+  ✓ first round, and a read tool without and with arguments, then the a… 0.15s  
+  ✓ the Slate tools (P2-01, D8): a search with arguments and a project…  0.13s  
+  ✓ after a rejection, a confirm and a superseded proposal               0.23s  
+  ✓ a round that fails leaves a history the next message can send (item… 0.11s  
+  ✓ a turn that crashed between the model's answer and the results, and… 0.13s  
+  ✓ a history window that cuts a tool call off still sends a valid hist… 0.18s  
+  ✓ the checker itself catches each defect the walk found, and a missin… 0.01s  
+
+   PASS  Tests\Feature\Sicala\ProjectToolsTest
+  ✓ update_project: several fields in one card, each old → new; one con… 0.05s  
+  ✓ update_project: the route's rules (no stage, lengths, one choice) a… 0.04s  
+  ✓ no card when the policy refuses: a member not on the project, anoth… 0.05s  
+  ✓ an external is offered no write tool, and a call is refused before…  0.04s  
+  ✓ refused at confirm when access ended between the card and the confi… 0.04s  
+  ✓ create_project: the route's rules and the create policy; the card l… 0.04s  
+  ✓ move_project_stage: old → new stage; no card when from is not where… 0.06s  
+  ✓ set_checklist_item, add_project_comment, add_project_link: exact ca… 0.10s  
+  ✓ add_project_people: one card names the person and every project; al… 0.10s  
+  ✓ remove_project_person: the only removal; names the person and the p… 0.05s  
+  ✓ a partner with edit writes through S7, recorded in the owner's log;… 0.10s  
+  ✓ a read partner gets no card for any project write                    0.05s  
+  ✓ F2 (walk 1): the project first, then the fields in the fixed order,… 0.08s  
+  ✓ F2: every card label the web knows has its place in the card order   0.01s  
+
+   PASS  Tests\Feature\Sicala\PromptSafetyTest
+  ✓ a member whose name is an instruction reaches the model only as JSO… 0.09s  
+  ✓ when the scripted model obeys the hostile name, an owner invitation… 0.12s  
+  ✓ identity and companies are in the context: "who am I / which compan… 0.06s  
+  ✓ the cached prefix (system prompt and tools) is identical across tur… 0.09s  
+
+   PASS  Tests\Feature\Sicala\ProposalsTest
+  ✓ confirm runs the frozen arguments once; a second confirm answers 40… 0.05s  
+  ✓ policy is checked again on confirm: an admin demoted after the prop… 0.06s  
+  ✓ reject changes nothing; a new message supersedes a pending proposal… 0.05s  
+  ✓ every proposed, confirmed, executed, rejected and failed run is sto… 0.08s  
+  ✓ a run of another person, or another company, is a 404                0.03s  
+
+   PASS  Tests\Feature\Sicala\SalesDepthToolsTest
+  ✓ add_buyer, create_pitch, update_pitch_status: exact cards; the buye… 0.09s  
+  ✓ add_budget_line: the department by name, amounts in the plan's curr… 0.10s  
+  ✓ C8: a name Sícala adds is an AI suggestion at Potential, whatever i… 0.09s  
+  ✓ C8: the system prompt says Sícala suggests names only when asked, a… 0.01s  
+  ✓ add_distribution_contact: the owner company only; the card shows th… 0.04s  
+  ✓ open_page: a page from the fixed list as the stream's link; an unse… 0.14s  
+
+   PASS  Tests\Feature\Sicala\SecrecyTest
+  ✓ no conversation text, prompt, argument value or key reaches the log… 0.11s  
+  ✓ a failing turn logs the exception class and ids, never its message…  0.04s  
+  ✓ a provider 4xx is logged with the API's error type and message, nev… 0.04s  
+
+   PASS  Tests\Feature\Sicala\SicalaArchTest
+  ✓ only the Sicala domain references the Anthropic SDK or api.anthropi… 0.02s  
+
+   PASS  Tests\Feature\Sicala\SicalaSettingsTest
+  ✓ the company key: owners only, write-only, last four shown, recorded… 0.07s  
+  ✓ the usage summary by month, person, feature and model matches the u… 0.07s  
+  ✓ sicala:prune removes conversations deleted over 30 days ago with th… 0.04s  
+  ✓ company Sícala tables are invisible across companies, through the A… 0.08s  
+
+   PASS  Tests\Feature\Sicala\SlateToolsTest
+  ✓ search_projects finds the company's projects with labels in the per… 0.04s  
+  ✓ search_projects matches a format by code, label or company name, ex… 0.04s  
+  ✓ get_project returns the one-pager, the checklist as labels, links a… 0.09s  
+  ✓ P2-02: search_projects and get_project for a member, an external an… 0.09s  
+  ✓ P2-02 half 2: a partner finds and reads a shared project, with the…  0.04s  
+  ✓ P2-02 half 2: a partner finds and reads a shared project, with the…  0.04s  
+  ✓ P2-02 half 2: a third company's search and get find nothing of a sh… 0.03s  
+  ✓ an external on no project gets an empty search and not_found         0.03s  
+  ✓ another company's project, or a made-up id, is not_found; same pers… 0.04s  
+  ✓ the context includes currentProject only when the person can see it… 0.07s  
+  ✓ the context includes currentProject only when the person can see it… 0.07s  
+  ✓ the context includes currentProject only when the person can see it… 0.07s  
+  ✓ the context includes currentProject only when the person can see it… 0.07s  
+  ✓ the context includes currentProject only when the person can see it… 0.07s  
+  ✓ another company's project id in the message adds nothing to the con… 0.07s  
+
+   PASS  Tests\Feature\Sicala\StreamContractTest
+  ✓ the contract file is well formed: every example matches its own fie… 0.02s  
+  ✓ the server streams exactly the events and fields of the shared cont… 0.39s  
+  ✓ the checker itself catches an added, a missing and a mistyped field… 0.03s  
+
+   PASS  Tests\Feature\Sicala\StreamTest
+  ✓ a dropped connection mid-stream still stores the whole assistant tu… 0.05s  
+  ✓ the stream response keeps running when the client goes (ignore_user… 0.01s  
+  ✓ the stream emits its events in order with a delta per piece of text  0.06s  
+
+   PASS  Tests\Feature\Sicala\ToolsTest
+  ✓ twenty-four tools: identity and companies are context, not tools (C… 0.06s  
+  ✓ no tool is sent in strict mode with a schema strict mode rejects (a… 0.04s  
+  ✓ get_my_profile returns what GET /me/profile returns, without photo…  0.02s  
+  ✓ list_team_members follows the member-list rule, searches and pages   0.08s  
+  ✓ invite_member can never invite an owner (C2); an admin invites memb… 0.06s  
+  ✓ update_my_profile merges fields, validates with the profile page's…  0.07s  
+  ✓ list_team_members marks a member whose account Prodmee disabled, as… 0.03s  
+
+   PASS  Tests\Feature\Slate\MoveProjectStageTest
+  ✓ a move records one activity row with the from and to codes only      0.05s  
+  ✓ a move puts the card first in its new column                         0.06s  
+  ✓ a move from a stage the project is not in is 409 stage_conflict, an… 0.03s  
+  ✓ the same move twice answers 200 both times and records one row       0.05s  
+  ✓ from equal to to, and unknown stages, are 422 with dataset "same"    0.03s  
+  ✓ from equal to to, and unknown stages, are 422 with dataset "unknown… 0.03s  
+  ✓ from equal to to, and unknown stages, are 422 with dataset "old Spa… 0.03s  
+  ✓ from equal to to, and unknown stages, are 422 with dataset "no from… 0.03s  
+  ✓ an archived project cannot be moved (409 project_archived)           0.03s  
+  ✓ an external and another company cannot move a project (404)          0.04s  
+
+   PASS  Tests\Feature\Slate\ProjectAccessTest
+  ✓ an owner, an admin and a member on the project see, create and chan… 0.06s  
+  ✓ an owner, an admin and a member on the project see, create and chan… 0.06s  
+  ✓ an owner, an admin and a member on the project see, create and chan… 0.08s  
+  ✓ an external on no project sees an empty list, 404 for every project… 0.04s  
+  ✓ a disabled member is refused at the company door                     0.02s  
+  ✓ a member cannot archive or restore; an owner and an admin can with…  0.04s  
+  ✓ a member cannot archive or restore; an owner and an admin can with…  0.04s  
+  ✓ a member cannot archive or restore; an owner and an admin can with…  0.03s  
+  ✓ same person, other company: the project is 404 with X-Company namin… 0.05s  
+  ✓ a malformed or unknown project id is 404 with ('019a0000-0000-7000-… 0.03s  
+  ✓ a malformed or unknown project id is 404 with ('not-a-uuid')         0.02s  
+
+   PASS  Tests\Feature\Slate\ProjectOptionsTest
+  ✓ an owner and an admin add, rename, hide, show and delete an option…  0.05s  
+  ✓ an owner and an admin add, rename, hide, show and delete an option…  0.05s  
+  ✓ a member and an external cannot manage options (403); a member read… 0.06s  
+  ✓ a name that equals a built-in label in English or Spanish is refuse… 0.02s  
+  ✓ a name that equals a built-in label in English or Spanish is refuse… 0.03s  
+  ✓ a name that equals a built-in label in English or Spanish is refuse… 0.02s  
+  ✓ a name that equals a built-in label in English or Spanish is refuse… 0.02s  
+  ✓ a name that equals a built-in label in English or Spanish is refuse… 0.02s  
+  ✓ two options with the same name in any case are refused; another com… 0.04s  
+  ✓ the 51st option of a kind is refused                                 0.06s  
+  ✓ a hidden option is refused for a new project and for a change, and…  0.08s  
+  ✓ an option in use cannot be deleted (409 option_in_use), including b… 0.06s  
+  ✓ deleting an unused option removes exactly that row                   0.04s  
+  ✓ renaming an option changes the name on every project that uses it    0.08s  
+  ✓ filters accept a built-in code and an option id                      0.07s  
+  ✓ option activity rows carry the kind and the id, never the name       0.04s  
+  ✓ a project cannot use another company's format or genre: same person… 0.05s  
+  ✓ a project cannot use another company's format or genre: same person… 0.05s  
+  ✓ company B cannot rename, hide or delete company A's options (404),…  0.04s  
+
+   PASS  Tests\Feature\Slate\ProjectPeopleAccessTest
+  ✓ a member sees only the projects they are on; an owner and an admin…  0.10s  
+  ✓ an external sees only the projects they are on, read-only (403 on e… 0.08s  
+  ✓ an external never receives notes, budget tier, origin, comments or…  0.09s  
+  ✓ a person who leaves keeps their project rows, which give nothing; r… 0.05s  
+  ✓ leave, invited again by email, accept with the new link: the same a… 0.10s  
+  ✓ a disabled membership's rows give nothing; re-enabled, they give ac… 0.09s  
+  ✓ same person, other company: their project rows in company A give no… 0.05s  
+  ✓ the policy asks about the project, not only the role (behind the bi… 0.04s  
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.02s  
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.01s  
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.01s  
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.01s  
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.01s  
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.01s  
+  ✓ the audience fails closed: only owner, admin and member are interna… 0.01s  
+
+   PASS  Tests\Feature\Slate\ProjectPeopleFilterTest
+  ✓ the people filter is AND: every person given is on the project       0.07s  
+  ✓ the filter's choices are the people on projects the viewer can see,… 0.08s  
+  ✓ a card has its first four people and the count, in a fixed number o… 0.08s  
+  ✓ an external's origin and budget filters are ignored, so they cannot… 0.08s  
+  ✓ the people filter takes at most 10 user ids with dataset "not an id… 0.02s  
+  ✓ the people filter takes at most 10 user ids with dataset "eleven"    0.02s  
+  ✓ the people filter takes at most 10 user ids with dataset "not a lis… 0.02s  
+
+   PASS  Tests\Feature\Slate\ProjectPeopleTest
+  ✓ an owner and an admin add an active member; it is recorded and the…  0.07s  
+  ✓ an owner and an admin add an active member; it is recorded and the…  0.07s  
+  ✓ only owners and admins add and remove people; a member on the proje… 0.05s  
+  ✓ only an active membership of this company, not already on it, can b… 0.03s  
+  ✓ only an active membership of this company, not already on it, can b… 0.03s  
+  ✓ only an active membership of this company, not already on it, can b… 0.04s  
+  ✓ only an active membership of this company, not already on it, can b… 0.03s  
+  ✓ only an active membership of this company, not already on it, can b… 0.03s  
+  ✓ removing deletes the row and records it; someone not on the project… 0.04s  
+  ✓ everyone who sees the project sees its people, never an email; peop… 0.06s  
+  ✓ adding a person emails them in their language, only while mail.outb… 0.07s  
+  ✓ the company activity names the person added and removed, read now:…  0.08s  
+
+   PASS  Tests\Feature\Slate\ProjectWorkTest
+  ✓ ticking records who and when; unticking clears them; activity says…  0.06s  
+  ✓ setting the same value twice changes nothing and records nothing; u… 0.08s  
+  ✓ an unknown item key or a missing value is 422 with ('not_an_item',…  0.03s  
+  ✓ an unknown item key or a missing value is 422 with ('dev_deck', [])  0.03s  
+  ✓ an unknown item key or a missing value is 422 with ('dev_deck', ['f… 0.03s  
+  ✓ the list counts ticked items for the card                            0.11s  
+  ✓ comments are newest first, paged, with the author read from the acc… 0.09s  
+  ✓ a comment whose author is gone has no author; an imported one keeps… 0.03s  
+  ✓ only the author, an owner or an admin can delete a comment; it is k… 0.07s  
+  ✓ an owner and an admin can delete anyone's comment with ('owner')     0.05s  
+  ✓ an owner and an admin can delete anyone's comment with ('admin')     0.05s  
+  ✓ a comment of another project cannot be deleted through this one (40… 0.04s  
+  ✓ a blank or too long comment is refused with (' ')                    0.03s  
+  ✓ a blank or too long comment is refused with ('aaaaaaaaaaaaaaaaaaaaa… 0.03s  
+  ✓ a link without a scheme gets https; label optional; removal keeps t… 0.07s  
+  ✓ javascript:, data:, ftp: and addresses without a host are refused w… 0.03s  
+  ✓ javascript:, data:, ftp: and addresses without a host are refused w… 0.03s  
+  ✓ javascript:, data:, ftp: and addresses without a host are refused w… 0.03s  
+  ✓ javascript:, data:, ftp: and addresses without a host are refused w… 0.03s  
+  ✓ javascript:, data:, ftp: and addresses without a host are refused w… 0.03s  
+  ✓ the 51st link is refused                                             0.06s  
+  ✓ an archived project refuses ticks, comments and links (409 project_… 0.05s  
+  ✓ an external cannot reach the checklist, comments or links (404)      0.04s  
+
+   PASS  Tests\Feature\Slate\ProjectsTest
+  ✓ a member creates a project at the Idea stage, recorded as project.c… 0.05s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.03s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ a title and a format are required, and the stage cannot be given wi… 0.02s  
+  ✓ PATCH changes only the given fields, records their names, and refus… 0.06s  
+  ✓ the list shows the company's live projects, the most recently moved… 0.05s  
+  ✓ archived projects are listed only with filter[archived]=only         0.04s  
+  ✓ each filter narrows the list with dataset "stage"                    0.04s  
+  ✓ each filter narrows the list with dataset "format"                   0.04s  
+  ✓ each filter narrows the list with dataset "genre"                    0.04s  
+  ✓ each filter narrows the list with dataset "origin"                   0.04s  
+  ✓ each filter narrows the list with dataset "budget"                   0.04s  
+  ✓ each filter narrows the list with dataset "search in the title"      0.04s  
+  ✓ each filter narrows the list with dataset "search in the logline an… 0.04s  
+  ✓ each filter narrows the list with dataset "every word must match"    0.04s  
+  ✓ each filter narrows the list with dataset "no match"                 0.03s  
+  ✓ a % or _ in the search is taken literally                            0.05s  
+  ✓ the cursor pages without repeats                                     0.07s  
+  ✓ an owner archives and restores a project; it keeps its stage; each…  0.06s  
+  ✓ an archived project is readable and refuses changes (409 project_ar… 0.04s  
+  ✓ the meta endpoint lists the codes in config order                    0.02s  
+  ✓ the meta fixture shared with the web equals the endpoint             0.02s  
+  ✓ the company activity page names a project by its title               0.04s  
+  ✓ a company option can be chosen and is shown with its name            0.04s  
+  ✓ P2-02 D3: the creator is on the project they create, in the same tr… 0.04s  
+
+   PASS  Tests\Feature\Slate\SchemaTest
+  ✓ the lists in the check constraints equal config/prodmee/slate.php    0.02s  
+  ✓ a project has exactly one format: a built-in code or a company opti… 0.02s  
+  ✓ a project can have no genre, a built-in genre or a company genre, b… 0.02s  
+  ✓ a free-text format or genre is refused by the database               0.02s  
+  ✓ a project cannot use another company's format or genre, even by a r… 0.02s  
+  ✓ a format option cannot be used as a genre, and the other way round   0.02s  
+  ✓ the database refuses deleting an option in use, archived projects i… 0.02s  
+  ✓ two options of one company cannot share a name in any case; another… 0.02s  
+  ✓ a comment, link or checklist item cannot point at another company's… 0.02s  
+  ✓ a link must be http or https, and a ticked item must say when        0.02s  
+  ✓ every Slate model fails closed without a current company with ('App… 0.02s  
+  ✓ every Slate model fails closed without a current company with ('App… 0.01s  
+  ✓ every Slate model fails closed without a current company with ('App… 0.01s  
+  ✓ every Slate model fails closed without a current company with ('App… 0.01s  
+  ✓ every Slate model fails closed without a current company with ('App… 0.01s  
+  ✓ every Slate model fails closed without a current company with ('App… 0.01s  
+  ✓ P2-02: a person is on a project once, and only on a project of that… 0.02s  
+
+   PASS  Tests\Feature\Slate\SlateArchTest
+  ✓ the stage is written only by MoveProjectStage (and set to idea by C… 0.03s  
+  ✓ the stage is not a fillable field, so no mass assignment can change… 0.01s  
+
+   PASS  Tests\Feature\StorageContractTest
+  ✓ a POST policy upload succeeds for the exact key, type and size rang… 0.02s  
+  ✓ a POST policy refuses a body larger than the range                   0.01s  
+  ✓ a POST policy refuses a different content type                       0.02s  
+  ✓ a POST policy refuses a different key                                0.01s  
+  ✓ a presigned GET forces the response content type and disposition, a… 0.02s  
+  ✓ storage:cors sets the web origins only, never *, and --dry-run writ… 0.01s  
+
+   PASS  Tests\Feature\Tenancy\AcceptInvitationTest
+  ✓ the invited user accepts with the right token and becomes an active… 0.05s  
+  ✓ a signed-in user with a different email cannot accept, and nothing…  0.05s  
+  ✓ an expired invitation cannot be accepted                             0.04s  
+  ✓ a revoked invitation cannot be accepted                              0.04s  
+  ✓ an invitation can be accepted once: the second accept answers 404    0.05s  
+  ✓ single use is enforced by the database update, not by the value rea… 0.04s  
+  ✓ accepting when already an active member keeps the membership unchan… 0.04s  
+  ✓ accepting onto a disabled membership answers 409 member_disabled an… 0.05s  
+  ✓ lookup returns company, role, inviter and expiry, and does not acce… 0.04s  
+  ✓ lookup gives the same errors as accept                               0.05s  
+  ✓ an unknown, malformed, expired, used and revoked token give the sam… 0.04s  
+  ✓ an unknown, malformed, expired, used and revoked token give the sam… 0.04s  
+  ✓ an unknown, malformed, expired, used and revoked token give the sam… 0.04s  
+  ✓ an unknown, malformed, expired, used and revoked token give the sam… 0.05s  
+  ✓ an unknown, malformed, expired, used and revoked token give the sam… 0.04s  
+  ✓ accept and lookup need a token in the body and a signed-in user      0.02s  
+  ✓ C1: an invitation from an inviter whose membership is now disabled…  0.05s  
+  ✓ C1: a pending owner invitation dies when its inviter is demoted fro… 0.04s  
+  ✓ C1: an invitation dies when its inviter is demoted from admin to me… 0.04s  
+  ✓ C1: an invitation whose inviter is gone (invited_by null) cannot be… 0.05s  
+  ✓ C1: the list flags an invitation whose inviter is no longer allowed… 0.07s  
+  ✓ an inviter who is still allowed works after a role change that keep… 0.05s  
+  ✓ an invitation to a suspended company cannot be accepted              0.04s  
+
+   PASS  Tests\Feature\Tenancy\AddMemberCommandTest
+  ✓ company:add-member adds an existing account with a role, by slug or… 0.03s  
+  ✓ company:add-member --dry-run writes nothing                          0.02s  
+  ✓ company:add-member refuses an unknown account, a disabled one, a se… 0.02s  
+  ✓ company:add-member refuses an unknown account, a disabled one, a se… 0.02s  
+  ✓ company:add-member refuses an unknown account, a disabled one, a se… 0.02s  
+  ✓ company:add-member refuses an unknown account, a disabled one, a se… 0.02s  
+  ✓ company:add-member refuses to run in production, before reading any… 0.02s  
+
+   PASS  Tests\Feature\Tenancy\CompanyActivityTest
+  ✓ owners and admins read company activity; a member and an external g… 0.03s  
+  ✓ owners and admins read company activity; a member and an external g… 0.03s  
+  ✓ owners and admins read company activity; a member and an external g… 0.03s  
+  ✓ owners and admins read company activity; a member and an external g… 0.03s  
+  ✓ another company's activity is invisible (same user, owner in both)   0.06s  
+  ✓ activity filters by event and actor and pages by cursor, newest fir… 0.12s  
+  ✓ names are resolved at read time; no row holds a name or an email     0.06s  
+  ✓ sign-in history shows only my own auth events                        0.04s  
+
+   PASS  Tests\Feature\Tenancy\CompanyCommandsTest
+  ✓ company:create creates the company, the active owner membership and… 0.04s  
+  ✓ company:create --dry-run writes nothing                              0.02s  
+  ✓ company:create refuses an unknown owner email and writes nothing     0.01s  
+  ✓ company:create refuses a disabled owner account and writes nothing   0.02s  
+  ✓ company:create gives a unique slug when the name is taken            0.04s  
+
+   PASS  Tests\Feature\Tenancy\CompanyFilesTest
+  ✓ a member and an external cannot request a logo upload; an admin and… 0.04s  
+  ✓ a member and an external cannot request a logo upload; an admin and… 0.04s  
+  ✓ a member and an external cannot request a logo upload; an admin and… 0.04s  
+  ✓ a member and an external cannot request a logo upload; an admin and… 0.04s  
+  ✓ a logo over 2 MB or of another type is refused before any row is wr… 0.04s  
+  ✓ a logo over 2 MB or of another type is refused before any row is wr… 0.04s  
+  ✓ a ready logo is the company logo, shown on the company and in the s… 0.14s  
+  ✓ another company's logo upload cannot be confirmed, polled or read (… 0.09s  
+  ✓ another admin of the same company cannot confirm an upload they did… 0.05s  
+
+   PASS  Tests\Feature\Tenancy\CompanyJobsTest
+  ✓ a job that carries a company id runs inside that company             0.03s  
+  ✓ a job without a company id fails closed on a scoped query, even whe… 0.02s  
+  ✓ a job runs in its own company even when dispatched inside another c… 0.02s  
+  ✓ a job leaves no current company behind                               0.02s  
+
+   PASS  Tests\Feature\Tenancy\CompanyTest
+  ✓ me/companies lists active memberships in active companies only, wit… 0.03s  
+  ✓ me/companies omits a disabled membership and a suspended company     0.03s  
+  ✓ me/companies needs a token                                           0.01s  
+  ✓ every member can see the company, its settings and their own role w… 0.03s  
+  ✓ every member can see the company, its settings and their own role w… 0.03s  
+  ✓ every member can see the company, its settings and their own role w… 0.03s  
+  ✓ every member can see the company, its settings and their own role w… 0.03s  
+  ✓ an owner and an admin can edit the company name, locale and currenc… 0.03s  
+  ✓ an owner and an admin can edit the company name, locale and currenc… 0.03s  
+  ✓ a member and an external cannot edit the company with ('member')     0.02s  
+  ✓ a member and an external cannot edit the company with ('external')   0.02s  
+  ✓ an unknown currency or an inactive locale is refused with dataset "… 0.02s  
+  ✓ an unknown currency or an inactive locale is refused with dataset "… 0.02s  
+  ✓ an unknown currency or an inactive locale is refused with dataset "… 0.03s  
+  ✓ an unknown currency or an inactive locale is refused with dataset "… 0.02s  
+  ✓ a disabled member cannot reach the company                           0.03s  
+
+   PASS  Tests\Feature\Tenancy\InvitationMailTest
+  ✓ the invitation mail renders in English with company, inviter, role,… 0.02s  
+  ✓ the invitation mail renders in Spanish                               0.01s  
+  ✓ the mail goes out in the invitee account's locale and links to WEB_… 0.04s  
+  ✓ the mail job without its company id fails closed                     0.01s  
+  ✓ SendInvitation declares its company and runs in it                   0.02s  
+
+   PASS  Tests\Feature\Tenancy\InvitationsTest
+  ✓ inviting a new email creates an invited account and a live invitati… 0.04s  
+  ✓ inviting an email that has an account answers the same and creates…  0.05s  
+  ✓ inviting a disabled account answers the same and sends no mail       0.03s  
+  ✓ inviting an active member answers 409 already_member                 0.02s  
+  ✓ inviting a disabled member answers 409 member_disabled               0.03s  
+  ✓ inviting an email with a live invitation answers 409 invitation_pen… 0.04s  
+  ✓ the same email can be invited by two companies                       0.05s  
+  ✓ an admin cannot invite an owner; an owner can                        0.06s  
+  ✓ a member and an external cannot list, create, resend or revoke invi… 0.06s  
+  ✓ a member and an external cannot list, create, resend or revoke invi… 0.06s  
+  ✓ an admin cannot resend or revoke an owner invitation                 0.05s  
+  ✓ the token is stored only as a hash and the queued job payload holds… 0.03s  
+  ✓ the stored hash is the SHA-256 of the mailed token, and the token n… 0.03s  
+  ✓ the 31st send in an hour for one company answers 429; another compa… 0.46s  
+  ✓ a resend within 10 minutes of the last send answers 429              0.06s  
+  ✓ resend issues a new token, extends expiry by 14 days, makes the res… 0.07s  
+  ✓ revoke closes the invitation and its link no longer works            0.07s  
+  ✓ the list shows live invitations with expiry and inviter flags        0.06s  
+
+   PASS  Tests\Feature\Tenancy\IsolationTest
+  ✓ members: company B cannot list company A's members                   0.04s  
+  ✓ members: company B cannot read, update, disable or enable a member…  0.03s  
+  ✓ members: company B cannot read, update, disable or enable a member…  0.03s  
+  ✓ members: company B cannot read, update, disable or enable a member…  0.03s  
+  ✓ settings: company B sees and edits only its own company              0.04s  
+  ✓ settings: company B cannot reach company A by naming it in X-Compan… 0.03s  
+  ✓ the same user, member of both companies, sees only the company name… 0.05s  
+  ✓ invitations: company B cannot list company A's invitations           0.05s  
+  ✓ invitations: company B cannot resend or revoke an invitation of com… 0.05s  
+  ✓ invitations: company B cannot resend or revoke an invitation of com… 0.05s  
+
+   PASS  Tests\Feature\Tenancy\LeaveCompanyTest
+  ✓ a member, an admin and an external can leave; the company records i… 0.04s  
+  ✓ a member, an admin and an external can leave; the company records i… 0.03s  
+  ✓ a member, an admin and an external can leave; the company records i… 0.03s  
+  ✓ an owner can leave while another active owner remains; the last act… 0.04s  
+  ✓ leaving needs a company, and only removes your own membership        0.04s  
+
+   PASS  Tests\Feature\Tenancy\MemberProfileTest
+  ✓ a member profile is visible inside the company whatever its visibil… 0.06s  
+  ✓ a member profile is visible inside the company whatever its visibil… 0.05s  
+  ✓ a member profile is visible inside the company whatever its visibil… 0.06s  
+  ✓ an external does not see other members' profiles or photos through…  0.05s  
+  ✓ a member profile is 404 for a disabled member, a member of another…  0.08s  
+  ✓ members list includes photo URLs and the card summary, with no extr… 0.17s  
+
+   PASS  Tests\Feature\Tenancy\MembersTest
+  ✓ the members list is visible to owner, admin and member, oldest firs… 0.03s  
+  ✓ the members list is visible to owner, admin and member, oldest firs… 0.04s  
+  ✓ the members list is visible to owner, admin and member, oldest firs… 0.03s  
+  ✓ the members list is not visible to an external                       0.02s  
+  ✓ the members list pages with a cursor                                 0.04s  
+  ✓ an admin can change a member to admin, member or external with ('ad… 0.05s  
+  ✓ an admin can change a member to admin, member or external with ('me… 0.05s  
+  ✓ an admin can change a member to admin, member or external with ('ex… 0.05s  
+  ✓ an admin cannot make anyone an owner                                 0.03s  
+  ✓ an admin cannot change an owner's role                               0.03s  
+  ✓ an admin cannot disable an owner                                     0.03s  
+  ✓ an admin can disable and enable another admin                        0.06s  
+  ✓ an owner can make a member an owner, and demote another owner while… 0.06s  
+  ✓ nobody can change their own role or disable themselves with ('owner… 0.03s  
+  ✓ nobody can change their own role or disable themselves with ('admin… 0.03s  
+  ✓ a member and an external cannot change roles, disable or enable wit… 0.05s  
+  ✓ a member and an external cannot change roles, disable or enable wit… 0.04s  
+  ✓ the guard refuses to demote or disable the last active owner with (… 0.02s  
+  ✓ the guard refuses to demote or disable the last active owner with (… 0.02s  
+  ✓ demoting the last active owner answers 409 last_owner                0.03s  
+  ✓ disabling the last active owner answers 409 last_owner               0.03s  
+  ✓ a disabled owner does not count as an owner                          0.03s  
+  ✓ the guard counts owners from the database under its lock, not from…  0.03s  
+  ✓ disabling a membership leaves the account active and its tokens int… 0.06s  
+  ✓ enabling a disabled membership restores access                       0.06s  
+  ✓ a malformed member id answers 404, not a database error              0.02s  
+  ✓ an owner and an admin see accountDisabled for a member whose accoun… 0.03s  
+  ✓ an owner and an admin see accountDisabled for a member whose accoun… 0.03s  
+  ✓ an owner and an admin see accountDisabled for a member whose accoun… 0.03s  
+  ✓ an external does not get the member list at all, so learns nothing…  0.03s  
+  ✓ a member of another company cannot learn it: same person, their own… 0.04s  
+
+   PASS  Tests\Feature\Tenancy\SetCurrentCompanyTest
+  ✓ a company route without X-Company answers 403 company_access_denied  0.02s  
+  ✓ a malformed X-Company answers 403 and runs no query on company_user  0.02s  
+  ✓ an unknown company id answers 403                                    0.02s  
+  ✓ a company the user is not a member of answers 403 with the same bod… 0.03s  
+  ✓ a disabled membership answers 403 on the very next request           0.03s  
+  ✓ a suspended company answers 403                                      0.02s  
+  ✓ an active member gets 200 and the scope is set to the header's comp… 0.02s  
+  ✓ route model binding of a company-owned model runs after the members… 0.02s  
+  ✓ X-Company is ignored on routes that are not company routes           0.02s  
+
+   PASS  Tests\Feature\Tenancy\SlateIsolationTest
+  ✓ company B does not see company A's projects in its list or search    0.08s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+  ✓ company B gets 404 for every route on company A's project, and noth… 0.07s  
+
+   PASS  Tests\Feature\Tenancy\TenancyArchTest
+  ✓ tenancy.md lists files for its setters and its P1-02 allowlist rows… 0.01s  
+  ✓ every company_id column is not null and leads an index               0.09s  
+  ✓ every model on a company table uses BelongsToCompany, and every mod… 0.07s  
+  ✓ withoutGlobalScope(s) appears only in files listed in tenancy.md     0.02s  
+  ✓ no raw SQL names a company table outside files listed in tenancy.md  0.03s  
+  ✓ the current company is set only by the setters listed in tenancy.md  0.02s  
+  ✓ quiet writes and builder escapes appear only in files listed under…  0.03s  
+  ✓ every company-owned model queries through CompanyBuilder             0.01s  
+  ✓ the company scope never reads the log Context                        0.02s  
+
+   PASS  Tests\Feature\Tenancy\TenancyCoreTest
+  ✓ a query on a company-owned model with no current company throws NoC… 0.01s  
+  ✓ a query on a company-owned model with no current company throws NoC… 0.01s  
+  ✓ a query on a company-owned model with no current company throws NoC… 0.01s  
+  ✓ a query inside a company returns only that company's rows            0.02s  
+  ✓ creating a row fills company_id from the current company             0.02s  
+  ✓ creating a row with another company's id throws CompanyMismatch      0.02s  
+  ✓ creating a row with no current company throws NoCurrentCompany       0.02s  
+  ✓ changing company_id on an existing row is refused                    0.02s  
+  ✓ runAs restores the previous company after the callback, also when i… 0.01s  
+  ✓ the current company is empty after a request completes               0.02s  
+
+   PASS  Tests\Feature\Tenancy\WritePathsTest
+  ✓ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ✓ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ✓ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ✓ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ✓ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ✓ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ✓ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ✓ a bulk write with another company's id is refused and writes nothin… 0.02s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.02s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.02s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.02s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.02s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.02s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.02s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.02s  
+  ✓ a bulk write with no current company throws and writes nothing with… 0.02s  
+  ✓ a bulk insert without company_id is filled with the current company  0.02s  
+  ✓ a bulk insert with the current company's own id is accepted          0.02s  
+  ✓ write paths whose rows cannot be checked are refused with ('insertU… 0.01s  
+  ✓ write paths whose rows cannot be checked are refused with ('insertO… 0.01s  
+  ✓ write paths whose rows cannot be checked are refused with ('updateO… 0.01s  
+  ✓ write paths whose rows cannot be checked are refused with ('updateF… 0.01s  
+  ✓ a builder update that sets company_id is refused and changes nothin… 0.02s  
+  ✓ a builder update that sets company_id is refused and changes nothin… 0.02s  
+  ✓ increment, decrement and their Each forms refuse company_id in thei… 0.02s  
+  ✓ increment, decrement and their Each forms refuse company_id in thei… 0.02s  
+  ✓ increment, decrement and their Each forms refuse company_id in thei… 0.02s  
+  ✓ increment, decrement and their Each forms refuse company_id in thei… 0.02s  
+  ✓ an upsert may not update company_id                                  0.02s  
+  ✓ a quiet save cannot move a row to another company, though it fires…  0.02s  
+  ✓ a quiet create cannot write into another company, though it fires n… 0.02s  
+
+   PASS  Tests\Feature\TestDatabaseGuardTest
+  ✓ APP_ENV=testing refuses to boot against a database that is not a te… 0.11s  
+  ✓ the incident itself: artisan migrate --env=testing against a develo… 0.11s  
+  ✓ a database URL is read as Laravel reads it: DB_URL naming another d… 0.11s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_tes… 0.14s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_smo… 0.14s  
+  ✓ APP_ENV=testing boots against each test database with ('prodmee_e2e… 0.13s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ a destructive command is refused against a database that is not a t… 0.14s  
+  ✓ the --database option is checked, not only the default connection    0.14s  
+  ✓ the listener lets a destructive command through on a test database…  0.01s  
+  ✓ in-process calls are prohibited when the default connection is not…  0.01s  
+
+   PASS  Tests\Feature\TestDatabaseTest
+  ✓ tests run on postgres                                                0.02s  
+
+   PASS  Tests\Feature\TranslationsTest
+  ✓ backend translations have the same keys in every locale              0.01s  
+
+  Tests:    1122 passed (7965 assertions)
+  Duration: 89.03s
+
+Note: Using configuration file /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/api/phpstan.neon.
+
+ [OK] No errors                                                                 
+
+{"tool":"pint","result":"passed"}==> api: composer openapi (Scramble)
+OpenAPI document exported to openapi/openapi.json.
+==> web: npm run api:generate (Orval)
+🍻 orval v8.47.0 - A swagger client generator for typescript
+prodmee - 🎉 Prodmee API - Your OpenAPI spec has been converted into ready to use orval!
+api:generate: src/api/generated/prodmee.ts regenerated from api/openapi/openapi.json.
+Contract check passed: api/openapi and web/src/api/generated match the code.
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 4.91kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.4s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/dunglas/frankenphp:1.13.5-php8.4.27-trixie@sha256:08af88488ce218936d530b80f6f55dc2afe4d0d91f13f9e6ae350a9e7752128e
+#4 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/composer:2.11.2@sha256:5bcb28b8d0edc4091125f8218f9d088f998bdfc843f8fbb9a4beb4dcd8625684
+#5 DONE 0.0s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 385B done
+#6 DONE 0.0s
+
+#7 [vendor 1/8] FROM docker.io/library/composer:2.11.2@sha256:5bcb28b8d0edc4091125f8218f9d088f998bdfc843f8fbb9a4beb4dcd8625684
+#7 resolve docker.io/library/composer:2.11.2@sha256:5bcb28b8d0edc4091125f8218f9d088f998bdfc843f8fbb9a4beb4dcd8625684 done
+#7 DONE 0.0s
+
+#8 [runtime  1/10] FROM docker.io/dunglas/frankenphp:1.13.5-php8.4.27-trixie@sha256:08af88488ce218936d530b80f6f55dc2afe4d0d91f13f9e6ae350a9e7752128e
+#8 resolve docker.io/dunglas/frankenphp:1.13.5-php8.4.27-trixie@sha256:08af88488ce218936d530b80f6f55dc2afe4d0d91f13f9e6ae350a9e7752128e done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 52.54kB 0.0s done
+#9 DONE 0.0s
+
+#10 [vendor 4/8] RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction         --no-progress --ignore-platform-reqs
+#10 CACHED
+
+#11 [vendor 6/8] RUN rm -rf docker
+#11 CACHED
+
+#12 [runtime  2/10] RUN apt-get update     && apt-get install -y --no-install-recommends poppler-utils=25.03.0-5+deb13u4     && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [vendor 2/8] WORKDIR /app
+#13 CACHED
+
+#14 [vendor 5/8] COPY . .
+#14 CACHED
+
+#15 [runtime  9/10] RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views         storage/logs bootstrap/cache     && chown -R app:app storage bootstrap/cache
+#15 CACHED
+
+#16 [runtime  8/10] COPY --from=vendor /app /app
+#16 CACHED
+
+#17 [runtime  3/10] RUN install-php-extensions pdo_pgsql redis opcache intl pcntl gd exif     && cp "/usr/local/etc/php/php.ini-production" "/usr/local/etc/php/php.ini"     && useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin app     && setcap -r /usr/local/bin/frankenphp     && mkdir -p /data/caddy /config/caddy     && chown -R app:app /data /config
+#17 CACHED
+
+#18 [runtime  6/10] COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/prodmee-entrypoint
+#18 CACHED
+
+#19 [vendor 3/8] COPY composer.json composer.lock ./
+#19 CACHED
+
+#20 [vendor 8/8] RUN php -r '$i = require "vendor/composer/installed.php";         $dev = array_keys(array_filter($i["versions"], fn ($p) => $p["dev_requirement"] ?? false));         if (($i["root"]["dev"] ?? true) || $dev !== []) {             fwrite(STDERR, "Dev packages in the production image: ".implode(", ", $dev ?: ["(root installed with dev)"])."\n");             exit(1);         }         echo "Dev-package guard: ".count($i["versions"])." packages, none dev-only.\n";'
+#20 CACHED
+
+#21 [runtime  4/10] COPY docker/php.ini /usr/local/etc/php/conf.d/zz-prodmee.ini
+#21 CACHED
+
+#22 [runtime  7/10] WORKDIR /app
+#22 CACHED
+
+#23 [runtime  5/10] COPY docker/Caddyfile /etc/frankenphp/Caddyfile
+#23 CACHED
+
+#24 [vendor 7/8] RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction         --ignore-platform-req=ext-pcntl --ignore-platform-req=ext-posix
+#24 CACHED
+
+#25 [runtime 10/10] RUN --mount=type=bind,from=vendor,source=/usr/bin/composer,target=/usr/local/bin/composer     composer check-platform-reqs --no-dev --no-interaction
+#25 CACHED
+
+#26 exporting to image
+#26 exporting layers done
+#26 exporting manifest sha256:04926c5a192b4af2622a07bb61be354fa87f7bede58b975989965c0cfa3d189f done
+#26 exporting config sha256:a2b664003d0a6a034ff558e5c5ce6e4bf7d072f5804a370f0e45ab9b16ae526e done
+#26 exporting attestation manifest sha256:b35d9c7ba7b316764c7c288af7596eeac446284471dd752f2762a130d0ef0767 done
+#26 exporting manifest list sha256:2c20abac8bad8a9d54587e278b90d9c907d14840e8cde03b732babac780b0f4c done
+#26 naming to docker.io/library/prodmee-api:local done
+#26 unpacking to docker.io/library/prodmee-api:local done
+#26 DONE 0.0s
+== Image: prodmee-api:local
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1c. missing WEB_URL refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: WEB_URL
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  2. migrate:  INFO Nothing to migrate. 
+PASS  3. GET /api/v1/live -> 200 {"data":{"status":"ok"}}
+PASS  3. GET /api/v1/health -> HTTP/1.1 200 OK {"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}
+PASS  3. no X-Powered-By and no Server header
+PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated","message":"Sign in to continue."}}
+PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
+PASS  4. no host, password or exception message in the response
+PASS  4. GET /api/v1/live with Redis down -> 200
+PASS  4. docker logs: [2026-11-26 22:45:16] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  5. worker running Horizon after 5 s:  INFO Horizon is running. 
+PASS  5b. worker processed an image (images supervisor): The worker processed an image: 80×40 JPEG (EXIF orientation 6) → 40×40 WebP.
+PASS  5c. the four prune commands run in --dry-run; schedule:list names them and the heartbeat
+PASS  5d. two scheduler containers, one run per minute: {"202611262244":0,"202611262245":0,"202611262246":1}
+PASS  6. gd (JPEG, PNG, WebP), exif, pcntl and posix loaded: {"gd":true,"webp":true,"jpeg":true,"png":true,"exif":true,"pcntl":true,"posix":true}
+PASS  6. poppler-utils and prlimit: pdfinfo version 25.03.0 pdftotext version 25.03.0 pdftoppm version 25.03.0 pdfseparate version 25.03.0 pdfunite version 25.03.0 prlimit 
+PASS  6. runs as uid 10001
+PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
+PASS  6. no dev packages in vendor/
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+== Image smoke test passed.

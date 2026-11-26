@@ -4,6 +4,21 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-004 — Symfony 8.1.12 (security) — Landed (CI pending at the pushed commit)
+- Why: CI's `composer audit` at `31a36a4` reported five advisories (published 2026-11-25):
+  CVE-2026-133743 (http-kernel), CVE-2026-133751 and CVE-2026-133755 (mailer), CVE-2026-133746 and
+  CVE-2026-133754 (routing). Rulings A, then "exactly these six" (2026-11-26).
+- What: symfony/http-kernel, mailer, routing, http-foundation, mime and var-dumper to 8.1.12, nothing
+  else (egulias/email-validator stays 4.0.4, symfony/polyfill-php85 stays 1.43.0).
+- Touched: `api/composer.lock` only · Migration: none · Flag: none
+- PROD-DATA RISK: NONE
+- Deploy obligation: none (no environment yet)
+- Tech debt: none new.
+- Deviation (ruled): the full local board is not re-run; the API gates, contract and image smoke test
+  were (`CH-004-gates.txt`); CI's e2e job is the end-to-end evidence.
+- Commits: `3712dc8` (feature), the docs commit · CI: pending
+- Review: docs/reviews/CH-004-review.md
+
 ### CH-003 — The client showcase as a carousel; Show all as before — Landed (CI pending at the pushed commit)
 - Why: Pedram asked for a carousel on the client's showcase page and approved the mockup
   (2026-11-26). Not in the prototype (its grid, 3982–4068, stays as Show all).

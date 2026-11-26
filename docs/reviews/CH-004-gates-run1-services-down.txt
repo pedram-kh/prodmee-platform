@@ -1,0 +1,30 @@
+branch chunk/ch-002-003-signout-showcase at 31a36a4 + api/composer.lock (uncommitted)
+Thu Nov 26 22:41:55 UTC 2026
+$ cd api && composer audit --no-dev --abandoned=report
+exit=0
+$ cd api && composer test
+exit=2
+$ cd api && composer analyse
+exit=0
+$ cd api && composer format:check
+exit=0
+$ scripts/check-contract.sh
+exit=1
+$ docker build -t prodmee-api:local api/
+exit=0
+$ scripts/smoke-image.sh prodmee-api:local
+exit=1
+
+===== the failures (Postgres, Redis, S3 and Mailpit had exited 13 h earlier; docker compose ps showed all four 'Exited (0) 13 hours ago')
+1061   SQLSTATE[08006] [7] connection to server at "127.0.0.1", port 5440 failed: Connection refused
+   2   .65.254), port 5440 failed: Connection refused                               
+   1 [previous exception] [object] (PDOException(code: 7): SQLSTATE[08006] [7] connection to server at \"host.docker.internal\" (192.168.65.254), port 5440 failed: Connection refused
+   1 [2026-11-26 22:43:14] production.ERROR: SQLSTATE[08006] [7] connection to server at "host.docker.internal" (192.168.65.254), port 5440 failed: Connection refused
+   1 Script PRODMEE_ENVIRONMENT_FILE=tests/environment.empty DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5440 DB_DATABASE=prodmee_test DB_USERNAME=prodmee DB_PASSWORD=prodmee-local php artisan scramble:export --path=openapi/openapi.json --ansi handling the openapi event returned with error code 1
+   1 Script @php vendor/bin/pest handling the test event returned with error code 2
+   1 PASS  1c. missing WEB_URL refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: WEB_URL
+   1 PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+   1 PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+   1 FAIL  2. migrate failed: 
+   1   Tests:    1071 failed, 51 passed (1614 assertions)
+   1 	Is the server running on that host and accepting TCP/IP connections? (Connection: pgsql, Host: host.docker.internal, Port: 5440, Database: prodmee_smoke, SQL: select exists (select 1 from pg_class c, pg_namespace n where n.nspname = current_schema() and c.relname = 'migrations' and c.relkind in ('r', 'p') and n.oid = c.relnamespace)) {"exception":"[object] (Illuminate\\Database\\QueryException(code: 7): SQLSTATE[08006] [7] connection to server at \"host.docker.internal\" (192.168.65.254), port 5440 failed: Connection refused
