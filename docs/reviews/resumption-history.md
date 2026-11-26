@@ -3,6 +3,33 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-11-25 (CH-001 parts 0–5 and Pedram's look built; not pushed)
+- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
+  Pedram.
+- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–5
+  (to `bfe3974`), then Pedram's look (Claude's prompt "CH-001 — Pedram's look: findings and
+  fixes"): `37101ea` W1 (pages fill the width; forms keep 1,120), `517823e` W2 (the tab row: no
+  scrollbar, a fade where cut), `614a8db` W3 (the checklist accordion), `863892f` F2 (section
+  titles H4), `0e87181` F1 (Share the one primary), `3604dc2` F3 (TD-073: Edit and Archive
+  icon-only on phones), `9c87759` and `cc3bed5` (tests), then the docs commit. **Not pushed.**
+- Review: `CH-001-review.md` §9 (the look); break-reverts `CH-001-look-break-reverts.md`. Board 19 of
+  19 at `cc3bed5`, both language orders.
+- Open threads:
+  - Claude reviews the look; rulings asked in the report: Overview's two primaries (Share and the
+    comment's Post), pages with no primary, the old-style titles outside the project page (§9.3,
+    §9.4).
+  - After CH-001 is pushed: CH-002 (TD-074), its own change with a short plan.
+  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-074,
+    TD-075; TD-035 open.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **A drawn scrollbar is invisible to a headless test:** Chromium headless overlays scrollbars
+    (no height taken); assert the CSS rule (`scrollbar-width`) as well as the geometry.
+  - **An attribute set from a scroll event lags the scroll:** a test that reads it right after a
+    click must poll, or read the scroll position itself.
+  - **A break-revert that did not apply still runs green or red:** check each revert's diff names
+    the file it breaks before trusting its run (two of the look's first reverts changed nothing).
+
 ### Close — 2026-11-25 (CH-001 parts 0–5 built; not pushed)
 - Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
   Pedram.

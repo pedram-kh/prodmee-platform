@@ -4,6 +4,39 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-003 — The client showcase as a carousel; Show all as before — Proposed
+- Why: Pedram asked for a carousel on the client's showcase page and approved the mockup
+  (2026-11-26). Not in the prototype (its grid, 3982–4068, stays as Show all).
+- What: two views, a switch above the list: Carousel (default) and Show all (the grid, unchanged),
+  kept as `?view=all` (replaced). Our own Vue and CSS 3D: the centre card faces the viewer, ±1 and ±2
+  aside, set back, turned and faded, further cards hidden and inert; no loop, no automatic movement.
+  Moves by drag or swipe, round Previous and Next, the arrow keys, a side card; the centre card opens
+  the project. Small cards with `aria-current`, "3 of 8" and the title in a live region; a glow from
+  the centre cover. One project: one card. The 480 ms turn is the one motion exception (§8).
+- Touched: `web/src/public/` (page, `ShowcaseCarousel.vue`), tokens, i18n (nine keys, EN and ES),
+  DESIGN-SYSTEM.md §8, §11, §12 · Migration: none · Flag: none
+- PROD-DATA RISK: NONE — web and docs only
+- Deploy obligation: none
+- Assertions changed: `sales-share.spec.ts`'s showcase step follows the carousel (review, Tests).
+- Open: Q1, contrast on the faded side cards (review).
+- Commits: `3ebd610` (feature), the docs commits · CI: not pushed
+- Review: docs/reviews/CH-002-003-review.md (break-reverts `CH-002-003-break-reverts.md`,
+  screenshots `docs/reviews/CH-003-screenshots/`)
+
+### CH-002 — Sign out on a 401 only (TD-074) — Proposed
+- Why: a sign-in check that got no answer (a page left while it was in flight, a dropped network)
+  signed the person out (TD-074).
+- What: `loadMe()` forgets the token on a 401 only; status 0 and 5xx keep it and the next page checks
+  again. The router guard reads "signed in" from the stored token: never Sign in for a check with no
+  answer, no loop. The `slate-tabs.spec.ts` workaround wait removed.
+- Touched: `web/src/shared/auth/authStore.ts`, `web/src/router/index.ts`, tests · Migration: none ·
+  Flag: none
+- PROD-DATA RISK: NONE — web only
+- Deploy obligation: none
+- Tech debt: TD-074 closed.
+- Commits: `6eb4d65` (feature), the docs commits · CI: not pushed
+- Review: docs/reviews/CH-002-003-review.md
+
 ### CH-001 — Design system: icon hover and final polish — Landed
 - Why: Claude's prompt "CH-001 — Icon hover, final polish and push clearance" (Pedram's icon hover;
   the CTO's last polish items). PROD-DATA RISK: none (web only; no file under `api/`, no
