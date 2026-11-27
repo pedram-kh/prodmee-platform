@@ -1,6 +1,6 @@
 # Runbook — staging
 
-Status: DRAFT v2 · 2026-11-27 (S-01: first apply, state move, R6d; finalised in S-03) · Operator: Claude Code (R2,
+Status: DRAFT v3 · 2026-11-27 (S-01 applied: bootstrap and staging exist; state in S3; finalised in S-03) · Operator: Claude Code (R2,
 staging only) · Decision-maker: Pedram
 
 ## Hard rules
@@ -35,6 +35,35 @@ staging only) · Decision-maker: Pedram
 6. Record the outputs (none is secret) for the GitHub environment's variables (S-02).
 7. If an apply stops half way: stop, report what exists (`terraform state list`), and wait; never
    destroy without its own "go".
+
+Done 2026-11-27: bootstrap 6 added; staging 85 added; both states in
+`s3://prodmee-staging-tfstate-049681810267/` (`bootstrap/`, `staging/`); `terraform plan` "No changes".
+From now on every `terraform` command uses the S3 backend (no override file). The local state copies
+in `~/.prodmee-staging/` are kept only as a record of the first apply.
+
+## What exists (2026-11-27)
+
+- Address: https://dzcir7kfa8py8.cloudfront.net (CloudFront E15A1VXSSMG7X4). Nothing deployed yet:
+  the web bucket is empty and the services run 0 tasks.
+- ECR `049681810267.dkr.ecr.eu-west-1.amazonaws.com/prodmee-staging-api`; cluster `prodmee-staging`;
+  task subnets `subnet-0762bbe352fc2e7ff`, `subnet-041ce0d00e63e382b`; task security group
+  `sg-02b57e0ed134a29a3`; web bucket `prodmee-staging-web-049681810267`; files bucket
+  `prodmee-staging-files-049681810267`; secret `prodmee-staging/app` (empty).
+- GitHub roles: `prodmee-staging-github-deploy`, `prodmee-staging-github-plan` (S-02 sets the
+  repository's and environment's variables from `terraform output`).
+
+## Entering the three secret values (Pedram)
+
+1. Prepare the values on your Mac, never in a chat or a file in the repository:
+   - `APP_KEY`: `cd api && php artisan key:generate --show` (prints a new key; changes nothing).
+   - `ANTHROPIC_API_KEY`: a new key for staging in the Anthropic console, with a monthly spend limit.
+   - `AUTH_FIXED_CODE`: six digits you choose; not one digit repeated, not a run such as 123456 or 987654.
+2. AWS console, region **Europe (Ireland) eu-west-1** → Secrets Manager → Secrets →
+   `prodmee-staging/app` → **Retrieve secret value** → **Set secret value** (the secret has none yet).
+3. Choose **Key/value**; add three rows, the keys exactly `APP_KEY`, `ANTHROPIC_API_KEY`,
+   `AUTH_FIXED_CODE`, each with its value. Save.
+4. Tell Claude Code "secrets in". Claude Code never reads the values (it checks only that the three
+   keys exist, by name, when S-02 starts).
 
 ## Recommended, Pedram's choice (B1, G1)
 
