@@ -1,6 +1,12 @@
 # Active phase
 
-**Phase 3 — Greenlight** (see `PHASES.md`): **started 2026-11-27.** One run in two parts (A: the
+**Staging** (see `PHASES.md`, decision A14): **started 2026-11-27** (Pedram's kickoff). Claude Code is
+the operator for staging only (R2); nothing changes in AWS without Pedram's "go" on a saved plan (R3).
+Inventory and plan: `docs/reviews/STAGING-plan.md` on `chunk/staging-01` (docs only), waiting for
+clearance. CH-005 (the staging fixed sign-in code, R4) on `chunk/ch-005-fixed-code`, waiting for
+Pedram's look. Nothing created in AWS.
+
+Before it: **Phase 3 — Greenlight**: **closed 2026-11-27** (R1). Started 2026-11-27. One run in two parts (A: the
 committee flow; B: Sícala's greenlight tools) and one walk at the end (Pedram, 2026-11-24). Branch
 `chunk/p3-greenlight` from `main` = `origin/main` = `41afcdb`. Inventory and plan:
 `docs/reviews/P3-plan.md`, **cleared 2026-11-27** (rulings P1–P12, conditions C1–C6). Parts A and B built (review `P3-review.md`), walked, fixed (`4651ac2`); Pedram's look done, all ok.
@@ -19,5 +25,5 @@ CH-003 (the client showcase as a carousel) landed 2026-11-27 with CH-004 (Symfon
 Pedram's "go", CI green at `657f2a4` (https://github.com/pedram-kh/prodmee-platform/actions/runs/45906987772), `main` fast-forwarded to
 "CI green and close" after CI is green at it.
 
-Changed: 2026-11-27 (P3 landed) · 2026-11-27 (phase 3 started; CH-002, CH-003, CH-004 landed) · 2026-11-25 (CH-001 landed) · 2026-11-24 (phase 2 closed) · 2026-11-15 · Previous: Phase 1 — Foundation, closed 2026-11-15
+Changed: 2026-11-27 (phase 3 closed, R1; Staging started) · 2026-11-27 (P3 landed) · 2026-11-27 (phase 3 started; CH-002, CH-003, CH-004 landed) · 2026-11-25 (CH-001 landed) · 2026-11-24 (phase 2 closed) · 2026-11-15 · Previous: Phase 1 — Foundation, closed 2026-11-15
 (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07)

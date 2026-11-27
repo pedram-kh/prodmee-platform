@@ -1,6 +1,6 @@
 # Process — how we work
 
-Status: v1.6 · 2026-11-27 (§3 the swapped language order runs the end-to-end suite on the production build only, P3 C5) · v1.5 · 2026-11-26 (§3 the gate board: all gates once, the swapped language order end-to-end only) · v1.4 · 2026-11-24 (§3 short walks, one walk per run: Pedram's rule) · v1.3 · 2026-11-18 (§3 before a walk: Claude Code brings up the local environment, Pedram's rule) · v1.2 2026-11-16 (§3 Sícala evidence: the walk, Pedram's ruling) · v1.1 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.7 · 2026-11-27 (§1 Claude Code is the operator for staging only, R2; AWS changes only on a saved plan Pedram approved, R3) · v1.6 · 2026-11-27 (§3 the swapped language order runs the end-to-end suite on the production build only, P3 C5) · v1.5 · 2026-11-26 (§3 the gate board: all gates once, the swapped language order end-to-end only) · v1.4 · 2026-11-24 (§3 short walks, one walk per run: Pedram's rule) · v1.3 · 2026-11-18 (§3 before a walk: Claude Code brings up the local environment, Pedram's rule) · v1.2 2026-11-16 (§3 Sícala evidence: the walk, Pedram's ruling) · v1.1 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 This is the one manual for how work moves on the Prodmee platform. The numbered rules live in
 `STANDARDS.md`. Adapted from the Catalyst operating system, with its "do better" lessons applied.
@@ -13,11 +13,15 @@ This is the one manual for how work moves on the Prodmee platform. The numbered 
 |---|---|---|---|
 | **Pedram** | Founder, sole decision-maker, relay | Product decisions, rulings on Q-lists and P-lists, browser walks, the "go" to push and to deploy | Lets a change ship without Claude's clearance |
 | **Claude** (this Project) | CTO, architect, independent reviewer | Foundation docs, inventory questions, kickoffs with locked decisions, plan audits, spot-checks against the code, push clearance, one consolidated prompt per hop | Writes anything in the repository (code or docs); writes to the Project unless Pedram asks; accepts a chat summary as evidence |
-| **Claude Code** | Builder, full repository access | Inventories with `path:line`, plans, code, tests, draft review files, log entries, runbook drafts | Writes code before the plan is cleared; approves its own work; deploys |
+| **Claude Code** | Builder, full repository access; **operator for staging only** (R2) | Inventories with `path:line`, plans, code, tests, draft review files, log entries, runbook drafts; on staging: Terraform plans and applies, deploys, migrations, read-backs, the deploy log | Writes code before the plan is cleared; approves its own work; changes AWS without Pedram's "go" on a saved plan; touches production or old production |
 | **Operator** | Runs deployments | Snapshots, deploys, migrations, read-backs, the deploy log | Deploys anything not cleared and logged |
 
-Until production exists (phase 8), the operator is Pedram, deploying to staging. Who operates
-production is decided before phase 8.
+**Staging (R2, R3; Pedram, 2026-11-27):** the operator is Claude Code, in the AWS account
+`049681810267` with the `prodmee-staging` profile only, by `docs/runbooks/staging.md`. Nothing is
+created, changed or destroyed in AWS without Pedram's "go" on a saved plan, shown to him in plain
+language with the monthly cost; a destroy or a replace needs its own "go". Pedram enters every secret
+value himself. **Production** is decided later: nothing in the Staging phase creates, prepares or
+touches it.
 
 **Independence.** Claude and Claude Code are the same model in separate sessions. They share no
 reasoning, only files. Claude is **read-only**: it reads the docs and code straight from the
