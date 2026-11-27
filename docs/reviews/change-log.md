@@ -19,6 +19,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Commits: the feature commit, the docs commit · Affected gates green (`CH-005-gates.txt`); break-reverts
   6 of 6 · CI: not pushed
 - Review: docs/reviews/CH-005-review.md (break-reverts `CH-005-break-reverts.md`, look `CH-005-look.md`)
+- Deviation (R5, Pedram, 2026-11-27): no local look; L1–L5 are walked on staging at the end of S-03.
 
 ### P3 — Greenlight (phase 3): the committee flow and Sícala's greenlight tools — Landed
 - CI green at `53df3f4`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45974219571. `main` fast-forwarded to the "CI green and close"

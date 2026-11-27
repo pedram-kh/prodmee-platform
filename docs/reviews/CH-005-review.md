@@ -1,6 +1,6 @@
 # CH-005 — The staging fixed sign-in code — review
 
-Status: Open (before Pedram's look) · Branch `chunk/ch-005-fixed-code` from `main` = `f3396b5` · Mode A ·
+Status: Open (local look moved to the staging walk, R5) · Branch `chunk/ch-005-fixed-code` from `main` = `f3396b5` · Mode A ·
 Claude's prompt "STAGING PHASE — KICKOFF", Part 1, with Pedram's ruling R4 a–h, is the cleared plan ·
 Not pushed.
 
@@ -105,9 +105,12 @@ typecheck, lint, Prettier, 419 unit tests, i18n parity; the contract check; e2e 
 4. `php artisan config:show prodmee.auth` would print the value to whoever runs it on a staging
    container; nobody runs artisan there except migrations (the runbook says so).
 5. No e2e test with the fixed code on: the e2e API runs without it. The look covers it by hand.
+6. **No local look (R5, Pedram, 2026-11-27):** Pedram does not do the local look. Steps L1–L5 of
+   `CH-005-look.md` move into the one staging walk at the end of S-03 (STAGING-plan, "Proofs on
+   staging"). CH-005 is pushed on its tests, break-reverts and the full gate board.
 
 ## Pedram's look
 
-See the report; the look list is in `CH-005-look.md`.
+Not done locally (R5): L1–L5 of `CH-005-look.md` are walked on staging at the end of S-03.
 
 _Provenance: drafted by Claude Code_

@@ -1,5 +1,9 @@
 # CH-005 — Pedram's look
 
+**Moved (R5, 2026-11-27):** not done locally. L1–L5 are walked on staging at the end of S-03, with the
+fixed code set in Secrets Manager instead of `api/.env` (L5 there: the value removed from the secret and
+the services restarted).
+
 Your environment runs this branch: http://localhost:5180 (web), http://localhost:8010 (API), Horizon,
 and Mailpit at http://localhost:8030. Claude Code wrote nothing to your dev database or `api/.env`.
 
