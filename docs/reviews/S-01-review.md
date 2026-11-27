@@ -96,4 +96,13 @@ Nine, all caught: `S-01-break-reverts.md`.
   `aws_cloudfront_distribution.main`'s `/api/*` `cache_policy_id` changed (from to-be-created to the
   managed ID). Tag check PASS. Bootstrap unchanged (6).
 
+## Final gate board and close
+
+Full board **19 of 19** at `2d075a2` with a clean tree (`S-01-final-gate-board.txt`): API 1323 passed,
+Larastan, Pint, composer audit, web typecheck, lint, Prettier, 419 unit tests, i18n parity, npm audit,
+the contract, e2e on the build 61 passed (11 skipped) and on the dev server 61 passed, the web smoke
+test, the image build and smoke test, actionlint. The swapped language order, e2e on the production
+build only: 61 passed, 11 skipped (`S-01-final-gate-board-swapped-e2e.txt`). Pushed on Pedram's "go";
+CI follows in "S-01: CI green and close"; the applies only after `main` has moved.
+
 _Provenance: drafted by Claude Code_
