@@ -159,8 +159,9 @@ test('quadrants: score and note change separately; a score can be cleared', func
 
     gl('PUT', $project, '/quadrants/finance', $member, $company, ['score' => 'weak'])->assertOk();
     $r = gl('PUT', $project, '/quadrants/finance', $member, $company, ['note' => 'Thin pre-sales'])->assertOk();
-    expect($r->json('data.pipeline.quadrants.1'))->toMatchArray(['quadrant' => 'finance', 'score' => 'weak', 'note' => 'Thin pre-sales']);
-    gl('PUT', $project, '/quadrants/finance', $member, $company, ['score' => null])->assertOk()->assertJsonPath('data.pipeline.quadrants.1.score', null);
+    expect($r->json('data.pipeline.quadrants.1.mine'))->toBe(['score' => 'weak', 'note' => 'Thin pre-sales'])
+        ->and($r->json('data.pipeline.quadrants.1.tally'))->toBe(['strong' => 0, 'ok' => 0, 'weak' => 1]);
+    gl('PUT', $project, '/quadrants/finance', $member, $company, ['score' => null])->assertOk()->assertJsonPath('data.pipeline.quadrants.1.mine.score', null);
     gl('PUT', $project, '/quadrants/finance', $member, $company, ['score' => 'great'])->assertStatus(422);
 });
 

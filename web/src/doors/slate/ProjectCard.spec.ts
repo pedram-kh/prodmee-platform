@@ -101,4 +101,37 @@ describe('ProjectCard (CH-001 part 3)', () => {
     expect(wrapper.find('[data-test="card-progress"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="card-move"]').exists()).toBe(false)
   })
+
+  // P3 walk F7: the greenlight status as a pill, sized to its word, under the label row; nothing
+  // else on the card moves; none when the API sends null (no pipeline, or not the own company's).
+  it('shows the greenlight status as a pill when the card has one, and nothing when it is null', async () => {
+    const wrapper = mounted({ greenlight: { status: 'open', stage: 'gutcheck' } })
+    const pill = wrapper.get('[data-test="card-greenlight"]')
+    expect(pill.text()).toBe('Greenlight status: In progress')
+    expect(pill.get('.visually-hidden').text()).toBe('Greenlight status:')
+    expect(pill.classes()).toEqual(expect.arrayContaining(['pm-badge--pill', 'pm-badge--info']))
+    expect(pill.attributes('title')).toBe('Gut-check and sign-off')
+    expect(pill.element.parentElement?.classList).toContain('card__head')
+    const link = wrapper.get('[data-test="card-link"]')
+    expect(
+      [...link.element.children].map((e) => e.getAttribute('data-test') ?? e.className),
+    ).toEqual(['card__head', 'card-title', 'card-hook', 'card-row'])
+    await expectNoA11yViolations(wrapper.element)
+
+    const passed = mounted({ greenlight: { status: 'passed', stage: 'committee' } })
+    expect(passed.get('[data-test="card-greenlight"]').text()).toContain('Not approved')
+    expect(passed.get('[data-test="card-greenlight"]').classes()).toContain('pm-badge--danger')
+    const greenlit = mounted({ greenlight: { status: 'greenlit', stage: 'committee' } })
+    expect(greenlit.get('[data-test="card-greenlight"]').text()).toContain('Greenlit')
+
+    const none = mounted({ greenlight: null })
+    expect(none.find('[data-test="card-greenlight"]').exists()).toBe(false)
+    // Without format, genre, Coprod or owner, the pill alone still has its row.
+    const alone = mounted({
+      format: null,
+      genre: null,
+      greenlight: { status: 'open', stage: 'initial' },
+    } as never)
+    expect(alone.get('.card__head [data-test="card-greenlight"]').text()).toContain('In progress')
+  })
 })

@@ -9,7 +9,7 @@ use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolFailed;
 
 /**
- * A quadrant's score and note (P3): the route's rules and RunPipeline::quadrant. No files (attaching stays on the pipeline's page).
+ * The person's own score and note on a quadrant (P3; walk D5: each person's own): the route's rules and RunPipeline::quadrant. No files (attaching stays on the pipeline's page).
  */
 final class ScoreGreenlightQuadrantTool extends GreenlightWriteTool
 {
@@ -22,7 +22,7 @@ final class ScoreGreenlightQuadrantTool extends GreenlightWriteTool
 
     public function description(): string
     {
-        return 'Propose a score (strong, ok or weak, or null to clear) and/or a note for one of a project\'s four greenlight quadrants: creative, finance, production, business. The person confirms.';
+        return 'Propose the person\'s OWN score (strong, ok or weak, or null to clear) and/or note on one of a project\'s four greenlight quadrants: creative, finance, production, business. Each person scores separately; the Quadrant vote opens when every quadrant has at least one score. The person confirms.';
     }
 
     public function schema(): array
@@ -37,7 +37,7 @@ final class ScoreGreenlightQuadrantTool extends GreenlightWriteTool
 
     public function authorize(array $arguments, ToolContext $context): ?string
     {
-        return $this->gl->refusal($arguments['projectId'] ?? null, 'run');
+        return $this->gl->refusal($arguments['projectId'] ?? null, 'score');
     }
 
     public function summary(array $arguments, ToolContext $context): array

@@ -49,6 +49,7 @@ final class GreenlightTools
         return match ($need) {
             'start' => $p->greenlight !== null ? 'greenlight_exists' : (GreenlightAccess::canStart($p) ? null : 'forbidden'),
             'run' => GreenlightAccess::canRun($p) ? null : 'forbidden',
+            'score' => GreenlightAccess::canScore($p) ? null : 'forbidden',
             'decide' => GreenlightAccess::canDecide($p) ? null : 'forbidden',
             default => null,
         };

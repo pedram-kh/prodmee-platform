@@ -5,9 +5,10 @@ namespace App\Domain\Greenlight\Models;
 use App\Support\Tenancy\BelongsToCompany;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
- * One of the four quadrants of a pipeline (P3): its score (strong, ok, weak) and note.
+ * One person's score (strong, ok, weak) and note on one of a pipeline's four quadrants (P3 walk, D1). `user_id` null: an erased account ("Deleted user").
  *
  * @property string $id
  * @property string $company_id
@@ -15,11 +16,12 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $quadrant
  * @property string|null $score
  * @property string|null $note
- * @property string|null $scored_by
+ * @property string|null $user_id
+ * @property Carbon $updated_at
  */
-class GreenlightQuadrant extends Model
+class GreenlightQuadrantScore extends Model
 {
     use BelongsToCompany, HasUuids;
 
-    protected $fillable = ['greenlight_id', 'quadrant', 'score', 'note', 'scored_by'];
+    protected $fillable = ['greenlight_id', 'quadrant', 'user_id', 'score', 'note'];
 }

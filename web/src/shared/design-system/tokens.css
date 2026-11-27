@@ -52,6 +52,14 @@
   --danger: #f0506e;
   --danger-text: #f3738b;
   --danger-glow: rgb(240 80 110 / 15%);
+  /*
+   * P3 walk F2: the Success button (approve and advance in Greenlight only): the success tone's
+   * label on its own subtle fill, like Soft in the accent; the line shows on hover. tokens.spec.ts
+   * checks the label on the fill (AA).
+   */
+  --success-subtle: #12311f;
+  --success-text: #4fd690;
+  --success-line: #34c77b;
 
   /*
    * Suggested by Sícala (P2-03 re-walk fix X1): a value auto-fill proposed, not yet edited or saved.

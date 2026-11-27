@@ -53,6 +53,7 @@ const TEXT = [
   '--warn',
   '--danger-text',
   '--suggested-text',
+  '--success-text',
   '--status-neutral',
   // CH-001 part 3: the stage pills' words.
   '--stage-idea-text',
@@ -84,6 +85,11 @@ describe('design tokens', () => {
     for (const fg of ['--red-text', '--text']) {
       const ratio = contrast(t.get(fg) as string, t.get('--red-glow2') as string)
       if (ratio < 4.5) failures.push(`${fg} on --red-glow2: ${ratio.toFixed(2)}`)
+    }
+    // P3 walk F2: the Success button's label on its fill.
+    {
+      const ratio = contrast(t.get('--success-text') as string, t.get('--success-subtle') as string)
+      if (ratio < 4.5) failures.push(`--success-text on --success-subtle: ${ratio.toFixed(2)}`)
     }
     expect(failures).toEqual([])
   })

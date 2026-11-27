@@ -2,10 +2,7 @@
 
 use App\Domain\Greenlight\Models\CommitteeMember;
 use App\Domain\Greenlight\Models\Greenlight;
-use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Models\CompanyActivity;
-use App\Domain\Sicala\Conversations\ToolExecutor;
-use App\Domain\Tenancy\Models\Company;
 
 /*
 | Sícala's greenlight tools (P3 Part B): each is the route: its rules, the route's rule before the card
@@ -13,37 +10,6 @@ use App\Domain\Tenancy\Models\Company;
 | and a reconsider are always a card the person confirms. Recorded replies are not needed here: the
 | tools are called as the model would call them (ToolExecutor), as ProjectToolsTest does.
 */
-
-/**
- * @param  array<string, mixed>  $input
- * @return array{ok: bool, summary: array<string, string>, error: string}
- */
-function glCard(User $user, Company $company, string $tool, array $input): array
-{
-    return asMemberOf($company, $user, function () use ($user, $company, $tool, $input): array {
-        $context = toolContext($user, $company);
-        $check = app(ToolExecutor::class)->check($tool, $input, $context);
-
-        return $check['ok']
-            ? ['ok' => true, 'summary' => $check['tool']->summary($check['arguments'], $context), 'error' => '']
-            : ['ok' => false, 'summary' => [], 'error' => $check['error']];
-    });
-}
-
-/**
- * @param  array<string, mixed>  $input
- * @return array<string, mixed>
- */
-function glConfirm(User $user, Company $company, string $tool, array $input): array
-{
-    return asMemberOf($company, $user, function () use ($user, $company, $tool, $input): array {
-        $context = toolContext($user, $company);
-        $executor = app(ToolExecutor::class);
-        $check = $executor->check($tool, $input, $context);
-
-        return $check['ok'] ? $executor->run($check['tool'], $check['arguments'], $context) : $check;
-    });
-}
 
 test('get_greenlight reads the pipeline with labels; a pipeline-only viewer gets only the allowlisted project fields (C1)', function () {
     $company = makeCompany();

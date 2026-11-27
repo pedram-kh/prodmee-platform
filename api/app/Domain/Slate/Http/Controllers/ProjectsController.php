@@ -2,6 +2,7 @@
 
 namespace App\Domain\Slate\Http\Controllers;
 
+use App\Domain\Greenlight\Services\GreenlightStatuses;
 use App\Domain\Slate\Actions\ArchiveProject;
 use App\Domain\Slate\Actions\CreateProject;
 use App\Domain\Slate\Actions\MoveProjectStage;
@@ -45,7 +46,7 @@ final class ProjectsController extends SlateController
      * Owners and admins see every project; members and externals the ones they are on. Each card
      * has its first four people and their count.
      */
-    public function index(ListProjectsRequest $request, ProjectQuery $projects, ProjectPeople $people, PartnerAccess $partners, ProjectAccess $access, Companies $companies, ProjectCover $covers): AnonymousResourceCollection
+    public function index(ListProjectsRequest $request, ProjectQuery $projects, ProjectPeople $people, PartnerAccess $partners, ProjectAccess $access, Companies $companies, ProjectCover $covers, GreenlightStatuses $greenlightStatuses): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Project::class);
         $filters = ['people' => $request->people()];
@@ -59,6 +60,9 @@ final class ProjectsController extends SlateController
         $onCards = $people->forProjects($items);
         $owners = $companies->names(array_values(array_unique(array_map(fn (Project $p) => $p->company_id, array_filter($items, fn (Project $p) => $p->partnerGrant !== null)))));
         $marked = $partners->coproduced(array_values(array_map(fn (Project $p) => $p->id, array_filter($items, fn (Project $p) => $p->partnerGrant === null))));
+        // P3 walk F7: the greenlight status of the company's own projects, for internal people.
+        $internal = array_values(array_map(fn (Project $p) => $p->id, array_filter($items, fn (Project $p) => $access->audience($p) === ProjectAccess::INTERNAL)));
+        $greenlights = $greenlightStatuses->of($internal);
         $cards = array_map(fn (Project $p) => new ProjectCard(
             $p,
             array_slice($onCards[$p->id] ?? [], 0, 4),
@@ -67,6 +71,7 @@ final class ProjectsController extends SlateController
             $p->partnerGrant === null ? null : ['id' => $p->company_id, 'name' => $owners[$p->company_id] ?? ''],
             $p->partnerGrant !== null || isset($marked[$p->id]),
             $covers->urls($p),
+            $greenlights[$p->id] ?? null,
         ), $items);
 
         return ProjectResource::collection($cards)->additional(['meta' => ['nextCursor' => $page->nextCursor()?->encode()]]);

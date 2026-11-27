@@ -18,7 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ProjectResource extends JsonResource
 {
-    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, cover: array{card: string, hero: string}|null, createdAt: string, updatedAt: string, archivedAt: string|null} */
+    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, cover: array{card: string, hero: string}|null, createdAt: string, updatedAt: string, archivedAt: string|null, greenlight: array{status: string, stage: string}|null} */
     public function toArray(Request $request): array
     {
         $card = $this->resource;
@@ -47,6 +47,9 @@ final class ProjectResource extends JsonResource
             'createdAt' => $p->created_at->toIso8601ZuluString(),
             'updatedAt' => $p->updated_at->toIso8601ZuluString(),
             'archivedAt' => $p->deleted_at?->toIso8601ZuluString(),
+            // P3 walk F7: the greenlight status pill, for the project's own company only (an
+            // external, a partner and a client page never get it).
+            'greenlight' => $audience === ProjectAccess::INTERNAL ? $card->greenlight : null,
         ];
     }
 }

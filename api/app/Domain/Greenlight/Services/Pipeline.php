@@ -22,6 +22,8 @@ final readonly class Pipeline
         public bool $insider,
         public bool $participant,
         public bool $manager,
+        /** P3 walk D2: on the company's committee (they score quadrants too). */
+        public bool $committee = false,
     ) {}
 
     public function started(): Greenlight

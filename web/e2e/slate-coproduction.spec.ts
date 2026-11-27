@@ -148,6 +148,12 @@ test('co-production: a partner with no Acme membership is invited by code, accep
   await expect(page.getByTestId('one-pager')).toContainText(
     es ? 'Una coproducción.' : 'A co-production.',
   )
+  // P3 walk F1: the owner's header shows "Coprod" as a chip sized to its word, not the card's width.
+  const coprod = page.getByTestId('project-coprod')
+  await expect(coprod).toBeVisible()
+  const chip = (await coprod.boundingBox())!
+  const header = (await page.getByTestId('project-header').boundingBox())!
+  expect(chip.width).toBeLessThan(header.width * 0.4)
 
   // Gamma can no longer edit; it leaves (confirmed first) and the project leaves its board.
   await theirs.goto(sharedUrl)

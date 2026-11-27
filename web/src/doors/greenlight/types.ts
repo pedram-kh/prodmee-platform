@@ -21,6 +21,7 @@ export type ApproverStage = (typeof APPROVER_STAGES)[number]
 export const QUADRANTS = ['creative', 'finance', 'production', 'business'] as const
 export type Quadrant = (typeof QUADRANTS)[number]
 export const SCORES = ['strong', 'ok', 'weak'] as const
+export type Score = (typeof SCORES)[number]
 export const VOTES = ['yes', 'no', 'abstain'] as const
 export type VoteValue = (typeof VOTES)[number]
 export const RECEIVED = ['yes', 'no', 'na'] as const
@@ -116,11 +117,22 @@ export interface QuadrantDocument {
   ready: boolean
 }
 
+/** One person's score of a quadrant (D1–D5: per person; `person.counts` false: no longer counted). */
+export interface QuadrantScore {
+  person: Person
+  score: Score | null
+  note: string | null
+  updatedAt: string
+}
+
 export interface QuadrantView {
   quadrant: Quadrant
-  score: string | null
-  note: string | null
-  scoredBy: string | null
+  /** Everyone's, oldest first. */
+  scores: QuadrantScore[]
+  /** Among the people who still count. */
+  tally: Record<Score, number>
+  /** The signed-in person's own. */
+  mine: { score: Score | null; note: string | null }
   documents: QuadrantDocument[]
 }
 
@@ -191,6 +203,8 @@ export interface PipelineData {
   tally: Tally | null
   votes: VoteRecord[]
   quadrants: QuadrantView[]
+  /** Every quadrant has a score by someone who still counts: the Quadrant vote may open. */
+  quadrantsScored: boolean
   checklist: {
     answered: number
     flags: number
@@ -208,6 +222,8 @@ export interface PipelineCan {
   run: boolean
   decide: boolean
   vote: boolean
+  /** Score the quadrants (their own score and note): insiders and committee members. */
+  score: boolean
   openProject: boolean
 }
 

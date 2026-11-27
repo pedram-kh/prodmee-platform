@@ -77,6 +77,17 @@ final class Pools
     }
 
     /**
+     * Of these people, those who still count (an active owner, admin or member).
+     *
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    public function counting(array $ids): array
+    {
+        return $this->active($ids);
+    }
+
+    /**
      * @param  list<string>  $ids
      * @return list<string>
      */

@@ -11625,6 +11625,9 @@
                             }
                         }
                     },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
@@ -11667,7 +11670,7 @@
                         }
                     },
                     "403": {
-                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -11680,6 +11683,7 @@
                                                     "type": "string",
                                                     "description": "Stable machine-readable error code.",
                                                     "enum": [
+                                                        "forbidden",
                                                         "company_access_denied"
                                                     ]
                                                 },
@@ -30271,6 +30275,25 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "greenlight": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "P3 walk F7: the greenlight status pill, for the project's own company only (an\nexternal, a partner and a client page never get it).",
+                        "properties": {
+                            "status": {
+                                "type": "string"
+                            },
+                            "stage": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "status",
+                            "stage"
+                        ]
                     }
                 },
                 "required": [
@@ -30293,7 +30316,8 @@
                     "cover",
                     "createdAt",
                     "updatedAt",
-                    "archivedAt"
+                    "archivedAt",
+                    "greenlight"
                 ],
                 "title": "ProjectResource"
             },

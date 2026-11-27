@@ -16,8 +16,8 @@ use App\Domain\Greenlight\Models\Greenlight;
 use App\Domain\Greenlight\Models\GreenlightApprover;
 use App\Domain\Greenlight\Models\GreenlightChecklistItem;
 use App\Domain\Greenlight\Models\GreenlightIntake;
-use App\Domain\Greenlight\Models\GreenlightQuadrant;
 use App\Domain\Greenlight\Models\GreenlightQuadrantDocument;
+use App\Domain\Greenlight\Models\GreenlightQuadrantScore;
 use App\Domain\Greenlight\Services\Intake;
 use App\Domain\Greenlight\Services\Pools;
 use App\Domain\Greenlight\Services\Recipients;
@@ -175,17 +175,16 @@ final class RunPipeline
         });
     }
 
-    /** A quadrant's score (or none) and note; only the keys given change. */
+    /** P3 walk D1: the person's own score (or none) and note on a quadrant; only the keys given change. */
     public function quadrant(Greenlight $greenlight, string $quadrant, bool $setScore, ?string $score, bool $setNote, ?string $note, string $actorId): void
     {
         DB::transaction(function () use ($greenlight, $quadrant, $setScore, $score, $setNote, $note, $actorId): void {
-            $row = GreenlightQuadrant::query()->where('greenlight_id', $greenlight->id)->where('quadrant', $quadrant)->lockForUpdate()->first()
-                ?? new GreenlightQuadrant(['greenlight_id' => $greenlight->id, 'quadrant' => $quadrant]);
+            $row = GreenlightQuadrantScore::query()->where('greenlight_id', $greenlight->id)->where('quadrant', $quadrant)->where('user_id', $actorId)->lockForUpdate()->first()
+                ?? new GreenlightQuadrantScore(['greenlight_id' => $greenlight->id, 'quadrant' => $quadrant, 'user_id' => $actorId]);
             $note = $note === null ? null : (trim($note) === '' ? null : trim($note));
             $changes = [];
             if ($setScore && $row->score !== $score) {
                 $changes['score'] = $score;
-                $changes['scored_by'] = $actorId;
             }
             if ($setNote && $row->note !== $note) {
                 $changes['note'] = $note;

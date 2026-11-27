@@ -30,6 +30,23 @@ describe('PmButton', () => {
     )
   })
 
+  // P3 walk F2: Success, the success tone on its subtle fill (approve and advance in Greenlight).
+  it('has a Success variant whose colours are tokens', async () => {
+    const success = mountUi(PmButton, {
+      props: { variant: 'success' },
+      slots: { default: 'Approve' },
+    })
+    expect(success.get('button').classes()).toContain('pm-button--success')
+    await expectNoA11yViolations(document.body)
+    const css = readFileSync(join(__dirname, 'PmButton.vue'), 'utf8')
+    const rule = css.match(/\n\.pm-button--success \{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toMatch(/background: var\(--success-subtle\);/)
+    expect(rule).toMatch(/color: var\(--success-text\);/)
+    expect(css).toMatch(
+      /\.pm-button--success:hover:not\(:disabled\) \{\s*border-color: var\(--success-line\);/,
+    )
+  })
+
   it('emits clicks, and renders a link when given a route', async () => {
     const wrapper = mountUi({ render: () => h(PmButton, { to: '/members' }, () => 'Team') })
     expect(wrapper.get('a').attributes('href')).toBe('/members')

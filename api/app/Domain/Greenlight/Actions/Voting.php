@@ -8,7 +8,7 @@ use App\Domain\Greenlight\Exceptions\QuorumMissing;
 use App\Domain\Greenlight\Exceptions\StageConflict;
 use App\Domain\Greenlight\Exceptions\VoteClosed;
 use App\Domain\Greenlight\Models\Greenlight;
-use App\Domain\Greenlight\Models\GreenlightQuadrant;
+use App\Domain\Greenlight\Models\GreenlightQuadrantScore;
 use App\Domain\Greenlight\Models\GreenlightVote;
 use App\Domain\Greenlight\Services\Pools;
 use App\Domain\Greenlight\Services\Recipients;
@@ -191,11 +191,24 @@ final class Voting
         }
     }
 
-    /** Quadrant's vote opens once all four quadrants are scored (L6458, L6641). */
+    /**
+     * P3 walk D4: Quadrant's vote opens once each of the four quadrants has at least one score by a
+     * person who still counts (an active owner, admin or member); the prototype's "all four scored"
+     * (L6458, L6641) with each person's own score.
+     */
     private function scored(Greenlight $greenlight, string $stage): void
     {
-        if ($stage === 'quadrant' && GreenlightQuadrant::query()->where('greenlight_id', $greenlight->id)->whereNotNull('score')->count() < count(Rules::quadrants())) {
+        if ($stage === 'quadrant' && ! self::quadrantsScored($greenlight, $this->pools)) {
             throw new QuadrantsUnscored;
         }
+    }
+
+    public static function quadrantsScored(Greenlight $greenlight, Pools $pools): bool
+    {
+        $rows = GreenlightQuadrantScore::query()->where('greenlight_id', $greenlight->id)->whereNotNull('score')->whereNotNull('user_id')->get(['quadrant', 'user_id']);
+        $counting = $pools->counting(array_values(array_unique(array_map(fn (GreenlightQuadrantScore $r) => (string) $r->user_id, $rows->all()))));
+        $scored = array_unique(array_map(fn (GreenlightQuadrantScore $r) => $r->quadrant, array_filter($rows->all(), fn (GreenlightQuadrantScore $r) => in_array($r->user_id, $counting, true))));
+
+        return array_diff(Rules::quadrants(), $scored) === [];
     }
 }

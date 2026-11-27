@@ -4,9 +4,10 @@ use App\Domain\Greenlight\Models\Greenlight;
 use App\Domain\Greenlight\Models\GreenlightApprover;
 use App\Domain\Greenlight\Models\GreenlightChecklistItem;
 use App\Domain\Greenlight\Models\GreenlightIntake;
-use App\Domain\Greenlight\Models\GreenlightQuadrant;
+use App\Domain\Greenlight\Models\GreenlightQuadrantScore;
 use App\Domain\Greenlight\Models\GreenlightVote;
 use App\Domain\Identity\Models\User;
+use App\Domain\Sicala\Conversations\ToolExecutor;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Tenancy\Models\Company;
 use Illuminate\Support\Facades\DB;
@@ -58,8 +59,10 @@ function pipelineAt(Project $project, string $stage = 'submission', string $stat
             GreenlightVote::query()->create(['greenlight_id' => $id, 'stage' => $stage, 'round' => $round, 'user_id' => $person->id, 'value' => $value]);
         }
         if ($scored) {
+            // P3 walk D1: one person's own score on each quadrant (an active member of the company).
+            $scorer = memberOf(Company::query()->findOrFail($project->company_id));
             foreach (['creative', 'finance', 'production', 'business'] as $q) {
-                GreenlightQuadrant::query()->create(['greenlight_id' => $id, 'quadrant' => $q, 'score' => 'ok']);
+                GreenlightQuadrantScore::query()->create(['greenlight_id' => $id, 'quadrant' => $q, 'user_id' => $scorer->id, 'score' => 'ok']);
             }
         }
         for ($i = 1; $i <= $answered; $i++) {
@@ -103,4 +106,37 @@ function jsonRows(TestResponse $response, string $path): array
 
     /** @var list<array<string, mixed>> $rows */
     return $rows;
+}
+
+/* Sícala's greenlight tools as the model calls them (P3 Part B): the card, or the confirm. */
+
+/**
+ * @param  array<string, mixed>  $input
+ * @return array{ok: bool, summary: array<string, string>, error: string}
+ */
+function glCard(User $user, Company $company, string $tool, array $input): array
+{
+    return asMemberOf($company, $user, function () use ($user, $company, $tool, $input): array {
+        $context = toolContext($user, $company);
+        $check = app(ToolExecutor::class)->check($tool, $input, $context);
+
+        return $check['ok']
+            ? ['ok' => true, 'summary' => $check['tool']->summary($check['arguments'], $context), 'error' => '']
+            : ['ok' => false, 'summary' => [], 'error' => $check['error']];
+    });
+}
+
+/**
+ * @param  array<string, mixed>  $input
+ * @return array<string, mixed>
+ */
+function glConfirm(User $user, Company $company, string $tool, array $input): array
+{
+    return asMemberOf($company, $user, function () use ($user, $company, $tool, $input): array {
+        $context = toolContext($user, $company);
+        $executor = app(ToolExecutor::class);
+        $check = $executor->check($tool, $input, $context);
+
+        return $check['ok'] ? $executor->run($check['tool'], $check['arguments'], $context) : $check;
+    });
 }

@@ -8,20 +8,23 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import { PmBadge, PmButton, useConfirm, type StatusKey } from '@/shared/design-system'
 import { relativeTime } from '@/shared/time'
 import { useGreenlight } from './context'
+import { joinNames } from './scores'
 import { APPROVER_STAGES, type VoteValue, type VotingStage } from './types'
 
 /*
  * P3: a stage's vote (the prototype's voteBlock, L6531–L6588). The pool by name, each with their
- * vote as a pill (waiting while the stage is open), "n of pool"; the three vote buttons in the
- * stage's own words for a member of the pool (their vote marked); "Close vote now" for owners and
- * admins once someone has voted. A decided stage shows how it was decided; a later one says when
- * voting opens. `lock` (Four-quadrant analysis): the vote stays shut until all four are scored.
+ * vote as a pill (waiting while the stage is open), "n of pool voted" and who it still waits for
+ * (walk F4); the three vote buttons for a member of the pool (their vote marked): yes in the
+ * stage's own words (Success), "Don't approve" at every stage (Danger; walk F2, F3) and Abstain
+ * (Ghost); "Close vote now" for owners and admins once someone has voted. A decided stage shows how
+ * it was decided; a later one says when voting opens. `lock` (Four-quadrant analysis): the vote
+ * stays shut until every quadrant has a score.
  */
 const props = defineProps<{ stage: VotingStage; lock?: string }>()
 const { t, locale } = useI18n()
 const confirm = useConfirm()
 const auth = useAuthStore()
-const { answer, busy, run, action } = useGreenlight()
+const { answer, busy, run } = useGreenlight()
 
 const p = computed(() => answer.value!.pipeline!)
 const can = computed(() => answer.value!.can)
@@ -78,6 +81,15 @@ const cast = computed(() =>
 )
 const poolSize = computed(() => (active.value ? tally.value.pool : rows.value.length))
 const myVote = computed(() => rows.value.find((r) => r.you)?.vote ?? null)
+// Walk F4: who the open vote still waits for (people who still count), joined in the locale's way.
+const waiting = computed(() =>
+  active.value ? rows.value.filter((r) => r.counts && !r.vote).map((r) => r.name) : [],
+)
+const waitingLine = computed(() =>
+  waiting.value.length
+    ? t('greenlight.vote.waitingFor', { names: joinNames(waiting.value, locale.value) })
+    : '',
+)
 const decided = computed(() =>
   p.value.log.find(
     (e) => e.stage === props.stage && ['approved', 'rejected', 'greenlit'].includes(e.event),
@@ -153,7 +165,7 @@ async function close(): Promise<void> {
           :aria-label="t('greenlight.vote.group', { stage: t(`greenlight.stages.${stage}`) })"
         >
           <PmButton
-            :variant="action"
+            variant="success"
             :icon="Check"
             :disabled="busy"
             :aria-pressed="myVote === 'yes'"
@@ -162,12 +174,13 @@ async function close(): Promise<void> {
             >{{ t(`greenlight.vote.words.${stage}.yes`) }}</PmButton
           >
           <PmButton
+            variant="danger"
             :icon="X"
             :disabled="busy"
             :aria-pressed="myVote === 'no'"
             data-test="gl-vote-no"
             @click="vote('no')"
-            >{{ t(`greenlight.vote.words.${stage}.no`) }}</PmButton
+            >{{ t('greenlight.vote.dontApprove') }}</PmButton
           >
           <PmButton
             variant="ghost"
@@ -182,12 +195,15 @@ async function close(): Promise<void> {
         <p v-if="can.vote && myVote" class="glv__hint" data-test="gl-my-vote">
           {{ t('greenlight.vote.yours', { vote: t(`greenlight.votes.${myVote}`) }) }}
         </p>
-        <p v-if="!can.vote" class="glv__hint">
-          {{
-            approverStage
-              ? t('greenlight.vote.approversDecide', { names: rows.map((r) => r.name).join(', ') })
-              : t('greenlight.vote.committeeVotes', { n: poolSize })
-          }}
+        <p
+          v-if="!can.vote && approverStage && waitingLine"
+          class="glv__hint"
+          data-test="gl-waiting"
+        >
+          {{ waitingLine }}
+        </p>
+        <p v-else-if="!can.vote && !approverStage" class="glv__hint">
+          {{ t('greenlight.vote.committeeVotes', { n: poolSize }) }}
         </p>
       </template>
       <div v-if="can.decide && cast > 0 && !lock">

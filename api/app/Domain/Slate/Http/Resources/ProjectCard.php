@@ -16,6 +16,7 @@ final readonly class ProjectCard
      * @param  list<ProjectPerson>  $people
      * @param  'internal'|'external'|'partner_read'|'partner_edit'  $audience
      * @param  array{id: string, name: string}|null  $sharedBy
+     * @param  array{status: string, stage: string}|null  $greenlight
      */
     public function __construct(
         public Project $project,
@@ -25,5 +26,7 @@ final readonly class ProjectCard
         public ?array $sharedBy = null,
         public bool $coprod = false,
         public ?ImageUrls $cover = null,
+        /** P3 walk F7: the project's greenlight status and stage, for internal people only (else null). */
+        public ?array $greenlight = null,
     ) {}
 }

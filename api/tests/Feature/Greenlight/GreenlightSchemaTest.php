@@ -7,13 +7,14 @@ use App\Domain\Greenlight\Models\GreenlightChecklistItem;
 use App\Domain\Greenlight\Models\GreenlightEvent;
 use App\Domain\Greenlight\Models\GreenlightIntake;
 use App\Domain\Greenlight\Models\GreenlightNote;
-use App\Domain\Greenlight\Models\GreenlightQuadrant;
 use App\Domain\Greenlight\Models\GreenlightQuadrantDocument;
+use App\Domain\Greenlight\Models\GreenlightQuadrantScore;
 use App\Domain\Greenlight\Models\GreenlightVote;
 use App\Domain\Slate\Services\ProjectAccess;
 use App\Support\Tenancy\NoCurrentCompany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /*
@@ -45,9 +46,9 @@ test('the lists in the check constraints equal config/prodmee/greenlight.php', f
         ->and(constraintCodes('greenlight_approvers_stage_check'))->toBe(config('prodmee.greenlight.approver_stages'))
         ->and(constraintCodes('greenlight_votes_stage_check'))->toBe(['initial', 'gutcheck', 'quadrant', 'committee'])
         ->and(constraintCodes('greenlight_votes_value_check'))->toBe(config('prodmee.greenlight.votes'))
-        ->and(constraintCodes('greenlight_quadrants_quadrant_check'))->toBe(config('prodmee.greenlight.quadrants'))
+        ->and(constraintCodes('greenlight_quadrant_scores_quadrant_check'))->toBe(config('prodmee.greenlight.quadrants'))
         ->and(constraintCodes('greenlight_quadrant_documents_quadrant_check'))->toBe(config('prodmee.greenlight.quadrants'))
-        ->and(constraintCodes('greenlight_quadrants_score_check'))->toBe(config('prodmee.greenlight.scores'))
+        ->and(constraintCodes('greenlight_quadrant_scores_score_check'))->toBe(config('prodmee.greenlight.scores'))
         ->and(constraintCodes('greenlight_checklist_received_check'))->toBe(config('prodmee.greenlight.received'))
         ->and(constraintCodes('greenlight_checklist_result_check'))->toBe(config('prodmee.greenlight.results'))
         ->and(constraintCodes('greenlight_events_event_check'))->toBe(config('prodmee.greenlight.events'))
@@ -104,7 +105,7 @@ test('a child row of a pipeline refuses another company', function () {
 
     expect(sqlState("insert into greenlight_intake (id, company_id, greenlight_id, created_at, updated_at) values (?, ?, ?, $now)", [(string) Str::uuid7(), $b->id, $gl]))->toBe('23503')
         ->and(sqlState("insert into greenlight_votes (id, company_id, greenlight_id, stage, round, value, created_at, updated_at) values (?, ?, ?, 'initial', 1, 'yes', $now)", [(string) Str::uuid7(), $b->id, $gl]))->toBe('23503')
-        ->and(sqlState("insert into greenlight_quadrants (id, company_id, greenlight_id, quadrant, created_at, updated_at) values (?, ?, ?, 'creative', $now)", [(string) Str::uuid7(), $b->id, $gl]))->toBe('23503')
+        ->and(sqlState("insert into greenlight_quadrant_scores (id, company_id, greenlight_id, quadrant, created_at, updated_at) values (?, ?, ?, 'creative', $now)", [(string) Str::uuid7(), $b->id, $gl]))->toBe('23503')
         ->and(sqlState("insert into greenlight_checklist (id, company_id, greenlight_id, item_no, created_at, updated_at) values (?, ?, ?, 1, $now)", [(string) Str::uuid7(), $b->id, $gl]))->toBe('23503')
         ->and(sqlState("insert into greenlight_notes (id, company_id, greenlight_id, body, created_at, updated_at) values (?, ?, ?, 'x', $now)", [(string) Str::uuid7(), $b->id, $gl]))->toBe('23503')
         ->and(sqlState("insert into greenlight_events (id, company_id, greenlight_id, stage, round, event, created_at) values (?, ?, ?, 'initial', 1, 'approved', now())", [(string) Str::uuid7(), $b->id, $gl]))->toBe('23503');
@@ -183,7 +184,7 @@ test('every greenlight model fails closed without a current company', function (
     expect(fn () => $model::query()->count())->toThrow(NoCurrentCompany::class);
 })->with([
     CommitteeMember::class, Greenlight::class, GreenlightIntake::class, GreenlightApprover::class, GreenlightVote::class,
-    GreenlightQuadrant::class, GreenlightQuadrantDocument::class, GreenlightChecklistItem::class, GreenlightNote::class, GreenlightEvent::class,
+    GreenlightQuadrantScore::class, GreenlightQuadrantDocument::class, GreenlightChecklistItem::class, GreenlightNote::class, GreenlightEvent::class,
 ]);
 
 test('P6 = A: the greenlight document collection is internal only', function () {
@@ -194,4 +195,21 @@ test('P6 = A: the greenlight document collection is internal only', function () 
         ->and(ProjectAccess::seesDocuments('external', 'greenlight'))->toBeFalse()
         ->and(ProjectAccess::seesDocuments('client', 'greenlight'))->toBeFalse()
         ->and(ProjectAccess::documentCollections('internal'))->not->toContain('greenlight');
+});
+
+test('P3 walk D1: one score per person, quadrant and pipeline; the old shared table is gone', function () {
+    $company = makeCompany();
+    $a = memberOf($company);
+    $gl = rawGreenlight($company->id, makeProject($company)->id);
+    $score = fn (string $userId, string $q, ?string $value) => sqlState(
+        'insert into greenlight_quadrant_scores (id, company_id, greenlight_id, quadrant, user_id, score, created_at, updated_at) values (?, ?, ?, ?, ?, ?, now(), now())',
+        [(string) Str::uuid7(), $company->id, $gl, $q, $userId, $value],
+    );
+
+    expect($score($a->id, 'creative', 'strong'))->toBe('ok')
+        ->and($score($a->id, 'creative', 'weak'))->toBe('23505')
+        ->and($score($a->id, 'finance', null))->toBe('ok')
+        ->and($score($a->id, 'legal', 'ok'))->toBe('23514')
+        ->and($score($a->id, 'production', 'great'))->toBe('23514')
+        ->and(Schema::hasTable('greenlight_quadrants'))->toBeFalse();
 });

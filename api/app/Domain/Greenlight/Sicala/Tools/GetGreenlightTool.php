@@ -122,7 +122,14 @@ final class GetGreenlightTool implements Tool
                 'tally' => $pipeline['tally'],
                 'votes' => array_map(fn (array $x) => ['name' => $x['name'], 'vote' => $x['vote'] === null ? 'not yet' : $label('votes', $x['vote'])], $pool),
             ],
-            'quadrants' => array_map(fn (array $q) => ['quadrant' => $label('quadrants', $q['quadrant']), 'score' => $q['score'] === null ? null : $label('scores', $q['score']), 'note' => $q['note'], 'documents' => count((array) $q['documents'])], $quadrants),
+            'quadrantVoteOpen' => $pipeline['quadrantsScored'],
+            'quadrants' => array_map(fn (array $q) => [
+                'quadrant' => $label('quadrants', $q['quadrant']),
+                'tally' => $q['tally'],
+                'scores' => array_values(array_map(fn (array $s) => ['name' => is_array($s['person'] ?? null) ? $s['person']['name'] : '', 'score' => ($s['score'] ?? null) === null ? null : $label('scores', $s['score']), 'note' => $s['note'] ?? null], array_filter((array) $q['scores'], 'is_array'))),
+                'yours' => $q['mine'],
+                'documents' => count((array) $q['documents']),
+            ], $quadrants),
             'checklist' => [
                 'answered' => $checklist['answered'], 'total' => $checklist['total'], 'flags' => $checklist['flags'],
                 'flagged' => array_values(array_map(fn (array $i) => $label('checklist', $i['key']), array_filter($items, fn (array $i) => $i['result'] === 'flag'))),

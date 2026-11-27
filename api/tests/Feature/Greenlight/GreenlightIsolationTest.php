@@ -57,17 +57,17 @@ test('C1: an approver not on the project sees the pipeline with the allowlisted 
     expect(array_keys($shown))->toBe(['id', 'title', 'format', 'genre', 'archived'])
         ->and($r->json('data.project.title'))->toBe('Tidewater')
         ->and($r->json('data.pipeline.intake.prefill'))->toBeNull()
-        ->and($r->json('data.can'))->toBe(['start' => false, 'run' => false, 'decide' => false, 'vote' => false, 'openProject' => false])
+        ->and($r->json('data.can'))->toBe(['start' => false, 'run' => false, 'decide' => false, 'score' => false, 'vote' => false, 'openProject' => false])
         ->and(json_encode($r->json()))->not->toContain('Secret logline')
         ->and(json_encode($r->json()))->not->toContain('Secret notes');
 });
 
-test('C1: a committee member not on the project reads the pipeline and votes in its pool, and runs nothing', function () {
+test('C1: a committee member not on the project reads the pipeline, votes in its pool and scores (walk D2), and runs nothing else', function () {
     ['company' => $company, 'committee' => $committee, 'project' => $project] = viewerScene();
 
     glShow($project, $committee, $company)->assertOk()->assertJsonPath('data.can.vote', true)->assertJsonPath('data.can.run', false);
     gl('PATCH', $project, '/intake', $committee, $company, ['fields' => ['director' => 'X']])->assertForbidden();
-    gl('PUT', $project, '/quadrants/finance', $committee, $company, ['score' => 'ok'])->assertForbidden();
+    gl('PUT', $project, '/quadrants/finance', $committee, $company, ['score' => 'ok'])->assertOk();
     gl('POST', $project, '/notes', $committee, $company, ['body' => 'x'])->assertForbidden();
 });
 

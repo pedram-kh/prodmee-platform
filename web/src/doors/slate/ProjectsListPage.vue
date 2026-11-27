@@ -15,6 +15,7 @@ import {
   PmTable,
   type Column,
 } from '@/shared/design-system'
+import GreenlightCardPill from '@/doors/greenlight/GreenlightCardPill.vue'
 import { shortDate } from '@/shared/time'
 import NewProjectDialog from './NewProjectDialog.vue'
 import PeopleStack from './PeopleStack.vue'
@@ -140,6 +141,10 @@ const project = (row: Record<string, unknown>) => row as unknown as ProjectResou
           <PmBadge v-if="project(row).coprod" tone="info" data-test="row-coprod">{{
             t('partners.coprod')
           }}</PmBadge>
+          <GreenlightCardPill
+            v-if="project(row).greenlight"
+            :greenlight="project(row).greenlight"
+          />
           <span v-if="project(row).sharedBy" class="projects__owner mono">{{
             project(row).sharedBy?.name
           }}</span>

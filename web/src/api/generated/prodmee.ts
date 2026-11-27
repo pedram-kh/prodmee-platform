@@ -2184,6 +2184,16 @@ export type ProjectResourceCover = {
   hero: string
 } | null
 
+/**
+ * P3 walk F7: the greenlight status pill, for the project's own company only (an
+ * external, a partner and a client page never get it).
+ * @nullable
+ */
+export type ProjectResourceGreenlight = {
+  status: string
+  stage: string
+} | null
+
 export interface ProjectResource {
   id: string
   title: string
@@ -2214,6 +2224,12 @@ export interface ProjectResource {
   updatedAt: string
   /** @nullable */
   archivedAt: string | null
+  /**
+   * P3 walk F7: the greenlight status pill, for the project's own company only (an
+   * external, a partner and a client page never get it).
+   * @nullable
+   */
+  greenlight: ProjectResourceGreenlight
 }
 
 export interface PublicDocumentResource {
@@ -7931,6 +7947,7 @@ export type V1GreenlightQuadrantsUpdate403ErrorCode =
   (typeof V1GreenlightQuadrantsUpdate403ErrorCode)[keyof typeof V1GreenlightQuadrantsUpdate403ErrorCode]
 
 export const V1GreenlightQuadrantsUpdate403ErrorCode = {
+  forbidden: 'forbidden',
   company_access_denied: 'company_access_denied',
 } as const
 
@@ -19333,6 +19350,11 @@ export type v1GreenlightQuadrantsUpdateResponse403 = {
   status: 403
 }
 
+export type v1GreenlightQuadrantsUpdateResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
 export type v1GreenlightQuadrantsUpdateResponse409 = {
   data: V1GreenlightQuadrantsUpdate409
   status: 409
@@ -19349,6 +19371,7 @@ export type v1GreenlightQuadrantsUpdateResponseSuccess = v1GreenlightQuadrantsUp
 export type v1GreenlightQuadrantsUpdateResponseError = (
   | v1GreenlightQuadrantsUpdateResponse401
   | v1GreenlightQuadrantsUpdateResponse403
+  | v1GreenlightQuadrantsUpdateResponse404
   | v1GreenlightQuadrantsUpdateResponse409
   | v1GreenlightQuadrantsUpdateResponse422
 ) & {

@@ -7,7 +7,15 @@ export const ME = 'u-me'
 const person = (id: string, name: string, counts = true) => ({ id, name, counts })
 
 export function can(over: Partial<PipelineCan> = {}): PipelineCan {
-  return { start: false, run: true, decide: false, vote: false, openProject: true, ...over }
+  return {
+    start: false,
+    run: true,
+    decide: false,
+    vote: false,
+    score: true,
+    openProject: true,
+    ...over,
+  }
 }
 
 export function pipeline(over: Partial<PipelineData> = {}): PipelineData {
@@ -38,11 +46,12 @@ export function pipeline(over: Partial<PipelineData> = {}): PipelineData {
     votes: [],
     quadrants: (['creative', 'finance', 'production', 'business'] as const).map((quadrant) => ({
       quadrant,
-      score: null,
-      note: null,
-      scoredBy: null,
+      scores: [],
+      tally: { strong: 0, ok: 0, weak: 0 },
+      mine: { score: null, note: null },
       documents: [],
     })),
+    quadrantsScored: false,
     checklist: {
       answered: 0,
       flags: 0,

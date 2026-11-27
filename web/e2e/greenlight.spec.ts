@@ -5,6 +5,9 @@
 // it 2–1. Mia, on the committee but not on the project, sees the pipeline on its own page and gets
 // a 404 on the project (C1); the external on the project never sees the tab. Desktop in English,
 // phone in Spanish. People other than the owner act through the API with their own sign-in.
+// P3 walk: quadrants are scored per person (D1–D5: the owner's score is listed by name); approve
+// and advance are Success buttons, "no" reads "Don't approve" (F2, F3); "Send" stays disabled with
+// the items left until the 22 are answered (F6); the board card shows the greenlight pill (F7).
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import {
@@ -186,13 +189,19 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   await expect(page.getByTestId('gl-approvers-gutcheck').getByTestId('gl-approver')).toHaveText(
     leo.name,
   )
-  // "Share with client" is the project page's one primary; the pipeline's action is Soft there.
-  await expect(page.getByTestId('gl-submit')).toHaveClass(/pm-button--soft/)
+  // Walk F2: approve-and-advance is a Success button ("Share with client" stays the one primary).
+  await expect(page.getByTestId('gl-submit')).toHaveClass(/pm-button--success/)
   await page.getByTestId('gl-submit').click()
   await expect(page.getByTestId('gl-step-initial')).toHaveAttribute('data-state', 'current')
 
-  // Initial review: the owner likes it (the only approver): Gut-check opens.
+  // Initial review: the owner likes it (the only approver): Gut-check opens. Walk F3, F4: "no"
+  // reads "Don't approve"; the block counts who voted.
   await expect(page.getByTestId('gl-vote-yes')).toHaveText(L('Like it', 'Me gusta'))
+  await expect(page.getByTestId('gl-vote-no')).toHaveText(L("Don't approve", 'No aprobar'))
+  await expect(page.getByTestId('gl-vote-no')).toHaveClass(/pm-button--danger/)
+  await expect(page.getByTestId('gl-vote-initial').locator('.glv__head')).toHaveText(
+    L('Approvers · 0 of 1 voted', 'Aprobadores · 0 de 1 votaron'),
+  )
   await expectAccessible(page)
   await page.getByTestId('gl-vote-yes').click()
   await expect(page.getByTestId('gl-step-gutcheck')).toHaveAttribute('data-state', 'current')
@@ -222,13 +231,24 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   await page.reload()
   await expect(page.getByTestId('gl-step-quadrant')).toHaveAttribute('data-state', 'current')
 
-  // Four quadrants: the vote is shut until all four are scored; a file on Creative.
+  // Four quadrants, scored per person: the vote is shut until each has a score; the owner's own
+  // score is listed by name with the count; a file on Creative.
   await expect(page.getByTestId('gl-vote-locked')).toBeVisible()
-  for (const q of ['creative', 'finance', 'production', 'business'])
-    await page
-      .getByTestId(`gl-quadrant-${q}`)
-      .getByTestId(q === 'finance' ? 'gl-score-ok' : 'gl-score-strong')
-      .click()
+  for (const q of ['creative', 'finance', 'production', 'business']) {
+    const card = page.getByTestId(`gl-quadrant-${q}`)
+    const value = q === 'finance' ? 'ok' : 'strong'
+    await card.getByTestId(`gl-score-${value}`).click()
+    await expect(card.getByTestId(`gl-score-${value}`)).toHaveAttribute('aria-pressed', 'true')
+  }
+  const creativeScore = page.getByTestId('gl-quadrant-creative').getByTestId('gl-quadrant-score')
+  await expect(creativeScore).toHaveCount(1)
+  await expect(creativeScore).toContainText(owner.name)
+  await expect(creativeScore.getByTestId('gl-quadrant-score-pill')).toHaveText(
+    L('Strong', 'Fuerte'),
+  )
+  await expect(page.getByTestId('gl-quadrant-finance').getByTestId('gl-quadrant-tally')).toHaveText(
+    L('1 OK', '1 Correcto'),
+  )
   await expect(page.getByTestId('gl-vote-locked')).toHaveCount(0)
   await page
     .getByTestId('gl-quadrant-creative')
@@ -275,10 +295,16 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   await expect(hers.getByTestId('gl-page-open-project')).toHaveCount(0)
   await expect(hers.getByTestId('gl-step-quadrant')).toHaveAttribute('data-state', 'current')
   await expect(hers.getByTestId('gl-quadrant-attach')).toHaveCount(0)
+  // A committee member scores too (her own score and note), but attaches nothing.
+  await expect(hers.getByTestId('gl-quadrant-mine')).toHaveCount(4)
+  await expect(
+    hers.getByTestId('gl-quadrant-creative').getByTestId('gl-quadrant-score'),
+  ).toContainText(owner.name)
   await expectAccessible(hers)
   await shot(hers, info, 'p3-06-pipeline-page')
-  // On the pipeline's own page its action is the page's one primary.
-  await expect(hers.getByTestId('gl-vote-yes')).toHaveClass(/pm-button--primary/)
+  // Walk F2: her vote is a Success button there too.
+  await expect(hers.getByTestId('gl-vote-yes')).toHaveClass(/pm-button--success/)
+  await expect(hers.getByTestId('gl-vote-no')).toHaveText(L("Don't approve", 'No aprobar'))
   await hers.getByTestId('gl-vote-yes').click()
   await expect(hers.getByTestId('gl-step-ready')).toHaveAttribute('data-state', 'current')
   await hers.goto(`/projects/${id}`)
@@ -297,20 +323,38 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
     ).toBe(200)
   await page.reload()
   await expect(page.getByTestId('gl-step-ready')).toHaveAttribute('data-state', 'current')
+  // Walk F6: "Send" is shown, disabled, with the items left beside it.
+  await expect(page.getByTestId('gl-send')).toBeDisabled()
+  await expect(page.getByTestId('gl-send-left')).toHaveText(
+    L('1 item left to answer', 'Falta 1 punto por responder'),
+  )
   await page.getByTestId('gl-open-checklist').click()
   const list = page.getByRole('dialog')
   const last = list.getByTestId('gl-check-22')
   expect(await list.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  await expect(list.getByTestId('gl-checklist-send')).toBeDisabled()
+  await expect(list.getByTestId('gl-checklist-send-left')).toHaveText(
+    L('1 item left to answer', 'Falta 1 punto por responder'),
+  )
+  // Walk F5: the note is a multi-line field that grows with its text.
+  const note = last.getByTestId('gl-check-note')
+  const before = (await note.boundingBox())!.height
+  await note.fill('Letter signed\nCopy in the data room\nOriginal with legal')
+  expect((await note.boundingBox())!.height).toBeGreaterThan(before)
   await last.getByTestId('gl-received-yes').click()
   await expect(last.getByTestId('gl-received-yes')).toHaveAttribute('aria-pressed', 'true')
   await last.getByTestId('gl-result-flag').click()
   await expect(list.getByTestId('gl-checklist-summary')).toHaveText(
     L('22 of 22 answered · 1 flagged', '22 de 22 respondidos · 1 señalados'),
   )
+  await expect(list.getByTestId('gl-checklist-send')).toBeEnabled()
+  await expect(list.getByTestId('gl-checklist-send-left')).toHaveCount(0)
   await expectAccessible(page)
   await shot(page, info, 'p3-07-checklist')
   await list.getByTestId('gl-checklist-close').click()
   await expect(list).toHaveCount(0)
+  await expect(page.getByTestId('gl-send-left')).toHaveCount(0)
+  await expect(page.getByTestId('gl-send')).toBeEnabled()
   await page.getByTestId('gl-send').click()
   await expect(page.getByTestId('gl-step-committee')).toHaveAttribute('data-state', 'current')
   await expect(page.getByTestId('gl-dossier')).toContainText(L('1 flagged', '1 señalados'))
@@ -356,6 +400,14 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
   ).toBe(true)
+
+  // Walk F7: the board card shows the greenlight status as a pill, sized to its word.
+  await page.goto('/slate')
+  const boardCard = page.locator('[data-project]', { hasText: title })
+  await expect(boardCard.getByTestId('card-greenlight')).toContainText(L('Greenlit', 'Luz verde'))
+  const pillBox = (await boardCard.getByTestId('card-greenlight').boundingBox())!
+  const cardBox = (await boardCard.boundingBox())!
+  expect(pillBox.width).toBeLessThan(cardBox.width * 0.8)
   await checks.assertClean()
 
   // The external on the project: no Greenlight tab, no Greenlight page, and the pipeline is a 404.

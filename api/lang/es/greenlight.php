@@ -21,7 +21,7 @@ return [
     ],
     'votes' => [
         'yes' => 'Sí',
-        'no' => 'No',
+        'no' => 'No aprobar',
         'abstain' => 'Abstención',
     ],
     'quadrants' => [

@@ -175,7 +175,11 @@ final class PipelineController extends GreenlightController
     public function quadrant(QuadrantRequest $request, string $glProject, string $quadrant): PipelineResource
     {
         $p = $this->find($glProject);
-        $gl = $this->runnable($p);
+        $gl = $p->greenlight ?? throw new NotFoundHttpException;
+        $this->live($p);
+        if (! GreenlightAccess::canScore($p)) {
+            throw new AuthorizationException;
+        }
         $score = $request->validated('score');
         $note = $request->validated('note');
         $this->run->quadrant($gl, $quadrant, $request->has('score'), is_string($score) ? $score : null, $request->has('note'), is_string($note) ? $note : null, self::actorId($request));

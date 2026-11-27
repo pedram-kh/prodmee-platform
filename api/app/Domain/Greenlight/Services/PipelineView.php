@@ -10,8 +10,8 @@ use App\Domain\Greenlight\Models\GreenlightChecklistItem;
 use App\Domain\Greenlight\Models\GreenlightEvent;
 use App\Domain\Greenlight\Models\GreenlightIntake;
 use App\Domain\Greenlight\Models\GreenlightNote;
-use App\Domain\Greenlight\Models\GreenlightQuadrant;
 use App\Domain\Greenlight\Models\GreenlightQuadrantDocument;
+use App\Domain\Greenlight\Models\GreenlightQuadrantScore;
 use App\Domain\Greenlight\Models\GreenlightVote;
 use App\Domain\Slate\Services\GreenlightProjects;
 use App\Domain\Tenancy\Services\Companies;
@@ -48,6 +48,7 @@ final class PipelineView
             'start' => GreenlightAccess::canStart($p),
             'run' => GreenlightAccess::canRun($p),
             'decide' => GreenlightAccess::canDecide($p),
+            'score' => GreenlightAccess::canScore($p),
             'vote' => false,
             'openProject' => $p->insider,
         ];
@@ -107,7 +108,8 @@ final class PipelineView
                     'person' => $person($v->user_id, $v->stage === $gl->stage && $v->round === $gl->round ? $pool : ($approvers[$v->stage] ?? $committee)),
                     'value' => $v->value,
                 ])->all()),
-                'quadrants' => $this->quadrants($gl, $names),
+                'quadrants' => $this->quadrants($gl, $p->userId),
+                'quadrantsScored' => Voting::quadrantsScored($gl, $this->pools),
                 'checklist' => $this->checklist($gl),
                 'notes' => array_values($notes->map(fn (GreenlightNote $n) => [
                     'id' => $n->id,
@@ -160,22 +162,44 @@ final class PipelineView
     }
 
     /**
-     * @param  array<string, string>  $names
+     * P3 walk D3: each quadrant with every person's own score and note (by name; `counts` false for
+     * someone who no longer counts), the tally among those who count, the person's own, and the
+     * documents.
+     *
      * @return list<array<string, mixed>>
      */
-    private function quadrants(Greenlight $gl, array $names): array
+    private function quadrants(Greenlight $gl, string $userId): array
     {
-        $rows = GreenlightQuadrant::query()->where('greenlight_id', $gl->id)->get()->keyBy('quadrant');
+        $rows = GreenlightQuadrantScore::query()->where('greenlight_id', $gl->id)->orderBy('created_at')->orderBy('id')->get();
+        $people = array_values(array_unique(array_filter(array_map(fn (GreenlightQuadrantScore $r) => $r->user_id, $rows->all()), 'is_string')));
+        $names = $this->people->names($people);
+        $counting = $this->pools->counting($people);
         $links = GreenlightQuadrantDocument::query()->where('greenlight_id', $gl->id)->orderBy('created_at')->orderBy('id')->get();
         $documents = $this->projects->documents($gl->project_id, array_values(array_map(fn (GreenlightQuadrantDocument $l) => $l->project_document_id, $links->all())));
         $list = [];
         foreach (Rules::quadrants() as $q) {
-            $row = $rows->get($q);
+            $scores = array_values(array_filter($rows->all(), fn (GreenlightQuadrantScore $r) => $r->quadrant === $q));
+            $tally = ['strong' => 0, 'ok' => 0, 'weak' => 0];
+            foreach ($scores as $r) {
+                if ($r->score !== null && in_array($r->user_id, $counting, true)) {
+                    $tally[$r->score]++;
+                }
+            }
+            $mine = array_values(array_filter($scores, fn (GreenlightQuadrantScore $r) => $r->user_id === $userId))[0] ?? null;
             $list[] = [
                 'quadrant' => $q,
-                'score' => $row?->score,
-                'note' => $row?->note,
-                'scoredBy' => $row?->scored_by === null ? null : ($names[$row->scored_by] ?? null),
+                'scores' => array_map(fn (GreenlightQuadrantScore $r) => [
+                    'person' => [
+                        'id' => $r->user_id,
+                        'name' => $r->user_id === null ? __('greenlight.deleted_user') : ($names[$r->user_id] ?? __('greenlight.deleted_user')),
+                        'counts' => in_array($r->user_id, $counting, true),
+                    ],
+                    'score' => $r->score,
+                    'note' => $r->note,
+                    'updatedAt' => $r->updated_at->toIso8601ZuluString(),
+                ], $scores),
+                'tally' => $tally,
+                'mine' => ['score' => $mine?->score, 'note' => $mine?->note],
                 'documents' => array_values(array_filter(array_map(function (GreenlightQuadrantDocument $l) use ($documents): ?array {
                     $doc = $documents[$l->project_document_id] ?? null;
 

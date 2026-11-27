@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { ProjectResource } from '@/api/generated/prodmee'
 import { PmButton, PmMenu, type MenuItem } from '@/shared/design-system'
+import GreenlightCardPill from '@/doors/greenlight/GreenlightCardPill.vue'
 import PeopleStack from './PeopleStack.vue'
 import { useSlateLabels } from './labels'
 
@@ -26,6 +27,9 @@ import { useSlateLabels } from './labels'
  * accent, Coprod as a neutral chip, the ⋯ button as a round button at its right); the owner company;
  * the title; the hook; an inset strip with the people and the budget; the progress. Same fields,
  * order, data-tests and keyboard paths as before.
+ *
+ * P3 walk F7: the project's greenlight status, a pill under the label row (the project's own
+ * company only: the API sends null otherwise). Nothing else moved.
  */
 const props = defineProps<{
   project: ProjectResource
@@ -92,7 +96,10 @@ const items = computed<MenuItem[]>(() =>
         loading="lazy"
         data-test="card-cover"
       />
-      <span v-if="kind || project.coprod || project.sharedBy" class="card__head">
+      <span
+        v-if="kind || project.coprod || project.sharedBy || project.greenlight"
+        class="card__head"
+      >
         <span v-if="kind || project.coprod" class="card__top">
           <span v-if="kind" class="card__dot" aria-hidden="true" />
           <span v-if="kind" class="card__kind" data-test="card-kind">{{ kind }}</span>
@@ -103,6 +110,7 @@ const items = computed<MenuItem[]>(() =>
         <span v-if="project.sharedBy" class="card__owner" data-test="card-owner">{{
           project.sharedBy.name
         }}</span>
+        <GreenlightCardPill v-if="project.greenlight" :greenlight="project.greenlight" />
       </span>
       <span class="card__title" data-test="card-title">{{ project.title }}</span>
       <span v-if="hook" class="card__hook" data-test="card-hook">{{ hook }}</span>

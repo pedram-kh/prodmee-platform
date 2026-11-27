@@ -166,9 +166,11 @@ describe('GreenlightPipeline: the stepper and Submission', () => {
     gut.value = 'u-leo'
     gut.dispatchEvent(new Event('change'))
     await flushPromises()
-    expect($$('.pm-button--primary').map((b) => b.textContent?.trim())).toEqual([
+    // Walk F2: an approve-and-advance action is Success, not the page's filled primary.
+    expect($$('.pm-button--success').map((b) => b.textContent?.trim())).toEqual([
       'Intake complete, to Initial review',
     ])
+    expect($$('.pm-button--primary')).toEqual([])
     vi.mocked(api.v1GreenlightSubmit).mockResolvedValue(ok(answer(at('initial'))))
     $('[data-test="gl-submit"]')!.click()
     await flushPromises()
@@ -205,13 +207,25 @@ describe('GreenlightPipeline: votes', () => {
   it("a pool member votes in the stage's words; their vote is marked", async () => {
     const wrapper = await mountPipeline(answer(initial(), { vote: true }))
     const block = $('[data-test="gl-vote-initial"]')!
-    expect(block.querySelector('.glv__head')?.textContent?.trim()).toBe('Named approvers · 1 of 2')
+    expect(block.querySelector('.glv__head')?.textContent?.trim()).toBe('Approvers · 1 of 2 voted')
     expect(
       [...block.querySelectorAll('[data-test="gl-voter-vote"]')].map((b) => b.textContent?.trim()),
-    ).toEqual(['Waiting', 'No'])
+    ).toEqual(['Waiting', "Don't approve"])
+    // Walk F2, F3: yes in the stage's words (Success), "Don't approve" (Danger), Abstain (Ghost).
+    const variant = (b: Element) =>
+      [...b.classList].find((c) =>
+        /^pm-button--(success|danger|ghost|primary|soft|secondary)$/.test(c),
+      )
     expect(
-      [...block.querySelectorAll('.glv__buttons button')].map((b) => b.textContent?.trim()),
-    ).toEqual(['Like it', 'Drop', 'Abstain'])
+      [...block.querySelectorAll('.glv__buttons button')].map((b) => [
+        b.textContent?.trim(),
+        variant(b),
+      ]),
+    ).toEqual([
+      ['Like it', 'pm-button--success'],
+      ["Don't approve", 'pm-button--danger'],
+      ['Abstain', 'pm-button--ghost'],
+    ])
     await expectNoA11yViolations(wrapper.element as HTMLElement)
 
     const voted = initial({
@@ -231,12 +245,56 @@ describe('GreenlightPipeline: votes', () => {
     expect(text('[data-test="gl-my-vote"]')).toContain('Your vote: Yes')
   })
 
-  it('someone outside the pool sees who decides, no buttons', async () => {
-    await mountPipeline(answer(initial(), { vote: false }))
+  it('someone outside the pool sees who the vote waits for, no buttons (walk F4)', async () => {
+    const three = initial({
+      approvers: {
+        initial: [person('u-ann', 'Ann'), person('u-ben', 'Ben'), person('u-cid', 'Cid')],
+        gutcheck: [],
+      },
+      pool: [
+        { ...person('u-ann', 'Ann'), vote: null },
+        { ...person('u-ben', 'Ben'), vote: null },
+        { ...person('u-cid', 'Cid'), vote: null },
+      ],
+      tally: { yes: 0, no: 0, abstain: 0, pool: 3 },
+    })
+    const first = await mountPipeline(answer(three, { vote: false }))
     expect($('[data-test="gl-vote-yes"]')).toBeNull()
-    expect(text('[data-test="gl-vote-initial"]')).toContain(
-      'The named approvers decide this step: Me, Mia Moreno.',
-    )
+    expect(text('[data-test="gl-waiting"]')).toBe('Waiting for Ann, Ben, and Cid to vote.')
+    first.unmount()
+
+    const one = {
+      ...three,
+      pool: [
+        { ...person('u-ann', 'Ann'), vote: 'yes' as const },
+        { ...person('u-ben', 'Ben'), vote: null },
+        { ...person('u-cid', 'Cid', false), vote: null },
+      ],
+    }
+    const second = await mountPipeline(answer(one, { vote: false }))
+    // Someone no longer counted is not waited for.
+    expect(text('[data-test="gl-waiting"]')).toBe('Waiting for Ben to vote.')
+    second.unmount()
+
+    const two = {
+      ...three,
+      pool: [
+        { ...person('u-ann', 'Ann'), vote: null },
+        { ...person('u-ben', 'Ben'), vote: null },
+      ],
+    }
+    const third = await mountPipeline(answer(two, { vote: false }))
+    expect(text('[data-test="gl-waiting"]')).toBe('Waiting for Ann and Ben to vote.')
+    third.unmount()
+
+    const all = {
+      ...three,
+      pool: three.pool.map((m) => ({ ...m, vote: 'abstain' as const })),
+      tally: { yes: 0, no: 0, abstain: 3, pool: 3 },
+    }
+    await mountPipeline(answer(all, { vote: false }))
+    expect($('[data-test="gl-waiting"]')).toBeNull()
+    expect(text('[data-test="gl-vote-initial"] .glv__head')).toBe('Approvers · 3 of 3 voted')
   })
 
   it("an owner or admin closes the vote early; a 409 shows the API's message", async () => {
@@ -271,16 +329,30 @@ describe('GreenlightPipeline: quadrants, ready, committee', () => {
     })
     await mountPipeline(answer(quad, { vote: true }))
     expect(text('[data-test="gl-vote-locked"]')).toBe(
-      'Score all four quadrants to open the exec vote. Scores can be set at any time.',
+      'Each quadrant needs at least one score to open the exec vote. Scores can be set at any time.',
     )
     expect($('[data-test="gl-vote-yes"]')).toBeNull()
     expect(text('[data-test="gl-quadrant-production"]')).toContain(
       'Budget against script: can it be made?',
     )
 
+    // The vote opens on the API's `quadrantsScored` (one score per quadrant by someone who counts).
     const scored = {
       ...quad,
-      quadrants: quad.quadrants.map((q) => ({ ...q, score: 'strong' })),
+      quadrantsScored: true,
+      quadrants: quad.quadrants.map((q) => ({
+        ...q,
+        scores: [
+          {
+            person: person(ME, 'Me'),
+            score: 'strong' as const,
+            note: null,
+            updatedAt: '2026-11-27T10:00:00Z',
+          },
+        ],
+        tally: { strong: 1, ok: 0, weak: 0 },
+        mine: { score: 'strong' as const, note: null },
+      })),
     }
     vi.mocked(api.v1GreenlightQuadrantsUpdate).mockResolvedValue(ok(answer(scored, { vote: true })))
     $('[data-test="gl-quadrant-creative"] [data-test="gl-score-strong"]')!.click()
@@ -292,11 +364,19 @@ describe('GreenlightPipeline: quadrants, ready, committee', () => {
     expect(text('[data-test="gl-vote-yes"]')).toBe('Exec sign-off')
   })
 
-  it('Ready: "Send" once the check-list is complete; "Needs development" with a note', async () => {
-    const ready = at('ready', { devLoops: 1 })
+  it('Ready: "Send" disabled with the items left until the check-list is complete; "Needs development" with a note', async () => {
+    const ready = at('ready', {
+      devLoops: 1,
+      checklist: { ...pipeline().checklist, answered: 15 },
+    })
     const first = await mountPipeline(answer(ready))
     expect(text('[data-test="gl-send-hint"]')).toContain('Answer all 22 items')
-    expect($('[data-test="gl-send"]')).toBeNull()
+    // Walk F6: always shown to the team, disabled with the reason beside it.
+    const send = $('[data-test="gl-send"]') as HTMLButtonElement
+    expect(send.disabled).toBe(true)
+    expect(send.classList).toContain('pm-button--success')
+    expect(text('[data-test="gl-send-left"]')).toBe('7 items left to answer')
+    expect(send.getAttribute('aria-describedby')).toBe('gl-send-left')
 
     vi.mocked(api.v1GreenlightNeedsDevelopment).mockResolvedValue(
       ok(answer({ ...ready, devLoops: 2 })),
@@ -314,9 +394,19 @@ describe('GreenlightPipeline: quadrants, ready, committee', () => {
     expect(text('[data-test="gl-devloops"]')).toBe('2 development loops')
 
     first.unmount()
+    const one = at('ready', { checklist: { ...pipeline().checklist, answered: 21 } })
+    const second = await mountPipeline(answer(one))
+    expect(text('[data-test="gl-send-left"]')).toBe('1 item left to answer')
+    second.unmount()
+    const third = await mountPipeline(answer(one, { run: false }))
+    expect($('[data-test="gl-send"]')).toBeNull()
+    third.unmount()
+
     const complete = { ...ready, checklist: { ...ready.checklist, answered: 22, complete: true } }
     await mountPipeline(answer(complete))
-    expect($$('.pm-button--primary').map((b) => b.textContent?.trim())).toEqual([
+    expect(($('[data-test="gl-send"]') as HTMLButtonElement).disabled).toBe(false)
+    expect($('[data-test="gl-send-left"]')).toBeNull()
+    expect($$('.pm-button--success').map((b) => b.textContent?.trim())).toEqual([
       'Send to the greenlight committee',
     ])
     vi.mocked(api.v1GreenlightSend).mockResolvedValue(ok(answer(at('committee'))))

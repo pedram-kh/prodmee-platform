@@ -92,6 +92,14 @@ const fade = useEdgeFade(() => bar.value)
   padding: var(--sp-7);
   background: linear-gradient(160deg, var(--card2), var(--surface));
 }
+/*
+ * P3 walk F1: a chip in the co-production slot ("Coprod") is sized to its word; as a grid item it
+ * would stretch to the card's width.
+ */
+.sheet__hero > :deep(.pm-badge) {
+  justify-self: start;
+  width: fit-content;
+}
 /* P2-03 (D8): the cover behind the hero, darkened so the text reads. */
 .sheet__hero--cover {
   min-height: calc(var(--project-hero-min-h) * 1.6);

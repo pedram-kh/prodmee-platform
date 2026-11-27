@@ -48,6 +48,7 @@ import GreenlightLog from './GreenlightLog.vue'
 import GreenlightNotes from './GreenlightNotes.vue'
 import GreenlightQuadrants from './GreenlightQuadrants.vue'
 import GreenlightVote from './GreenlightVote.vue'
+import { tallyLine } from './scores'
 import {
   APPROVER_STAGES,
   QUADRANTS,
@@ -111,6 +112,7 @@ const can = computed(
       run: false,
       decide: false,
       vote: false,
+      score: false,
       openProject: false,
     },
 )
@@ -194,10 +196,17 @@ async function submit(): Promise<void> {
   await run(() => v1GreenlightSubmit(props.projectId))
 }
 
-const unscored = computed(() => (p.value?.quadrants ?? []).some((q) => !q.score))
+// The Quadrant vote opens once every quadrant has a score by someone who still counts (the API's
+// `quadrantsScored`, the server's own rule).
+const unscored = computed(() => !p.value?.quadrantsScored)
 
-async function send(): Promise<void> {
-  await run(() => v1GreenlightSend(props.projectId))
+// Walk F6: "Send" is always shown to the team at Ready; it stays disabled, with how many items are
+// left beside it, until all 22 have Received and Result (the server's `checklist.complete`).
+const itemsLeft = computed(() =>
+  Math.max(0, (p.value?.checklist.total ?? 0) - (p.value?.checklist.answered ?? 0)),
+)
+async function send(): Promise<boolean> {
+  return run(() => v1GreenlightSend(props.projectId))
 }
 const needsDevOpen = ref(false)
 const needsDevNote = ref('')
@@ -253,7 +262,8 @@ function approverVotes(stage: ApproverStage): string {
 const quadrantScores = computed(() =>
   QUADRANTS.map((q) => {
     const row = p.value?.quadrants.find((x) => x.quadrant === q)
-    return `${t(`greenlight.quadrants.${q}`)}: ${row?.score ? t(`greenlight.scores.${row.score}`) : t('greenlight.committee.notScored')}`
+    const counts = row ? tallyLine(t, row.tally) : ''
+    return `${t(`greenlight.quadrants.${q}`)}: ${counts || t('greenlight.committee.notScored')}`
   }).join(' · '),
 )
 const fileCount = computed(() =>
@@ -477,7 +487,7 @@ const checklistOpen = ref(false)
                 <template v-if="p.stage === 'submission' && open && can.run">
                   <div v-if="p.intake.complete && bothNamed">
                     <PmButton
-                      :variant="action"
+                      variant="success"
                       :icon="Check"
                       :loading="busy"
                       data-test="gl-submit"
@@ -546,13 +556,21 @@ const checklistOpen = ref(false)
                     </p>
                     <div class="glp__buttons">
                       <PmButton
-                        v-if="p.checklist.complete"
-                        :variant="action"
+                        variant="success"
                         :icon="Send"
                         :loading="busy"
+                        :disabled="!p.checklist.complete"
+                        :aria-describedby="p.checklist.complete ? undefined : 'gl-send-left'"
                         data-test="gl-send"
                         @click="send"
                         >{{ t('greenlight.ready.send') }}</PmButton
+                      >
+                      <span
+                        v-if="!p.checklist.complete"
+                        id="gl-send-left"
+                        class="glp__muted"
+                        data-test="gl-send-left"
+                        >{{ t('greenlight.ready.left', { n: itemsLeft }, itemsLeft) }}</span
                       >
                       <PmButton
                         :icon="RotateCcw"
@@ -653,7 +671,7 @@ const checklistOpen = ref(false)
         </div>
 
         <GreenlightIntakeDialog v-model:open="intakeOpen" />
-        <GreenlightChecklistDialog v-model:open="checklistOpen" />
+        <GreenlightChecklistDialog v-model:open="checklistOpen" :send="send" />
         <PmDialog
           v-model:open="needsDevOpen"
           size="sm"
@@ -884,6 +902,7 @@ const checklistOpen = ref(false)
 .glp__buttons {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--sp-3);
 }
 .glp__dossier {

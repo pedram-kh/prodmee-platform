@@ -7,14 +7,15 @@ import PmSpinner from './PmSpinner.vue'
 
 /*
  * Button (prototype .btn, line 695): primary (red), secondary (outline), soft (DESIGN-SYSTEM.md §6:
- * accent-subtle fill, accent-text label, no border), ghost, danger; md and sm. At most one filled
- * primary per page.
+ * accent-subtle fill, accent-text label, no border), success (P3 walk F2: the same soft fill in the
+ * success tone, for approve and advance in Greenlight only; it is not the page's filled primary),
+ * ghost, danger; md and sm. At most one filled primary per page.
  * Icon-only buttons need `label` (it becomes the accessible name, and the tooltip: CH-001 Pedram's
  * look F3). `to` renders a RouterLink.
  */
 const props = withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger'
+    variant?: 'primary' | 'secondary' | 'soft' | 'success' | 'ghost' | 'danger'
     size?: 'md' | 'sm'
     type?: 'button' | 'submit' | 'reset'
     icon?: Component
@@ -128,6 +129,15 @@ const classes = computed(() => [
 }
 .pm-button--soft:hover:not(:disabled) {
   border-color: var(--red-line);
+}
+/* Success (P3 walk F2): approve and advance in Greenlight; the success tone, soft. */
+.pm-button--success {
+  border-color: transparent;
+  background: var(--success-subtle);
+  color: var(--success-text);
+}
+.pm-button--success:hover:not(:disabled) {
+  border-color: var(--success-line);
 }
 .pm-button--ghost {
   border-color: transparent;

@@ -47,8 +47,9 @@ final class GreenlightAccess
         if (! $insider && ! $participant) {
             return null;
         }
+        $committee = CommitteeMember::query()->where('user_id', $userId)->exists();
 
-        return new Pipeline($facts, $greenlight, $userId, $insider, $participant, in_array($role, ['owner', 'admin'], true));
+        return new Pipeline($facts, $greenlight, $userId, $insider, $participant, in_array($role, ['owner', 'admin'], true), $committee);
     }
 
     /** Whether the person is on the company's committee or named an approver of this pipeline. */
@@ -66,6 +67,12 @@ final class GreenlightAccess
     public static function canRun(Pipeline $p): bool
     {
         return $p->insider && $p->greenlight !== null && ! $p->project->archived;
+    }
+
+    /** P3 walk D2: a quadrant score: insiders and the company's committee members, on a live project. */
+    public static function canScore(Pipeline $p): bool
+    {
+        return ($p->insider || $p->committee) && $p->greenlight !== null && ! $p->project->archived;
     }
 
     public static function canDecide(Pipeline $p): bool

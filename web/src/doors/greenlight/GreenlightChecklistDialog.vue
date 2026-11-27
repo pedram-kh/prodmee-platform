@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { Send } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import { v1GreenlightChecklist } from '@/api/generated/prodmee'
-import { PmBadge, PmButton, PmDialog, PmInput, PmNotice } from '@/shared/design-system'
+import { PmBadge, PmButton, PmDialog, PmNotice, PmTextarea } from '@/shared/design-system'
 import { useGreenlight } from './context'
 import { RECEIVED, RESULTS, type ChecklistItem } from './types'
 
@@ -11,9 +12,14 @@ import { RECEIVED, RESULTS, type ChecklistItem } from './types'
  * P3: the 22-document check-list (the prototype's glChecklistOpen, L6195–L6252; GL_CL L6048–L6069):
  * each document with its acceptance note, Received (Yes / No / N/A), Result (Pass / Flagged / N/A)
  * and a note (P5 = A). Each choice is saved at once as an explicit value (never a flip); the note
- * when its field is left. Answered and flag counts at the top. No "Step n" (P7 = A).
+ * when its field is left. Answered and flag counts at the top. No "Step n" (P7 = A). Walk F5: the
+ * note is a multi-line field that grows with its text; its line breaks are kept, and shown read-only
+ * too. Walk F6: at Ready, the team sends from the footer as well; "Send" stays disabled, with how
+ * many items are left beside it, until all 22 are answered (the server's `checklist.complete`).
  */
 const open = defineModel<boolean>('open', { required: true })
+/** Sends the project to the committee (the pipeline's own action); true when it went. */
+const props = defineProps<{ send?: () => Promise<boolean> }>()
 const { t } = useI18n()
 const { answer, busy, run } = useGreenlight()
 
@@ -32,26 +38,62 @@ watch(
 
 const name = (item: ChecklistItem) => t(`greenlight.checklist.${item.key}`)
 
-async function set(
-  item: ChecklistItem,
-  field: 'received' | 'result',
-  value: string,
-): Promise<void> {
-  if (!editable.value || item[field] === value) return
-  await run(() =>
-    v1GreenlightChecklist(answer.value!.project.id, item.itemNo, { [field]: value } as never),
-  )
+// The note grows with its text (where the browser has no `field-sizing: content`).
+function grow(el: HTMLTextAreaElement): void {
+  el.style.height = 'auto'
+  el.style.height = `${el.scrollHeight}px`
+}
+function growAll(): void {
+  void nextTick(() => {
+    for (const el of document.querySelectorAll<HTMLTextAreaElement>('[data-test="gl-check-note"]'))
+      grow(el)
+  })
+}
+watch(open, (now) => now && growAll(), { immediate: true })
+
+const sendable = computed(() => {
+  const p = answer.value?.pipeline
+  return Boolean(props.send && editable.value && p?.stage === 'ready' && p.status === 'open')
+})
+const itemsLeft = computed(() =>
+  Math.max(0, (checklist.value?.total ?? 0) - (checklist.value?.answered ?? 0)),
+)
+async function sendNow(): Promise<void> {
+  if (props.send && (await props.send())) open.value = false
 }
 
-async function saveNote(item: ChecklistItem): Promise<void> {
+/*
+ * The writes go one after another. A choice is never disabled while a write is on its way: leaving
+ * a note (its blur saves it) and clicking Yes in one go must save both (walk F5, found by e2e).
+ */
+let queue: Promise<unknown> = Promise.resolve()
+function inTurn(write: () => Promise<unknown>): Promise<void> {
+  const next = queue.then(write, write)
+  queue = next.catch(() => undefined)
+  return next.then(() => undefined)
+}
+const current = (itemNo: number) => checklist.value?.items.find((i) => i.itemNo === itemNo)
+
+function set(item: ChecklistItem, field: 'received' | 'result', value: string): Promise<void> {
+  return inTurn(async () => {
+    if (!editable.value || current(item.itemNo)?.[field] === value) return
+    await run(() =>
+      v1GreenlightChecklist(answer.value!.project.id, item.itemNo, { [field]: value } as never),
+    )
+  })
+}
+
+function saveNote(item: ChecklistItem): Promise<void> {
   editing.value = null
   const typed = (notes[item.itemNo] ?? '').trim()
-  if (typed === (item.note ?? '').trim()) return
-  await run(() =>
-    v1GreenlightChecklist(answer.value!.project.id, item.itemNo, {
-      note: typed === '' ? null : typed,
-    }),
-  )
+  return inTurn(async () => {
+    if (typed === (current(item.itemNo)?.note ?? '').trim()) return
+    await run(() =>
+      v1GreenlightChecklist(answer.value!.project.id, item.itemNo, {
+        note: typed === '' ? null : typed,
+      }),
+    )
+  })
 }
 </script>
 
@@ -107,7 +149,7 @@ async function saveNote(item: ChecklistItem): Promise<void> {
                   type="button"
                   class="glc__segbtn"
                   :aria-pressed="item.received === v"
-                  :disabled="!editable || busy"
+                  :disabled="!editable"
                   :data-test="`gl-received-${v}`"
                   @click="set(item, 'received', v)"
                 >
@@ -130,7 +172,7 @@ async function saveNote(item: ChecklistItem): Promise<void> {
                   type="button"
                   class="glc__segbtn"
                   :aria-pressed="item.result === v"
-                  :disabled="!editable || busy"
+                  :disabled="!editable"
                   :data-test="`gl-result-${v}`"
                   @click="set(item, 'result', v)"
                 >
@@ -143,23 +185,45 @@ async function saveNote(item: ChecklistItem): Promise<void> {
               :status="`greenlightResult.${item.result as 'pass' | 'flag' | 'na'}`"
             />
           </div>
-          <PmInput
+          <PmTextarea
             v-if="editable"
             v-model="notes[item.itemNo]"
             class="glc__note"
+            :rows="1"
             maxlength="2000"
             :placeholder="t('greenlight.checklistDialog.note')"
             :aria-label="t('greenlight.checklistDialog.noteOf', { name: name(item) })"
             data-test="gl-check-note"
+            @input="grow($event.target as HTMLTextAreaElement)"
             @focus="editing = item.itemNo"
             @blur="saveNote(item)"
           />
-          <p v-else-if="item.note" class="glc__accept">{{ item.note }}</p>
+          <p v-else-if="item.note" class="glc__accept glc__said" data-test="gl-check-note-text">
+            {{ item.note }}
+          </p>
         </li>
       </ol>
     </div>
     <template #footer>
+      <span
+        v-if="sendable && checklist && !checklist.complete"
+        id="gl-checklist-send-left"
+        class="glc__left"
+        data-test="gl-checklist-send-left"
+        >{{ t('greenlight.ready.left', { n: itemsLeft }, itemsLeft) }}</span
+      >
       <PmButton data-test="gl-checklist-close" @click="open = false">{{ t('ui.close') }}</PmButton>
+      <PmButton
+        v-if="sendable"
+        variant="success"
+        :icon="Send"
+        :loading="busy"
+        :disabled="!checklist?.complete"
+        :aria-describedby="checklist?.complete ? undefined : 'gl-checklist-send-left'"
+        data-test="gl-checklist-send"
+        @click="sendNow"
+        >{{ t('greenlight.ready.send') }}</PmButton
+      >
     </template>
   </PmDialog>
 </template>
@@ -222,8 +286,22 @@ async function saveNote(item: ChecklistItem): Promise<void> {
   color: var(--text3);
   font-size: var(--fs-xs);
 }
-.glc__note {
+.glc__item .glc__note {
   grid-column: 1 / -1;
+  min-height: var(--control-h);
+  overflow: hidden;
+  resize: none;
+  field-sizing: content;
+}
+/* A note's line breaks are kept when it is shown read-only. */
+.glc__said {
+  grid-column: 1 / -1;
+  white-space: pre-wrap;
+}
+.glc__left {
+  margin-right: auto;
+  color: var(--text3);
+  font-size: var(--fs-sm);
 }
 .glc__seg {
   display: inline-flex;

@@ -25,19 +25,28 @@ const $ = (sel: string) => document.querySelector<HTMLElement>(sel)
 const $$ = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)]
 
 /** A dialog inside a pipeline context, opened. */
-async function mountDialog(dialog: unknown, a: PipelineAnswer) {
+async function mountDialog(
+  dialog: unknown,
+  a: PipelineAnswer,
+  props: Record<string, unknown> = {},
+  locale: 'en' | 'es' = 'en',
+) {
   const open = ref(true)
   const Host = defineComponent({
     setup() {
       const context = provideGreenlight(() => {})
       context.answer.value = a
       return () =>
-        h(dialog as never, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v) })
+        h(dialog as never, {
+          open: open.value,
+          'onUpdate:open': (v: boolean) => (open.value = v),
+          ...props,
+        })
     },
   })
   // The watch on `open` fills the form when it opens: open it after mounting.
   open.value = false
-  const wrapper = mountUi(Host)
+  const wrapper = mountUi(Host, {}, locale)
   await flushPromises()
   open.value = true
   await flushPromises()
@@ -160,22 +169,128 @@ describe('GreenlightChecklistDialog', () => {
       '1 of 22 answered · 1 flagged',
     )
 
-    const note = $('[data-test="gl-check-2"] [data-test="gl-check-note"]') as HTMLInputElement
+    // Walk F5: the note is a multi-line field (2000 at most) that grows with its text; line
+    // breaks are kept.
+    const note = $('[data-test="gl-check-2"] [data-test="gl-check-note"]') as HTMLTextAreaElement
+    expect(note.tagName).toBe('TEXTAREA')
+    expect(note.getAttribute('maxlength')).toBe('2000')
+    expect(note.getAttribute('rows')).toBe('1')
+    Object.defineProperty(note, 'scrollHeight', { configurable: true, value: 96 })
     note.dispatchEvent(new Event('focus'))
-    note.value = 'Logline still missing'
+    note.value = 'Logline still missing\nAsk the writer'
     note.dispatchEvent(new Event('input'))
+    expect(note.style.height).toBe('96px')
     note.dispatchEvent(new Event('blur'))
     await flushPromises()
     expect(api.v1GreenlightChecklist).toHaveBeenLastCalledWith(PROJECT_ID, 2, {
-      note: 'Logline still missing',
+      note: 'Logline still missing\nAsk the writer',
     })
   })
 
-  it('read-only without `run`', async () => {
-    await mountDialog(GreenlightChecklistDialog, answer(pipeline(), { run: false }))
+  it('leaving a note and clicking a choice at once saves both, one after the other', async () => {
+    const a = answer(pipeline())
+    await mountDialog(GreenlightChecklistDialog, a)
+    let release: () => void = () => {}
+    vi.mocked(api.v1GreenlightChecklist).mockImplementationOnce(
+      () => new Promise((resolve) => (release = () => resolve(ok(a)))),
+    )
+    vi.mocked(api.v1GreenlightChecklist).mockResolvedValue(ok(a))
+    const note = $('[data-test="gl-check-4"] [data-test="gl-check-note"]') as HTMLTextAreaElement
+    note.dispatchEvent(new Event('focus'))
+    note.value = 'Signed'
+    note.dispatchEvent(new Event('input'))
+    note.dispatchEvent(new Event('blur'))
+    await flushPromises()
+    const yes = $('[data-test="gl-check-4"] [data-test="gl-received-yes"]') as HTMLButtonElement
+    // Still enabled while the note is being saved.
+    expect(yes.disabled).toBe(false)
+    yes.click()
+    await flushPromises()
+    expect(api.v1GreenlightChecklist).toHaveBeenCalledTimes(1)
+    release()
+    await flushPromises()
+    expect(vi.mocked(api.v1GreenlightChecklist).mock.calls).toEqual([
+      [PROJECT_ID, 4, { note: 'Signed' }],
+      [PROJECT_ID, 4, { received: 'yes' }],
+    ])
+  })
+
+  it('read-only without `run`: a note is shown with its line breaks', async () => {
+    const withNote = pipeline()
+    withNote.checklist = {
+      ...withNote.checklist,
+      items: withNote.checklist.items.map((i) =>
+        i.itemNo === 3 ? { ...i, note: 'Draft 4\nPolish pending' } : i,
+      ),
+    }
+    await mountDialog(GreenlightChecklistDialog, answer(withNote, { run: false }), {
+      send: vi.fn(),
+    })
     expect(
       ($('[data-test="gl-check-1"] [data-test="gl-received-yes"]') as HTMLButtonElement).disabled,
     ).toBe(true)
     expect($('[data-test="gl-check-note"]')).toBeNull()
+    const shown = $('[data-test="gl-check-3"] [data-test="gl-check-note-text"]')!
+    expect(shown.textContent?.trim()).toBe('Draft 4\nPolish pending')
+    expect(shown.classList).toContain('glc__said')
+    // Only the team sends.
+    expect($('[data-test="gl-checklist-send"]')).toBeNull()
+  })
+
+  it('walk F6: at Ready the footer has "Send", disabled with the items left until all 22 are answered', async () => {
+    const send = vi.fn().mockResolvedValue(true)
+    const ready = pipeline({ stage: 'ready' })
+    ready.checklist = { ...ready.checklist, answered: 15 }
+    const first = await mountDialog(GreenlightChecklistDialog, answer(ready), { send })
+    const button = $('[data-test="gl-checklist-send"]') as HTMLButtonElement
+    expect(button.textContent?.trim()).toBe('Send to the greenlight committee')
+    expect(button.classList).toContain('pm-button--success')
+    expect(button.disabled).toBe(true)
+    expect($('[data-test="gl-checklist-send-left"]')?.textContent?.trim()).toBe(
+      '7 items left to answer',
+    )
+    await expectNoA11yViolations($('[role="dialog"]')!)
+    first.wrapper.unmount()
+    document.body.innerHTML = ''
+
+    // Not at Ready: no Send in the footer.
+    const early = await mountDialog(
+      GreenlightChecklistDialog,
+      answer(pipeline({ stage: 'quadrant' })),
+      {
+        send,
+      },
+    )
+    expect($('[data-test="gl-checklist-send"]')).toBeNull()
+    early.wrapper.unmount()
+    document.body.innerHTML = ''
+
+    const complete = pipeline({ stage: 'ready' })
+    complete.checklist = { ...complete.checklist, answered: 22, complete: true }
+    const { open } = await mountDialog(GreenlightChecklistDialog, answer(complete), { send })
+    expect($('[data-test="gl-checklist-send-left"]')).toBeNull()
+    const enabled = $('[data-test="gl-checklist-send"]') as HTMLButtonElement
+    expect(enabled.disabled).toBe(false)
+    enabled.click()
+    await flushPromises()
+    expect(send).toHaveBeenCalledOnce()
+    expect(open.value).toBe(false)
+  })
+
+  it('Spanish: the items left, singular and plural', async () => {
+    const one = pipeline({ stage: 'ready' })
+    one.checklist = { ...one.checklist, answered: 21 }
+    const first = await mountDialog(GreenlightChecklistDialog, answer(one), { send: vi.fn() }, 'es')
+    expect($('[data-test="gl-checklist-send-left"]')?.textContent?.trim()).toBe(
+      'Falta 1 punto por responder',
+    )
+    first.wrapper.unmount()
+    document.body.innerHTML = ''
+    const seven = pipeline({ stage: 'ready' })
+    seven.checklist = { ...seven.checklist, answered: 15 }
+    await mountDialog(GreenlightChecklistDialog, answer(seven), { send: vi.fn() }, 'es')
+    expect($('[data-test="gl-checklist-send-left"]')?.textContent?.trim()).toBe(
+      'Faltan 7 puntos por responder',
+    )
   })
 })

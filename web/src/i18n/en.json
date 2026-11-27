@@ -2073,7 +2073,7 @@
     },
     "votes": {
       "yes": "Yes",
-      "no": "No",
+      "no": "Don't approve",
       "abstain": "Abstain",
       "waiting": "Waiting"
     },
@@ -2236,33 +2236,30 @@
       "needApprovers": "Name approvers for Initial review and Gut-check to move on. Materials for every step can be prepared at any time."
     },
     "vote": {
-      "approvers": "Named approvers · {n} of {pool}",
+      "approvers": "Approvers · {n} of {pool} voted",
       "committee": "Committee vote · {n} of {pool}",
       "you": "(you)",
       "notCounted": "No longer counted",
       "words": {
         "initial": {
-          "yes": "Like it",
-          "no": "Drop"
+          "yes": "Like it"
         },
         "gutcheck": {
-          "yes": "Sign off",
-          "no": "Pass"
+          "yes": "Sign off"
         },
         "quadrant": {
-          "yes": "Exec sign-off",
-          "no": "Pass"
+          "yes": "Exec sign-off"
         },
         "committee": {
-          "yes": "Approve for production",
-          "no": "Pass"
+          "yes": "Approve for production"
         }
       },
+      "dontApprove": "Don't approve",
       "abstain": "Abstain",
       "group": "Your vote at {stage}",
       "yours": "Your vote: {vote}. You can change it until the stage is decided.",
       "noApprover": "No approver named. Name them in Submission and intake.",
-      "approversDecide": "The named approvers decide this step: {names}.",
+      "waitingFor": "Waiting for {names} to vote.",
       "committeeVotes": "Committee members vote. The vote closes when all {n} have voted.",
       "noCommittee": "The company has no greenlight committee yet. Owners and admins seat it on the Team page.",
       "close": "Close vote now ({yes}–{no})",
@@ -2271,7 +2268,7 @@
       "closeConfirm": "Close vote",
       "decided": "Decided: {event} {yes}–{no} · {time}",
       "opensLater": "Voting opens when the project reaches this stage.",
-      "quadrantLock": "Score all four quadrants to open the exec vote. Scores can be set at any time.",
+      "quadrantLock": "Each quadrant needs at least one score to open the exec vote. Scores can be set at any time.",
       "nobody": "Nobody votes here yet.",
       "saved": "Your vote is saved."
     },
@@ -2282,7 +2279,7 @@
       "business": "Chain of title, ownership, copyright"
     },
     "quadrant": {
-      "scoreOf": "Score of {quadrant}",
+      "scoreOf": "Your score of {quadrant}",
       "note": "Note",
       "attach": "Attach",
       "attachTo": "Attach a file to {quadrant}",
@@ -2294,7 +2291,16 @@
       "checking": "Checking",
       "openFailed": "The file could not be opened.",
       "uploadFailed": "The file could not be attached. Check its type and size and try again.",
-      "scoredBy": "Scored by {name}",
+      "yourScore": "Your score",
+      "yourNote": "Your note",
+      "noScores": "No scores yet.",
+      "scoresOf": "Scores for {quadrant}",
+      "noScore": "No score",
+      "tally": {
+        "strong": "{n} Strong",
+        "ok": "{n} OK",
+        "weak": "{n} Weak"
+      },
       "removeTitle": "Remove this file?",
       "removeText": "{name} is no longer attached to {quadrant}."
     },
@@ -2304,6 +2310,7 @@
       "flags": "{n} flagged",
       "openChecklist": "Open check-list",
       "send": "Send to the greenlight committee",
+      "left": "{n} item left to answer | {n} items left to answer",
       "needChecklist": "Answer all 22 items of the check-list to send the project to the committee.",
       "teamReadies": "The team readies the dossier here.",
       "anyTime": "The check-list can be filled at any time.",
@@ -2474,6 +2481,9 @@
       "bond_company": "Bond company and attachment confirmed",
       "other_documents": "Due diligence of any other applicable documentation",
       "letter_of_interest": "Letter of Interest/Intent prepared, if applicable"
+    },
+    "card": {
+      "label": "Greenlight status:"
     }
   }
 }

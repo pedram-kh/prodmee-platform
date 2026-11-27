@@ -2073,7 +2073,7 @@
     },
     "votes": {
       "yes": "Sí",
-      "no": "No",
+      "no": "No aprobar",
       "abstain": "Abstención",
       "waiting": "Pendiente"
     },
@@ -2236,33 +2236,30 @@
       "needApprovers": "Designa aprobadores para Revisión inicial y Evaluación intuitiva para avanzar. Los materiales de cada paso pueden prepararse en cualquier momento."
     },
     "vote": {
-      "approvers": "Aprobadores designados · {n} de {pool}",
+      "approvers": "Aprobadores · {n} de {pool} votaron",
       "committee": "Votación del comité · {n} de {pool}",
       "you": "(tú)",
       "notCounted": "Ya no cuenta",
       "words": {
         "initial": {
-          "yes": "Me gusta",
-          "no": "Descartar"
+          "yes": "Me gusta"
         },
         "gutcheck": {
-          "yes": "Dar el visto bueno",
-          "no": "Rechazar"
+          "yes": "Dar el visto bueno"
         },
         "quadrant": {
-          "yes": "Visto bueno ejecutivo",
-          "no": "Rechazar"
+          "yes": "Visto bueno ejecutivo"
         },
         "committee": {
-          "yes": "Aprobar para producción",
-          "no": "Rechazar"
+          "yes": "Aprobar para producción"
         }
       },
+      "dontApprove": "No aprobar",
       "abstain": "Abstenerse",
       "group": "Tu voto en {stage}",
       "yours": "Tu voto: {vote}. Puedes cambiarlo hasta que se decida la etapa.",
       "noApprover": "No hay aprobadores. Desígnalos en Presentación y admisión.",
-      "approversDecide": "Los aprobadores designados deciden este paso: {names}.",
+      "waitingFor": "Esperando el voto de {names}.",
       "committeeVotes": "Vota el comité. La votación se cierra cuando han votado los {n}.",
       "noCommittee": "La empresa aún no tiene comité de luz verde. Los propietarios y administradores lo forman en la página Equipo.",
       "close": "Cerrar la votación ahora ({yes}–{no})",
@@ -2271,7 +2268,7 @@
       "closeConfirm": "Cerrar la votación",
       "decided": "Decidido: {event} {yes}–{no} · {time}",
       "opensLater": "La votación se abre cuando el proyecto llega a esta etapa.",
-      "quadrantLock": "Puntúa los cuatro cuadrantes para abrir la votación ejecutiva. Las puntuaciones pueden ponerse en cualquier momento.",
+      "quadrantLock": "Cada cuadrante necesita al menos una puntuación para abrir la votación ejecutiva. Las puntuaciones pueden ponerse en cualquier momento.",
       "nobody": "Aún no vota nadie aquí.",
       "saved": "Tu voto está guardado."
     },
@@ -2282,7 +2279,7 @@
       "business": "Cadena de titularidad, propiedad, derechos de autor"
     },
     "quadrant": {
-      "scoreOf": "Puntuación de {quadrant}",
+      "scoreOf": "Tu puntuación de {quadrant}",
       "note": "Nota",
       "attach": "Adjuntar",
       "attachTo": "Adjuntar un archivo a {quadrant}",
@@ -2294,7 +2291,16 @@
       "checking": "Comprobando",
       "openFailed": "No se pudo abrir el archivo.",
       "uploadFailed": "No se pudo adjuntar el archivo. Revisa su tipo y tamaño e inténtalo de nuevo.",
-      "scoredBy": "Puntuado por {name}",
+      "yourScore": "Tu puntuación",
+      "yourNote": "Tu nota",
+      "noScores": "Aún no hay puntuaciones.",
+      "scoresOf": "Puntuaciones de {quadrant}",
+      "noScore": "Sin puntuación",
+      "tally": {
+        "strong": "{n} Fuerte | {n} Fuertes",
+        "ok": "{n} Correcto | {n} Correctos",
+        "weak": "{n} Débil | {n} Débiles"
+      },
       "removeTitle": "¿Quitar este archivo?",
       "removeText": "{name} deja de estar adjunto a {quadrant}."
     },
@@ -2304,6 +2310,7 @@
       "flags": "{n} señalados",
       "openChecklist": "Abrir lista de documentos",
       "send": "Enviar al comité de luz verde",
+      "left": "Falta {n} punto por responder | Faltan {n} puntos por responder",
       "needChecklist": "Responde los 22 elementos de la lista para enviar el proyecto al comité.",
       "teamReadies": "El equipo prepara el expediente aquí.",
       "anyTime": "La lista de documentos puede rellenarse en cualquier momento.",
@@ -2474,6 +2481,9 @@
       "bond_company": "Empresa garante y compromiso confirmados",
       "other_documents": "Revisión de cualquier otra documentación aplicable",
       "letter_of_interest": "Carta de interés/intención preparada, si procede"
+    },
+    "card": {
+      "label": "Estado de luz verde:"
     }
   }
 }
