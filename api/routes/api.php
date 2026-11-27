@@ -58,6 +58,7 @@ use App\Domain\Tenancy\Http\Controllers\MyCompaniesController;
 use App\Domain\Tenancy\Http\Controllers\PartnerCodeController;
 use App\Http\Controllers\V1\HealthController;
 use App\Http\Controllers\V1\LiveController;
+use App\Http\Middleware\ThrottleHealth;
 use Illuminate\Support\Facades\Route;
 
 // Every route here is served under /api/v1 (bootstrap/app.php, apiPrefix).
@@ -65,8 +66,9 @@ use Illuminate\Support\Facades\Route;
 
 // --- Public -----------------------------------------------------------------------------------
 
-// Status (rate limit: Staging chunk, TD-004).
-Route::get('/health', HealthController::class)->name('v1.health');
+// Status. /health is limited per client address (TD-004, after TD-010); /live is the load
+// balancer's check and is not limited.
+Route::get('/health', HealthController::class)->middleware(ThrottleHealth::class)->name('v1.health');
 Route::get('/live', LiveController::class)->name('v1.live');
 
 // Sign in by email code (P1-01). Limits: IdentityServiceProvider.

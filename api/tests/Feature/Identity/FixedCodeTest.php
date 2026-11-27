@@ -22,7 +22,8 @@ use function Pest\Laravel\withServerVariables;
 
 /*
 | CH-005 (ruling R4): the staging fixed sign-in code. Off unless set (a); never boots in production
-| or with a weak value (a, c); never printed or logged (b); never for a platform admin (d); the same
+| or with a weak value (a, c); never printed or logged (b); a platform admin at the first step only,
+| never at the console's second factor (d, as ruled by R6); the same
 | live code, attempts, lockout and rate limit as an emailed code, and recorded as a fixed-code
 | sign-in (e). Every test uses its own throwaway value, never the one Pedram chooses.
 */
@@ -246,19 +247,29 @@ test('(e) a disabled account is refused with the fixed code', function () {
     fixedLogin('off@example.test', FIXED_TEST_CODE)->assertStatus(422);
 });
 
-// --- (d) never for platform admins -----------------------------------------------------------------
+// --- (d), R6: platform admins at the first step only ----------------------------------------------
 
-test('(d) a platform admin is refused the fixed code at sign-in, and their emailed code still works', function () {
+test('(d, R6) a platform admin signs in with the fixed code at the first step, and the console still asks for the authenticator', function () {
     fixedOn();
-    $admin = User::factory()->platformAdmin()->create(['email' => 'root@example.test']);
-    $emailed = fixedIssue('root@example.test');
+    [$admin, $secret] = enrolledAdmin(['email' => 'root@example.test']);
+    fixedIssue('root@example.test');
 
-    fixedLogin('root@example.test', FIXED_TEST_CODE)->assertStatus(422)->assertJsonPath('error.code', 'invalid_code');
-    expect($admin->tokens()->count())->toBe(0)
-        // It counted as a wrong code.
-        ->and(AccountActivity::query()->where('user_id', $admin->id)->where('event', 'auth.sign_in_failed')->value('properties'))->toBe(['reason' => 'wrong_code']);
+    $token = jsonString(fixedLogin('root@example.test', FIXED_TEST_CODE)->assertOk(), 'data.token');
+    // R6c: recorded as a fixed-code sign-in, like anyone's.
+    expect(AccountActivity::query()->where('user_id', $admin->id)->where('event', 'auth.signed_in')->sole()->properties)
+        ->toMatchArray(['method' => 'fixed_code']);
 
-    fixedLogin('root@example.test', $emailed)->assertOk();
+    app('auth')->forgetGuards();
+    $headers = ['Authorization' => 'Bearer '.$token];
+    // The console is closed until the second factor passes on this token.
+    getJson('/api/v1/admin/activity', $headers)->assertStatus(403);
+    // R6a: the fixed code is refused there (unless the authenticator happens to show the same digits).
+    if (! in_array(FIXED_TEST_CODE, [totpNow($secret, -1), totpNow($secret), totpNow($secret, 1)], true)) {
+        postJson('/api/v1/admin/second-factor/verify', ['code' => FIXED_TEST_CODE], $headers)->assertStatus(422)->assertJsonPath('error.code', 'second_factor_invalid');
+        getJson('/api/v1/admin/activity', $headers)->assertStatus(403);
+    }
+    postJson('/api/v1/admin/second-factor/verify', ['code' => totpNow($secret)], $headers)->assertOk();
+    getJson('/api/v1/admin/activity', $headers)->assertOk();
 });
 
 test('(d) the admin console\'s second factor refuses the fixed code', function () {

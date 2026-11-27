@@ -1,0 +1,186 @@
+# Deploy a commit of main to staging (Staging phase S-01; written, first run in S-02).
+#
+# Manual only (Q10): Actions -> deploy-staging -> Run workflow -> a SHA on main whose CI run is green.
+# The `staging` environment waits for Pedram's approval. AWS access by OIDC (no stored keys): the
+# role prodmee-staging-github-deploy, which only this repository's `staging` environment can assume.
+# Every value below comes from the environment's variables (Terraform outputs); none is a secret.
+#
+# Order: check the SHA -> build, scan, push the image -> migrate (one task, must exit 0) -> move the
+# services -> upload the web -> smoke checks. A failure before the services move leaves the old
+# release serving; the ECS circuit breaker rolls the services back if new tasks fail.
+
+name: deploy-staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Full commit SHA on main (CI green)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-west-1
+  CLUSTER: prodmee-staging
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: The SHA is on main and its CI run is green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Not a full SHA"; exit 1; }
+          git fetch origin main --quiet
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "$SHA is not on main"; exit 1; }
+          green=$(gh run list --workflow ci.yml --commit "$SHA" --status success --json databaseId --jq 'length')
+          [ "$green" -ge 1 ] || { echo "No green CI run at $SHA"; exit 1; }
+          echo "CI green at $SHA"
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.STAGING_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Account check
+        run: |
+          set -euo pipefail
+          account=$(aws sts get-caller-identity --query Account --output text)
+          [ "$account" = "049681810267" ] || { echo "Wrong account"; exit 1; }
+
+      - name: Build the image
+        env:
+          IMAGE: ${{ vars.STAGING_ECR_REPOSITORY }}:${{ inputs.sha }}
+        run: docker build -t "$IMAGE" api/
+
+      - name: Scan the image (TD-009)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: ${{ vars.STAGING_ECR_REPOSITORY }}:${{ inputs.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+      - name: Push the image
+        env:
+          REPO: ${{ vars.STAGING_ECR_REPOSITORY }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${REPO%%/*}"
+          docker push "$REPO:$SHA"
+
+      - name: Register the task definitions with the new image
+        env:
+          REPO: ${{ vars.STAGING_ECR_REPOSITORY }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          for role in api worker scheduler migrate; do
+            aws ecs describe-task-definition --task-definition "prodmee-staging-$role" --query taskDefinition > current.json
+            jq --arg image "$REPO:$SHA" '.containerDefinitions[0].image = $image
+              | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, requiresCompatibilities, cpu, memory, runtimePlatform}' current.json > next.json
+            arn=$(aws ecs register-task-definition --cli-input-json file://next.json --tags key=Project,value=prodmee key=Environment,value=staging key=ManagedBy,value=terraform --query taskDefinition.taskDefinitionArn --output text)
+            echo "$role=$arn" >> "$GITHUB_ENV"
+            echo "$role -> $arn"
+          done
+
+      - name: Migrate (one task; must exit 0)
+        env:
+          SUBNETS: ${{ vars.STAGING_TASK_SUBNETS }}
+          SG: ${{ vars.STAGING_TASK_SECURITY_GROUP }}
+        run: |
+          set -euo pipefail
+          net="awsvpcConfiguration={subnets=[$SUBNETS],securityGroups=[$SG],assignPublicIp=ENABLED}"
+          task=$(aws ecs run-task --cluster "$CLUSTER" --launch-type FARGATE --task-definition "$migrate" \
+            --network-configuration "$net" --propagate-tags TASK_DEFINITION --query 'tasks[0].taskArn' --output text)
+          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
+          code=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)
+          stream="migrate/app/${task##*/}"
+          aws logs get-log-events --log-group-name /prodmee-staging/migrate --log-stream-name "$stream" --query 'events[].message' --output text || true
+          [ "$code" = "0" ] || { echo "migrate exited $code; the services were not moved"; exit 1; }
+
+      - name: Move the services
+        run: |
+          set -euo pipefail
+          aws ecs update-service --cluster "$CLUSTER" --service api --task-definition "$api" --desired-count 1 > /dev/null
+          aws ecs update-service --cluster "$CLUSTER" --service worker --task-definition "$worker" --desired-count 1 > /dev/null
+          aws ecs update-service --cluster "$CLUSTER" --service scheduler --task-definition "$scheduler" --desired-count 1 > /dev/null
+          aws ecs wait services-stable --cluster "$CLUSTER" --services api worker scheduler
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build and upload the web
+        working-directory: web
+        env:
+          VITE_STORAGE_ORIGIN: ${{ vars.STAGING_STORAGE_ORIGIN }}
+          BUCKET: ${{ vars.STAGING_WEB_BUCKET }}
+          DISTRIBUTION: ${{ vars.STAGING_DISTRIBUTION_ID }}
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          # Hashed assets first (kept: an open page may still ask for the old ones), then the rest.
+          aws s3 sync dist/assets "s3://$BUCKET/assets" --cache-control 'public, max-age=31536000, immutable'
+          aws s3 sync dist "s3://$BUCKET" --exclude 'assets/*' --cache-control 'no-cache' --delete
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths '/*' > /dev/null
+
+      - name: Smoke checks
+        env:
+          ORIGIN: ${{ vars.STAGING_ORIGIN }}
+          SUBNETS: ${{ vars.STAGING_TASK_SUBNETS }}
+          SG: ${{ vars.STAGING_TASK_SECURITY_GROUP }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          fail() { echo "FAIL $1"; exit 1; }
+          pass() { echo "PASS $1"; }
+          curl -fsS "$ORIGIN/api/v1/live" > /dev/null || fail "live"; pass "live 200"
+          health=$(curl -fsS "$ORIGIN/api/v1/health") || fail "health (not 200)"
+          jq -e '.data.status == "ok"' <<< "$health" > /dev/null || fail "health: $health"; pass "health ok: $health"
+          options=$(curl -fsS "$ORIGIN/api/v1/auth/options") || fail "auth options"
+          jq -e '.data.fixedCode == true' <<< "$options" > /dev/null || fail "staging marker off"; pass "staging marker on"
+          headers=$(curl -fsSI "$ORIGIN/") || fail "index"
+          grep -qi '^content-security-policy:.*frame-ancestors .none.' <<< "$headers" || fail "CSP header"; pass "CSP header with frame-ancestors 'none'"
+          grep -qi '^strict-transport-security:' <<< "$headers" || fail "HSTS"; pass "HSTS"
+          grep -qi '^x-robots-tag: noindex, nofollow' <<< "$headers" || fail "X-Robots-Tag"; pass "X-Robots-Tag noindex, nofollow"
+          api_headers=$(curl -sS -o /dev/null -D - "$ORIGIN/api/v1/live") || fail "api headers"
+          grep -qi '^x-robots-tag: noindex, nofollow' <<< "$api_headers" || fail "X-Robots-Tag on the API"; pass "X-Robots-Tag on the API"
+          robots=$(curl -fsS "$ORIGIN/robots.txt") || fail "robots.txt"
+          grep -qx 'Disallow: /' <<< "$robots" || fail "robots.txt rule"; pass "robots.txt disallows everything"
+          net="awsvpcConfiguration={subnets=[$SUBNETS],securityGroups=[$SG],assignPublicIp=ENABLED}"
+          for check in "files:check-worker" "scheduler:heartbeat --show=5"; do
+            overrides=$(jq -cn --arg c "$check" '{containerOverrides:[{name:"app",command:(["artisan"] + ($c|split(" ")))}]}')
+            task=$(aws ecs run-task --cluster "$CLUSTER" --launch-type FARGATE --task-definition "$migrate" \
+              --network-configuration "$net" --overrides "$overrides" --propagate-tags TASK_DEFINITION --query 'tasks[0].taskArn' --output text)
+            aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
+            code=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)
+            [ "$code" = "0" ] || fail "$check (exit $code)"; pass "$check"
+          done
+          echo "Smoke checks passed at $SHA"

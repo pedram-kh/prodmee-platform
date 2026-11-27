@@ -7,7 +7,7 @@
 #   artisan <cmd>    any artisan command, for diagnostics
 #
 # Refuses to start (exit 64) when a required setting is missing, or when APP_DEBUG is on in
-# production. Prints the names of missing settings, never their values.
+# production or staging (Staging S-01). Prints the names of missing settings, never their values.
 set -eu
 
 REQUIRED="APP_KEY WEB_URL DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD REDIS_HOST AWS_BUCKET AWS_DEFAULT_REGION"
@@ -30,13 +30,15 @@ check_settings() {
     fi
 
     debug=$(printf '%s' "${APP_DEBUG:-false}" | tr '[:upper:]' '[:lower:]')
-    if [ "${APP_ENV:-}" = "production" ]; then
-        case "$debug" in
-            true | 1 | yes | on | "(true)")
-                refuse "APP_DEBUG must be false when APP_ENV=production"
-                ;;
-        esac
-    fi
+    case "${APP_ENV:-}" in
+        production | staging)
+            case "$debug" in
+                true | 1 | yes | on | "(true)")
+                    refuse "APP_DEBUG must be false when APP_ENV=${APP_ENV}"
+                    ;;
+            esac
+            ;;
+    esac
 }
 
 role="${1:-web}"

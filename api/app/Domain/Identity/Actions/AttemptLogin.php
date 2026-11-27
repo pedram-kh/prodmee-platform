@@ -18,8 +18,9 @@ use Laravel\Sanctum\NewAccessToken;
  * Exchanges an email and a code for a bearer token (P1-01, D3/D7). Every failure throws the same
  * InvalidLoginCode; the real reason is logged.
  *
- * CH-005 (R4): on staging the fixed code (FixedCode) is accepted in place of the emailed one, for
- * anyone but a platform admin, against the same live code: it needs a code requested first, counts
+ * CH-005 (R4, R6): on staging the fixed code (FixedCode) is accepted in place of the emailed one, for
+ * everyone at this first step (a platform admin's console still asks for the authenticator), against
+ * the same live code: it needs a code requested first, counts
  * the same attempt and hits the same lockout. A sign-in with it is recorded as `method: fixed_code`.
  */
 final class AttemptLogin

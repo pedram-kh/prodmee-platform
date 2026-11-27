@@ -2,7 +2,6 @@
 
 namespace App\Domain\Identity\Services;
 
-use App\Domain\Identity\Enums\PlatformRole;
 use App\Domain\Identity\Models\User;
 use Illuminate\Contracts\Config\Repository;
 
@@ -13,8 +12,10 @@ use Illuminate\Contracts\Config\Repository;
  * - Off unless `prodmee.auth.fixed_code` (AUTH_FIXED_CODE) holds a value (R4a).
  * - The application refuses to boot when it is set while APP_ENV is production, or when the value
  *   is not six digits or is weak: one digit repeated, or a run up or down such as 123456 (R4a, R4c).
- * - It never signs in a platform admin (R4d). It counts against the same live code, its attempts and
- *   lockout as the emailed code (R4e; AttemptLogin).
+ * - It works at the first sign-in step for everyone, platform admins included (R6, replacing R4d).
+ *   The admin console's second factor is unchanged: it asks for the authenticator code and refuses
+ *   this one (R6a). It counts against the same live code, its attempts and lockout as the emailed code
+ *   (R4e; AttemptLogin).
  *
  * The value is never part of a message, a log line or an exception (R4b).
  */
@@ -65,11 +66,11 @@ final class FixedCode
         return is_string($value) && $value !== '';
     }
 
-    /** Whether this code is the fixed code and this person may use it (never a platform admin). */
+    /** Whether this code is the fixed code for an existing account (the first sign-in step only, R6). */
     public function matches(#[\SensitiveParameter] string $code, ?User $user): bool
     {
         $value = $this->config->get('prodmee.auth.fixed_code');
-        if (! is_string($value) || $value === '' || $user === null || $user->platform_role !== PlatformRole::None) {
+        if (! is_string($value) || $value === '' || $user === null) {
             return false;
         }
 

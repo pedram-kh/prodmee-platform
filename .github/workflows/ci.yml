@@ -286,6 +286,17 @@ jobs:
       - name: Smoke test the API image
         run: scripts/smoke-image.sh prodmee-api:ci
 
+      # TD-009 (Staging S-01): fails on a HIGH or CRITICAL vulnerability that has a fix. Trivy pinned.
+      - name: Scan the API image (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: prodmee-api:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: web/.nvmrc
@@ -298,6 +309,63 @@ jobs:
 
       - name: Build and smoke test the web app
         run: scripts/smoke-web.sh
+
+  # Terraform (Staging S-01): format and validate both configurations on every push. On main, once
+  # staging exists and the repository variable STAGING_PLAN_ROLE_ARN is set, also plan staging with
+  # the read-only role (OIDC) and fail on any untagged resource or any delete (scripts/check-terraform-tags.py).
+  terraform:
+    name: terraform
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Format
+        run: terraform fmt -check -recursive infra/terraform
+
+      - name: Validate
+        run: |
+          set -euo pipefail
+          for dir in bootstrap staging; do
+            (cd "infra/terraform/$dir" && terraform init -backend=false -input=false > /dev/null && terraform validate)
+          done
+
+      - name: Tag check self-test
+        run: scripts/check-terraform-tags.test.sh
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        if: github.ref == 'refs/heads/main' && vars.STAGING_PLAN_ROLE_ARN != ''
+        with:
+          role-to-assume: ${{ vars.STAGING_PLAN_ROLE_ARN }}
+          aws-region: eu-west-1
+
+      - name: Plan staging and check its tags
+        if: github.ref == 'refs/heads/main' && vars.STAGING_PLAN_ROLE_ARN != ''
+        working-directory: infra/terraform/staging
+        run: |
+          set -euo pipefail
+          # The configuration names the profile prodmee-staging; here it holds the OIDC session (the
+          # runner is thrown away after the job; nothing is printed).
+          aws configure set region eu-west-1 --profile prodmee-staging
+          aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID" --profile prodmee-staging
+          aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY" --profile prodmee-staging
+          aws configure set aws_session_token "$AWS_SESSION_TOKEN" --profile prodmee-staging
+          terraform init -input=false > /dev/null
+          terraform plan -input=false -lock=false -out=ci.tfplan > /dev/null
+          terraform show -json ci.tfplan | python3 ../../../scripts/check-terraform-tags.py
 
   # End-to-end tests (P1-03, D10): Playwright against the production web build (with its CSP),
   # the API from source and a queue worker, on the same service containers as the api job plus

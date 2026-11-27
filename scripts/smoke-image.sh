@@ -123,6 +123,9 @@ expect_refusal "${prefix}-no-web-url" "1c. missing WEB_URL" "WEB_URL" "${args[@]
 run_args
 expect_refusal "${prefix}-debug" "1b. APP_DEBUG=true with APP_ENV=production" "APP_DEBUG" \
     "${args[@]}" -e APP_ENV=production -e APP_DEBUG=true
+# 1d. The same on staging (Staging S-01).
+expect_refusal "${prefix}-debug-staging" "1d. APP_DEBUG=true with APP_ENV=staging" "APP_ENV=staging" \
+    "${args[@]}" -e APP_ENV=staging -e APP_DEBUG=true
 
 # 2. Migrations run as an explicit step, never on boot.
 out=$(docker run --rm "${args[@]}" "$image" migrate 2>&1) || fail "2. migrate failed: $out"

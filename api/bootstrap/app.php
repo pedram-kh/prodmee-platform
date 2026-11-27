@@ -4,10 +4,12 @@ use App\Domain\Admin\Http\Middleware\RequirePlatformAdmin;
 use App\Domain\Admin\Http\Middleware\RequireSecondFactor;
 use App\Domain\Tenancy\Http\Middleware\SetCurrentCompany;
 use App\Http\Middleware\SetLocaleFromRequest;
+use App\Http\Middleware\TrustLoadBalancer;
 use App\Support\Api\ErrorRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 
@@ -18,6 +20,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // TD-010 (Staging S-01): forwarded headers only from the load balancer's ranges.
+        $middleware->replace(TrustProxies::class, TrustLoadBalancer::class);
         $middleware->api(prepend: [SetLocaleFromRequest::class]);
         // Bearer-token API: never redirect a guest to a login page; the error envelope answers 401.
         $middleware->redirectGuestsTo(fn () => null);
