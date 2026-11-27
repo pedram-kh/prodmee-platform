@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Domain\Identity\Services;
+
+use App\Domain\Identity\Enums\PlatformRole;
+use App\Domain\Identity\Models\User;
+use Illuminate\Contracts\Config\Repository;
+
+/**
+ * The staging fixed sign-in code (CH-005, ruling R4; 05-SECURITY, TD-079): a temporary exception
+ * while staging has no outbound mail.
+ *
+ * - Off unless `prodmee.auth.fixed_code` (AUTH_FIXED_CODE) holds a value (R4a).
+ * - The application refuses to boot when it is set while APP_ENV is production, or when the value
+ *   is not six digits or is weak: one digit repeated, or a run up or down such as 123456 (R4a, R4c).
+ * - It never signs in a platform admin (R4d). It counts against the same live code, its attempts and
+ *   lockout as the emailed code (R4e; AttemptLogin).
+ *
+ * The value is never part of a message, a log line or an exception (R4b).
+ */
+final class FixedCode
+{
+    public function __construct(private readonly Repository $config) {}
+
+    /**
+     * Refuses to boot on a value that must not run. Called while the application registers. It
+     * takes the config, not the value, so the value never appears in a stack trace (R4b).
+     *
+     * @throws \RuntimeException
+     */
+    public static function assertBootable(string $environment, Repository $config): void
+    {
+        $value = $config->get('prodmee.auth.fixed_code');
+        if ($value === null || $value === '') {
+            return;
+        }
+        if ($environment === 'production') {
+            throw new \RuntimeException('Refusing to boot: AUTH_FIXED_CODE is set while APP_ENV is production. The fixed sign-in code is for staging only (05-SECURITY).');
+        }
+        if (! is_string($value) || preg_match('/^\d{6}$/', $value) !== 1) {
+            throw new \RuntimeException('Refusing to boot: AUTH_FIXED_CODE must be six digits, like an emailed code.');
+        }
+        if (self::weak($value)) {
+            throw new \RuntimeException('Refusing to boot: AUTH_FIXED_CODE is too simple (one digit repeated, or a run such as 123456). Choose another.');
+        }
+    }
+
+    /** One digit repeated, or each digit one up or one down from the last (wrapping 9 to 0). */
+    public static function weak(#[\SensitiveParameter] string $value): bool
+    {
+        $digits = array_map('intval', str_split($value));
+        $steps = [];
+        for ($i = 1, $n = count($digits); $i < $n; $i++) {
+            $steps[] = ($digits[$i] - $digits[$i - 1] + 10) % 10;
+        }
+        $distinct = array_values(array_unique($steps));
+
+        return count($distinct) === 1 && in_array($distinct[0], [0, 1, 9], true);
+    }
+
+    public function enabled(): bool
+    {
+        $value = $this->config->get('prodmee.auth.fixed_code');
+
+        return is_string($value) && $value !== '';
+    }
+
+    /** Whether this code is the fixed code and this person may use it (never a platform admin). */
+    public function matches(#[\SensitiveParameter] string $code, ?User $user): bool
+    {
+        $value = $this->config->get('prodmee.auth.fixed_code');
+        if (! is_string($value) || $value === '' || $user === null || $user->platform_role !== PlatformRole::None) {
+            return false;
+        }
+
+        return hash_equals($value, $code);
+    }
+}

@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -32,6 +32,29 @@ Status: v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass
   history (when, not where: TD-032).
 - Known limit: someone who knows an email can burn its attempts (TD-014).
 - Platform admins use the same login plus a second factor (TOTP), added in phase 1.
+- **Temporary exception: the staging fixed sign-in code (CH-005, Pedram's ruling R4; TD-079).**
+  Staging has no outbound mail for now, so nobody would get an emailed code. A fixed six-digit code
+  is accepted there in place of the emailed one:
+  - Off by default: on only when `AUTH_FIXED_CODE` is set (`config/prodmee/auth.php`; read through the
+    config, never `env()` in code). The application **refuses to boot** when it is set while
+    `APP_ENV=production`, when it is not six digits, or when it is weak (one digit repeated, or a run
+    up or down such as 123456 or 987654) (`FixedCode`, `FixedCodeTest`).
+  - The value is chosen by Pedram and entered by him into the staging secret store. It is never in
+    the repository, a committed or example env file, a log line, an exception or its stack trace
+    (`#[\SensitiveParameter]`; the boot check reads the config, not the value), or a chat. Tests use
+    their own throwaway value.
+  - **Never for a platform admin:** an admin's sign-in needs the emailed code, and the console's
+    second factor (TOTP) is unchanged; the fixed code there is a wrong code.
+  - It changes nothing else: a code must have been requested first (the same request limits), and
+    the fixed code uses up that live code, counts the same attempt, hits the same five-attempt
+    lockout and the same 10/min verify limit. Disabled accounts are refused.
+  - Every use is recorded: the `auth.signed_in` activity row carries `method: fixed_code`, and the
+    log line `auth.login.succeeded` says `method: fixed_code`.
+  - The sign-in page shows a "Staging" marker while it is on (`GET /auth/options`, which says only
+    whether it is on).
+  - Risk accepted: anyone who knows a staging account's email and the code can sign in as that
+    person. Staging holds seed data only, and its address is protected (STAGING-plan, question on
+    access). Removed when staging has real mail (TD-079).
 - **The second factor as built (P1-07):**
   - Our own RFC 6238 (HMAC-SHA1, 30 s, 6 digits), proven against the RFC's test vectors; one step
     of tolerance each side; codes compared with `hash_equals`.

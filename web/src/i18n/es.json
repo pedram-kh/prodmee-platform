@@ -40,6 +40,10 @@
         "changeEmail": "Usar otro correo",
         "resend": "Enviar un código nuevo"
       },
+      "staging": {
+        "title": "Staging (pruebas)",
+        "body": "Esta es la copia de pruebas de Prodmee, solo para probar. El código compartido de pruebas sirve en lugar del código por correo."
+      },
       "errors": {
         "invalidCode": "Ese código no es válido. Revísalo o pide uno nuevo.",
         "rateLimited": "Demasiados intentos. Espera unos minutos.",

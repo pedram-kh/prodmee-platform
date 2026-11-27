@@ -10,12 +10,14 @@ use App\Domain\Identity\Models\PersonalAccessToken;
 use App\Domain\Identity\Models\Profile;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Policies\ProfilePolicy;
+use App\Domain\Identity\Services\FixedCode;
 use App\Domain\Identity\Services\Profiles;
 use App\Domain\Identity\Sicala\Tools\GetMyProfile;
 use App\Domain\Identity\Sicala\Tools\UpdateMyProfile;
 use App\Domain\Platform\Services\Files;
 use App\Support\Security\Hmac;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -29,6 +31,9 @@ class IdentityServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // CH-005 (R4a, R4c): the staging fixed code never boots in production, nor when weak.
+        FixedCode::assertBootable((string) $this->app->environment(), $this->app->make(Repository::class));
+
         // Sícala tools this domain owns (P1-06, D3, C6).
         $this->app->tag([GetMyProfile::class, UpdateMyProfile::class], 'sicala.tools');
     }
@@ -74,6 +79,8 @@ class IdentityServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(10)->by('login:ip:'.$request->ip()));
+        // The sign-in page's options (CH-005): read on every visit to the page.
+        RateLimiter::for('auth-options', fn (Request $request): Limit => Limit::perMinute(60)->by('auth-options:ip:'.$request->ip()));
         // Second-factor codes (P1-07, D5): six a minute per person, beside the 5-wrong lockout in SQL.
         RateLimiter::for('second-factor', fn (Request $request): Limit => Limit::perMinute(6)->by('second-factor:'.(is_string($id = $request->user()?->getAuthIdentifier()) ? $id : '')));
     }

@@ -6,6 +6,7 @@ use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Identity\Exceptions\InvalidLoginCode;
 use App\Domain\Identity\Models\LoginCode;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Services\FixedCode;
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
 use App\Support\Security\Hmac;
@@ -16,10 +17,14 @@ use Laravel\Sanctum\NewAccessToken;
 /**
  * Exchanges an email and a code for a bearer token (P1-01, D3/D7). Every failure throws the same
  * InvalidLoginCode; the real reason is logged.
+ *
+ * CH-005 (R4): on staging the fixed code (FixedCode) is accepted in place of the emailed one, for
+ * anyone but a platform admin, against the same live code: it needs a code requested first, counts
+ * the same attempt and hits the same lockout. A sign-in with it is recorded as `method: fixed_code`.
  */
 final class AttemptLogin
 {
-    public function __construct(private readonly Activity $activity) {}
+    public function __construct(private readonly Activity $activity, private readonly FixedCode $fixedCode) {}
 
     public const MAX_ATTEMPTS = 5;
 
@@ -30,7 +35,7 @@ final class AttemptLogin
      * @param  string|null  $countryCode  from a trusted edge header only (P8 = A)
      * @return array{0: User, 1: NewAccessToken}
      */
-    public function __invoke(string $email, string $code, ?string $deviceLabel = null, ?string $countryCode = null): array
+    public function __invoke(string $email, #[\SensitiveParameter] string $code, ?string $deviceLabel = null, ?string $countryCode = null): array
     {
         $expected = Hmac::loginCode($email, $code);
 
@@ -61,7 +66,10 @@ final class AttemptLogin
             $this->fail('expired', $email);
         }
 
-        if (! hash_equals($record->code_hash, $expected)) {
+        $fixed = ! hash_equals($record->code_hash, $expected)
+            && $this->fixedCode->matches($code, User::query()->where('email', $email)->first());
+
+        if (! $fixed && ! hash_equals($record->code_hash, $expected)) {
             if ($attempts === self::MAX_ATTEMPTS) {
                 Log::warning('auth.login.locked', ['email_hmac' => Hmac::email($email)]);
                 $this->recordForAccount($email, ActivityEvent::Locked, []);
@@ -96,8 +104,12 @@ final class AttemptLogin
         $token->accessToken->forceFill(['device_label' => $deviceLabel, 'country_code' => $countryCode])->save();
         $tokenId = $token->accessToken->getKey();
 
-        Log::info('auth.login.succeeded', ['user_id' => $user->id, 'token_id' => $tokenId]);
-        $this->activity->account(ActivityEvent::SignedIn, $user->id, $user->id, is_string($tokenId) ? ['token_id' => $tokenId] : []);
+        Log::info('auth.login.succeeded', ['user_id' => $user->id, 'token_id' => $tokenId, 'method' => $fixed ? 'fixed_code' : 'code']);
+        $properties = is_string($tokenId) ? ['token_id' => $tokenId] : [];
+        if ($fixed) {
+            $properties['method'] = 'fixed_code';
+        }
+        $this->activity->account(ActivityEvent::SignedIn, $user->id, $user->id, $properties);
 
         return [$user, $token];
     }

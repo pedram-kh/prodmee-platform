@@ -40,6 +40,10 @@
         "changeEmail": "Use a different email",
         "resend": "Send a new code"
       },
+      "staging": {
+        "title": "Staging",
+        "body": "This is the staging copy of Prodmee, for testing only. The shared staging code works in place of the emailed code."
+      },
       "errors": {
         "invalidCode": "That code didn't work. Check it or request a new one.",
         "rateLimited": "Too many attempts. Please wait a few minutes.",

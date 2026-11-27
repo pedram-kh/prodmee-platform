@@ -177,7 +177,8 @@ enum ActivityEvent: string
         return match ($this) {
             self::SignInFailed => ['reason' => 'enum:wrong_code,expired,already_used,code_not_valid'],
             // The sign-in's token (P1-07, TD-032): history shows its device and country while it exists.
-            self::SignedIn => ['token_id' => 'uuid'],
+            // CH-005 (R4e): `method` is present only for the staging fixed code.
+            self::SignedIn => ['token_id' => 'uuid', 'method' => 'enum:fixed_code'],
             self::AccountDisabled => ['tokens_revoked' => 'int'],
             self::SecondFactorFailed => ['method' => 'enum:code,recovery'],
             self::DeviceSignedOut => ['scope' => 'enum:one,others', 'count' => 'int'],

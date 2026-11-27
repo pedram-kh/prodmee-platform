@@ -17,6 +17,7 @@ final class PublicRoutesTest extends TestCase
         'GET api/v1/live',
         'POST api/v1/auth/login-code',
         'POST api/v1/auth/login',
+        'GET api/v1/auth/options',
         // P2-04 (DA-T5): a client's share page, a showcase, a showcase's project, and a document of either.
         'GET api/v1/public/share/{token}',
         'GET api/v1/public/showcase/{token}',

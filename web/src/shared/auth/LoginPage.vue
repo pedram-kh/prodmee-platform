@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import { v1AuthOptions } from '@/api/generated/prodmee'
 import { PmButton, PmField, PmInput, PmNotice } from '@/shared/design-system'
 import CenteredPage from '@/shared/layout/CenteredPage.vue'
 import { AuthStepError, useAuthStore, type AuthError } from './authStore'
@@ -18,6 +19,17 @@ const code = ref('')
 const error = ref<AuthError | null>(null)
 const busy = ref(false)
 const codeInput = ref<InstanceType<typeof PmInput> | null>(null)
+// CH-005 (R4g): staging accepts a fixed code in place of the emailed one; the page says so.
+const staging = ref(false)
+
+onMounted(async () => {
+  try {
+    const response = await v1AuthOptions()
+    staging.value = response.status === 200 && response.data.data.fixedCode
+  } catch {
+    staging.value = false
+  }
+})
 
 function errorKind(e: unknown): AuthError {
   return e instanceof AuthStepError ? e.kind : 'generic'
@@ -61,6 +73,10 @@ function changeEmail(): void {
 
 <template>
   <CenteredPage :title="t('auth.login.title')">
+    <PmNotice v-if="staging" tone="info" data-test="staging-marker">
+      <strong>{{ t('auth.login.staging.title') }}</strong>
+      {{ t('auth.login.staging.body') }}
+    </PmNotice>
     <form
       v-if="step === 'email'"
       class="login__form"

@@ -8,6 +8,7 @@ import { createAppI18n } from '@/i18n'
 import LoginPage from './LoginPage.vue'
 
 vi.mock('@/api/generated/prodmee', () => ({
+  v1AuthOptions: vi.fn(),
   v1AuthLoginCode: vi.fn(),
   v1AuthLogin: vi.fn(),
   v1AuthLogout: vi.fn(),
@@ -34,6 +35,42 @@ describe('LoginPage', () => {
     setActivePinia(createPinia())
     vi.mocked(api.v1AuthLoginCode).mockReset()
     vi.mocked(api.v1AuthLogin).mockReset()
+    vi.mocked(api.v1AuthOptions).mockReset()
+    vi.mocked(api.v1AuthOptions).mockResolvedValue(options(false))
+  })
+
+  function options(fixedCode: boolean): Awaited<ReturnType<typeof api.v1AuthOptions>> {
+    return {
+      status: 200,
+      data: { data: { fixedCode } },
+      headers: new Headers(),
+    } as Awaited<ReturnType<typeof api.v1AuthOptions>>
+  }
+
+  it('CH-005: shows the Staging marker only when the API says the fixed code is on (EN and ES)', async () => {
+    const off = mountPage()
+    await flushPromises()
+    expect(off.find('[data-test="staging-marker"]').exists()).toBe(false)
+    // Nothing else on the page changes (Rule 0).
+    expect(off.find('[data-test="email-step"]').exists()).toBe(true)
+
+    vi.mocked(api.v1AuthOptions).mockResolvedValue(options(true))
+    const on = mountPage()
+    await flushPromises()
+    expect(on.get('[data-test="staging-marker"]').text()).toContain('Staging')
+    expect(on.find('[data-test="email-step"]').exists()).toBe(true)
+
+    const es = mountPage('es')
+    await flushPromises()
+    expect(es.get('[data-test="staging-marker"]').text()).toContain('Staging (pruebas)')
+  })
+
+  it('CH-005: shows no marker when the options cannot be read', async () => {
+    vi.mocked(api.v1AuthOptions).mockRejectedValue(new Error('offline'))
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.find('[data-test="staging-marker"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="email-step"]').exists()).toBe(true)
   })
 
   it('moves from the email step to the code step', async () => {

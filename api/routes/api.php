@@ -15,6 +15,7 @@ use App\Domain\Identity\Http\Controllers\LogoutController;
 use App\Domain\Identity\Http\Controllers\MeController;
 use App\Domain\Identity\Http\Controllers\ProfileController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
+use App\Domain\Identity\Http\Controllers\SignInOptionsController;
 use App\Domain\Identity\Http\Controllers\SignInsController;
 use App\Domain\Platform\Http\Controllers\NotificationsController;
 use App\Domain\Platform\Http\Controllers\StorageController;
@@ -75,6 +76,10 @@ Route::post('/auth/login-code', RequestLoginCodeController::class)
 Route::post('/auth/login', LoginController::class)
     ->middleware('throttle:login')
     ->name('v1.auth.login');
+// What the sign-in page shows (CH-005: the staging marker).
+Route::get('/auth/options', SignInOptionsController::class)
+    ->middleware('throttle:auth-options')
+    ->name('v1.auth.options');
 
 // A client's pages for a shared project or a showcase (P2-04, DA-T5): no token of a person, no company header.
 // Headers no-store and noindex (DA-T8); limits: SlateServiceProvider and PublicShareController (DA-T7).

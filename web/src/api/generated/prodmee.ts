@@ -12406,6 +12406,35 @@ export type V1ShowcasesRegenerate403 = {
   error: V1ShowcasesRegenerate403Error
 }
 
+export type V1AuthOptions200Data = {
+  fixedCode: boolean
+}
+
+export type V1AuthOptions200 = {
+  data: V1AuthOptions200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AuthOptions429ErrorCode =
+  (typeof V1AuthOptions429ErrorCode)[keyof typeof V1AuthOptions429ErrorCode]
+
+export const V1AuthOptions429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1AuthOptions429Error = {
+  /** Stable machine-readable error code. */
+  code: V1AuthOptions429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AuthOptions429 = {
+  error: V1AuthOptions429Error
+}
+
 export type V1MeSignInsParams = {
   /** @maxLength 500 */
   cursor?: string
@@ -26066,6 +26095,38 @@ export const v1ShowcasesRegenerate = async (
   return apiFetch<v1ShowcasesRegenerateResponse>(getV1ShowcasesRegenerateUrl(showcase), {
     ...options,
     method: 'POST',
+  })
+}
+
+export type v1AuthOptionsResponse200 = {
+  data: V1AuthOptions200
+  status: 200
+}
+
+export type v1AuthOptionsResponse429 = {
+  data: V1AuthOptions429
+  status: 429
+}
+
+export type v1AuthOptionsResponseSuccess = v1AuthOptionsResponse200 & {
+  headers: Headers
+}
+export type v1AuthOptionsResponseError = v1AuthOptionsResponse429 & {
+  headers: Headers
+}
+
+export type v1AuthOptionsResponse = v1AuthOptionsResponseSuccess | v1AuthOptionsResponseError
+
+export const getV1AuthOptionsUrl = () => {
+  return `/api/v1/auth/options`
+}
+
+export const v1AuthOptions = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AuthOptionsResponse> => {
+  return apiFetch<v1AuthOptionsResponse>(getV1AuthOptionsUrl(), {
+    ...options,
+    method: 'GET',
   })
 }
 
