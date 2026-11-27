@@ -185,6 +185,9 @@ Pedram's walk done and his look after the fixes done, all ok; Pedram's "go" on 2
 final board at `2e13ddf` and the docs commit `bda43e0`. Pushed; CI at the pushed commit and the run URL
 follow in "P3: CI green and close".
 
+CI green at `53df3f4`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45974219571 (e2e 24m12s, api 4m02s, image 3m24s, web 3m00s,
+contract 1m24s). `main` is fast-forwarded to "P3: CI green and close" after CI is green at it.
+
 ## Questions
 
 - **Q1 (C4):** answered by the walk's F7 = B: the board's and the list's cards show the pill (built).

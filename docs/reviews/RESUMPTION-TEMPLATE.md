@@ -18,7 +18,7 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-27 (P3 Greenlight cleared; pushed; `main` next)
+### Close — 2026-11-27 (P3 Greenlight landed; CI green; `main` next)
 - `main` = `origin/main` = `41afcdb` (CH-002, CH-003, CH-004 landed). **Phase 3, Greenlight**, on
   `chunk/p3-greenlight`: plan `P3-plan.md` cleared 2026-11-27 (P1–P12, C1–C6); `a4ed2d1` A1, `0a241ad`
   A2, `5c19c14` A3–A6, `fa5b0b9` B1–B2, `85295be` A7–A8 and B3, the docs commit, `4651ac2` (walk fixes),
@@ -28,7 +28,7 @@ to `resumption-history.md`._
 - Open threads:
   - Walk done; fixes F1–F7 and per-person quadrant scores (D1–D7) in `4651ac2` (review "Pedram's
     walk"). Pedram's look done, all ok (2026-11-27). Final board 19 of 19 at `2e13ddf`; swapped e2e (build) 61
-    passed. Pedram's "go" (2026-11-27): the close pushed; CI green at it; "P3: CI green and close"
+    passed. Pedram's "go" (2026-11-27): CI green at `53df3f4` (https://github.com/pedram-kh/prodmee-platform/actions/runs/45974219571); "P3: CI green and close"
     pushed; `main` fast-forwarded to it once CI is green at it.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075–TD-078;
     TD-035 open.
