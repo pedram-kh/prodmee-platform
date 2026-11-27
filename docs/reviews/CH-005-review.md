@@ -123,4 +123,7 @@ production build only (PROCESS v1.6): 61 passed, 11 skipped, `e2e: exit 0`
 (`CH-005-final-gate-board-swapped-e2e.txt`). Pushed on Pedram's clearance; CI and the run URL follow
 in "CH-005: CI green and close".
 
+CI green at `6f5bf17`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46016223095 (e2e 23m11s, api 5m20s, web 4m23s, image 4m13s,
+contract 1m45s). `main` is fast-forwarded to "CH-005: CI green and close" after CI is green at it.
+
 _Provenance: drafted by Claude Code_

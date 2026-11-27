@@ -18,7 +18,7 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-27 (CH-005 cleared; pushed; `main` next; the Staging phase started)
+### Close — 2026-11-27 (CH-005 landed; CI green; `main` next; the Staging phase started)
 - Phase 3 closed (R1). `main` = `origin/main` = `f3396b5` before CH-005. **CH-005** (the staging fixed
   sign-in code, R4, TD-079) on `chunk/ch-005-fixed-code`: `7932ef0` feature, `367efcb` docs, `08ae0cb` R5
   (no local look; L1–L5 move into the staging walk), then this close. Final board 19 of 19 at `08ae0cb`;
@@ -27,7 +27,8 @@ to `resumption-history.md`._
   rebased onto `main` after CH-005 lands; S-01 Foundations next (rulings Q1–Q11, R5). Nothing created
   in AWS.
 - Open threads:
-  - CI at the close; "CH-005: CI green and close"; fast-forward `main`; rebase staging-01.
+  - CI green at `6f5bf17` (https://github.com/pedram-kh/prodmee-platform/actions/runs/46016223095); "CH-005: CI green and close" pushed; `main`
+    fast-forwarded to it once CI is green at it; then staging-01 rebased onto `main`.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075–TD-079;
     TD-035 open.
 - Owed deploy steps: staging's first deploy (S-02).
