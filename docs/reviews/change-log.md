@@ -20,8 +20,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Tech debt: TD-076, TD-077, TD-078.
 - Walk (2026-11-27): fixes F1–F7 and each person's own quadrant score (D1–D7) in `4651ac2`; the
   migration drops the shared `greenlight_quadrants` (structure only).
-- Commits: `a4ed2d1`, `0a241ad`, `5c19c14`, `fa5b0b9`, `85295be`, `4651ac2`, the docs commits · Board
-  19 of 19 at `85295be` (the final board runs after Pedram's look) · CI: not pushed
+- Commits: `a4ed2d1`, `0a241ad`, `5c19c14`, `fa5b0b9`, `85295be`, `4651ac2`, the docs commits · Final
+  board 19 of 19 at `2e13ddf`; swapped e2e (build) 61 passed · CI: not pushed
 - Review: docs/reviews/P3-review.md (break-reverts `P3-break-reverts.md`, walk `P3-walk.md`,
   screenshots `docs/reviews/P3-screenshots/`)
 

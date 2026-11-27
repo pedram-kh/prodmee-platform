@@ -100,6 +100,17 @@ Twenty, all caught: `P3-break-reverts.md`.
 - Screenshots (`P3-screenshots/`, desktop EN and phone ES, `p3-01` … `p3-09`): a separate run of
   `greenlight.spec.ts` with `PRODMEE_E2E_SHOTS`, 6 passed.
 
+### Final gate board (after Pedram's look, at `2e13ddf`)
+
+- **Normal order, every gate: 19 of 19 at `2e13ddf`**, clean tree (`P3-final-gate-board.txt`; full logs
+  `.gate-board/2026-11-27T06-05-15Z`): API 1278 passed (9215 assertions); Larastan no errors; web unit
+  417 passed (78 files); e2e on the build 61 passed, 11 skipped (15.6 m); on the dev server 61 passed,
+  11 skipped (16.1 m); contract, image and web smoke tests passed.
+- **Swapped order, e2e on the build only** (PROCESS v1.6), same commit, clean tree
+  (`P3-final-gate-board-swapped-e2e.txt`): 61 passed, 11 skipped (15.4 m), no failure; `e2e: exit 0`
+  and the runner's own `exit=0 (npm run e2e)`.
+- The board at `85295be` above is kept as the record before the walk.
+
 ## Deviations and honest limits
 
 1. **A new upload guard in the Slate's documents routes** (C6): adding the `greenlight` collection let a

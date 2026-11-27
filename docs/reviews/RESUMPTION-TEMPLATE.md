@@ -26,8 +26,8 @@ to `resumption-history.md`._
   `85295be`, swapped e2e on the build 61 passed (PROCESS v1.6); walk `P3-walk.md`.
 - Open threads:
   - Walk done; fixes F1–F7 and per-person quadrant scores (D1–D7) in `4651ac2` (review "Pedram's
-    walk"). Pedram's short look on 5180/8010; then the full gate board at the final commit; then the
-    push on his "go".
+    walk"). Pedram's look done, all ok (2026-11-27). Final board 19 of 19 at `2e13ddf`; swapped e2e (build) 61
+    passed. Waiting for his "go": close commit, push, CI, "CI green and close", CI, fast-forward `main`.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075–TD-078;
     TD-035 open.
 - Owed deploy steps: none (no environment yet).
