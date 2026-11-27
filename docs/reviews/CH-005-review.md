@@ -126,4 +126,39 @@ in "CH-005: CI green and close".
 CI green at `6f5bf17`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46016223095 (e2e 23m11s, api 5m20s, web 4m23s, image 4m13s,
 contract 1m45s). `main` is fast-forwarded to "CH-005: CI green and close" after CI is green at it.
 
+## CI failure at `52fabe5` and the tab-row check (2026-11-27)
+
+1. **The failure.** CI at "CH-005: CI green and close" (`52fabe5`) failed one e2e test, the desktop
+   run of `slate-tabs.spec.ts:292` ("Pedram's look …"):
+   `1280: Distribution open, cut at the start — Expected "start", Received "end"`
+   (https://github.com/pedram-kh/prodmee-platform/actions/runs/46019887437; api, web, contract and image
+   green; e2e 60 passed, 1 failed, 11 skipped). `main` was not fast-forwarded.
+2. **The cause, part 1 (from CH-001, `9c87759`).** Two `expect.poll` checks of the tab row were not
+   awaited (`:362` desktop, `:448` phone): they ran beside the rest of the test, so they passed or
+   failed by timing.
+3. **Ruling A (fix the test).** Both awaited (`0a38bae`). The guard: `@typescript-eslint/no-floating-promises`
+   on every `*.spec.ts` and e2e file (`web/eslint.config.ts`); it found these two and nothing else in
+   the repository. Three files outside the tsconfig projects use TypeScript's default project, so lint
+   covers the same files as before. Break-revert: one `await` removed → `npx eslint` exit 1,
+   `362:9 … @typescript-eslint/no-floating-promises`; restored.
+4. **The cause, part 2 (from P3, `85295be`).** Awaited, the desktop check failed every time (5 of 5
+   repeats): P3 added the Greenlight tab after Distribution, so opening Distribution leaves the row cut
+   at both ends. The app is right; the check was stale, hidden by the missing `await`.
+5. **Ruling A (last tab → "start", Distribution → "both") failed in Spanish.** Measured at 1280 px,
+   from Overview: in English Distribution leaves the row cut at both ends and Greenlight at the start;
+   in Spanish (longer labels) Delivery leaves it cut at both ends and Distribution at the start. A
+   check that names a tab depends on the labels' widths.
+6. **The fix (ruling Option 1, Pedram).** The desktop check names no tab. At each width where the row
+   overflows, each tab in `ALL` is opened from Overview; once the scroll has settled (scrollLeft
+   steady over three animation frames, inside an awaited poll), the cut the app shows (`data-cut`)
+   must equal the cut the row's own scrollLeft, clientWidth and scrollWidth call for (1 px tolerance;
+   worked out in the test, not read from the app), and the open tab must be clear of the fade; the last
+   tab in `ALL` must give "start" and at least one tab "both". This test's time limit: 240 s → 420 s.
+   The phone check (`:448`) keeps "both or start" (TD-080).
+7. **Break-revert of the new check.** `edgeFade.ts` made to ignore the scroll position (`cutStart`
+   always false, `cutEnd` whenever the row overflows) → the desktop test fails:
+   `1280 distribution: the cut shown matches the scroll position — Expected "match", Received "shown
+   end, scroll both (71 of 113)"`; restored. With the app as it is, the test passes on desktop in
+   English and in Spanish.
+
 _Provenance: drafted by Claude Code_

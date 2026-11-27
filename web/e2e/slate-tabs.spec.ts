@@ -249,6 +249,31 @@ test('the project page: the address, the keyboard, every tab with axe, nothing t
 })
 
 /** The tab row: no scrollbar drawn (no height taken by one), and where it is cut. */
+/**
+ * The tab row once its scroll has settled (CH-005, ruling Option 1): the cut the app shows
+ * (`data-cut`), and the cut the row's own scroll position calls for, worked out here from
+ * scrollLeft, clientWidth and scrollWidth (1 px tolerance), not from anything the app computes.
+ * Settled: scrollLeft unchanged over three animation frames (at most two seconds).
+ */
+async function settledCut(
+  page: Page,
+): Promise<{ shown: string; byScroll: string; left: number; room: number }> {
+  return page.getByRole('tablist').evaluate(async (el: HTMLElement) => {
+    let last = Number.NaN
+    let steady = 0
+    for (let frame = 0; frame < 120 && steady < 3; frame++) {
+      await new Promise((done) => requestAnimationFrame(() => done(null)))
+      const now = Math.abs(el.scrollLeft)
+      steady = Math.abs(now - last) < 0.5 ? steady + 1 : 0
+      last = now
+    }
+    const room = el.scrollWidth - el.clientWidth
+    const left = Math.abs(el.scrollLeft)
+    const byScroll = room <= 1 ? 'none' : left <= 1 ? 'end' : left >= room - 1 ? 'start' : 'both'
+    return { shown: el.getAttribute('data-cut') ?? '', byScroll, left, room }
+  })
+}
+
 async function tabRow(
   page: Page,
 ): Promise<{ cut: string; overflows: boolean; bar: number; scrollbar: string }> {
@@ -292,7 +317,8 @@ async function expectOpenTabClear(page: Page, what: string): Promise<void> {
 test("Pedram's look: the page fills the width, the tab row, the checklist accordion, one primary, the phone's bell (W1–W3, F1, F3)", async ({
   page,
 }, info) => {
-  test.setTimeout(240_000)
+  // Every tab opened twice at each cut width (CH-005, Option 1): 240 s was tight; 420 s.
+  test.setTimeout(420_000)
   const run = readRun()
   const es = String(info.project.metadata.locale) === 'es'
   const phone = info.project.name === 'phone'
@@ -358,15 +384,39 @@ test("Pedram's look: the page fills the width, the tab row, the checklist accord
       } else if (row.overflows) {
         // Cut: the fade is at the cut edge, and the open tab is kept clear of it.
         expect(row.cut, `${width}: Overview open, cut at the end`).toBe('end')
-        await openTab(page, 'distribution')
-        await expect
-          .poll(async () => (await tabRow(page)).cut, {
-            message: `${width}: Distribution open, cut at the start`,
-          })
-          .toBe('start')
-        await expectOpenTabClear(page, `${width} Distribution`)
-        await openTab(page, 'budget')
-        await expectOpenTabClear(page, `${width} Budget`)
+        // Every tab, opened from Overview, naming no tab (CH-005, ruling Option 1): the cut shown
+        // matches the row's real scroll position; the open tab is clear of the fade; the last tab
+        // in ALL leaves the row at its end; at least one leaves it cut at both ends.
+        const cuts: Record<string, string> = {}
+        for (const tab of ALL) {
+          await openTab(page, 'overview')
+          await expect
+            .poll(async () => (await settledCut(page)).byScroll, {
+              message: `${width}: back on Overview, the row at its start`,
+            })
+            .toBe('end')
+          await openTab(page, tab)
+          await expect
+            .poll(
+              async () => {
+                const seen = await settledCut(page)
+                return seen.shown === seen.byScroll
+                  ? 'match'
+                  : `shown ${seen.shown}, scroll ${seen.byScroll} (${seen.left} of ${seen.room})`
+              },
+              { message: `${width} ${tab}: the cut shown matches the scroll position` },
+            )
+            .toBe('match')
+          cuts[tab] = (await settledCut(page)).byScroll
+          await expectOpenTabClear(page, `${width} ${tab}`)
+        }
+        const last = ALL[ALL.length - 1]!
+        expect(cuts[last], `${width}: the last tab (${last}) leaves the row at its end`).toBe(
+          'start',
+        )
+        expect(Object.values(cuts), `${width}: some tab leaves the row cut at both ends`).toContain(
+          'both',
+        )
         await openTab(page, 'overview')
       } else expect(row.cut, `${width}: nothing cut`).toBe('none')
       for (const tab of ALL) {

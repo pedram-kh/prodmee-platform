@@ -23,6 +23,11 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   break-reverts 6 of 6 · CI: green at `6f5bf17`
 - Review: docs/reviews/CH-005-review.md (break-reverts `CH-005-break-reverts.md`, look `CH-005-look.md`)
 - Deviation (R5, Pedram, 2026-11-27): no local look; L1–L5 are walked on staging at the end of S-03.
+- CI failure at `52fabe5` (https://github.com/pedram-kh/prodmee-platform/actions/runs/46019887437): an
+  un-awaited tab-row check from CH-001 (`9c87759`), stale since P3 added the Greenlight tab
+  (`85295be`). Both awaits and a lint guard (`no-floating-promises` on the tests) in `0a38bae`; the
+  desktop check made exact without naming a tab (ruling Option 1, after ruling A's Distribution check
+  failed in Spanish); TD-080 the phone check. Review "CI failure at 52fabe5".
 - Closed — push cleared by Pedram ("CH-005 CLOSE, THEN STAGING S-01", 2026-11-27); `main` is fast-forwarded
   after CI is green.
 
