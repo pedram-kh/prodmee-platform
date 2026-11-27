@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { ArrowUpRight, ChevronLeft } from '@lucide/vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+
+import { useSlateLabels } from '@/doors/slate/labels'
+import { useCompanyStore } from '@/shared/company/companyStore'
+import { PmButton, PmPageHeader } from '@/shared/design-system'
+import GreenlightPipeline from './GreenlightPipeline.vue'
+import type { PipelineAnswer } from './types'
+
+/*
+ * P3 (P4 = A, C1): a project's pipeline on its own page, for the approvers and committee members
+ * who are not on the project (its project page is a 404 for them). The header shows the project's
+ * title, format and genre, nothing else of it. Those who may open the project get a link to it.
+ */
+const route = useRoute()
+const router = useRouter()
+const { t } = useI18n()
+const labels = useSlateLabels()
+const company = useCompanyStore()
+
+const projectId = computed(() => String(route.params.projectId ?? ''))
+const answer = ref<PipelineAnswer | null>(null)
+const facts = computed(() => {
+  const p = answer.value?.project
+  if (!p) return ''
+  return [labels.format(p.format), labels.genre(p.genre)].filter(Boolean).join(' · ')
+})
+watch(projectId, () => (answer.value = null))
+watch(
+  () => company.activeId,
+  (next, previous) => {
+    if (previous && next !== previous) void router.replace({ name: 'greenlight' })
+  },
+)
+</script>
+
+<template>
+  <div class="glpage">
+    <PmPageHeader :title="answer?.project.title ?? t('greenlight.title')">
+      <template #actions>
+        <PmButton :icon="ChevronLeft" :to="{ name: 'greenlight' }" data-test="gl-page-back">{{
+          t('greenlight.page.backToList')
+        }}</PmButton>
+        <PmButton
+          v-if="answer?.can.openProject"
+          :icon="ArrowUpRight"
+          :to="{ name: 'project', params: { projectId }, query: { tab: 'greenlight' } }"
+          data-test="gl-page-open-project"
+          >{{ t('greenlight.page.openProject') }}</PmButton
+        >
+      </template>
+    </PmPageHeader>
+    <p v-if="facts" class="glpage__facts" data-test="gl-page-facts">{{ facts }}</p>
+    <GreenlightPipeline :key="projectId" :project-id="projectId" @change="answer = $event" />
+  </div>
+</template>
+
+<style scoped>
+.glpage {
+  display: grid;
+  gap: var(--sp-5);
+  min-width: 0;
+}
+.glpage__facts {
+  margin: 0;
+  color: var(--red-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+</style>

@@ -93,6 +93,32 @@ export const STATUS = {
     ok: e('success', 'health.status.ok'),
     failing: e('danger', 'health.status.failing'),
   },
+  // P3: the greenlight pipeline. `passed` is always shown as "Not approved" (Pedram, 2026-11-27).
+  greenlight: {
+    open: e('info', 'greenlight.statuses.open'),
+    greenlit: e('success', 'greenlight.statuses.greenlit'),
+    passed: e('danger', 'greenlight.statuses.passed'),
+  },
+  greenlightVote: {
+    yes: e('success', 'greenlight.votes.yes'),
+    no: e('danger', 'greenlight.votes.no'),
+    abstain: e('neutral', 'greenlight.votes.abstain'),
+    waiting: e('warning', 'greenlight.votes.waiting'),
+  },
+  greenlightScore: {
+    strong: e('success', 'greenlight.scores.strong'),
+    ok: e('warning', 'greenlight.scores.ok'),
+    weak: e('danger', 'greenlight.scores.weak'),
+  },
+  greenlightResult: {
+    pass: e('success', 'greenlight.results.pass'),
+    flag: e('warning', 'greenlight.results.flag'),
+    na: e('neutral', 'greenlight.results.na'),
+  },
+  greenlightProgress: {
+    complete: e('success', 'greenlight.progress.complete'),
+    inProgress: e('neutral', 'greenlight.progress.inProgress'),
+  },
 } as const satisfies Record<string, Record<string, StatusEntry>>
 
 export type StatusKind = keyof typeof STATUS

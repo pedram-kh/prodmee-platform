@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v2.2 · 2026-11-20 (P2-06: Sícala's stored cards, chat files, document text as built) · v2.1 · 2026-11-19 (P2-05: a project's depth as built) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v2.3 · 2026-11-27 (P3: the greenlight as built, §8) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards, chat files, document text as built) · v2.1 · 2026-11-19 (P2-05: a project's depth as built) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -335,17 +335,22 @@ Post and delivery use `files` and `project_links` with collections `post` and `d
 
 ## 8. Greenlight (phase 3)
 
+As built in P3 (2026-11-27; `docs/reviews/P3-plan.md` "Data model", differences 1–14). Every table is
+scope C. Children refer to their pipeline by (`company_id`, `greenlight_id`) → `greenlights(company_id, id)`;
+a seat and an approver to the person's membership by (`company_id`, `user_id`) → `company_user`.
+
 | Table | Scope | Columns | Notes |
 |---|---|---|---|
-| `greenlight_committee_members` | C | company_id, user_id, unique(company_id, user_id) | Committee per company |
-| `greenlights` | C | company_id, project_id (unique), stage (`submission`, `initial`, `gutcheck`, `quadrant`, `ready`, `committee`), status (`open`, `committee`, `greenlit`, `passed`), dev_loops, submitted_at?, decided_at?, dropped_at_stage? | One pipeline per project |
-| `greenlight_intake` | C | company_id, greenlight_id (unique), fields jsonb, documents_provided text[], completed_at? | Intake form answers (producers, director, budget, loan, …). Required keys validated in code |
-| `greenlight_approvers` | C | company_id, greenlight_id, stage (`initial`, `gutcheck`), user_id | |
-| `greenlight_votes` | C | company_id, greenlight_id, stage, user_id, value (`yes`, `no`, `abstain`), round, unique(greenlight_id, stage, round, user_id) | `round` increases when a stage is reopened, so old votes are kept |
-| `greenlight_quadrants` | C | company_id, greenlight_id, quadrant (`creative`, `finance`, `production`, `business`), score (`strong`, `ok`, `weak`)?, note?, scored_by? | Files attach via `files` |
-| `greenlight_checklist` | C | company_id, greenlight_id, item_no (1–22), received (`yes`, `no`, `na`)?, result (`pass`, `flag`, `na`)?, note?, manager_id? | The 22 items are config, not rows |
-| `greenlight_notes` | C | company_id, greenlight_id, author_id?, body, edited_at? | |
-| `greenlight_events` | C | company_id, greenlight_id, stage, event (`approved`, `rejected`, `needs_dev`, `reopened`, `reconsidered`, `greenlit`), tally jsonb?, note?, actor_id?, created_at | The decision log |
+| `greenlight_committee_members` | C | company_id, user_id, added_by?, created_at; unique(company_id, user_id) | Committee per company; no seed (the prototype seeded three) |
+| `greenlights` | C | company_id, project_id (unique), stage (`submission`, `initial`, `gutcheck`, `quadrant`, `ready`, `committee`), status (`open`, `greenlit`, `passed`), round ≥ 1, dev_loops ≥ 0, manager_id?, created_by?, submitted_at?, sent_at?, decided_at?, dropped_at_stage? (set exactly when passed, equal to stage; greenlit only at committee) | One pipeline per project; "in committee" is read from the stage (no `committee` status); `passed` is shown "Not approved". Only `Greenlight\Actions\Transitions` writes stage, status and round, each a conditional UPDATE |
+| `greenlight_intake` | C | company_id, greenlight_id (unique), fields jsonb (an object; keys in config), documents_provided jsonb (a list of the 17 codes), completed_at?, updated_by? | The six required keys are config, checked in code |
+| `greenlight_approvers` | C | company_id, greenlight_id, stage (`initial`, `gutcheck`), user_id, added_by?; unique(greenlight_id, stage, user_id) | An active owner, admin or member |
+| `greenlight_votes` | C | company_id, greenlight_id, stage (the four voting stages), round, user_id? (null on erasure: "Deleted user"), value (`yes`, `no`, `abstain`); unique(greenlight_id, stage, round, user_id) | A vote changes until the stage is decided; `round` increases on reopen and reconsider, old votes are kept |
+| `greenlight_quadrants` | C | company_id, greenlight_id, quadrant (`creative`, `finance`, `production`, `business`), score (`strong`, `ok`, `weak`)?, note? (≤ 5000), scored_by?; unique(greenlight_id, quadrant) | |
+| `greenlight_quadrant_documents` | C | company_id, greenlight_id, quadrant, project_document_id → `project_documents(company_id, id)`, added_by? | Files are project documents of the internal-only `greenlight` collection (P6 = A) |
+| `greenlight_checklist` | C | company_id, greenlight_id, item_no (1–22), received (`yes`, `no`, `na`)?, result (`pass`, `flag`, `na`)?, note? (≤ 2000), updated_by?; unique(greenlight_id, item_no) | The 22 items are config, not rows; one manager per pipeline, none per item (P5 = A) |
+| `greenlight_notes` | C | company_id, greenlight_id, author_id?, body (≤ 2000), edited_at?, deleted_by?, deleted_at? | Soft delete, as project comments |
+| `greenlight_events` | C | company_id, greenlight_id, stage, round, event (`submitted`, `approved`, `rejected`, `sent_to_committee`, `needs_dev`, `greenlit`, `reopened`, `reconsidered`), tally jsonb? (`yes`, `no`, `abstain`, `pool`, `closed_early`), note?, actor_id?, created_at | The decision log everyone who views the pipeline reads (P10 = A); append-only (a trigger; the one change allowed is an erased actor set to null). Every action also writes `company_activity` |
 
 ## 9. Content marketplace (phase 4)
 

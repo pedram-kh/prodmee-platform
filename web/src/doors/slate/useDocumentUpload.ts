@@ -79,6 +79,8 @@ export function useDocumentUpload(projectId: () => string, pollEveryMs = 1000, m
   const progress = ref(0)
   const error = ref<DocumentUploadError | null>(null)
   const reason = ref<string | null>(null)
+  // P3: the last upload's id once it is confirmed (a greenlight quadrant links its document by it).
+  const uploadId = ref<string | null>(null)
   let controller: AbortController | null = null
   // P2-05: a video upload that stopped part-way, to resume (the parts storage already has are kept).
   const resumable = ref(false)
@@ -106,6 +108,7 @@ export function useDocumentUpload(projectId: () => string, pollEveryMs = 1000, m
   ): Promise<boolean> {
     error.value = null
     reason.value = null
+    uploadId.value = null
     progress.value = 0
     const type = typeOf(file)
     if (!accepted.includes(type)) return fail('type')
@@ -156,6 +159,7 @@ export function useDocumentUpload(projectId: () => string, pollEveryMs = 1000, m
       return fail('rejected', 'wrong_type')
     }
     if (reply.status !== 202) return fail('failed')
+    uploadId.value = ticket.id
 
     for (let attempt = 0; ; attempt++) {
       const state = (reply.data as { data?: { status?: string; reason?: string | null } }).data
@@ -293,5 +297,5 @@ export function useDocumentUpload(projectId: () => string, pollEveryMs = 1000, m
     reason.value = null
   }
 
-  return { phase, progress, error, reason, resumable, upload, resume, cancel, reset }
+  return { phase, progress, error, reason, resumable, uploadId, upload, resume, cancel, reset }
 }

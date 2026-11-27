@@ -44,7 +44,7 @@ final class ReopenGreenlightTool extends GreenlightWriteTool
         $p = $this->gl->pipeline($arguments['projectId'] ?? null);
         $locale = $this->gl->locale($context);
 
-        return $p === null ? [] : ['project' => $p->project->title, 'stage' => $this->gl->label('stages', 'committee', $locale), 'round' => (string) ((is_int($arguments['round'] ?? null) ? $arguments['round'] : 0) + 1)];
+        return $p === null ? [] : ['project' => $p->project->title, 'stage' => $this->gl->label('stages', 'committee', $locale), 'round' => (string) (GreenlightTools::int($arguments, 'round') + 1)];
     }
 
     public function run(array $arguments, ToolContext $context): array

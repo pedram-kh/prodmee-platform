@@ -142,6 +142,18 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             component: () => import('@/doors/slate/ProjectEditPage.vue'),
             meta: { form: true },
           },
+          // P3: the Greenlight page (P9 = A) and a pipeline on its own page, for approvers and
+          // committee members who are not on the project (P4 = A, C1). Sícala's open_page names them.
+          {
+            path: 'greenlight',
+            name: 'greenlight',
+            component: () => import('@/doors/greenlight/GreenlightListPage.vue'),
+          },
+          {
+            path: 'greenlight/:projectId',
+            name: 'greenlight-pipeline',
+            component: () => import('@/doors/greenlight/GreenlightPipelinePage.vue'),
+          },
           // Sícala settings and usage (P1-06, D12): owners and admins.
           {
             path: 'company/sicala',

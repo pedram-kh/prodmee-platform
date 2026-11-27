@@ -185,7 +185,8 @@
       "admin": "Administración",
       "board": "Tablero",
       "projects": "Proyectos",
-      "sales": "Ventas"
+      "sales": "Ventas",
+      "greenlight": "Luz verde"
     },
     "doors": {
       "label": "Puertas",
@@ -700,7 +701,23 @@
       "add_talent_candidate": "sugerir un nombre",
       "set_talent_status": "cambiar el estado de un nombre",
       "add_distribution_contact": "añadir un contacto",
-      "open_page": "abrió una página"
+      "open_page": "abrió una página",
+      "get_greenlight": "leer un proceso de luz verde",
+      "list_greenlights": "listar proyectos en luz verde",
+      "start_greenlight": "iniciar luz verde",
+      "set_greenlight_intake": "responder el formulario de admisión",
+      "set_greenlight_manager": "definir responsable de luz verde",
+      "name_greenlight_approver": "nombrar o quitar un aprobador",
+      "submit_greenlight": "enviar a Revisión inicial",
+      "cast_greenlight_vote": "emitir un voto de luz verde",
+      "close_greenlight_vote": "cerrar una votación de luz verde",
+      "score_greenlight_quadrant": "calificar un cuadrante",
+      "set_greenlight_checklist_item": "responder un punto de la lista",
+      "send_greenlight_to_committee": "enviar al comité",
+      "mark_greenlight_needs_development": "marcar que necesita desarrollo",
+      "reopen_greenlight": "reabrir la votación del comité",
+      "reconsider_greenlight": "reconsiderar",
+      "add_greenlight_note": "añadir una nota de luz verde"
     },
     "reasons": {
       "person": "rechazado",
@@ -859,7 +876,18 @@
       "spent": "Gastado",
       "category": "Categoría",
       "group": "Grupo",
-      "status": "Estado"
+      "status": "Estado",
+      "manager": "Responsable",
+      "approver": "Aprobador",
+      "removeApprover": "Quitar aprobador",
+      "quadrant": "Cuadrante",
+      "score": "Calificación",
+      "received": "Recibido",
+      "result": "Resultado",
+      "round": "Ronda",
+      "vote": "Voto",
+      "note": "Nota",
+      "documentsProvided": "Documentos aportados"
     },
     "tools": {
       "get_my_profile": "Leer tu perfil",
@@ -883,7 +911,23 @@
       "add_talent_candidate": "Sugerir un nombre",
       "set_talent_status": "Cambiar el estado de un nombre",
       "add_distribution_contact": "Añadir un contacto",
-      "open_page": "Abrió una página"
+      "open_page": "Abrió una página",
+      "get_greenlight": "Leer un proceso de luz verde",
+      "list_greenlights": "Listar proyectos en luz verde",
+      "start_greenlight": "Iniciar luz verde",
+      "set_greenlight_intake": "Responder el formulario de admisión",
+      "set_greenlight_manager": "Definir responsable de luz verde",
+      "name_greenlight_approver": "Nombrar o quitar un aprobador",
+      "submit_greenlight": "Enviar a Revisión inicial",
+      "cast_greenlight_vote": "Emitir tu voto de luz verde",
+      "close_greenlight_vote": "Cerrar una votación de luz verde",
+      "score_greenlight_quadrant": "Calificar un cuadrante",
+      "set_greenlight_checklist_item": "Responder un punto de la lista",
+      "send_greenlight_to_committee": "Enviar al comité",
+      "mark_greenlight_needs_development": "Marcar que necesita desarrollo",
+      "reopen_greenlight": "Reabrir la votación del comité",
+      "reconsider_greenlight": "Reconsiderar",
+      "add_greenlight_note": "Añadir una nota de luz verde"
     },
     "runStatus": {
       "executed": "hecho",
@@ -2030,7 +2074,8 @@
     "votes": {
       "yes": "Sí",
       "no": "No",
-      "abstain": "Abstención"
+      "abstain": "Abstención",
+      "waiting": "Pendiente"
     },
     "outcomes": {
       "approved": "aprobado",
@@ -2047,6 +2092,388 @@
       "strong": "Fuerte",
       "ok": "Correcto",
       "weak": "Débil"
+    },
+    "received": {
+      "yes": "Sí",
+      "no": "No",
+      "na": "N/A"
+    },
+    "results": {
+      "pass": "Aprobado",
+      "flag": "Señalado",
+      "na": "N/A"
+    },
+    "intake": {
+      "producers": "Productor(es)",
+      "coprod": "Socios de coproducción",
+      "director": "Director(a)",
+      "writers": "Guionista(s)",
+      "dp": "Director(a) de fotografía",
+      "editor": "Montador(a)",
+      "pdesign": "Director(a) de arte",
+      "composer": "Compositor(a)",
+      "castingdir": "Director(a) de casting",
+      "prodco": "Productora",
+      "rights": "Titular(es) de los derechos",
+      "underlying": "Obra original",
+      "guarantor": "Garante de finalización",
+      "salesdom": "Agente de ventas (nacional)",
+      "salesfor": "Agente de ventas (internacional)",
+      "presales": "Preventas",
+      "genre": "Género",
+      "location": "Lugar de rodaje",
+      "prep": "Fecha de preproducción",
+      "principal": "Fecha de rodaje principal",
+      "ppdays": "Días de rodaje",
+      "logline": "Logline",
+      "cast": "Reparto confirmado",
+      "tentative": "Reparto tentativo",
+      "flags": "Otra información / alertas",
+      "loan": "Préstamo concedido",
+      "budget": "Presupuesto total",
+      "pctbudget": "% del presupuesto",
+      "loantype": "Tipo de préstamo",
+      "deferments": "Aplazamientos",
+      "backend": "Participación final (back-end)",
+      "salesest": "Estimaciones de ventas",
+      "terms": "Otra información / condiciones"
+    },
+    "documents_provided": {
+      "script": "Guion",
+      "synopsis": "Sinopsis",
+      "finance_structure": "Estructura de financiación",
+      "sales_agency": "Agencia de ventas / acuerdos",
+      "chain_of_title": "Cadena de titularidad",
+      "cot_payments": "Pagos de la cadena de titularidad (si procede)",
+      "sales_estimate": "Estimación de ventas",
+      "incorporation": "Documentos societarios del titular o titulares de los derechos",
+      "producer_director": "Información del productor y del director",
+      "attachments": "Compromisos (delante y detrás de la cámara)",
+      "key_cast_crew": "Confirmación del reparto y equipo clave",
+      "budget": "Presupuesto",
+      "cash_flow": "Flujo de caja",
+      "production_schedule": "Plan de rodaje",
+      "deferrals": "Aplazamientos",
+      "presales": "Acuerdos / información de preventas",
+      "bond": "Información de la garantía de finalización"
+    },
+    "checklist": {
+      "intake_form": "Formulario de admisión",
+      "synopsis": "Sinopsis",
+      "script": "Guion",
+      "finance_structure": "Estructura de financiación",
+      "financing_agreements": "Acuerdos / condiciones de financiación (terceros)",
+      "sales_agency": "Contrato de agencia de ventas",
+      "incorporation": "Documentos societarios de los titulares de los derechos",
+      "chain_of_title": "Cadena de titularidad",
+      "cot_payments": "Pagos de la cadena de titularidad",
+      "sales_estimates": "Estimaciones de ventas",
+      "collateral_analysis": "Análisis de garantías",
+      "producer_director": "Información del productor y del director",
+      "key_cast_crew": "Confirmación del reparto y equipo clave",
+      "recoupment_schedule": "Calendario de recuperación",
+      "budget": "Presupuesto",
+      "cash_flow": "Flujo de caja",
+      "production_schedule": "Plan de rodaje",
+      "deferrals": "Aplazamientos",
+      "presales": "Acuerdos / información de preventas",
+      "bond_company": "Empresa garante",
+      "other_documents": "Otros documentos (si procede)",
+      "letter_of_interest": "Carta de interés / intención"
+    },
+    "events": {
+      "submitted": "Admisión completa, a Revisión inicial",
+      "approved": "Aprobado",
+      "rejected": "No aprobado",
+      "sent_to_committee": "Enviado al comité de luz verde",
+      "needs_dev": "Necesita desarrollo",
+      "greenlit": "Luz verde",
+      "reopened": "Votación reabierta",
+      "reconsidered": "Reconsiderado"
+    },
+    "title": "Luz verde",
+    "progress": {
+      "complete": "Completo",
+      "inProgress": "En curso"
+    },
+    "pipeline": {
+      "label": "Proceso de luz verde",
+      "loadFailed": "No se pudo cargar el proceso de luz verde.",
+      "retry": "Reintentar",
+      "emptyTitle": "Este proyecto no está en luz verde",
+      "emptyText": "Inicia la luz verde para llevar este proyecto por la admisión, las revisiones, los cuatro cuadrantes, la lista de documentos y la votación del comité.",
+      "emptyReadOnly": "Nadie ha iniciado todavía la luz verde de este proyecto.",
+      "start": "Iniciar luz verde",
+      "started": "Luz verde iniciada.",
+      "round": "Ronda {n}",
+      "devLoops": "{n} ciclo de desarrollo | {n} ciclos de desarrollo",
+      "manager": "Responsable",
+      "noManager": "Sin responsable",
+      "archived": "Este proyecto está archivado. Su luz verde es de solo lectura.",
+      "stages": "Etapas de luz verde",
+      "state": {
+        "decided": "Hecho",
+        "current": "Etapa actual",
+        "passed": "No aprobado",
+        "later": "Aún no alcanzada"
+      },
+      "saveFailed": "No se pudo hacer. Inténtalo de nuevo."
+    },
+    "submission": {
+      "intake": "Formulario de admisión",
+      "intakeProgress": "{done} de {required} campos obligatorios",
+      "openIntake": "Abrir formulario de admisión",
+      "approvers": {
+        "initial": "Aprobadores · Revisión inicial",
+        "gutcheck": "Aprobadores · Evaluación intuitiva"
+      },
+      "addApprover": "Añadir un aprobador",
+      "addApproverTo": "Añadir un aprobador a {stage}",
+      "removeApprover": "Quitar a {name} como aprobador",
+      "noApprovers": "Aún no hay aprobadores.",
+      "submit": "Admisión completa, a Revisión inicial",
+      "needIntake": "Completa la admisión para avanzar. Los materiales de cada paso pueden prepararse en cualquier momento.",
+      "needApprovers": "Designa aprobadores para Revisión inicial y Evaluación intuitiva para avanzar. Los materiales de cada paso pueden prepararse en cualquier momento."
+    },
+    "vote": {
+      "approvers": "Aprobadores designados · {n} de {pool}",
+      "committee": "Votación del comité · {n} de {pool}",
+      "you": "(tú)",
+      "notCounted": "Ya no cuenta",
+      "words": {
+        "initial": {
+          "yes": "Me gusta",
+          "no": "Descartar"
+        },
+        "gutcheck": {
+          "yes": "Dar el visto bueno",
+          "no": "Rechazar"
+        },
+        "quadrant": {
+          "yes": "Visto bueno ejecutivo",
+          "no": "Rechazar"
+        },
+        "committee": {
+          "yes": "Aprobar para producción",
+          "no": "Rechazar"
+        }
+      },
+      "abstain": "Abstenerse",
+      "group": "Tu voto en {stage}",
+      "yours": "Tu voto: {vote}. Puedes cambiarlo hasta que se decida la etapa.",
+      "noApprover": "No hay aprobadores. Desígnalos en Presentación y admisión.",
+      "approversDecide": "Los aprobadores designados deciden este paso: {names}.",
+      "committeeVotes": "Vota el comité. La votación se cierra cuando han votado los {n}.",
+      "noCommittee": "La empresa aún no tiene comité de luz verde. Los propietarios y administradores lo forman en la página Equipo.",
+      "close": "Cerrar la votación ahora ({yes}–{no})",
+      "closeTitle": "¿Cerrar la votación ahora?",
+      "closeText": "La etapa se decide con los votos emitidos hasta ahora: {yes} sí, {no} no, {abstain} abstenciones.",
+      "closeConfirm": "Cerrar la votación",
+      "decided": "Decidido: {event} {yes}–{no} · {time}",
+      "opensLater": "La votación se abre cuando el proyecto llega a esta etapa.",
+      "quadrantLock": "Puntúa los cuatro cuadrantes para abrir la votación ejecutiva. Las puntuaciones pueden ponerse en cualquier momento.",
+      "nobody": "Aún no vota nadie aquí.",
+      "saved": "Tu voto está guardado."
+    },
+    "quadrantQuestions": {
+      "creative": "¿Nos gusta el proyecto?",
+      "finance": "Viabilidad comercial",
+      "production": "Presupuesto frente a guion: ¿se puede hacer?",
+      "business": "Cadena de titularidad, propiedad, derechos de autor"
+    },
+    "quadrant": {
+      "scoreOf": "Puntuación de {quadrant}",
+      "note": "Nota",
+      "attach": "Adjuntar",
+      "attachTo": "Adjuntar un archivo a {quadrant}",
+      "noFiles": "Aún no hay archivos.",
+      "removeFile": "Quitar {name}",
+      "openFile": "Abrir {name}",
+      "uploading": "Subiendo {name}…",
+      "attached": "{name} adjuntado.",
+      "checking": "Comprobando",
+      "openFailed": "No se pudo abrir el archivo.",
+      "uploadFailed": "No se pudo adjuntar el archivo. Revisa su tipo y tamaño e inténtalo de nuevo.",
+      "scoredBy": "Puntuado por {name}",
+      "removeTitle": "¿Quitar este archivo?",
+      "removeText": "{name} deja de estar adjunto a {quadrant}."
+    },
+    "ready": {
+      "checklist": "Lista de documentos",
+      "progress": "{answered} de {total} respondidos",
+      "flags": "{n} señalados",
+      "openChecklist": "Abrir lista de documentos",
+      "send": "Enviar al comité de luz verde",
+      "needChecklist": "Responde los 22 elementos de la lista para enviar el proyecto al comité.",
+      "teamReadies": "El equipo prepara el expediente aquí.",
+      "anyTime": "La lista de documentos puede rellenarse en cualquier momento.",
+      "needsDev": "Necesita desarrollo",
+      "needsDevText": "El proyecto sigue en Listo para luz verde y se cuenta el ciclo. Si quieres, di al equipo qué hay que trabajar.",
+      "needsDevNote": "Nota (opcional)",
+      "needsDevConfirm": "Devolver a desarrollo",
+      "needsDevDone": "Marcado como necesita desarrollo."
+    },
+    "committee": {
+      "dossier": "Expediente del proceso",
+      "dossierText": "Todo lo que revisa el comité",
+      "rows": {
+        "intake": "Formulario de admisión",
+        "initial": "Revisión inicial",
+        "gutcheck": "Evaluación intuitiva",
+        "quadrants": "Cuatro cuadrantes",
+        "checklist": "Lista de documentos",
+        "devLoops": "Ciclos de desarrollo"
+      },
+      "notScored": "Sin puntuar",
+      "files": "{n} archivo | {n} archivos",
+      "noApprover": "Sin aprobadores",
+      "noVote": "sin voto",
+      "greenlit": "Luz verde · {yes}–{no}",
+      "reopen": "Reabrir la votación",
+      "reopenTitle": "¿Reabrir la votación del comité?",
+      "reopenText": "Empieza una nueva ronda y todo el comité vuelve a votar. Los votos de esta ronda se conservan."
+    },
+    "passed": {
+      "here": "No aprobado aquí · {yes}–{no}",
+      "reconsider": "Reconsiderar",
+      "reconsiderTitle": "¿Reconsiderar esta etapa?",
+      "reconsiderText": "La votación de {stage} se abre de nuevo en una nueva ronda. Los votos anteriores se conservan."
+    },
+    "log": {
+      "title": "Decisiones hasta ahora",
+      "final": "Decisión final de luz verde",
+      "finalLine": "{status} · {yes}–{no} · {time}",
+      "empty": "Aún no hay decisiones.",
+      "tally": "{yes}–{no}",
+      "abstain": "{n} abstenciones",
+      "closedEarly": "cerrada antes de tiempo",
+      "round": "Ronda {n}",
+      "system": "Prodmee"
+    },
+    "notes": {
+      "title": "Notas",
+      "empty": "Aún no hay notas.",
+      "new": "Nueva nota",
+      "post": "Publicar",
+      "edit": "Editar nota",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "delete": "Eliminar nota",
+      "deleteTitle": "¿Eliminar esta nota?",
+      "deleteText": "La nota se elimina para todos los que ven este proceso.",
+      "edited": "editada"
+    },
+    "intakeDialog": {
+      "title": "Formulario de admisión del proyecto",
+      "business": "Asuntos comerciales",
+      "finance": "Finanzas · financiación final confirmada",
+      "cap": "Evaluación del proyecto CAP · requisitos iniciales",
+      "capHint": "Marca los documentos entregados.",
+      "required": "* obligatorio para completar la admisión",
+      "status": "{done} de {required} obligatorios",
+      "save": "Guardar formulario",
+      "saved": "Formulario de admisión guardado.",
+      "readOnly": "Solo el equipo del proyecto edita el formulario de admisión.",
+      "prefilled": "Algunos campos vacíos se rellenan con datos del proyecto. Se guardan cuando guardas.",
+      "manager": "Responsable: {name}"
+    },
+    "checklistDialog": {
+      "title": "Lista de documentos",
+      "received": "Recibido",
+      "result": "Resultado",
+      "note": "Nota",
+      "receivedOf": "Recibido: {name}",
+      "resultOf": "Resultado: {name}",
+      "noteOf": "Nota sobre {name}",
+      "readOnly": "Solo el equipo del proyecto edita la lista de documentos.",
+      "summary": "{answered} de {total} respondidos · {flags} señalados"
+    },
+    "list": {
+      "caption": "Proyectos en luz verde",
+      "count": "{n} proyecto | {n} proyectos",
+      "columns": {
+        "project": "Proyecto",
+        "stage": "Etapa",
+        "status": "Estado",
+        "updated": "Actualizado"
+      },
+      "waiting": "Espera tu voto",
+      "filters": {
+        "stage": "Etapa",
+        "status": "Estado",
+        "allStages": "Todas las etapas",
+        "allStatuses": "Todos los estados"
+      },
+      "emptyTitle": "Ningún proyecto está en luz verde todavía",
+      "emptyText": "Un proyecto entra en luz verde cuando alguien la inicia en la pestaña Luz verde del proyecto.",
+      "emptyFiltered": "Ningún proyecto coincide con estos filtros.",
+      "loadFailed": "No se pudieron cargar los proyectos en luz verde.",
+      "showing": "Mostrando {n} de {total}"
+    },
+    "page": {
+      "openProject": "Abrir el proyecto",
+      "notFound": "Este proceso no está disponible",
+      "notFoundText": "Puede pertenecer a otra empresa, o ya no eres aprobador ni estás en el comité.",
+      "backToList": "Todos los proyectos en luz verde"
+    },
+    "committeeTeam": {
+      "chip": "Comité de luz verde",
+      "add": "Añadir al comité",
+      "remove": "Quitar del comité",
+      "addOf": "Añadir al comité: {name}",
+      "removeOf": "Quitar del comité: {name}",
+      "added": "{name} está en el comité de luz verde.",
+      "removed": "{name} ya no está en el comité de luz verde."
+    },
+    "stageInfo": {
+      "submission": {
+        "who": "Ficha del proyecto creada en Prodmee",
+        "gate": "¿Formulario de admisión completo?"
+      },
+      "initial": {
+        "who": "Equipo de primer contacto",
+        "gate": "¿Nos gusta?"
+      },
+      "gutcheck": {
+        "who": "Visto bueno ejecutivo",
+        "gate": "¿Tiene el visto bueno?"
+      },
+      "quadrant": {
+        "who": "Jefes de departamento y comité ejecutivo",
+        "gate": "¿Visto bueno del comité ejecutivo?"
+      },
+      "ready": {
+        "who": "Lista de documentos (22 elementos)",
+        "gate": "¿Listo para luz verde?"
+      },
+      "committee": {
+        "who": "Aprobación final",
+        "gate": "¿Aprobado para producción?"
+      }
+    },
+    "checklistNotes": {
+      "intake_form": "Completado y aprobado por el comité de cine",
+      "synopsis": "Sinopsis y logline entregadas",
+      "script": "Último borrador con informe de lectura del guion",
+      "finance_structure": "Se ajusta al presupuesto; el importe del préstamo se ajusta a la estructura del fondo",
+      "financing_agreements": "Acuerdos/condiciones de financiación entregados y revisados",
+      "sales_agency": "Contrato/condiciones del agente de ventas internacional revisados (nacional si procede)",
+      "incorporation": "Toda la documentación entregada",
+      "chain_of_title": "Cadena de titularidad completa y limpia revisada; cualquier problema, descrito en el formulario de admisión",
+      "cot_payments": "Justificantes de pago entregados, si procede",
+      "sales_estimates": "Estimaciones del agente de ventas; definitivas y usadas para el análisis de garantías",
+      "collateral_analysis": "Alcanzada la cobertura mínima del fondo",
+      "producer_director": "CV y biografías del productor y del director entregados",
+      "key_cast_crew": "Acuerdos/condiciones entregados; revisados frente al presupuesto y el plan de rodaje",
+      "recoupment_schedule": "Borrador entregado; posición del fondo confirmada",
+      "budget": "Presupuesto revisado y ajustado a la estructura de financiación; garantía de finalización aprobada",
+      "cash_flow": "El flujo de caja de producción se ajusta al presupuesto y al plan de rodaje; garantía de finalización aprobada",
+      "production_schedule": "El plan de rodaje se ajusta al presupuesto y parece viable; garantía de finalización aprobada",
+      "deferrals": "Documentación y aprobación de los aplazamientos y su ubicación (si los hay)",
+      "presales": "Acuerdos de preventa entregados (si los hay)",
+      "bond_company": "Empresa garante y compromiso confirmados",
+      "other_documents": "Revisión de cualquier otra documentación aplicable",
+      "letter_of_interest": "Carta de interés/intención preparada, si procede"
     }
   }
 }

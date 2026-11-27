@@ -37,6 +37,8 @@ const ALL = [
   'post',
   'delivery',
   'distribution',
+  // P3: the last tab, for the project's own company (owners, admins, members).
+  'greenlight',
 ]
 
 /** Each tab's sections, by today's data-test (plan §1). */
@@ -51,6 +53,7 @@ const SECTIONS: Record<string, string[]> = {
   post: ['media-post'],
   delivery: ['media-delivery'],
   distribution: ['distribution'],
+  greenlight: ['gl-pipeline'],
 }
 
 async function intoAcme(page: Page, es: boolean): Promise<void> {
@@ -176,8 +179,8 @@ test('the project page: the address, the keyboard, every tab with axe, nothing t
   await expect(page.getByTestId('tab-people')).toHaveAttribute('aria-selected', 'true')
   await expect(page).toHaveURL(/[?&]tab=people/)
   await page.keyboard.press('End')
-  await expect(page.getByTestId('tab-distribution')).toBeFocused()
-  await expect(page.getByTestId('tab-distribution')).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByTestId('tab-greenlight')).toBeFocused()
+  await expect(page.getByTestId('tab-greenlight')).toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('Home')
   await expect(overviewTab).toBeFocused()
   await expect(overviewTab).toHaveAttribute('aria-selected', 'true')
@@ -199,7 +202,7 @@ test('the project page: the address, the keyboard, every tab with axe, nothing t
   if (phone) {
     // The open tab is kept in view in the row, which scrolls sideways inside itself.
     const row = await tablist.boundingBox()
-    const last = await page.getByTestId('tab-distribution').boundingBox()
+    const last = await page.getByTestId('tab-greenlight').boundingBox()
     expect(last!.x + last!.width, 'the open tab in view').toBeLessThanOrEqual(
       row!.x + row!.width + 1,
     )
@@ -647,7 +650,7 @@ test('each audience reaches everything it sees today, behind its tabs (Rule 0, p
       (await api(g.page, 'POST', `/company/partner-invitations/${invitation!.id}/accept`)).status,
     ).toBeLessThan(300)
   }
-  const PARTNER = ALL.filter((t) => t !== 'distribution')
+  const PARTNER = ALL.filter((t) => t !== 'distribution' && t !== 'greenlight')
   // The read partner: every tab but Distribution; the shared-project panel on People.
   await g.page.goto(`/projects/${a}`)
   await expectAudience(g.page, PARTNER, 'read partner')

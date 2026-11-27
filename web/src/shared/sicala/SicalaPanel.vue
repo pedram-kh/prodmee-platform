@@ -62,6 +62,8 @@ const SECTION_TAB: Record<string, string> = {
   delivery: 'delivery',
   distribution: 'distribution',
   documents: 'documents',
+  // P3: the project page's Greenlight tab.
+  greenlight: 'greenlight',
 }
 /** The element once it is on the page (the project loads first), or null after a few seconds. */
 async function appears(selector: string, ms = 5000): Promise<HTMLElement | null> {

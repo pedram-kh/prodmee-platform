@@ -65,6 +65,7 @@ final class GreenlightTools
         if ($p->project->archived) {
             return 'project_archived';
         }
+        $round = is_int($round) ? $round : (is_string($round) && ctype_digit($round) ? (int) $round : -1);
         if (! is_string($stage) || $gl->status !== 'open' || $gl->stage !== $stage || $gl->round !== $round) {
             return 'greenlight_vote_closed';
         }
@@ -124,7 +125,9 @@ final class GreenlightTools
     /** @param  array<string, mixed>  $arguments */
     public static function int(array $arguments, string $key): int
     {
-        return is_int($arguments[$key] ?? null) ? $arguments[$key] : 0;
+        $value = $arguments[$key] ?? null;
+
+        return is_int($value) ? $value : (is_string($value) && ctype_digit($value) ? (int) $value : 0);
     }
 
     public static function offered(ToolContext $context): bool

@@ -146,12 +146,13 @@ describe('AppShell', () => {
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Owner')
     // P1-04: My profile for everyone; Settings for owners and admins. P1-05: Activity too.
     // P1-06: Sícala settings for owners and admins. P2-01: the Slate's Board and Projects.
-    // P2-04: Sales for the company's own people.
+    // P2-04: Sales for the company's own people. P3: Greenlight for them too, never externals.
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
       'Board',
       'Sales',
       'Projects',
+      'Greenlight',
       'Team',
       'Activity',
       'Sícala',

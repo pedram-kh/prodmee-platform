@@ -44,7 +44,7 @@ final class CastGreenlightVoteTool extends GreenlightWriteTool
         $p = $this->gl->pipeline($arguments['projectId'] ?? null);
         $locale = $this->gl->locale($context);
 
-        return $p === null ? [] : ['project' => $p->project->title, 'stage' => $this->gl->label('stages', is_string($arguments['stage'] ?? null) ? $arguments['stage'] : null, $locale), 'round' => (string) (is_int($arguments['round'] ?? null) ? $arguments['round'] : ''), 'vote' => $this->gl->label('votes', is_string($arguments['value'] ?? null) ? $arguments['value'] : null, $locale)];
+        return $p === null ? [] : ['project' => $p->project->title, 'stage' => $this->gl->label('stages', is_string($arguments['stage'] ?? null) ? $arguments['stage'] : null, $locale), 'round' => (string) GreenlightTools::int($arguments, 'round'), 'vote' => $this->gl->label('votes', is_string($arguments['value'] ?? null) ? $arguments['value'] : null, $locale)];
     }
 
     public function run(array $arguments, ToolContext $context): array

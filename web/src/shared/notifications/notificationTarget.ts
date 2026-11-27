@@ -1,4 +1,8 @@
-import { v1ProjectsShow, type NotificationResource } from '@/api/generated/prodmee'
+import {
+  v1GreenlightShow,
+  v1ProjectsShow,
+  type NotificationResource,
+} from '@/api/generated/prodmee'
 import { useCompanyStore } from '@/shared/company/companyStore'
 
 /** Partnership notifications (P2-02 half 2); `data.company` is the recipient's own company (walk G4). */
@@ -12,9 +16,48 @@ export const COPRODUCTION_TYPES: readonly string[] = [
   'coproduction_restored',
 ]
 
+/** P3: greenlight notifications about one project (`data.project`), in the notification's company. */
+export const GREENLIGHT_PROJECT_TYPES: readonly string[] = [
+  'greenlight_vote_needed',
+  'greenlight_decided',
+  'greenlight_needs_development',
+  'greenlight_approver_named',
+]
+
 /** Whether opening this notification leads somewhere. */
 export function leadsSomewhere(n: NotificationResource): boolean {
-  return n.type === 'added_to_project' || COPRODUCTION_TYPES.includes(n.type)
+  return (
+    n.type === 'added_to_project' ||
+    COPRODUCTION_TYPES.includes(n.type) ||
+    GREENLIGHT_PROJECT_TYPES.includes(n.type) ||
+    n.type === 'greenlight_committee_added'
+  )
+}
+
+/**
+ * P3: a greenlight notification opens the pipeline in the notification's company: the project's
+ * Greenlight tab for someone who may open the project, otherwise the pipeline-only page (an
+ * approver or committee member not on the project, C1). The pipeline is asked with an explicit
+ * X-Company first (as for added_to_project); a pipeline they can no longer see, or a company they
+ * are no longer in, leads to the notifications page. Being put on the committee opens the
+ * Greenlight page of that company.
+ */
+async function greenlightTarget(n: NotificationResource): Promise<string> {
+  const companyId = n.company?.id
+  const company = useCompanyStore()
+  if (typeof companyId !== 'string') return '/notifications'
+  if (n.type === 'greenlight_committee_added') {
+    if (!company.companies.some((c) => c.id === companyId)) return '/notifications'
+    if (company.activeId !== companyId) company.select(companyId)
+    return '/greenlight'
+  }
+  const projectId = n.data['project']
+  if (typeof projectId !== 'string') return '/notifications'
+  const response = await v1GreenlightShow(projectId, { headers: { 'X-Company': companyId } })
+  if (response.status !== 200) return '/notifications'
+  if (company.activeId !== companyId) company.select(companyId)
+  const can = (response.data.data as { can?: { openProject?: boolean } }).can
+  return can?.openProject ? `/projects/${projectId}?tab=greenlight` : `/greenlight/${projectId}`
 }
 
 /**
@@ -31,6 +74,8 @@ export function leadsSomewhere(n: NotificationResource): boolean {
  * in leads to the notifications page.
  */
 export async function notificationTarget(n: NotificationResource): Promise<string | null> {
+  if (GREENLIGHT_PROJECT_TYPES.includes(n.type) || n.type === 'greenlight_committee_added')
+    return greenlightTarget(n)
   const coproduction = COPRODUCTION_TYPES.includes(n.type)
   if (n.type !== 'added_to_project' && !coproduction) return null
   const projectId = n.data['project']

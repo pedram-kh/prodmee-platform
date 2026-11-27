@@ -14,6 +14,10 @@ import {
   v1CompanyMembersIndex,
   v1CompanyMembersUpdate,
   v1CompanyShow,
+  v1GreenlightCommitteeDestroy,
+  v1GreenlightCommitteeIndex,
+  v1GreenlightCommitteeStore,
+  type CommitteeResource,
   type CreateInvitationRequestRole,
   type InvitationResource,
   type MemberResource,
@@ -49,6 +53,12 @@ const router = useRouter()
 const myRole = ref<Role | null>(null)
 const members = ref<MemberResource[]>([])
 const invitations = ref<InvitationResource[]>([])
+// P3: the greenlight committee (prototype L1716–L1724): a chip on its members; owners and admins
+// seat or unseat a member from the row's actions. Nothing else on the row moves.
+const committee = ref<CommitteeResource | null>(null)
+const seated = computed(() => new Set((committee.value?.members ?? []).map((m) => m.id)))
+const seatable = computed(() => new Set((committee.value?.candidates ?? []).map((m) => m.id)))
+const managesCommittee = computed(() => Boolean(committee.value?.can.manage))
 const failure = ref<string | null>(null)
 const inviteOpen = ref(false)
 const toast = useToast()
@@ -123,6 +133,9 @@ async function load(): Promise<void> {
   if (listed.status === 200) members.value = listed.data.data
   else fail(listed.data, listed.status)
 
+  const seats = await v1GreenlightCommitteeIndex()
+  committee.value = seats.status === 200 ? seats.data.data : null
+
   if (manages.value) {
     const pending = await v1CompanyInvitationsIndex({ limit: 100 })
     if (pending.status === 200) invitations.value = pending.data.data
@@ -185,6 +198,17 @@ async function disable(member: MemberResource): Promise<void> {
   })
   if (!ok) return
   await run(() => v1CompanyMembersDisable(member.id))
+}
+
+async function seat(member: MemberResource, on: boolean): Promise<void> {
+  const name = member.user.name
+  const ok = on
+    ? await run(() => v1GreenlightCommitteeStore({ userId: member.user.id }), [204])
+    : await run(() => v1GreenlightCommitteeDestroy(member.user.id), [204])
+  if (ok)
+    toast.show(
+      t(on ? 'greenlight.committeeTeam.added' : 'greenlight.committeeTeam.removed', { name }),
+    )
 }
 
 async function enable(member: MemberResource): Promise<void> {
@@ -251,6 +275,9 @@ onMounted(async () => {
           <span v-if="m.user.id === auth.user?.id" class="members__you">{{
             t('members.you')
           }}</span>
+          <PmBadge v-if="seated.has(m.user.id)" tone="success" data-test="member-committee">{{
+            t('greenlight.committeeTeam.chip')
+          }}</PmBadge>
         </span>
       </template>
       <template #cell-email="{ row: m }">
@@ -296,6 +323,33 @@ onMounted(async () => {
           </PmButton>
           <PmButton v-else size="sm" :disabled="busy" data-test="enable" @click="enable(m)">
             {{ t('members.actions.enable') }}
+          </PmButton>
+        </template>
+        <!-- F3 stands: your own row keeps an empty actions cell (another owner or admin seats you). -->
+        <template v-if="managesCommittee && m.user.id !== auth.user?.id">
+          <PmButton
+            v-if="seated.has(m.user.id)"
+            size="sm"
+            variant="ghost"
+            class="members__committee"
+            :aria-label="t('greenlight.committeeTeam.removeOf', { name: m.user.name })"
+            :disabled="busy"
+            data-test="committee-remove"
+            @click="seat(m, false)"
+          >
+            {{ t('greenlight.committeeTeam.remove') }}
+          </PmButton>
+          <PmButton
+            v-else-if="seatable.has(m.user.id)"
+            size="sm"
+            variant="ghost"
+            class="members__committee"
+            :aria-label="t('greenlight.committeeTeam.addOf', { name: m.user.name })"
+            :disabled="busy"
+            data-test="committee-add"
+            @click="seat(m, true)"
+          >
+            {{ t('greenlight.committeeTeam.add') }}
           </PmButton>
         </template>
       </template>
@@ -409,6 +463,9 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.members__committee {
+  margin-left: var(--sp-2);
+}
 .members__status {
   display: inline-flex;
   flex-wrap: wrap;

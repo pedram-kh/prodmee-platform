@@ -288,6 +288,12 @@ As built in phase 2 (P2-01, P2-03, P2-06; closed 2026-11-24):
 - **Evidence.** Recorded replies in every automated test; the live-ai group (14 tests) run by Pedram
   on the real service, 14 of 14 at `2b08634`.
 
+As built in phase 3 (P3, Greenlight): **40 tools.** Two reads (`get_greenlight`, `list_greenlights`)
+and fourteen proposals (start, intake, manager, approver add or remove, submit, cast vote, close vote,
+quadrant score, check-list item, send, needs development, reopen, reconsider, note). Each uses the
+route's rule (`GreenlightAccess`, the stage's pool) before the card and at confirm; a vote, a close and
+a final decision are always confirmed by the person. Sícala's core is unchanged.
+
 ## 10. Background work
 
 Laravel queues on Redis, run by Horizon in a separate worker service.
@@ -351,6 +357,12 @@ As built (P1-05):
   sign-in history.
 - The social feed is separate (`posts`) and is user content, but system announcements such as
   "Greenlit" are posts authored by the company.
+- **As built in P3 (P10 = A):** a pipeline's decision log is its own append-only table,
+  `greenlight_events`, read by everyone who views the pipeline (committee members and approvers
+  included); every greenlight action also writes `company_activity` for the owners' audit. No feed
+  posts yet (P1 = A, TD-076): the same moments are notifications (`greenlight_vote_needed`,
+  `greenlight_decided`, `greenlight_needs_development`, `greenlight_approver_named`,
+  `greenlight_committee_added`).
 
 ## 13. Realtime
 

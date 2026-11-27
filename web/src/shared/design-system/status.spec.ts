@@ -6,6 +6,7 @@ import {
   MemberResourceStatus,
   PitchRequestStatus,
   TalentCandidateRequestStatus,
+  V1GreenlightIndexStatus,
 } from '@/api/generated/prodmee'
 import en from '@/i18n/en.json'
 import es from '@/i18n/es.json'
@@ -36,6 +37,8 @@ describe('the status table', () => {
       ['pitch', Object.values(PitchRequestStatus)],
       ['shortlist', Object.values(TalentCandidateRequestStatus)],
       ['member', Object.values(MemberResourceStatus)],
+      // P3: the greenlight pipeline's statuses (the Greenlight page's filter lists them).
+      ['greenlight', Object.values(V1GreenlightIndexStatus)],
     ] as const) {
       for (const v of values) if (!statusEntry(`${kind}.${v}`)) missing.push(`${kind}.${v}`)
     }
@@ -54,6 +57,11 @@ describe('the status table', () => {
       ['health', 'health.status'],
       ['document', 'documents.reading'],
       ['transcription', 'documents.transcribe.stopped'],
+      ['greenlight', 'greenlight.statuses'],
+      ['greenlightVote', 'greenlight.votes'],
+      ['greenlightScore', 'greenlight.scores'],
+      ['greenlightResult', 'greenlight.results'],
+      ['greenlightProgress', 'greenlight.progress'],
     ] as const) {
       for (const v of keysOf(path)) if (!statusEntry(`${kind}.${v}`)) missing.push(`${kind}.${v}`)
     }
@@ -124,5 +132,23 @@ describe('the status table', () => {
       STATUS.partnership.declined.tone,
       STATUS.health.failing.tone,
     ]).toEqual(['danger', 'danger', 'danger'])
+  })
+
+  it('greenlight tones as planned (P3); passed reads "Not approved" in both languages', () => {
+    expect(
+      Object.fromEntries(
+        (['greenlight', 'greenlightVote', 'greenlightScore', 'greenlightResult'] as const).map(
+          (k) => [k, Object.fromEntries(Object.entries(STATUS[k]).map(([v, x]) => [v, x.tone]))],
+        ),
+      ),
+    ).toEqual({
+      greenlight: { open: 'info', greenlit: 'success', passed: 'danger' },
+      greenlightVote: { yes: 'success', no: 'danger', abstain: 'neutral', waiting: 'warning' },
+      greenlightScore: { strong: 'success', ok: 'warning', weak: 'danger' },
+      greenlightResult: { pass: 'success', flag: 'warning', na: 'neutral' },
+    })
+    expect(get(en, STATUS.greenlight.passed.label)).toBe('Not approved')
+    expect(get(es, STATUS.greenlight.passed.label)).toBe('No aprobado')
+    expect(get(en, STATUS.greenlight.open.label)).toBe('In progress')
   })
 })

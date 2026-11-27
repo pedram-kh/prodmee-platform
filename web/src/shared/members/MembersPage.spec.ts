@@ -23,6 +23,9 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1CompanyMembersUpdate: vi.fn(),
   v1CompanyMembersDisable: vi.fn(),
   v1CompanyMembersEnable: vi.fn(),
+  v1GreenlightCommitteeIndex: vi.fn(),
+  v1GreenlightCommitteeStore: vi.fn(),
+  v1GreenlightCommitteeDestroy: vi.fn(),
 }))
 
 const COMPANY = '0192f0c8-0000-7000-8000-00000000000a'
@@ -76,6 +79,10 @@ function setup(myRole: string, invitations: unknown[] = []) {
   )
   vi.mocked(api.v1CompanyInvitationsIndex).mockResolvedValue(
     reply(200, { data: invitations, meta: { nextCursor: null } }),
+  )
+  // P3: no committee yet, and nobody to seat (the committee tests set their own).
+  vi.mocked(api.v1GreenlightCommitteeIndex).mockResolvedValue(
+    reply(200, { data: { members: [], candidates: [], can: { manage: false } } }),
   )
 }
 
@@ -346,5 +353,71 @@ describe('MembersPage', () => {
     expect(invitation.querySelector('[data-test="resend"]')).not.toBeNull()
     expect(invitation.querySelector('[data-test="revoke"]')).not.toBeNull()
     await expectNoA11yViolations(document.body)
+  })
+
+  // P3 (A2, prototype L1716–L1724): the committee chip, and owners and admins seat or unseat.
+  it('shows the greenlight committee chip and lets an owner seat and unseat a member', async () => {
+    setup('owner')
+    const seats = (members: string[], candidates: string[]) =>
+      reply<never>(200, {
+        data: {
+          members: members.map((id) => ({ id, name: id, counts: true })),
+          candidates: candidates.map((id) => ({ id, name: id, counts: true })),
+          can: { manage: true },
+        },
+      })
+    vi.mocked(api.v1GreenlightCommitteeIndex).mockResolvedValue(seats(['u-own'], ['u-me', 'u-mem']))
+    const wrapper = await mountMembers()
+    expect(
+      row('u-own@example.test').querySelector('[data-test="member-committee"]')?.textContent,
+    ).toContain('Greenlight committee')
+    expect(row('u-mem@example.test').querySelector('[data-test="member-committee"]')).toBeNull()
+    // F3: your own row keeps no actions, the committee button included.
+    expect(row('u-me@example.test').querySelector('[data-test="committee-add"]')).toBeNull()
+    // Nothing on the row moved: the name, role and status cells are where they were.
+    expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual([
+      'Name',
+      'Email',
+      'Role',
+      'Status',
+      'Actions',
+    ])
+
+    vi.mocked(api.v1GreenlightCommitteeStore).mockResolvedValue(reply(204, undefined))
+    vi.mocked(api.v1GreenlightCommitteeIndex).mockResolvedValue(seats(['u-own', 'u-mem'], ['u-me']))
+    const add = row('u-mem@example.test').querySelector(
+      '[data-test="committee-add"]',
+    ) as HTMLElement
+    expect(add.getAttribute('aria-label')).toBe('Add to committee: Mia')
+    add.click()
+    await flushPromises()
+    expect(api.v1GreenlightCommitteeStore).toHaveBeenCalledWith({ userId: 'u-mem' })
+    expect(row('u-mem@example.test').querySelector('[data-test="member-committee"]')).not.toBeNull()
+    expect(toastState.toasts.map((x) => x.message)).toContain('Mia is on the greenlight committee.')
+
+    vi.mocked(api.v1GreenlightCommitteeDestroy).mockResolvedValue(reply(204, undefined))
+    ;(
+      row('u-own@example.test').querySelector('[data-test="committee-remove"]') as HTMLElement
+    ).click()
+    await flushPromises()
+    expect(api.v1GreenlightCommitteeDestroy).toHaveBeenCalledWith('u-own')
+    await expectNoA11yViolations(wrapper.element as HTMLElement)
+  })
+
+  it('a member sees the chip but no committee buttons', async () => {
+    setup('member')
+    vi.mocked(api.v1GreenlightCommitteeIndex).mockResolvedValue(
+      reply(200, {
+        data: {
+          members: [{ id: 'u-mem', name: 'Mia', counts: true }],
+          candidates: [],
+          can: { manage: false },
+        },
+      }),
+    )
+    await mountMembers()
+    expect(row('u-mem@example.test').querySelector('[data-test="member-committee"]')).not.toBeNull()
+    expect(document.querySelector('[data-test="committee-add"]')).toBeNull()
+    expect(document.querySelector('[data-test="committee-remove"]')).toBeNull()
   })
 })

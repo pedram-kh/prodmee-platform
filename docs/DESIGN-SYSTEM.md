@@ -1,6 +1,6 @@
 # Prodmee design system
 
-Status: v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The look of every Prodmee screen. Adopted by Pedram on 2026-11-24 from the Catalyst design system, with Prodmee's red as the one accent and Prodmee's logo. Tokens are CSS custom properties in `web/src/shared/design-system/tokens.css`; components are the `Pm*` components. The two reference screens are kept in `docs/design/` (`board.png` and `project-page.png`, added by Pedram); they show layout and style only, and the names, numbers and texts in them are sample content.
 
@@ -227,7 +227,7 @@ Designed at 1600 wide.
 | Right panel | 360 wide, 24 gutter from the main column |
 | Card grid | 4 columns, gap 20 |
 | Two-pane (inbox) | List 460, detail fills the rest, full bleed, no outer padding |
-| Dialog | 640 default, 880 wide |
+| Dialog | 640 default, 880 wide (`size="lg"`, `--dialog-w-lg`; P3: one column, full screen on phones) |
 | Side drawer | 480 detail, 640 editing |
 
 **Responsive:** one breakpoint, 760 px, as today (`@media (max-width: 760px)`, checked by `tokens.spec.ts`). At phone width the sidebar becomes a drawer opened from the top bar's menu button, as today; the navigation stays in it. Card grids drop to fewer columns and the right panel stacks under the main column at that one breakpoint. (Corrected to the app, CH-001: no tablet width, no bottom tabs.)
@@ -419,7 +419,7 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
 
 - **Action row:** Back to board, Edit, Archive (or Restore), and "Share with client" as the one primary button; each shown to the same people as today. "Auto-fill from documents" stays on the Edit page, as today (corrected to the app, CH-001).
 - **Header card:** the cover as a large image with the format, genre and co-production line, the title (Display) and the stage pill on it; under it the eight-stage bar, the current stage marked in the accent.
-- **Tabs** (underline style, counts where a list has items): Overview, People and partners, Documents, Budget, Talent, Pre-production, Production, Post-production, Delivery, Distribution. A tab is shown only to those who see that section today.
+- **Tabs** (underline style, counts where a list has items): Overview, People and partners, Documents, Budget, Talent, Pre-production, Production, Post-production, Delivery, Distribution, and (P3) Greenlight last. A tab is shown only to those who see that section today; Greenlight only to the project's own company (never an external or a partner). A tab may carry a status pill from the status table after its label (the Greenlight tab's status).
 - **People and partners:** the project's people and its partner companies, and, on a project another company shares with yours, the shared-project panel ("Shared by …", your own people on it, Leave co-production) at the top of this tab.
 - **Overview:** main column with the hook (tagline and logline), Concept, Why now, References, Cast and participants, Packaging, Internal notes (marked Internal), Comments with the comment box; a 360 right panel with Details, Production checklist and Links.
 - **Production checklist** (an accordion, §12): each phase is a row with its name, its count and a
@@ -427,6 +427,31 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
   phase of the same name (Development, Financing, Pre-production, Production, Post-production);
   **Idea and Packaging open Development**; **Delivered opens Delivery**. What the person opens is
   kept while they stay on the project; nothing is stored. (`web/src/doors/slate/checklistPhase.ts`.)
+
+### Greenlight (P3)
+
+- **Where:** the project page's last tab, Greenlight (`?tab=greenlight`), for the project's own company;
+  the pipeline-only page `/greenlight/:projectId` (an approver or committee member not on the project:
+  the project's title, format and genre only, C1); the Greenlight page `/greenlight` in the navigation
+  for owners, admins and members (the data-table pattern: project, stage, status pill, "Waiting for your
+  vote", updated; stage and status filters).
+- **The pipeline:** a vertical six-step stepper (decided, current, not approved, later); the current
+  stage opens by itself. Submission (intake progress, approvers), the vote blocks (the pool by name with
+  a vote pill, "n of pool", the stage's own words for yes and no, Close vote now for owners and admins),
+  the four quadrants (Strong / OK / Weak, a note, files of the `greenlight` collection), Ready (the
+  22-item check-list, Send, Needs development), the committee (the dossier, Greenlit, Reopen, Not
+  approved here, Reconsider), the decision log and the notes.
+- **One primary:** on the project page the page's primary stays "Share with client" (§6), so the
+  pipeline's main action is Soft there; on the pipeline-only page it is the primary.
+- **Status pills** (status table): `greenlight.open` In progress (info), `greenlight.greenlit` Greenlit
+  (success), `greenlight.passed` **Not approved** (danger; Pedram, 2026-11-27: the stored `passed` is
+  never shown as "passed"); votes yes (success), no (danger), abstain (neutral), waiting (warning);
+  scores strong (success), ok (warning), weak (danger); check-list results pass (success), flag
+  (warning), N/A (neutral).
+- **Dialogs:** the intake form and the check-list are wide dialogs (`lg`), full screen on phones, one
+  column so nothing scrolls sideways; no "Step 1 / Step 2" titles (P7 = A).
+- **Team page:** a "Greenlight committee" chip on members who sit on it; owners and admins add or remove
+  from the row's actions (never on their own row, F3). Nothing on the row moved.
 
 ### Client showcase
 

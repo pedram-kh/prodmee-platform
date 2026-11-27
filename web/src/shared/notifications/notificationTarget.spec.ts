@@ -1,0 +1,92 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+
+import * as api from '@/api/generated/prodmee'
+import type { NotificationResource } from '@/api/generated/prodmee'
+import { setCompany, setToken } from '@/api/session'
+import { useCompanyStore } from '@/shared/company/companyStore'
+import { leadsSomewhere, notificationTarget } from './notificationTarget'
+
+/* P3 A8: the five greenlight notifications lead to the pipeline (or the Greenlight page). */
+
+vi.mock('@/api/generated/prodmee', async (original) => ({
+  ...(await original<typeof import('@/api/generated/prodmee')>()),
+  v1GreenlightShow: vi.fn(),
+  v1ProjectsShow: vi.fn(),
+}))
+
+const ACME = '0192f0c8-0000-7000-8000-00000000000a'
+const BETA = '0192f0c8-0000-7000-8000-00000000000b'
+const reply = (status: number, data?: unknown) =>
+  ({ status, data, headers: new Headers() }) as never
+
+function note(
+  type: string,
+  data: Record<string, unknown> = { project: 'p1' },
+): NotificationResource {
+  return {
+    id: 'n1',
+    type,
+    data,
+    company: { id: ACME, name: 'Acme Films' },
+    readAt: null,
+    createdAt: '2026-11-27T10:00:00Z',
+  } as unknown as NotificationResource
+}
+
+const pipelineAnswer = (openProject: boolean) =>
+  reply(200, { data: { project: { id: 'p1' }, pipeline: null, can: { openProject } } })
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+  setToken('uuid|t')
+  setCompany(BETA)
+  const company = useCompanyStore()
+  company.companies = [
+    { id: ACME, name: 'Acme Films', role: 'member' },
+    { id: BETA, name: 'Beta Studio', role: 'owner' },
+  ] as never
+  company.select(BETA)
+  vi.clearAllMocks()
+})
+
+describe('greenlight notification targets', () => {
+  const projectTypes = [
+    'greenlight_vote_needed',
+    'greenlight_decided',
+    'greenlight_needs_development',
+    'greenlight_approver_named',
+  ]
+
+  it('every greenlight type leads somewhere', () => {
+    for (const type of [...projectTypes, 'greenlight_committee_added'])
+      expect(leadsSomewhere(note(type)), type).toBe(true)
+  })
+
+  it.each(projectTypes)(
+    '%s: the project tab for someone on the project, in its company',
+    async (type) => {
+      vi.mocked(api.v1GreenlightShow).mockResolvedValue(pipelineAnswer(true))
+      expect(await notificationTarget(note(type))).toBe('/projects/p1?tab=greenlight')
+      expect(api.v1GreenlightShow).toHaveBeenCalledWith('p1', { headers: { 'X-Company': ACME } })
+      expect(useCompanyStore().activeId).toBe(ACME)
+    },
+  )
+
+  it('the pipeline-only page for an approver or committee member not on the project', async () => {
+    vi.mocked(api.v1GreenlightShow).mockResolvedValue(pipelineAnswer(false))
+    expect(await notificationTarget(note('greenlight_vote_needed'))).toBe('/greenlight/p1')
+  })
+
+  it('a pipeline they can no longer see: the notifications page, the company unchanged', async () => {
+    vi.mocked(api.v1GreenlightShow).mockResolvedValue(reply(404, {}))
+    expect(await notificationTarget(note('greenlight_decided'))).toBe('/notifications')
+    expect(useCompanyStore().activeId).toBe(BETA)
+  })
+
+  it('put on the committee: the Greenlight page of that company', async () => {
+    expect(await notificationTarget(note('greenlight_committee_added', {}))).toBe('/greenlight')
+    expect(api.v1GreenlightShow).not.toHaveBeenCalled()
+    expect(useCompanyStore().activeId).toBe(ACME)
+  })
+})

@@ -188,6 +188,8 @@
   --logo-mark: 22px;
   --dialog-w: 640px;
   --dialog-w-sm: 440px;
+  /* P3: the wide dialog (DESIGN-SYSTEM.md §5, 880): the greenlight intake form and check-list. */
+  --dialog-w-lg: 880px;
   --login-w: 360px;
   --content-w: 1120px;
   --page-gutter: 32px;

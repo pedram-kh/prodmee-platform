@@ -2,6 +2,34 @@
   "comment": "The e2e suite's scripted model (P1-06, D13): SICALA_FAKE_SCRIPT points the e2e API at this file, so Sícala never calls Anthropic here. A rule answers the latest person's text that matches it; turn N is used when N assistant messages followed that text (a reply after a confirm continues the rule).",
   "rules": [
     {
+      "match": "Vote yes on the greenlight of ([0-9a-f-]{36}) at ([a-z]+) round ([0-9]+)",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "text": "Here is your vote to confirm."
+            },
+            {
+              "tool": "cast_greenlight_vote",
+              "input": {
+                "projectId": "$1",
+                "stage": "$2",
+                "round": "$3",
+                "value": "yes"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Your vote is in."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "match": "Fill in the one-pager of ([0-9a-f-]{36})",
       "turns": [
         {

@@ -25,7 +25,7 @@ const props = withDefaults(
   defineProps<{
     title: string
     description?: string
-    size?: 'md' | 'sm'
+    size?: 'md' | 'sm' | 'lg'
     initialFocus?: string
     busy?: boolean
   }>(),
@@ -102,6 +102,9 @@ const { t } = useI18n()
 .pm-dialog--sm {
   width: min(calc(100vw - 2 * var(--sp-7)), var(--dialog-w-sm));
 }
+.pm-dialog--lg {
+  width: min(calc(100vw - 2 * var(--sp-7)), var(--dialog-w-lg));
+}
 .pm-dialog__head {
   position: relative;
   padding: var(--sp-7) var(--sp-8) var(--sp-5);
@@ -140,6 +143,10 @@ const { t } = useI18n()
   gap: var(--sp-6);
   padding: var(--sp-7) var(--sp-8);
 }
+/* A long form: its one column is the dialog's width, never its content's (no sideways scroll). */
+.pm-dialog--lg .pm-dialog__body {
+  grid-template-columns: minmax(0, 1fr);
+}
 .pm-dialog__foot {
   display: flex;
   justify-content: flex-end;
@@ -150,7 +157,8 @@ const { t } = useI18n()
 }
 @media (max-width: 760px) {
   .pm-dialog,
-  .pm-dialog--sm {
+  .pm-dialog--sm,
+  .pm-dialog--lg {
     top: auto;
     bottom: 0;
     left: 0;
@@ -158,6 +166,12 @@ const { t } = useI18n()
     max-height: 92vh;
     transform: none;
     border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  /* P3: the wide dialog fills the phone's screen (a long form). */
+  .pm-dialog--lg {
+    top: 0;
+    max-height: none;
+    border-radius: 0;
   }
   .pm-dialog__head,
   .pm-dialog__body,

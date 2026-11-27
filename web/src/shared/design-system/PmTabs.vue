@@ -3,6 +3,8 @@ import { nextTick, onMounted, ref, watch } from 'vue'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 
 import { useEdgeFade } from './edgeFade'
+import PmBadge from './PmBadge.vue'
+import type { StatusKey } from './status'
 
 /*
  * Tabs with ARIA tab semantics (Reka UI: arrow keys, Home/End). CH-001 part 4: the underline style
@@ -18,6 +20,8 @@ export interface Tab {
   label: string
   /** CH-001 part 4: an optional count, shown as a badge after the label. */
   count?: number
+  /** P3: an optional status pill after the label (the Greenlight tab's status), from status.ts. */
+  status?: StatusKey
 }
 
 const model = defineModel<string>({ required: true })
@@ -70,6 +74,7 @@ onMounted(() => void showOpen().then(measure))
         >
           {{ tab.label }}
           <span v-if="tab.count !== undefined" class="pm-tabs__count">{{ tab.count }}</span>
+          <PmBadge v-if="tab.status" :status="tab.status" :data-test="`tab-status-${tab.value}`" />
         </TabsTrigger>
       </TabsList>
       <div v-if="$slots.actions" class="pm-tabs__actions" data-test="tabs-actions">

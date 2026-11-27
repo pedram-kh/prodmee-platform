@@ -185,7 +185,8 @@
       "admin": "Admin",
       "board": "Board",
       "projects": "Projects",
-      "sales": "Sales"
+      "sales": "Sales",
+      "greenlight": "Greenlight"
     },
     "doors": {
       "label": "Doors",
@@ -700,7 +701,23 @@
       "add_talent_candidate": "suggest a name",
       "set_talent_status": "change a name's status",
       "add_distribution_contact": "add a contact",
-      "open_page": "opened a page"
+      "open_page": "opened a page",
+      "get_greenlight": "read a greenlight pipeline",
+      "list_greenlights": "list greenlight projects",
+      "start_greenlight": "start greenlight",
+      "set_greenlight_intake": "answer the intake form",
+      "set_greenlight_manager": "set the greenlight manager",
+      "name_greenlight_approver": "name or remove an approver",
+      "submit_greenlight": "send to Initial review",
+      "cast_greenlight_vote": "cast a greenlight vote",
+      "close_greenlight_vote": "close a greenlight vote",
+      "score_greenlight_quadrant": "score a quadrant",
+      "set_greenlight_checklist_item": "answer a check-list item",
+      "send_greenlight_to_committee": "send to the committee",
+      "mark_greenlight_needs_development": "mark as needing development",
+      "reopen_greenlight": "reopen the committee vote",
+      "reconsider_greenlight": "reconsider",
+      "add_greenlight_note": "add a greenlight note"
     },
     "reasons": {
       "person": "rejected",
@@ -859,7 +876,18 @@
       "spent": "Spent",
       "category": "Category",
       "group": "Group",
-      "status": "Status"
+      "status": "Status",
+      "manager": "Manager",
+      "approver": "Approver",
+      "removeApprover": "Remove approver",
+      "quadrant": "Quadrant",
+      "score": "Score",
+      "received": "Received",
+      "result": "Result",
+      "round": "Round",
+      "vote": "Vote",
+      "note": "Note",
+      "documentsProvided": "Documents provided"
     },
     "tools": {
       "get_my_profile": "Read your profile",
@@ -883,7 +911,23 @@
       "add_talent_candidate": "Suggest a name",
       "set_talent_status": "Change a name's status",
       "add_distribution_contact": "Add a contact",
-      "open_page": "Opened a page"
+      "open_page": "Opened a page",
+      "get_greenlight": "Read a greenlight pipeline",
+      "list_greenlights": "List greenlight projects",
+      "start_greenlight": "Start greenlight",
+      "set_greenlight_intake": "Answer the intake form",
+      "set_greenlight_manager": "Set the greenlight manager",
+      "name_greenlight_approver": "Name or remove an approver",
+      "submit_greenlight": "Send to Initial review",
+      "cast_greenlight_vote": "Cast your greenlight vote",
+      "close_greenlight_vote": "Close a greenlight vote",
+      "score_greenlight_quadrant": "Score a quadrant",
+      "set_greenlight_checklist_item": "Answer a check-list item",
+      "send_greenlight_to_committee": "Send to the committee",
+      "mark_greenlight_needs_development": "Mark as needing development",
+      "reopen_greenlight": "Reopen the committee vote",
+      "reconsider_greenlight": "Reconsider",
+      "add_greenlight_note": "Add a greenlight note"
     },
     "runStatus": {
       "executed": "done",
@@ -2030,7 +2074,8 @@
     "votes": {
       "yes": "Yes",
       "no": "No",
-      "abstain": "Abstain"
+      "abstain": "Abstain",
+      "waiting": "Waiting"
     },
     "outcomes": {
       "approved": "approved",
@@ -2047,6 +2092,388 @@
       "strong": "Strong",
       "ok": "OK",
       "weak": "Weak"
+    },
+    "received": {
+      "yes": "Yes",
+      "no": "No",
+      "na": "N/A"
+    },
+    "results": {
+      "pass": "Pass",
+      "flag": "Flagged",
+      "na": "N/A"
+    },
+    "intake": {
+      "producers": "Producer(s)",
+      "coprod": "Co-production partners",
+      "director": "Director",
+      "writers": "Writer(s)",
+      "dp": "Director of photography",
+      "editor": "Editor",
+      "pdesign": "Production designer",
+      "composer": "Composer",
+      "castingdir": "Casting director",
+      "prodco": "Production company",
+      "rights": "Rights holder(s)",
+      "underlying": "Underlying material",
+      "guarantor": "Completion guarantor",
+      "salesdom": "Sales agent (domestic)",
+      "salesfor": "Sales agent (foreign)",
+      "presales": "Pre-sales",
+      "genre": "Genre",
+      "location": "Shooting location",
+      "prep": "Prep date",
+      "principal": "Principal date",
+      "ppdays": "PP days",
+      "logline": "Logline",
+      "cast": "Confirmed cast",
+      "tentative": "Tentative cast",
+      "flags": "Other information / flags",
+      "loan": "Loan granted",
+      "budget": "Total budget",
+      "pctbudget": "% of budget",
+      "loantype": "Type of loan",
+      "deferments": "Deferments",
+      "backend": "Final back-end",
+      "salesest": "Sales estimates",
+      "terms": "Other information / terms"
+    },
+    "documents_provided": {
+      "script": "Script",
+      "synopsis": "Synopsis",
+      "finance_structure": "Finance structure",
+      "sales_agency": "Sales agency / agreements",
+      "chain_of_title": "Chain of title (COT)",
+      "cot_payments": "COT payments (if applicable)",
+      "sales_estimate": "Sales estimate",
+      "incorporation": "Incorporation documents of rights holder(s)",
+      "producer_director": "Producer and director information",
+      "attachments": "Attachments (in front of and behind the camera)",
+      "key_cast_crew": "Confirmation of key cast and crew",
+      "budget": "Budget",
+      "cash_flow": "Cash flow",
+      "production_schedule": "Production schedule",
+      "deferrals": "Deferrals",
+      "presales": "Pre-sales agreements / information",
+      "bond": "Bond information"
+    },
+    "checklist": {
+      "intake_form": "Intake form",
+      "synopsis": "Synopsis",
+      "script": "Script",
+      "finance_structure": "Finance structure",
+      "financing_agreements": "Financing agreements / terms (third parties)",
+      "sales_agency": "Sales agency agreement",
+      "incorporation": "Incorporation documents of rights holders",
+      "chain_of_title": "Chain of title",
+      "cot_payments": "Chain of title payments",
+      "sales_estimates": "Sales estimates",
+      "collateral_analysis": "Collateral analysis",
+      "producer_director": "Producer and director information",
+      "key_cast_crew": "Confirmation of key cast and crew",
+      "recoupment_schedule": "Recoupment schedule",
+      "budget": "Budget",
+      "cash_flow": "Cash flow",
+      "production_schedule": "Production schedule",
+      "deferrals": "Deferrals",
+      "presales": "Pre-sale agreements / information",
+      "bond_company": "Bond company",
+      "other_documents": "Other documents (if applicable)",
+      "letter_of_interest": "Letter of interest / intent"
+    },
+    "events": {
+      "submitted": "Intake complete, to Initial review",
+      "approved": "Approved",
+      "rejected": "Not approved",
+      "sent_to_committee": "Sent to the greenlight committee",
+      "needs_dev": "Needs development",
+      "greenlit": "Greenlit",
+      "reopened": "Vote reopened",
+      "reconsidered": "Reconsidered"
+    },
+    "title": "Greenlight",
+    "progress": {
+      "complete": "Complete",
+      "inProgress": "In progress"
+    },
+    "pipeline": {
+      "label": "Greenlight pipeline",
+      "loadFailed": "The greenlight pipeline could not be loaded.",
+      "retry": "Try again",
+      "emptyTitle": "This project is not in greenlight",
+      "emptyText": "Start the greenlight to take this project through intake, the reviews, the four quadrants, the check-list and the committee vote.",
+      "emptyReadOnly": "Nobody has started the greenlight of this project yet.",
+      "start": "Start greenlight",
+      "started": "Greenlight started.",
+      "round": "Round {n}",
+      "devLoops": "{n} development loop | {n} development loops",
+      "manager": "Manager",
+      "noManager": "No manager",
+      "archived": "This project is archived. Its greenlight is read-only.",
+      "stages": "Greenlight stages",
+      "state": {
+        "decided": "Done",
+        "current": "Current stage",
+        "passed": "Not approved",
+        "later": "Not reached yet"
+      },
+      "saveFailed": "That did not work. Please try again."
+    },
+    "submission": {
+      "intake": "Intake form",
+      "intakeProgress": "{done} of {required} required fields",
+      "openIntake": "Open intake form",
+      "approvers": {
+        "initial": "Approvers · Initial review",
+        "gutcheck": "Approvers · Gut-check"
+      },
+      "addApprover": "Add an approver",
+      "addApproverTo": "Add an approver to {stage}",
+      "removeApprover": "Remove {name} as an approver",
+      "noApprovers": "No approver named yet.",
+      "submit": "Intake complete, to Initial review",
+      "needIntake": "Complete the intake to move on. Materials for every step can be prepared at any time.",
+      "needApprovers": "Name approvers for Initial review and Gut-check to move on. Materials for every step can be prepared at any time."
+    },
+    "vote": {
+      "approvers": "Named approvers · {n} of {pool}",
+      "committee": "Committee vote · {n} of {pool}",
+      "you": "(you)",
+      "notCounted": "No longer counted",
+      "words": {
+        "initial": {
+          "yes": "Like it",
+          "no": "Drop"
+        },
+        "gutcheck": {
+          "yes": "Sign off",
+          "no": "Pass"
+        },
+        "quadrant": {
+          "yes": "Exec sign-off",
+          "no": "Pass"
+        },
+        "committee": {
+          "yes": "Approve for production",
+          "no": "Pass"
+        }
+      },
+      "abstain": "Abstain",
+      "group": "Your vote at {stage}",
+      "yours": "Your vote: {vote}. You can change it until the stage is decided.",
+      "noApprover": "No approver named. Name them in Submission and intake.",
+      "approversDecide": "The named approvers decide this step: {names}.",
+      "committeeVotes": "Committee members vote. The vote closes when all {n} have voted.",
+      "noCommittee": "The company has no greenlight committee yet. Owners and admins seat it on the Team page.",
+      "close": "Close vote now ({yes}–{no})",
+      "closeTitle": "Close the vote now?",
+      "closeText": "The stage is decided with the votes cast so far: {yes} yes, {no} no, {abstain} abstain.",
+      "closeConfirm": "Close vote",
+      "decided": "Decided: {event} {yes}–{no} · {time}",
+      "opensLater": "Voting opens when the project reaches this stage.",
+      "quadrantLock": "Score all four quadrants to open the exec vote. Scores can be set at any time.",
+      "nobody": "Nobody votes here yet.",
+      "saved": "Your vote is saved."
+    },
+    "quadrantQuestions": {
+      "creative": "Do we like the project?",
+      "finance": "Commercial viability",
+      "production": "Budget against script: can it be made?",
+      "business": "Chain of title, ownership, copyright"
+    },
+    "quadrant": {
+      "scoreOf": "Score of {quadrant}",
+      "note": "Note",
+      "attach": "Attach",
+      "attachTo": "Attach a file to {quadrant}",
+      "noFiles": "No files yet.",
+      "removeFile": "Remove {name}",
+      "openFile": "Open {name}",
+      "uploading": "Uploading {name}…",
+      "attached": "{name} attached.",
+      "checking": "Checking",
+      "openFailed": "The file could not be opened.",
+      "uploadFailed": "The file could not be attached. Check its type and size and try again.",
+      "scoredBy": "Scored by {name}",
+      "removeTitle": "Remove this file?",
+      "removeText": "{name} is no longer attached to {quadrant}."
+    },
+    "ready": {
+      "checklist": "Document check-list",
+      "progress": "{answered} of {total} answered",
+      "flags": "{n} flagged",
+      "openChecklist": "Open check-list",
+      "send": "Send to the greenlight committee",
+      "needChecklist": "Answer all 22 items of the check-list to send the project to the committee.",
+      "teamReadies": "The team readies the dossier here.",
+      "anyTime": "The check-list can be filled at any time.",
+      "needsDev": "Needs development",
+      "needsDevText": "The project stays at Ready for greenlight and the loop is counted. Tell the team what needs work, if you like.",
+      "needsDevNote": "Note (optional)",
+      "needsDevConfirm": "Send back for development",
+      "needsDevDone": "Marked as needing development."
+    },
+    "committee": {
+      "dossier": "Process dossier",
+      "dossierText": "Everything the committee reviews",
+      "rows": {
+        "intake": "Intake form",
+        "initial": "Initial review",
+        "gutcheck": "Gut-check",
+        "quadrants": "Four quadrants",
+        "checklist": "Check-list",
+        "devLoops": "Development loops"
+      },
+      "notScored": "Not scored",
+      "files": "{n} file | {n} files",
+      "noApprover": "No approver named",
+      "noVote": "no vote",
+      "greenlit": "Greenlit · {yes}–{no}",
+      "reopen": "Reopen vote",
+      "reopenTitle": "Reopen the committee vote?",
+      "reopenText": "A new round starts and every committee member votes again. The votes of this round are kept."
+    },
+    "passed": {
+      "here": "Not approved here · {yes}–{no}",
+      "reconsider": "Reconsider",
+      "reconsiderTitle": "Reconsider this stage?",
+      "reconsiderText": "The vote at {stage} opens again in a new round. The earlier votes are kept."
+    },
+    "log": {
+      "title": "Decisions so far",
+      "final": "Final greenlight decision",
+      "finalLine": "{status} · {yes}–{no} · {time}",
+      "empty": "No decision yet.",
+      "tally": "{yes}–{no}",
+      "abstain": "{n} abstained",
+      "closedEarly": "closed early",
+      "round": "Round {n}",
+      "system": "Prodmee"
+    },
+    "notes": {
+      "title": "Notes",
+      "empty": "No notes yet.",
+      "new": "New note",
+      "post": "Post",
+      "edit": "Edit note",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete note",
+      "deleteTitle": "Delete this note?",
+      "deleteText": "The note is removed for everyone who sees this pipeline.",
+      "edited": "edited"
+    },
+    "intakeDialog": {
+      "title": "Project intake form",
+      "business": "Business affairs",
+      "finance": "Finance · final confirmed financing",
+      "cap": "CAP project evaluation · initial requirements",
+      "capHint": "Mark the documents provided.",
+      "required": "* required to complete the intake",
+      "status": "{done} of {required} required",
+      "save": "Save intake form",
+      "saved": "Intake form saved.",
+      "readOnly": "Only the project's team edits the intake form.",
+      "prefilled": "Some empty fields are filled in from the project. They are saved when you save.",
+      "manager": "Manager: {name}"
+    },
+    "checklistDialog": {
+      "title": "Document check-list",
+      "received": "Received",
+      "result": "Result",
+      "note": "Note",
+      "receivedOf": "Received: {name}",
+      "resultOf": "Result: {name}",
+      "noteOf": "Note on {name}",
+      "readOnly": "Only the project's team edits the check-list.",
+      "summary": "{answered} of {total} answered · {flags} flagged"
+    },
+    "list": {
+      "caption": "Projects in greenlight",
+      "count": "{n} project | {n} projects",
+      "columns": {
+        "project": "Project",
+        "stage": "Stage",
+        "status": "Status",
+        "updated": "Updated"
+      },
+      "waiting": "Waiting for your vote",
+      "filters": {
+        "stage": "Stage",
+        "status": "Status",
+        "allStages": "All stages",
+        "allStatuses": "All statuses"
+      },
+      "emptyTitle": "No project is in greenlight yet",
+      "emptyText": "A project enters greenlight when someone starts it on the project's Greenlight tab.",
+      "emptyFiltered": "No project matches these filters.",
+      "loadFailed": "The greenlight projects could not be loaded.",
+      "showing": "Showing {n} of {total}"
+    },
+    "page": {
+      "openProject": "Open the project",
+      "notFound": "This pipeline is not available",
+      "notFoundText": "It may belong to another company, or you are no longer an approver or on the committee.",
+      "backToList": "All greenlight projects"
+    },
+    "committeeTeam": {
+      "chip": "Greenlight committee",
+      "add": "Add to committee",
+      "remove": "Remove from committee",
+      "addOf": "Add to committee: {name}",
+      "removeOf": "Remove from committee: {name}",
+      "added": "{name} is on the greenlight committee.",
+      "removed": "{name} is no longer on the greenlight committee."
+    },
+    "stageInfo": {
+      "submission": {
+        "who": "Project card created in Prodmee",
+        "gate": "Intake form complete?"
+      },
+      "initial": {
+        "who": "First contact team",
+        "gate": "Like it?"
+      },
+      "gutcheck": {
+        "who": "Executive sign-off",
+        "gate": "Signed off?"
+      },
+      "quadrant": {
+        "who": "Heads of department and exec committee",
+        "gate": "Exec committee sign-off?"
+      },
+      "ready": {
+        "who": "Document check-list (22 items)",
+        "gate": "Ready for greenlight?"
+      },
+      "committee": {
+        "who": "Final approval",
+        "gate": "Approved for production?"
+      }
+    },
+    "checklistNotes": {
+      "intake_form": "Completed and approved by Film Committee",
+      "synopsis": "Synopsis and logline provided",
+      "script": "Most recent draft with script coverage",
+      "finance_structure": "Conforms to budget; loan amount conforms to Fund structure",
+      "financing_agreements": "Financing agreements/terms provided & reviewed",
+      "sales_agency": "Foreign sales agent agreement/terms reviewed (domestic if applicable)",
+      "incorporation": "All documentation provided",
+      "chain_of_title": "Full clean chain of title reviewed; any issues outlined in intake form",
+      "cot_payments": "Proof of payments provided as applicable",
+      "sales_estimates": "Sales agent estimates; final and used for Collateral Analysis",
+      "collateral_analysis": "Minimum Fund coverage reached",
+      "producer_director": "Producer & Director CV, bios provided",
+      "key_cast_crew": "Agreements/terms provided; reviewed against budget & schedule",
+      "recoupment_schedule": "Draft provided; Fund position confirmed",
+      "budget": "Budget reviewed and conforms to finance structure; bond approved",
+      "cash_flow": "Production cash flow conforms to both budget and production schedule; bond approved",
+      "production_schedule": "Production schedule conforms to the budget and appears feasible; bond approved",
+      "deferrals": "Documentation & approval of deferrals and placement (if any)",
+      "presales": "Pre-sale agreements provided (if any)",
+      "bond_company": "Bond company and attachment confirmed",
+      "other_documents": "Due diligence of any other applicable documentation",
+      "letter_of_interest": "Letter of Interest/Intent prepared, if applicable"
     }
   }
 }

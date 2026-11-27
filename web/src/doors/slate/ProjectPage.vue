@@ -5,6 +5,7 @@ import { Archive, ChevronLeft, FileQuestion, Pencil, RotateCcw, Share2 } from '@
 import { useI18n } from 'vue-i18n'
 
 import {
+  v1GreenlightShow,
   v1ProjectsArchive,
   v1ProjectsRestore,
   v1ProjectsShow,
@@ -23,6 +24,8 @@ import {
   useToast,
   type Tab,
 } from '@/shared/design-system'
+import GreenlightPipeline from '@/doors/greenlight/GreenlightPipeline.vue'
+import { pipelineOf, type PipelineAnswer } from '@/doors/greenlight/types'
 import ProjectBudget from './ProjectBudget.vue'
 import ProjectChecklist from './ProjectChecklist.vue'
 import ProjectComments from './ProjectComments.vue'
@@ -108,6 +111,22 @@ type TabKey =
   | 'post'
   | 'delivery'
   | 'distribution'
+  | 'greenlight'
+/*
+ * P3 (P8 = A): the Greenlight tab, last, for the project's own company only (an internal audience:
+ * owners, admins and members who see the project; never a partner company or an external). Its
+ * label carries the pipeline's status pill (C4, status.ts) once a pipeline exists.
+ */
+const greenlight = ref<PipelineAnswer | null>(null)
+async function loadGreenlight(): Promise<void> {
+  if (!internal.value || project.value?.sharedBy) {
+    greenlight.value = null
+    return
+  }
+  const response = await v1GreenlightShow(id.value)
+  greenlight.value = response.status === 200 ? pipelineOf(response.data) : null
+}
+const showGreenlight = computed(() => internal.value && !project.value?.sharedBy)
 const tabs = computed<Tab[]>(() => {
   const p = project.value
   if (!p) return []
@@ -126,6 +145,14 @@ const tabs = computed<Tab[]>(() => {
   }
   if (p.can.manageDistribution)
     list.push({ value: 'distribution', label: t('slate.project.tabs.distribution') })
+  if (showGreenlight.value) {
+    const status = greenlight.value?.pipeline?.status
+    list.push({
+      value: 'greenlight',
+      label: t('greenlight.title'),
+      ...(status ? { status: `greenlight.${status}` as const } : {}),
+    })
+  }
   return list
 })
 const tab = computed<string>({
@@ -176,6 +203,7 @@ async function load(): Promise<void> {
   if (response.status === 200) {
     project.value = response.data.data
     state.value = 'ready'
+    void loadGreenlight()
   } else {
     project.value = null
     state.value = response.status === 404 || response.status === 403 ? 'missing' : 'error'
@@ -408,6 +436,16 @@ async function restore(): Promise<void> {
         <template #distribution>
           <ProjectTabPanel v-if="has('distribution')" :signal="refresh.distribution ?? 0">
             <ProjectDistribution :key="`distribution-${project.id}`" :project="project" />
+          </ProjectTabPanel>
+        </template>
+        <template #greenlight>
+          <ProjectTabPanel v-if="has('greenlight')" :signal="refresh.greenlight ?? 0">
+            <GreenlightPipeline
+              :key="`greenlight-${project.id}`"
+              :project-id="project.id"
+              soft
+              @change="greenlight = $event"
+            />
           </ProjectTabPanel>
         </template>
       </PmTabs>

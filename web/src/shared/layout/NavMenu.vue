@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import {
   FolderKanban,
+  Gavel,
   Handshake,
   History,
   House,
@@ -32,6 +33,8 @@ const showTeam = computed(() => company.active !== null && company.active.role !
 const doors = useDoors()
 const showSlate = computed(() => doors.value.includes('slate') && company.active !== null)
 const showBoard = computed(() => showSlate.value && company.active?.role !== 'external')
+// P3 (P9 = A): the Greenlight page, for owners, admins and members (never externals).
+const showGreenlight = computed(() => showBoard.value)
 // Walk F4: a project's page and its edit page belong to Projects, whichever way the person came.
 // The routes are flat, so the router's own active class does not cover them.
 const route = useRoute()
@@ -94,6 +97,17 @@ const showSettings = computed(
         >
           <PmIcon :icon="FolderKanban" size="sm" />
           <span>{{ t('shell.nav.projects') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showGreenlight">
+        <RouterLink
+          to="/greenlight"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-greenlight"
+        >
+          <PmIcon :icon="Gavel" size="sm" />
+          <span>{{ t('shell.nav.greenlight') }}</span>
         </RouterLink>
       </li>
       <li v-if="showTeam">
