@@ -1,6 +1,6 @@
 # Process — how we work
 
-Status: v1.5 · 2026-11-26 (§3 the gate board: all gates once, the swapped language order end-to-end only) · v1.4 · 2026-11-24 (§3 short walks, one walk per run: Pedram's rule) · v1.3 · 2026-11-18 (§3 before a walk: Claude Code brings up the local environment, Pedram's rule) · v1.2 2026-11-16 (§3 Sícala evidence: the walk, Pedram's ruling) · v1.1 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.6 · 2026-11-27 (§3 the swapped language order runs the end-to-end suite on the production build only, P3 C5) · v1.5 · 2026-11-26 (§3 the gate board: all gates once, the swapped language order end-to-end only) · v1.4 · 2026-11-24 (§3 short walks, one walk per run: Pedram's rule) · v1.3 · 2026-11-18 (§3 before a walk: Claude Code brings up the local environment, Pedram's rule) · v1.2 2026-11-16 (§3 Sícala evidence: the walk, Pedram's ruling) · v1.1 2026-11-13 (§4 prototype coverage, Pedram's rule) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 This is the one manual for how work moves on the Prodmee platform. The numbered rules live in
 `STANDARDS.md`. Adapted from the Catalyst operating system, with its "do better" lessons applied.
@@ -79,9 +79,10 @@ run, at the end of the run, also when the run has parts.
 **The gate board's two language orders (2026-11-26, CH-002/003 prompt).** The gate board
 (`scripts/gate-board.sh`, every command of `STANDARDS.md` §4.3) runs once, in the normal language
 order (desktop English, phone Spanish), at one commit with a clean tree. The swapped order
-(`PRODMEE_E2E_SWAP_LOCALES=1`) runs the end-to-end suite only (`npm run e2e` and
-`npm run e2e:dev`), at the same commit: the other gates do not depend on the language order. Both
-outputs are saved with the review.
+(`PRODMEE_E2E_SWAP_LOCALES=1`) runs the end-to-end suite only, at the same commit: the other gates
+do not depend on the language order. Since P3 (2026-11-27, C5) it runs on the production build only
+(`npm run e2e`), not also on the dev server: the normal order already runs both. Both outputs are
+saved with the review.
 
 ### Mode B — direct iteration
 

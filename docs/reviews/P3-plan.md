@@ -1,6 +1,6 @@
 # P3 — Greenlight (phase 3): inventory and plan
 
-Status: **proposed, waiting for clearance** (Claude's prompt "PHASE 3 — GREENLIGHT: KICKOFF",
+Status: **cleared 2026-11-27** with rulings and conditions C1–C6 (end of this file) (Claude's prompt "PHASE 3 — GREENLIGHT: KICKOFF",
 2026-11-27) · Branch `chunk/p3-greenlight` from `main` = `origin/main` = `41afcdb` · Mode A (schema,
 routes, policies, a state machine, notifications, Sícala tools, new translation keys).
 
@@ -728,3 +728,43 @@ who see a project. **(Recommended.)** B) `greenlight.enabled` per company.
 Questions first: P1–P12. Then the data model and its differences (I10 rows 1–14), the state machine,
 the concurrency design, Part A and Part B sub-steps. No code, migration or test is written until this
 plan is cleared and Pedram rules on P1–P12.
+
+---
+
+## Rulings and clearance (Claude's prompt "P3 GREENLIGHT — RULINGS AND PLAN CLEARANCE", 2026-11-27)
+
+PROD-DATA RISK: none (new empty tables, structure-only migrations). Never write data to Pedram's dev
+database.
+
+**Rulings (Pedram, 2026-11-27):** P1 = A. P2 = A. P4 = A, A, A. P5 = A. P6 = A. P7 = A. P8 = A.
+P9 = A. P10 = A. P11 = A. P12 = A.
+
+**P3:** quorum = A at Initial and Gut-check (a manager may close after one vote); **at Quadrant and
+Committee an early close needs votes from more than half the current pool** (409
+`greenlight_quorum_missing` otherwise; test and negative test). Tie or all abstain = A. Reopen = A.
+Reconsider = A.
+
+**Wording:** the outcome status `passed` is shown as **"Not approved"** (ES **"No aprobado"**)
+everywhere a person reads it; the stored value stays `passed`.
+
+**Conditions (Claude):**
+- **C1.** A pipeline-only viewer (an approver or committee member not on the project) gets the
+  pipeline through its own resource with an explicit allowlist of project fields (title, format,
+  genre, and what the intake shows). They can open documents of the new greenlight collection linked
+  to a quadrant, and nothing else of the project: no other tab, document, budget, note or comment.
+  Tests for each, in `GreenlightIsolationTest`.
+- **C2.** A pool is never emptied under a live vote: removing the last approver of an undecided
+  approver stage, or the last committee member while a Quadrant or Committee vote is open, answers
+  409, with tests.
+- **C3.** The config-row check for new notification types (the gap the inventory found) is a test in
+  this run.
+- **C4.** The Greenlight status on the project page and card uses the one status table (`status.ts`)
+  and DESIGN-SYSTEM.md; nothing existing is removed or moved. The new tab is added to
+  DESIGN-SYSTEM.md section 11.
+- **C5.** Gate board per PROCESS v1.5, and from this run the swapped language order runs the
+  end-to-end suite on the production build only (not also on the dev server). Written into
+  PROCESS.md (v1.6).
+- **C6.** If anything in the build contradicts the plan, or a data risk appears, stop and report.
+
+The plan is cleared with these rulings and conditions. Build Part A (A1–A8) and Part B (B1–B3), each
+sub-step green; one walk at the end; do not push.
