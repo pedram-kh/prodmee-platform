@@ -54,6 +54,7 @@ return [
     ],
     // P2-06 C-S7: open_page's button labels.
     'pages' => [
+        'greenlight' => 'Greenlight',
         'project' => 'Project',
         'slate-board' => 'Board',
         'projects' => 'Projects',
@@ -63,6 +64,7 @@ return [
         'company-activity' => 'Activity',
     ],
     'sections' => [
+        'greenlight' => 'Greenlight',
         'budget' => 'Budget',
         'shortlist' => 'Talent shortlist',
         'prepro' => 'Pre-production',

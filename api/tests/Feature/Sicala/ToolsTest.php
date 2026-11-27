@@ -47,7 +47,7 @@ function callTool(string $name, array $input, ToolContext $context, ?Company $co
     return $company === null || $user === null ? $call() : asMemberOf($company, $user, $call);
 }
 
-test('twenty-four tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
+test('forty tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
     $company = makeCompany();
     $owner = memberOf($company, 'owner');
     $admin = memberOf($company, 'admin');
@@ -58,7 +58,9 @@ test('twenty-four tools: identity and companies are context, not tools (C6); eac
     // P2-06 C-S7: the sales and depth writes; open_page (read) for anyone who sees projects.
     $slateWrites = ['add_budget_line', 'add_buyer', 'add_distribution_contact', 'add_project_comment', 'add_project_link', 'add_talent_candidate', 'create_pitch', 'create_project', 'move_project_stage', 'place_file', 'set_checklist_item', 'set_project_cover', 'set_talent_status', 'update_pitch_status', 'update_project'];
     $people = ['add_project_people', 'remove_project_person'];
-    $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people];
+    // P3 Part B: the greenlight's two reads and fourteen proposals, for owners, admins and members.
+    $greenlight = ['add_greenlight_note', 'cast_greenlight_vote', 'close_greenlight_vote', 'get_greenlight', 'list_greenlights', 'mark_greenlight_needs_development', 'name_greenlight_approver', 'reconsider_greenlight', 'reopen_greenlight', 'score_greenlight_quadrant', 'send_greenlight_to_committee', 'set_greenlight_checklist_item', 'set_greenlight_intake', 'set_greenlight_manager', 'start_greenlight', 'submit_greenlight'];
+    $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people, ...$greenlight];
     sort($all);
     $offered = function (array $names): array {
         sort($names);
@@ -70,7 +72,7 @@ test('twenty-four tools: identity and companies are context, not tools (C6); eac
     expect(offeredTo($owner, $company))->toBe($all)
         ->and(offeredTo($admin, $company))->toBe($all)
         // A member may not invite, nor manage a project's people (D4).
-        ->and(offeredTo($member, $company))->toBe($offered(['get_my_profile', 'get_project', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites]))
+        ->and(offeredTo($member, $company))->toBe($offered(['get_my_profile', 'get_project', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$greenlight]))
         // An external may not see the team (the member-list rule) and is offered no write (D-C1).
         ->and(offeredTo($external, $company))->toBe(['get_my_profile', 'get_project', 'open_page', 'search_projects', 'update_my_profile'])
         // No company, so no company tools.

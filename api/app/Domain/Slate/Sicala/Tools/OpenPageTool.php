@@ -22,9 +22,9 @@ use Illuminate\Support\Facades\Gate;
 final class OpenPageTool implements OpensPage, Tool
 {
     /** The pages Sícala may offer, by the web's route names. */
-    public const PAGES = ['project', 'slate-board', 'projects', 'sales', 'members', 'company-settings', 'company-activity'];
+    public const PAGES = ['project', 'slate-board', 'projects', 'sales', 'members', 'company-settings', 'company-activity', 'greenlight'];
 
-    public const SECTIONS = ['budget', 'shortlist', 'prepro', 'production', 'post', 'delivery', 'distribution', 'documents'];
+    public const SECTIONS = ['budget', 'shortlist', 'prepro', 'production', 'post', 'delivery', 'distribution', 'documents', 'greenlight'];
 
     public function __construct(private readonly SlateTools $slate, private readonly ProjectAccess $access) {}
 
@@ -125,6 +125,8 @@ final class OpenPageTool implements OpensPage, Tool
             'shortlist' => ProjectAccess::seesShortlist($audience),
             'distribution' => ProjectAccess::seesDistribution($audience),
             'post', 'delivery' => ProjectAccess::seesVideo($audience),
+            // P3: the project's Greenlight tab, for its own company's people only (P4 = A).
+            'greenlight' => $audience === ProjectAccess::INTERNAL,
             default => true,
         };
     }

@@ -22,6 +22,8 @@ final class CardOrder
         'stage', 'item', 'done', 'comment', 'url', 'label',
         // Sales and depth.
         'platform', 'buyer', 'contact', 'contactRole', 'status', 'nextStep', 'department', 'budget', 'spent', 'category', 'group',
+        // P3: the greenlight (intake answers are keyed by their label, after these).
+        'manager', 'approver', 'removeApprover', 'quadrant', 'score', 'received', 'result', 'round', 'vote', 'note', 'documentsProvided',
     ];
 
     /**
