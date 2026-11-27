@@ -165,4 +165,9 @@ contract 1m45s). `main` is fast-forwarded to "CH-005: CI green and close" after 
    each language order, 16 passed each. The mail wait and the checklist count seen once in modified
    probe runs did not recur: TD-081 records the observation.
 
+## CI green and close
+
+CI green at `12398d2`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46059027004 (e2e 22m59s, web 4m27s, api 4m03s, image 3m38s, contract
+1m46s). `main` is fast-forwarded to "CH-005: CI green and close" after CI is green at it.
+
 _Provenance: drafted by Claude Code_

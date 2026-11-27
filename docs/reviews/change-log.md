@@ -5,7 +5,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 ---
 
 ### CH-005 — The staging fixed sign-in code (R4, TD-079) — Landed
-- CI green at `6f5bf17`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46016223095. `main` fast-forwarded to the "CI green and close"
+- CI green at `12398d2`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46059027004 (after the test fix; green at `6f5bf17`
+  before it, red at `52fabe5`). `main` fast-forwarded to the "CI green and close"
   commit after CI is green at it.
 - Why: staging has no outbound mail for now (STAGING PHASE kickoff, Pedram's ruling R4).
 - What: `AUTH_FIXED_CODE` (off unless set) signs in anyone but a platform admin in place of the
@@ -20,7 +21,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Tech debt: TD-079.
 - Commits: `7932ef0` (feature), `367efcb` (docs), `08ae0cb` (R5) · Final board 19 of 19 at `08ae0cb`
   (`CH-005-final-gate-board.txt`); swapped e2e on the build 61 passed (`CH-005-final-gate-board-swapped-e2e.txt`);
-  break-reverts 6 of 6 · CI: green at `6f5bf17`
+  break-reverts 6 of 6 · CI: green at `12398d2`
 - Review: docs/reviews/CH-005-review.md (break-reverts `CH-005-break-reverts.md`, look `CH-005-look.md`)
 - Deviation (R5, Pedram, 2026-11-27): no local look; L1–L5 are walked on staging at the end of S-03.
 - CI failure at `52fabe5` (https://github.com/pedram-kh/prodmee-platform/actions/runs/46019887437): an

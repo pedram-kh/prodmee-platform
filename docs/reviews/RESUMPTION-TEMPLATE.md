@@ -27,7 +27,8 @@ to `resumption-history.md`._
   rebased onto `main` after CH-005 lands; S-01 Foundations next (rulings Q1–Q11, R5). Nothing created
   in AWS.
 - Open threads:
-  - CI green at `6f5bf17` (https://github.com/pedram-kh/prodmee-platform/actions/runs/46016223095); "CH-005: CI green and close" pushed; `main`
+  - CI red at `52fabe5` (an un-awaited e2e check from CH-001, stale since P3); fixed (`0a38bae`, `6545547`,
+    TD-080, TD-081); CI green at `12398d2` (https://github.com/pedram-kh/prodmee-platform/actions/runs/46059027004); "CH-005: CI green and close" pushed; `main`
     fast-forwarded to it once CI is green at it; then staging-01 rebased onto `main`.
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075–TD-079;
     TD-035 open.
