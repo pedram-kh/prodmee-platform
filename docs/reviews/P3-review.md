@@ -1,7 +1,7 @@
 # P3 — Greenlight — review
 
-Status: Open (before the walk) · Branch `chunk/p3-greenlight` from `main` = `41afcdb` · Plan
-`P3-plan.md` (cleared 2026-11-27 with P1–P12 and C1–C6) · Not pushed.
+Status: Closed (push cleared 2026-11-27) · Branch `chunk/p3-greenlight` from `main` = `41afcdb` · Plan
+`P3-plan.md` (cleared 2026-11-27 with P1–P12 and C1–C6) · Pushed on Pedram's "go".
 
 PROD-DATA RISK: NONE. Ten new empty tables; two structure-only changes to `project_documents` (the
 `greenlight` collection in its check, and `unique(company_id, id)` for the quadrant documents' key; the
@@ -178,6 +178,12 @@ shapes and wording.
 web 417 passed (78 files); typecheck, lint, format, i18n, contract passed; `greenlight.spec.ts` 6 passed
 (desktop EN, phone ES; run `2026-11-27T05-40-28-490Z`), screenshots refreshed from it. The full gate board
 runs once at the final commit, after Pedram's look.
+
+## Close
+
+Pedram's walk done and his look after the fixes done, all ok; Pedram's "go" on 2026-11-27 after the
+final board at `2e13ddf` and the docs commit `bda43e0`. Pushed; CI at the pushed commit and the run URL
+follow in "P3: CI green and close".
 
 ## Questions
 

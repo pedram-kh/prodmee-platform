@@ -3,7 +3,8 @@
 **Phase 3 — Greenlight** (see `PHASES.md`): **started 2026-11-27.** One run in two parts (A: the
 committee flow; B: Sícala's greenlight tools) and one walk at the end (Pedram, 2026-11-24). Branch
 `chunk/p3-greenlight` from `main` = `origin/main` = `41afcdb`. Inventory and plan:
-`docs/reviews/P3-plan.md`, **cleared 2026-11-27** (rulings P1–P12, conditions C1–C6). Parts A and B built (review `P3-review.md`); Pedram's walk next. Not pushed.
+`docs/reviews/P3-plan.md`, **cleared 2026-11-27** (rulings P1–P12, conditions C1–C6). Parts A and B built (review `P3-review.md`), walked, fixed (`4651ac2`); Pedram's look done, all ok.
+Pedram's "go" on 2026-11-27: pushed on `chunk/p3-greenlight`, `main` fast-forwarded after CI is green.
 
 Before it: **Phase 2 — Slate** (see `PHASES.md`): **closed 2026-11-24.** All six chunks landed; P2-06, the last,
 is green in CI at `fd2664a` (https://github.com/pedram-kh/prodmee-platform/actions/runs/45363735354);
@@ -17,5 +18,5 @@ CH-003 (the client showcase as a carousel) landed 2026-11-27 with CH-004 (Symfon
 Pedram's "go", CI green at `657f2a4` (https://github.com/pedram-kh/prodmee-platform/actions/runs/45906987772), `main` fast-forwarded to
 "CI green and close" after CI is green at it.
 
-Changed: 2026-11-27 (phase 3 started; CH-002, CH-003, CH-004 landed) · 2026-11-25 (CH-001 landed) · 2026-11-24 (phase 2 closed) · 2026-11-15 · Previous: Phase 1 — Foundation, closed 2026-11-15
+Changed: 2026-11-27 (P3 cleared to push) · 2026-11-27 (phase 3 started; CH-002, CH-003, CH-004 landed) · 2026-11-25 (CH-001 landed) · 2026-11-24 (phase 2 closed) · 2026-11-15 · Previous: Phase 1 — Foundation, closed 2026-11-15
 (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07)
