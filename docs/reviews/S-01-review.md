@@ -105,4 +105,9 @@ test, the image build and smoke test, actionlint. The swapped language order, e2
 build only: 61 passed, 11 skipped (`S-01-final-gate-board-swapped-e2e.txt`). Pushed on Pedram's "go";
 CI follows in "S-01: CI green and close"; the applies only after `main` has moved.
 
+CI green at `100ca5a`, all six jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46072992617 (e2e 22m29s, image 6m46s with both Trivy steps passing,
+api 4m58s, web 3m10s, contract 1m31s, terraform 28s: fmt, validate and the self-test passed; the
+plan and its tag check skipped, as they must before the plan role exists, K4). `main` is
+fast-forwarded to "S-01: CI green and close" after CI is green at it; the applies follow.
+
 _Provenance: drafted by Claude Code_

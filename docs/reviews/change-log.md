@@ -20,7 +20,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Deploy obligation: the first apply (92 resources) on Pedram's "go"; the deploy-log entry PENDING
 - Tech debt: TD-004, TD-009 (pending Q12), TD-010 close when staging runs them; TD-079 updated (R6).
 - Commits: `6ae09c3` (feature), `583d7dc` (docs), `2d075a2` (the go's changes) · Final board 19 of 19 at
-  `2d075a2`; swapped e2e (build) 61 passed; break-reverts 9 of 9 · CI: pending
+  `2d075a2`; swapped e2e (build) 61 passed; break-reverts 9 of 9 · CI: green at `100ca5a`, all six jobs:
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/46072992617
 - Review: docs/reviews/S-01-review.md (break-reverts `S-01-break-reverts.md`; plan `STAGING-plan.md`)
 
 ### CH-005 — The staging fixed sign-in code (R4, TD-079) — Landed
