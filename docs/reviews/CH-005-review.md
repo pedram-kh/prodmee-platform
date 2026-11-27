@@ -160,5 +160,9 @@ contract 1m45s). `main` is fast-forwarded to "CH-005: CI green and close" after 
    `1280 distribution: the cut shown matches the scroll position — Expected "match", Received "shown
    end, scroll both (71 of 113)"`; restored. With the app as it is, the test passes on desktop in
    English and in Spanish.
+8. **The runs at `6545547`:** lint and typecheck pass; the full e2e suite on the production build,
+   61 passed, 11 skipped, in each language order; `slate-tabs.spec.ts` three more times on desktop in
+   each language order, 16 passed each. The mail wait and the checklist count seen once in modified
+   probe runs did not recur: TD-081 records the observation.
 
 _Provenance: drafted by Claude Code_
