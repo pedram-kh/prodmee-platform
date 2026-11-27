@@ -1,6 +1,6 @@
 # CH-005 — The staging fixed sign-in code — review
 
-Status: Open (local look moved to the staging walk, R5) · Branch `chunk/ch-005-fixed-code` from `main` = `f3396b5` · Mode A ·
+Status: Closed (push cleared 2026-11-27; local look moved to the staging walk, R5) · Branch `chunk/ch-005-fixed-code` from `main` = `f3396b5` · Mode A ·
 Claude's prompt "STAGING PHASE — KICKOFF", Part 1, with Pedram's ruling R4 a–h, is the cleared plan ·
 Not pushed.
 
@@ -112,5 +112,15 @@ typecheck, lint, Prettier, 419 unit tests, i18n parity; the contract check; e2e 
 ## Pedram's look
 
 Not done locally (R5): L1–L5 of `CH-005-look.md` are walked on staging at the end of S-03.
+
+## Final gate board and close
+
+Full board **19 of 19** at `08ae0cb` with a clean tree (`CH-005-final-gate-board.txt`): API 1314 passed,
+Larastan no errors, Pint, composer audit, web typecheck, lint, Prettier, 419 unit tests, i18n parity, npm
+audit, the contract, e2e on the build 61 passed (11 skipped) and on the dev server 61 passed, the web
+smoke test, the image build and smoke test, actionlint. The swapped language order, e2e on the
+production build only (PROCESS v1.6): 61 passed, 11 skipped, `e2e: exit 0`
+(`CH-005-final-gate-board-swapped-e2e.txt`). Pushed on Pedram's clearance; CI and the run URL follow
+in "CH-005: CI green and close".
 
 _Provenance: drafted by Claude Code_

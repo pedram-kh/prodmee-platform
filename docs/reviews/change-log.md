@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### CH-005 — The staging fixed sign-in code (R4, TD-079) — Proposed
+### CH-005 — The staging fixed sign-in code (R4, TD-079) — Landed (CI pending at the pushed commit)
 - Why: staging has no outbound mail for now (STAGING PHASE kickoff, Pedram's ruling R4).
 - What: `AUTH_FIXED_CODE` (off unless set) signs in anyone but a platform admin in place of the
   emailed code, with the same live code, attempts, lockout and rate limits; recorded `method:
@@ -16,10 +16,13 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: NONE
 - Deploy obligation: none locally; on staging, Pedram enters the value in Secrets Manager (STAGING-plan)
 - Tech debt: TD-079.
-- Commits: the feature commit, the docs commit · Affected gates green (`CH-005-gates.txt`); break-reverts
-  6 of 6 · CI: not pushed
+- Commits: `7932ef0` (feature), `367efcb` (docs), `08ae0cb` (R5) · Final board 19 of 19 at `08ae0cb`
+  (`CH-005-final-gate-board.txt`); swapped e2e on the build 61 passed (`CH-005-final-gate-board-swapped-e2e.txt`);
+  break-reverts 6 of 6 · CI: pending
 - Review: docs/reviews/CH-005-review.md (break-reverts `CH-005-break-reverts.md`, look `CH-005-look.md`)
 - Deviation (R5, Pedram, 2026-11-27): no local look; L1–L5 are walked on staging at the end of S-03.
+- Closed — push cleared by Pedram ("CH-005 CLOSE, THEN STAGING S-01", 2026-11-27); `main` is fast-forwarded
+  after CI is green.
 
 ### P3 — Greenlight (phase 3): the committee flow and Sícala's greenlight tools — Landed
 - CI green at `53df3f4`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45974219571. `main` fast-forwarded to the "CI green and close"
