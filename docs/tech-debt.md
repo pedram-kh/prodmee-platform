@@ -856,8 +856,9 @@ a ritual that was skipped, named.
   `AttemptLogin`, `GET /api/v1/auth/options`, the sign-in page's Staging marker; 05-SECURITY
   "Temporary exception".
 - What we accepted: 2026-11-27, CH-005 (Pedram's ruling R4): staging has no outbound mail, so a
-  fixed six-digit code, chosen by Pedram and kept in the staging secret store, signs in any account
-  that is not a platform admin. Refused at boot in production and when weak.
+  fixed six-digit code, chosen by Pedram and kept in the staging secret store, signs in any account at
+  the first step (platform admins too since R6, 2026-11-27; their console still needs the
+  authenticator and refuses the fixed code). Refused at boot in production and when weak.
 - Risk: anyone with a staging email and the code signs in as that person on staging. Staging holds
   seed data only; its address is protected; every use is recorded (`method: fixed_code`).
 - Mitigation today: off by default; never in production (boot refusal, tested); never for platform

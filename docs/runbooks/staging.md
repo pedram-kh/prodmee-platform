@@ -1,6 +1,6 @@
 # Runbook — staging
 
-Status: DRAFT · 2026-11-27 (Staging phase plan; finalised in S-03) · Operator: Claude Code (R2,
+Status: DRAFT v2 · 2026-11-27 (S-01: first apply, state move, R6d; finalised in S-03) · Operator: Claude Code (R2,
 staging only) · Decision-maker: Pedram
 
 ## Hard rules
@@ -19,6 +19,30 @@ staging only) · Decision-maker: Pedram
   (`GetSecretValue` is not used, and is denied once permissions are narrowed).
 - Seed data only. No real scripts, no real people. `mail.outbound` stays off; `MAIL_MAILER=array`.
 - Never `php artisan config:show` or `tinker` on a staging container.
+
+## First apply (S-01, after Pedram's "go")
+
+1. `aws sts get-caller-identity --profile prodmee-staging` → `049681810267`.
+2. `cd infra/terraform/bootstrap && AWS_PROFILE=prodmee-staging terraform apply ~/.prodmee-staging/bootstrap.tfplan`
+   (the saved plan; local state at `~/.prodmee-staging/bootstrap.tfstate` via the uncommitted
+   `backend_override.tf`).
+3. Move bootstrap's state into its bucket: delete `backend_override.tf`, rename `backend.tf.later` to
+   `backend.tf`, `terraform init -migrate-state`, answer yes; commit the rename.
+4. `cd ../staging && AWS_PROFILE=prodmee-staging terraform apply ~/.prodmee-staging/staging.tfplan`
+   (local state `~/.prodmee-staging/staging.tfstate`).
+5. Move staging's state: delete `backend_override.tf`, `terraform init -migrate-state` (the S3 backend
+   in `versions.tf`), answer yes. Then `terraform plan` must say "No changes"; record it.
+6. Record the outputs (none is secret) for the GitHub environment's variables (S-02).
+7. If an apply stops half way: stop, report what exists (`terraform state list`), and wait; never
+   destroy without its own "go".
+
+## Pedram's admin account on staging (R6d)
+
+Created only when Pedram says he is ready, with his authenticator app at hand:
+`user:create --email=… --name=… --platform-admin` as a one-off task (the 24-hour enrolment window
+opens with it). Pedram signs in with the fixed code at once and sets up the authenticator; record
+that enrolment closed (`user:second-factor`'s status). Never open enrolment on staging
+(`--platform-admin`, `user:second-factor --open` or `--reset`) without his word.
 
 ## Deploy a commit
 

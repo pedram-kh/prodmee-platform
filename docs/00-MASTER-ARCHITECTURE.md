@@ -377,10 +377,10 @@ remote state with locking, no secret values in Terraform state). The old Terrafo
 | Component | Service | Notes |
 |---|---|---|
 | Web app | S3 + CloudFront | Static Vue build |
-| API | ECS Fargate service `api` | Behind an ALB, HTTPS |
+| API | ECS Fargate service `api` | Behind an ALB; on staging an internal ALB reached through a CloudFront VPC origin (no domain yet; STAGING-plan) |
 | Workers | ECS Fargate service `worker` (Horizon) | Separate scaling from the API |
 | Realtime | ECS Fargate service `reverb` | From phase 5 |
-| Scheduler | ECS scheduled task | Laravel scheduler, once a minute |
+| Scheduler | ECS Fargate service `scheduler` | One always-on task running `schedule:work` (Staging Q11, 2026-11-27); each task on one server only |
 | Database | RDS PostgreSQL 16 | Automated backups, point-in-time recovery, deletion protection |
 | Cache and queues | ElastiCache Redis | |
 | Files | S3 (private, versioning on) | CORS for presigned uploads |

@@ -4,6 +4,23 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### S-01 — Staging foundations (Terraform planned; TD-004, TD-009, TD-010; R6) — Proposed
+- Why: the Staging phase (A14), Pedram's kickoff and rulings Q1–Q11, R5, R6 (2026-11-27).
+- What: TD-010 trusted proxies (the load balancer's subnets, `X-Forwarded-For` only); TD-004 `/health`
+  per address (fails open); the entrypoint refuses `APP_DEBUG` on staging; TD-009 the image scan (fails
+  today, Q12); R6 (the fixed code at the first step for platform admins; the second factor unchanged);
+  Terraform `bootstrap/` and `staging/` (CloudFront VPC origin to an internal ALB; ECS Fargate; RDS;
+  Valkey; S3; Secrets Manager; GitHub OIDC); the CI `terraform` job and tag check; `deploy-staging`
+  (written).
+- Touched: `api/app/Http/Middleware/`, `api/config/prodmee/http.php`, `api/bootstrap/app.php`,
+  `api/routes/api.php`, `api/docker/entrypoint.sh`, `FixedCode`, `infra/terraform/`, `.github/workflows/`,
+  `scripts/` · Migration: none · Flag: none
+- PROD-DATA RISK: NONE
+- Deploy obligation: the first apply (92 resources) on Pedram's "go"; the deploy-log entry PENDING
+- Tech debt: TD-004, TD-009 (pending Q12), TD-010 close when staging runs them; TD-079 updated (R6).
+- Commits: the feature commit, the docs commit · Gates `S-01-gates.txt`; break-reverts 9 of 9 · CI: not pushed
+- Review: docs/reviews/S-01-review.md (break-reverts `S-01-break-reverts.md`; plan `STAGING-plan.md`)
+
 ### CH-005 — The staging fixed sign-in code (R4, TD-079) — Landed
 - CI green at `12398d2`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46059027004 (after the test fix; green at `6f5bf17`
   before it, red at `52fabe5`). `main` fast-forwarded to the "CI green and close"

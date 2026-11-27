@@ -1,7 +1,7 @@
 # Staging phase — inventory and plan
 
-Status: Draft for clearance · 2026-11-27 · Branch `chunk/staging-01` from `main` = `f3396b5` · Docs only ·
-Nothing created in AWS.
+Status: Ruled (Q1–Q11, R5, R6; Pedram, 2026-11-27); S-01 built, its plans saved, waiting for "go" · Branch
+`chunk/staging-01` · Nothing created in AWS.
 
 PROD-DATA RISK: NONE. Staging is a new, empty environment with seed data only. Old production
 (content.prodmee) is not touched. No production is created or prepared (R2).
@@ -138,221 +138,235 @@ give the task role `ses:SendEmail` for that identity only, then remove the fixed
 
 ---
 
+## Rulings (Pedram, 2026-11-27)
+
+| Ruling | As ruled |
+|---|---|
+| Q1 Region | `eu-west-1` Ireland |
+| Q2 Address | The plain CloudFront address for now; no domain, no Route 53 zone, no SES. A domain comes later with real mail |
+| Q3 Sizes and network | Smallest sizes; no NAT gateway |
+| Q4 Image | x86, as CI builds today |
+| Q5 Error tracking | CloudWatch only |
+| Q6 Log retention | 14 days |
+| Q7 Tech debt | Close TD-004, 007, 009, 010, 013, 016, 027, 037, 045, 046 in this phase; TD-019, 023, 028, 060, 063, 064 wait |
+| Q8 Night | Always on |
+| Q9 Strangers | No WAF and no secret link. The site is marked "do not index": an `X-Robots-Tag: noindex, nofollow` response header from CloudFront on every answer, and a `robots.txt` that disallows everything; the deploy's smoke checks prove both |
+| Q10 Deploys | A manual GitHub Actions run with OIDC; Terraform from Claude Code's machine, each apply from a saved plan Pedram approved |
+| Q11 Scheduler | One always-on `scheduler` service; architecture §14 updated |
+| Cost | The standard version, none of the cheaper cuts |
+| R5 | No local look for CH-005: its L1–L5 join the one staging walk at the end of S-03 (below) |
+| R6 | On staging the fixed code is accepted at the **first** sign-in step for platform admins too (replaces R4d). The console's second factor is unchanged (authenticator code; the fixed code refused there); recovery codes and its lockout unchanged; an admin's fixed-code sign-in is recorded `method: fixed_code`. Enrolment exposure: the admin account is created, or its enrolment opened, on staging only when Pedram says he is ready, and he sets up his authenticator straight away (runbook S-02; Pedram's steps below) |
+
+## The CloudFront-to-load-balancer link (the design point of Q2)
+
+With no domain there is no certificate for a load balancer, and the hop from CloudFront to it carries
+sign-in tokens. It must not cross the public internet as plain HTTP.
+
+**Chosen: a CloudFront VPC origin to an internal load balancer.**
+
+```
+browser ──HTTPS (CloudFront's certificate, *.cloudfront.net)──▶ CloudFront
+   CloudFront ──/api/* : VPC origin, AWS's private connection into our VPC (HTTP:80)──▶ internal ALB
+                                                    (private subnets, no public address)
+   internal ALB ──HTTP:8080 inside the VPC──▶ api tasks (public subnets, inbound only from the ALB)
+   CloudFront ──default: Origin Access Control──▶ web bucket (private)
+```
+
+- The load balancer is `internal`: it has no public address and nothing on the internet can reach it.
+  CloudFront reaches it through a **VPC origin**, which AWS describes as "a private, secure connection"
+  from CloudFront into the VPC's private subnets (CloudFront's own network interfaces in our private
+  subnets; the VPC needs its internet gateway attached, which it has for the tasks' way out).
+- The load balancer's security group admits port 80 only from CloudFront's origin-facing prefix list
+  (`com.amazonaws.global.cloudfront.origin-facing`); with no public address, only a VPC origin in this
+  account can use it.
+- What stays: the hop inside AWS is HTTP, unencrypted on AWS's private network. HTTPS on that hop
+  needs a certificate for a name we own: it comes with the domain (later, with real mail), and the
+  change is one listener and the origin's protocol.
+- Forwarded addresses (TD-010): the hop into the load balancer comes from CloudFront's interfaces in
+  our private subnets, so the application trusts `X-Forwarded-For` only from 10.40.10.0/24 and
+  10.40.11.0/24, and only that header.
+- Cost: AWS lists no charge for VPC origins. The internal load balancer has **no public IPv4
+  addresses** (−$7.30 a month against the plan's public ALB).
+- Network layout change: the load balancer moves from the public to the private subnets; the tasks
+  stay in the public subnets (no NAT, Q3) with inbound only from the load balancer.
+- Rejected: a public ALB with a secret header from CloudFront (the hop would cross the public
+  internet as HTTP); a self-signed certificate (CloudFront rejects origins whose certificate it cannot
+  verify); a domain now (Q2).
+
 ## Design (architecture §14)
 
-| Component | Staging as planned |
+| Component | Staging as built in `infra/terraform/staging` |
 |---|---|
-| Terraform | `infra/terraform/`: `bootstrap/` (the state bucket, applied once with local state then moved), `staging/` (everything else). State in S3 `prodmee-staging-tfstate-049681810267`, versioned, encrypted, native S3 locking (`use_lockfile`). Provider `default_tags` = the three tags. Pinned Terraform and AWS provider versions |
-| Network | VPC `prodmee-staging` 10.40.0.0/16 in two availability zones: two public subnets (the load balancer, and the Fargate tasks with public IPs and inbound only from the load balancer) and two private subnets (RDS, ElastiCache). **No NAT gateway** (Q3, saves $35); tasks reach ECR, Secrets Manager, S3 and Anthropic over their public IPs; an S3 gateway endpoint (free) |
-| Load balancer | ALB `prodmee-staging`, HTTPS only (ACM), inbound only from CloudFront's origin-facing prefix list plus a secret origin header CloudFront adds; idle timeout set for Sícala's streams (TD-037) |
-| CDN | CloudFront: default behaviour the web bucket (Origin Access Control); `/api/*` to the ALB (no caching, all headers, the Authorization header passed); response headers policy with the CSP, HSTS, `frame-ancestors 'none'` (TD-013). One origin for web and API, so `connect-src 'self'` holds |
-| Compute | ECS cluster `prodmee-staging`, Fargate, x86: `api` (0.5 vCPU, 1 GB, 1 task), `worker` (0.5 vCPU, 1 GB, 1 task), `scheduler` (0.25 vCPU, 0.5 GB, 1 task); a `migrate` task definition run once per deploy; ECS Exec off |
-| Database | RDS PostgreSQL 16, `db.t4g.micro`, 20 GB gp3, single AZ, encrypted, automated backups 7 days with point-in-time recovery, deletion protection on, the master password managed by RDS in Secrets Manager (never in state), not public |
-| Cache and queues | ElastiCache Valkey/Redis OSS 7, `cache.t4g.micro`, one node, encryption in transit and at rest, reachable only from the tasks |
-| Files | S3 `prodmee-staging-files-049681810267`: private, versioning on, encryption, the CORS rule for the staging origin only (TD-007), the `incoming` lifecycle rule (TD-027) |
-| Web | S3 `prodmee-staging-web-049681810267`, private, read only by CloudFront |
-| Secrets | Secrets Manager `prodmee-staging/app` (one JSON secret: `APP_KEY`, `ANTHROPIC_API_KEY`, `AUTH_FIXED_CODE`), created **empty** by Terraform; values entered by Pedram; the database password from the RDS-managed secret |
-| DNS and TLS | Q2: a Route 53 zone and ACM certificates for a staging subdomain, or the plain CloudFront address |
-| Images | ECR `prodmee-staging-api`, scan on push, keep the last 20 images |
-| Logs | CloudWatch log groups `/prodmee-staging/{api,worker,scheduler,migrate}`, retention Q6 |
-| Access | Q9: a WAF IP allowlist on CloudFront |
+| Terraform | `bootstrap/` (the state bucket) and `staging/`. Terraform 1.17.2 and AWS provider 6.73.0 pinned (lock files for Linux and macOS). Provider `allowed_account_ids = ["049681810267"]`, `profile = "prodmee-staging"`, `default_tags` = the three tags. First apply with local state outside the repository (so the plan approved is exactly the one applied), then the state moves to S3 `prodmee-staging-tfstate-049681810267` (versioned, encrypted, TLS only, native locking) |
+| Network | VPC `prodmee-staging` 10.40.0.0/16 (the default VPC is not used), eu-west-1a and 1b: public subnets 10.40.0.0/24, 10.40.1.0/24 (tasks); private 10.40.10.0/24, 10.40.11.0/24 (load balancer, database, cache, CloudFront's VPC origin). Internet gateway; no NAT (Q3); S3 gateway endpoint (free); our VPC's default security group closed |
+| Load balancer | Internal ALB `prodmee-staging`, HTTP:80 from CloudFront's VPC origin only; target group on port 8080, health `/api/v1/live`; invalid headers dropped; idle timeout 120 s (TD-037 measures it) |
+| CDN | CloudFront, default certificate, HTTP/2 and 3, PriceClass_100. Default: the web bucket (Origin Access Control), `CachingOptimized`, a viewer function that serves `index.html` for app routes (an API 404 stays a 404). `/api/*`: the VPC origin, HTTPS only, a cache policy that caches nothing and forwards `Authorization` and `X-Company`, all viewer and CloudFront headers forwarded (`CloudFront-Viewer-Country` for devices, P1-07), read timeout 60 s. One response headers policy on both: CSP (the build's policy plus `frame-ancestors 'none'`, TD-013), HSTS, `X-Frame-Options: DENY`, `nosniff`, referrer policy, `X-Robots-Tag: noindex, nofollow` (Q9) |
+| Compute | ECS cluster `prodmee-staging`, Fargate x86: `api` 0.5 vCPU/1 GB, `worker` 0.5/1 GB, `scheduler` 0.25/0.5 GB (one task, never two during a deploy), `migrate` 0.25/0.5 GB (one-off). Services created at **zero** tasks; deployment circuit breaker with rollback; ECS Exec off; tags propagated |
+| Settings | `APP_ENV=staging`, `APP_DEBUG=false`, `MAIL_MAILER=array`, `LOG_CHANNEL=stderr`, `TRUSTED_PROXIES` = the private subnets, `REDIS_HOST=tls://…`, `DB_SSLMODE=require`, `CORS_ALLOWED_ORIGINS` and `APP_URL`/`WEB_URL` = the CloudFront address, S3 by the task role (no keys) |
+| Database | RDS PostgreSQL 16.16, `db.t4g.micro`, 20 GB gp3 (grows to 50), single AZ, encrypted, `rds.force_ssl`, backups 7 days with point-in-time recovery, **deletion protection on**, final snapshot on delete, master password managed by RDS in Secrets Manager (never in state), not public |
+| Cache and queues | ElastiCache Valkey 8.1, `cache.t4g.micro`, one node, encryption in transit and at rest |
+| Files | S3 `prodmee-staging-files-049681810267`: private, versioned, encrypted, TLS only, CORS for the CloudFront address only (POST, GET, PUT; ETag; TD-007), old versions expire after 30 days, unfinished multipart uploads after 2. The `incoming` rule (TD-027) is S-02: those keys end in `/incoming`, which a lifecycle prefix cannot match |
+| Web | S3 `prodmee-staging-web-049681810267`: private, read only by our distribution, TLS only |
+| Secrets | `prodmee-staging/app`, created **empty** (no version): Pedram enters `APP_KEY`, `ANTHROPIC_API_KEY`, `AUTH_FIXED_CODE`; the database password is RDS's own secret. Only the execution role reads them |
+| Images | ECR `prodmee-staging-api`, immutable tags, scan on push, the last 20 kept |
+| Logs and alarms | `/prodmee-staging/{api,worker,scheduler,migrate}`, 14 days (Q6). Alarms to SNS `prodmee-staging-alarms` (the email subscription in S-03): API 5xx, unhealthy targets, database CPU and free storage, and an application-errors metric from the logs (Q5) |
+| GitHub | The account's first GitHub OIDC provider; `prodmee-staging-github-deploy` (only this repository's `staging` environment; push to our ECR, register task definitions, run tasks, update the three services, write the web bucket, invalidate the distribution); `prodmee-staging-github-plan` (only `main`; read-only, denied secret values, SSM parameters, log contents and any object but our state) for CI's plan and tag check |
 | Email | None (R4); `MAIL_MAILER=array` |
-| Alarms | CloudWatch alarms to an SNS topic emailed to Pedram: API 5xx, unhealthy targets, RDS storage and CPU, a task stopping repeatedly |
 
 ### Deploy flow
 
 1. A commit lands on `main` (fast-forward after CI is green, as today). Nothing deploys on push.
-2. **Pedram** (or Claude Code when Pedram says "deploy") starts the GitHub Actions workflow
-   `deploy-staging` by hand, giving a commit SHA on `main` whose CI run is green; the workflow refuses
-   any other SHA.
-3. The workflow signs in to AWS through GitHub's OIDC (a role `prodmee-staging-github-deploy` that
-   only this repository's `main` and the `staging` environment can assume; no access keys stored in
-   GitHub), builds the image (the same Dockerfile), scans it, pushes it to ECR as `<sha>`.
-4. It runs the `migrate` task with the new image and waits for it to exit 0; a failure stops the deploy
-   with the old release still serving (migrations are structure only and additive, CLAUDE.md §5).
-5. It updates `api`, `worker` and `scheduler` to the new task definitions and waits for them to be
-   stable (ECS rolling update with the deployment circuit breaker, which rolls back on its own if the
-   new tasks fail health checks).
-6. It builds the web with the staging settings, uploads it to the web bucket (hashed assets first,
-   `index.html` last) and invalidates `index.html` in CloudFront.
-7. It runs the smoke checks (below) and writes their results to the job summary; the operator copies
-   them into `deploy-log.md`.
+2. Pedram, or Claude Code when Pedram says "deploy", starts `deploy-staging` (Actions → Run
+   workflow) with a full SHA on `main`. The `staging` environment waits for Pedram's approval.
+3. The workflow refuses a SHA that is not on `main` or has no green CI run; assumes
+   `prodmee-staging-github-deploy` by OIDC; checks the account is `049681810267`.
+4. It builds the image, scans it (Trivy, HIGH and CRITICAL with a fix fail it; TD-009), pushes it to
+   ECR as the SHA, and registers the four task definitions with it.
+5. It runs `migrate` as one task and waits; anything but exit 0 stops the deploy with the old release
+   serving. The migration log lines go to the job output.
+6. It moves `api`, `worker` and `scheduler` to the new revisions (one task each) and waits for them to
+   be stable; the circuit breaker rolls a failing service back.
+7. It builds the web, uploads the hashed assets (cached a year) and then the rest (`no-cache`), and
+   invalidates the distribution.
+8. Smoke checks (below); any failure fails the run. The operator writes the deploy-log entry.
 
-### Monthly cost (eu-west-1, on-demand, USD, before tax)
+### Monthly cost (eu-west-1, on-demand, USD), re-checked 2026-11-27
 
-Prices from the AWS price lists as I know them (2026); the S-01 plan re-checks them with the AWS
-Pricing Calculator before Pedram's "go". The account is charged Spanish VAT on top (21 %; this
-month's bill shows tax).
+Each price from the AWS Price List API for EU (Ireland), the source the AWS Pricing Calculator uses
+(`aws pricing get-products`, read-only), 730 hours a month.
 
-| Item | Planned | $/month | Cheaper alternative | Sturdier alternative |
-|---|---|---|---|---|
-| Fargate `api` + `worker` + `scheduler` (x86) | 0.5/1 GB, 0.5/1 GB, 0.25/0.5 GB | 45 | ARM (Graviton) image: 36; or sleep at night (Q8): about 25 | Two `api` tasks: 63 |
-| Application Load Balancer | 1, low traffic | 21 | None worth it under ECS (App Runner instead of ECS: about 10, but it leaves §14) | Same |
-| Public IPv4 addresses | ALB (2) + 3 tasks | 18 | Tasks in private subnets behind a NAT instance: about 10 | NAT gateway (private tasks): +35 |
-| RDS PostgreSQL 16 | db.t4g.micro, 20 GB, single AZ | 16 | Same is the smallest | db.t4g.small Multi-AZ: 55 |
-| ElastiCache | cache.t4g.micro, 1 node | 12 | Redis as a container in the worker task (no persistence): 3 | Two nodes with failover: 24 |
-| WAF (IP allowlist, Q9) | 1 web ACL, 1 rule | 6 | No WAF (address only): 0 | Managed rule groups added: 10 |
-| Secrets Manager | 2 secrets (ours + RDS's) | 1 | — | — |
-| CloudWatch Logs and alarms | ~2 GB a month, 14 days, 6 alarms | 3 | 7 days: 2 | 30 days and Container Insights: 10 |
-| S3, CloudFront, ECR, Route 53 | small | 3 | — | — |
-| **Total before tax** | | **≈ 125** | **≈ 80** (ARM, sleeping at night, Redis in a container) | **≈ 215** |
-| **With 21 % VAT** | | **≈ 151** | **≈ 97** | **≈ 260** |
+| Item | Planned | Price | $/month |
+|---|---|---|---|
+| Fargate `api` | 0.5 vCPU, 1 GB | $0.04048 per vCPU-hour, $0.004445 per GB-hour | 18.02 |
+| Fargate `worker` | 0.5 vCPU, 1 GB | same | 18.02 |
+| Fargate `scheduler` | 0.25 vCPU, 0.5 GB | same | 9.01 |
+| Load balancer (internal) | 1, about 0.3 LCU | $0.0252 an hour, $0.008 per LCU-hour | 20.15 |
+| Public IPv4 | the 3 tasks (the ALB has none) | $0.005 an hour each | 10.95 |
+| RDS PostgreSQL | db.t4g.micro single AZ, 20 GB gp3 | $0.017 an hour, $0.127 per GB-month | 14.95 |
+| ElastiCache Valkey | cache.t4g.micro, 1 node | $0.0136 an hour | 9.93 |
+| Secrets Manager | 2 secrets | $0.40 each | 0.80 |
+| CloudWatch | ~2 GB logs, 14 days; 5 alarms; 1 custom metric | $0.57 per GB ingested, $0.03 per GB-month, $0.10 an alarm, $0.30 a metric | 2.17 |
+| ECR | ~2 GB | $0.10 per GB-month | 0.20 |
+| S3 | a few GB | $0.023 per GB-month | 0.10 |
+| CloudFront, its function, VPC origin | staging traffic | inside the always-free tier (1 TB, 10 M requests, 2 M function calls); no VPC origin charge | 0.00 |
+| One-off tasks (migrate, smoke checks) | a few minutes a deploy | Fargate | ≈ 0.05 |
+| **Total before tax** | | | **≈ 104.35** |
+| **With 21 % VAT** | | | **≈ 126.26** |
 
-Not counted: data transfer (small at staging traffic), a domain if one is registered (≈ $13 a year),
-error tracking if paid (Q5).
+Against the estimate (≈ 125 before tax, ≈ 151 with VAT): **≈ 20.65 less before tax (≈ 24.99 with
+VAT)**: no WAF (Q9, −6), an internal load balancer with no public addresses (−7.30), Valkey's lower
+price (−2), RDS (−1), the rest rounding. Not counted: data transfer from the tasks (Anthropic calls,
+small), a future domain.
+
+The cheaper and sturdier alternatives per large item (the earlier table) stand; the ruling is the
+standard version.
 
 ### Chunks
 
 | Chunk | What | AWS changes |
 |---|---|---|
-| **S-01 Foundations** | Code: TD-010 trusted proxies, TD-004 health limit, TD-009 image scan, the entrypoint's `APP_DEBUG` refusal also for `staging`; `infra/terraform/` (bootstrap and staging) written; `terraform plan` saved and shown to Pedram in plain language with the cost; the deploy workflow written (not run); the runbook. After Pedram's "go" on the saved plan: apply bootstrap, then staging with the services at zero tasks | Creates everything, services at 0 |
-| **S-02 First deploy** | Pedram enters the secrets (steps 5–7); the first `deploy-staging` run; `staging:seed`; TD-007, TD-013, TD-027 proven on staging; the deploy-log entry | Images, task revisions, seed rows on staging only |
-| **S-03 Operations** | Restore rehearsal (point-in-time restore to a new instance, check row counts, then remove the copy with its own "go"); alarms proven (one triggered on purpose); log retention; TD-016 and TD-037 measured, TD-045 and TD-046 fixed; the deployer's permissions narrowed; the runbook final | A temporary restored instance, then its removal |
-| **Walk (one, at the end)** | Pedram on staging, desktop and phone (below) | — |
+| **S-01 Foundations** (this) | TD-010, TD-004, TD-009, the entrypoint's `APP_DEBUG` refusal on staging, R6; `infra/terraform/`; the `terraform` CI job and the tag check; `deploy-staging` (written); the runbook; the deploy-log entry. On Pedram's "go": apply bootstrap, then staging, from the saved plans | 92 resources, services at 0 |
+| **S-02 First deploy** | GitHub environment and variables; Pedram enters the secrets; the first `deploy-staging`; `staging:seed`; Pedram's admin account and its authenticator when he says he is ready (R6d); TD-007, TD-013, TD-027 proven | Images, task revisions, seed rows on staging only |
+| **S-03 Operations** | Restore rehearsal; alarms proven and the email subscription; TD-016 and TD-037 measured; TD-045 and TD-046 fixed; the deployer's permissions narrowed; the runbook final | A temporary restored instance, then its removal (its own "go") |
+| **Walk (one, at the end)** | Pedram on staging (below) | — |
 
 ### Proofs on staging
 
-Automatic after every deploy (the workflow's smoke checks):
+Automatic after every deploy (the workflow's smoke checks; each fails the run):
 
-- `GET /api/v1/live` 200 and `GET /api/v1/health` 200 with database, Redis and storage `ok`.
-- The web's `index.html` comes from CloudFront with the CSP, HSTS and `frame-ancestors` headers.
-- `GET /api/v1/auth/options` says `fixedCode: true` (the staging marker).
-- `php artisan files:check-worker` as a one-off task: a worker processes one image end to end.
-- `scheduler:heartbeat --show=5` as a one-off task: the scheduler ran in the last five minutes.
-- The migrate task's exit code and the migrations it ran.
+- `GET /api/v1/live` 200; `GET /api/v1/health` 200 with database, Redis and storage `ok`.
+- `GET /api/v1/auth/options` says `fixedCode: true`.
+- The page's headers: CSP with `frame-ancestors 'none'`, HSTS, `X-Robots-Tag: noindex, nofollow`;
+  the API's answers carry `X-Robots-Tag` too; `robots.txt` has `Disallow: /` (Q9).
+- `files:check-worker` and `scheduler:heartbeat --show=5` as one-off tasks, each exit 0.
+- The migrate task's exit code and its log lines.
 
-Pedram walks (once, at the end of S-03): sign in with the fixed code (desktop English, phone Spanish);
-the admin sign-in refuses it; create a project, upload a cover and a PDF (CORS, the worker), play a
-video; Sícala answers on the new key; the greenlight flow to a vote; a stranger's address (another
-network, Q9) is refused; the alarm email arrived.
+Pedram walks (once, at the end of S-03), desktop English and phone Spanish:
+
+- **W1 (CH-005 L1):** the sign-in page shows the "Staging" notice, in English and in Spanish.
+- **W2 (CH-005 L2):** a person who is not a platform admin signs in with the fixed code.
+- **W3 (CH-005 L3):** a wrong code is refused.
+- **W4 (CH-005 L4, changed by R6):** the platform admin signs in with the fixed code at the first
+  step; the console then asks for the authenticator code; the fixed code is refused there; the
+  authenticator's code opens it.
+- **W5 (CH-005 L5):** the value removed from the secret and the services restarted (Claude Code, on
+  Pedram's word): the notice is gone and the fixed code is refused; the value put back.
+- W6: create a project, upload a cover and a PDF (CORS, the worker), play a video; Sícala answers on
+  the new key; the greenlight flow to a vote.
+- W7: the site does not appear in a search engine's "site:" query after a week (Q9; informative).
+- W8: the alarm email arrived (one alarm triggered on purpose in S-03).
 
 ### Rollback
 
-- **To the previous release:** run `deploy-staging` with the previous green SHA (its image is still in
-  ECR), or in ECS set the three services back to the previous task definition revision. Migrations are
-  additive, so the previous code runs on the newer schema; a migration that is not additive needs its
-  own plan, as today.
-- **A failed deploy** stops before the services move (migrate failed) or is rolled back by the ECS
-  circuit breaker; either way the old release keeps serving.
-- **Removing everything of ours:** `terraform destroy` in `infra/terraform/staging` (with its own "go";
-  deletion protection on RDS is turned off first in a separate, shown plan), then empty and delete the
-  state bucket via `bootstrap`. Terraform only knows what it created, so nothing of hr-platform,
-  reviewpilot or kinora is in its plan. Before running it, the plan's resource list is filtered for
-  any resource without `Project=prodmee`; there must be none. The Secrets Manager secret is scheduled
-  for deletion (7 days), the ECR images go with the repository.
+- **To the previous release:** run `deploy-staging` with the previous deployed SHA (its image is in
+  ECR), or set the three services back to the previous task definition revision. Migrations are
+  additive, so the previous code runs on the newer schema.
+- **A failed deploy** stops before the services move (migrate failed) or is rolled back by the
+  circuit breaker; the old release keeps serving.
+- **Removing everything of ours:** `terraform destroy` in `staging` (its own "go"; the database's
+  deletion protection is turned off first by a separate, shown plan; a final snapshot is taken), then
+  the state bucket (its `prevent_destroy` removed by a shown change). Terraform knows only what it
+  created; before running, the destroy plan goes through the same tag check (every resource
+  `Project=prodmee`). The secret is scheduled for deletion (7 days); the OIDC provider is ours and goes
+  with it.
 
 ### What Pedram does himself, in order
 
-1. **Budget:** in Billing → Budgets, raise `side-projects-account-interim` or add a budget
-   `prodmee-staging` of $200 a month filtered on the tag `Project=prodmee`, with alerts at 50 %, 80 %
-   and 100 %; first activate `Project` as a cost allocation tag (Billing → Cost allocation tags; it
-   appears a day after the first tagged resource).
-2. Answer the plan questions below.
-3. If Q2 is A: decide the domain and, if it is new, register it (Route 53 → Domains) or tell me where
-   its DNS is.
-4. Read the S-01 plan when it comes (what will be created, in plain language, and the monthly cost),
-   and say "go".
-5. After the apply: in Secrets Manager, open `prodmee-staging/app` → Retrieve → Edit, and put in:
-   `APP_KEY` (generate it on your Mac: `cd api && php artisan key:generate --show`; it prints a new key
-   and changes nothing), `AUTH_FIXED_CODE` (six digits you choose; not one digit repeated, not a run),
-   and `ANTHROPIC_API_KEY`.
-6. Create the new Anthropic key for staging in the Anthropic console (a separate key, so it can be
-   revoked alone), with a monthly spend limit.
-7. Tell me "secrets in". You never paste any value in the chat.
-8. On the GitHub repository: Settings → Environments → create `staging` with yourself as required
-   reviewer (so a deploy waits for your click).
-9. After S-03: confirm the alarm email subscription (the link AWS sends).
+1. **Budget:** activate `Project` as a cost allocation tag (Billing → Cost allocation tags; it can be
+   selected a day after the first tagged resource exists), then add a budget `prodmee-staging`, $150 a
+   month, filtered on `Project=prodmee`, alerts at 50 %, 80 % and 100 % (actual) and 100 %
+   (forecast). Raise or re-scope `side-projects-account-interim` ($230; this month already $205):
+   staging adds ≈ $126 a month with VAT.
+2. **GitHub:** Settings → Environments → New environment `staging`; Required reviewers: yourself;
+   Deployment branches: `main` only. (The environment's variables are set in S-02 from Terraform's
+   outputs; none is secret.)
+3. Read the saved plans (S-01 report) and say **"go"**.
+4. After the apply (S-02): create the staging Anthropic key (Anthropic console, its own key, a monthly
+   spend limit); generate an `APP_KEY` on your Mac (`cd api && php artisan key:generate --show`; it
+   prints a key and changes nothing); choose the six-digit fixed code. In AWS Secrets Manager →
+   `prodmee-staging/app` → Retrieve secret value → Set secret value → Key/value: `APP_KEY`,
+   `ANTHROPIC_API_KEY`, `AUTH_FIXED_CODE`. Tell me "secrets in"; never paste a value in the chat.
+5. **Your admin account (R6d):** say when you are ready, with your authenticator app at hand. Only
+   then is your platform-admin account created on staging (its 24-hour enrolment window opens with
+   it); sign in and set up the authenticator straight away. Enrolment is never opened on staging
+   without your word.
+6. After S-03: confirm the alarm email subscription (the link AWS sends).
 
 ### The deployer's narrower permissions (applied in S-03)
 
-`prodmee-staging-deployer` keeps `AdministratorAccess` only while S-01 builds staging. Then it gets a
-policy that allows:
+As in the first draft, without WAF and Route 53 (none on staging): read-only everywhere; write only on
+resources named `prodmee-staging-*` or tagged `Project=prodmee` for ECS, ECR, RDS, ElastiCache, S3 (our
+four buckets), CloudFront, ELB, EC2 networking in our VPC, CloudWatch, SNS, Secrets Manager (create,
+describe, delete on `prodmee-staging/*`; never `GetSecretValue` or `PutSecretValue`); IAM only under the
+`prodmee-staging-*` names with a permissions boundary; nothing on IAM users, billing or other
+projects.
 
-- read-only everywhere (`ReadOnlyAccess`, for plans and inventories);
-- write only on resources named `prodmee-staging-*` or tagged `Project=prodmee` (condition
-  `aws:ResourceTag/Project` and `aws:RequestTag/Project` = `prodmee`) for ECS, ECR, RDS, ElastiCache,
-  S3 (the three buckets), CloudFront, WAF, ACM, Route 53 (our zone only), Secrets Manager (`create`,
-  `describe`, `delete` on `prodmee-staging/*`, **never** `GetSecretValue` or `PutSecretValue`), CloudWatch
-  Logs and alarms, ELB, EC2 networking in our VPC;
-- IAM only to create and change roles and policies under the path `/prodmee-staging/`, with a
-  permissions boundary that the created roles cannot exceed;
-- nothing on IAM users, billing, Organizations or other projects' resources.
+### Runbook and deploy log
 
-The GitHub deploy role is narrower still: push to the ECR repository, register task definitions, run
-the migrate task, update the three services, write the web bucket, invalidate the distribution.
+`docs/runbooks/staging.md` (bootstrap, the first apply, the state move, deploys, rollback, restore,
+removal, R6d); the deploy-log entry for staging is opened PENDING (`docs/runbooks/deploy-log.md`).
 
-### Runbook draft
+## Plan questions (for S-01)
 
-`docs/runbooks/staging.md` (draft in this commit).
+- **Q12 The image's Debian packages (TD-009).** The pinned scan (Trivy 0.76.2, HIGH and CRITICAL with
+  a fix) fails on today's image: 109 findings, all Debian packages of the base image (Kerberos
+  libraries, `libgpgme`, `libzstd1`, `linux-libc-dev`), each with a fixed version in Debian. A probe
+  image with `apt-get upgrade` added finds 0. A) Add `apt-get update && apt-get upgrade -y` to the
+  runtime stage of `api/Dockerfile` (security updates at every build; the build is less reproducible,
+  the scan keeps it honest). B) Move to a newer pinned base image digest when FrankenPHP publishes one
+  with the fixes (reproducible; the CI gate stays red until then). C) Fail on CRITICAL only for now,
+  report HIGH, and a TD row. **Recommend A.** Until ruled, the gate is written but the `image` job
+  would fail with it: this branch is not pushed.
 
-### Deploy-log entry format
+## Deviations from the phase spec (PHASES.md "Staging") and the kickoff
 
-The existing template in `docs/runbooks/deploy-log.md`, with `<env>` = `staging` and these staging
-fields made explicit:
-
-```
-### staging — <date> — PENDING | DEPLOYED | ABORTED
-1. Status:
-2. Range: <previous deployed SHA (exclusive)> → <SHA>; CI run <URL>
-3. Changes carried: <chunk and CH ids>
-4. Migrations: <names from the migrate task's log, or none>
-5. Pre-deploy reads: <none needed on seed data, or the query and its number>
-6. Snapshot: <RDS automated backup time before the deploy, or a manual snapshot id>
-7. Infra: <Terraform plan applied: none, or its id and summary>
-8. Commands: <staging:seed etc. — dry-run counts — real counts — idempotence>
-9. Post-deploy verification: <the smoke checks and their results; the workflow run URL>
-10. Flags changed: <flag, from → to, read-back>
-11. Operator: Claude Code (R2) | Pedram
-12. Anything unexpected:
-```
-
----
-
-## Plan questions
-
-Each with options and my recommendation.
-
-- **Q1 Region.** A) `eu-west-1` Ireland, where the account already works; every service here is
-  there; one of the cheapest EU regions. B) `eu-south-2` Spain (the profile's default; closest; a
-  little dearer, newer). C) `eu-central-1` Frankfurt. **Recommend A.**
-- **Q2 Address.** A) A staging subdomain of a domain Pedram owns or registers (for example
-  `staging.<domain>`): a Route 53 zone, ACM certificates, a stable address; needed later for SES. B) The
-  plain CloudFront address (`dxxxx.cloudfront.net`): no domain needed, free, changes if the
-  distribution is ever rebuilt. **Recommend A if a domain is ready this week; otherwise B now and A
-  when SES comes.** Old production's domain (content.prodmee) is not used.
-- **Q3 Sizes and network.** A) As planned (smallest sizes, no NAT gateway, tasks in public subnets with
-  inbound only from the load balancer). B) Private tasks behind a NAT gateway (+$35). **Recommend A.**
-- **Q4 Image architecture.** A) x86, as CI builds today. B) ARM (Graviton), 20 % cheaper on Fargate,
-  needs a multi-architecture build in CI. **Recommend A now, B later if cost matters.**
-- **Q5 Error tracking.** A) CloudWatch only (logs, a metric filter on errors, an alarm). B) Sentry
-  (free tier; a new vendor, a DSN secret, a CSP change for the web). C) Bugsnag. **Recommend A for
-  staging; decide B before phase 8.**
-- **Q6 Log retention.** A) 14 days. B) 7 days. C) 30 days. **Recommend A.**
-- **Q7 Which tech-debt rows wait.** A) As in S3: close 004, 007, 009, 010, 013, 016, 027, 037, 045,
-  046; wait 019, 023, 028, 060, 063, 064. B) Also do TD-019 (row-level security) in this phase (a
-  chunk of its own, larger). **Recommend A.**
-- **Q8 Staging sleeps at night.** A) Always on (≈ $151). B) Services at zero and the database stopped
-  from 22:00 to 07:00 and at weekends (a scheduled action; ≈ $110; a first visit in the morning waits
-  for the start, about 5 minutes). **Recommend A while phases are built; B if the budget presses.**
-- **Q9 Keeping strangers out** (anyone with an email and the fixed code could sign in). A) A WAF IP
-  allowlist on CloudFront: only the addresses Pedram lists (home, office, phone hotspot); others get
-  403; a new address is one Terraform change ($6 a month). B) A CloudFront function that asks for a
-  shared cookie set by visiting a secret link once per device (free; the link is a secret). C) No
-  extra protection: an unlisted address and the rate limits. Basic authentication is not an option:
-  it uses the same `Authorization` header as the API's tokens. **Recommend A.**
-- **Q10 Where deploys run from.** A) A manual GitHub Actions workflow with OIDC (no stored keys; a
-  record of every run; Pedram's click on the `staging` environment). B) Claude Code's machine with the
-  `prodmee-staging-deployer` profile. **Recommend A; Terraform applies run from Claude Code's machine
-  (B), each from a saved plan Pedram approved.**
-- **Q11 Architecture §14 on the scheduler.** A) One always-on `scheduler` service running
-  `schedule:work` (what the image does). B) An EventBridge scheduled task every minute (a cold start
-  each minute). **Recommend A; §14 updated in S-01 if ruled A.**
-
-## Deviations from the phase spec (PHASES.md "Staging")
-
-- SES is not built (R4); the spec lists it.
-- The spec lists twelve rows; the kickoff sixteen. Six wait (Q7).
-- The spec's exit stays: staging serves the build of the phase before it (phase 3), and a restore is
-  done once and logged (S-03).
+- SES is not built (R4).
+- The spec lists twelve rows, the kickoff sixteen; six wait (Q7).
+- TD-027's `incoming` lifecycle rule moves to S-02 (the keys end in `/incoming`).
+- CI's untagged-resource check plans with a read-only role that this apply creates: until it exists
+  (and `STAGING_PLAN_ROLE_ARN` is set), CI runs `fmt`, `validate` and the check's self-test, and the
+  check runs on every saved plan before Pedram's "go" (it passed on both).
+- The exit stays: staging serves the build of the phase before it, and a restore is done once and
+  logged (S-03).
 
 _Provenance: drafted by Claude Code_

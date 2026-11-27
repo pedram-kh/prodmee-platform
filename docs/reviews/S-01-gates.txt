@@ -1,0 +1,81 @@
+$ git rev-parse --short HEAD; git status --short | wc -l
+896791e
+      24
+exit=0
+
+$ cd api && composer test 2>&1 | grep -E 'Tests:|FAILED|⨯' | sed 's/\[[0-9;]*m//g'
+  Tests:    1323 passed (9456 assertions)
+exit=0
+
+$ cd api && composer analyse 2>&1 | tail -2
+ [OK] No errors                                                                 
+
+exit=0
+
+$ cd api && composer format:check 2>&1 | tail -1
+{"tool":"pint","result":"passed"}exit=0
+
+$ cd web && npm ci --silent >/dev/null 2>&1 && npm run lint 2>&1 | tail -2
+> eslint . && stylelint "**/*.{css,vue}"
+
+exit=0
+
+$ scripts/check-contract.sh 2>&1 | tail -3
+prodmee - 🎉 Prodmee API - Your OpenAPI spec has been converted into ready to use orval!
+api:generate: src/api/generated/prodmee.ts regenerated from api/openapi/openapi.json.
+Contract check passed: api/openapi and web/src/api/generated match the code.
+exit=0
+
+$ terraform fmt -check -recursive infra/terraform && echo fmt-ok
+fmt-ok
+exit=0
+
+$ for d in bootstrap staging; do (cd infra/terraform/$d && terraform validate -no-color); done
+Success! The configuration is valid.
+
+Success! The configuration is valid.
+
+exit=0
+
+$ scripts/check-terraform-tags.test.sh
+check-terraform-tags self-test: PASS (tagged passes; untagged, delete and replace fail)
+exit=0
+
+$ docker run --rm -v "$PWD":/repo --workdir /repo rhysd/actionlint:1.7.12 -color=false && echo actionlint-ok
+actionlint-ok
+exit=0
+
+$ docker build -q -t prodmee-api:s01 api/ >/dev/null && scripts/smoke-image.sh prodmee-api:s01 2>&1 | grep -E '^(PASS|FAIL)|passed'
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1c. missing WEB_URL refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: WEB_URL
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  1d. APP_DEBUG=true with APP_ENV=staging refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=staging
+PASS  2. migrate:  INFO Nothing to migrate. 
+PASS  3. GET /api/v1/live -> 200 {"data":{"status":"ok"}}
+PASS  3. GET /api/v1/health -> HTTP/1.1 200 OK {"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}
+PASS  3. no X-Powered-By and no Server header
+PASS  3. GET /api/v1/me without a token -> 401 {"error":{"code":"unauthenticated","message":"Sign in to continue."}}
+PASS  4. GET /api/v1/health with Redis down -> 503 {"data":{"status":"failing","checks":{"database":"ok","redis":"failing","storage":"ok"}}}
+PASS  4. no host, password or exception message in the response
+PASS  4. GET /api/v1/live with Redis down -> 200
+PASS  4. docker logs: [2026-11-27 20:39:10] production.WARNING: Health check failed {"check":"redis","exception":"RedisException","message":"Network is unreachable"} 
+PASS  5. worker running Horizon after 5 s:  INFO Horizon is running. 
+PASS  5b. worker processed an image (images supervisor): The worker processed an image: 80×40 JPEG (EXIF orientation 6) → 40×40 WebP.
+PASS  5c. the four prune commands run in --dry-run; schedule:list names them and the heartbeat
+PASS  5d. two scheduler containers, one run per minute: {"202611272038":0,"202611272039":0,"202611272040":1}
+PASS  6. gd (JPEG, PNG, WebP), exif, pcntl and posix loaded: {"gd":true,"webp":true,"jpeg":true,"png":true,"exif":true,"pcntl":true,"posix":true}
+PASS  6. poppler-utils and prlimit: pdfinfo version 25.03.0 pdftotext version 25.03.0 pdftoppm version 25.03.0 pdfseparate version 25.03.0 pdfunite version 25.03.0 prlimit 
+PASS  6. runs as uid 10001
+PASS  6. no HEALTHCHECK in the image ({"Test":["NONE"]})
+PASS  6. no dev packages in vendor/
+PASS  6. no .env, .env.example or docker/ build folder in /app
+PASS  6. no log files inside the container (LOG_CHANNEL=stderr)
+== Image smoke test passed.
+exit=0
+
+$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.cache/trivy:/root/.cache/ aquasec/trivy:0.76.2 image --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table prodmee-api:s01 2>&1 | grep -E 'Total|debian'
+│ prodmee-api:s01 (debian 13.7)                                                    │     debian      │       109       │    -    │
+prodmee-api:s01 (debian 13.7)
+Total: 109 (HIGH: 108, CRITICAL: 1)
+exit=0
+
