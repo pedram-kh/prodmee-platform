@@ -3,7 +3,7 @@
 **Phase 3 — Greenlight** (see `PHASES.md`): **started 2026-11-27.** One run in two parts (A: the
 committee flow; B: Sícala's greenlight tools) and one walk at the end (Pedram, 2026-11-24). Branch
 `chunk/p3-greenlight` from `main` = `origin/main` = `41afcdb`. Inventory and plan:
-`docs/reviews/P3-plan.md`, **cleared 2026-11-27** (rulings P1–P12, conditions C1–C6). Building.
+`docs/reviews/P3-plan.md`, **cleared 2026-11-27** (rulings P1–P12, conditions C1–C6). Parts A and B built (review `P3-review.md`); Pedram's walk next. Not pushed.
 
 Before it: **Phase 2 — Slate** (see `PHASES.md`): **closed 2026-11-24.** All six chunks landed; P2-06, the last,
 is green in CI at `fd2664a` (https://github.com/pedram-kh/prodmee-platform/actions/runs/45363735354);

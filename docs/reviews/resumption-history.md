@@ -962,3 +962,24 @@ to the Project.
 - Next: P0-01 — create the repository and local stack (first Claude Code session)
 - Owed deploy steps: none
 - Traps learned: none yet
+
+### Previous close — 2026-11-25 (CH-001 landed; CI green; `main` next)
+- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
+  Pedram.
+- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–5,
+  Pedram's look (to `0ffe6d5`), then Claude's prompt "CH-001 — Icon hover, final polish and push
+  clearance": `df8a474` (icon hover and press), `4d421fd` (Post Soft; one filled primary per page),
+  `263b82a` (old red-capitals titles take the H4 title), `85f1681` (the phone's stage bar fades;
+  `edgeFade.ts`), `5f5a024` (§11 stage → phase), the docs commit `961e9cc`, then this close. Pushed on Pedram's "go".
+- Review: `CH-001-review.md` §10; break-reverts `CH-001-polish-break-reverts.md`. Board 19 of 19 at
+  `5f5a024`, both language orders.
+- Open threads:
+  - Pedram's "go" (2026-11-25): close `788f301` pushed, CI green (https://github.com/pedram-kh/prodmee-platform/actions/runs/45708323457);
+    "CH-001: CI green and close" pushed; `main` fast-forwarded to it once CI is green at it.
+  - After CH-001 is pushed: CH-002 (TD-074), its own change with a short plan. Not started.
+  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-074,
+    TD-075; TD-035 open.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **No e2e spec opens `/_gallery`:** it exists only on the dev server; gallery changes are seen
+    there, not in the suite's screenshots.

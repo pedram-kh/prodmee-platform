@@ -18,7 +18,27 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-27 (CH-002, CH-003 and CH-004 landed; CI green; `main` next)
+### Close — 2026-11-27 (P3 Greenlight built; walk next; not pushed)
+- `main` = `origin/main` = `41afcdb` (CH-002, CH-003, CH-004 landed). **Phase 3, Greenlight**, on
+  `chunk/p3-greenlight`: plan `P3-plan.md` cleared 2026-11-27 (P1–P12, C1–C6); `a4ed2d1` A1, `0a241ad`
+  A2, `5c19c14` A3–A6, `fa5b0b9` B1–B2, `85295be` A7–A8 and B3, then the docs commit. **Not pushed.**
+- Review `P3-review.md`; break-reverts `P3-break-reverts.md` (20, all caught); board 19 of 19 at
+  `85295be`, swapped e2e on the build 61 passed (PROCESS v1.6); walk `P3-walk.md`.
+- Open threads:
+  - Pedram's walk (one, at the end); the environment is up on 5180/8010.
+  - Review Q1: a greenlight status on the board's project card (C4 says "page and card")?
+  - Then Claude's review, the push on Pedram's "go", CI, `main`.
+  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075–TD-078;
+    TD-035 open.
+- Owed deploy steps: none (no environment yet).
+- Traps learned:
+  - **Scramble names path parameters by the controller's scalar arguments**: a route parameter bound
+    to a non-model object comes out under the wrong names; resolve it in the controller.
+  - **A new document collection is an upload target too**: check the audience on upload, not only
+    on read.
+  - **jsonb reorders object keys**: compare maps with `toEqual`; show fields in config order.
+
+### Previous close — 2026-11-27 (CH-002, CH-003 and CH-004 landed; CI green; `main` next)
 - Phase 2 closed; `main` = `origin/main` = `1fabe17` (CH-001 landed). The next phase (Staging or
   phase 3) waits for Pedram.
 - **CH-002 + CH-003** on `chunk/ch-002-003-signout-showcase` from `1fabe17` (Claude's prompt is the
@@ -52,25 +72,4 @@ to `resumption-history.md`._
     `document.getAnimations()` to finish.
   - **A pipeline in a subshell reports its last command's status:** read a tool's own result line,
     not a wrapper's `exit=`.
-
-### Previous close — 2026-11-25 (CH-001 landed; CI green; `main` next)
-- Phase 2 closed; `main` = `origin/main` = `39f085e`. The next phase (Staging or phase 3) waits for
-  Pedram.
-- **CH-001** (the design system, Mode B) on `chunk/ch-001-design-system` from `39f085e`: parts 0–5,
-  Pedram's look (to `0ffe6d5`), then Claude's prompt "CH-001 — Icon hover, final polish and push
-  clearance": `df8a474` (icon hover and press), `4d421fd` (Post Soft; one filled primary per page),
-  `263b82a` (old red-capitals titles take the H4 title), `85f1681` (the phone's stage bar fades;
-  `edgeFade.ts`), `5f5a024` (§11 stage → phase), the docs commit `961e9cc`, then this close. Pushed on Pedram's "go".
-- Review: `CH-001-review.md` §10; break-reverts `CH-001-polish-break-reverts.md`. Board 19 of 19 at
-  `5f5a024`, both language orders.
-- Open threads:
-  - Pedram's "go" (2026-11-25): close `788f301` pushed, CI green (https://github.com/pedram-kh/prodmee-platform/actions/runs/45708323457);
-    "CH-001: CI green and close" pushed; `main` fast-forwarded to it once CI is green at it.
-  - After CH-001 is pushed: CH-002 (TD-074), its own change with a short plan. Not started.
-  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-074,
-    TD-075; TD-035 open.
-- Owed deploy steps: none (no environment yet).
-- Traps learned:
-  - **No e2e spec opens `/_gallery`:** it exists only on the dev server; gallery changes are seen
-    there, not in the suite's screenshots.
 

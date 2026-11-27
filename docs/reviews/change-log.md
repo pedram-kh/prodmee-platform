@@ -4,6 +4,25 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P3 — Greenlight (phase 3): the committee flow and Sícala's greenlight tools — Proposed
+- Why: phase 3 (PHASES.md): a project goes from submission to greenlit. Plan `P3-plan.md`, cleared
+  2026-11-27 (P1–P12, P3's quorum and the "Not approved" wording, C1–C6). PROD-DATA RISK: none.
+- What: a project's greenlight pipeline (six stages, the voting rules, close early with a quorum at
+  Quadrant and Committee, needs development, reopen and reconsider in a new round, the 22-item
+  check-list, quadrants with files, notes, the decision log); the committee on the Team page; the
+  Greenlight tab, the pipeline-only page, the Greenlight page; five notification types; sixteen Sícala
+  tools (two reads, fourteen confirmed proposals).
+- Touched: `api/app/Domain/Greenlight/` (new), ten tables, `project_documents` (the `greenlight`
+  collection, `unique(company_id, id)`), the documents upload guard, `web/src/doors/greenlight/` (new) ·
+  Migration: two, structure only · Flag: none
+- PROD-DATA RISK: NONE
+- Deploy obligation: none (no environment yet; the two migrations when there is one)
+- Tech debt: TD-076, TD-077, TD-078.
+- Commits: `a4ed2d1`, `0a241ad`, `5c19c14`, `fa5b0b9`, `85295be`, the docs commits · Board 19 of 19 at
+  `85295be`; swapped e2e (build) 61 passed · CI: not pushed
+- Review: docs/reviews/P3-review.md (break-reverts `P3-break-reverts.md`, walk `P3-walk.md`,
+  screenshots `docs/reviews/P3-screenshots/`)
+
 ### CH-004 — Symfony 8.1.12 (security) — Landed
 - CI green at `657f2a4`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45906987772. `main` fast-forwarded to the "CI green and close"
   commit after CI is green at it.
