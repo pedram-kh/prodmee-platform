@@ -55,5 +55,34 @@ export default defineConfigWithVueTs(
     rules: { 'no-restricted-globals': 'off' },
   },
 
+  {
+    // An assertion that is not awaited (expect.poll, .resolves, a web-first assertion) checks
+    // nothing in time and fails at random (CH-005, CI run 46019887437; the bug from CH-001 9c87759).
+    // Type-aware, so it runs on the tests only.
+    name: 'app/tests-awaited',
+    files: ['**/*.spec.ts', 'e2e/**/*.ts'],
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
+
+  {
+    // A type-aware rule turns on TypeScript's project service for every .ts and .vue file
+    // (defineConfigWithVueTs). These three sit outside the tsconfig projects; the default project
+    // types them, so what is linted stays as before.
+    name: 'app/files-outside-the-tsconfigs',
+    files: ['**/*.{ts,vue}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: {
+          allowDefaultProject: [
+            'csp.spec.ts',
+            'orval.config.ts',
+            'scripts/__fixtures__/i18n-used/src/nested/*.vue',
+          ],
+        },
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+
   skipFormatting,
 )

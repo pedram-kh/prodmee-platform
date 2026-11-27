@@ -359,7 +359,7 @@ test("Pedram's look: the page fills the width, the tab row, the checklist accord
         // Cut: the fade is at the cut edge, and the open tab is kept clear of it.
         expect(row.cut, `${width}: Overview open, cut at the end`).toBe('end')
         await openTab(page, 'distribution')
-        expect
+        await expect
           .poll(async () => (await tabRow(page)).cut, {
             message: `${width}: Distribution open, cut at the start`,
           })
@@ -445,7 +445,7 @@ test("Pedram's look: the page fills the width, the tab row, the checklist accord
     expect(row.overflows, 'phone: the row is cut').toBe(true)
     expect(row.cut, 'phone: cut at the end').toBe('end')
     await openTab(page, 'delivery')
-    expect
+    await expect
       .poll(async () => (await tabRow(page)).cut, { message: 'phone: cut at both ends' })
       .toMatch(/^(both|start)$/)
     await expectOpenTabClear(page, 'phone Delivery')
