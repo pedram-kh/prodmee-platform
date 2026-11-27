@@ -170,9 +170,10 @@ final class ProjectAccess
      * - internal and both partners: every collection of P2-03 and P2-05 (D6, D11).
      * - external: not budget documents, pre-production contracts (QB3 = B), post or delivery (QB8 = B).
      * - client (P2-04, QA5): Pitch deck and Files only.
+     * - greenlight (P3, P6 = A): the internal audience only; a partner, an external or a client never.
      */
     private const DOCUMENT_COLLECTIONS = [
-        self::INTERNAL => ['pitch_deck', 'scripts', 'bible', 'budget', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts', 'dailies', 'shooting_plans', 'post', 'delivery'],
+        self::INTERNAL => ['pitch_deck', 'scripts', 'bible', 'budget', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts', 'dailies', 'shooting_plans', 'post', 'delivery', 'greenlight'],
         self::PARTNER_READ => ['pitch_deck', 'scripts', 'bible', 'budget', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts', 'dailies', 'shooting_plans', 'post', 'delivery'],
         self::PARTNER_EDIT => ['pitch_deck', 'scripts', 'bible', 'budget', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts', 'dailies', 'shooting_plans', 'post', 'delivery'],
         self::EXTERNAL => ['pitch_deck', 'scripts', 'bible', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'dailies', 'shooting_plans'],

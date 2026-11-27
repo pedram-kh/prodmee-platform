@@ -33,7 +33,7 @@ class ProjectDocument extends Model
 {
     use BelongsToCompany, HasUuids, SoftDeletes;
 
-    public const COLLECTIONS = ['pitch_deck', 'scripts', 'bible', 'budget', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts', 'dailies', 'shooting_plans', 'post', 'delivery'];
+    public const COLLECTIONS = ['pitch_deck', 'scripts', 'bible', 'budget', 'general', 'prepro_breakdown', 'prepro_schedule', 'prepro_permits', 'prepro_contracts', 'dailies', 'shooting_plans', 'post', 'delivery', 'greenlight'];
 
     protected $fillable = ['project_id', 'file_id', 'collection', 'label', 'position', 'added_by', 'added_as_company_id'];
 

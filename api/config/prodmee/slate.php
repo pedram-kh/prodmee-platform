@@ -65,6 +65,9 @@ return [
             // delivery schedules) and videos (MP4 and MOV screeners, uploaded in parts).
             'post' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'video/mp4', 'video/quicktime'],
             'delivery' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'video/mp4', 'video/quicktime'],
+            // P3 (P6 = A): the files attached to a greenlight pipeline's quadrants; internal only,
+            // shown on the pipeline and nowhere else.
+            'greenlight' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'],
         ],
         // P2-05: which section of the project page shows which collections. `documents` is the
         // Documents section (and what Sícala, auto-fill and the public pages list by default).
@@ -74,6 +77,7 @@ return [
             'production' => ['dailies', 'shooting_plans'],
             'post' => ['post'],
             'delivery' => ['delivery'],
+            'greenlight' => ['greenlight'],
         ],
         // Production collections: listed newest first, removed by owners and admins only (QB5 = C).
         'dated' => ['dailies', 'shooting_plans'],

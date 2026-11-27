@@ -1,6 +1,6 @@
 # Tenancy contract
 
-Status: v2.7 · 2026-11-20 (P2-06 C-S1: Sícala's write tools under the routes' rules and S7, the chat files `sicala_conversation_files` scope C, `place_file` into a partner's project under S7, transcription and covers from a PDF page in the owner company; written before their code) · v2.6 · 2026-11-19 (P2-05 B-S1: the depth tables, scope C; X5b and S7 extended for them, the storage quota read; written before their code) · v2.5 2026-11-18 (P2-04 A-S4, A-S6: X6a names its one write, the view counter after S8; v2.4 A-S1: public share and showcase pages, X6a, X6b and setter S8, written before their code) · v2.3 2026-11-16 (P2-03 S1: project documents and the cover, X5b and S7 extended, written before their code) · v2.2 2026-11-16 (P2-02 half 2 close: the X5 and S7 rows checked against the code, their test names corrected, S7's re-read names the person, X5c the People list's companies; v2.1 walk G2: X5f, the partner's own log names its shared projects; v2.0 2026-11-15 P2-02 half 2: co-productions, setter S7 and X5a–X5e, written before their code; v1.9 P2-02 half 1: `CurrentCompany` carries the member's user id; `project_members` is scope C; no new cross-tenant read; v1.8 P2-01: the Slate tables, scope C, no new cross-tenant read; v1.7 P1-07 walk F4: X7b also says which companies block disabling an account; v1.6: the platform admin console, X7a–X7e and setter S6, written before their code) · Owner: Claude (CTO)
+Status: v2.8 · 2026-11-27 (P3: the greenlight tables, scope C; no new setter or cross-tenant read) · v2.7 · 2026-11-20 (P2-06 C-S1: Sícala's write tools under the routes' rules and S7, the chat files `sicala_conversation_files` scope C, `place_file` into a partner's project under S7, transcription and covers from a PDF page in the owner company; written before their code) · v2.6 · 2026-11-19 (P2-05 B-S1: the depth tables, scope C; X5b and S7 extended for them, the storage quota read; written before their code) · v2.5 2026-11-18 (P2-04 A-S4, A-S6: X6a names its one write, the view counter after S8; v2.4 A-S1: public share and showcase pages, X6a, X6b and setter S8, written before their code) · v2.3 2026-11-16 (P2-03 S1: project documents and the cover, X5b and S7 extended, written before their code) · v2.2 2026-11-16 (P2-02 half 2 close: the X5 and S7 rows checked against the code, their test names corrected, S7's re-read names the person, X5c the People list's companies; v2.1 walk G2: X5f, the partner's own log names its shared projects; v2.0 2026-11-15 P2-02 half 2: co-productions, setter S7 and X5a–X5e, written before their code; v1.9 P2-02 half 1: `CurrentCompany` carries the member's user id; `project_members` is scope C; no new cross-tenant read; v1.8 P2-01: the Slate tables, scope C, no new cross-tenant read; v1.7 P1-07 walk F4: X7b also says which companies block disabling an account; v1.6: the platform admin console, X7a–X7e and setter S6, written before their code) · Owner: Claude (CTO)
 
 ## Contract
 
@@ -117,6 +117,20 @@ Status: v2.7 · 2026-11-20 (P2-06 C-S1: Sícala's write tools under the routes' 
    Thumbnails and the cover from a PDF page are rendered by the worker in the owner company (a
    partner with edit sets the cover through S7, the job queued in the owner company). No new
    cross-tenant read.
+
+   **P3 (Greenlight):** the ten greenlight tables (`greenlight_committee_members`, `greenlights`,
+   `greenlight_intake`, `greenlight_approvers`, `greenlight_votes`, `greenlight_quadrants`,
+   `greenlight_quadrant_documents`, `greenlight_checklist`, `greenlight_notes`, `greenlight_events`)
+   are scope C (`BelongsToCompany`). A pipeline refers to its project by (`company_id`,
+   `project_id`) → `projects(company_id, id)`; every child row to its pipeline by (`company_id`,
+   `greenlight_id`) → `greenlights(company_id, id)`; a committee seat and an approver to the person's
+   membership by (`company_id`, `user_id`) → `company_user(company_id, user_id)`; a quadrant document
+   by (`company_id`, `project_document_id`) → `project_documents(company_id, id)`: the database refuses
+   a row that points into another company or at a non-member (`GreenlightSchemaTest`). **No new setter,
+   no cross-tenant read, no S7:** a pipeline is read and written only inside its own company. A partner
+   (its own company's scope never holds the owner's rows), an external and a client never reach it
+   (P4 = A; `GreenlightIsolationTest`). The `greenlight` document collection is listed for the internal
+   audience only (`ProjectAccess::DOCUMENT_COLLECTIONS`).
 
    Company files: `CompanyFile` uses `BelongsToCompany`; its processing job declares its company
    (`RunsInCompany`); another company's upload or file answers 404

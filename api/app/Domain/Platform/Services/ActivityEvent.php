@@ -120,7 +120,7 @@ enum ActivityEvent: string
     private const ROLES = 'enum:owner,admin,member,external';
 
     /** A project document's collection (P2-03; P2-05 the depth collections). */
-    private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts,dailies,shooting_plans,post,delivery';
+    private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts,dailies,shooting_plans,post,delivery,greenlight';
 
     private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project,create_project,update_project,move_project_stage,set_checklist_item,add_project_comment,add_project_link,add_project_people,remove_project_person,place_file,set_project_cover,add_buyer,create_pitch,update_pitch_status,add_budget_line,add_talent_candidate,set_talent_status,add_distribution_contact,open_page';
 

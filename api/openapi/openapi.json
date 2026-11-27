@@ -12833,7 +12833,8 @@
                                 "prepro",
                                 "production",
                                 "post",
-                                "delivery"
+                                "delivery",
+                                "greenlight"
                             ]
                         }
                     }
@@ -24124,7 +24125,8 @@
                             "dailies",
                             "shooting_plans",
                             "post",
-                            "delivery"
+                            "delivery",
+                            "greenlight"
                         ]
                     },
                     "label": {
@@ -24425,7 +24427,8 @@
                             "dailies",
                             "shooting_plans",
                             "post",
-                            "delivery"
+                            "delivery",
+                            "greenlight"
                         ]
                     },
                     "name": {

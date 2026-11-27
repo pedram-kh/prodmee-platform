@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Greenlight\GreenlightServiceProvider;
 use App\Domain\Identity\IdentityServiceProvider;
 use App\Domain\Platform\PlatformServiceProvider;
 use App\Domain\Sicala\SicalaServiceProvider;
@@ -9,6 +10,7 @@ use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
 
 return [
+    GreenlightServiceProvider::class,
     IdentityServiceProvider::class,
     PlatformServiceProvider::class,
     SicalaServiceProvider::class,

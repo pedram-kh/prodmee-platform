@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v2.2 · 2026-11-20 (P2-06: Sícala's stored cards; chat files, extracted and transcribed text as built) · v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v2.3 · 2026-11-27 (P3: the greenlight tables) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards; chat files, extracted and transcribed text as built) · v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -68,6 +68,18 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | partner_project_members.user_id, added_by | Who of a partner company works on a shared project, and who put them there (ids; P2-02 half 2) | Yes (own: the shared projects one is on) | Rows kept while the account exists (they give nothing without an active membership and an active partnership); the account's erasure decides (TD-042) | 2 |
 | project_companies.invited_by, decided_by | Who invited a partner company, and who of the partner accepted or declined (ids; P2-02 half 2) | Yes (own) | Kept with the partnership; set to null when the account is deleted | 2 |
 | company_partner_codes.rotated_by | Who made or rotated the company's partner code (id; P2-02 half 2) | No | Set to null when the account is deleted | 2 |
+| greenlight_committee_members.user_id, added_by, created_at | A person's seat on the company's greenlight committee, who gave it and when (P3) | Yes (own seat) | Row deleted with the membership (cascade); `added_by` set null | 3 |
+| greenlights.manager_id, created_by | Who manages and who started a project's greenlight pipeline (ids; P3, P5 = A) | No (the company's record) | Set null when the account is deleted | 3 |
+| greenlight_intake.fields | The intake form's answers: names of film people typed by the company (producers, director, writers, cast, crew, sales agents, guarantor), budget and financing text; people outside the platform (P3, I4) | Company export | Company decides (not erased with a user) | 3 |
+| greenlight_intake.updated_by | Who last changed the intake form (id) | No | Set null when the account is deleted | 3 |
+| greenlight_checklist.updated_by | Who last changed a check-list item (id) | No | Set null when the account is deleted | 3 |
+| greenlight_approvers.user_id, added_by | A person named an approver of a stage, and who named them (ids) | Yes (own) | Row deleted with the membership (cascade); `added_by` set null | 3 |
+| greenlight_votes.user_id, value, created_at, updated_at | A person's vote at a stage and round, and when (P3) | Yes (own votes) | `user_id` set null: the vote stays, shown as "Deleted user" (05-SECURITY) | 3 |
+| greenlight_quadrants.scored_by, note | Who scored a quadrant; the department's note (company content that may name third parties) | No | `scored_by` set null; note kept (company record) | 3 |
+| greenlight_quadrant_documents.added_by | Who attached a document to a quadrant (id) | No | Set null when the account is deleted | 3 |
+| greenlight_checklist.note | A note on a check-list item (company content) | No | Kept (company record) | 3 |
+| greenlight_notes.author_id, body, edited_at, deleted_by | A note on a pipeline: its author (id), text, when edited, who removed it | Yes (own) | Author shown as "Deleted user" (`author_id` set null); body kept (company record) | 3 |
+| greenlight_events.actor_id, note | Who made a decision or moved a step (id), and its note (P3, the decision log) | No | `actor_id` set null (the log's one allowed change); note kept | 3 |
 | company_project_formats.created_by | Who added a company's own format (id; C7) | No | Set null when the account is deleted | 2 |
 | company_project_genres.created_by | Who added a company's own genre (id; C7) | No | Set null when the account is deleted | 2 |
 | distribution_contacts.name, email | A project's cast, crew and other contacts to notify: people outside the platform (P2-05; the rule below). Owner company only (DB-7); the addresses only to those allowed to notify | Company export | Company decides; never on a public page, never in activity or logs | 2 |
@@ -111,6 +123,16 @@ must be added to one of the two tables.
 
 | Table.column | Why not personal |
 |---|---|
+| greenlight_committee_members.id, company_id | Identifier, company |
+| greenlights.id, company_id, project_id, stage, status, round, dev_loops, submitted_at, sent_at, decided_at, dropped_at_stage, created_at, updated_at | A pipeline's identifier, company, project, stage, outcome, round, loop count and times (P3) |
+| greenlight_intake.id, company_id, greenlight_id, documents_provided, completed_at, created_at, updated_at | Identifier, company, pipeline, the documents-provided codes, times |
+| greenlight_approvers.id, company_id, greenlight_id, stage, created_at, updated_at | Identifier, company, pipeline, stage, times |
+| greenlight_votes.id, company_id, greenlight_id, stage, round | Identifier, company, pipeline, stage, round |
+| greenlight_quadrants.id, company_id, greenlight_id, quadrant, score, created_at, updated_at | Identifier, company, pipeline, quadrant code, score code, times |
+| greenlight_quadrant_documents.id, company_id, greenlight_id, quadrant, project_document_id, created_at, updated_at | Which document is attached to which quadrant |
+| greenlight_checklist.id, company_id, greenlight_id, item_no, received, result, created_at, updated_at | Identifier, company, pipeline, item number and its codes, times |
+| greenlight_notes.id, company_id, greenlight_id, created_at, updated_at, deleted_at | Identifier, company, pipeline, times |
+| greenlight_events.id, company_id, greenlight_id, stage, round, event, tally, created_at | The decision log's codes and counts (yes, no, abstain, pool size): no person |
 | users.id, platform_role, status, locale, created_at, updated_at | Identifier, access flags, UI preference, row timestamps. Since P2-01 (walk F8) whether an account is disabled is shown to a company's members on its member list (`accountDisabled`, a marker only: no reason, no date) |
 | login_codes.id, created_at, updated_at | Identifier and row timestamps |
 | user_second_factors.id, created_at, updated_at | Identifier and row timestamps |

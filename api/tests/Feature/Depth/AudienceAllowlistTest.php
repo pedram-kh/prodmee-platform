@@ -34,13 +34,13 @@ it('hides a made-up new collection from every audience until it is listed', func
     }
 });
 
-it('keeps the rulings: internal and partners see every collection, an external not budget, contracts, post or delivery, a client Pitch deck and Files', function () {
+it('keeps the rulings: internal sees every collection, partners every one but greenlight (P3, P4 = A), an external not budget, contracts, post, delivery or greenlight, a client Pitch deck and Files', function () {
     $all = ProjectDocument::COLLECTIONS;
     $seen = fn (string $audience) => array_values(array_filter($all, fn ($c) => ProjectAccess::seesDocuments($audience, $c)));
 
     expect($seen(ProjectAccess::INTERNAL))->toBe($all)
-        ->and($seen(ProjectAccess::PARTNER_READ))->toBe($all)
-        ->and($seen(ProjectAccess::PARTNER_EDIT))->toBe($all)
-        ->and($seen(ProjectAccess::EXTERNAL))->toBe(array_values(array_diff($all, ['budget', 'prepro_contracts', 'post', 'delivery'])))
+        ->and($seen(ProjectAccess::PARTNER_READ))->toBe(array_values(array_diff($all, ['greenlight'])))
+        ->and($seen(ProjectAccess::PARTNER_EDIT))->toBe(array_values(array_diff($all, ['greenlight'])))
+        ->and($seen(ProjectAccess::EXTERNAL))->toBe(array_values(array_diff($all, ['budget', 'prepro_contracts', 'post', 'delivery', 'greenlight'])))
         ->and($seen(ProjectAccess::CLIENT))->toBe(['pitch_deck', 'general']);
 });
