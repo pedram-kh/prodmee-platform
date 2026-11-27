@@ -768,3 +768,55 @@ everywhere a person reads it; the stored value stays `passed`.
 
 The plan is cleared with these rulings and conditions. Build Part A (A1–A8) and Part B (B1–B3), each
 sub-step green; one walk at the end; do not push.
+
+---
+
+## Walk result and addendum (Claude's prompt "P3 GREENLIGHT — WALK RESULT AND FIXES", 2026-11-27)
+
+Pedram's walk W1–W5 done. Part 1, fixes F1–F7 (web, plus one field on the project card resource:
+F7 answers the review's Q1 = B). Part 2, Pedram's ruling: **each person's own quadrant score**
+(D1–D7), which changes the plan as below. PROD-DATA RISK: none (no environment); one structure-only
+migration.
+
+### Data model (D1, D6, D7)
+
+- **New table `greenlight_quadrant_scores`** (scope C): company_id, greenlight_id ((company_id,
+  greenlight_id) → greenlights), quadrant (`creative`, `finance`, `production`, `business`), user_id?
+  → users on delete set null (an erased person stays as "Deleted user", as votes), score (`strong`,
+  `ok`, `weak`)?, note? (≤ 5000), created_at, updated_at; **unique(greenlight_id, quadrant, user_id)**.
+- **`greenlight_quadrants` is dropped.** It held only the shared score, note and `scored_by`; nothing
+  else refers to it (quadrant documents refer to the pipeline and the quadrant code, D6). The migration
+  writes no row; dropping the table discards the shared scores already entered in a dev database (the
+  test scores must be entered again; Pedram knows). `down()` recreates it empty.
+- pii-map: `greenlight_quadrant_scores.user_id, score, note, created_at, updated_at` (a person's score
+  and note: export yes (own); erasure: `user_id` set null, "Deleted user"); the `greenlight_quadrants`
+  rows removed.
+
+### Who scores (D2), what is shown (D3)
+
+- `scoreQuadrant`: the project's insiders **and the company's committee members** (a pipeline-only
+  committee member scores too); an approver who is neither does not. A person writes only their own
+  row. Everyone who views the pipeline sees every score and note by name.
+- The pipeline answer's quadrant: `scores` (each person: name, score, note, counts), `tally`
+  (strong, ok, weak among people who still count), `mine` (the person's own score and note), and the
+  documents.
+
+### The changed rule (D4)
+
+- **The Quadrant vote opens when each of the four quadrants has at least one score by a person who
+  still counts** (an active owner, admin or member). Enforced on the server for the route and Sícala,
+  replacing "all four scored". Test: a quadrant whose only score is by someone disabled keeps the vote
+  closed (409 `greenlight_quadrants_unscored`); every way but one: one active score in each opens it.
+- **BR20:** the "still counts" filter removed from the D4 check → caught by that test.
+
+### Sícala (D5)
+
+- `score_greenlight_quadrant` sets the person's own score and note (offered to committee members as
+  well as insiders); `get_greenlight` returns each quadrant's scores by name and the tally.
+
+### Tests
+
+`QuadrantScoresTest`: own row only (two people, two rows, no overwrite); a committee member not on
+the project scores; an approver who is not on the committee and not on the project may not (403); an
+external and a partner 404; the D4 rule and its negative; the tally counts only people who count.
+`GreenlightToolsTest`, `CastVoteTest`, `GreenlightIsolationTest` and `GreenlightSchemaTest` follow.

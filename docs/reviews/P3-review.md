@@ -134,11 +134,43 @@ Twenty, all caught: `P3-break-reverts.md`.
 13. The intake's answers are a jsonb object; Postgres orders its keys; the web shows them in the form's
     order.
 
+## Pedram's walk (2026-11-27) and the fixes
+
+W1–W5 done. Claude's prompt "P3 GREENLIGHT — WALK RESULT AND FIXES"; built in `4651ac2`.
+
+| # | Finding / ruling | As built | Proof |
+|---|---|---|---|
+| F1 | The "Coprod" tag stretched the header card's width (since CH-001) | A chip sized to its word (`ProjectHeaderCard.vue`) | e2e `slate-coproduction.spec.ts`: the chip is under 40% of the header; with the rule taken out the desktop run fails (`Expected: < 374.4 / Received: 886`, run `2026-11-27T05-38-26-144Z`) |
+| F2 | A Success button (§6) for approve and advance, Greenlight only | `PmButton` variant `success`; tokens `--success-subtle`, `--success-text`, `--success-line`; every yes vote, "Intake complete, to Initial review", "Send to the greenlight committee"; no = Danger, Abstain = Ghost | `tokens.spec.ts` (7.65:1 on its fill; at least 8.47:1 on every surface), `PmButton.spec.ts` |
+| F3 | The "no" vote reads "Don't approve" / "No aprobar" everywhere | Buttons, vote pills, dossier, Sícala's cards (`greenlight.votes.no`); the activity line reads it too | `pipeline.spec.ts`, e2e |
+| F4 | "Approvers · n of m voted", "Waiting for … to vote." | Names that still count and have not voted, joined by `Intl.ListFormat` ("Ann, Ben, and Cid"; "Ann, Ben y Cid"); no line once all voted | `pipeline.spec.ts` |
+| F5 | Check-list notes as a growing text area | `field-sizing: content` with a height fallback; line breaks kept read-only; 2000 | `dialogs.spec.ts`, e2e (taller with three lines) |
+| F6 | "Send to committee" always shown at Ready and in the check-list's footer | Disabled with "n items left to answer" (`aria-describedby`) until the 22 are answered | e2e: disabled with "1 item left", enabled after, both places |
+| F7 | The greenlight status on board and list cards (review Q1 = B) | `ProjectResource.greenlight` {status, stage} for internal people only; `GreenlightCardPill` under the label row (board) and after the Coprod chip (list); nothing moved | `CardStatusTest` (internal, none, external, partner, client), `ProjectCard.spec.ts`, e2e |
+| D1–D7 | Each person's own quadrant score (Pedram's ruling) | `greenlight_quadrant_scores` (unique per pipeline, quadrant, person); insiders and committee members score their own; everyone's shown by name with a count line; the vote opens when each quadrant has a score by someone who still counts; Sícala scores the person's own and reads all | `QuadrantScoresTest` (5), `GreenlightSchemaTest`, `GreenlightToolsTest`, `quadrants.spec.ts`, e2e; **BR20** |
+
+**D7, what the migration does:** `2026_11_27_100002_per_person_quadrant_scores` creates
+`greenlight_quadrant_scores` and **drops `greenlight_quadrants`** (the shared score, note and
+`scored_by`). It writes no row. In a dev database the shared scores already entered are discarded with
+the table and must be entered again; quadrant documents, votes and everything else are untouched.
+
+**Found while building:** a click right after typing in a note was lost (the note's save on blur
+disabled every button, so the click that ended the edit did nothing; seen in the e2e). Writes in the
+check-list and the quadrants now run one after another, and the buttons stay enabled while a save is in
+flight (a unit test: a note's blur then a Yes saves both, in order).
+
+**Changed tests (the new rules):** `GreenlightIsolationTest` (a committee member not on the project now
+scores, D2; `can.score`); `PipelineStepsTest` (a quadrant's `mine` and `tally`); the e2e for the new
+shapes and wording.
+
+**Gates after the fixes** (at `4651ac2`, before the final board): API 1278 passed; Larastan no errors;
+web 417 passed (78 files); typecheck, lint, format, i18n, contract passed; `greenlight.spec.ts` 6 passed
+(desktop EN, phone ES; run `2026-11-27T05-40-28-490Z`), screenshots refreshed from it. The full gate board
+runs once at the final commit, after Pedram's look.
+
 ## Questions
 
-- **Q1 (C4, "page and card"):** should the board's project card show the greenlight status pill?
-  A) No: the tab and the Greenlight page show it (the plan, P2 = A). B) Yes: a status pill on the card
-  for projects with a pipeline (an addition to the card; Rule 0 holds). Recommended A.
+- **Q1 (C4):** answered by the walk's F7 = B: the board's and the list's cards show the pill (built).
 
 ## Tech debt
 

@@ -18,16 +18,16 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-27 (P3 Greenlight built; walk next; not pushed)
+### Close — 2026-11-27 (P3 Greenlight built and walked; walk fixes in; Pedram's look next; not pushed)
 - `main` = `origin/main` = `41afcdb` (CH-002, CH-003, CH-004 landed). **Phase 3, Greenlight**, on
   `chunk/p3-greenlight`: plan `P3-plan.md` cleared 2026-11-27 (P1–P12, C1–C6); `a4ed2d1` A1, `0a241ad`
   A2, `5c19c14` A3–A6, `fa5b0b9` B1–B2, `85295be` A7–A8 and B3, then the docs commit. **Not pushed.**
 - Review `P3-review.md`; break-reverts `P3-break-reverts.md` (20, all caught); board 19 of 19 at
   `85295be`, swapped e2e on the build 61 passed (PROCESS v1.6); walk `P3-walk.md`.
 - Open threads:
-  - Pedram's walk (one, at the end); the environment is up on 5180/8010.
-  - Review Q1: a greenlight status on the board's project card (C4 says "page and card")?
-  - Then Claude's review, the push on Pedram's "go", CI, `main`.
+  - Walk done; fixes F1–F7 and per-person quadrant scores (D1–D7) in `4651ac2` (review "Pedram's
+    walk"). Pedram's short look on 5180/8010; then the full gate board at the final commit; then the
+    push on his "go".
   - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075–TD-078;
     TD-035 open.
 - Owed deploy steps: none (no environment yet).

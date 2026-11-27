@@ -26,6 +26,7 @@ runner's own output lines (failures, the test names, the counts), verbatim; ANSI
 | BR16 | C2 for approvers removed | `app/Domain/Greenlight/Actions/RunPipeline.php` | `PipelineStepsTest.php` › C2: the last approver | 1 |
 | BR17 | C2 for the committee removed | `app/Domain/Greenlight/Actions/ManageCommittee.php` | `CommitteeTest.php` › C2: the last member | 1 |
 | BR18 | The quorum for an early close removed (P3) | `app/Domain/Greenlight/Actions/Voting.php` | `CloseVoteTest.php` › P3 quorum | 1 |
+| BR20 | Walk D4: the "still counts" filter removed from the Quadrant vote's scored rule | `app/Domain/Greenlight/Actions/Voting.php` | `QuadrantScoresTest.php` › D4 | 1 |
 | BR19 | C1: the logline added to the pipeline project fields | `app/Domain/Greenlight/Services/PipelineView.php` | `GreenlightIsolationTest.php` › allowlisted project fields only | 1 |
 
 ## BR1 — Approver gates use the majority
@@ -244,4 +245,14 @@ Failed asserting that 200 is identical to 409.
   Tests:    1 failed (8 assertions)
 ```
 
-All twenty breaks were caught (a non-zero exit with the named test failing); `git status --short` in `api/` was empty afterwards. BR5's exit 2 is the concurrency test's own refusal (`The worker never waited on the row lock.`): without the guard update the vote takes no lock, which is exactly the fault.
+## BR20 — Walk D4: the "still counts" filter removed (run after the walk, on the uncommitted change; the file restored from a copy and compared byte for byte)
+
+```
+  ⨯ D4: a quadrant scored only by someone who no longer counts keeps th… 1.02s  
+   FAILED  Tests\Feature\Greenlight\QuadrantScoresTest > D4: a quadrant scor…   
+  Expected response status code [409] but received 200.
+Failed asserting that 200 is identical to 409.
+  Tests:    1 failed (7 assertions)
+```
+
+All twenty-one breaks were caught (a non-zero exit with the named test failing); `git status --short` in `api/` was empty afterwards. BR5's exit 2 is the concurrency test's own refusal (`The worker never waited on the row lock.`): without the guard update the vote takes no lock, which is exactly the fault.

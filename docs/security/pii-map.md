@@ -75,7 +75,7 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | greenlight_checklist.updated_by | Who last changed a check-list item (id) | No | Set null when the account is deleted | 3 |
 | greenlight_approvers.user_id, added_by | A person named an approver of a stage, and who named them (ids) | Yes (own) | Row deleted with the membership (cascade); `added_by` set null | 3 |
 | greenlight_votes.user_id, value, created_at, updated_at | A person's vote at a stage and round, and when (P3) | Yes (own votes) | `user_id` set null: the vote stays, shown as "Deleted user" (05-SECURITY) | 3 |
-| greenlight_quadrants.scored_by, note | Who scored a quadrant; the department's note (company content that may name third parties) | No | `scored_by` set null; note kept (company record) | 3 |
+| greenlight_quadrant_scores.user_id, score, note, created_at, updated_at | A person's own score and note on a quadrant (P3 walk D1) | Yes (own) | `user_id` set null: the score stays as "Deleted user" (as votes); note kept (company record) | 3 |
 | greenlight_quadrant_documents.added_by | Who attached a document to a quadrant (id) | No | Set null when the account is deleted | 3 |
 | greenlight_checklist.note | A note on a check-list item (company content) | No | Kept (company record) | 3 |
 | greenlight_notes.author_id, body, edited_at, deleted_by | A note on a pipeline: its author (id), text, when edited, who removed it | Yes (own) | Author shown as "Deleted user" (`author_id` set null); body kept (company record) | 3 |
@@ -128,7 +128,7 @@ must be added to one of the two tables.
 | greenlight_intake.id, company_id, greenlight_id, documents_provided, completed_at, created_at, updated_at | Identifier, company, pipeline, the documents-provided codes, times |
 | greenlight_approvers.id, company_id, greenlight_id, stage, created_at, updated_at | Identifier, company, pipeline, stage, times |
 | greenlight_votes.id, company_id, greenlight_id, stage, round | Identifier, company, pipeline, stage, round |
-| greenlight_quadrants.id, company_id, greenlight_id, quadrant, score, created_at, updated_at | Identifier, company, pipeline, quadrant code, score code, times |
+| greenlight_quadrant_scores.id, company_id, greenlight_id, quadrant | Identifier, company, pipeline, quadrant code |
 | greenlight_quadrant_documents.id, company_id, greenlight_id, quadrant, project_document_id, created_at, updated_at | Which document is attached to which quadrant |
 | greenlight_checklist.id, company_id, greenlight_id, item_no, received, result, created_at, updated_at | Identifier, company, pipeline, item number and its codes, times |
 | greenlight_notes.id, company_id, greenlight_id, created_at, updated_at, deleted_at | Identifier, company, pipeline, times |

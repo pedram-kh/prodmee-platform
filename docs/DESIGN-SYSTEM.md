@@ -256,6 +256,7 @@ Designed at 1600 wide.
 | Soft | `accent-subtle` | `accent-text` | none | Positive secondary action |
 | Ghost | transparent | `text-secondary` | none | Tertiary, inside rows and cards |
 | Danger | transparent | danger text | 1px `status-danger` | Destructive actions |
+| Success | `success-subtle` | `success-text` | none (`success-line` on hover) | P3 walk F2: Greenlight only, approve and advance (every yes vote, "Intake complete, to Initial review", "Send to the greenlight committee"); not the page's filled primary. `success-text` on `success-subtle` 7.65:1 (`tokens.spec.ts`) |
 
 **At most one filled primary per page** (principle 3). Every other positive action on that page uses
 Soft: on the project page "Share with client" is the one primary and the comment form's "Post" is
@@ -402,6 +403,9 @@ A card in the system's card style with a 2px accent line on top. From top to bot
 1. **Cover**, the wide image as today (16:7), flush to the card's edges. No cover: no image row.
 2. **Label row:** a 6px accent dot, format and genre in `accent-text` (Caption strong), the "Coprod" chip when it is a co-production, and at the far right a round 28px button on `accent-subtle` that opens the move menu.
 3. **Owner company's name** (Caption) on a project another company shares with you.
+   P3 walk F7: under them, the project's **greenlight status pill** (status table; `passed` reads
+   "Not approved") when it has a pipeline, for the project's own company only (never an external, a
+   partner or a client page). On the Projects list the same pill follows the Coprod chip.
 4. **Title** (15 / 20, 600), a link to the project.
 5. **Hook**, the tagline or logline, Caption, two lines at most.
 6. **Inset strip** (`bg-surface-raised`, radius 8, padding 8 × 10): the people stack with "+N" on the left, the budget band on the right.
@@ -435,10 +439,16 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
   the project's title, format and genre only, C1); the Greenlight page `/greenlight` in the navigation
   for owners, admins and members (the data-table pattern: project, stage, status pill, "Waiting for your
   vote", updated; stage and status filters).
+- **Walk wording (F3, F4):** a "no" vote reads **Don't approve** (ES No aprobar) at every stage; the
+  approver block reads "Approvers · n of m voted" and "Waiting for … to vote."; "Send to the
+  greenlight committee" is always shown at Ready, disabled with "n items left to answer" until the 22
+  are answered (F6).
 - **The pipeline:** a vertical six-step stepper (decided, current, not approved, later); the current
   stage opens by itself. Submission (intake progress, approvers), the vote blocks (the pool by name with
   a vote pill, "n of pool", the stage's own words for yes and no, Close vote now for owners and admins),
-  the four quadrants (Strong / OK / Weak, a note, files of the `greenlight` collection), Ready (the
+  the four quadrants (P3 walk D1–D3: each person's own Strong / OK / Weak and note, everyone's shown by
+  name with a count line such as "2 Strong, 1 OK", then the person's own controls; files of the
+  `greenlight` collection per quadrant), Ready (the
   22-item check-list, Send, Needs development), the committee (the dossier, Greenlit, Reopen, Not
   approved here, Reconsider), the decision log and the notes.
 - **One primary:** on the project page the page's primary stays "Share with client" (§6), so the
