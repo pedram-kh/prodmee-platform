@@ -1,6 +1,6 @@
 # S-01 Foundations — review
 
-Status: Built; plans saved; waiting for Pedram's "go" · Branch `chunk/staging-01`, rebased onto `main` =
+Status: "Go" given (2026-11-27, with Q12 = A, C1, G1, B1, K1–K4); apply after `main` moves · Branch `chunk/staging-01`, rebased onto `main` =
 `0bab8b6` (CH-005 landed) · Plan `STAGING-plan.md` (ruled Q1–Q11, R5, R6) · Not pushed · Nothing created
 in AWS.
 
@@ -14,7 +14,7 @@ production (content.prodmee) is not touched; nothing prepares production.
 | TD-010 trusted proxies: only the load balancer's subnets, only `X-Forwarded-For`; `TrustProxies::at()` still wins (tests) | `app/Http/Middleware/TrustLoadBalancer.php`, `config/prodmee/http.php` (`TRUSTED_PROXIES`), `bootstrap/app.php` | `tests/Feature/Http/EdgeTest.php` (6 tests); BR1–BR3 |
 | TD-004 `/health` 30 a minute per client address; never turns an outage into a 500 (the limit fails open when its cache is down) | `app/Http/Middleware/ThrottleHealth.php`, `routes/api.php` | `EdgeTest` (3 tests); the image smoke test step 4 (Redis down → 503); BR4, BR5 |
 | The entrypoint refuses `APP_DEBUG=true` on staging as on production | `api/docker/entrypoint.sh` | `scripts/smoke-image.sh` 1d; BR6 |
-| TD-009 the image scan in CI (Trivy 0.76.2 by `aquasecurity/trivy-action` v0.36.0, pinned by commit; HIGH and CRITICAL with a fix fail) | `.github/workflows/ci.yml` `image` job; `deploy-staging.yml` | BR7. **It fails on today's image (Q12)** |
+| TD-009 the image scan in CI (Trivy 0.76.2 by `aquasecurity/trivy-action` v0.36.0, pinned by commit): a report of every HIGH and CRITICAL finding, then a scan that fails on those with a fix; Q12 = A: Debian's security updates in the build (TD-082) | `.github/workflows/ci.yml` `image` job; `deploy-staging.yml`; `api/Dockerfile` | BR7; the failing scan finds **0** on the rebuilt image (107 reported, none with a fix) |
 | R6: the fixed code at the first step for platform admins too; the console's second factor unchanged | `FixedCode::matches`, comments in `config/prodmee/auth.php`, `AttemptLogin` | `FixedCodeTest` "(d, R6) a platform admin signs in … the console still asks for the authenticator", "(d) the admin console's second factor refuses the fixed code"; BR9 |
 | Terraform: `bootstrap/` (state bucket) and `staging/` (92 resources in all) | `infra/terraform/` | `fmt`, `validate`, plans saved, tag check PASS on both |
 | CI `terraform` job: fmt, validate, the tag check's self-test; on `main`, once staging exists, a read-only plan and the tag check | `.github/workflows/ci.yml`, `scripts/check-terraform-tags.py`, `.test.sh` | BR8; actionlint |
@@ -64,10 +64,36 @@ Nine, all caught: `S-01-break-reverts.md`.
    contents, KMS decryption, database data and any object but our state; it could still list other
    projects' resources (as an inventory does).
 
-## Questions
+## The "go" (Pedram, 2026-11-27) and its checks
 
-- **Q12** (TD-009, the base image's packages): A) `apt-get update && apt-get upgrade -y` in the runtime
-  stage; B) a newer pinned base image when one has the fixes; C) fail on CRITICAL only for now, a TD row
-  for HIGH. Recommended A. Details in `STAGING-plan.md`.
+- **Q12 = A:** `apt-get update && apt-get upgrade` in the runtime stage's one apt layer, then `apt-get
+  clean`. Rebuilt image (Debian 13.8): the failing scan (HIGH and CRITICAL with a fix) finds 0; the
+  report scan lists 107 without a fix (106 Debian packages: `affected`, `fix_deferred`,
+  `will_not_fix`; 1 in the FrankenPHP binary, `go-jose` v3.0.5, no fixed version). The image smoke
+  test passes, 24 of 24. TD-082: the image now depends on the build date.
+- **C1:** `/api/*` uses AWS's `Managed-CachingDisabled` (4135ea2d-6df8-44a3-9df3-4b5a84be39ad) with
+  `Managed-AllViewerAndCloudFrontHeaders-2022-06` (33f36d7e-f396-46d9-90e0-52428a34d9dc). AWS's guide
+  "Configure CloudFront to forward the Authorization header" lists "Use an origin request policy that
+  forwards all viewer headers to the origin" as one of three ways; this policy includes "All headers in
+  the viewer request" (so `X-Company` too); for POST, PUT, PATCH and DELETE CloudFront does not remove
+  the header even by default; with caching off, AWS's warning about serving a cached authorized answer
+  does not apply. The guide names `Managed-AllViewer`, not this policy: S-02's authenticated smoke call
+  proves it.
+- **G1, B1:** no GitHub environment by hand (TD-083); the budget is optional (runbook).
+- **K1:** `postgres 16.16 available` (db.t4g.micro orderable) and `valkey 8.1` (family `valkey8`) in
+  eu-west-1: no version change.
+- **K2:** the guide's "Option 1: Allow traffic from the CloudFront managed prefix list" for an IPv4 VPC
+  origin: the rule as planned; no change.
+- **K3:** no resource was unnamed: the earlier summary table miscounted two rows (Network is 24, not 22:
+  1 VPC, 4 subnets, the gateway, 2 route tables, 4 links, the S3 endpoint, the default security group,
+  4 security groups, 6 rules; Files and web is 13, not 14), and a "+1 unnamed" row made the sum. The
+  corrected table is in the report.
+- **K4:** the CI `terraform` job's plan steps run only on `main` with `STAGING_PLAN_ROLE_ARN` set; on a
+  branch push, and before the role exists, the job runs fmt, validate and the self-test only (proven by
+  CI on the pushed branch).
+- **Re-plan (R3):** staging 85 to add (was 86), 0 to change, 0 to destroy; compared resource by
+  resource with the plan Pedram saw: only `aws_cloudfront_cache_policy.api` removed, and only
+  `aws_cloudfront_distribution.main`'s `/api/*` `cache_policy_id` changed (from to-be-created to the
+  managed ID). Tag check PASS. Bootstrap unchanged (6).
 
 _Provenance: drafted by Claude Code_

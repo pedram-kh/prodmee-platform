@@ -74,30 +74,12 @@ data "aws_cloudfront_origin_request_policy" "all_viewer_and_cloudfront" {
   name = "Managed-AllViewerAndCloudFrontHeaders-2022-06"
 }
 
-# The API is never cached (default TTL 0); the Authorization header is part of the key, so it is
-# forwarded and no answer could ever be shared between two people.
-resource "aws_cloudfront_cache_policy" "api" {
-  name        = "${local.name}-api"
-  comment     = "API: not cached; Authorization forwarded"
-  min_ttl     = 0
-  default_ttl = 0
-  max_ttl     = 1
-  parameters_in_cache_key_and_forwarded_to_origin {
-    enable_accept_encoding_gzip   = false
-    enable_accept_encoding_brotli = false
-    cookies_config {
-      cookie_behavior = "none"
-    }
-    headers_config {
-      header_behavior = "whitelist"
-      headers {
-        items = ["Authorization", "X-Company"]
-      }
-    }
-    query_strings_config {
-      query_string_behavior = "all"
-    }
-  }
+# The API is never cached (C1): AWS's managed CachingDisabled (TTL 0, nothing in the cache key). The
+# viewer's Authorization and X-Company headers reach the API through the origin request policy above,
+# which forwards all viewer headers (AWS: "Use an origin request policy that forwards all viewer headers
+# to the origin" is one of the ways to forward Authorization; with caching off, no answer is shared).
+data "aws_cloudfront_cache_policy" "disabled" {
+  name = "Managed-CachingDisabled"
 }
 
 locals {
@@ -216,7 +198,7 @@ resource "aws_cloudfront_distribution" "main" {
     allowed_methods            = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
     cached_methods             = ["GET", "HEAD"]
     compress                   = true
-    cache_policy_id            = aws_cloudfront_cache_policy.api.id
+    cache_policy_id            = data.aws_cloudfront_cache_policy.disabled.id
     origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_and_cloudfront.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.main.id
   }

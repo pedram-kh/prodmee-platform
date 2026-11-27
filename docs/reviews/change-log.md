@@ -4,11 +4,12 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### S-01 — Staging foundations (Terraform planned; TD-004, TD-009, TD-010; R6) — Proposed
+### S-01 — Staging foundations (Terraform planned; TD-004, TD-009, TD-010; R6) — Proposed ("go" given)
 - Why: the Staging phase (A14), Pedram's kickoff and rulings Q1–Q11, R5, R6 (2026-11-27).
 - What: TD-010 trusted proxies (the load balancer's subnets, `X-Forwarded-For` only); TD-004 `/health`
   per address (fails open); the entrypoint refuses `APP_DEBUG` on staging; TD-009 the image scan (fails
-  today, Q12); R6 (the fixed code at the first step for platform admins; the second factor unchanged);
+  until Q12 = A: Debian's security updates in the build, TD-082); C1 (`CachingDisabled` on the API);
+  G1 (no manual GitHub environment, TD-083); R6 (the fixed code at the first step for platform admins; the second factor unchanged);
   Terraform `bootstrap/` and `staging/` (CloudFront VPC origin to an internal ALB; ECS Fargate; RDS;
   Valkey; S3; Secrets Manager; GitHub OIDC); the CI `terraform` job and tag check; `deploy-staging`
   (written).

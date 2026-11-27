@@ -32,8 +32,9 @@ Fields nobody checked are written `not read`.
 4. Migrations: all, on an empty database (the migrate task's log)
 5. Pre-deploy reads: none needed (a new, empty database)
 6. Snapshot: not needed before the first deploy (empty); the automated backup window is 02:00–03:00
-7. Infra: bootstrap (6 resources) and staging (86 resources) from the saved plans Pedram approves;
-   the GitHub `staging` environment and its variables; the secret's three values entered by Pedram
+7. Infra: bootstrap (6 resources) and staging (85 resources) from the saved plans Pedram approved
+   ("go" 2026-11-27); the GitHub `staging` environment (created by the first run, G1) and its
+   variables; the secret's three values entered by Pedram
 8. Commands: `staging:seed` (S-02) — dry-run counts — real counts — idempotence: not run yet
 9. Post-deploy verification: the deploy workflow's smoke checks (STAGING-plan "Proofs"): not run yet
 10. Flags changed: none (`mail.outbound` stays off)

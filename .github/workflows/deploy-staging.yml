@@ -73,6 +73,17 @@ jobs:
           IMAGE: ${{ vars.STAGING_ECR_REPOSITORY }}:${{ inputs.sha }}
         run: docker build -t "$IMAGE" api/
 
+      # Q12 (Pedram): every HIGH or CRITICAL finding is reported, those without a fix too (not failing).
+      - name: Report all HIGH and CRITICAL findings (not failing)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: ${{ vars.STAGING_ECR_REPOSITORY }}:${{ inputs.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '0'
+          format: table
+
       - name: Scan the image (TD-009)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

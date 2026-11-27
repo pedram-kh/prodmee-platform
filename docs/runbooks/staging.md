@@ -36,6 +36,15 @@ staging only) · Decision-maker: Pedram
 7. If an apply stops half way: stop, report what exists (`terraform state list`), and wait; never
    destroy without its own "go".
 
+## Recommended, Pedram's choice (B1, G1)
+
+- **Budget (optional, B1):** activate `Project` as a cost allocation tag (Billing → Cost allocation
+  tags; it appears a day after the first tagged resource), then a budget `prodmee-staging` filtered on
+  `Project=prodmee`, alerts at 50 %, 80 % and 100 %. Not needed before anything else.
+- **GitHub environment (G1):** not set up by hand; the first `deploy-staging` run creates `staging`,
+  with no required reviewer. A required reviewer is added when a live environment exists beside
+  staging (TD-083).
+
 ## Pedram's admin account on staging (R6d)
 
 Created only when Pedram says he is ready, with his authenticator app at hand:
@@ -47,8 +56,7 @@ that enrolment closed (`user:second-factor`'s status). Never open enrolment on s
 ## Deploy a commit
 
 1. The commit is on `main` and its CI run is green (link it).
-2. GitHub → Actions → `deploy-staging` → Run workflow → SHA. Pedram approves the `staging`
-   environment.
+2. GitHub → Actions → `deploy-staging` → Run workflow → SHA (no approval step for now, G1, TD-083).
 3. Watch: image built and scanned → pushed → `migrate` task exit 0 → services stable → web uploaded →
    smoke checks.
 4. Write the deploy-log entry (`deploy-log.md`, staging format in `STAGING-plan.md`).

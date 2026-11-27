@@ -53,10 +53,15 @@ ENV APP_ENV=production \
     LOG_CHANNEL=stderr \
     LOG_LEVEL=info
 
+# Staging S-01, Q12 = A (TD-009): Debian's security updates at build time, so the image scan finds no
+# HIGH or CRITICAL vulnerability that has a fix. The image therefore depends on the build date (a
+# rebuild of the same commit can differ); TD-082 moves to a newer pinned base image when one has them.
 # P2-06 C-S3 (D-C4, DC-1, clearance item 11): poppler-utils (GPL), called by the worker as a separate
 # process (pdfinfo, pdftotext, pdftoppm; never linked), its Debian trixie version pinned.
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends poppler-utils=25.03.0-5+deb13u4 \
+    && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
 RUN install-php-extensions pdo_pgsql redis opcache intl pcntl gd exif \

@@ -287,6 +287,17 @@ jobs:
         run: scripts/smoke-image.sh prodmee-api:ci
 
       # TD-009 (Staging S-01): fails on a HIGH or CRITICAL vulnerability that has a fix. Trivy pinned.
+      # Q12 (Pedram): every HIGH or CRITICAL finding is reported, those without a fix too (not failing).
+      - name: Report all HIGH and CRITICAL findings (not failing)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: prodmee-api:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '0'
+          format: table
+
       - name: Scan the API image (Trivy)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

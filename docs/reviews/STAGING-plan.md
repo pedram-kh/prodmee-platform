@@ -1,6 +1,6 @@
 # Staging phase — inventory and plan
 
-Status: Ruled (Q1–Q11, R5, R6; Pedram, 2026-11-27); S-01 built, its plans saved, waiting for "go" · Branch
+Status: Ruled (Q1–Q12, R5, R6, C1, G1, B1, K1–K4; Pedram, 2026-11-27); S-01: "go" given; apply after `main` moves · Branch
 `chunk/staging-01` · Nothing created in AWS.
 
 PROD-DATA RISK: NONE. Staging is a new, empty environment with seed data only. Old production
@@ -155,6 +155,12 @@ give the task role `ses:SendEmail` for that identity only, then remove the fixed
 | Q11 Scheduler | One always-on `scheduler` service; architecture §14 updated |
 | Cost | The standard version, none of the cheaper cuts |
 | R5 | No local look for CH-005: its L1–L5 join the one staging walk at the end of S-03 (below) |
+| Q12 | A: Debian's security updates in the image build (one layer); the scan fails on HIGH and CRITICAL with a fix, reports those without one; TD-082 (the image depends on the build date) |
+| C1 | API answers are never cached: `/api/*` uses AWS's managed `CachingDisabled` (ID 4135ea2d-…); `Authorization` and `X-Company` reach the API through `AllViewerAndCloudFrontHeaders-2022-06` (all viewer headers; AWS lists "an origin request policy that forwards all viewer headers" as a way to forward `Authorization`). S-02 proves it with an authenticated call |
+| G1 | No GitHub environment set up by hand; the first deploy creates `staging`, no required reviewer (TD-083) |
+| B1 | The Prodmee budget is optional, Pedram's choice (runbook) |
+| K1 | PostgreSQL 16.16 (`available`, db.t4g.micro orderable) and Valkey 8.1 exist in eu-west-1 (checked 2026-11-27) |
+| K2 | AWS's VPC origins guide: "Option 1: Allow traffic from the CloudFront managed prefix list … use only `com.amazonaws.global.cloudfront.origin-facing`" for IPv4: the rule as planned |
 | R6 | On staging the fixed code is accepted at the **first** sign-in step for platform admins too (replaces R4d). The console's second factor is unchanged (authenticator code; the fixed code refused there); recovery codes and its lockout unchanged; an admin's fixed-code sign-in is recorded `method: fixed_code`. Enrolment exposure: the admin account is created, or its enrolment opened, on staging only when Pedram says he is ready, and he sets up his authenticator straight away (runbook S-02; Pedram's steps below) |
 
 ## The CloudFront-to-load-balancer link (the design point of Q2)
@@ -200,7 +206,7 @@ browser ──HTTPS (CloudFront's certificate, *.cloudfront.net)──▶ CloudF
 | Terraform | `bootstrap/` (the state bucket) and `staging/`. Terraform 1.17.2 and AWS provider 6.73.0 pinned (lock files for Linux and macOS). Provider `allowed_account_ids = ["049681810267"]`, `profile = "prodmee-staging"`, `default_tags` = the three tags. First apply with local state outside the repository (so the plan approved is exactly the one applied), then the state moves to S3 `prodmee-staging-tfstate-049681810267` (versioned, encrypted, TLS only, native locking) |
 | Network | VPC `prodmee-staging` 10.40.0.0/16 (the default VPC is not used), eu-west-1a and 1b: public subnets 10.40.0.0/24, 10.40.1.0/24 (tasks); private 10.40.10.0/24, 10.40.11.0/24 (load balancer, database, cache, CloudFront's VPC origin). Internet gateway; no NAT (Q3); S3 gateway endpoint (free); our VPC's default security group closed |
 | Load balancer | Internal ALB `prodmee-staging`, HTTP:80 from CloudFront's VPC origin only; target group on port 8080, health `/api/v1/live`; invalid headers dropped; idle timeout 120 s (TD-037 measures it) |
-| CDN | CloudFront, default certificate, HTTP/2 and 3, PriceClass_100. Default: the web bucket (Origin Access Control), `CachingOptimized`, a viewer function that serves `index.html` for app routes (an API 404 stays a 404). `/api/*`: the VPC origin, HTTPS only, a cache policy that caches nothing and forwards `Authorization` and `X-Company`, all viewer and CloudFront headers forwarded (`CloudFront-Viewer-Country` for devices, P1-07), read timeout 60 s. One response headers policy on both: CSP (the build's policy plus `frame-ancestors 'none'`, TD-013), HSTS, `X-Frame-Options: DENY`, `nosniff`, referrer policy, `X-Robots-Tag: noindex, nofollow` (Q9) |
+| CDN | CloudFront, default certificate, HTTP/2 and 3, PriceClass_100. Default: the web bucket (Origin Access Control), `CachingOptimized`, a viewer function that serves `index.html` for app routes (an API 404 stays a 404). `/api/*`: the VPC origin, HTTPS only, AWS's `CachingDisabled` (C1), all viewer and CloudFront headers forwarded (`CloudFront-Viewer-Country` for devices, P1-07), read timeout 60 s. One response headers policy on both: CSP (the build's policy plus `frame-ancestors 'none'`, TD-013), HSTS, `X-Frame-Options: DENY`, `nosniff`, referrer policy, `X-Robots-Tag: noindex, nofollow` (Q9) |
 | Compute | ECS cluster `prodmee-staging`, Fargate x86: `api` 0.5 vCPU/1 GB, `worker` 0.5/1 GB, `scheduler` 0.25/0.5 GB (one task, never two during a deploy), `migrate` 0.25/0.5 GB (one-off). Services created at **zero** tasks; deployment circuit breaker with rollback; ECS Exec off; tags propagated |
 | Settings | `APP_ENV=staging`, `APP_DEBUG=false`, `MAIL_MAILER=array`, `LOG_CHANNEL=stderr`, `TRUSTED_PROXIES` = the private subnets, `REDIS_HOST=tls://…`, `DB_SSLMODE=require`, `CORS_ALLOWED_ORIGINS` and `APP_URL`/`WEB_URL` = the CloudFront address, S3 by the task role (no keys) |
 | Database | RDS PostgreSQL 16.16, `db.t4g.micro`, 20 GB gp3 (grows to 50), single AZ, encrypted, `rds.force_ssl`, backups 7 days with point-in-time recovery, **deletion protection on**, final snapshot on delete, master password managed by RDS in Secrets Manager (never in state), not public |
@@ -265,7 +271,7 @@ standard version.
 
 | Chunk | What | AWS changes |
 |---|---|---|
-| **S-01 Foundations** (this) | TD-010, TD-004, TD-009, the entrypoint's `APP_DEBUG` refusal on staging, R6; `infra/terraform/`; the `terraform` CI job and the tag check; `deploy-staging` (written); the runbook; the deploy-log entry. On Pedram's "go": apply bootstrap, then staging, from the saved plans | 92 resources, services at 0 |
+| **S-01 Foundations** (this) | TD-010, TD-004, TD-009 (Q12), the entrypoint's `APP_DEBUG` refusal on staging, R6, C1; `infra/terraform/`; the `terraform` CI job and the tag check; `deploy-staging` (written); the runbook; the deploy-log entry. On Pedram's "go": apply bootstrap, then staging, from the saved plans | 91 resources (6 + 85), services at 0 |
 | **S-02 First deploy** | GitHub environment and variables; Pedram enters the secrets; the first `deploy-staging`; `staging:seed`; Pedram's admin account and its authenticator when he says he is ready (R6d); TD-007, TD-013, TD-027 proven | Images, task revisions, seed rows on staging only |
 | **S-03 Operations** | Restore rehearsal; alarms proven and the email subscription; TD-016 and TD-037 measured; TD-045 and TD-046 fixed; the deployer's permissions narrowed; the runbook final | A temporary restored instance, then its removal (its own "go") |
 | **Walk (one, at the end)** | Pedram on staging (below) | — |
@@ -279,6 +285,9 @@ Automatic after every deploy (the workflow's smoke checks; each fails the run):
 - The page's headers: CSP with `frame-ancestors 'none'`, HSTS, `X-Robots-Tag: noindex, nofollow`;
   the API's answers carry `X-Robots-Tag` too; `robots.txt` has `Disallow: /` (Q9).
 - `files:check-worker` and `scheduler:heartbeat --show=5` as one-off tasks, each exit 0.
+- **C1 (built in S-02):** an authenticated call through CloudFront (`GET /api/v1/me` with a smoke
+  account's token, minted inside a one-off task and never printed) answers 200, and its `X-Cache`
+  header is not a hit.
 - The migrate task's exit code and its log lines.
 
 Pedram walks (once, at the end of S-03), desktop English and phone Spanish:
@@ -312,15 +321,14 @@ Pedram walks (once, at the end of S-03), desktop English and phone Spanish:
 
 ### What Pedram does himself, in order
 
-1. **Budget:** activate `Project` as a cost allocation tag (Billing → Cost allocation tags; it can be
+1. **Budget (optional, B1):** activate `Project` as a cost allocation tag (Billing → Cost allocation tags; it can be
    selected a day after the first tagged resource exists), then add a budget `prodmee-staging`, $150 a
    month, filtered on `Project=prodmee`, alerts at 50 %, 80 % and 100 % (actual) and 100 %
    (forecast). Raise or re-scope `side-projects-account-interim` ($230; this month already $205):
    staging adds ≈ $126 a month with VAT.
-2. **GitHub:** Settings → Environments → New environment `staging`; Required reviewers: yourself;
-   Deployment branches: `main` only. (The environment's variables are set in S-02 from Terraform's
-   outputs; none is secret.)
-3. Read the saved plans (S-01 report) and say **"go"**.
+2. ~~GitHub environment~~: not needed (G1): the first deploy creates it; its variables are set in
+   S-02 from Terraform's outputs (none is secret).
+3. ~~"go"~~: given 2026-11-27.
 4. After the apply (S-02): create the staging Anthropic key (Anthropic console, its own key, a monthly
    spend limit); generate an `APP_KEY` on your Mac (`cd api && php artisan key:generate --show`; it
    prints a key and changes nothing); choose the six-digit fixed code. In AWS Secrets Manager →
@@ -348,7 +356,7 @@ removal, R6d); the deploy-log entry for staging is opened PENDING (`docs/runbook
 
 ## Plan questions (for S-01)
 
-- **Q12 The image's Debian packages (TD-009).** The pinned scan (Trivy 0.76.2, HIGH and CRITICAL with
+- **Q12 The image's Debian packages (TD-009).** Ruled A (above). The pinned scan (Trivy 0.76.2, HIGH and CRITICAL with
   a fix) fails on today's image: 109 findings, all Debian packages of the base image (Kerberos
   libraries, `libgpgme`, `libzstd1`, `linux-libc-dev`), each with a fixed version in Debian. A probe
   image with `apt-get upgrade` added finds 0. A) Add `apt-get update && apt-get upgrade -y` to the
