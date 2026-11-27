@@ -23,6 +23,12 @@ return [
         'coproduction_left' => ['in_app' => true, 'email' => true],
         'coproduction_archived' => ['in_app' => true, 'email' => false],
         'coproduction_restored' => ['in_app' => true, 'email' => false],
+        // P3: the greenlight committee.
+        'greenlight_vote_needed' => ['in_app' => true, 'email' => true],
+        'greenlight_decided' => ['in_app' => true, 'email' => true],
+        'greenlight_needs_development' => ['in_app' => true, 'email' => false],
+        'greenlight_approver_named' => ['in_app' => true, 'email' => true],
+        'greenlight_committee_added' => ['in_app' => true, 'email' => true],
     ],
 
     'retention' => [

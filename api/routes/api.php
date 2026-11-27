@@ -6,6 +6,7 @@ use App\Domain\Admin\Http\Controllers\PlatformActivityController;
 use App\Domain\Admin\Http\Controllers\SecondFactorController;
 use App\Domain\Admin\Http\Controllers\UsageController as AdminUsageController;
 use App\Domain\Admin\Http\Controllers\UsersController as AdminUsersController;
+use App\Domain\Greenlight\Http\Controllers\CommitteeController;
 use App\Domain\Identity\Http\Controllers\DevicesController;
 use App\Domain\Identity\Http\Controllers\LoginController;
 use App\Domain\Identity\Http\Controllers\LogoutController;
@@ -306,6 +307,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/projects/{project}/partner-people', [PartnerPeopleController::class, 'index'])->whereUuid('project')->name('projects.partner-people.index');
         Route::post('/projects/{project}/partner-people', [PartnerPeopleController::class, 'store'])->whereUuid('project')->name('projects.partner-people.store');
         Route::delete('/projects/{project}/partner-people/{user}', [PartnerPeopleController::class, 'destroy'])->whereUuid(['project', 'user'])->name('projects.partner-people.destroy');
+    });
+
+    // P3: the greenlight committee. A pipeline is reached through {glProject} (GreenlightAccess: insiders
+    // and participants; 404 otherwise), never through the Slate's {project} binding.
+    Route::middleware('company')->name('v1.greenlight.')->prefix('greenlight')->group(function () {
+        Route::get('/committee', [CommitteeController::class, 'index'])->name('committee.index');
+        Route::post('/committee', [CommitteeController::class, 'store'])->name('committee.store');
+        Route::delete('/committee/{user}', [CommitteeController::class, 'destroy'])->whereUuid('user')->name('committee.destroy');
     });
 
     // Accepting an invitation, by its link token: no X-Company yet (tenancy.md X11).

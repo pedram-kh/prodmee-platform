@@ -82,6 +82,28 @@ export const COMPANY_EVENTS = [
   'company.storage_quota_changed',
   'project.distribution_changed',
   'project.notify_opened',
+  // P3: the greenlight committee.
+  'greenlight.started',
+  'greenlight.intake_changed',
+  'greenlight.manager_set',
+  'greenlight.approver_added',
+  'greenlight.approver_removed',
+  'greenlight.submitted',
+  'greenlight.voted',
+  'greenlight.decided',
+  'greenlight.quadrant_changed',
+  'greenlight.quadrant_document_added',
+  'greenlight.quadrant_document_removed',
+  'greenlight.checklist_changed',
+  'greenlight.sent',
+  'greenlight.needs_development',
+  'greenlight.reopened',
+  'greenlight.reconsidered',
+  'greenlight.note_added',
+  'greenlight.note_edited',
+  'greenlight.note_deleted',
+  'greenlight.committee_added',
+  'greenlight.committee_removed',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
@@ -149,5 +171,13 @@ export function activityText(e: ActivityEntryResource, t: T): string {
     // P2-03: a document's collection.
     collection:
       typeof p['collection'] === 'string' ? t(`documents.collections.${p['collection']}`) : '',
+    // P3: a greenlight stage, vote, outcome, quadrant and check-list item number; a decision's tally.
+    stage: typeof p['stage'] === 'string' ? t(`greenlight.stages.${p['stage']}`) : '',
+    value: typeof p['value'] === 'string' ? t(`greenlight.votes.${p['value']}`) : '',
+    outcome: typeof p['outcome'] === 'string' ? t(`greenlight.outcomes.${p['outcome']}`) : '',
+    quadrant: typeof p['quadrant'] === 'string' ? t(`greenlight.quadrants.${p['quadrant']}`) : '',
+    number: typeof p['item'] === 'number' ? p['item'] : 0,
+    yes: typeof p['yes'] === 'number' ? p['yes'] : 0,
+    no: typeof p['no'] === 'number' ? p['no'] : 0,
   })
 }

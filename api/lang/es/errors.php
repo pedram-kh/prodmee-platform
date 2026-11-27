@@ -53,4 +53,18 @@ return [
     'partner_already_on' => 'Esa empresa ya está invitada a este proyecto o lo coproduce.',
     'stage_conflict' => 'Alguien movió este proyecto antes que tú. Se muestra donde está ahora.',
     'option_in_use' => 'Hay proyectos que usan esta opción, así que no se puede eliminar. Ocúltala en su lugar.',
+    // P3: the greenlight committee.
+    'greenlight_exists' => 'Este proyecto ya tiene un proceso de luz verde.',
+    'greenlight_intake_incomplete' => 'Primero completa las seis respuestas obligatorias del formulario de admisión.',
+    'greenlight_approvers_missing' => 'Primero nombra al menos un aprobador para la Revisión inicial y uno para la Evaluación intuitiva.',
+    'greenlight_vote_closed' => 'Esta votación ya se cerró. El proceso se muestra como está ahora.',
+    'greenlight_quadrants_unscored' => 'Califica los cuatro cuadrantes antes de abrir la votación.',
+    'greenlight_no_votes' => 'Nadie ha votado todavía, así que la votación no se puede cerrar.',
+    'greenlight_quorum_missing' => 'Más de la mitad del comité debe votar antes de cerrar la votación.',
+    'greenlight_checklist_incomplete' => 'Primero responde los 22 puntos de la lista de documentos.',
+    'greenlight_no_committee' => 'La empresa aún no tiene comité de luz verde. Los propietarios y administradores añaden miembros en la página Equipo.',
+    'greenlight_pool_empty' => 'Es la última persona que puede votar en una etapa abierta, así que no se puede quitar.',
+    'greenlight_stage_conflict' => 'Alguien movió este proceso antes que tú. Se muestra como está ahora.',
+    'greenlight_stage_decided' => 'Esa etapa ya está decidida.',
+    'greenlight_document_limit' => 'Un cuadrante admite como máximo 20 documentos.',
 ];

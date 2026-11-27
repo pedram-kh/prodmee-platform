@@ -2498,6 +2498,250 @@
                 ]
             }
         },
+        "/greenlight/committee": {
+            "get": {
+                "operationId": "v1.greenlight.committee.index",
+                "summary": "The committee, in the order seated; and the people who may be seated (owners and admins only)",
+                "tags": [
+                    "Committee"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CommitteeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CommitteeResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "v1.greenlight.committee.store",
+                "tags": [
+                    "Committee"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CommitteeMemberRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/greenlight/committee/{user}": {
+            "delete": {
+                "operationId": "v1.greenlight.committee.destroy",
+                "tags": [
+                    "Committee"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "409": {
+                        "description": "The last person who can vote on an open stage cannot be removed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "greenlight_pool_empty"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
         "/admin/companies": {
             "get": {
                 "operationId": "v1.admin.companies.index",
@@ -3414,7 +3658,28 @@
                                 "slate.option_renamed",
                                 "slate.option_hidden",
                                 "slate.option_shown",
-                                "slate.option_deleted"
+                                "slate.option_deleted",
+                                "greenlight.started",
+                                "greenlight.intake_changed",
+                                "greenlight.manager_set",
+                                "greenlight.approver_added",
+                                "greenlight.approver_removed",
+                                "greenlight.submitted",
+                                "greenlight.voted",
+                                "greenlight.decided",
+                                "greenlight.quadrant_changed",
+                                "greenlight.quadrant_document_added",
+                                "greenlight.quadrant_document_removed",
+                                "greenlight.checklist_changed",
+                                "greenlight.sent",
+                                "greenlight.needs_development",
+                                "greenlight.reopened",
+                                "greenlight.reconsidered",
+                                "greenlight.note_added",
+                                "greenlight.note_edited",
+                                "greenlight.note_deleted",
+                                "greenlight.committee_added",
+                                "greenlight.committee_removed"
                             ]
                         }
                     },
@@ -23749,6 +24014,92 @@
                 ],
                 "title": "CommentResource"
             },
+            "CommitteeMemberRequest": {
+                "type": "object",
+                "description": "A person to seat on the greenlight committee (P3): an active owner, admin or member of the company.",
+                "properties": {
+                    "userId": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "userId"
+                ],
+                "title": "CommitteeMemberRequest"
+            },
+            "CommitteeResource": {
+                "type": "object",
+                "properties": {
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "counts": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "counts"
+                            ]
+                        }
+                    },
+                    "candidates": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "counts": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "counts"
+                            ]
+                        }
+                    },
+                    "can": {
+                        "type": "object",
+                        "properties": {
+                            "manage": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "manage"
+                        ]
+                    }
+                },
+                "required": [
+                    "members",
+                    "candidates",
+                    "can"
+                ],
+                "title": "CommitteeResource"
+            },
             "CompanyLogoUploadRequest": {
                 "type": "object",
                 "description": "Asking to upload a company logo: JPEG, PNG or WebP, up to 2 MB (D6, P4 = A).",
@@ -27735,7 +28086,12 @@
                                         "coproduction_removed",
                                         "coproduction_left",
                                         "coproduction_archived",
-                                        "coproduction_restored"
+                                        "coproduction_restored",
+                                        "greenlight_vote_needed",
+                                        "greenlight_decided",
+                                        "greenlight_needs_development",
+                                        "greenlight_approver_named",
+                                        "greenlight_committee_added"
                                     ]
                                 },
                                 "inApp": {

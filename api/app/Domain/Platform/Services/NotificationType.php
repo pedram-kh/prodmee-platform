@@ -29,6 +29,13 @@ enum NotificationType: string
     case CoproductionLeft = 'coproduction_left';
     case CoproductionArchived = 'coproduction_archived';
     case CoproductionRestored = 'coproduction_restored';
+    // P3 (P11 = A): the greenlight committee. `project` is the project's id (no title is stored), as
+    // for added_to_project; `stage` and `outcome` are codes.
+    case GreenlightVoteNeeded = 'greenlight_vote_needed';
+    case GreenlightDecided = 'greenlight_decided';
+    case GreenlightNeedsDevelopment = 'greenlight_needs_development';
+    case GreenlightApproverNamed = 'greenlight_approver_named';
+    case GreenlightCommitteeAdded = 'greenlight_committee_added';
 
     /** @return array<string, list<string>|'uuid'> data key => allowed values, or 'uuid' for an id */
     public function data(): array
@@ -40,6 +47,10 @@ enum NotificationType: string
             self::AddedToProject => ['project' => 'uuid'],
             self::CoproductionAccepted, self::CoproductionDeclined, self::CoproductionLeft,
             self::CoproductionInvited, self::CoproductionRemoved, self::CoproductionArchived, self::CoproductionRestored => ['project' => 'uuid', 'company' => 'uuid'],
+            self::GreenlightVoteNeeded => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck', 'quadrant', 'committee']],
+            self::GreenlightDecided => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck', 'quadrant', 'committee'], 'outcome' => ['greenlit', 'passed']],
+            self::GreenlightNeedsDevelopment => ['project' => 'uuid'],
+            self::GreenlightApproverNamed => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck']],
             default => [],
         };
     }

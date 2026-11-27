@@ -116,8 +116,34 @@ enum ActivityEvent: string
     case SlateOptionHidden = 'slate.option_hidden';
     case SlateOptionShown = 'slate.option_shown';
     case SlateOptionDeleted = 'slate.option_deleted';
+    // P3: the greenlight committee (subject the project; the committee's rows: the person). Codes,
+    // counts and ids only; never an intake answer, a note or a vote's reason.
+    case GreenlightStarted = 'greenlight.started';
+    case GreenlightIntakeChanged = 'greenlight.intake_changed';
+    case GreenlightManagerSet = 'greenlight.manager_set';
+    case GreenlightApproverAdded = 'greenlight.approver_added';
+    case GreenlightApproverRemoved = 'greenlight.approver_removed';
+    case GreenlightSubmitted = 'greenlight.submitted';
+    case GreenlightVoted = 'greenlight.voted';
+    case GreenlightDecided = 'greenlight.decided';
+    case GreenlightQuadrantChanged = 'greenlight.quadrant_changed';
+    case GreenlightQuadrantDocumentAdded = 'greenlight.quadrant_document_added';
+    case GreenlightQuadrantDocumentRemoved = 'greenlight.quadrant_document_removed';
+    case GreenlightChecklistChanged = 'greenlight.checklist_changed';
+    case GreenlightSent = 'greenlight.sent';
+    case GreenlightNeedsDevelopment = 'greenlight.needs_development';
+    case GreenlightReopened = 'greenlight.reopened';
+    case GreenlightReconsidered = 'greenlight.reconsidered';
+    case GreenlightNoteAdded = 'greenlight.note_added';
+    case GreenlightNoteEdited = 'greenlight.note_edited';
+    case GreenlightNoteDeleted = 'greenlight.note_deleted';
+    case GreenlightCommitteeAdded = 'greenlight.committee_added';
+    case GreenlightCommitteeRemoved = 'greenlight.committee_removed';
 
     private const ROLES = 'enum:owner,admin,member,external';
+
+    /** The greenlight's voting stages (P3). */
+    private const GREENLIGHT_VOTING = 'enum:initial,gutcheck,quadrant,committee';
 
     /** A project document's collection (P2-03; P2-05 the depth collections). */
     private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts,dailies,shooting_plans,post,delivery,greenlight';
@@ -184,9 +210,30 @@ enum ActivityEvent: string
             self::ProjectPreproChanged => ['list' => 'enum:cast,crew,locations,equipment', 'change' => 'enum:added,updated,removed'],
             self::ProjectShortlistChanged => ['category' => 'enum:director,cast,producer', 'change' => 'enum:added,updated,status,removed'],
             self::ProjectChecklistChanged => ['item' => self::slateEnum('checklist'), 'done' => 'bool'],
+            self::GreenlightIntakeChanged => ['fields' => self::greenlightIntakeFields()],
+            self::GreenlightApproverAdded, self::GreenlightApproverRemoved => ['stage' => 'enum:initial,gutcheck', 'person' => 'uuid'],
+            self::GreenlightVoted => ['stage' => self::GREENLIGHT_VOTING, 'round' => 'int', 'value' => 'enum:yes,no,abstain'],
+            self::GreenlightDecided => ['stage' => self::GREENLIGHT_VOTING, 'round' => 'int', 'outcome' => 'enum:approved,greenlit,passed', 'yes' => 'int', 'no' => 'int', 'abstain' => 'int', 'closed_early' => 'bool'],
+            self::GreenlightQuadrantChanged, self::GreenlightQuadrantDocumentAdded, self::GreenlightQuadrantDocumentRemoved => ['quadrant' => 'enum:creative,finance,production,business'],
+            self::GreenlightChecklistChanged => ['item' => 'int'],
+            self::GreenlightReopened => ['round' => 'int'],
+            self::GreenlightReconsidered => ['stage' => self::GREENLIGHT_VOTING, 'round' => 'int'],
+            self::GreenlightCommitteeAdded, self::GreenlightCommitteeRemoved => ['person' => 'uuid'],
             self::SlateOptionCreated, self::SlateOptionRenamed, self::SlateOptionHidden, self::SlateOptionShown, self::SlateOptionDeleted => ['kind' => 'enum:format,genre'],
             default => [],
         };
+    }
+
+    /** The intake form's keys and the documents-provided list, as a list rule (P3). */
+    private static function greenlightIntakeFields(): string
+    {
+        $intake = config('prodmee.greenlight.intake');
+        $keys = [];
+        foreach (['business', 'business_text', 'finance', 'finance_text'] as $group) {
+            $keys = [...$keys, ...(is_array($intake) && is_array($intake[$group] ?? null) ? $intake[$group] : [])];
+        }
+
+        return 'list:'.implode(',', [...array_filter($keys, 'is_string'), 'documents_provided']);
     }
 
     /** A Slate list from config/prodmee/slate.php as an enum rule (stages, or the checklist's item keys). */

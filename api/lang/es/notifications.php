@@ -20,6 +20,11 @@ return [
         'coproduction_left' => ['subject' => ':company dejó una coproducción', 'line' => ':actor de :company terminó su coproducción de tu proyecto.'],
         'coproduction_archived' => ['subject' => ':company archivó un proyecto compartido', 'line' => ':actor de :company archivó un proyecto que comparte contigo. Puedes seguir leyéndolo.'],
         'coproduction_restored' => ['subject' => ':company restauró un proyecto compartido', 'line' => ':actor de :company restauró un proyecto que comparte contigo.'],
+        'greenlight_vote_needed' => ['subject' => 'Se necesita tu voto en la luz verde de :company', 'line' => 'Un proyecto en la luz verde de :company espera tu voto. Abre Prodmee para verlo.'],
+        'greenlight_decided' => ['subject' => 'Una decisión de luz verde en :company', 'line' => 'Se decidió un proyecto en la luz verde de :company. Abre Prodmee para ver el resultado.'],
+        'greenlight_needs_development' => ['subject' => 'Un proyecto en la luz verde de :company necesita desarrollo', 'line' => ':actor marcó que un proyecto en la luz verde de :company necesita desarrollo antes del comité. Abre Prodmee para ver la nota.'],
+        'greenlight_approver_named' => ['subject' => ':actor te nombró aprobador de luz verde en :company', 'line' => ':actor te nombró aprobador de un proyecto en la luz verde de :company. Se te pedirá votar cuando se abra su etapa.'],
+        'greenlight_committee_added' => ['subject' => 'Estás en el comité de luz verde de :company', 'line' => ':actor te añadió al comité de luz verde de :company. Votarás en el análisis de cuatro cuadrantes y en la votación del comité.'],
         'sicala_usage_warning' => ['subject' => ':company ha usado el 80 % de su presupuesto de Sícala', 'line' => ':company ha usado el 80 % del presupuesto de Sícala de este mes. Los propietarios y administradores pueden ver el uso y cambiar el límite en Ajustes → Sícala.'],
     ],
 ];

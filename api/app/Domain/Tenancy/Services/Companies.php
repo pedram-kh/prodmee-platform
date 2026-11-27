@@ -203,6 +203,24 @@ final class Companies
     }
 
     /**
+     * The current company's active owners, admins and members, oldest first (P3: who may sit on the
+     * greenlight committee or be named an approver; externals never).
+     *
+     * @return list<string> user ids
+     */
+    public function activeInternalIds(): array
+    {
+        /** @var list<string> $ids */
+        $ids = Membership::query()
+            ->whereIn('role', ['owner', 'admin', 'member'])
+            ->where('status', 'active')
+            ->orderBy('created_at')
+            ->pluck('user_id')->all();
+
+        return $ids;
+    }
+
+    /**
      * The current company's active owners and admins (P1-06: who is warned about Sícala usage).
      *
      * @return list<string> user ids

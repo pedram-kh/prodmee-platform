@@ -48,6 +48,7 @@ return [
 
     'date_format' => 'El campo :attribute debe tener el formato :format.',
     'attributes' => [
+        'userId' => 'persona',
         'group' => 'grupo',
         'parts' => 'partes',
         'parts.*.partNumber' => 'número de parte',

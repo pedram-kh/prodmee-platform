@@ -348,7 +348,12 @@
       "coproduction_removed": "{company} ended a co-production with your company",
       "coproduction_left": "{company} left a co-production of your project",
       "coproduction_archived": "{company} archived a project it shares with you",
-      "coproduction_restored": "{company} restored a project it shares with you"
+      "coproduction_restored": "{company} restored a project it shares with you",
+      "greenlight_vote_needed": "Your vote is needed on a project in {company}'s greenlight",
+      "greenlight_decided": "A project in {company}'s greenlight has been decided",
+      "greenlight_needs_development": "{actor} marked a project in {company}'s greenlight as needing development",
+      "greenlight_approver_named": "{actor} named you a greenlight approver in {company}",
+      "greenlight_committee_added": "{actor} added you to {company}'s greenlight committee"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -376,7 +381,12 @@
       "coproduction_removed": "A company ends a co-production with yours",
       "coproduction_left": "A partner company leaves a co-production",
       "coproduction_archived": "A shared project is archived",
-      "coproduction_restored": "A shared project is restored"
+      "coproduction_restored": "A shared project is restored",
+      "greenlight_vote_needed": "A greenlight vote waits for me",
+      "greenlight_decided": "A greenlight stage is decided",
+      "greenlight_needs_development": "A greenlight project needs development",
+      "greenlight_approver_named": "Someone names me a greenlight approver",
+      "greenlight_committee_added": "Someone puts me on the greenlight committee"
     }
   },
   "activity": {
@@ -518,6 +528,29 @@
         "updated": "{actor} changed the showcase {subject}",
         "regenerated": "{actor} made a new link for the showcase {subject}",
         "deleted": "{actor} deleted the showcase {subject}"
+      },
+      "greenlight": {
+        "started": "{actor} started the greenlight pipeline of {subject}",
+        "intake_changed": "{actor} changed the greenlight intake form of {subject}",
+        "manager_set": "{actor} set the greenlight manager of {subject}",
+        "approver_added": "{actor} named {person} an approver of {stage} for {subject}",
+        "approver_removed": "{actor} removed {person} as an approver of {stage} for {subject}",
+        "submitted": "{actor} sent {subject} to Initial review",
+        "voted": "{actor} voted {value} at {stage} on {subject}",
+        "decided": "{stage} decided on {subject}: {outcome} ({yes}–{no})",
+        "quadrant_changed": "{actor} updated the {quadrant} quadrant of {subject}",
+        "quadrant_document_added": "{actor} attached a document to the {quadrant} quadrant of {subject}",
+        "quadrant_document_removed": "{actor} removed a document from the {quadrant} quadrant of {subject}",
+        "checklist_changed": "{actor} updated item {number} of the greenlight check-list of {subject}",
+        "sent": "{actor} sent {subject} to the greenlight committee",
+        "needs_development": "{actor} marked {subject} as needing development",
+        "reopened": "{actor} reopened the committee vote on {subject}",
+        "reconsidered": "{actor} reconsidered {subject} at {stage}",
+        "note_added": "{actor} added a greenlight note on {subject}",
+        "note_edited": "{actor} edited a greenlight note on {subject}",
+        "note_deleted": "{actor} removed a greenlight note on {subject}",
+        "committee_added": "{actor} added {subject} to the greenlight committee",
+        "committee_removed": "{actor} removed {subject} from the greenlight committee"
       }
     },
     "eventNames": {
@@ -618,6 +651,29 @@
         "updated": "Showcase changed",
         "regenerated": "Showcase link replaced",
         "deleted": "Showcase deleted"
+      },
+      "greenlight": {
+        "started": "Greenlight started",
+        "intake_changed": "Greenlight intake changed",
+        "manager_set": "Greenlight manager set",
+        "approver_added": "Approver named",
+        "approver_removed": "Approver removed",
+        "submitted": "Sent to Initial review",
+        "voted": "Greenlight vote",
+        "decided": "Greenlight stage decided",
+        "quadrant_changed": "Quadrant updated",
+        "quadrant_document_added": "Quadrant document attached",
+        "quadrant_document_removed": "Quadrant document removed",
+        "checklist_changed": "Greenlight check-list changed",
+        "sent": "Sent to the committee",
+        "needs_development": "Needs development",
+        "reopened": "Committee vote reopened",
+        "reconsidered": "Reconsidered",
+        "note_added": "Greenlight note added",
+        "note_edited": "Greenlight note edited",
+        "note_deleted": "Greenlight note removed",
+        "committee_added": "Added to the committee",
+        "committee_removed": "Removed from the committee"
       }
     },
     "tools": {
@@ -1544,7 +1600,8 @@
       "dailies": "Daily reports",
       "shooting_plans": "Shooting plans",
       "post": "Post-production",
-      "delivery": "Delivery"
+      "delivery": "Delivery",
+      "greenlight": "Greenlight"
     },
     "empty": {
       "pitch_deck": "No pitch deck yet. PDF works best; Keynote files are stored but not read by Sícala.",
@@ -1955,5 +2012,41 @@
     "nothingSent": "The draft opens in your own mail program, with the addresses in BCC. Prodmee sends nothing.",
     "subject": "{title}: news from the production",
     "body": "Hello,\n\nNews about {title}:\n\n"
+  },
+  "greenlight": {
+    "stages": {
+      "submission": "Submission and intake",
+      "initial": "Initial review",
+      "gutcheck": "Gut-check and sign-off",
+      "quadrant": "Four-quadrant analysis",
+      "ready": "Ready for greenlight",
+      "committee": "Greenlight committee"
+    },
+    "statuses": {
+      "open": "In progress",
+      "greenlit": "Greenlit",
+      "passed": "Not approved"
+    },
+    "votes": {
+      "yes": "Yes",
+      "no": "No",
+      "abstain": "Abstain"
+    },
+    "outcomes": {
+      "approved": "approved",
+      "greenlit": "greenlit",
+      "passed": "not approved"
+    },
+    "quadrants": {
+      "creative": "Creative",
+      "finance": "Finance / ROI",
+      "production": "Production",
+      "business": "Business affairs / Legal"
+    },
+    "scores": {
+      "strong": "Strong",
+      "ok": "OK",
+      "weak": "Weak"
+    }
   }
 }

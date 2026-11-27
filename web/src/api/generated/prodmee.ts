@@ -373,6 +373,37 @@ export interface CommentResource {
   canDelete: boolean
 }
 
+/**
+ * A person to seat on the greenlight committee (P3): an active owner, admin or member of the company.
+ */
+export interface CommitteeMemberRequest {
+  userId: string
+}
+
+export type CommitteeResourceMembersItem = {
+  /** @nullable */
+  id: string | null
+  name: string
+  counts: boolean
+}
+
+export type CommitteeResourceCandidatesItem = {
+  /** @nullable */
+  id: string | null
+  name: string
+  counts: boolean
+}
+
+export type CommitteeResourceCan = {
+  manage: boolean
+}
+
+export interface CommitteeResource {
+  members: CommitteeResourceMembersItem[]
+  candidates: CommitteeResourceCandidatesItem[]
+  can: CommitteeResourceCan
+}
+
 export type CompanyLogoUploadRequestContentType =
   (typeof CompanyLogoUploadRequestContentType)[keyof typeof CompanyLogoUploadRequestContentType]
 
@@ -645,6 +676,7 @@ export const DocumentConfirmRequestCollection = {
   shooting_plans: 'shooting_plans',
   post: 'post',
   delivery: 'delivery',
+  greenlight: 'greenlight',
 } as const
 
 /**
@@ -806,6 +838,7 @@ export const DocumentUploadRequestCollection = {
   shooting_plans: 'shooting_plans',
   post: 'post',
   delivery: 'delivery',
+  greenlight: 'greenlight',
 } as const
 
 /**
@@ -2368,6 +2401,11 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   coproduction_left: 'coproduction_left',
   coproduction_archived: 'coproduction_archived',
   coproduction_restored: 'coproduction_restored',
+  greenlight_vote_needed: 'greenlight_vote_needed',
+  greenlight_decided: 'greenlight_decided',
+  greenlight_needs_development: 'greenlight_needs_development',
+  greenlight_approver_named: 'greenlight_approver_named',
+  greenlight_committee_added: 'greenlight_committee_added',
 } as const
 
 export type UpdateNotificationPreferencesRequestPreferencesItem = {
@@ -4130,6 +4168,95 @@ export type V1CompanySicalaFilesState404 = {
   error: V1CompanySicalaFilesState404Error
 }
 
+export type V1GreenlightCommitteeIndex200 = {
+  data: CommitteeResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightCommitteeIndex403ErrorCode =
+  (typeof V1GreenlightCommitteeIndex403ErrorCode)[keyof typeof V1GreenlightCommitteeIndex403ErrorCode]
+
+export const V1GreenlightCommitteeIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightCommitteeIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightCommitteeIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightCommitteeIndex403 = {
+  error: V1GreenlightCommitteeIndex403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightCommitteeStore403ErrorCode =
+  (typeof V1GreenlightCommitteeStore403ErrorCode)[keyof typeof V1GreenlightCommitteeStore403ErrorCode]
+
+export const V1GreenlightCommitteeStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightCommitteeStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightCommitteeStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightCommitteeStore403 = {
+  error: V1GreenlightCommitteeStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightCommitteeDestroy403ErrorCode =
+  (typeof V1GreenlightCommitteeDestroy403ErrorCode)[keyof typeof V1GreenlightCommitteeDestroy403ErrorCode]
+
+export const V1GreenlightCommitteeDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightCommitteeDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightCommitteeDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightCommitteeDestroy403 = {
+  error: V1GreenlightCommitteeDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightCommitteeDestroy409ErrorCode =
+  (typeof V1GreenlightCommitteeDestroy409ErrorCode)[keyof typeof V1GreenlightCommitteeDestroy409ErrorCode]
+
+export const V1GreenlightCommitteeDestroy409ErrorCode = {
+  greenlight_pool_empty: 'greenlight_pool_empty',
+} as const
+
+export type V1GreenlightCommitteeDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightCommitteeDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightCommitteeDestroy409 = {
+  error: V1GreenlightCommitteeDestroy409Error
+}
+
 export type V1AdminCompaniesIndexParams = {
   /**
    * @maxLength 120
@@ -4441,6 +4568,27 @@ export const V1CompanyActivityEvent = {
   slateoption_hidden: 'slate.option_hidden',
   slateoption_shown: 'slate.option_shown',
   slateoption_deleted: 'slate.option_deleted',
+  greenlightstarted: 'greenlight.started',
+  greenlightintake_changed: 'greenlight.intake_changed',
+  greenlightmanager_set: 'greenlight.manager_set',
+  greenlightapprover_added: 'greenlight.approver_added',
+  greenlightapprover_removed: 'greenlight.approver_removed',
+  greenlightsubmitted: 'greenlight.submitted',
+  greenlightvoted: 'greenlight.voted',
+  greenlightdecided: 'greenlight.decided',
+  greenlightquadrant_changed: 'greenlight.quadrant_changed',
+  greenlightquadrant_document_added: 'greenlight.quadrant_document_added',
+  greenlightquadrant_document_removed: 'greenlight.quadrant_document_removed',
+  greenlightchecklist_changed: 'greenlight.checklist_changed',
+  greenlightsent: 'greenlight.sent',
+  greenlightneeds_development: 'greenlight.needs_development',
+  greenlightreopened: 'greenlight.reopened',
+  greenlightreconsidered: 'greenlight.reconsidered',
+  greenlightnote_added: 'greenlight.note_added',
+  greenlightnote_edited: 'greenlight.note_edited',
+  greenlightnote_deleted: 'greenlight.note_deleted',
+  greenlightcommittee_added: 'greenlight.committee_added',
+  greenlightcommittee_removed: 'greenlight.committee_removed',
 } as const
 
 export type V1CompanyActivity200Meta = {
@@ -7871,6 +8019,7 @@ export const V1ProjectsDocumentsIndexSection = {
   production: 'production',
   post: 'post',
   delivery: 'delivery',
+  greenlight: 'greenlight',
 } as const
 
 export type V1ProjectsDocumentsIndex200MetaCollectionsItem = {
@@ -12707,6 +12856,167 @@ export const v1CompanySicalaFilesState = async (
       method: 'GET',
     },
   )
+}
+
+export type v1GreenlightCommitteeIndexResponse200 = {
+  data: V1GreenlightCommitteeIndex200
+  status: 200
+}
+
+export type v1GreenlightCommitteeIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightCommitteeIndexResponse403 = {
+  data: V1GreenlightCommitteeIndex403
+  status: 403
+}
+
+export type v1GreenlightCommitteeIndexResponseSuccess = v1GreenlightCommitteeIndexResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightCommitteeIndexResponseError = (
+  v1GreenlightCommitteeIndexResponse401 | v1GreenlightCommitteeIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightCommitteeIndexResponse =
+  v1GreenlightCommitteeIndexResponseSuccess | v1GreenlightCommitteeIndexResponseError
+
+export const getV1GreenlightCommitteeIndexUrl = () => {
+  return `/api/v1/greenlight/committee`
+}
+
+/**
+ * @summary The committee, in the order seated; and the people who may be seated (owners and admins only)
+ */
+export const v1GreenlightCommitteeIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightCommitteeIndexResponse> => {
+  return apiFetch<v1GreenlightCommitteeIndexResponse>(getV1GreenlightCommitteeIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1GreenlightCommitteeStoreResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1GreenlightCommitteeStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightCommitteeStoreResponse403 = {
+  data: V1GreenlightCommitteeStore403
+  status: 403
+}
+
+export type v1GreenlightCommitteeStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightCommitteeStoreResponseSuccess = v1GreenlightCommitteeStoreResponse204 & {
+  headers: Headers
+}
+export type v1GreenlightCommitteeStoreResponseError = (
+  | v1GreenlightCommitteeStoreResponse401
+  | v1GreenlightCommitteeStoreResponse403
+  | v1GreenlightCommitteeStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightCommitteeStoreResponse =
+  v1GreenlightCommitteeStoreResponseSuccess | v1GreenlightCommitteeStoreResponseError
+
+export const getV1GreenlightCommitteeStoreUrl = () => {
+  return `/api/v1/greenlight/committee`
+}
+
+export const v1GreenlightCommitteeStore = async (
+  committeeMemberRequest: CommitteeMemberRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightCommitteeStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightCommitteeStoreResponse>(getV1GreenlightCommitteeStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(committeeMemberRequest),
+  })
+}
+
+export type v1GreenlightCommitteeDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1GreenlightCommitteeDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightCommitteeDestroyResponse403 = {
+  data: V1GreenlightCommitteeDestroy403
+  status: 403
+}
+
+export type v1GreenlightCommitteeDestroyResponse409 = {
+  data: V1GreenlightCommitteeDestroy409
+  status: 409
+}
+
+export type v1GreenlightCommitteeDestroyResponseSuccess =
+  v1GreenlightCommitteeDestroyResponse204 & {
+    headers: Headers
+  }
+export type v1GreenlightCommitteeDestroyResponseError = (
+  | v1GreenlightCommitteeDestroyResponse401
+  | v1GreenlightCommitteeDestroyResponse403
+  | v1GreenlightCommitteeDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightCommitteeDestroyResponse =
+  v1GreenlightCommitteeDestroyResponseSuccess | v1GreenlightCommitteeDestroyResponseError
+
+export const getV1GreenlightCommitteeDestroyUrl = (user: string) => {
+  return `/api/v1/greenlight/committee/${user}`
+}
+
+export const v1GreenlightCommitteeDestroy = async (
+  user: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightCommitteeDestroyResponse> => {
+  return apiFetch<v1GreenlightCommitteeDestroyResponse>(getV1GreenlightCommitteeDestroyUrl(user), {
+    ...options,
+    method: 'DELETE',
+  })
 }
 
 export type v1AdminCompaniesIndexResponse200 = {

@@ -53,4 +53,18 @@ return [
     'partner_already_on' => 'That company is already invited to, or co-producing, this project.',
     'stage_conflict' => 'Someone moved this project before you. It is shown where it is now.',
     'option_in_use' => 'Projects use this option, so it cannot be deleted. Hide it instead.',
+    // P3: the greenlight committee.
+    'greenlight_exists' => 'This project already has a greenlight pipeline.',
+    'greenlight_intake_incomplete' => 'Fill in the six required answers of the intake form first.',
+    'greenlight_approvers_missing' => 'Name at least one approver for Initial review and one for Gut-check first.',
+    'greenlight_vote_closed' => 'This vote has closed. The pipeline is shown as it is now.',
+    'greenlight_quadrants_unscored' => 'Score all four quadrants before the vote opens.',
+    'greenlight_no_votes' => 'Nobody has voted yet, so the vote cannot be closed.',
+    'greenlight_quorum_missing' => 'More than half of the committee must vote before the vote can be closed.',
+    'greenlight_checklist_incomplete' => 'Answer all 22 check-list items first.',
+    'greenlight_no_committee' => 'The company has no greenlight committee yet. Owners and admins add members on the Team page.',
+    'greenlight_pool_empty' => 'This is the last person who can vote on an open stage, so they cannot be removed.',
+    'greenlight_stage_conflict' => 'Someone moved this pipeline before you. It is shown as it is now.',
+    'greenlight_stage_decided' => 'That stage has already been decided.',
+    'greenlight_document_limit' => 'A quadrant holds at most 20 documents.',
 ];

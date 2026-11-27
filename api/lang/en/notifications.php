@@ -20,6 +20,11 @@ return [
         'coproduction_left' => ['subject' => ':company left a co-production', 'line' => ':actor of :company ended its co-production of your project.'],
         'coproduction_archived' => ['subject' => ':company archived a shared project', 'line' => ':actor of :company archived a project it shares with you. You can still read it.'],
         'coproduction_restored' => ['subject' => ':company restored a shared project', 'line' => ':actor of :company restored a project it shares with you.'],
+        'greenlight_vote_needed' => ['subject' => 'Your vote is needed in :company\'s greenlight', 'line' => 'A project in :company\'s greenlight is waiting for your vote. Open Prodmee to see it.'],
+        'greenlight_decided' => ['subject' => 'A greenlight decision in :company', 'line' => 'A project in :company\'s greenlight has been decided. Open Prodmee to see the result.'],
+        'greenlight_needs_development' => ['subject' => 'A project in :company\'s greenlight needs development', 'line' => ':actor marked a project in :company\'s greenlight as needing development before the committee. Open Prodmee to see the note.'],
+        'greenlight_approver_named' => ['subject' => ':actor named you a greenlight approver in :company', 'line' => ':actor named you an approver of a project in :company\'s greenlight. You will be asked to vote when its stage opens.'],
+        'greenlight_committee_added' => ['subject' => 'You are on :company\'s greenlight committee', 'line' => ':actor added you to :company\'s greenlight committee. You will vote at the four-quadrant analysis and the committee vote.'],
         'sicala_usage_warning' => ['subject' => ':company has used 80% of its Sícala budget', 'line' => ':company has used 80% of this month\'s Sícala budget. Owners and admins can see the usage and change the cap in Settings → Sícala.'],
     ],
 ];

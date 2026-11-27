@@ -348,7 +348,12 @@
       "coproduction_removed": "{company} terminó una coproducción con tu empresa",
       "coproduction_left": "{company} dejó una coproducción de tu proyecto",
       "coproduction_archived": "{company} archivó un proyecto que comparte contigo",
-      "coproduction_restored": "{company} restauró un proyecto que comparte contigo"
+      "coproduction_restored": "{company} restauró un proyecto que comparte contigo",
+      "greenlight_vote_needed": "Se necesita tu voto en un proyecto de la luz verde de {company}",
+      "greenlight_decided": "Se decidió un proyecto de la luz verde de {company}",
+      "greenlight_needs_development": "{actor} marcó que un proyecto de la luz verde de {company} necesita desarrollo",
+      "greenlight_approver_named": "{actor} te nombró aprobador de luz verde en {company}",
+      "greenlight_committee_added": "{actor} te añadió al comité de luz verde de {company}"
     },
     "unreadLabel": "Notificaciones sin leer:"
   },
@@ -376,7 +381,12 @@
       "coproduction_removed": "Una empresa termina una coproducción con la tuya",
       "coproduction_left": "Una empresa socia deja una coproducción",
       "coproduction_archived": "Se archiva un proyecto compartido",
-      "coproduction_restored": "Se restaura un proyecto compartido"
+      "coproduction_restored": "Se restaura un proyecto compartido",
+      "greenlight_vote_needed": "Un voto de luz verde me espera",
+      "greenlight_decided": "Se decide una etapa de luz verde",
+      "greenlight_needs_development": "Un proyecto de luz verde necesita desarrollo",
+      "greenlight_approver_named": "Alguien me nombra aprobador de luz verde",
+      "greenlight_committee_added": "Alguien me pone en el comité de luz verde"
     }
   },
   "activity": {
@@ -518,6 +528,29 @@
         "updated": "{actor} cambió el showcase {subject}",
         "regenerated": "{actor} creó un enlace nuevo para el showcase {subject}",
         "deleted": "{actor} eliminó el showcase {subject}"
+      },
+      "greenlight": {
+        "started": "{actor} inició el proceso de luz verde de {subject}",
+        "intake_changed": "{actor} cambió el formulario de admisión de luz verde de {subject}",
+        "manager_set": "{actor} definió quién gestiona la luz verde de {subject}",
+        "approver_added": "{actor} nombró a {person} aprobador de {stage} para {subject}",
+        "approver_removed": "{actor} quitó a {person} como aprobador de {stage} para {subject}",
+        "submitted": "{actor} envió {subject} a la Revisión inicial",
+        "voted": "{actor} votó {value} en {stage} sobre {subject}",
+        "decided": "{stage} decidida sobre {subject}: {outcome} ({yes}–{no})",
+        "quadrant_changed": "{actor} actualizó el cuadrante {quadrant} de {subject}",
+        "quadrant_document_added": "{actor} adjuntó un documento al cuadrante {quadrant} de {subject}",
+        "quadrant_document_removed": "{actor} quitó un documento del cuadrante {quadrant} de {subject}",
+        "checklist_changed": "{actor} actualizó el punto {number} de la lista de documentos de luz verde de {subject}",
+        "sent": "{actor} envió {subject} al comité de luz verde",
+        "needs_development": "{actor} marcó que {subject} necesita desarrollo",
+        "reopened": "{actor} reabrió la votación del comité sobre {subject}",
+        "reconsidered": "{actor} reconsideró {subject} en {stage}",
+        "note_added": "{actor} añadió una nota de luz verde en {subject}",
+        "note_edited": "{actor} editó una nota de luz verde en {subject}",
+        "note_deleted": "{actor} quitó una nota de luz verde en {subject}",
+        "committee_added": "{actor} añadió a {subject} al comité de luz verde",
+        "committee_removed": "{actor} quitó a {subject} del comité de luz verde"
       }
     },
     "eventNames": {
@@ -618,6 +651,29 @@
         "updated": "Showcase cambiado",
         "regenerated": "Enlace del showcase reemplazado",
         "deleted": "Showcase eliminado"
+      },
+      "greenlight": {
+        "started": "Luz verde iniciada",
+        "intake_changed": "Admisión de luz verde cambiada",
+        "manager_set": "Responsable de luz verde definido",
+        "approver_added": "Aprobador nombrado",
+        "approver_removed": "Aprobador quitado",
+        "submitted": "Enviado a Revisión inicial",
+        "voted": "Voto de luz verde",
+        "decided": "Etapa de luz verde decidida",
+        "quadrant_changed": "Cuadrante actualizado",
+        "quadrant_document_added": "Documento de cuadrante adjuntado",
+        "quadrant_document_removed": "Documento de cuadrante quitado",
+        "checklist_changed": "Lista de luz verde cambiada",
+        "sent": "Enviado al comité",
+        "needs_development": "Necesita desarrollo",
+        "reopened": "Votación del comité reabierta",
+        "reconsidered": "Reconsiderado",
+        "note_added": "Nota de luz verde añadida",
+        "note_edited": "Nota de luz verde editada",
+        "note_deleted": "Nota de luz verde quitada",
+        "committee_added": "Añadido al comité",
+        "committee_removed": "Quitado del comité"
       }
     },
     "tools": {
@@ -1544,7 +1600,8 @@
       "dailies": "Partes diarios",
       "shooting_plans": "Planes de rodaje",
       "post": "Postproducción",
-      "delivery": "Entrega"
+      "delivery": "Entrega",
+      "greenlight": "Luz verde"
     },
     "empty": {
       "pitch_deck": "Aún no hay dossier. Mejor en PDF; los archivos de Keynote se guardan, pero Sícala no los lee.",
@@ -1955,5 +2012,41 @@
     "nothingSent": "El borrador se abre en tu propio programa de correo, con las direcciones en CCO. Prodmee no envía nada.",
     "subject": "{title}: novedades de la producción",
     "body": "Hola:\n\nNovedades sobre {title}:\n\n"
+  },
+  "greenlight": {
+    "stages": {
+      "submission": "Presentación y admisión",
+      "initial": "Revisión inicial",
+      "gutcheck": "Evaluación intuitiva y visto bueno",
+      "quadrant": "Análisis de cuatro cuadrantes",
+      "ready": "Listo para luz verde",
+      "committee": "Comité de luz verde"
+    },
+    "statuses": {
+      "open": "En curso",
+      "greenlit": "Luz verde",
+      "passed": "No aprobado"
+    },
+    "votes": {
+      "yes": "Sí",
+      "no": "No",
+      "abstain": "Abstención"
+    },
+    "outcomes": {
+      "approved": "aprobado",
+      "greenlit": "luz verde",
+      "passed": "no aprobado"
+    },
+    "quadrants": {
+      "creative": "Creativo",
+      "finance": "Finanzas / retorno",
+      "production": "Producción",
+      "business": "Asuntos comerciales / legal"
+    },
+    "scores": {
+      "strong": "Fuerte",
+      "ok": "Correcto",
+      "weak": "Débil"
+    }
   }
 }

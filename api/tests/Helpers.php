@@ -5,6 +5,7 @@
 | inside their company, through the same creating hook as production code.
 */
 
+use App\Domain\Greenlight\Models\CommitteeMember;
 use App\Domain\Identity\Models\PersonalAccessToken;
 use App\Domain\Identity\Models\SecondFactor;
 use App\Domain\Identity\Models\User;
@@ -493,4 +494,17 @@ function chatUpload(array $h, string $conversation, string $bytes, string $type 
     Pest\Laravel\postJson("/api/v1/company/sicala/conversations/{$conversation}/files/{$id}/confirm", [], $h)->assertStatus(202);
 
     return $id;
+}
+
+/**
+ * Seat people on a company's greenlight committee (P3), as the committee route would, without the
+ * activity row or the notification.
+ */
+function seat(Company $company, User ...$people): void
+{
+    inCompany($company, function () use ($people) {
+        foreach ($people as $person) {
+            CommitteeMember::query()->create(['user_id' => $person->id]);
+        }
+    });
 }
