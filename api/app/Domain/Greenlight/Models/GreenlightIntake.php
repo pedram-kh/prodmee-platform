@@ -3,6 +3,7 @@
 namespace App\Domain\Greenlight\Models;
 
 use App\Support\Tenancy\BelongsToCompany;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -29,6 +30,24 @@ class GreenlightIntake extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['fields' => 'array', 'documents_provided' => 'array', 'completed_at' => 'datetime'];
+        return ['documents_provided' => 'array', 'completed_at' => 'datetime'];
+    }
+
+    /**
+     * The answers by key, stored as a JSON object even when empty (the table's check: an empty PHP
+     * array would otherwise be written as a JSON list).
+     *
+     * @return Attribute<array<string, string>, array<string, string>>
+     */
+    protected function fields(): Attribute
+    {
+        return Attribute::make(
+            get: function (mixed $value): array {
+                $decoded = is_string($value) ? json_decode($value, true) : null;
+
+                return is_array($decoded) ? array_filter($decoded, 'is_string') : [];
+            },
+            set: fn (array $value): string => (string) json_encode((object) $value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+        );
     }
 }

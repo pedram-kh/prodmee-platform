@@ -66,7 +66,7 @@
             "@php vendor/bin/pint --test"
         ],
         "openapi": [
-            "PRODMEE_ENVIRONMENT_FILE=tests/environment.empty DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5440 DB_DATABASE=prodmee_test DB_USERNAME=prodmee DB_PASSWORD=prodmee-local php artisan scramble:export --path=openapi/openapi.json --ansi"
+            "PRODMEE_ENVIRONMENT_FILE=tests/environment.empty DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5440 DB_DATABASE=prodmee_test DB_USERNAME=prodmee DB_PASSWORD=prodmee-local php -d memory_limit=512M artisan scramble:export --path=openapi/openapi.json --ansi"
         ]
     },
     "extra": {

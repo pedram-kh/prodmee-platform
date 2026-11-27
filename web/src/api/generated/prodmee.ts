@@ -75,6 +75,21 @@ export interface AdminCompanyResource {
   owners: AdminCompanyResourceOwnersItem[]
 }
 
+/**
+ * Tick or untick an item: the value wanted, never "flip" (P2-01, D7). The item key in the address
+ * must be one of the 27 (422 on `itemKey` otherwise).
+ */
+export interface AppDomainSlateHttpRequestsChecklistItemRequest {
+  done: boolean
+}
+
+/**
+ * An approver of Initial review or Gut-check (P3).
+ */
+export interface ApproverRequest {
+  userId: string
+}
+
 export type AutofillCostResourceNotReadItem = {
   id: string
   name: string
@@ -310,11 +325,42 @@ export interface ChatFileUploadRequest {
 }
 
 /**
- * Tick or untick an item: the value wanted, never "flip" (P2-01, D7). The item key in the address
- * must be one of the 27 (422 on `itemKey` otherwise).
+ * @nullable
+ */
+export type ChecklistItemRequestReceived =
+  (typeof ChecklistItemRequestReceived)[keyof typeof ChecklistItemRequestReceived] | null
+
+export const ChecklistItemRequestReceived = {
+  yes: 'yes',
+  no: 'no',
+  na: 'na',
+} as const
+
+/**
+ * @nullable
+ */
+export type ChecklistItemRequestResult =
+  (typeof ChecklistItemRequestResult)[keyof typeof ChecklistItemRequestResult] | null
+
+export const ChecklistItemRequestResult = {
+  pass: 'pass',
+  flag: 'flag',
+  na: 'na',
+} as const
+
+/**
+ * One check-list item (P3, I5): received (yes, no, N/A), result (pass, flag, N/A) and a note, each given explicitly.
  */
 export interface ChecklistItemRequest {
-  done: boolean
+  /** @nullable */
+  received?: ChecklistItemRequestReceived
+  /** @nullable */
+  result?: ChecklistItemRequestResult
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  note?: string | null
 }
 
 /**
@@ -331,6 +377,24 @@ export interface ChecklistTickResource {
   doneBy: ChecklistTickResourceDoneBy
   /** @nullable */
   doneAt: string | null
+}
+
+export type CloseRequestStage = (typeof CloseRequestStage)[keyof typeof CloseRequestStage]
+
+export const CloseRequestStage = {
+  initial: 'initial',
+  gutcheck: 'gutcheck',
+  quadrant: 'quadrant',
+  committee: 'committee',
+} as const
+
+/**
+ * Close a stage's vote now (P3, T4): the stage and round it closes.
+ */
+export interface CloseRequest {
+  stage: CloseRequestStage
+  /** @minimum 1 */
+  round: number
 }
 
 /**
@@ -860,6 +924,249 @@ export interface DocumentUploadRequest {
   name?: string | null
 }
 
+/**
+ * @nullable
+ */
+export type GreenlightRowResourceFormat = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  optionId: string | null
+  /** @nullable */
+  name: string | null
+  hidden: boolean
+} | null
+
+/**
+ * @nullable
+ */
+export type GreenlightRowResourceGenre = {
+  /** @nullable */
+  code: string | null
+  /** @nullable */
+  optionId: string | null
+  /** @nullable */
+  name: string | null
+  hidden: boolean
+} | null
+
+export interface GreenlightRowResource {
+  projectId: string
+  title: string
+  /** @nullable */
+  format: GreenlightRowResourceFormat
+  /** @nullable */
+  genre: GreenlightRowResourceGenre
+  archived: boolean
+  stage: string
+  status: string
+  round: number
+  devLoops: number
+  waitingForMe: boolean
+  openProject: boolean
+  updatedAt: string
+}
+
+export type IntakeRequestFields = {
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  producers?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  coprod?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  director?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  writers?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  dp?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  editor?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  pdesign?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  composer?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  castingdir?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  prodco?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  rights?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  underlying?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  guarantor?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  salesdom?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  salesfor?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  presales?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  genre?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  location?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  prep?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  principal?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  ppdays?: string | null
+  /**
+   * @maxLength 5000
+   * @nullable
+   */
+  logline?: string | null
+  /**
+   * @maxLength 5000
+   * @nullable
+   */
+  cast?: string | null
+  /**
+   * @maxLength 5000
+   * @nullable
+   */
+  tentative?: string | null
+  /**
+   * @maxLength 5000
+   * @nullable
+   */
+  flags?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  loan?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  budget?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  pctbudget?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  loantype?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  deferments?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  backend?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  salesest?: string | null
+  /**
+   * @maxLength 5000
+   * @nullable
+   */
+  terms?: string | null
+}
+
+export type IntakeRequestDocumentsProvidedItem =
+  (typeof IntakeRequestDocumentsProvidedItem)[keyof typeof IntakeRequestDocumentsProvidedItem]
+
+export const IntakeRequestDocumentsProvidedItem = {
+  script: 'script',
+  synopsis: 'synopsis',
+  finance_structure: 'finance_structure',
+  sales_agency: 'sales_agency',
+  chain_of_title: 'chain_of_title',
+  cot_payments: 'cot_payments',
+  sales_estimate: 'sales_estimate',
+  incorporation: 'incorporation',
+  producer_director: 'producer_director',
+  attachments: 'attachments',
+  key_cast_crew: 'key_cast_crew',
+  budget: 'budget',
+  cash_flow: 'cash_flow',
+  production_schedule: 'production_schedule',
+  deferrals: 'deferrals',
+  presales: 'presales',
+  bond: 'bond',
+} as const
+
+/**
+ * The intake form's answers (P3, I4): any of its keys, each a line of text or a longer text; and the documents provided, as codes.
+ */
+export interface IntakeRequest {
+  fields?: IntakeRequestFields
+  /** @maxItems 17 */
+  documentsProvided?: IntakeRequestDocumentsProvidedItem[]
+}
+
 export type InvitationResourceRole =
   (typeof InvitationResourceRole)[keyof typeof InvitationResourceRole]
 
@@ -954,6 +1261,14 @@ export interface LoginRequest {
   email: string
   /** @pattern ^\d{6}$ */
   code: string
+}
+
+/**
+ * Who manages the pipeline (P5 = A): an active owner, admin or member, or nobody.
+ */
+export interface ManagerRequest {
+  /** @nullable */
+  userId: string | null
 }
 
 export type MediaLinkRequestCollection =
@@ -1079,6 +1394,28 @@ export interface MoveStageRequest {
   to: MoveStageRequestTo
 }
 
+/**
+ * Needs development (P3, T6): an optional note for the decision log.
+ */
+export interface NeedsDevelopmentRequest {
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  note?: string | null
+}
+
+/**
+ * A note on a pipeline (P3).
+ */
+export interface NoteRequest {
+  /**
+   * @maxLength 2000
+   * @pattern \S
+   */
+  body: string
+}
+
 export interface NotificationPreferenceResource {
   type: string
   inApp: boolean
@@ -1194,6 +1531,10 @@ export interface PartnershipResource {
   endedAt: string | null
   /** @nullable */
   endedBy: string | null
+}
+
+export interface PipelineResource {
+  [key: string]: unknown
 }
 
 export type PitchRequestStatus = (typeof PitchRequestStatus)[keyof typeof PitchRequestStatus]
@@ -2025,6 +2366,57 @@ export interface PublicShowcaseResource {
 }
 
 /**
+ * An upload into the project's greenlight collection (its id, as the upload answered), to attach to a quadrant (P6 = A).
+ */
+export interface QuadrantDocumentRequest {
+  uploadId: string
+}
+
+/**
+ * @nullable
+ */
+export type QuadrantRequestScore =
+  (typeof QuadrantRequestScore)[keyof typeof QuadrantRequestScore] | null
+
+export const QuadrantRequestScore = {
+  strong: 'strong',
+  ok: 'ok',
+  weak: 'weak',
+} as const
+
+/**
+ * A quadrant's score (strong, ok, weak, or none) and note (P3).
+ */
+export interface QuadrantRequest {
+  /** @nullable */
+  score?: QuadrantRequestScore
+  /**
+   * @maxLength 5000
+   * @nullable
+   */
+  note?: string | null
+}
+
+export type ReconsiderRequestStage =
+  (typeof ReconsiderRequestStage)[keyof typeof ReconsiderRequestStage]
+
+export const ReconsiderRequestStage = {
+  initial: 'initial',
+  gutcheck: 'gutcheck',
+  quadrant: 'quadrant',
+  committee: 'committee',
+} as const
+
+/**
+ * Reconsider a pipeline not approved at a stage (P3, T8): the stage and round.
+ */
+export interface ReconsiderRequest {
+  stage: ReconsiderRequestStage
+  /** @minimum 1 */
+  round: number
+}
+
+/**
  * Rename a conversation (P1-06, C7).
  */
 export interface RenameConversationRequest {
@@ -2033,6 +2425,14 @@ export interface RenameConversationRequest {
    * @maxLength 120
    */
   title: string
+}
+
+/**
+ * Reopen a greenlit committee vote (P3, T7): the round it reopens.
+ */
+export interface ReopenRequest {
+  /** @minimum 1 */
+  round: number
 }
 
 export interface RequestLoginCodeRequest {
@@ -3152,6 +3552,23 @@ export interface VideoUploadRequest {
    * @nullable
    */
   name?: string | null
+}
+
+export type VoteRequestValue = (typeof VoteRequestValue)[keyof typeof VoteRequestValue]
+
+export const VoteRequestValue = {
+  yes: 'yes',
+  no: 'no',
+  abstain: 'abstain',
+} as const
+
+/**
+ * A vote at the open stage (P3, T2): the round it is cast in and yes, no or abstain.
+ */
+export interface VoteRequest {
+  /** @minimum 1 */
+  round: number
+  value: VoteRequestValue
 }
 
 /**
@@ -6080,6 +6497,58 @@ export type V1AdminFlagsUpdate200 = {
   data: V1AdminFlagsUpdate200Data
 }
 
+export type V1GreenlightIndexParams = {
+  stage?: V1GreenlightIndexStage
+  status?: V1GreenlightIndexStatus
+}
+
+export type V1GreenlightIndexStage =
+  (typeof V1GreenlightIndexStage)[keyof typeof V1GreenlightIndexStage]
+
+export const V1GreenlightIndexStage = {
+  submission: 'submission',
+  initial: 'initial',
+  gutcheck: 'gutcheck',
+  quadrant: 'quadrant',
+  ready: 'ready',
+  committee: 'committee',
+} as const
+
+export type V1GreenlightIndexStatus =
+  (typeof V1GreenlightIndexStatus)[keyof typeof V1GreenlightIndexStatus]
+
+export const V1GreenlightIndexStatus = {
+  open: 'open',
+  greenlit: 'greenlit',
+  passed: 'passed',
+} as const
+
+export type V1GreenlightIndex200 = {
+  data: GreenlightRowResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightIndex403ErrorCode =
+  (typeof V1GreenlightIndex403ErrorCode)[keyof typeof V1GreenlightIndex403ErrorCode]
+
+export const V1GreenlightIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightIndex403 = {
+  error: V1GreenlightIndex403Error
+}
+
 export type V1Health200DataStatus =
   (typeof V1Health200DataStatus)[keyof typeof V1Health200DataStatus]
 
@@ -7042,6 +7511,962 @@ export type V1ProjectsPartnerPeopleDestroy403Error = {
 
 export type V1ProjectsPartnerPeopleDestroy403 = {
   error: V1ProjectsPartnerPeopleDestroy403Error
+}
+
+export type V1GreenlightShow200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightShow403ErrorCode =
+  (typeof V1GreenlightShow403ErrorCode)[keyof typeof V1GreenlightShow403ErrorCode]
+
+export const V1GreenlightShow403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightShow403 = {
+  error: V1GreenlightShow403Error
+}
+
+export type V1GreenlightStart201 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightStart403ErrorCode =
+  (typeof V1GreenlightStart403ErrorCode)[keyof typeof V1GreenlightStart403ErrorCode]
+
+export const V1GreenlightStart403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightStart403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightStart403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightStart403 = {
+  error: V1GreenlightStart403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightStart409ErrorCode =
+  (typeof V1GreenlightStart409ErrorCode)[keyof typeof V1GreenlightStart409ErrorCode]
+
+export const V1GreenlightStart409ErrorCode = {
+  greenlight_exists: 'greenlight_exists',
+  project_archived: 'project_archived',
+} as const
+
+export type V1GreenlightStart409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightStart409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightStart409 = {
+  error: V1GreenlightStart409Error
+}
+
+export type V1GreenlightIntake200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightIntake403ErrorCode =
+  (typeof V1GreenlightIntake403ErrorCode)[keyof typeof V1GreenlightIntake403ErrorCode]
+
+export const V1GreenlightIntake403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightIntake403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightIntake403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightIntake403 = {
+  error: V1GreenlightIntake403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightIntake409ErrorCode =
+  (typeof V1GreenlightIntake409ErrorCode)[keyof typeof V1GreenlightIntake409ErrorCode]
+
+export const V1GreenlightIntake409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1GreenlightIntake409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightIntake409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightIntake409 = {
+  error: V1GreenlightIntake409Error
+}
+
+export type V1GreenlightManager200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightManager403ErrorCode =
+  (typeof V1GreenlightManager403ErrorCode)[keyof typeof V1GreenlightManager403ErrorCode]
+
+export const V1GreenlightManager403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightManager403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightManager403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightManager403 = {
+  error: V1GreenlightManager403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightManager409ErrorCode =
+  (typeof V1GreenlightManager409ErrorCode)[keyof typeof V1GreenlightManager409ErrorCode]
+
+export const V1GreenlightManager409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1GreenlightManager409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightManager409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightManager409 = {
+  error: V1GreenlightManager409Error
+}
+
+export type V1GreenlightApproversStore200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightApproversStore403ErrorCode =
+  (typeof V1GreenlightApproversStore403ErrorCode)[keyof typeof V1GreenlightApproversStore403ErrorCode]
+
+export const V1GreenlightApproversStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightApproversStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightApproversStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightApproversStore403 = {
+  error: V1GreenlightApproversStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightApproversStore409ErrorCode =
+  (typeof V1GreenlightApproversStore409ErrorCode)[keyof typeof V1GreenlightApproversStore409ErrorCode]
+
+export const V1GreenlightApproversStore409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_stage_decided: 'greenlight_stage_decided',
+} as const
+
+export type V1GreenlightApproversStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightApproversStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightApproversStore409 = {
+  error: V1GreenlightApproversStore409Error
+}
+
+export type V1GreenlightApproversDestroy200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightApproversDestroy403ErrorCode =
+  (typeof V1GreenlightApproversDestroy403ErrorCode)[keyof typeof V1GreenlightApproversDestroy403ErrorCode]
+
+export const V1GreenlightApproversDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightApproversDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightApproversDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightApproversDestroy403 = {
+  error: V1GreenlightApproversDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightApproversDestroy409ErrorCode =
+  (typeof V1GreenlightApproversDestroy409ErrorCode)[keyof typeof V1GreenlightApproversDestroy409ErrorCode]
+
+export const V1GreenlightApproversDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_stage_decided: 'greenlight_stage_decided',
+  greenlight_pool_empty: 'greenlight_pool_empty',
+} as const
+
+export type V1GreenlightApproversDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightApproversDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightApproversDestroy409 = {
+  error: V1GreenlightApproversDestroy409Error
+}
+
+export type V1GreenlightSubmit200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightSubmit403ErrorCode =
+  (typeof V1GreenlightSubmit403ErrorCode)[keyof typeof V1GreenlightSubmit403ErrorCode]
+
+export const V1GreenlightSubmit403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightSubmit403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightSubmit403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightSubmit403 = {
+  error: V1GreenlightSubmit403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightSubmit409ErrorCode =
+  (typeof V1GreenlightSubmit409ErrorCode)[keyof typeof V1GreenlightSubmit409ErrorCode]
+
+export const V1GreenlightSubmit409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_stage_conflict: 'greenlight_stage_conflict',
+  greenlight_intake_incomplete: 'greenlight_intake_incomplete',
+  greenlight_approvers_missing: 'greenlight_approvers_missing',
+} as const
+
+export type V1GreenlightSubmit409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightSubmit409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightSubmit409 = {
+  error: V1GreenlightSubmit409Error
+}
+
+export type V1GreenlightVote200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightVote403ErrorCode =
+  (typeof V1GreenlightVote403ErrorCode)[keyof typeof V1GreenlightVote403ErrorCode]
+
+export const V1GreenlightVote403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightVote403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightVote403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightVote403 = {
+  error: V1GreenlightVote403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightVote409ErrorCode =
+  (typeof V1GreenlightVote409ErrorCode)[keyof typeof V1GreenlightVote409ErrorCode]
+
+export const V1GreenlightVote409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_vote_closed: 'greenlight_vote_closed',
+  greenlight_quadrants_unscored: 'greenlight_quadrants_unscored',
+} as const
+
+export type V1GreenlightVote409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightVote409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightVote409 = {
+  error: V1GreenlightVote409Error
+}
+
+export type V1GreenlightClose200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightClose403ErrorCode =
+  (typeof V1GreenlightClose403ErrorCode)[keyof typeof V1GreenlightClose403ErrorCode]
+
+export const V1GreenlightClose403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightClose403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightClose403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightClose403 = {
+  error: V1GreenlightClose403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightClose409ErrorCode =
+  (typeof V1GreenlightClose409ErrorCode)[keyof typeof V1GreenlightClose409ErrorCode]
+
+export const V1GreenlightClose409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_vote_closed: 'greenlight_vote_closed',
+  greenlight_quadrants_unscored: 'greenlight_quadrants_unscored',
+  greenlight_no_votes: 'greenlight_no_votes',
+  greenlight_quorum_missing: 'greenlight_quorum_missing',
+} as const
+
+export type V1GreenlightClose409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightClose409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightClose409 = {
+  error: V1GreenlightClose409Error
+}
+
+export type V1GreenlightQuadrantsUpdate200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightQuadrantsUpdate403ErrorCode =
+  (typeof V1GreenlightQuadrantsUpdate403ErrorCode)[keyof typeof V1GreenlightQuadrantsUpdate403ErrorCode]
+
+export const V1GreenlightQuadrantsUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightQuadrantsUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightQuadrantsUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightQuadrantsUpdate403 = {
+  error: V1GreenlightQuadrantsUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightQuadrantsUpdate409ErrorCode =
+  (typeof V1GreenlightQuadrantsUpdate409ErrorCode)[keyof typeof V1GreenlightQuadrantsUpdate409ErrorCode]
+
+export const V1GreenlightQuadrantsUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1GreenlightQuadrantsUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightQuadrantsUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightQuadrantsUpdate409 = {
+  error: V1GreenlightQuadrantsUpdate409Error
+}
+
+export type V1GreenlightQuadrantsDocumentsStore200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightQuadrantsDocumentsStore403ErrorCode =
+  (typeof V1GreenlightQuadrantsDocumentsStore403ErrorCode)[keyof typeof V1GreenlightQuadrantsDocumentsStore403ErrorCode]
+
+export const V1GreenlightQuadrantsDocumentsStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightQuadrantsDocumentsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightQuadrantsDocumentsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightQuadrantsDocumentsStore403 = {
+  error: V1GreenlightQuadrantsDocumentsStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightQuadrantsDocumentsStore409ErrorCode =
+  (typeof V1GreenlightQuadrantsDocumentsStore409ErrorCode)[keyof typeof V1GreenlightQuadrantsDocumentsStore409ErrorCode]
+
+export const V1GreenlightQuadrantsDocumentsStore409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_document_limit: 'greenlight_document_limit',
+} as const
+
+export type V1GreenlightQuadrantsDocumentsStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightQuadrantsDocumentsStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightQuadrantsDocumentsStore409 = {
+  error: V1GreenlightQuadrantsDocumentsStore409Error
+}
+
+export type V1GreenlightQuadrantsDocumentsDestroy200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightQuadrantsDocumentsDestroy403ErrorCode =
+  (typeof V1GreenlightQuadrantsDocumentsDestroy403ErrorCode)[keyof typeof V1GreenlightQuadrantsDocumentsDestroy403ErrorCode]
+
+export const V1GreenlightQuadrantsDocumentsDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightQuadrantsDocumentsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightQuadrantsDocumentsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightQuadrantsDocumentsDestroy403 = {
+  error: V1GreenlightQuadrantsDocumentsDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightQuadrantsDocumentsDestroy409ErrorCode =
+  (typeof V1GreenlightQuadrantsDocumentsDestroy409ErrorCode)[keyof typeof V1GreenlightQuadrantsDocumentsDestroy409ErrorCode]
+
+export const V1GreenlightQuadrantsDocumentsDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1GreenlightQuadrantsDocumentsDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightQuadrantsDocumentsDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightQuadrantsDocumentsDestroy409 = {
+  error: V1GreenlightQuadrantsDocumentsDestroy409Error
+}
+
+export type V1GreenlightDocumentsUrlParams = {
+  download?: boolean
+}
+
+export type V1GreenlightDocumentsUrl200Data = {
+  url: string
+  expiresAt: string
+}
+
+export type V1GreenlightDocumentsUrl200 = {
+  data: V1GreenlightDocumentsUrl200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightDocumentsUrl403ErrorCode =
+  (typeof V1GreenlightDocumentsUrl403ErrorCode)[keyof typeof V1GreenlightDocumentsUrl403ErrorCode]
+
+export const V1GreenlightDocumentsUrl403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightDocumentsUrl403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightDocumentsUrl403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightDocumentsUrl403 = {
+  error: V1GreenlightDocumentsUrl403Error
+}
+
+export type V1GreenlightChecklist200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightChecklist403ErrorCode =
+  (typeof V1GreenlightChecklist403ErrorCode)[keyof typeof V1GreenlightChecklist403ErrorCode]
+
+export const V1GreenlightChecklist403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightChecklist403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightChecklist403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightChecklist403 = {
+  error: V1GreenlightChecklist403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightChecklist409ErrorCode =
+  (typeof V1GreenlightChecklist409ErrorCode)[keyof typeof V1GreenlightChecklist409ErrorCode]
+
+export const V1GreenlightChecklist409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1GreenlightChecklist409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightChecklist409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightChecklist409 = {
+  error: V1GreenlightChecklist409Error
+}
+
+export type V1GreenlightSend200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightSend403ErrorCode =
+  (typeof V1GreenlightSend403ErrorCode)[keyof typeof V1GreenlightSend403ErrorCode]
+
+export const V1GreenlightSend403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightSend403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightSend403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightSend403 = {
+  error: V1GreenlightSend403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightSend409ErrorCode =
+  (typeof V1GreenlightSend409ErrorCode)[keyof typeof V1GreenlightSend409ErrorCode]
+
+export const V1GreenlightSend409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_stage_conflict: 'greenlight_stage_conflict',
+  greenlight_checklist_incomplete: 'greenlight_checklist_incomplete',
+  greenlight_no_committee: 'greenlight_no_committee',
+} as const
+
+export type V1GreenlightSend409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightSend409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightSend409 = {
+  error: V1GreenlightSend409Error
+}
+
+export type V1GreenlightNeedsDevelopment200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightNeedsDevelopment403ErrorCode =
+  (typeof V1GreenlightNeedsDevelopment403ErrorCode)[keyof typeof V1GreenlightNeedsDevelopment403ErrorCode]
+
+export const V1GreenlightNeedsDevelopment403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightNeedsDevelopment403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightNeedsDevelopment403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightNeedsDevelopment403 = {
+  error: V1GreenlightNeedsDevelopment403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightNeedsDevelopment409ErrorCode =
+  (typeof V1GreenlightNeedsDevelopment409ErrorCode)[keyof typeof V1GreenlightNeedsDevelopment409ErrorCode]
+
+export const V1GreenlightNeedsDevelopment409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_stage_conflict: 'greenlight_stage_conflict',
+} as const
+
+export type V1GreenlightNeedsDevelopment409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightNeedsDevelopment409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightNeedsDevelopment409 = {
+  error: V1GreenlightNeedsDevelopment409Error
+}
+
+export type V1GreenlightReopen200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightReopen403ErrorCode =
+  (typeof V1GreenlightReopen403ErrorCode)[keyof typeof V1GreenlightReopen403ErrorCode]
+
+export const V1GreenlightReopen403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightReopen403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightReopen403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightReopen403 = {
+  error: V1GreenlightReopen403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightReopen409ErrorCode =
+  (typeof V1GreenlightReopen409ErrorCode)[keyof typeof V1GreenlightReopen409ErrorCode]
+
+export const V1GreenlightReopen409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_stage_conflict: 'greenlight_stage_conflict',
+} as const
+
+export type V1GreenlightReopen409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightReopen409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightReopen409 = {
+  error: V1GreenlightReopen409Error
+}
+
+export type V1GreenlightReconsider200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightReconsider403ErrorCode =
+  (typeof V1GreenlightReconsider403ErrorCode)[keyof typeof V1GreenlightReconsider403ErrorCode]
+
+export const V1GreenlightReconsider403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightReconsider403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightReconsider403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightReconsider403 = {
+  error: V1GreenlightReconsider403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightReconsider409ErrorCode =
+  (typeof V1GreenlightReconsider409ErrorCode)[keyof typeof V1GreenlightReconsider409ErrorCode]
+
+export const V1GreenlightReconsider409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_stage_conflict: 'greenlight_stage_conflict',
+} as const
+
+export type V1GreenlightReconsider409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightReconsider409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightReconsider409 = {
+  error: V1GreenlightReconsider409Error
+}
+
+export type V1GreenlightNotesStore201 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightNotesStore403ErrorCode =
+  (typeof V1GreenlightNotesStore403ErrorCode)[keyof typeof V1GreenlightNotesStore403ErrorCode]
+
+export const V1GreenlightNotesStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightNotesStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightNotesStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightNotesStore403 = {
+  error: V1GreenlightNotesStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightNotesStore409ErrorCode =
+  (typeof V1GreenlightNotesStore409ErrorCode)[keyof typeof V1GreenlightNotesStore409ErrorCode]
+
+export const V1GreenlightNotesStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1GreenlightNotesStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightNotesStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightNotesStore409 = {
+  error: V1GreenlightNotesStore409Error
+}
+
+export type V1GreenlightNotesUpdate200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightNotesUpdate403ErrorCode =
+  (typeof V1GreenlightNotesUpdate403ErrorCode)[keyof typeof V1GreenlightNotesUpdate403ErrorCode]
+
+export const V1GreenlightNotesUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightNotesUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightNotesUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightNotesUpdate403 = {
+  error: V1GreenlightNotesUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightNotesUpdate409ErrorCode =
+  (typeof V1GreenlightNotesUpdate409ErrorCode)[keyof typeof V1GreenlightNotesUpdate409ErrorCode]
+
+export const V1GreenlightNotesUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1GreenlightNotesUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightNotesUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightNotesUpdate409 = {
+  error: V1GreenlightNotesUpdate409Error
+}
+
+export type V1GreenlightNotesDestroy200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightNotesDestroy403ErrorCode =
+  (typeof V1GreenlightNotesDestroy403ErrorCode)[keyof typeof V1GreenlightNotesDestroy403ErrorCode]
+
+export const V1GreenlightNotesDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightNotesDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightNotesDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightNotesDestroy403 = {
+  error: V1GreenlightNotesDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightNotesDestroy409ErrorCode =
+  (typeof V1GreenlightNotesDestroy409ErrorCode)[keyof typeof V1GreenlightNotesDestroy409ErrorCode]
+
+export const V1GreenlightNotesDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1GreenlightNotesDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightNotesDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightNotesDestroy409 = {
+  error: V1GreenlightNotesDestroy409Error
 }
 
 export type V1PitchesIndexParams = {
@@ -15562,6 +16987,64 @@ export const v1AdminFlagsUpdate = async (
   })
 }
 
+export type v1GreenlightIndexResponse200 = {
+  data: V1GreenlightIndex200
+  status: 200
+}
+
+export type v1GreenlightIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightIndexResponse403 = {
+  data: V1GreenlightIndex403
+  status: 403
+}
+
+export type v1GreenlightIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightIndexResponseSuccess = v1GreenlightIndexResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightIndexResponseError = (
+  v1GreenlightIndexResponse401 | v1GreenlightIndexResponse403 | v1GreenlightIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightIndexResponse =
+  v1GreenlightIndexResponseSuccess | v1GreenlightIndexResponseError
+
+export const getV1GreenlightIndexUrl = (params?: V1GreenlightIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/greenlight?${stringifiedParams}`
+    : `/api/v1/greenlight`
+}
+
+export const v1GreenlightIndex = async (
+  params?: V1GreenlightIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightIndexResponse> => {
+  return apiFetch<v1GreenlightIndexResponse>(getV1GreenlightIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
 export type v1HealthResponse200 = {
   data: V1Health200
   status: 200
@@ -17231,6 +18714,1483 @@ export const v1ProjectsPartnerPeopleDestroy = async (
 ): Promise<v1ProjectsPartnerPeopleDestroyResponse> => {
   return apiFetch<v1ProjectsPartnerPeopleDestroyResponse>(
     getV1ProjectsPartnerPeopleDestroyUrl(project, user),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
+export type v1GreenlightShowResponse200 = {
+  data: V1GreenlightShow200
+  status: 200
+}
+
+export type v1GreenlightShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightShowResponse403 = {
+  data: V1GreenlightShow403
+  status: 403
+}
+
+export type v1GreenlightShowResponseSuccess = v1GreenlightShowResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightShowResponseError = (
+  v1GreenlightShowResponse401 | v1GreenlightShowResponse403
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightShowResponse =
+  v1GreenlightShowResponseSuccess | v1GreenlightShowResponseError
+
+export const getV1GreenlightShowUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight`
+}
+
+/**
+ * @summary The pipeline (or `pipeline: null` before it starts), with what the person may do
+ */
+export const v1GreenlightShow = async (
+  glProject: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightShowResponse> => {
+  return apiFetch<v1GreenlightShowResponse>(getV1GreenlightShowUrl(glProject), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1GreenlightStartResponse201 = {
+  data: V1GreenlightStart201
+  status: 201
+}
+
+export type v1GreenlightStartResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightStartResponse403 = {
+  data: V1GreenlightStart403
+  status: 403
+}
+
+export type v1GreenlightStartResponse409 = {
+  data: V1GreenlightStart409
+  status: 409
+}
+
+export type v1GreenlightStartResponseSuccess = v1GreenlightStartResponse201 & {
+  headers: Headers
+}
+export type v1GreenlightStartResponseError = (
+  v1GreenlightStartResponse401 | v1GreenlightStartResponse403 | v1GreenlightStartResponse409
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightStartResponse =
+  v1GreenlightStartResponseSuccess | v1GreenlightStartResponseError
+
+export const getV1GreenlightStartUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight`
+}
+
+/**
+ * @summary T0: start the pipeline at Submission
+ */
+export const v1GreenlightStart = async (
+  glProject: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightStartResponse> => {
+  return apiFetch<v1GreenlightStartResponse>(getV1GreenlightStartUrl(glProject), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1GreenlightIntakeResponse200 = {
+  data: V1GreenlightIntake200
+  status: 200
+}
+
+export type v1GreenlightIntakeResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightIntakeResponse403 = {
+  data: V1GreenlightIntake403
+  status: 403
+}
+
+export type v1GreenlightIntakeResponse409 = {
+  data: V1GreenlightIntake409
+  status: 409
+}
+
+export type v1GreenlightIntakeResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightIntakeResponseSuccess = v1GreenlightIntakeResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightIntakeResponseError = (
+  | v1GreenlightIntakeResponse401
+  | v1GreenlightIntakeResponse403
+  | v1GreenlightIntakeResponse409
+  | v1GreenlightIntakeResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightIntakeResponse =
+  v1GreenlightIntakeResponseSuccess | v1GreenlightIntakeResponseError
+
+export const getV1GreenlightIntakeUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/intake`
+}
+
+export const v1GreenlightIntake = async (
+  glProject: string,
+  intakeRequest?: IntakeRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightIntakeResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightIntakeResponse>(getV1GreenlightIntakeUrl(glProject), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(intakeRequest),
+  })
+}
+
+export type v1GreenlightManagerResponse200 = {
+  data: V1GreenlightManager200
+  status: 200
+}
+
+export type v1GreenlightManagerResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightManagerResponse403 = {
+  data: V1GreenlightManager403
+  status: 403
+}
+
+export type v1GreenlightManagerResponse409 = {
+  data: V1GreenlightManager409
+  status: 409
+}
+
+export type v1GreenlightManagerResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightManagerResponseSuccess = v1GreenlightManagerResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightManagerResponseError = (
+  | v1GreenlightManagerResponse401
+  | v1GreenlightManagerResponse403
+  | v1GreenlightManagerResponse409
+  | v1GreenlightManagerResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightManagerResponse =
+  v1GreenlightManagerResponseSuccess | v1GreenlightManagerResponseError
+
+export const getV1GreenlightManagerUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/manager`
+}
+
+export const v1GreenlightManager = async (
+  glProject: string,
+  managerRequest: ManagerRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightManagerResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightManagerResponse>(getV1GreenlightManagerUrl(glProject), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(managerRequest),
+  })
+}
+
+export type v1GreenlightApproversStoreResponse200 = {
+  data: V1GreenlightApproversStore200
+  status: 200
+}
+
+export type v1GreenlightApproversStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightApproversStoreResponse403 = {
+  data: V1GreenlightApproversStore403
+  status: 403
+}
+
+export type v1GreenlightApproversStoreResponse409 = {
+  data: V1GreenlightApproversStore409
+  status: 409
+}
+
+export type v1GreenlightApproversStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightApproversStoreResponseSuccess = v1GreenlightApproversStoreResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightApproversStoreResponseError = (
+  | v1GreenlightApproversStoreResponse401
+  | v1GreenlightApproversStoreResponse403
+  | v1GreenlightApproversStoreResponse409
+  | v1GreenlightApproversStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightApproversStoreResponse =
+  v1GreenlightApproversStoreResponseSuccess | v1GreenlightApproversStoreResponseError
+
+export const getV1GreenlightApproversStoreUrl = (glProject: string, stage: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/approvers/${stage}`
+}
+
+export const v1GreenlightApproversStore = async (
+  glProject: string,
+  stage: string,
+  approverRequest: ApproverRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightApproversStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightApproversStoreResponse>(
+    getV1GreenlightApproversStoreUrl(glProject, stage),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(approverRequest),
+    },
+  )
+}
+
+export type v1GreenlightApproversDestroyResponse200 = {
+  data: V1GreenlightApproversDestroy200
+  status: 200
+}
+
+export type v1GreenlightApproversDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightApproversDestroyResponse403 = {
+  data: V1GreenlightApproversDestroy403
+  status: 403
+}
+
+export type v1GreenlightApproversDestroyResponse409 = {
+  data: V1GreenlightApproversDestroy409
+  status: 409
+}
+
+export type v1GreenlightApproversDestroyResponseSuccess =
+  v1GreenlightApproversDestroyResponse200 & {
+    headers: Headers
+  }
+export type v1GreenlightApproversDestroyResponseError = (
+  | v1GreenlightApproversDestroyResponse401
+  | v1GreenlightApproversDestroyResponse403
+  | v1GreenlightApproversDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightApproversDestroyResponse =
+  v1GreenlightApproversDestroyResponseSuccess | v1GreenlightApproversDestroyResponseError
+
+export const getV1GreenlightApproversDestroyUrl = (
+  glProject: string,
+  stage: string,
+  user: string,
+) => {
+  return `/api/v1/projects/${glProject}/greenlight/approvers/${stage}/${user}`
+}
+
+export const v1GreenlightApproversDestroy = async (
+  glProject: string,
+  stage: string,
+  user: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightApproversDestroyResponse> => {
+  return apiFetch<v1GreenlightApproversDestroyResponse>(
+    getV1GreenlightApproversDestroyUrl(glProject, stage, user),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
+export type v1GreenlightSubmitResponse200 = {
+  data: V1GreenlightSubmit200
+  status: 200
+}
+
+export type v1GreenlightSubmitResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightSubmitResponse403 = {
+  data: V1GreenlightSubmit403
+  status: 403
+}
+
+export type v1GreenlightSubmitResponse409 = {
+  data: V1GreenlightSubmit409
+  status: 409
+}
+
+export type v1GreenlightSubmitResponseSuccess = v1GreenlightSubmitResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightSubmitResponseError = (
+  v1GreenlightSubmitResponse401 | v1GreenlightSubmitResponse403 | v1GreenlightSubmitResponse409
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightSubmitResponse =
+  v1GreenlightSubmitResponseSuccess | v1GreenlightSubmitResponseError
+
+export const getV1GreenlightSubmitUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/submit`
+}
+
+/**
+ * @summary T1: Submission → Initial review
+ */
+export const v1GreenlightSubmit = async (
+  glProject: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightSubmitResponse> => {
+  return apiFetch<v1GreenlightSubmitResponse>(getV1GreenlightSubmitUrl(glProject), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1GreenlightVoteResponse200 = {
+  data: V1GreenlightVote200
+  status: 200
+}
+
+export type v1GreenlightVoteResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightVoteResponse403 = {
+  data: V1GreenlightVote403
+  status: 403
+}
+
+export type v1GreenlightVoteResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1GreenlightVoteResponse409 = {
+  data: V1GreenlightVote409
+  status: 409
+}
+
+export type v1GreenlightVoteResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightVoteResponseSuccess = v1GreenlightVoteResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightVoteResponseError = (
+  | v1GreenlightVoteResponse401
+  | v1GreenlightVoteResponse403
+  | v1GreenlightVoteResponse404
+  | v1GreenlightVoteResponse409
+  | v1GreenlightVoteResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightVoteResponse =
+  v1GreenlightVoteResponseSuccess | v1GreenlightVoteResponseError
+
+export const getV1GreenlightVoteUrl = (glProject: string, stage: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/votes/${stage}`
+}
+
+/**
+ * @summary T2: cast or change your vote at the open stage
+ */
+export const v1GreenlightVote = async (
+  glProject: string,
+  stage: string,
+  voteRequest: VoteRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightVoteResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightVoteResponse>(getV1GreenlightVoteUrl(glProject, stage), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(voteRequest),
+  })
+}
+
+export type v1GreenlightCloseResponse200 = {
+  data: V1GreenlightClose200
+  status: 200
+}
+
+export type v1GreenlightCloseResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightCloseResponse403 = {
+  data: V1GreenlightClose403
+  status: 403
+}
+
+export type v1GreenlightCloseResponse409 = {
+  data: V1GreenlightClose409
+  status: 409
+}
+
+export type v1GreenlightCloseResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightCloseResponseSuccess = v1GreenlightCloseResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightCloseResponseError = (
+  | v1GreenlightCloseResponse401
+  | v1GreenlightCloseResponse403
+  | v1GreenlightCloseResponse409
+  | v1GreenlightCloseResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightCloseResponse =
+  v1GreenlightCloseResponseSuccess | v1GreenlightCloseResponseError
+
+export const getV1GreenlightCloseUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/close`
+}
+
+/**
+ * @summary T4: a manager closes the open stage's vote now
+ */
+export const v1GreenlightClose = async (
+  glProject: string,
+  closeRequest: CloseRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightCloseResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightCloseResponse>(getV1GreenlightCloseUrl(glProject), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(closeRequest),
+  })
+}
+
+export type v1GreenlightQuadrantsUpdateResponse200 = {
+  data: V1GreenlightQuadrantsUpdate200
+  status: 200
+}
+
+export type v1GreenlightQuadrantsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightQuadrantsUpdateResponse403 = {
+  data: V1GreenlightQuadrantsUpdate403
+  status: 403
+}
+
+export type v1GreenlightQuadrantsUpdateResponse409 = {
+  data: V1GreenlightQuadrantsUpdate409
+  status: 409
+}
+
+export type v1GreenlightQuadrantsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightQuadrantsUpdateResponseSuccess = v1GreenlightQuadrantsUpdateResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightQuadrantsUpdateResponseError = (
+  | v1GreenlightQuadrantsUpdateResponse401
+  | v1GreenlightQuadrantsUpdateResponse403
+  | v1GreenlightQuadrantsUpdateResponse409
+  | v1GreenlightQuadrantsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightQuadrantsUpdateResponse =
+  v1GreenlightQuadrantsUpdateResponseSuccess | v1GreenlightQuadrantsUpdateResponseError
+
+export const getV1GreenlightQuadrantsUpdateUrl = (glProject: string, quadrant: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/quadrants/${quadrant}`
+}
+
+export const v1GreenlightQuadrantsUpdate = async (
+  glProject: string,
+  quadrant: string,
+  quadrantRequest?: QuadrantRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightQuadrantsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightQuadrantsUpdateResponse>(
+    getV1GreenlightQuadrantsUpdateUrl(glProject, quadrant),
+    {
+      ...options,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(quadrantRequest),
+    },
+  )
+}
+
+export type v1GreenlightQuadrantsDocumentsStoreResponse200 = {
+  data: V1GreenlightQuadrantsDocumentsStore200
+  status: 200
+}
+
+export type v1GreenlightQuadrantsDocumentsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightQuadrantsDocumentsStoreResponse403 = {
+  data: V1GreenlightQuadrantsDocumentsStore403
+  status: 403
+}
+
+export type v1GreenlightQuadrantsDocumentsStoreResponse409 = {
+  data: V1GreenlightQuadrantsDocumentsStore409
+  status: 409
+}
+
+export type v1GreenlightQuadrantsDocumentsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightQuadrantsDocumentsStoreResponseSuccess =
+  v1GreenlightQuadrantsDocumentsStoreResponse200 & {
+    headers: Headers
+  }
+export type v1GreenlightQuadrantsDocumentsStoreResponseError = (
+  | v1GreenlightQuadrantsDocumentsStoreResponse401
+  | v1GreenlightQuadrantsDocumentsStoreResponse403
+  | v1GreenlightQuadrantsDocumentsStoreResponse409
+  | v1GreenlightQuadrantsDocumentsStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightQuadrantsDocumentsStoreResponse =
+  | v1GreenlightQuadrantsDocumentsStoreResponseSuccess
+  | v1GreenlightQuadrantsDocumentsStoreResponseError
+
+export const getV1GreenlightQuadrantsDocumentsStoreUrl = (glProject: string, quadrant: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/quadrants/${quadrant}/documents`
+}
+
+/**
+ * @summary P6 = A: attach a document of the project's greenlight collection (uploaded through the project's documents)
+ */
+export const v1GreenlightQuadrantsDocumentsStore = async (
+  glProject: string,
+  quadrant: string,
+  quadrantDocumentRequest: QuadrantDocumentRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightQuadrantsDocumentsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightQuadrantsDocumentsStoreResponse>(
+    getV1GreenlightQuadrantsDocumentsStoreUrl(glProject, quadrant),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(quadrantDocumentRequest),
+    },
+  )
+}
+
+export type v1GreenlightQuadrantsDocumentsDestroyResponse200 = {
+  data: V1GreenlightQuadrantsDocumentsDestroy200
+  status: 200
+}
+
+export type v1GreenlightQuadrantsDocumentsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightQuadrantsDocumentsDestroyResponse403 = {
+  data: V1GreenlightQuadrantsDocumentsDestroy403
+  status: 403
+}
+
+export type v1GreenlightQuadrantsDocumentsDestroyResponse409 = {
+  data: V1GreenlightQuadrantsDocumentsDestroy409
+  status: 409
+}
+
+export type v1GreenlightQuadrantsDocumentsDestroyResponseSuccess =
+  v1GreenlightQuadrantsDocumentsDestroyResponse200 & {
+    headers: Headers
+  }
+export type v1GreenlightQuadrantsDocumentsDestroyResponseError = (
+  | v1GreenlightQuadrantsDocumentsDestroyResponse401
+  | v1GreenlightQuadrantsDocumentsDestroyResponse403
+  | v1GreenlightQuadrantsDocumentsDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightQuadrantsDocumentsDestroyResponse =
+  | v1GreenlightQuadrantsDocumentsDestroyResponseSuccess
+  | v1GreenlightQuadrantsDocumentsDestroyResponseError
+
+export const getV1GreenlightQuadrantsDocumentsDestroyUrl = (
+  glProject: string,
+  quadrant: string,
+  document: string,
+) => {
+  return `/api/v1/projects/${glProject}/greenlight/quadrants/${quadrant}/documents/${document}`
+}
+
+export const v1GreenlightQuadrantsDocumentsDestroy = async (
+  glProject: string,
+  quadrant: string,
+  document: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightQuadrantsDocumentsDestroyResponse> => {
+  return apiFetch<v1GreenlightQuadrantsDocumentsDestroyResponse>(
+    getV1GreenlightQuadrantsDocumentsDestroyUrl(glProject, quadrant, document),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
+export type v1GreenlightDocumentsUrlResponse200 = {
+  data: V1GreenlightDocumentsUrl200
+  status: 200
+}
+
+export type v1GreenlightDocumentsUrlResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightDocumentsUrlResponse403 = {
+  data: V1GreenlightDocumentsUrl403
+  status: 403
+}
+
+export type v1GreenlightDocumentsUrlResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1GreenlightDocumentsUrlResponseSuccess = v1GreenlightDocumentsUrlResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightDocumentsUrlResponseError = (
+  | v1GreenlightDocumentsUrlResponse401
+  | v1GreenlightDocumentsUrlResponse403
+  | v1GreenlightDocumentsUrlResponse404
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightDocumentsUrlResponse =
+  v1GreenlightDocumentsUrlResponseSuccess | v1GreenlightDocumentsUrlResponseError
+
+export const getV1GreenlightDocumentsUrlUrl = (
+  glProject: string,
+  document: string,
+  params?: V1GreenlightDocumentsUrlParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/projects/${glProject}/greenlight/documents/${document}/url?${stringifiedParams}`
+    : `/api/v1/projects/${glProject}/greenlight/documents/${document}/url`
+}
+
+/**
+ * @summary C1: a quadrant's document, for anyone who views the pipeline; nothing else of the project. A URL valid 60 seconds
+ */
+export const v1GreenlightDocumentsUrl = async (
+  glProject: string,
+  document: string,
+  params?: V1GreenlightDocumentsUrlParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightDocumentsUrlResponse> => {
+  return apiFetch<v1GreenlightDocumentsUrlResponse>(
+    getV1GreenlightDocumentsUrlUrl(glProject, document, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1GreenlightChecklistResponse200 = {
+  data: V1GreenlightChecklist200
+  status: 200
+}
+
+export type v1GreenlightChecklistResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightChecklistResponse403 = {
+  data: V1GreenlightChecklist403
+  status: 403
+}
+
+export type v1GreenlightChecklistResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1GreenlightChecklistResponse409 = {
+  data: V1GreenlightChecklist409
+  status: 409
+}
+
+export type v1GreenlightChecklistResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightChecklistResponseSuccess = v1GreenlightChecklistResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightChecklistResponseError = (
+  | v1GreenlightChecklistResponse401
+  | v1GreenlightChecklistResponse403
+  | v1GreenlightChecklistResponse404
+  | v1GreenlightChecklistResponse409
+  | v1GreenlightChecklistResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightChecklistResponse =
+  v1GreenlightChecklistResponseSuccess | v1GreenlightChecklistResponseError
+
+export const getV1GreenlightChecklistUrl = (glProject: string, itemNo: number) => {
+  return `/api/v1/projects/${glProject}/greenlight/checklist/${itemNo}`
+}
+
+export const v1GreenlightChecklist = async (
+  glProject: string,
+  itemNo: number,
+  checklistItemRequest?: ChecklistItemRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightChecklistResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightChecklistResponse>(getV1GreenlightChecklistUrl(glProject, itemNo), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(checklistItemRequest),
+  })
+}
+
+export type v1GreenlightSendResponse200 = {
+  data: V1GreenlightSend200
+  status: 200
+}
+
+export type v1GreenlightSendResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightSendResponse403 = {
+  data: V1GreenlightSend403
+  status: 403
+}
+
+export type v1GreenlightSendResponse409 = {
+  data: V1GreenlightSend409
+  status: 409
+}
+
+export type v1GreenlightSendResponseSuccess = v1GreenlightSendResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightSendResponseError = (
+  v1GreenlightSendResponse401 | v1GreenlightSendResponse403 | v1GreenlightSendResponse409
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightSendResponse =
+  v1GreenlightSendResponseSuccess | v1GreenlightSendResponseError
+
+export const getV1GreenlightSendUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/send`
+}
+
+/**
+ * @summary T5: Ready → the committee
+ */
+export const v1GreenlightSend = async (
+  glProject: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightSendResponse> => {
+  return apiFetch<v1GreenlightSendResponse>(getV1GreenlightSendUrl(glProject), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1GreenlightNeedsDevelopmentResponse200 = {
+  data: V1GreenlightNeedsDevelopment200
+  status: 200
+}
+
+export type v1GreenlightNeedsDevelopmentResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightNeedsDevelopmentResponse403 = {
+  data: V1GreenlightNeedsDevelopment403
+  status: 403
+}
+
+export type v1GreenlightNeedsDevelopmentResponse409 = {
+  data: V1GreenlightNeedsDevelopment409
+  status: 409
+}
+
+export type v1GreenlightNeedsDevelopmentResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightNeedsDevelopmentResponseSuccess =
+  v1GreenlightNeedsDevelopmentResponse200 & {
+    headers: Headers
+  }
+export type v1GreenlightNeedsDevelopmentResponseError = (
+  | v1GreenlightNeedsDevelopmentResponse401
+  | v1GreenlightNeedsDevelopmentResponse403
+  | v1GreenlightNeedsDevelopmentResponse409
+  | v1GreenlightNeedsDevelopmentResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightNeedsDevelopmentResponse =
+  v1GreenlightNeedsDevelopmentResponseSuccess | v1GreenlightNeedsDevelopmentResponseError
+
+export const getV1GreenlightNeedsDevelopmentUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/needs-development`
+}
+
+/**
+ * @summary T6: needs development at Ready
+ */
+export const v1GreenlightNeedsDevelopment = async (
+  glProject: string,
+  needsDevelopmentRequest?: NeedsDevelopmentRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightNeedsDevelopmentResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightNeedsDevelopmentResponse>(
+    getV1GreenlightNeedsDevelopmentUrl(glProject),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(needsDevelopmentRequest),
+    },
+  )
+}
+
+export type v1GreenlightReopenResponse200 = {
+  data: V1GreenlightReopen200
+  status: 200
+}
+
+export type v1GreenlightReopenResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightReopenResponse403 = {
+  data: V1GreenlightReopen403
+  status: 403
+}
+
+export type v1GreenlightReopenResponse409 = {
+  data: V1GreenlightReopen409
+  status: 409
+}
+
+export type v1GreenlightReopenResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightReopenResponseSuccess = v1GreenlightReopenResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightReopenResponseError = (
+  | v1GreenlightReopenResponse401
+  | v1GreenlightReopenResponse403
+  | v1GreenlightReopenResponse409
+  | v1GreenlightReopenResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightReopenResponse =
+  v1GreenlightReopenResponseSuccess | v1GreenlightReopenResponseError
+
+export const getV1GreenlightReopenUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/reopen`
+}
+
+/**
+ * @summary T7: a manager reopens a greenlit committee vote, in a new round
+ */
+export const v1GreenlightReopen = async (
+  glProject: string,
+  reopenRequest: ReopenRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightReopenResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightReopenResponse>(getV1GreenlightReopenUrl(glProject), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reopenRequest),
+  })
+}
+
+export type v1GreenlightReconsiderResponse200 = {
+  data: V1GreenlightReconsider200
+  status: 200
+}
+
+export type v1GreenlightReconsiderResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightReconsiderResponse403 = {
+  data: V1GreenlightReconsider403
+  status: 403
+}
+
+export type v1GreenlightReconsiderResponse409 = {
+  data: V1GreenlightReconsider409
+  status: 409
+}
+
+export type v1GreenlightReconsiderResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightReconsiderResponseSuccess = v1GreenlightReconsiderResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightReconsiderResponseError = (
+  | v1GreenlightReconsiderResponse401
+  | v1GreenlightReconsiderResponse403
+  | v1GreenlightReconsiderResponse409
+  | v1GreenlightReconsiderResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightReconsiderResponse =
+  v1GreenlightReconsiderResponseSuccess | v1GreenlightReconsiderResponseError
+
+export const getV1GreenlightReconsiderUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/reconsider`
+}
+
+/**
+ * @summary T8: a manager reconsiders a pipeline not approved at a stage, in a new round
+ */
+export const v1GreenlightReconsider = async (
+  glProject: string,
+  reconsiderRequest: ReconsiderRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightReconsiderResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightReconsiderResponse>(getV1GreenlightReconsiderUrl(glProject), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reconsiderRequest),
+  })
+}
+
+export type v1GreenlightNotesStoreResponse201 = {
+  data: V1GreenlightNotesStore201
+  status: 201
+}
+
+export type v1GreenlightNotesStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightNotesStoreResponse403 = {
+  data: V1GreenlightNotesStore403
+  status: 403
+}
+
+export type v1GreenlightNotesStoreResponse409 = {
+  data: V1GreenlightNotesStore409
+  status: 409
+}
+
+export type v1GreenlightNotesStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightNotesStoreResponseSuccess = v1GreenlightNotesStoreResponse201 & {
+  headers: Headers
+}
+export type v1GreenlightNotesStoreResponseError = (
+  | v1GreenlightNotesStoreResponse401
+  | v1GreenlightNotesStoreResponse403
+  | v1GreenlightNotesStoreResponse409
+  | v1GreenlightNotesStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightNotesStoreResponse =
+  v1GreenlightNotesStoreResponseSuccess | v1GreenlightNotesStoreResponseError
+
+export const getV1GreenlightNotesStoreUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/notes`
+}
+
+export const v1GreenlightNotesStore = async (
+  glProject: string,
+  noteRequest: NoteRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightNotesStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightNotesStoreResponse>(getV1GreenlightNotesStoreUrl(glProject), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(noteRequest),
+  })
+}
+
+export type v1GreenlightNotesUpdateResponse200 = {
+  data: V1GreenlightNotesUpdate200
+  status: 200
+}
+
+export type v1GreenlightNotesUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightNotesUpdateResponse403 = {
+  data: V1GreenlightNotesUpdate403
+  status: 403
+}
+
+export type v1GreenlightNotesUpdateResponse409 = {
+  data: V1GreenlightNotesUpdate409
+  status: 409
+}
+
+export type v1GreenlightNotesUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1GreenlightNotesUpdateResponseSuccess = v1GreenlightNotesUpdateResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightNotesUpdateResponseError = (
+  | v1GreenlightNotesUpdateResponse401
+  | v1GreenlightNotesUpdateResponse403
+  | v1GreenlightNotesUpdateResponse409
+  | v1GreenlightNotesUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightNotesUpdateResponse =
+  v1GreenlightNotesUpdateResponseSuccess | v1GreenlightNotesUpdateResponseError
+
+export const getV1GreenlightNotesUpdateUrl = (glProject: string, note: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/notes/${note}`
+}
+
+/**
+ * @summary The author edits their note
+ */
+export const v1GreenlightNotesUpdate = async (
+  glProject: string,
+  note: string,
+  noteRequest: NoteRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightNotesUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1GreenlightNotesUpdateResponse>(getV1GreenlightNotesUpdateUrl(glProject, note), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(noteRequest),
+  })
+}
+
+export type v1GreenlightNotesDestroyResponse200 = {
+  data: V1GreenlightNotesDestroy200
+  status: 200
+}
+
+export type v1GreenlightNotesDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightNotesDestroyResponse403 = {
+  data: V1GreenlightNotesDestroy403
+  status: 403
+}
+
+export type v1GreenlightNotesDestroyResponse409 = {
+  data: V1GreenlightNotesDestroy409
+  status: 409
+}
+
+export type v1GreenlightNotesDestroyResponseSuccess = v1GreenlightNotesDestroyResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightNotesDestroyResponseError = (
+  | v1GreenlightNotesDestroyResponse401
+  | v1GreenlightNotesDestroyResponse403
+  | v1GreenlightNotesDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightNotesDestroyResponse =
+  v1GreenlightNotesDestroyResponseSuccess | v1GreenlightNotesDestroyResponseError
+
+export const getV1GreenlightNotesDestroyUrl = (glProject: string, note: string) => {
+  return `/api/v1/projects/${glProject}/greenlight/notes/${note}`
+}
+
+/**
+ * @summary The author or a manager removes a note
+ */
+export const v1GreenlightNotesDestroy = async (
+  glProject: string,
+  note: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightNotesDestroyResponse> => {
+  return apiFetch<v1GreenlightNotesDestroyResponse>(
+    getV1GreenlightNotesDestroyUrl(glProject, note),
     {
       ...options,
       method: 'DELETE',
@@ -21120,7 +24080,7 @@ export const getV1ProjectsChecklistUrl = (project: string, itemKey: string) => {
 export const v1ProjectsChecklist = async (
   project: string,
   itemKey: string,
-  checklistItemRequest: ChecklistItemRequest,
+  appDomainSlateHttpRequestsChecklistItemRequest: AppDomainSlateHttpRequestsChecklistItemRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1ProjectsChecklistResponse> => {
   const getHeaders = (
@@ -21146,7 +24106,7 @@ export const v1ProjectsChecklist = async (
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(checklistItemRequest),
+    body: JSON.stringify(appDomainSlateHttpRequestsChecklistItemRequest),
   })
 }
 

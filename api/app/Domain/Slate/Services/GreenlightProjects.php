@@ -113,6 +113,17 @@ final class GreenlightProjects
         return $this->documents($projectId, [$documentId])[$documentId] ?? null;
     }
 
+    /** The live `greenlight` document of this project made from this upload (its file), or null. */
+    public function documentOfUpload(string $projectId, string $fileId): ?string
+    {
+        if (preg_match('/^[0-9a-f-]{36}$/i', $fileId) !== 1 || $this->current->partnerGrant() !== null) {
+            return null;
+        }
+        $id = ProjectDocument::query()->where('project_id', $projectId)->where('collection', self::COLLECTION)->where('file_id', $fileId)->value('id');
+
+        return is_string($id) && $this->document($projectId, $id) !== null ? $id : null;
+    }
+
     /**
      * @param  list<string>  $documentIds
      * @return array<string, array{id: string, file: DocumentFacts}> document id => its facts

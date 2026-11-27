@@ -7,6 +7,8 @@ use App\Domain\Admin\Http\Controllers\SecondFactorController;
 use App\Domain\Admin\Http\Controllers\UsageController as AdminUsageController;
 use App\Domain\Admin\Http\Controllers\UsersController as AdminUsersController;
 use App\Domain\Greenlight\Http\Controllers\CommitteeController;
+use App\Domain\Greenlight\Http\Controllers\GreenlightListController;
+use App\Domain\Greenlight\Http\Controllers\PipelineController;
 use App\Domain\Identity\Http\Controllers\DevicesController;
 use App\Domain\Identity\Http\Controllers\LoginController;
 use App\Domain\Identity\Http\Controllers\LogoutController;
@@ -315,6 +317,30 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/committee', [CommitteeController::class, 'index'])->name('committee.index');
         Route::post('/committee', [CommitteeController::class, 'store'])->name('committee.store');
         Route::delete('/committee/{user}', [CommitteeController::class, 'destroy'])->whereUuid('user')->name('committee.destroy');
+        Route::get('', GreenlightListController::class)->name('index');
+    });
+    Route::middleware('company')->name('v1.greenlight.')->group(function () {
+        Route::get('/projects/{glProject}/greenlight', [PipelineController::class, 'show'])->whereUuid('glProject')->name('show');
+        Route::post('/projects/{glProject}/greenlight', [PipelineController::class, 'start'])->whereUuid('glProject')->name('start');
+        Route::patch('/projects/{glProject}/greenlight/intake', [PipelineController::class, 'intake'])->whereUuid('glProject')->name('intake');
+        Route::put('/projects/{glProject}/greenlight/manager', [PipelineController::class, 'manager'])->whereUuid('glProject')->name('manager');
+        Route::post('/projects/{glProject}/greenlight/approvers/{stage}', [PipelineController::class, 'addApprover'])->whereIn('stage', ['initial', 'gutcheck'])->whereUuid('glProject')->name('approvers.store');
+        Route::delete('/projects/{glProject}/greenlight/approvers/{stage}/{user}', [PipelineController::class, 'removeApprover'])->whereIn('stage', ['initial', 'gutcheck'])->whereUuid(['glProject', 'user'])->name('approvers.destroy');
+        Route::post('/projects/{glProject}/greenlight/submit', [PipelineController::class, 'submit'])->whereUuid('glProject')->name('submit');
+        Route::put('/projects/{glProject}/greenlight/votes/{stage}', [PipelineController::class, 'vote'])->whereIn('stage', ['initial', 'gutcheck', 'quadrant', 'committee'])->whereUuid('glProject')->name('vote');
+        Route::post('/projects/{glProject}/greenlight/close', [PipelineController::class, 'close'])->whereUuid('glProject')->name('close');
+        Route::put('/projects/{glProject}/greenlight/quadrants/{quadrant}', [PipelineController::class, 'quadrant'])->whereIn('quadrant', ['creative', 'finance', 'production', 'business'])->whereUuid('glProject')->name('quadrants.update');
+        Route::post('/projects/{glProject}/greenlight/quadrants/{quadrant}/documents', [PipelineController::class, 'attach'])->whereIn('quadrant', ['creative', 'finance', 'production', 'business'])->whereUuid('glProject')->name('quadrants.documents.store');
+        Route::delete('/projects/{glProject}/greenlight/quadrants/{quadrant}/documents/{document}', [PipelineController::class, 'detach'])->whereIn('quadrant', ['creative', 'finance', 'production', 'business'])->whereUuid(['glProject', 'document'])->name('quadrants.documents.destroy');
+        Route::get('/projects/{glProject}/greenlight/documents/{document}/url', [PipelineController::class, 'documentUrl'])->whereUuid(['glProject', 'document'])->name('documents.url');
+        Route::put('/projects/{glProject}/greenlight/checklist/{itemNo}', [PipelineController::class, 'checklist'])->whereNumber('itemNo')->whereUuid('glProject')->name('checklist');
+        Route::post('/projects/{glProject}/greenlight/send', [PipelineController::class, 'send'])->whereUuid('glProject')->name('send');
+        Route::post('/projects/{glProject}/greenlight/needs-development', [PipelineController::class, 'needsDevelopment'])->whereUuid('glProject')->name('needs-development');
+        Route::post('/projects/{glProject}/greenlight/reopen', [PipelineController::class, 'reopen'])->whereUuid('glProject')->name('reopen');
+        Route::post('/projects/{glProject}/greenlight/reconsider', [PipelineController::class, 'reconsider'])->whereUuid('glProject')->name('reconsider');
+        Route::post('/projects/{glProject}/greenlight/notes', [PipelineController::class, 'addNote'])->whereUuid('glProject')->name('notes.store');
+        Route::patch('/projects/{glProject}/greenlight/notes/{note}', [PipelineController::class, 'editNote'])->whereUuid(['glProject', 'note'])->name('notes.update');
+        Route::delete('/projects/{glProject}/greenlight/notes/{note}', [PipelineController::class, 'removeNote'])->whereUuid(['glProject', 'note'])->name('notes.destroy');
     });
 
     // Accepting an invitation, by its link token: no X-Company yet (tenancy.md X11).

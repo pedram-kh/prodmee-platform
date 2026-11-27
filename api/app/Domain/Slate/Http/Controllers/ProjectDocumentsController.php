@@ -30,6 +30,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -91,6 +92,7 @@ final class ProjectDocumentsController extends SlateController
     public function upload(DocumentUploadRequest $request, Project $project): JsonResponse
     {
         Gate::authorize('manageDocuments', $project);
+        $this->seenCollection($project, $request->collection());
         $ticket = $this->writes->run($project, fn () => $this->manage->requestUpload(
             $project, $request->collection(), $request->contentType(), $request->sizeBytes(), $request->fileName(), self::actorId($request),
         ));
@@ -106,6 +108,7 @@ final class ProjectDocumentsController extends SlateController
     public function confirm(DocumentConfirmRequest $request, Project $project, string $upload): JsonResponse
     {
         Gate::authorize('manageDocuments', $project);
+        $this->seenCollection($project, $request->string('collection')->toString());
         $label = $request->input('label');
         $state = $this->writes->run($project, fn () => $this->manage->confirm(
             $project, $upload, $request->string('collection')->toString(), is_string($label) ? $label : null, self::actorId($request),
@@ -210,5 +213,17 @@ final class ProjectDocumentsController extends SlateController
     private function found(Project $project, string $id): ProjectDocument
     {
         return ($this->documents->find($project, $id) ?? throw new NotFoundHttpException)['document'];
+    }
+
+    /**
+     * P3: a person uploads only into a collection their audience sees (a partner never into the
+     * owner's `greenlight` collection, P4 = A). Every collection before P3 is seen by every audience
+     * that may upload, so nothing changed for them.
+     */
+    private function seenCollection(Project $project, string $collection): void
+    {
+        if (! ProjectAccess::seesDocuments($this->access->audience($project), $collection)) {
+            throw ValidationException::withMessages(['collection' => __('validation.in', ['attribute' => 'collection'])]);
+        }
     }
 }
