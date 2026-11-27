@@ -1,0 +1,80 @@
+# CH-005 — affected gates, 2026-11-27 (the full 19-gate board runs once at the final commit, after Pedram's look)
+
+## First run (all affected gates; the exit lines after `| tail` are tail's, so each was re-checked below)
+
+=== api: composer test
+   PASS  Tests\Feature\TranslationsTest
+  ✓ backend translations have the same keys in every locale              0.01s  
+
+  Tests:    1314 passed (9358 assertions)
+  Duration: 108.40s
+
+exit=0
+=== api: composer analyse
+
+ [ERROR] Found 3 errors                                                         
+
+Script @php vendor/bin/phpstan analyse --memory-limit=1G --no-progress handling the analyse event returned with error code 1
+exit=0
+=== api: composer format:check
+{"tool":"pint","result":"passed"}exit=0
+=== web: typecheck
+> prodmee-web@0.0.0 typecheck
+> vue-tsc --build
+
+exit=0
+=== web: lint
+> prodmee-web@0.0.0 lint
+> eslint . && stylelint "**/*.{css,vue}"
+
+exit=0
+=== web: format:check
+
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+=== web: test
+
+ Test Files  78 passed (78)
+      Tests  419 passed (419)
+   Start at  13:56:50
+   Duration  6.56s (transform 9.81s, setup 3.37s, import 43.12s, tests 21.31s, environment 33.45s)
+
+exit=0
+=== web: i18n:check
+> node scripts/i18n-check.ts
+
+i18n:check passed: locales in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/src/i18n have identical keys and no empty values; every key the code in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-platform/web/src names exists.
+exit=0
+=== contract
++
+ export type v1MeSignInsResponse200 = {
+   data: V1MeSignIns200
+   status: 200
+exit=0
+=== e2e (build): sign-in, session, admin, security
+[api] [Fri Nov 27 13:57:30 2026] 127.0.0.1:58639 Accepted
+[api] [Fri Nov 27 13:57:30 2026] 127.0.0.1:58640 Accepted
+[api] [Fri Nov 27 13:57:30 2026] 127.0.0.1:58637 [200]: GET /api/v1/me/notifications?limit=20
+[api] [Fri Nov 27 13:57:30 2026] 127.0.0.1:58637 Closing
+[api] [Fri Nov 27 13:57:30 2026] 127.0.0.1:58641 Accepted
+  ✓  10 [phone] › e2e/session.spec.ts:15:1 › a sign-in check that does not finish keeps the person signed in (TD-074) (607ms)
+[api] [Fri Nov 27 13:57:30 2026] 127.0.0.1:58638 [200]: GET /api/v1/me/companies
+[api] [Fri Nov 27 13:57:30 2026] 127.0.0.1:58638 Closing
+[api] [Fri Nov 27 13:57:30 2026] 127.0.0.1:58639 [200]: GET /api/v1/me/sicala
+[api] [Fri Nov 27 13:57:30 2026] 127.0.0.1:58639 Closing
+
+  1 skipped
+  9 passed (28.2s)
+
+e2e: exit 0; full output, results and failure traces in web/test-results/runs/2026-11-27T12-57-01-373Z
+exit=0
+
+## After fixing three Larastan errors in the test file (test typing only), with real exit codes
+
+```
+composer analyse: [OK] No errors, exit=0
+pest tests/Feature/Identity/FixedCodeTest.php: Tests: 36 passed (140 assertions)
+scripts/check-contract.sh (changes staged): Contract check passed: api/openapi and web/src/api/generated match the code. exit=0
+composer format:check: exit=0; prettier --check src/shared/auth: exit=0
+```

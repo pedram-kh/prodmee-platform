@@ -4,6 +4,22 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-005 — The staging fixed sign-in code (R4, TD-079) — Proposed
+- Why: staging has no outbound mail for now (STAGING PHASE kickoff, Pedram's ruling R4).
+- What: `AUTH_FIXED_CODE` (off unless set) signs in anyone but a platform admin in place of the
+  emailed code, with the same live code, attempts, lockout and rate limits; recorded `method:
+  fixed_code`; refused at boot in production and when weak; a "Staging" marker on the sign-in page
+  (`GET /auth/options`).
+- Touched: `api/app/Domain/Identity/` (`FixedCode`, `AttemptLogin`, `SignInOptionsController`, the
+  provider), `config/prodmee/auth.php`, `ActivityEvent`, `routes/api.php`, the spec and client, the
+  sign-in page · Migration: none · Flag: none (a setting)
+- PROD-DATA RISK: NONE
+- Deploy obligation: none locally; on staging, Pedram enters the value in Secrets Manager (STAGING-plan)
+- Tech debt: TD-079.
+- Commits: the feature commit, the docs commit · Affected gates green (`CH-005-gates.txt`); break-reverts
+  6 of 6 · CI: not pushed
+- Review: docs/reviews/CH-005-review.md (break-reverts `CH-005-break-reverts.md`, look `CH-005-look.md`)
+
 ### P3 — Greenlight (phase 3): the committee flow and Sícala's greenlight tools — Landed
 - CI green at `53df3f4`, all five jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/45974219571. `main` fast-forwarded to the "CI green and close"
   commit after CI is green at it.
