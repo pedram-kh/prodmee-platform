@@ -83,6 +83,23 @@ exact form with `StringEquals` (`var.github_subject_prefix` in `infra/terraform/
 role `…:environment:staging`, the plan role `…:ref:refs/heads/main`. Check it with
 `gh api repos/pedram-kh/prodmee-platform/actions/oidc/customization/sub`.
 
+## Seed accounts (fictional; sign in with the fixed code)
+
+Every address is `@example.test` (no mail is sent on staging: request a code, then type the fixed code).
+
+| Email | Name | Company and role | Also |
+|---|---|---|---|
+| olivia@example.test | Olivia Reyes | Lumen Pictures, owner | Committee |
+| adam@example.test | Adam Cole | Lumen Pictures, admin | Committee; Gut-check approver on Copper Sky |
+| maria@example.test | María Soto | Lumen Pictures, member | Initial review approver on Copper Sky (Spanish) |
+| leo@example.test | Leo Park | Lumen Pictures, member | Committee |
+| ines@example.test | Inés Romero | Lumen Pictures, member | (Spanish) |
+| eva@example.test | Eva Lind | Lumen Pictures, external | On The Long Field and The Quiet Room |
+| nora@example.test | Nora Vidal | Northlight Studio, owner | Co-producer of Night Ferry (Spanish) |
+| sam@example.test | Sam Ortiz | Northlight Studio, member | |
+
+None is a platform admin (R6d).
+
 ## Seed data (S-02)
 
 `staging:seed` as a one-off task (the `migrate` task definition with the command overridden), first

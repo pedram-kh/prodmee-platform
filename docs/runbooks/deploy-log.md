@@ -72,18 +72,48 @@ Fields nobody checked are written `not read`.
 12. Anything unexpected: the parameter group's apply-method difference after the state move (item 7);
     the five service-linked roles (item 9)
 
-### staging — 2026-11-27 — PENDING
-1. Status: PENDING (the first application deploy, S-02; the infrastructure exists, entry above)
-2. Range: (none deployed) → the `main` commit chosen for the first deploy; CI run: not read
-3. Changes carried: everything on `main` at that commit (phases 0–3, CH-001–CH-005, S-01)
-4. Migrations: all, on an empty database (the migrate task's log)
-5. Pre-deploy reads: none needed (a new, empty database)
-6. Snapshot: not needed before the first deploy (empty); the automated backup window is 02:00–03:00
-7. Infra: bootstrap (6 resources) and staging (85 resources) from the saved plans Pedram approved
-   ("go" 2026-11-27); the GitHub `staging` environment (created by the first run, G1) and its
-   variables; the secret's three values entered by Pedram
-8. Commands: `staging:seed` (S-02) — dry-run counts — real counts — idempotence: not run yet
-9. Post-deploy verification: the deploy workflow's smoke checks (STAGING-plan "Proofs"): not run yet
-10. Flags changed: none (`mail.outbound` stays off)
+### staging — 2026-11-28 — DEPLOYED (the first application deploy)
+1. Status: DEPLOYED
+2. Range: (nothing deployed before) → `312ba96` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46142643938 (green at `312ba96`)
+3. Changes carried: everything on `main` (phases 0–3, CH-001–CH-005, S-01, S-02)
+4. Migrations: all, on the empty database (the migrate task, exit 0)
+5. Pre-deploy reads: none needed (a new, empty database); caller identity `049681810267`
+6. Snapshot: not needed (empty database); RDS automated backups 7 days
+7. Infra: before this deploy, two applies on Pedram's "go" (S-02: the deploy role's TagOnCreate and
+   TD-027's `incoming/` lifecycle rule, 0/2/0; the OIDC trust fix to the immutable subject, 0/2/0), each
+   followed by "No changes". Repository variables `STAGING_*` (8, none secret) set from Terraform's
+   outputs. GitHub created the `staging` environment on the first run (G1).
+   Runs: 46101771406 failed at the SHA-on-main check (credentials; fixed in `ad35c84`, W1);
+   46141610413 failed to assume the role (the OIDC subject; fixed in `312ba96` on Pedram's "go");
+   **46144944698 succeeded**: https://github.com/pedram-kh/prodmee-platform/actions/runs/46144944698
+   (image scanned: 0 failing findings, 107 without a fix reported; task definitions revision 2; the
+   services at one task each).
+8. Commands (one-off tasks, the migrate task definition):
+   - `sicala:prices` (in the deploy): exit 0.
+   - `staging:seed --dry-run`: would create 8 accounts, 2 companies, 8 memberships, 3 committee seats,
+     10 projects, 9 stage moves, 10 people on projects, 10 covers, 1 co-production, 1 pipeline,
+     1 showcase; wrote nothing.
+   - `staging:seed` (first real run): exit 1, stopped at the co-production: `Unsupported cipher or
+     incorrect key length` (the secret's `APP_KEY` was not in a form Laravel accepts). Pedram re-entered
+     `APP_KEY`; the three services were restarted (forced new deployment, same image); `/api/v1/health`
+     ok. Checked from the code that nothing the partial run stored depends on `APP_KEY` (no encrypted
+     column, no stored HMAC: the partner code failed before its row was built): no reset.
+   - `staging:seed` (second real run): created 1 co-production, 1 pipeline, 1 showcase; everything else
+     already existed (covers included); exit 0.
+   - `staging:seed` (third run): created nothing (all zeros); exit 0.
+9. Post-deploy verification:
+   - The deploy's smoke checks: live 200; health ok (database, Redis, storage); staging marker on; CSP
+     header with `frame-ancestors 'none'`; HSTS; `X-Robots-Tag: noindex, nofollow` on pages and API;
+     `robots.txt` `Disallow: /`; `files:check-worker`; `scheduler:heartbeat`; `staging:smoke-auth`
+     (SKIP before the seed).
+   - After the seed, `staging:smoke-auth`: `/api/v1/me` and `/api/v1/projects` (X-Company) 200 twice
+     each, `X-Cache: Miss from cloudfront` every time (C1).
+   - TD-007: CORS preflight from the staging address allowed for POST, PUT, GET (the address echoed,
+     `ETag` exposed); from `https://evil.example` 403.
+   - TD-013: `content-security-policy` arrives as a response header (with the storage origin),
+     with `X-Frame-Options: DENY`, HSTS, `X-Robots-Tag`.
+   - TD-027: the files bucket's lifecycle lists `abandoned-incoming-uploads` (Enabled, `incoming/`, 1 day).
+10. Flags changed: none (`mail.outbound` off)
 11. Operator: Claude Code (R2)
-12. Anything unexpected: not read (nothing deployed)
+12. Anything unexpected: the two failed runs (item 7); the invalid `APP_KEY` (item 8). No platform admin
+    created, no enrolment opened (R6d). Address: https://dzcir7kfa8py8.cloudfront.net
