@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### CH-006 — Sícala replies longer than 30 seconds (TD-037) — Proposed
+### CH-006 — Sícala replies longer than 30 seconds (TD-037) — Landed
 - Why: S-03 measured a long Sícala reply cut at 30 s by PHP's web limit (Pedram: fix it now).
 - What: the stream's own request may run 270 s (the turn stops itself at 240 s with "that took too long",
   EN and ES, the conversation usable); keep-alive beats between rounds, after tools and before calls;
@@ -12,7 +12,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Touched: `SicalaStream`, `TurnRunner`, `FakeProvider` (`pause`), `config/prodmee/sicala.php`,
   `staging:measure`, `scripts/smoke-image.sh`, i18n · Migration: none · Flag: none
 - PROD-DATA RISK: NONE
-- Deploy obligation: the deploy; the proof on staging (TD-037)
+- Deploy obligation: done: deployed `d55cd7a` (run 46187975202); the long reply 49.9 s, clean; TD-037 closed
 - Commits: `0ced764` (feature), `e4c4e25` (docs), `018e18f` (close) · break-reverts 4 of 4 · CI green at `018e18f`:
   https://github.com/pedram-kh/prodmee-platform/actions/runs/46183437311
 - Review: docs/reviews/CH-006-review.md

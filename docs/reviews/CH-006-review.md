@@ -1,7 +1,7 @@
 # CH-006 — Sícala replies longer than 30 seconds were cut (TD-037)
 
-Status: Built · Branch `chunk/ch-006-sicala-time-limit` from `main` = `597305d` · Mode A · Pedram's
-prompt "STAGING — CH-006" is the cleared plan · Not pushed.
+Status: Landed (deployed `d55cd7a`, TD-037 closed) · Branch `chunk/ch-006-sicala-time-limit` from `main` = `597305d` · Mode A · Pedram's
+prompt "STAGING — CH-006" is the cleared plan · On `main`.
 
 PROD-DATA RISK: NONE. One request's time limit; no data changes.
 
@@ -68,5 +68,22 @@ through the web server"); swapped order on the build 61 passed. Pushed.
 CI green at `018e18f`, all six jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46183437311 (e2e 21m41s, image 6m25s,
 api 4m57s, web 3m11s, contract 1m38s, terraform 36s). `main` is fast-forwarded to "CH-006: CI green and
 close" after CI is green at it; then the deploy and the proof on staging.
+
+## On staging (after the deploy)
+
+- Deploy https://github.com/pedram-kh/prodmee-platform/actions/runs/46187975202 at `d55cd7a`: the key
+  check passed, the 11 smoke checks passed.
+- `staging:measure streams --concurrent=6 --long-words=3000`:
+
+| | Before (S-03, `aa05071`) | After (CH-006, `d55cd7a`) |
+|---|---|---|
+| Six short replies at once | all clean; 4 at once, 6.3 s | all clean; 4 at once, 6.1 s |
+| Long reply | **cut at 30.1 s**, 44,925 bytes, no `message.end` | **49.9 s, ended cleanly**, 71,399 bytes |
+| Cost | 0.0264 USD (12 calls) | 0.0685 USD (14 calls, 1,261 in, 4,438 out tokens) |
+
+- Longer than 60 s: not measured. One reply is capped at 4,096 output tokens (`max_tokens`), about 50 s
+  on Sonnet 5.5, so a plain question cannot run that long; a longer turn comes only from tool rounds,
+  which beat between rounds (`StreamTimeLimitTest`). TD-037 closed with these numbers.
+- The walk's W8 may now use a long question (`STAGING-walk.md`).
 
 _Provenance: drafted by Claude Code_

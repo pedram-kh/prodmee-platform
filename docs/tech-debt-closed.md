@@ -2,6 +2,39 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-037 — Sícala stream capacity unmeasured
+- Where: the web role (FrankenPHP classic mode) and the load balancer (Staging phase)
+- What we accepted: 2026-11-14, P1-06 inventory I5. Each open stream holds a PHP thread for its
+  length. The load balancer must keep idle connections longer than the 15 s keep-alive and must not
+  buffer `text/event-stream`.
+- Risk: many simultaneous chats could take the web threads that ordinary requests need.
+- Mitigation today: turns are short; rate limits (10 a minute per person).
+- Triggered by: the Staging phase (A14).
+- Resolution: measure, then set FrankenPHP's thread count and the ALB idle timeout (60 s or more,
+  buffering off); move generation to a job (TD-036) if needed.
+- Owner: Claude Code
+- Measured 2026-11-28 (Staging S-03, `staging:measure streams`, run in a one-off task through the staging
+  address): six short replies at once: four began within 0.8 s, the fifth and sixth waited until a slot
+  freed (first byte 3.6 s and 4.1 s); all six ended cleanly in 6.3 s. **The api task serves 4 Sícala
+  streams at once** (FrankenPHP's threads on a 0.5 vCPU task). A long reply (about 1,500 words) **was cut
+  at 30.1 s** (44,925 bytes, no `message.end`): the API's log shows `Maximum execution time of 30
+  seconds exceeded` (PHP's `max_execution_time`, 30 s by default for web requests); not CloudFront
+  (60 s between bytes) nor the load balancer (120 s idle). Cost of the run: 12 provider calls, 823
+  input and 308 output tokens, 0.0264 USD.
+- Resolution now: let a Sícala stream run longer than 30 s (`set_time_limit` in `SicalaStream` for the
+  stream's own request, with an upper bound), with a test; decide the thread count when real use shows it.
+- Status: **closed 2026-11-28 (CH-006, deployed `d55cd7a`)**: a Sícala stream's own request may run
+  270 s (every other request keeps 30 s); the turn stops itself at 240 s with "that took too long"
+  (EN and ES), the conversation usable; keep-alive beats between rounds, after tools and before calls;
+  the image smoke test streams a 35 s reply (step 5e). Measured on staging after the deploy
+  (`staging:measure streams --concurrent=6 --long-words=3000`): the six short replies all clean (four at
+  once, the 5th and 6th first byte 3.6 s and 3.8 s, 6.1 s of wall time); **the long reply ran 49.9 s and
+  ended cleanly** (71,399 bytes, `message.end`; before: cut at 30.1 s, 44,925 bytes). A plain reply
+  longer than 60 s was not measured: one reply is capped at 4,096 output tokens (`max_tokens`), about
+  50 s on Sonnet 5.5; longer turns come only from tool rounds, which beat between rounds (tested).
+  Cost of the run: 14 provider calls, 1,261 input and 4,438 output tokens, 0.0685 USD. The thread
+  count (4 streams at once) stays as it is until real use shows otherwise.
+
 ### TD-016 — Sanctum writes `last_used_at` on every authenticated request
 - Where: Sanctum's guard (`vendor/laravel/sanctum/src/Guard.php`)
 - What we accepted: 2026-11-12, P1-01 (inventory I2, T6). One `UPDATE personal_access_tokens` per

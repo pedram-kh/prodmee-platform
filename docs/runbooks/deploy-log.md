@@ -72,6 +72,26 @@ Fields nobody checked are written `not read`.
 12. Anything unexpected: the parameter group's apply-method difference after the state move (item 7);
     the five service-linked roles (item 9)
 
+### staging — 2026-11-28 — DEPLOYED (CH-006)
+1. Status: DEPLOYED
+2. Range: `aa05071` → `d55cd7a` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46185515952
+3. Changes carried: CH-006 (a Sícala stream may run past PHP's 30 s web limit; keep-alive beats; "that
+   took too long"; image smoke step 5e) (TD-037)
+4. Migrations: none ("Nothing to migrate")
+5. Pre-deploy reads: caller identity `049681810267`
+6. Snapshot: RDS automated backups (7 days); no data change by the deploy
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/46187975202: image scanned
+   (0 failing; 107 without a fix reported), task definitions revision 4, `sicala:prices` and
+   `app:check-key` exited 0 before the services moved
+8. Commands (one-off task): `staging:measure streams --concurrent=6 --long-words=3000`: six short replies
+   clean (4 at once, the 5th and 6th waited); the long reply 49.9 s, ended cleanly (before: cut at
+   30.1 s); cost 0.0685 USD (14 calls, 1,261 in, 4,438 out tokens). TD-037 closed.
+9. Post-deploy verification: the 11 smoke checks passed; `/api/v1/health` ok
+10. Flags changed: none
+11. Operator: Claude Code (R2), on Pedram's "go" in the CH-006 prompt
+12. Anything unexpected: none. A reply longer than 60 s was not measured (one reply is capped at 4,096
+    output tokens, about 50 s)
+
 ### staging — 2026-11-28 — DEPLOYED (S-03)
 1. Status: DEPLOYED
 2. Range: `312ba96` → `aa05071` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46170196066
