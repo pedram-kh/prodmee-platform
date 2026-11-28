@@ -14,7 +14,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: NONE
 - Deploy obligation: the deploy of S-03; the staging admin (R8c)
 - Tech debt: TD-045, TD-046 closed; TD-084, TD-085, TD-086 (R7); TD-079 updated (R8).
-- Commits: the feature commits, the docs commits · break-reverts 6 of 6 · CI: not pushed
+- Commits: `bd2a897`, `d59e909` (feature), the docs commits · Final board 19 of 19 at `089226d`; break-reverts
+  6 of 6 · CI: green at `1f7c7db`, https://github.com/pedram-kh/prodmee-platform/actions/runs/46168074648
 - Review: docs/reviews/S-03-review.md (walk `STAGING-walk.md`)
 
 ### S-02 — Staging first deploy (staging:seed, the authenticated smoke check, TD-027's incoming prefix) — Landed
