@@ -72,6 +72,29 @@ Fields nobody checked are written `not read`.
 12. Anything unexpected: the parameter group's apply-method difference after the state move (item 7);
     the five service-linked roles (item 9)
 
+### staging — 2026-11-28 — DEPLOYED (S-03)
+1. Status: DEPLOYED
+2. Range: `312ba96` → `aa05071` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46170196066
+3. Changes carried: S-02's key check (`app:check-key`), S-03 (TD-045, TD-046, `--no-expiry`, `staging:measure`)
+4. Migrations: none ("Nothing to migrate")
+5. Pre-deploy reads: caller identity `049681810267`
+6. Snapshot: RDS automated backups (7 days); no data change by the deploy
+7. Infra: none (Terraform "No changes"). Run https://github.com/pedram-kh/prodmee-platform/actions/runs/46172714756:
+   image scanned (0 failing; 107 without a fix reported), task definitions revision 3, `app:check-key`
+   passed before the services moved
+8. Commands (one-off tasks):
+   - `staging:measure tokens --requests=100`: 100 calls in 8.4 s, 10 token writes (0.10 a call): TD-016 closed.
+   - `staging:measure streams --concurrent=6`: 4 streams at once, the 5th and 6th waited; all six clean;
+     a long reply cut at 30.1 s by PHP's `max_execution_time` (the API's log): TD-037 open with the fix
+     proposed; cost 0.0264 USD (12 calls, 823 in, 308 out tokens).
+   - `user:create --platform-admin --no-expiry` (R8c): dry run, then one platform admin created; enrolment
+     open with no expiry. Its email is in the S-03 report only.
+9. Post-deploy verification: the 11 smoke checks passed (`staging:smoke-auth` a real pass now: the seed
+   exists); `/api/v1/health` ok
+10. Flags changed: none
+11. Operator: Claude Code (R2), on Pedram's "go" in the S-03 prompt
+12. Anything unexpected: the 30 s cut of long Sícala replies (item 8)
+
 ### staging — 2026-11-28 — DEPLOYED (the first application deploy)
 1. Status: DEPLOYED
 2. Range: (nothing deployed before) → `312ba96` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46142643938 (green at `312ba96`)

@@ -2,6 +2,22 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-016 — Sanctum writes `last_used_at` on every authenticated request
+- Where: Sanctum's guard (`vendor/laravel/sanctum/src/Guard.php`)
+- What we accepted: 2026-11-12, P1-01 (inventory I2, T6). One `UPDATE personal_access_tokens` per
+  authenticated API call.
+- Risk: write load and row churn at scale.
+- Mitigation today: negligible at current scale.
+- Triggered by: the Staging phase (A14) (measure), or noticeable database load.
+- Resolution: throttle the update (for example once per minute per token), or drop `last_used_at`
+  tracking if TD-015 doesn't need it.
+- Owner: Claude Code
+- Status: **closed 2026-11-28 (Staging S-03), measured, no change:** 100 authenticated calls to
+  `/api/v1/me` through the staging address in 8.4 s (12 a second) caused 10 updates of
+  `personal_access_tokens` (Postgres `n_tup_upd` 32 → 42), 0.10 a call: Sanctum writes `last_used_at`
+  only when its stored second changes, so a token is written at most about once a second, however busy.
+  No throttle needed (`staging:measure tokens`).
+
 ### TD-046 — A suspended company's queued jobs still run
 - Where: `api/app/Support/Tenancy/WithCompany.php` (setter S2)
 - What we accepted: 2026-11-14, P1-07 C2 (inventory premise 1). A job declares its company and runs

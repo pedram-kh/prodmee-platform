@@ -54,6 +54,18 @@ confirming their email (TD-086). The hard rules stay as they are.
 3. A skipped job is not retried when the company is restored (as TD-046's resolution said); what it
    would have done (a mail, a file's processing) is lost for that suspension.
 
+## On staging (after the deploy)
+
+- Deploy https://github.com/pedram-kh/prodmee-platform/actions/runs/46172714756 at `aa05071`: the key
+  check passed, the 11 smoke checks passed.
+- **TD-016** closed, measured: 100 authenticated calls in 8.4 s → 10 token writes (0.10 a call; at most
+  about one a second per token). No throttle.
+- **TD-037** measured: the api task serves 4 streams at once (the 5th and 6th waited, then finished);
+  **a reply longer than 30 s is cut** by PHP's `max_execution_time` (the API's log); the fix is
+  proposed in the report. Cost 0.0264 USD.
+- **R8c:** one platform admin created (dry run, then the real run with `--no-expiry`); enrolment open
+  with no expiry; not signed in, no second factor enrolled. Its email is in the report only.
+
 ## Final gate board and close
 
 Full board **19 of 19** at `089226d` with a clean tree (`S-03-final-gate-board.txt`): API 1357 passed,

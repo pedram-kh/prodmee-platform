@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -17,7 +17,6 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-012 | Web token in localStorage; cookie mode not revisited | open | The production domain is decided (MIGRATION-PLAN M4) |
 | TD-013 | Content-Security-Policy is a meta tag, not a header | open | Staging phase (A14; before phase 5 at the latest) |
 | TD-014 | Anyone who knows an email can burn its sign-in attempts | open | First report of abuse, or before open sign-up |
-| TD-016 | Sanctum writes `last_used_at` on every authenticated request | open | Staging phase (A14): measure under load |
 | TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
 | TD-019 | No Postgres row-level security under the tenancy scope | open | Staging phase (A14; database roles), before phase 8 data |
 | TD-023 | End-to-end tests run in Chromium only | open | Staging phase (A14; real devices) |
@@ -31,7 +30,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-034 | No Horizon dashboard for operators | open | First production incident needing queue insight |
 | TD-035 | One unexplained e2e failure in P1-05 (1 of 14, cause lost) | open | Its next occurrence: STOP and investigate before anything else |
 | TD-036 | A Sícala stream cannot be resumed after the web container restarts mid-turn | open | Phase 5 (Reverb), or the first report of a lost reply |
-| TD-037 | Sícala stream capacity unmeasured (threads per stream; load balancer idle timeout and buffering) | open | Staging phase (A14) |
+| TD-037 | Sícala: a reply longer than 30 s is cut (PHP's max_execution_time); the api task serves 4 streams at once (measured S-03) | open | Now: the fix proposed in the S-03 report |
 | TD-039 | Model prices are loaded from config; a price change needs `sicala:prices` with a new date | open | An Anthropic price change, or the first billing reconciliation |
 | TD-040 | `laravel/ai` not used; re-evaluate at its next major version | open | `laravel/ai` 2.0, or before writing a second provider |
 | TD-041 | No server-side refusal fallback: a refused request is not retried on another model | open | The first refusals seen in production usage |
@@ -256,18 +255,6 @@ a ritual that was skipped, named.
   code to the browser that requested it (a request id returned by `login-code`); a CAPTCHA after
   repeated failures; magic links as an alternative.
 - Owner: Claude (decision)
-- Status: open
-
-### TD-016 — Sanctum writes `last_used_at` on every authenticated request
-- Where: Sanctum's guard (`vendor/laravel/sanctum/src/Guard.php`)
-- What we accepted: 2026-11-12, P1-01 (inventory I2, T6). One `UPDATE personal_access_tokens` per
-  authenticated API call.
-- Risk: write load and row churn at scale.
-- Mitigation today: negligible at current scale.
-- Triggered by: the Staging phase (A14) (measure), or noticeable database load.
-- Resolution: throttle the update (for example once per minute per token), or drop `last_used_at`
-  tracking if TD-015 doesn't need it.
-- Owner: Claude Code
 - Status: open
 
 ### TD-017 — Verify timing differs slightly when the email has a live code (honest limit)
@@ -516,6 +503,16 @@ a ritual that was skipped, named.
 - Resolution: measure, then set FrankenPHP's thread count and the ALB idle timeout (60 s or more,
   buffering off); move generation to a job (TD-036) if needed.
 - Owner: Claude Code
+- Measured 2026-11-28 (Staging S-03, `staging:measure streams`, run in a one-off task through the staging
+  address): six short replies at once: four began within 0.8 s, the fifth and sixth waited until a slot
+  freed (first byte 3.6 s and 4.1 s); all six ended cleanly in 6.3 s. **The api task serves 4 Sícala
+  streams at once** (FrankenPHP's threads on a 0.5 vCPU task). A long reply (about 1,500 words) **was cut
+  at 30.1 s** (44,925 bytes, no `message.end`): the API's log shows `Maximum execution time of 30
+  seconds exceeded` (PHP's `max_execution_time`, 30 s by default for web requests); not CloudFront
+  (60 s between bytes) nor the load balancer (120 s idle). Cost of the run: 12 provider calls, 823
+  input and 308 output tokens, 0.0264 USD.
+- Resolution now: let a Sícala stream run longer than 30 s (`set_time_limit` in `SicalaStream` for the
+  stream's own request, with an upper bound), with a test; decide the thread count when real use shows it.
 - Status: open
 
 ### TD-039 — Model prices are loaded from config
