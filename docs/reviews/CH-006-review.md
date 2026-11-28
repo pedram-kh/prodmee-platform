@@ -63,6 +63,10 @@ four, all caught (`CH-006-break-reverts.md`), the fourth against the image: with
 
 Full board **19 of 19** at `e4c4e25` (`CH-006-final-gate-board.txt`): API 1361 passed, web 419, e2e on the
 build 61 and on the dev server 61, the image smoke test with 5e ("a Sícala reply of 35 s ended cleanly
-through the web server"); swapped order on the build 61 passed. Pushed; CI follows.
+through the web server"); swapped order on the build 61 passed. Pushed.
+
+CI green at `018e18f`, all six jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46183437311 (e2e 21m41s, image 6m25s,
+api 4m57s, web 3m11s, contract 1m38s, terraform 36s). `main` is fast-forwarded to "CH-006: CI green and
+close" after CI is green at it; then the deploy and the proof on staging.
 
 _Provenance: drafted by Claude Code_

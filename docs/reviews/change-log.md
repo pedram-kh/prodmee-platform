@@ -13,7 +13,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   `staging:measure`, `scripts/smoke-image.sh`, i18n · Migration: none · Flag: none
 - PROD-DATA RISK: NONE
 - Deploy obligation: the deploy; the proof on staging (TD-037)
-- Commits: the feature commit, the docs commit · break-reverts 4 of 4 · CI: not pushed
+- Commits: `0ced764` (feature), `e4c4e25` (docs), `018e18f` (close) · break-reverts 4 of 4 · CI green at `018e18f`:
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/46183437311
 - Review: docs/reviews/CH-006-review.md
 
 ### S-03 — Staging, reduced (R7): TD-045, TD-046, enrolment with no expiry (R8), measurements, the admin — Proposed
