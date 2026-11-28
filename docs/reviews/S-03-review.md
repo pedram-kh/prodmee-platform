@@ -38,10 +38,13 @@ confirming their email (TD-086). The hard rules stay as they are.
   `second_factor.enrolment_opened` with `expiry: none|hours` in account and platform activity (the
   console shows it). 05-SECURITY v2.3 and TD-079 carry the risk line.
 
+- **`staging:measure`** (for TD-016 and TD-037; staging only): run as one-off tasks after the deploy; a
+  token minted and used inside the task, never printed, deleted after; numbers only.
+
 ## Tests and break-reverts
 
-`SuspendedStreamTest` (2), `SuspendedCompanyJobsTest` (2), `NoExpiryEnrolmentTest` (6). Break-reverts:
-five, all caught (`S-03-break-reverts.md`).
+`SuspendedStreamTest` (2), `SuspendedCompanyJobsTest` (2), `NoExpiryEnrolmentTest` (6),
+`StagingMeasureTest` (6). Break-reverts: six, all caught (`S-03-break-reverts.md`).
 
 ## Deviations and honest limits
 

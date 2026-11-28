@@ -108,3 +108,21 @@ Run: `pest tests/Feature/Admin/NoExpiryEnrolmentTest.php` exit 1
 ```
 
 Restored.
+
+## BR6 staging:measure keeps its token
+
+Change in `api/app/Console/Commands/StagingMeasureCommand.php`: `$token->accessToken->delete();` removed.
+
+Run: `pest tests/Feature/Platform/StagingMeasureTest.php` exit 1
+
+```
+  ✓ it refuses unless APP_ENV is staging                                 0.84s  
+  ⨯ tokens: N authenticated calls and the update counter, the token del… 0.05s  
+  ⨯ streams: K at once and one long, ended cleanly or not, the token de… 0.02s  
+  ⨯ streams: K at once and one long, ended cleanly or not, the token de… 0.02s  
+  ⨯ streams: K at once and one long, ended cleanly or not, the token de… 0.02s  
+  ⨯ what must be tokens or streams                                       0.02s  
+  Tests:    5 failed, 1 passed (23 assertions)
+```
+
+Restored: 6 passed.
