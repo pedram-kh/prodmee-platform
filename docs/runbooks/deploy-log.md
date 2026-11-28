@@ -25,6 +25,23 @@ Fields nobody checked are written `not read`.
 
 ---
 
+### staging — 2026-11-28 — DEPLOYED (infrastructure change; no application deployed)
+1. Status: DEPLOYED (two in-place changes)
+2. Range: Terraform at `cd4c1e6` (`chunk/staging-02`, before `main` moved: Pedram's ruling "S-02 — GO
+   NOW ON THE SAVED PLAN", a recorded deviation)
+3. Changes carried: S-02 (`iam.tf` TagOnCreate; `storage.tf` the incoming/ lifecycle rule, TD-027)
+4. Migrations: none
+5. Pre-deploy reads: caller identity `049681810267`; a fresh plan identical to the saved one
+6. Snapshot: not needed (no data change)
+7. Infra: `~/.prodmee-staging/s02.tfplan` applied: 0 added, 2 changed, 0 destroyed; then `terraform
+   plan`: "No changes"
+8. Commands: none
+9. Post-deploy verification: the bucket's lifecycle lists `abandoned-incoming-uploads` (Enabled,
+   prefix `incoming/`, 1 day) and `old-versions-and-unfinished-uploads` (Enabled)
+10. Flags changed: none
+11. Operator: Claude Code (R2), on Pedram's "go" of 2026-11-28
+12. Anything unexpected: none observed
+
 ### staging — 2026-11-27 — DEPLOYED (infrastructure only; no application deployed)
 1. Status: DEPLOYED (infrastructure); the application is not deployed (S-02)
 2. Range: Terraform at `main` = `07db66b` ("S-01: CI green and close"; CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46075471165)

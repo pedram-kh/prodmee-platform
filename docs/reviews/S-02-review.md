@@ -81,11 +81,25 @@ domain (as Laravel's own seeders do); they call each domain's actions rather tha
 
 ## Deviations and honest limits
 
-1. **The two in-place changes are not applied yet** (the deploy role's tag-on-create, TD-027's rule):
-   one saved plan, its own "go"; the first deploy waits for it.
+1. **Applied before `main` moved (deviation, Pedram's ruling "S-02 — GO NOW ON THE SAVED PLAN",
+   2026-11-28):** the saved plan at `cd4c1e6` (0 to add, 2 to change in place: the deploy role's
+   `TagOnCreate`; the files bucket's `abandoned-incoming-uploads` rule), applied without waiting for the
+   gate board or CI. Before it: the caller identity `049681810267`; a fresh plan identical to the saved
+   one. Result: "Apply complete! Resources: 0 added, 2 changed, 0 destroyed."; then `terraform plan`
+   "No changes"; the bucket lists `abandoned-incoming-uploads Enabled incoming/ 1` and
+   `old-versions-and-unfinished-uploads Enabled`. If the S-02 commits change before `main`, re-plan
+   after `main` moves.
 2. A seed run on staging needs the worker running (covers are processed by it); the deploy starts it
    first.
 3. `staging:smoke-auth` signs a token for a seed account (Olivia) for five minutes, inside a task; it
    is recorded like any sign-in token while it exists.
+
+## Final gate board and close
+
+Full board **19 of 19** at `cd4c1e6` with a clean tree (`S-02-final-gate-board.txt`): API 1336 passed,
+web 419, e2e on the build 61 passed (11 skipped) and on the dev server 61 passed, and the rest. The
+swapped language order, e2e on the production build only: 61 passed, 11 skipped
+(`S-02-final-gate-board-swapped-e2e.txt`). Pushed; CI and "S-02: CI green and close" follow; then the
+first deploy.
 
 _Provenance: drafted by Claude Code_
