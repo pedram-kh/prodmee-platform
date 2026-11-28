@@ -135,4 +135,10 @@ CI green at `46dee55`, all six jobs: https://github.com/pedram-kh/prodmee-platfo
 contract 1m27s, terraform 36s). `main` is fast-forwarded to "S-02: CI green and close" after CI is
 green at it; then the first deploy.
 
+## The key check's board and close
+
+Full board **19 of 19** at `cd97563` (`S-02-key-check-gate-board.txt`): API 1341 passed, web 419, e2e on
+the build 61 and on the dev server 61; swapped order on the build 61 passed, 11 skipped
+(`S-02-key-check-gate-board-swapped-e2e.txt`). Pushed; CI and "CI green and close" follow.
+
 _Provenance: drafted by Claude Code_
