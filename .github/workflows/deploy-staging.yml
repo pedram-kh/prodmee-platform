@@ -41,7 +41,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.sha }}
-          fetch-depth: 0
           persist-credentials: false
 
       - name: The SHA is on main and its CI run is green
@@ -51,8 +50,14 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Not a full SHA"; exit 1; }
-          git fetch origin main --quiet
-          git merge-base --is-ancestor "$SHA" origin/main || { echo "$SHA is not on main"; exit 1; }
+          # On main: GitHub's compare of SHA...main is "ahead" (main has more) or "identical". Anything
+          # else (behind, diverged, an error, nothing) fails. The checkout keeps no credentials, so
+          # this asks the API with the job's token instead of fetching (S-02, ruling A).
+          position=$(gh api "repos/${{ github.repository }}/compare/$SHA...main" --jq .status 2>/dev/null || true)
+          case "$position" in
+            ahead | identical) echo "$SHA is on main ($position)" ;;
+            *) echo "$SHA is not on main (compare: ${position:-no answer})"; exit 1 ;;
+          esac
           green=$(gh run list --workflow ci.yml --commit "$SHA" --status success --json databaseId --jq 'length')
           [ "$green" -ge 1 ] || { echo "No green CI run at $SHA"; exit 1; }
           echo "CI green at $SHA"
