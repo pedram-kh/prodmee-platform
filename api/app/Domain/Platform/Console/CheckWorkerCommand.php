@@ -23,7 +23,7 @@ final class CheckWorkerCommand extends Command
     public function handle(ObjectStore $store): int
     {
         $prefix = 'healthchecks/'.Str::uuid7()->toString();
-        $store->put($prefix.'/incoming', self::sample(), 'image/jpeg', 'no-store');
+        $store->put('incoming/'.$prefix, self::sample(), 'image/jpeg', 'no-store');
         CheckImageWorker::dispatch($prefix);
 
         $deadline = time() + max(1, (int) $this->option('timeout'));
@@ -32,7 +32,7 @@ final class CheckWorkerCommand extends Command
             usleep(250_000);
             $variant = $store->get($prefix.'/lg.webp');
         }
-        $store->delete($prefix.'/incoming');
+        $store->delete('incoming/'.$prefix);
         $store->delete($prefix.'/lg.webp');
 
         $info = $variant === null ? false : getimagesizefromstring($variant);

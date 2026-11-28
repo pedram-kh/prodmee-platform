@@ -63,14 +63,15 @@ test('requesting an upload returns a policy bound to a server-built key with no 
 
     $file = UserFile::query()->findOrFail($ticket->id);
     expect($file->s3_key)->toBe('user-files/'.$user->id.'/'.$file->id)
-        ->and($ticket->fields['key'])->toBe($file->s3_key.'/incoming')
+        // TD-027 (Staging S-02): incoming objects live under one prefix, for the lifecycle rule.
+        ->and($ticket->fields['key'])->toBe('incoming/'.$file->s3_key)
         ->and($ticket->fields['Content-Type'])->toBe('image/jpeg')
         ->and($file->status->value)->toBe('pending')
         ->and($file->user_id)->toBe($user->id);
 
     /** @var array{conditions: list<mixed>} $policy */
     $policy = json_decode(base64_decode($ticket->fields['Policy']), true);
-    expect($policy['conditions'])->toContain(['eq', '$key', $file->s3_key.'/incoming'])
+    expect($policy['conditions'])->toContain(['eq', '$key', 'incoming/'.$file->s3_key])
         ->toContain(['eq', '$Content-Type', 'image/jpeg'])
         ->toContain(['content-length-range', 1, 1234]);
 });

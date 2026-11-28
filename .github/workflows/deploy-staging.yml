@@ -132,6 +132,13 @@ jobs:
           stream="migrate/app/${task##*/}"
           aws logs get-log-events --log-group-name /prodmee-staging/migrate --log-stream-name "$stream" --query 'events[].message' --output text || true
           [ "$code" = "0" ] || { echo "migrate exited $code; the services were not moved"; exit 1; }
+          # Sícala's price table from config (idempotent; CLAUDE.md section 7: after migrating).
+          overrides='{"containerOverrides":[{"name":"app","command":["artisan","sicala:prices"]}]}'
+          task=$(aws ecs run-task --cluster "$CLUSTER" --launch-type FARGATE --task-definition "$migrate" \
+            --network-configuration "$net" --overrides "$overrides" --propagate-tags TASK_DEFINITION --query 'tasks[0].taskArn' --output text)
+          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
+          code=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)
+          [ "$code" = "0" ] || { echo "sicala:prices exited $code; the services were not moved"; exit 1; }
 
       - name: Move the services
         run: |
@@ -186,7 +193,8 @@ jobs:
           robots=$(curl -fsS "$ORIGIN/robots.txt") || fail "robots.txt"
           grep -qx 'Disallow: /' <<< "$robots" || fail "robots.txt rule"; pass "robots.txt disallows everything"
           net="awsvpcConfiguration={subnets=[$SUBNETS],securityGroups=[$SG],assignPublicIp=ENABLED}"
-          for check in "files:check-worker" "scheduler:heartbeat --show=5"; do
+          # C1: an authenticated call through CloudFront, never a cache hit (SKIP before the seed).
+          for check in "files:check-worker" "scheduler:heartbeat --show=5" "staging:smoke-auth --origin=$ORIGIN"; do
             overrides=$(jq -cn --arg c "$check" '{containerOverrides:[{name:"app",command:(["artisan"] + ($c|split(" ")))}]}')
             task=$(aws ecs run-task --cluster "$CLUSTER" --launch-type FARGATE --task-definition "$migrate" \
               --network-configuration "$net" --overrides "$overrides" --propagate-tags TASK_DEFINITION --query 'tasks[0].taskArn' --output text)

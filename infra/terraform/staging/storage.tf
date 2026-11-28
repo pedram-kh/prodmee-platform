@@ -56,10 +56,23 @@ resource "aws_s3_bucket_cors_configuration" "files" {
   }
 }
 
-# Old versions expire after 30 days; unfinished multipart uploads after 2 days. The `incoming`
-# objects' rule (TD-027) comes in S-02: their keys end in /incoming, which a prefix cannot match.
+# Old versions expire after 30 days; unfinished multipart uploads after 2 days. TD-027 (S-02): uploads
+# never confirmed or processed (incoming/…, their one prefix since S-02) expire after 1 day.
 resource "aws_s3_bucket_lifecycle_configuration" "files" {
   bucket = aws_s3_bucket.files.id
+  rule {
+    id     = "abandoned-incoming-uploads"
+    status = "Enabled"
+    filter {
+      prefix = "incoming/"
+    }
+    expiration {
+      days = 1
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 1
+    }
+  }
   rule {
     id     = "old-versions-and-unfinished-uploads"
     status = "Enabled"

@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * What user_files and company_files share (P1-04, P1 = A: two tables, one implementation).
- * Object keys are built by the server only: <s3_key>/incoming while uploading, then
+ * Object keys are built by the server only: incoming/<s3_key> while uploading (Staging S-02, TD-027:
+ * one prefix, so a bucket lifecycle rule expires abandoned uploads; it was <s3_key>/incoming), then
  * <s3_key>/<variant>.webp for an image, <s3_key>/original for a document (P2-03). No part of a key
  * comes from the client (D4).
  */
@@ -39,7 +40,7 @@ trait StoredFile
 
     public function incomingKey(): string
     {
-        return $this->s3_key.'/incoming';
+        return 'incoming/'.$this->s3_key;
     }
 
     /** A document kept as uploaded, after its checks (P2-03). */
