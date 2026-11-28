@@ -134,3 +134,19 @@ Run: `pest tests/Feature/Platform/FilesTest.php` exit 1
 ```
 
 Restored.
+## BR7 app:check-key without the round trip
+
+Change in `api/app/Console/Commands/CheckKeyCommand.php`: `$round = Crypt::decryptString(Crypt::encryptString($value));` → `$round = $value;`
+
+Run: `pest tests/Feature/Platform/CheckKeyTest.php` exit 1
+
+```
+  ✓ a working key passes                                                 0.85s  
+  ⨯ a key the encrypter refuses fails, and the key is never printed wit… 0.02s  
+  ⨯ a key the encrypter refuses fails, and the key is never printed wit… 0.01s  
+  ⨯ a key the encrypter refuses fails, and the key is never printed wit… 0.01s  
+  ✓ a key the encrypter refuses fails, and the key is never printed wit… 0.01s  
+  Tests:    3 failed, 2 passed (7 assertions)
+```
+
+Restored: 5 passed.

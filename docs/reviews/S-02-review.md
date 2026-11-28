@@ -110,6 +110,19 @@ domain (as Laravel's own seeders do); they call each domain's actions rather tha
    (the same one-commit path, a recorded deviation). **Any future role for this repository must use
    the immutable form** (runbook).
 
+## APP_KEY (the first seed)
+
+The first real seed run stopped at the co-production (`Unsupported cipher or incorrect key length`): the
+secret's `APP_KEY` was not in a form Laravel's encrypter accepts, and no read-only smoke check had
+touched encryption. Pedram re-entered it; the services were restarted (same image) and health was ok.
+From the code: nothing the partial run stored depends on `APP_KEY` (the encrypted columns are second-factor
+secrets, partner codes, share and showcase tokens and company AI keys; the HMACs are email and code
+HMACs, partner-code HMACs and invitations: none was written; the partner code failed before its row was
+built), so the seed was finished, not reset: the second run created the co-production, the pipeline and
+the showcase; the third created nothing. **`app:check-key`** now runs in the deploy after `migrate`
+(encrypt, decrypt, HMAC; never printed), so a bad key stops the deploy before the services move
+(`CheckKeyTest`, BR7).
+
 ## Final gate board and close
 
 Full board **19 of 19** at `cd4c1e6` with a clean tree (`S-02-final-gate-board.txt`): API 1336 passed,
