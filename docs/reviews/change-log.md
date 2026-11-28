@@ -4,6 +4,18 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-006 — Sícala replies longer than 30 seconds (TD-037) — Proposed
+- Why: S-03 measured a long Sícala reply cut at 30 s by PHP's web limit (Pedram: fix it now).
+- What: the stream's own request may run 270 s (the turn stops itself at 240 s with "that took too long",
+  EN and ES, the conversation usable); keep-alive beats between rounds, after tools and before calls;
+  the image smoke test streams a 35 s reply through the real web server (step 5e).
+- Touched: `SicalaStream`, `TurnRunner`, `FakeProvider` (`pause`), `config/prodmee/sicala.php`,
+  `staging:measure`, `scripts/smoke-image.sh`, i18n · Migration: none · Flag: none
+- PROD-DATA RISK: NONE
+- Deploy obligation: the deploy; the proof on staging (TD-037)
+- Commits: the feature commit, the docs commit · break-reverts 4 of 4 · CI: not pushed
+- Review: docs/reviews/CH-006-review.md
+
 ### S-03 — Staging, reduced (R7): TD-045, TD-046, enrolment with no expiry (R8), measurements, the admin — Proposed
 - Why: Pedram's "STAGING — S-03 (reduced)" (2026-11-28), rulings R7 and R8.
 - What: a suspended company's Sícala turn stops before the next provider call (TD-045) and its jobs are
