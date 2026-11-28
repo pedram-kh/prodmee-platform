@@ -74,6 +74,19 @@ in `~/.prodmee-staging/` are kept only as a record of the first apply.
   with no required reviewer. A required reviewer is added when a live environment exists beside
   staging (TD-083).
 
+## Seed data (S-02)
+
+`staging:seed` as a one-off task (the `migrate` task definition with the command overridden), first
+with `--dry-run` (counts only), then for real; a second run must create nothing. Fictional only: two
+companies, eight `@example.test` people, ten projects, a co-production, a pipeline at Quadrant, a
+showcase. It creates no platform admin and opens no enrolment (R6d). It needs the worker running
+(covers).
+
+## The authenticated smoke check (C1)
+
+`staging:smoke-auth --origin=<the staging address>` as a one-off task: a five-minute token for a seed
+account, minted and used inside the task, never printed; 200 and no cache hit, or the deploy fails.
+
 ## Pedram's admin account on staging (R6d)
 
 Created only when Pedram says he is ready, with his authenticator app at hand:

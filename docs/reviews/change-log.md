@@ -4,6 +4,20 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### S-02 — Staging first deploy (staging:seed, the authenticated smoke check, TD-027's incoming prefix) — Proposed
+- Why: Pedram's "S-01 CLOSE-OUT, THEN S-02 FIRST DEPLOY" (2026-11-28; "secrets in").
+- What: `staging:seed` (fictional, staging only, idempotent, `--dry-run`); `staging:smoke-auth` (C1: an
+  authenticated call through CloudFront, never a cache hit) in the deploy's smoke checks; `sicala:prices`
+  after migrate; incoming uploads under `incoming/` and the lifecycle rule written (its apply needs a
+  "go").
+- Touched: `api/app/Console/Commands/`, `StoredFile::incomingKey()`, `files:check-worker`,
+  `deploy-staging.yml`, `infra/terraform/staging/storage.tf`, `docs/security/tenancy.md` (S3 lists the
+  seed) · Migration: none · Flag: none
+- PROD-DATA RISK: NONE
+- Deploy obligation: the first application deploy (deploy-log PENDING); the TD-027 lifecycle plan
+- Commits: the feature commit, the docs commit · break-reverts 6 of 6 · CI: not pushed
+- Review: docs/reviews/S-02-review.md (break-reverts `S-02-break-reverts.md`)
+
 ### S-01 — Staging foundations (Terraform planned; TD-004, TD-009, TD-010; R6) — Proposed ("go" given)
 - Why: the Staging phase (A14), Pedram's kickoff and rulings Q1–Q11, R5, R6 (2026-11-27).
 - What: TD-010 trusted proxies (the load balancer's subnets, `X-Forwarded-For` only); TD-004 `/health`
