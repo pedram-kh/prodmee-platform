@@ -17,7 +17,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Deploy obligation: the first application deploy (deploy-log PENDING); the TD-027 lifecycle plan
 - Commits: `9383baf` (feature), `84427ff` (docs), `cd4c1e6` (TagOnCreate) · Final board 19 of 19 at
   `cd4c1e6`; swapped e2e (build) 61 passed; break-reverts 6 of 6 · Applied (2 in place) before `main`
-  moved (Pedram's ruling) · CI: pending
+  moved (Pedram's ruling) · CI: green at `46dee55`, all six jobs: https://github.com/pedram-kh/prodmee-platform/actions/runs/46097881470
 - Review: docs/reviews/S-02-review.md (break-reverts `S-02-break-reverts.md`)
 
 ### S-01 — Staging foundations (Terraform planned; TD-004, TD-009, TD-010; R6) — Proposed ("go" given)
