@@ -170,6 +170,13 @@ final class TurnRunner
         $rounds = is_int($rounds) ? $rounds : 6;
 
         for ($round = 1; $round <= $rounds; $round++) {
+            // TD-045 (Staging S-03): a company suspended mid-stream gets no further provider call.
+            if ($scope->companyId !== null && ! app(Companies::class)->isActive($scope->companyId)) {
+                Log::info('sicala.turn.stopped', ['conversation_id' => $conversation->id, 'reason' => 'company_suspended', 'round' => $round]);
+                $out->event('error', ['code' => 'company_suspended']);
+
+                return;
+            }
             if ($this->budget->reached($scope, $key->source)) {
                 $out->event('error', ['code' => 'sicala_cap_reached']);
 

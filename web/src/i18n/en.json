@@ -939,6 +939,7 @@
       "proposed": "waiting"
     },
     "errors": {
+      "company_suspended": "This company is suspended, so Sícala stopped.",
       "sicala_busy": "Sícala is still answering. Wait for it to finish.",
       "sicala_cap_reached": "This month's Sícala budget is used up. It resets on the 1st.",
       "sicala_rate_limited": "Too many messages. Wait a moment.",
@@ -1181,6 +1182,7 @@
         "changed": "{actor} switched {flag}"
       },
       "second_factor": {
+        "enrolment_opened": "{actor} opened second-factor setup for {subject}",
         "reset": "{actor} reset the second factor of {subject}"
       }
     }

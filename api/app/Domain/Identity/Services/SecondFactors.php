@@ -40,6 +40,12 @@ final class SecondFactors
 {
     public const ENROLMENT_HOURS = 24;
 
+    /**
+     * Staging S-03 (R8b): enrolment opened with no expiry is stored at this instant (it stays open
+     * until the authenticator is set up, which closes it for good). Refused in production.
+     */
+    public const NO_EXPIRY = '9999-12-31 23:59:59';
+
     public const MAX_ATTEMPTS = 5;
 
     public const LOCK_MINUTES = 15;
@@ -142,16 +148,30 @@ final class SecondFactors
      *
      * @throws AlreadyEnrolled
      */
-    public function openEnrolment(User $user): Carbon
+    public function openEnrolment(User $user, bool $noExpiry = false, ?string $actorId = null): Carbon
     {
+        if ($noExpiry && app()->environment('production')) {
+            throw new \RuntimeException('Enrolment without an expiry is refused in production: production keeps the '.self::ENROLMENT_HOURS.'-hour window.');
+        }
         $factor = $this->factor($user);
         if ($factor?->confirmed_at !== null) {
             throw new AlreadyEnrolled;
         }
-        $until = now()->addHours(self::ENROLMENT_HOURS);
-        SecondFactor::query()->updateOrCreate(['user_id' => $user->id], ['enrolment_open_until' => $until]);
+        $until = $noExpiry ? Carbon::parse(self::NO_EXPIRY, 'UTC') : now()->addHours(self::ENROLMENT_HOURS);
+        DB::transaction(function () use ($user, $until, $noExpiry, $actorId): void {
+            SecondFactor::query()->updateOrCreate(['user_id' => $user->id], ['enrolment_open_until' => $until]);
+            $properties = ['expiry' => $noExpiry ? 'none' : 'hours'];
+            $this->activity->account(ActivityEvent::SecondFactorEnrolmentOpened, $user->id, $actorId, $properties);
+            $this->activity->platform(ActivityEvent::SecondFactorEnrolmentOpened, $actorId, 'user', $user->id, $properties);
+        });
 
         return $until;
+    }
+
+    /** Whether an enrolment window is the open-ended one (R8b). */
+    public static function isNoExpiry(?Carbon $until): bool
+    {
+        return $until !== null && $until->year === 9999;
     }
 
     /**

@@ -40,6 +40,8 @@ enum ActivityEvent: string
     case SecondFactorFailed = 'second_factor.failed';
     case SecondFactorLocked = 'second_factor.locked';
     case SecondFactorReset = 'second_factor.reset';
+    // Staging S-03 (R8b): an operator opened a platform admin's enrolment (24 hours, or no expiry).
+    case SecondFactorEnrolmentOpened = 'second_factor.enrolment_opened';
     case CompanySuspended = 'company.suspended';
     case CompanyReactivated = 'company.reactivated';
     case AccountEnabled = 'auth.enabled';
@@ -161,7 +163,7 @@ enum ActivityEvent: string
             self::ProfileVisibilityChanged, self::SecondFactorEnrolled, self::SecondFactorFailed,
             self::SecondFactorLocked, self::DeviceSignedOut => ['account'],
             // Done by a platform admin, also recorded on the platform (P1-07, D4).
-            self::AccountDisabled, self::AccountEnabled, self::SecondFactorReset => ['account', 'platform'],
+            self::AccountDisabled, self::AccountEnabled, self::SecondFactorReset, self::SecondFactorEnrolmentOpened => ['account', 'platform'],
             self::CompanyCreated, self::CompanySuspended, self::CompanyReactivated => ['company', 'platform'],
             self::FlagChanged => ['company', 'platform'],
             self::CompanyStorageQuotaChanged => ['company', 'platform'],
@@ -181,6 +183,7 @@ enum ActivityEvent: string
             self::SignedIn => ['token_id' => 'uuid', 'method' => 'enum:fixed_code'],
             self::AccountDisabled => ['tokens_revoked' => 'int'],
             self::SecondFactorFailed => ['method' => 'enum:code,recovery'],
+            self::SecondFactorEnrolmentOpened => ['expiry' => 'enum:hours,none'],
             self::DeviceSignedOut => ['scope' => 'enum:one,others', 'count' => 'int'],
             self::CompanySettingsChanged => ['fields' => 'list:name,default_locale,default_currency,ai_model,ai_monthly_cap'],
             self::CompanyLogoChanged => ['change' => 'enum:set,removed'],

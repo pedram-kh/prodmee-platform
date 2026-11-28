@@ -939,6 +939,7 @@
       "proposed": "esperando"
     },
     "errors": {
+      "company_suspended": "Esta empresa está suspendida, así que Sícala se ha detenido.",
       "sicala_busy": "Sícala todavía está respondiendo. Espera a que termine.",
       "sicala_cap_reached": "El presupuesto de Sícala de este mes se ha agotado. Se renueva el día 1.",
       "sicala_rate_limited": "Demasiados mensajes. Espera un momento.",
@@ -1181,6 +1182,7 @@
         "changed": "{actor} cambió {flag}"
       },
       "second_factor": {
+        "enrolment_opened": "{actor} abrió la configuración del segundo factor de {subject}",
         "reset": "{actor} restableció el segundo factor de {subject}"
       }
     }

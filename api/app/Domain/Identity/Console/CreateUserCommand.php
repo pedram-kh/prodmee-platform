@@ -22,6 +22,7 @@ final class CreateUserCommand extends Command
         {--name= : Their name}
         {--locale=en : Language of their emails and interface (en or es)}
         {--platform-admin : Give them the platform-admin role}
+        {--no-expiry : With --platform-admin: enrolment open with no expiry (until set up). Refused in production}
         {--dry-run : Show what would be created without writing anything}';
 
     protected $description = 'Create an account that can sign in with an email code';
@@ -56,13 +57,24 @@ final class CreateUserCommand extends Command
         }
 
         $role = $this->option('platform-admin') ? PlatformRole::Admin : PlatformRole::None;
+        $noExpiry = (bool) $this->option('no-expiry');
+        if ($noExpiry && $role !== PlatformRole::Admin) {
+            $this->error('--no-expiry goes with --platform-admin only. Nothing was changed.');
+
+            return self::FAILURE;
+        }
+        if ($noExpiry && $this->laravel->environment('production')) {
+            $this->error('--no-expiry is refused in production: production keeps the '.SecondFactors::ENROLMENT_HOURS.'-hour window. Nothing was changed.');
+
+            return self::FAILURE;
+        }
         $summary = [
             ['email', $email],
             ['name', $name],
             ['locale', $locale],
             ['platform role', $role->value],
             ['status', UserStatus::Invited->value.' (becomes active at the first sign-in)'],
-            ...($role === PlatformRole::Admin ? [['second factor', 'enrolment opens for '.SecondFactors::ENROLMENT_HOURS.' hours']] : []),
+            ...($role === PlatformRole::Admin ? [['second factor', $noExpiry ? 'enrolment opens with no expiry (until the authenticator is set up)' : 'enrolment opens for '.SecondFactors::ENROLMENT_HOURS.' hours']] : []),
         ];
 
         if ($this->option('dry-run')) {
@@ -79,8 +91,10 @@ final class CreateUserCommand extends Command
 
         $this->info('Account created. They can now sign in with an email code.');
         if ($role === PlatformRole::Admin) {
-            $until = app(SecondFactors::class)->openEnrolment($user);
-            $this->info("Second-factor enrolment is open until {$until->toIso8601String()}: they sign in and open /admin to set up their authenticator app.");
+            $until = app(SecondFactors::class)->openEnrolment($user, $noExpiry);
+            $this->info($noExpiry
+                ? 'Second-factor enrolment is open with no expiry, until the authenticator is set up: they sign in and open /admin.'
+                : "Second-factor enrolment is open until {$until->toIso8601String()}: they sign in and open /admin to set up their authenticator app.");
         }
         $this->table(['field', 'value'], [['id', $user->id], ...$summary]);
         $this->line('Accounts created: 1');
