@@ -939,6 +939,7 @@
       "proposed": "esperando"
     },
     "errors": {
+      "sicala_too_long": "Ha tardado demasiado y Sícala se ha detenido. Pregunta de nuevo, más corto.",
       "company_suspended": "Esta empresa está suspendida, así que Sícala se ha detenido.",
       "sicala_busy": "Sícala todavía está respondiendo. Espera a que termine.",
       "sicala_cap_reached": "El presupuesto de Sícala de este mes se ha agotado. Se renueva el día 1.",

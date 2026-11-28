@@ -209,6 +209,45 @@ out=$(docker run --rm "${args[@]}" "$image" artisan files:check-worker --timeout
     fail "5b. the worker did not process an image: $out"
 }
 pass "5b. worker processed an image (images supervisor): ${out}"
+
+# 5e. CH-006 (TD-037): a Sícala reply longer than PHP's 30 s web limit ends cleanly through the real web
+# server. Staging mode with a throwaway fixed code (CH-005) and the scripted model (SICALA_FAKE_SCRIPT)
+# answering after 35 s; the running worker issues the sign-in code. Never a real model or key.
+sicala_port=8013
+fake_dir=$(mktemp -d)
+printf '%s' '{"rules":[{"match":"smoke-long","turns":[{"pause":35,"blocks":[{"text":"Done after a long wait."}]}]}]}' > "${fake_dir}/fake.json"
+chmod 0755 "$fake_dir"; chmod 0644 "${fake_dir}/fake.json"
+docker run --rm "${args[@]}" "$image" artisan sicala:prices >/dev/null 2>&1 || fail "5e. sicala:prices failed"
+smoke_email="smoke-$(date +%s)@example.test"
+docker run --rm "${args[@]}" "$image" artisan user:create --email="$smoke_email" --name="Smoke" >/dev/null 2>&1 || fail "5e. user:create failed"
+docker run -d --name "${prefix}-sicala" -p "127.0.0.1:${sicala_port}:8080" "${args[@]}" \
+    -e APP_ENV=staging -e AUTH_FIXED_CODE=482913 -e ANTHROPIC_API_KEY=sk-ant-smoke-not-a-real-key \
+    -e SICALA_FAKE_SCRIPT=/fake/fake.json -v "${fake_dir}:/fake:ro" "$image" web >/dev/null
+wait_for_live "$sicala_port" "${prefix}-sicala"
+base="http://127.0.0.1:${sicala_port}/api/v1"
+curl -fsS -o /dev/null -X POST "$base/auth/login-code" -H 'Content-Type: application/json' -d "{\"email\":\"$smoke_email\"}" || fail "5e. login-code refused"
+token=""
+for _ in $(seq 1 20); do
+    sleep 1
+    token=$(curl -sS -X POST "$base/auth/login" -H 'Content-Type: application/json' -H 'Accept: application/json' \
+        -d "{\"email\":\"$smoke_email\",\"code\":\"482913\"}" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+    [ -n "$token" ] && break
+done
+[ -n "$token" ] || { docker logs "${prefix}-worker" >&2; fail "5e. could not sign in with the fixed code"; }
+conv=$(curl -fsS -X POST "$base/me/sicala/conversations" -H "Authorization: Bearer $token" -H 'Accept: application/json' | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+[ -n "$conv" ] || fail "5e. could not open a conversation"
+started=$(date +%s)
+body=$(curl -sS -N --max-time 120 -X POST "$base/me/sicala/conversations/$conv/messages" -H "Authorization: Bearer $token" \
+    -H 'Content-Type: application/json' -H 'Accept: text/event-stream' -d '{"text":"smoke-long"}' || true)
+took=$(( $(date +%s) - started ))
+rm -rf "$fake_dir"
+echo "$body" | grep -q 'event: message.end' && ! echo "$body" | grep -q 'event: error' || {
+    docker logs "${prefix}-sicala" 2>&1 | tail -20 >&2
+    fail "5e. a ${took} s Sícala reply did not end cleanly (PHP's time limit?)"
+}
+[ "$took" -gt 30 ] || fail "5e. the scripted reply took ${took} s, not more than 30 s"
+pass "5e. a Sícala reply of ${took} s ended cleanly through the web server (past PHP's 30 s web limit)"
+docker rm -f "${prefix}-sicala" >/dev/null
 docker rm -f "${prefix}-worker" >/dev/null
 
 # 5c. Every scheduled command runs in the image in --dry-run (P1-05, C5), and the schedule names them.

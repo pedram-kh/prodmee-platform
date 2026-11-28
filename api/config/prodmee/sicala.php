@@ -25,6 +25,15 @@ return [
     'effort' => 'medium',
     'max_tokens' => 4096,
     'max_tool_rounds' => 6,
+    // CH-006 (TD-037): how long one turn may stream. PHP's web limit is 30 s; a Sícala stream may run
+    // this long (a 4,096-token reply takes about a minute, and a turn may make up to six calls), then
+    // ends itself with sicala_too_long; PHP's own limit for the stream's request is this plus 30 s,
+    // so the turn always saves and closes the stream first. Silent gaps stay short (a ping at least
+    // every 15 s while it waits), so the load balancer's 120 s idle timeout does not apply to the total.
+    'stream_seconds' => 240,
+    // A `: ping` comment after this many seconds of silence on a stream (CloudFront allows 60 s
+    // between bytes; the load balancer 120 s).
+    'heartbeat_seconds' => 15,
     'history_messages' => 40,
     'message_max_chars' => 8000,
     'proposal_minutes' => 30,

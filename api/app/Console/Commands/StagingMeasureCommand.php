@@ -31,7 +31,8 @@ final class StagingMeasureCommand extends Command
         {--email=olivia@example.test : A seed account}
         {--requests=50 : tokens: how many authenticated calls}
         {--concurrent=6 : streams: how many short replies at once}
-        {--settle=15 : tokens: seconds to wait for Postgres to report its counters}';
+        {--settle=15 : tokens: seconds to wait for Postgres to report its counters}
+        {--long-words=1500 : streams: the length of the long reply in words (about 1,500 runs 30 s or more)}';
 
     protected $description = 'Staging only: measure last_used_at writes (TD-016) or Sícala streams (TD-037)';
 
@@ -146,7 +147,7 @@ final class StagingMeasureCommand extends Command
         $longStats = [];
         $response = $client()->withOptions(['on_stats' => function (TransferStats $s) use (&$longStats): void {
             $longStats = self::timing($s);
-        }])->post("{$base}/{$long}/messages", ['text' => 'Write a plain-text story of about 1,500 words about a lighthouse keeper. No headings.']);
+        }])->post("{$base}/{$long}/messages", ['text' => 'Write a plain-text story of about '.max(100, (int) $this->option('long-words')).' words about a lighthouse keeper. No headings.']);
         $longEnded = $this->endedCleanly($response);
         $this->line(sprintf('streams: long reply: status %d, first byte %.1f s, total %.1f s, %d bytes, %s', $response->status(), $longStats['ttfb'] ?? 0, $longStats['total'] ?? 0,
             strlen($response->body()), $longEnded ? 'ended cleanly' : 'NOT ended cleanly'));

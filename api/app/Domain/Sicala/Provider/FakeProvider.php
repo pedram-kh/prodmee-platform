@@ -87,6 +87,13 @@ final class FakeProvider implements ModelProvider
         if (is_string($turn['fail'] ?? null)) {
             throw new ProviderFailed($turn['fail']);
         }
+        // CH-006: ['pause' => seconds] waits before answering, beating every 250 ms (as a real model's
+        // events do), so a slow reply can be scripted (the image smoke test's long stream).
+        $pause = is_numeric($turn['pause'] ?? null) ? (float) $turn['pause'] : 0.0;
+        for ($until = microtime(true) + $pause; microtime(true) < $until;) {
+            usleep(250_000);
+            yield '';
+        }
         $content = [];
         $n = 0;
         /** @var list<array<string, mixed>> $blocks */

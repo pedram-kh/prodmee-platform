@@ -23,6 +23,7 @@ use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolRegistry;
 use App\Domain\Sicala\Services\ToolRisk;
 use App\Domain\Sicala\Stream\Emitter;
+use App\Domain\Sicala\Stream\SicalaStream;
 use App\Domain\Sicala\Support\ApiKey;
 use App\Domain\Sicala\Support\Scope;
 use App\Domain\Sicala\Usage\Budget;
@@ -146,10 +147,14 @@ final class TurnRunner
         });
     }
 
+    /** CH-006 (TD-037): when this turn must stop (microtime). */
+    private float $deadline = INF;
+
     /** @param  callable(): void  $turn */
     private function guarded(Conversation $conversation, Emitter $out, callable $turn): void
     {
         $conversation->status = ConversationStatus::Idle;
+        $this->deadline = microtime(true) + SicalaStream::streamSeconds();
         try {
             $turn();
         } catch (Throwable $e) {
@@ -170,6 +175,12 @@ final class TurnRunner
         $rounds = is_int($rounds) ? $rounds : 6;
 
         for ($round = 1; $round <= $rounds; $round++) {
+            // CH-006: a keep-alive between rounds (written only after 15 s of silence), and the turn's
+            // own time limit before another call.
+            $out->tick();
+            if ($this->tooLong($conversation, $out)) {
+                return;
+            }
             // TD-045 (Staging S-03): a company suspended mid-stream gets no further provider call.
             if ($scope->companyId !== null && ! app(Companies::class)->isActive($scope->companyId)) {
                 Log::info('sicala.turn.stopped', ['conversation_id' => $conversation->id, 'reason' => 'company_suspended', 'round' => $round]);
@@ -202,6 +213,7 @@ final class TurnRunner
             $proposed = false;
             foreach ($uses as $use) {
                 $proposed = $this->handleToolUse($scope, $context, $conversation, $assistant, $use, $proposed, $out) || $proposed;
+                $out->tick();
             }
             if ($proposed) {
                 $conversation->status = ConversationStatus::AwaitingConfirmation;
@@ -228,6 +240,8 @@ final class TurnRunner
             $out->event('documents.cut', ['documents' => $expanded['cut']]);
         }
         $this->reportedNotSent = true;
+        // Reading attached documents can take a while: keep the stream alive before the call.
+        $out->tick();
         $request = new ProviderRequest(
             model: $model,
             key: $key,
@@ -240,6 +254,11 @@ final class TurnRunner
         try {
             $stream = $this->provider->stream($request);
             foreach ($stream as $piece) {
+                if ($this->tooLong($conversation, $out)) {
+                    // The reply so far is not kept: the person asks again, shorter (the conversation
+                    // stays usable).
+                    return null;
+                }
                 if ($piece === '') {
                     $out->tick();
                 } else {
@@ -262,6 +281,18 @@ final class TurnRunner
 
             return null;
         }
+    }
+
+    /** CH-006: the turn's own limit; past it, `sicala_too_long` and no further call. */
+    private function tooLong(Conversation $conversation, Emitter $out): bool
+    {
+        if (microtime(true) < $this->deadline) {
+            return false;
+        }
+        Log::info('sicala.turn.stopped', ['conversation_id' => $conversation->id, 'reason' => 'too_long']);
+        $out->event('error', ['code' => 'sicala_too_long']);
+
+        return true;
     }
 
     /**
