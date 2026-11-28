@@ -59,4 +59,10 @@ four, all caught (`CH-006-break-reverts.md`), the fourth against the image: with
 2. When a turn is stopped as too long, the partial reply and that call's usage are not stored.
 3. A long stream holds one of the api task's four threads for its whole length (TD-037's number).
 
+## Final gate board and close
+
+Full board **19 of 19** at `e4c4e25` (`CH-006-final-gate-board.txt`): API 1361 passed, web 419, e2e on the
+build 61 and on the dev server 61, the image smoke test with 5e ("a Sícala reply of 35 s ended cleanly
+through the web server"); swapped order on the build 61 passed. Pushed; CI follows.
+
 _Provenance: drafted by Claude Code_
