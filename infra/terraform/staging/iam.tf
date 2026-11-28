@@ -122,6 +122,21 @@ data "aws_iam_policy_document" "github_deploy" {
     actions   = ["ecs:RegisterTaskDefinition", "ecs:DescribeTaskDefinition"]
     resources = ["*"]
   }
+  # ECS checks tagging on create: new task definition revisions and one-off tasks carry our tags
+  # (S-02: found before the first deploy). Only our families and tasks, only on those two creates.
+  statement {
+    sid     = "TagOnCreate"
+    actions = ["ecs:TagResource"]
+    resources = [
+      "arn:aws:ecs:${local.region}:${local.account_id}:task-definition/${local.name}-*",
+      "arn:aws:ecs:${local.region}:${local.account_id}:task/${local.name}/*",
+    ]
+    condition {
+      test     = "StringEquals"
+      variable = "ecs:CreateAction"
+      values   = ["RegisterTaskDefinition", "RunTask"]
+    }
+  }
   statement {
     sid       = "PassOurRoles"
     actions   = ["iam:PassRole"]

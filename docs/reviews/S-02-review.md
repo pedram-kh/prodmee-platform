@@ -62,6 +62,14 @@ domain (as Laravel's own seeders do); they call each domain's actions rather tha
 
 ## Found while building
 
+0. **The deploy role could not tag on create** (found reviewing the workflow before the first run):
+   ECS checks `ecs:TagResource` when `RegisterTaskDefinition` carries tags and `RunTask` propagates them;
+   the S-01 role lacked it, so the first deploy would have failed at "Register the task definitions".
+   Added in `iam.tf` (`TagOnCreate`: only our task definitions and tasks, only on those two creates).
+   With TD-027's rule, one saved plan: `~/.prodmee-staging/s02.tfplan`, 0 to add, 2 to change in place
+   (the deploy role's policy; the files bucket's lifecycle rules), 0 to destroy, tag check PASS. **It
+   needs Pedram's "go" before the first deploy.**
+
 1. The seed's first draft used `withoutGlobalScopes()` for a membership check (forbidden outside the
    routes in `tenancy.md`): it now asks inside the company.
 2. A sub-command run through `Artisan::call` replaced the seed's own output, and the counts were not
@@ -73,7 +81,8 @@ domain (as Laravel's own seeders do); they call each domain's actions rather tha
 
 ## Deviations and honest limits
 
-1. **TD-027's rule is not applied yet** (its own "go").
+1. **The two in-place changes are not applied yet** (the deploy role's tag-on-create, TD-027's rule):
+   one saved plan, its own "go"; the first deploy waits for it.
 2. A seed run on staging needs the worker running (covers are processed by it); the deploy starts it
    first.
 3. `staging:smoke-auth` signs a token for a seed account (Olivia) for five minutes, inside a task; it
