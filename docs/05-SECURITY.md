@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -50,6 +50,13 @@ Status: v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step f
     console is an admin's 24-hour enrolment window, so on staging an admin account is created, or its
     enrolment opened, only when Pedram says he is ready, and he sets up his authenticator at once
     (runbook `staging.md`).
+  - **Enrolment with no expiry (R8, Staging S-03):** on staging an operator may open a platform admin's
+    enrolment with no expiry (`user:create --platform-admin --no-expiry`, `user:second-factor --open
+    --no-expiry`), so the admin can set up the authenticator when it suits. Refused in production
+    (the commands and the service; production keeps the 24-hour window). It closes for good the
+    moment the authenticator is set up, and every opening is recorded (`second_factor.enrolment_opened`,
+    `expiry: none` or `hours`, in account and platform activity). **Risk:** until the authenticator is
+    set up, the admin's email and the fixed code are the only protection of the staging console.
   - It changes nothing else: a code must have been requested first (the same request limits), and
     the fixed code uses up that live code, counts the same attempt, hits the same five-attempt
     lockout and the same 10/min verify limit. Disabled accounts are refused.

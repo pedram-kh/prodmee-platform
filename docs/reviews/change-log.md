@@ -4,6 +4,19 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### S-03 — Staging, reduced (R7): TD-045, TD-046, enrolment with no expiry (R8), measurements, the admin — Proposed
+- Why: Pedram's "STAGING — S-03 (reduced)" (2026-11-28), rulings R7 and R8.
+- What: a suspended company's Sícala turn stops before the next provider call (TD-045) and its jobs are
+  skipped (TD-046); `--no-expiry` for a staging admin's enrolment, refused in production (R8b); every
+  enrolment opening recorded; TD-084–TD-086 (R7); the Staging walk list.
+- Touched: `TurnRunner`, `WithCompany`, `SecondFactors`, `user:create`, `user:second-factor`,
+  `ActivityEvent`, i18n (EN, ES) · Migration: none · Flag: none
+- PROD-DATA RISK: NONE
+- Deploy obligation: the deploy of S-03; the staging admin (R8c)
+- Tech debt: TD-045, TD-046 closed; TD-084, TD-085, TD-086 (R7); TD-079 updated (R8).
+- Commits: the feature commit, the docs commit · break-reverts 5 of 5 · CI: not pushed
+- Review: docs/reviews/S-03-review.md (walk `STAGING-walk.md`)
+
 ### S-02 — Staging first deploy (staging:seed, the authenticated smoke check, TD-027's incoming prefix) — Landed
 - Deployed to staging at `312ba96` (run https://github.com/pedram-kh/prodmee-platform/actions/runs/46144944698);
   seeded; C1, TD-007, TD-013, TD-027 proven (deploy log). `app:check-key` added after (CI green at `2faccc4`,

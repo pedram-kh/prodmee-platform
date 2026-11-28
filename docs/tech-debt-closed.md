@@ -2,6 +2,32 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-046 — A suspended company's queued jobs still run
+- Where: `api/app/Support/Tenancy/WithCompany.php` (setter S2)
+- What we accepted: 2026-11-14, P1-07 C2 (inventory premise 1). A job declares its company and runs
+  inside it whatever the company's status: image processing and its notifications, a Sícala title.
+- Risk: work queued before a suspension completes after it (seconds to minutes).
+- Mitigation today: no environment exists; jobs are short.
+- Triggered by: the Staging phase (A14), or the first real suspension.
+- Resolution: `WithCompany` skips (and logs) a job whose company is suspended, or the job checks.
+- Owner: Claude Code
+- Status: **closed 2026-11-28 (Staging S-03)**: `WithCompany` skips (and logs `job.skipped`) a job whose
+  company is suspended; `SuspendedCompanyJobsTest`, break-revert BR2.
+
+### TD-045 — A Sícala turn already streaming finishes after its company is suspended
+- Where: `api/app/Domain/Sicala/Stream/SicalaStream.php` (setter S5)
+- What we accepted: 2026-11-14, P1-07 C2 (inventory premise 1). Suspension refuses a company's
+  members at their next request; a reply already streaming re-entered the company before the
+  suspension and finishes its turn (seconds; at most 6 tool rounds).
+- Risk: one reply, and any read tool it calls, completes after the suspension. A write still needs a
+  confirmation, which is a new request and is refused.
+- Mitigation today: no environment exists; the turn is short and bounded.
+- Triggered by: the Staging phase (A14), or the first real suspension.
+- Resolution: check the company's status before each provider call inside the stream.
+- Owner: Claude Code
+- Status: **closed 2026-11-28 (Staging S-03)**: before each provider call the turn checks the company is
+  active and stops with `company_suspended`; `SuspendedStreamTest`, break-revert BR1.
+
 ### TD-074 — A sign-in check that does not finish signs the person out
 - Where: `web/src/shared/auth/authStore.ts` `loadMe()`: any answer but 200 calls `forget()` (the
   token removed). `web/src/api/http.ts` answers a request that never completes (a network error,

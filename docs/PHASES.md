@@ -106,6 +106,10 @@ match vJul23. No staging in phase 2 (decision A14).
 
 **Exit:** staging serves the build of the phase before it, and a restore has been done once and logged.
 
+**Deferred by Pedram's ruling R7 (2026-11-28):** staging is for testing, so the restore rehearsal,
+proving the alarms and narrowing the deployer's permissions wait until before production (TD-084,
+TD-085, TD-086). The phase's exit "a restore done once and logged" is deferred with them.
+
 ## Phase 3 — Greenlight
 
 **Goal:** the greenlight committee, as described in the prototype.

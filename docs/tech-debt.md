@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -37,8 +37,6 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-041 | No server-side refusal fallback: a refused request is not retried on another model | open | The first refusals seen in production usage |
 | TD-042 | No account export or erasure command yet; Sícala's rules are stated in pii-map | open | The account export and erasure work (PHASES.md "account export and erasure working") |
 | TD-043 | Sícala's streamed events are a shared JSON contract, not a formal schema in the OpenAPI spec | open | A second streaming endpoint, or a client generated from a schema for streams |
-| TD-045 | A Sícala turn already streaming finishes after its company is suspended | open | The Staging phase (A14), or the first real suspension |
-| TD-046 | A suspended company's queued jobs still run | open | The Staging phase (A14), or the first real suspension |
 | TD-049 | One Sícala prompt: per-door prompts wait for their doors | open | The Content door (phase 4) |
 | TD-051 | The Flags tab lists every company, unpaged | open | About 200 companies, or the Flags tab loading slowly |
 | TD-054 | The board shows at most 500 projects | open | A company with 500 live projects, or the board loading slowly |
@@ -58,6 +56,9 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-075 | A tab that is open when Sícala changes its data shows the change only when opened again | open | User feedback, or the next Sícala chunk |
 | TD-076 | Greenlight announcements (stage cleared, greenlit, not approved, sent to the committee, needs development; prototype L6322–L6439) reach the feed, as company-internal posts, never the prototype's global feed (P3, P1 = A) | open | Phase 5 (the social feed) |
 | TD-077 | A greenlight notification's text does not name the project or the stage (the P2-02 precedent; a click opens it) (P3, P11 = A) | open | User feedback, or the next notifications chunk |
+| TD-086 | The alarms are not proven on staging and their email is not confirmed (R7) | open | Before production |
+| TD-085 | No database restore rehearsed on staging (R7; the Staging phase's exit, deferred) | open | Before production |
+| TD-084 | `prodmee-staging-deployer` keeps AdministratorAccess on the shared account (R7) | open | Before production |
 | TD-083 | The GitHub `staging` environment has no required reviewer (G1): a deploy runs on the click that starts it | open | A live environment exists beside staging |
 | TD-082 | The API image takes Debian's security updates at build time (Q12 = A): a rebuild of the same commit can differ | open | A newer pinned base image (FrankenPHP) that includes the fixes |
 | TD-081 | One observation: an invitation mail never arrived (and a checklist count stayed 0/5) in modified, over-time e2e probe runs; not seen in any unmodified run (CH-005) | open | The same failure in an unmodified run (then a STOP, TD-035) |
@@ -585,30 +586,6 @@ a ritual that was skipped, named.
 - Triggered by: a second streaming endpoint, or a decision to generate stream types (for example
   from AsyncAPI or a JSON Schema per event).
 
-### TD-045 — A Sícala turn already streaming finishes after its company is suspended
-- Where: `api/app/Domain/Sicala/Stream/SicalaStream.php` (setter S5)
-- What we accepted: 2026-11-14, P1-07 C2 (inventory premise 1). Suspension refuses a company's
-  members at their next request; a reply already streaming re-entered the company before the
-  suspension and finishes its turn (seconds; at most 6 tool rounds).
-- Risk: one reply, and any read tool it calls, completes after the suspension. A write still needs a
-  confirmation, which is a new request and is refused.
-- Mitigation today: no environment exists; the turn is short and bounded.
-- Triggered by: the Staging phase (A14), or the first real suspension.
-- Resolution: check the company's status before each provider call inside the stream.
-- Owner: Claude Code
-- Status: open
-
-### TD-046 — A suspended company's queued jobs still run
-- Where: `api/app/Support/Tenancy/WithCompany.php` (setter S2)
-- What we accepted: 2026-11-14, P1-07 C2 (inventory premise 1). A job declares its company and runs
-  inside it whatever the company's status: image processing and its notifications, a Sícala title.
-- Risk: work queued before a suspension completes after it (seconds to minutes).
-- Mitigation today: no environment exists; jobs are short.
-- Triggered by: the Staging phase (A14), or the first real suspension.
-- Resolution: `WithCompany` skips (and logs) a job whose company is suspended, or the job checks.
-- Owner: Claude Code
-- Status: open
-
 ### TD-049 — One Sícala prompt: per-door prompts wait for their doors
 - Where: `api/app/Domain/Sicala/Conversations/SystemPrompt.php`
 - What we accepted: 2026-11-14 (P1-07, P16 = A). Only the Slate door exists; its prompt is the one
@@ -860,7 +837,9 @@ a ritual that was skipped, named.
 - What we accepted: 2026-11-27, CH-005 (Pedram's ruling R4): staging has no outbound mail, so a
   fixed six-digit code, chosen by Pedram and kept in the staging secret store, signs in any account at
   the first step (platform admins too since R6, 2026-11-27; their console still needs the
-  authenticator and refuses the fixed code). Refused at boot in production and when weak.
+  authenticator and refuses the fixed code). Refused at boot in production and when weak. Since R8
+  (2026-11-28) a staging admin's enrolment may stay open with no expiry until the authenticator is set
+  up (refused in production): until then the email and the fixed code alone protect the console.
 - Risk: anyone with a staging email and the code signs in as that person on staging. Staging holds
   seed data only; its address is protected; every use is recorded (`method: fixed_code`).
 - Mitigation today: off by default; never in production (boot refusal, tested); never for platform
@@ -927,5 +906,41 @@ a ritual that was skipped, named.
 - Triggered by: a live environment beside staging.
 - Resolution: required reviewer (Pedram) and deployment branches `main` only on `staging` (and on the
   live environment's own).
+- Owner: Claude Code
+- Status: open
+
+### TD-084 — The staging deployer keeps AdministratorAccess
+- Where: the IAM user `prodmee-staging-deployer` (account 049681810267, shared "Side-projects").
+- What we accepted: 2026-11-28, Pedram's ruling R7: staging is for testing; the narrower policy
+  (STAGING-plan "The deployer's narrower permissions") waits.
+- Risk: a mistake or a leaked key could change resources of other projects in the account.
+- Mitigation today: the hard rules (profile `prodmee-staging` only; nothing outside `Project=prodmee`
+  changed or deleted; no apply without a "go" on a shown plan); CI and deploys use OIDC roles, not
+  this user.
+- Triggered by: before production.
+- Resolution: apply the narrower policy (read-only plus writes on `prodmee-staging-*` / tagged
+  resources, no secret values, IAM only under our names with a boundary).
+- Owner: Claude Code
+- Status: open
+
+### TD-085 — No database restore rehearsed on staging
+- Where: RDS `prodmee-staging` (automated backups 7 days, point-in-time recovery).
+- What we accepted: 2026-11-28, Pedram's ruling R7; the Staging phase's exit "a restore done once and
+  logged" is deferred (PHASES.md).
+- Risk: the first restore would be untried when it matters.
+- Mitigation today: automated backups and point-in-time recovery are on; deletion protection on.
+- Triggered by: before production.
+- Resolution: restore to a new instance (a shown plan, its "go"), compare row counts, record it,
+  remove the copy (its own "go").
+- Owner: Claude Code
+- Status: open
+
+### TD-086 — The staging alarms are not proven; their email is not confirmed
+- Where: CloudWatch alarms and the SNS topic `prodmee-staging-alarms` (no subscription).
+- What we accepted: 2026-11-28, Pedram's ruling R7.
+- Risk: an alarm that does not fire, or fires to nobody, goes unnoticed.
+- Mitigation today: the deploy's smoke checks; `/api/v1/health`.
+- Triggered by: before production.
+- Resolution: subscribe Pedram's address (he confirms), trigger one alarm on purpose, record it.
 - Owner: Claude Code
 - Status: open

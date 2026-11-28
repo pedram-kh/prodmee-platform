@@ -113,7 +113,12 @@ showcase. It creates no platform admin and opens no enrolment (R6d). It needs th
 `staging:smoke-auth --origin=<the staging address>` as a one-off task: a five-minute token for a seed
 account, minted and used inside the task, never printed; 200 and no cache hit, or the deploy fails.
 
-## Pedram's admin account on staging (R6d)
+## Pedram's admin account on staging (R6d, R8)
+
+Since S-03 (R8): `user:create --email=… --name=… --platform-admin --no-expiry` (dry run first) opens
+enrolment with no expiry; it closes for good when the authenticator is set up. The admin's email is
+generated at random and given to Pedram in the report only: never in the repository, the seed or this
+runbook. `--no-expiry` is refused in production.
 
 Created only when Pedram says he is ready, with his authenticator app at hand:
 `user:create --email=… --name=… --platform-admin` as a one-off task (the 24-hour enrolment window
