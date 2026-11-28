@@ -54,4 +54,11 @@ confirming their email (TD-086). The hard rules stay as they are.
 3. A skipped job is not retried when the company is restored (as TD-046's resolution said); what it
    would have done (a mail, a file's processing) is lost for that suspension.
 
+## Final gate board and close
+
+Full board **19 of 19** at `089226d` with a clean tree (`S-03-final-gate-board.txt`): API 1357 passed,
+web 419, e2e on the build 61 (11 skipped) and on the dev server 61; swapped order on the build 61
+passed (`S-03-final-gate-board-swapped-e2e.txt`). Pushed; CI and "CI green and close" follow; then the
+deploy, the measurements and the admin.
+
 _Provenance: drafted by Claude Code_
