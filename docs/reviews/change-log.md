@@ -4,7 +4,10 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### S-02 — Staging first deploy (staging:seed, the authenticated smoke check, TD-027's incoming prefix) — Proposed
+### S-02 — Staging first deploy (staging:seed, the authenticated smoke check, TD-027's incoming prefix) — Landed
+- Deployed to staging at `312ba96` (run https://github.com/pedram-kh/prodmee-platform/actions/runs/46144944698);
+  seeded; C1, TD-007, TD-013, TD-027 proven (deploy log). `app:check-key` added after (CI green at `2faccc4`,
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/46154926495).
 - Why: Pedram's "S-01 CLOSE-OUT, THEN S-02 FIRST DEPLOY" (2026-11-28; "secrets in").
 - What: `staging:seed` (fictional, staging only, idempotent, `--dry-run`); `staging:smoke-auth` (C1: an
   authenticated call through CloudFront, never a cache hit) in the deploy's smoke checks; `sicala:prices`
