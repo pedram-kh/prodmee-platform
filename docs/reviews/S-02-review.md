@@ -94,6 +94,22 @@ domain (as Laravel's own seeders do); they call each domain's actions rather tha
 3. `staging:smoke-auth` signs a token for a seed account (Olivia) for five minutes, inside a task; it
    is recorded like any sign-in token while it exists.
 
+## The first deploy (2026-11-28)
+
+1. Run 46101771406 failed its first check: `git fetch origin main` needs credentials the checkout does
+   not keep (private repository). Fixed under W1 in `ad35c84` (GitHub's compare API: "ahead" or
+   "identical", anything else fails); one commit, actionlint, CI once, `main` fast-forwarded (a
+   recorded deviation from the two-commit close, Pedram's rule W1).
+2. Run 46141610413 passed that check and failed to assume the deploy role: the repository uses
+   **GitHub's immutable OIDC subject** (`gh api repos/<repo>/actions/oidc/customization/sub`:
+   `use_immutable_subject: true`, prefix `repo:pedram-kh@104519025/prodmee-platform@1454542509`);
+   CloudTrail's twelve refused `AssumeRoleWithWebIdentity` events show the token's subject exactly as
+   `repo:pedram-kh@104519025/prodmee-platform@1454542509:environment:staging`, while the S-01 roles
+   trusted `repo:pedram-kh/prodmee-platform:…`. Fixed on Pedram's "go" (IAM: W3): both roles'
+   `…:sub` condition, still `StringEquals`, one value each, the `aud` condition unchanged; one commit
+   (the same one-commit path, a recorded deviation). **Any future role for this repository must use
+   the immutable form** (runbook).
+
 ## Final gate board and close
 
 Full board **19 of 19** at `cd4c1e6` with a clean tree (`S-02-final-gate-board.txt`): API 1336 passed,

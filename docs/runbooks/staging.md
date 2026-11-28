@@ -74,6 +74,15 @@ in `~/.prodmee-staging/` are kept only as a record of the first apply.
   with no required reviewer. A required reviewer is added when a live environment exists beside
   staging (TD-083).
 
+## GitHub's OIDC subject (S-02)
+
+This repository uses GitHub's **immutable** OIDC subject: the token's `sub` is
+`repo:pedram-kh@104519025/prodmee-platform@1454542509:<context>` (owner and repository with their
+numeric ids), never `repo:pedram-kh/prodmee-platform:<context>`. Every role GitHub assumes trusts that
+exact form with `StringEquals` (`var.github_subject_prefix` in `infra/terraform/staging`): the deploy
+role `…:environment:staging`, the plan role `…:ref:refs/heads/main`. Check it with
+`gh api repos/pedram-kh/prodmee-platform/actions/oidc/customization/sub`.
+
 ## Seed data (S-02)
 
 `staging:seed` as a one-off task (the `migrate` task definition with the command overridden), first
