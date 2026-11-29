@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -65,8 +65,12 @@ Status: v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may st
   - The sign-in page shows a "Staging" marker while it is on (`GET /auth/options`, which says only
     whether it is on).
   - Risk accepted: anyone who knows a staging account's email and the code can sign in as that
-    person (an admin as far as the second factor). Staging holds seed data only, and its address is protected (STAGING-plan, question on
-    access). Removed when staging has real mail (TD-079).
+    person (an admin as far as the second factor). **The staging address is not protected:** Pedram
+    ruled Q9 = C (STAGING-plan): no WAF and no secret link; the site is only marked "do not index"
+    (`X-Robots-Tag: noindex, nofollow` on every answer, `robots.txt` disallows everything), which keeps
+    it out of search engines and stops no one. Anyone who finds the address, knows a seed account's
+    email and the code is in. What limits the harm: staging holds fictional seed data only; the request
+    and attempt limits above; every use is recorded. Removed when staging has real mail (TD-079).
 - **The second factor as built (P1-07):**
   - Our own RFC 6238 (HMAC-SHA1, 30 s, 6 digits), proven against the RFC's test vectors; one step
     of tolerance each side; codes compared with `hash_equals`.

@@ -18,7 +18,42 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-27 (CH-005 landed; CI green; `main` next; the Staging phase started)
+### Close — 2026-11-29 (Staging S-01 to S-03 and CH-006 on `main` and deployed; the walk open)
+- `main` = `origin/main` = `494c107` before the docs catch-up. Staging (eu-west-1,
+  https://dzcir7kfa8py8.cloudfront.net) runs `d55cd7a`; every deploy is in `docs/runbooks/deploy-log.md`.
+  - **S-01** Foundations: `6ae09c3`, `583d7dc`, `2d075a2` (the "go" changes, Q12 = A), the close
+    `100ca5a`/`07db66b`; applied `4be021f` (bootstrap 6, staging 85; plan "No changes").
+  - **S-02** the first deploy: `9383baf` (seed, smoke-auth, `incoming/`), `cd4c1e6` (applied before
+    `main` moved, a recorded deviation), `ad35c84` (W1), `312ba96` (the OIDC subject), `9bb6e0a`
+    (`app:check-key`), close `01630b4`. First successful deploy: run 46144944698.
+  - **S-03** (reduced, R7): `bd2a897` (TD-045, TD-046, `--no-expiry`), `d59e909` (`staging:measure`),
+    close `aa05071`, record `597305d`. TD-016 closed (0.10 token writes a call); one platform admin
+    (R8c), enrolment open with no expiry, not signed in.
+  - **CH-006** (TD-037): `0ced764`, close `d55cd7a`, record `494c107`. A long reply on staging ran 49.9 s
+    and ended cleanly (it was cut at 30.1 s before); TD-037 closed.
+- Open threads:
+  - Pedram's staging walk (`STAGING-walk.md`, W1–W10; W8 now includes a long question). Then the phase closes.
+  - Deferred by R7 until before production: TD-084 (the deployer's permissions), TD-085 (the restore
+    rehearsal, the phase's exit), TD-086 (the alarms).
+  - Built but their rows are not closed: TD-004, 007, 009, 010, 013, 027 (PHASES.md "As built").
+  - Waiting (Q7): TD-019, 023, 028, 060, 063, 064.
+  - Tech debt otherwise as before; TD-079 (the fixed code), TD-080, TD-081, TD-082, TD-083 open; TD-035 open.
+- Owed deploy steps: none. Staging is at `d55cd7a`, and the commits after it are docs only.
+- Traps learned:
+  - **GitHub's OIDC subject is the immutable form** (`repo:<owner>@<id>/<repo>@<id>:…`), not
+    `repo:owner/repo:…`. Confirm the trust against a failed run's token `sub` before changing it.
+  - **APP_KEY must be in the form Laravel accepts** (`base64:` plus 32 bytes). A wrong one passes
+    every boot and health check and fails only at the first encrypt (`Unsupported cipher`).
+    `app:check-key` runs in the deploy before the services move.
+  - **PHP's `max_execution_time` (30 s) applies to web requests, not to the CLI.** Tests and
+    `artisan serve` never hit it. A stream needs its own `set_time_limit`, and the image smoke test
+    (5e) streams for longer than 30 s.
+  - **An un-awaited Playwright `expect.poll` passes silently.** Lint now catches un-awaited promises
+    in tests (CH-005).
+  - **zsh reads `$SHA:r` as a modifier** (it strips the text after the last dot): write
+    `"${SHA}:refs/heads/main"` when pushing a commit to main.
+
+### Previous close — 2026-11-27 (CH-005 landed; CI green; `main` next; the Staging phase started)
 - Phase 3 closed (R1). `main` = `origin/main` = `f3396b5` before CH-005. **CH-005** (the staging fixed
   sign-in code, R4, TD-079) on `chunk/ch-005-fixed-code`: `7932ef0` feature, `367efcb` docs, `08ae0cb` R5
   (no local look; L1–L5 move into the staging walk), then this close. Final board 19 of 19 at `08ae0cb`;
@@ -37,26 +72,4 @@ to `resumption-history.md`._
   - **A boot check that takes a secret as an argument prints it**: Laravel's console shows a failed
     call's arguments in the trace. Pass the config, not the value, and mark `#[\SensitiveParameter]`.
   - **The image defaults to APP_ENV=production**: staging must set `APP_ENV=staging`.
-
-### Previous close — 2026-11-27 (P3 Greenlight landed; CI green; `main` next)
-- `main` = `origin/main` = `41afcdb` (CH-002, CH-003, CH-004 landed). **Phase 3, Greenlight**, on
-  `chunk/p3-greenlight`: plan `P3-plan.md` cleared 2026-11-27 (P1–P12, C1–C6); `a4ed2d1` A1, `0a241ad`
-  A2, `5c19c14` A3–A6, `fa5b0b9` B1–B2, `85295be` A7–A8 and B3, the docs commit, `4651ac2` (walk fixes),
-  `2e13ddf` and `bda43e0` (docs), then this close. Pushed on Pedram's "go".
-- Review `P3-review.md`; break-reverts `P3-break-reverts.md` (20, all caught); board 19 of 19 at
-  `85295be`, swapped e2e on the build 61 passed (PROCESS v1.6); walk `P3-walk.md`.
-- Open threads:
-  - Walk done; fixes F1–F7 and per-person quadrant scores (D1–D7) in `4651ac2` (review "Pedram's
-    walk"). Pedram's look done, all ok (2026-11-27). Final board 19 of 19 at `2e13ddf`; swapped e2e (build) 61
-    passed. Pedram's "go" (2026-11-27): CI green at `53df3f4` (https://github.com/pedram-kh/prodmee-platform/actions/runs/45974219571); "P3: CI green and close"
-    pushed; `main` fast-forwarded to it once CI is green at it.
-  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075–TD-078;
-    TD-035 open.
-- Owed deploy steps: none (no environment yet).
-- Traps learned:
-  - **Scramble names path parameters by the controller's scalar arguments**: a route parameter bound
-    to a non-model object comes out under the wrong names; resolve it in the controller.
-  - **A new document collection is an upload target too**: check the audience on upload, not only
-    on read.
-  - **jsonb reorders object keys**: compare maps with `toEqual`; show fields in config order.
 

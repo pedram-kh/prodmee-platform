@@ -1,6 +1,6 @@
 # Phases
 
-Status: Draft v1.5 · 2026-11-24 (phase 3: one run in two parts, one walk; Pedram's rule) · v1.4 · 2026-11-18 (P2-06: whole-document reading, Pedram's ruling) · v1.3 2026-11-18 (P2-06 gains reading long documents, from P2-03's walk) · v1.2 2026-11-15 (phase 2 in six chunks; staging becomes its own phase, decision A14) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: Draft v1.6 · 2026-11-29 (docs catch-up: the Staging phase as built; no SES, sixteen rows reviewed) · v1.5 · 2026-11-24 (phase 3: one run in two parts, one walk; Pedram's rule) · v1.4 · 2026-11-18 (P2-06: whole-document reading, Pedram's ruling) · v1.3 2026-11-18 (P2-06 gains reading long documents, from P2-03's walk) · v1.2 2026-11-15 (phase 2 in six chunks; staging becomes its own phase, decision A14) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The build is split into nine phases, plus a **Staging** phase started when Pedram says, before phase 5
 at the latest (decision A14, which supersedes A13). Only the phase named in `ACTIVE-PHASE.md` is
@@ -105,6 +105,16 @@ match vJul23. No staging in phase 2 (decision A14).
   045, 046 (`tech-debt.md`)
 
 **Exit:** staging serves the build of the phase before it, and a restore has been done once and logged.
+
+**As built (2026-11-28; S-01, S-02, S-03, CH-006):** the spec above is kept as it was written; what
+differs:
+- **No SES** (R4): staging has no outbound mail; sign-in uses the fixed code (CH-005, TD-079).
+  Everything else in the first bullet is built, the first deploy included (`deploy-log.md`).
+- **Sixteen rows reviewed, not twelve** (the kickoff added TD-028, 060, 063, 064; ruling Q7): ten for
+  this phase, six wait (TD-019, 023, 028, 060, 063, 064). Of the ten, four are closed (TD-016, 037,
+  045, 046); six are built (TD-004, 010 and 009 in S-01; TD-007, 013 and 027 in S-02, proven on
+  staging in its deploy-log entry) and their rows are still open in `tech-debt.md`.
+- Error tracking and log retention: CloudWatch only, 14 days (Q5, Q6).
 
 **Deferred by Pedram's ruling R7 (2026-11-28):** staging is for testing, so the restore rehearsal,
 proving the alarms and narrowing the deployer's permissions wait until before production (TD-084,

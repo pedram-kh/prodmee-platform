@@ -4,6 +4,22 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### Docs catch-up at `494c107` — found by Claude during the Project snapshot — Landed
+- Why: the docs had fallen behind S-01 to S-03 and CH-006 (Claude's Project snapshot at `494c107`).
+- What: `ACTIVE-PHASE.md` brought up to date (what is on `main` and deployed, the address, the fixed
+  code, the admin with no email, R7's deferred rows, the walk open). Resumption Part 2 has a new close
+  with its traps; the previous close is kept and the older one moved to `resumption-history.md`.
+  `05-SECURITY` v2.4: the fixed code's risk as ruled (Q9 = C, the address is not protected).
+  `tenancy.md` v2.9: `greenlight_quadrant_scores` as built, `greenlight_quadrants` dropped
+  (`03-DATA-MODEL` and `pii-map` already name the same ten tables). `deploy-log.md` reordered newest
+  first (same lines). `PHASES.md` v1.6: the Staging section as built (no SES, sixteen rows reviewed,
+  six waiting). S-03's entry here marked Landed.
+- Touched: docs only · Migration: none · Flag: none
+- PROD-DATA RISK: NONE (docs only; no code, no AWS change, no deploy)
+- Deploy obligation: none
+- Tech debt: none changed. Built but not closed: TD-004, 007, 009, 010, 013, 027 (named in PHASES.md)
+- Commits: one docs commit · No gate board (docs only) · CI: see the report
+
 ### CH-006 — Sícala replies longer than 30 seconds (TD-037) — Landed
 - Why: S-03 measured a long Sícala reply cut at 30 s by PHP's web limit (Pedram: fix it now).
 - What: the stream's own request may run 270 s (the turn stops itself at 240 s with "that took too long",
@@ -17,7 +33,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   https://github.com/pedram-kh/prodmee-platform/actions/runs/46183437311
 - Review: docs/reviews/CH-006-review.md
 
-### S-03 — Staging, reduced (R7): TD-045, TD-046, enrolment with no expiry (R8), measurements, the admin — Proposed
+### S-03 — Staging, reduced (R7): TD-045, TD-046, enrolment with no expiry (R8), measurements, the admin — Landed
 - Why: Pedram's "STAGING — S-03 (reduced)" (2026-11-28), rulings R7 and R8.
 - What: a suspended company's Sícala turn stops before the next provider call (TD-045) and its jobs are
   skipped (TD-046); `--no-expiry` for a staging admin's enrolment, refused in production (R8b); every
@@ -25,7 +41,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Touched: `TurnRunner`, `WithCompany`, `SecondFactors`, `user:create`, `user:second-factor`,
   `ActivityEvent`, i18n (EN, ES) · Migration: none · Flag: none
 - PROD-DATA RISK: NONE
-- Deploy obligation: the deploy of S-03; the staging admin (R8c)
+- Deploy obligation: done: deployed `aa05071` (run 46172714756); the staging admin created (R8c); TD-016 closed
 - Tech debt: TD-045, TD-046 closed; TD-084, TD-085, TD-086 (R7); TD-079 updated (R8).
 - Commits: `bd2a897`, `d59e909` (feature), the docs commits · Final board 19 of 19 at `089226d`; break-reverts
   6 of 6 · CI: green at `1f7c7db`, https://github.com/pedram-kh/prodmee-platform/actions/runs/46168074648
