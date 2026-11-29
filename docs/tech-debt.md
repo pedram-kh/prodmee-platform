@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -8,20 +8,16 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 
 | ID | Title | Status | Trigger |
 |---|---|---|---|
-| TD-004 | Health route rate limit | open | Staging phase (A14; before phase 5 at the latest) |
 | TD-006 | npm advisories: moderate ones in web dev tooling (the picomatch exception removed 2026-11-24: the advisory was withdrawn) | open | A cleared dependency update; a high or critical advisory |
-| TD-007 | Real S3 bucket CORS rule not yet set or proven | open | Staging phase (A14; before phase 5 at the latest) |
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
-| TD-009 | No vulnerability scan of the API image | open | Staging phase (A14; before phase 5 at the latest), before the first deploy |
-| TD-010 | Trusted proxies / forwarded headers not configured | open | Staging phase (A14), behind the load balancer |
+| TD-010 | Trusted proxies: built and tested (S-01); the staging proof (the caller's address) not done: the app logs none | open | A staging probe, or Pedram's ruling that the test is enough |
 | TD-012 | Web token in localStorage; cookie mode not revisited | open | The production domain is decided (MIGRATION-PLAN M4) |
-| TD-013 | Content-Security-Policy is a meta tag, not a header | open | Staging phase (A14; before phase 5 at the latest) |
+| TD-013 | CSP: the header is built and proven on staging; the meta tag is not yet removed (the resolution's last step) | open | A small change: remove the meta tag, move the build's smoke check |
 | TD-014 | Anyone who knows an email can burn its sign-in attempts | open | First report of abuse, or before open sign-up |
 | TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
 | TD-019 | No Postgres row-level security under the tenancy scope | open | Staging phase (A14; database roles), before phase 8 data |
 | TD-023 | End-to-end tests run in Chromium only | open | Staging phase (A14; real devices) |
 | TD-024 | EP and Crew prototype styles not inventoried beyond the shared tokens | open | Phases 6 and 7 |
-| TD-027 | No bucket lifecycle rule for abandoned `*/incoming` uploads | open | Staging phase (A14; Terraform, with TD-007) |
 | TD-028 | No virus scanning of uploads (documents are served as uploaded since P2-03) | open | Staging phase (A14; P2-03 D5), before the first real customer upload |
 | TD-029 | No crop tool for photos (centre-cropped) | open | User feedback |
 | TD-030 | Old platform: the browser chooses the S3 key (Recorded decision, not debt) | decision | Ends at the phase 8 cutover |
@@ -83,22 +79,6 @@ a ritual that was skipped, named.
 
 ---
 
-### TD-004 — Health route rate limit
-- Where: `api/routes/api.php`
-- What we accepted: 2026-11-11, P0-01, tracked item T4. No rate limit on `/api/v1/health`, which
-  touches three services per request.
-- Narrowed 2026-11-12 (P0-03, D6): the rest of the original row is done. Database connect timeout
-  (`PDO::ATTR_TIMEOUT`, default 3 s) and Redis connect/read timeouts (default 2 s), proven by
-  `HealthTimeoutTest` (3.04 s and 2.02 s on GitHub's runner; 30.08 s without the database timeout).
-  No `X-Powered-By` and no `Server` header in the image, proven by the image smoke test.
-- Risk: none while no environment exists. On a public host, an unthrottled route that reaches three
-  services.
-- Mitigation today: no public environment. Liveness (`/api/v1/live`) touches nothing.
-- Triggered by: the Staging phase (A14; before phase 5 at the latest), before staging is reachable.
-- Resolution: throttle `/api/v1/health` per client IP (needs trusted proxies, TD-010), with a test.
-- Owner: Claude Code (Staging phase)
-- Status: open
-
 ### TD-006 — npm advisories in the web packages
 - Where: `web/package-lock.json`. `glob`/`minimatch` via `@vue/test-utils` → `js-beautify` →
   `editorconfig`, and `typescript-eslint` packages.
@@ -152,24 +132,6 @@ a ritual that was skipped, named.
   `web/audit-exceptions.json`, which lists no exceptions; `npm run audit:check` passes without it.
   The row stays open for the moderate advisories in dev tooling (triggers above).
 
-### TD-007 — Real S3 bucket CORS rule not yet set or proven
-- Where: P0-03 Terraform (the files bucket), `api/tests/Feature/StorageContractTest.php`
-- What we accepted: 2026-11-12, P0-02, condition C3. The local and CI CORS tests set a bucket-level
-  rule (web origin only, `POST`/`GET`, `content-type`; `PUT` until P1-04 moved uploads to a POST policy, wording corrected in P2-03) on the SeaweedFS stand-in and prove that the
-  rule's shape works: the listed origin is allowed and any other origin gets 403. They do not prove
-  the real AWS bucket.
-- Risk: presigned browser uploads fail on staging (rule missing), or a too-wide rule (`*`) is
-  shipped by mistake.
-- Mitigation today: no environment exists. SeaweedFS's permissive global default is overridden by the
-  bucket rule in tests, so the tests cannot pass on the default alone.
-- Triggered by: the Staging phase (A14; before phase 5 at the latest), when the staging files bucket is created
-  (re-triggered 2026-11-12, decision A13).
-- Resolution: set the CORS rule in Terraform with the staging web origin only. Prove it on staging
-  with a preflight from the web origin (allowed) and from another origin (refused), recorded in the
-  P0-03 review.
-- Owner: Claude Code (Staging phase)
-- Status: open
-
 ### TD-008 — `main` not protected by GitHub (Free plan)
 - Where: GitHub repository settings (`pedram-kh/prodmee-platform`)
 - What we accepted: 2026-11-12, P0-02, ruling P3 = B (condition C4). Branch protection and rulesets
@@ -184,21 +146,6 @@ a ritual that was skipped, named.
 - Owner: Pedram (setting), Claude Code (exact settings)
 - Status: open
 
-### TD-009 — No vulnerability scan of the API image
-- Where: `api/Dockerfile`, the CI job `image`
-- What we accepted: 2026-11-12, P0-03, condition C3. The production image is built and smoke-tested
-  in CI but never scanned for known vulnerabilities in its OS packages, PHP extensions or base image.
-  Nothing is deployed, so nothing vulnerable runs anywhere.
-- Risk: a vulnerable base image or package reaches staging unnoticed.
-- Mitigation today: base images are pinned by digest to current releases (FrankenPHP 1.13.5 / PHP
-  8.4.27, Debian trixie); `composer audit --no-dev` and `npm audit --omit=dev` gate the application
-  dependencies.
-- Triggered by: the Staging phase (A14; before phase 5 at the latest), before the first deploy.
-- Resolution: add an image scan step (for example Trivy or Grype, pinned) to the `image` job with a
-  severity threshold decided then. Also schedule base image bumps.
-- Owner: Claude Code
-- Status: open
-
 ### TD-010 — Trusted proxies / forwarded headers not configured
 - Where: `api/bootstrap/app.php` (middleware), the Staging phase (A14)'s load balancer
 - What we accepted: 2026-11-12, P0-03, condition C3. With no load balancer, the app trusts no proxy.
@@ -211,6 +158,14 @@ a ritual that was skipped, named.
 - Resolution: trust only the VPC's balancer range for `X-Forwarded-For/-Proto/-Port`, with a test,
   and prove it on staging (the logged client IP is the caller's).
 - Owner: Claude Code
+- Built 2026-11-27 (Staging S-01, `6ae09c3`): `TrustLoadBalancer` trusts only the load balancer's
+  subnets (`TRUSTED_PROXIES`) and only `X-Forwarded-For`; `TrustProxies::at()` still wins. Proof:
+  `tests/Feature/Http/EdgeTest.php` (6 tests); break-reverts BR1–BR3, all caught (`S-01-break-reverts.md`).
+  **Not yet proven on staging** (reviewed 2026-11-29): the row asks that the logged client address be
+  the caller's, and the application logs no client address (it is used only as a rate-limit key), so
+  there is nothing to read. The cleared plan's Q7 table asked only for the test. Waits for a probe
+  on staging (for example `/health`'s per-address limit from two addresses) or Pedram's ruling that
+  the test is enough.
 - Status: open
 
 ### TD-012 — Web token in localStorage; cookie mode not revisited
@@ -239,6 +194,14 @@ a ritual that was skipped, named.
 - Resolution: send the same policy, plus `frame-ancestors 'none'` and HSTS, as response headers from
   CloudFront. Remove the meta tag. Keep the smoke check on the header instead.
 - Owner: Claude Code (Staging phase)
+- Built 2026-11-27 (Staging S-01 Terraform, `6ae09c3`, applied `4be021f`): CloudFront's response
+  headers policy sends the build's CSP plus `frame-ancestors 'none'`, HSTS and `X-Frame-Options: DENY`
+  on every answer. Proof on staging: `content-security-policy` arrives as a response header, with the
+  storage origin (`deploy-log.md`, the first application deploy); every deploy's smoke checks pass "CSP
+  header with frame-ancestors 'none'" and "HSTS". **Not done** (reviewed 2026-11-29): the resolution's
+  "Remove the meta tag. Keep the smoke check on the header instead": the build still injects the meta
+  tag (`web/vite.config.ts` `cspMetaTag`) and `scripts/smoke-web.sh` still checks it. That is a code
+  change (the local build and the image smoke test serve no headers), so it waits for its own change.
 - Status: open
 
 ### TD-014 — Anyone who knows an email can burn its sign-in attempts (honest limit)
@@ -312,23 +275,6 @@ a ritual that was skipped, named.
 - Mitigation today: the tokens and components are shared; nothing of those doors is built.
 - Triggered by: phases 6 (Executive Producer) and 7 (Crew).
 - Resolution: inventory those apps' styles against the design system at the start of each phase.
-- Owner: Claude Code
-- Status: open
-
-### TD-027 — No bucket lifecycle rule for abandoned `*/incoming` uploads
-- Where: the files bucket (Terraform, Staging phase); keys `user-files/*/*/incoming`,
-  `company-files/*/*/incoming`
-- What we accepted: 2026-11-13, P1-04 (plan T1). An upload that is asked for and never confirmed
-  leaves its `incoming` object until `files:prune` removes it (after 24 hours).
-- Risk: unconfirmed uploads cost storage until pruned.
-- Mitigation today: the POST policy caps each upload at the collection's size (8 MB or 2 MB) and
-  20 requests per user per hour.
-- Triggered by: the Staging phase (A14), with TD-007 (the bucket's CORS rule).
-- Resolution: a lifecycle rule expiring `incoming` objects after 1 day, proven on staging.
-- **Extended 2026-11-19 (P2-05, D-B6):** videos go up as multipart uploads; parts never completed
-  are billed until aborted. Built now: `files:prune` aborts multipart uploads older than 24 hours
-  (`--dry-run`, `--limit`), tested on the local store. The bucket's own lifecycle rule (incomplete
-  multipart uploads after 1 day) is still the Staging phase's, with this row.
 - Owner: Claude Code
 - Status: open
 
@@ -867,6 +813,8 @@ a ritual that was skipped, named.
 - Triggered by: a newer pinned base image whose packages include the fixes.
 - Resolution: move `RUNTIME_IMAGE` to that digest, drop `apt-get upgrade`, keep the scan.
 - Owner: Claude Code
+- Carries from TD-009 (closed 2026-11-29): "schedule base image bumps"; no schedule exists; the base
+  image moves when a newer pinned FrankenPHP image includes the fixes.
 - Status: open
 
 ### TD-083 — The GitHub `staging` environment has no required reviewer

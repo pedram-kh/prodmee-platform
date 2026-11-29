@@ -2,6 +2,103 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-004 — Health route rate limit
+- Where: `api/routes/api.php`
+- What we accepted: 2026-11-11, P0-01, tracked item T4. No rate limit on `/api/v1/health`, which
+  touches three services per request.
+- Narrowed 2026-11-12 (P0-03, D6): the rest of the original row is done. Database connect timeout
+  (`PDO::ATTR_TIMEOUT`, default 3 s) and Redis connect/read timeouts (default 2 s), proven by
+  `HealthTimeoutTest` (3.04 s and 2.02 s on GitHub's runner; 30.08 s without the database timeout).
+  No `X-Powered-By` and no `Server` header in the image, proven by the image smoke test.
+- Risk: none while no environment exists. On a public host, an unthrottled route that reaches three
+  services.
+- Mitigation today: no public environment. Liveness (`/api/v1/live`) touches nothing.
+- Triggered by: the Staging phase (A14; before phase 5 at the latest), before staging is reachable.
+- Resolution: throttle `/api/v1/health` per client IP (needs trusted proxies, TD-010), with a test.
+- Owner: Claude Code (Staging phase)
+- Status: **closed 2026-11-29 (Staging S-01, built in `6ae09c3`)**: `/api/v1/health` answers 30 times a
+  minute per client address (`ThrottleHealth`), and the limit fails open when its cache is down, so an
+  outage stays a 503, never a 500. Proof: `tests/Feature/Http/EdgeTest.php` (3 tests); break-reverts
+  BR4 (the limit removed) and BR5 (a cache outage becomes a 500), both caught (`S-01-break-reverts.md`);
+  the image smoke test step 4 (Redis down: `/health` 503, `/live` 200). On staging every deploy's
+  smoke checks read `/health` ok (`deploy-log.md`). The per-address count relies on TD-010 on staging.
+
+### TD-007 — Real S3 bucket CORS rule not yet set or proven
+- Where: P0-03 Terraform (the files bucket), `api/tests/Feature/StorageContractTest.php`
+- What we accepted: 2026-11-12, P0-02, condition C3. The local and CI CORS tests set a bucket-level
+  rule (web origin only, `POST`/`GET`, `content-type`; `PUT` until P1-04 moved uploads to a POST policy, wording corrected in P2-03) on the SeaweedFS stand-in and prove that the
+  rule's shape works: the listed origin is allowed and any other origin gets 403. They do not prove
+  the real AWS bucket.
+- Risk: presigned browser uploads fail on staging (rule missing), or a too-wide rule (`*`) is
+  shipped by mistake.
+- Mitigation today: no environment exists. SeaweedFS's permissive global default is overridden by the
+  bucket rule in tests, so the tests cannot pass on the default alone.
+- Triggered by: the Staging phase (A14; before phase 5 at the latest), when the staging files bucket is created
+  (re-triggered 2026-11-12, decision A13).
+- Resolution: set the CORS rule in Terraform with the staging web origin only. Prove it on staging
+  with a preflight from the web origin (allowed) and from another origin (refused), recorded in the
+  P0-03 review.
+- Owner: Claude Code (Staging phase)
+- Status: **closed 2026-11-29 (Terraform in `6ae09c3`, applied 2026-11-27, `4be021f`)**: the files
+  bucket's CORS rule in Terraform (`infra/terraform/staging/storage.tf`, `aws_s3_bucket_cors_configuration`):
+  the staging web origin only; POST, GET, PUT; `ETag` exposed. Proof, by the row's own wording (a
+  preflight from the web origin allowed, from another refused), recorded in `deploy-log.md`, "the first
+  application deploy" (not the P0-03 review, which predates staging): a preflight from the staging
+  address allowed for POST, PUT and GET (the address echoed, `ETag` exposed); from
+  `https://evil.example` 403. The rule's shape is also tested locally (`StorageContractTest`).
+  **Limit:** a real browser upload on staging has not been done yet; it is the staging walk's W7
+  (cover, PDF and video uploaded from the browser).
+
+### TD-009 — No vulnerability scan of the API image
+- Where: `api/Dockerfile`, the CI job `image`
+- What we accepted: 2026-11-12, P0-03, condition C3. The production image is built and smoke-tested
+  in CI but never scanned for known vulnerabilities in its OS packages, PHP extensions or base image.
+  Nothing is deployed, so nothing vulnerable runs anywhere.
+- Risk: a vulnerable base image or package reaches staging unnoticed.
+- Mitigation today: base images are pinned by digest to current releases (FrankenPHP 1.13.5 / PHP
+  8.4.27, Debian trixie); `composer audit --no-dev` and `npm audit --omit=dev` gate the application
+  dependencies.
+- Triggered by: the Staging phase (A14; before phase 5 at the latest), before the first deploy.
+- Resolution: add an image scan step (for example Trivy or Grype, pinned) to the `image` job with a
+  severity threshold decided then. Also schedule base image bumps.
+- Owner: Claude Code
+- Status: **closed 2026-11-29 (Staging S-01: `6ae09c3`, the scan; `2d075a2`, Q12 = A)**: the `image` CI
+  job and the deploy scan the image with Trivy 0.76.2 (`aquasecurity/trivy-action` v0.36.0, pinned by
+  commit): a report of every HIGH and CRITICAL finding, then a scan that fails on HIGH or CRITICAL with
+  a fix. Proof: break-revert BR7 (`S-01-break-reverts.md`): the scan fails (exit 1) on the image
+  before Q12's fix, `Total: 109`, and passes on a probe with Debian's updates; every CI run and deploy
+  since passes it with **0 failing findings** (the CH-006 deploy run 46187975202). **Limit:** 107
+  findings without a fix (106 and 1 in the two reports) are reported, not failing. Q12 = A takes
+  Debian's security updates at every build, so a rebuild of the same commit can differ (TD-082), and
+  deploys need no reviewer (TD-083). The row's "also schedule base image bumps" is not built as a
+  schedule: it is carried by TD-082 (a newer pinned base image).
+
+### TD-027 — No bucket lifecycle rule for abandoned `*/incoming` uploads
+- Where: the files bucket (Terraform, Staging phase); keys `user-files/*/*/incoming`,
+  `company-files/*/*/incoming`
+- What we accepted: 2026-11-13, P1-04 (plan T1). An upload that is asked for and never confirmed
+  leaves its `incoming` object until `files:prune` removes it (after 24 hours).
+- Risk: unconfirmed uploads cost storage until pruned.
+- Mitigation today: the POST policy caps each upload at the collection's size (8 MB or 2 MB) and
+  20 requests per user per hour.
+- Triggered by: the Staging phase (A14), with TD-007 (the bucket's CORS rule).
+- Resolution: a lifecycle rule expiring `incoming` objects after 1 day, proven on staging.
+- **Extended 2026-11-19 (P2-05, D-B6):** videos go up as multipart uploads; parts never completed
+  are billed until aborted. Built now: `files:prune` aborts multipart uploads older than 24 hours
+  (`--dry-run`, `--limit`), tested on the local store. The bucket's own lifecycle rule (incomplete
+  multipart uploads after 1 day) is still the Staging phase's, with this row.
+- Owner: Claude Code
+- Status: **closed 2026-11-29 (Staging S-02: `9383baf`, the `incoming/` prefix and the rule; the
+  multipart rule in `6ae09c3`; applied 2026-11-28 from the saved plan of `cd4c1e6`)**: incoming
+  uploads live under one prefix, `incoming/<key>`, and the bucket rule `abandoned-incoming-uploads`
+  expires them after 1 day. Proof: break-revert BR6 (incoming objects back under `<key>/incoming`),
+  caught (`S-02-break-reverts.md`); on staging the bucket's lifecycle lists
+  `abandoned-incoming-uploads` (Enabled, `incoming/`, 1 day) and `old-versions-and-unfinished-uploads`
+  (Enabled) (`deploy-log.md`, the infrastructure change of 2026-11-28 and the first application
+  deploy). **Limit:** the bucket aborts unfinished multipart uploads after **2 days**
+  (`abort_incomplete_multipart_upload`), not the 1 day the extension names; `files:prune` already
+  aborts them after 24 hours.
+
 ### TD-037 — Sícala stream capacity unmeasured
 - Where: the web role (FrankenPHP classic mode) and the load balancer (Staging phase)
 - What we accepted: 2026-11-14, P1-06 inventory I5. Each open stream holds a PHP thread for its

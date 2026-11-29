@@ -35,9 +35,12 @@ to `resumption-history.md`._
   - Pedram's staging walk (`STAGING-walk.md`, W1–W10; W8 now includes a long question). Then the phase closes.
   - Deferred by R7 until before production: TD-084 (the deployer's permissions), TD-085 (the restore
     rehearsal, the phase's exit), TD-086 (the alarms).
-  - Built but their rows are not closed: TD-004, 007, 009, 010, 013, 027 (PHASES.md "As built").
+  - Closed 2026-11-29 with their proofs: TD-004, 007, 009, 027 (`tech-debt-closed.md`). Still open with
+    the missing step named: TD-010 (the staging proof of the caller's address; the app logs none) and
+    TD-013 (remove the CSP meta tag; a code change). TD-007's real browser upload is the walk's W7.
   - Waiting (Q7): TD-019, 023, 028, 060, 063, 064.
-  - Tech debt otherwise as before; TD-079 (the fixed code), TD-080, TD-081, TD-082, TD-083 open; TD-035 open.
+  - Tech debt otherwise as before; TD-079 (the fixed code), TD-080, TD-081, TD-082 (now also the base
+    image bumps, from TD-009), TD-083 open; TD-035 open.
 - Owed deploy steps: none. Staging is at `d55cd7a`, and the commits after it are docs only.
 - Traps learned:
   - **GitHub's OIDC subject is the immutable form** (`repo:<owner>@<id>/<repo>@<id>:…`), not

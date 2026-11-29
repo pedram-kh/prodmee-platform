@@ -4,6 +4,22 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### Docs: the six built Staging rows reviewed — four closed, two open — Landed
+- Why: Pedram's ruling (2026-11-29): close TD-004, 007, 009, 010, 013, 027, each with its proof,
+  only where the row's own wording is met.
+- What: closed with the commit, the test, the break-revert and the staging proof by name: TD-004 (`EdgeTest`,
+  BR4, BR5, the image smoke step 4), TD-007 (the preflight from the staging address allowed, 403 from
+  another; the browser upload is the walk's W7), TD-009 (Trivy in CI and the deploy, BR7, 0 failing; 107
+  without a fix reported; base image bumps carried by TD-082), TD-027 (BR6; the rule listed on the
+  bucket; unfinished multipart uploads aborted after 2 days, not 1). Open, the missing step named:
+  TD-010 (no staging proof: the app logs no client address), TD-013 (the meta tag is not removed). PHASES
+  v1.7, resumption close.
+- Touched: docs only · Migration: none · Flag: none
+- PROD-DATA RISK: NONE (docs only; no code, no AWS change, no deploy)
+- Deploy obligation: none
+- Tech debt: TD-004, TD-007, TD-009, TD-027 closed; TD-010, TD-013 open (notes added); TD-082 extended
+- Commits: one docs commit · No gate board (docs only) · CI: see the report
+
 ### Docs catch-up at `494c107` — found by Claude during the Project snapshot — Landed
 - Why: the docs had fallen behind S-01 to S-03 and CH-006 (Claude's Project snapshot at `494c107`).
 - What: `ACTIVE-PHASE.md` brought up to date (what is on `main` and deployed, the address, the fixed
