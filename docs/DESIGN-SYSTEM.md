@@ -1,6 +1,6 @@
 # Prodmee design system
 
-Status: v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The look of every Prodmee screen. Adopted by Pedram on 2026-11-24 from the Catalyst design system, with Prodmee's red as the one accent and Prodmee's logo. Tokens are CSS custom properties in `web/src/shared/design-system/tokens.css`; components are the `Pm*` components. The two reference screens are kept in `docs/design/` (`board.png` and `project-page.png`, added by Pedram); they show layout and style only, and the names, numbers and texts in them are sample content.
 
@@ -411,10 +411,11 @@ The sidebar's head shows the company's own logo, or its name when it has none, a
 A card in the system's card style with a 2px accent line on top. From top to bottom, and nothing of today's card is dropped:
 
 1. **Cover**, the wide image as today (16:7), flush to the card's edges. No cover: no image row.
-2. **Label row:** a 6px accent dot, format and genre in `accent-text` (Caption strong), the "Coprod" chip when it is a co-production, and at the far right a round 28px button on `accent-subtle` that opens the move menu.
+2. **Label row:** a 6px accent dot, format and genre in `accent-text` (Caption strong), the production type's chip (CH-009 F11d: "Coprod" for Co-production, "Service" for Service, nothing for Proprietary; for the company and its partners), and at the far right a round 28px button on `accent-subtle` that opens the move menu.
 3. **Owner company's name** (Caption) on a project another company shares with you.
    P3 walk F7: under them, the project's **greenlight status pill** (status table; `passed` reads
-   "Not approved") when it has a pipeline, for the project's own company only (never an external, a
+   "Not approved"; CH-009 F10: it names itself, the gavel and "Greenlight · In progress", the word
+   once where it is the prefix, as Spanish "Luz verde") when it has a pipeline, for the project's own company only (never an external, a
    partner or a client page). On the Projects list the same pill follows the Coprod chip.
 4. **Title** (15 / 20, 600), a link to the project.
 5. **Hook**, the tagline or logline, Caption, two lines at most.
@@ -513,6 +514,33 @@ month's use), Recent activity has no Cost column and the price note is not shown
 budget field is not shown. The document, auto-fill and transcription notes say "about N% of this
 month's allowance". The platform admin console always shows the real costs.
 
+### Groups (CH-008)
+
+- **Team page:** a "Groups" section for owners and admins between the members and the invitations:
+  each group as a card (name; "n people · n projects"; Rename and Remove as icon buttons), its
+  people as chips with a remove ×, and an "Add a person…" select of the active owners, admins and
+  members not in it (never an external). New group and Rename in one dialog. Removing asks first,
+  naming the projects and people it affects. Each member row carries a neutral chip per group
+  (owners and admins: everyone's; a member: their own row only).
+- **People tab:** each person once; those a group brings marked "via Mexico" (Caption, text-tertiary;
+  "also via Mexico" when also on it themself); only people on it themself have the remove ×. Below
+  the people, "Groups": each group on the project with its count and a remove ×; "Add a group"
+  (owners and admins) with a select of the company's groups not on it. Shown when the project has a
+  group or the company has one to add; never on a project shared with this company.
+- **Filters:** "Group" under More filters on the board and the list (owners and admins: every
+  group; a member: their own; an external: none).
+
+### Production type (CH-009 F11)
+
+- **Details card:** "Production type" under Budget (the company and its partners; never an
+  external, never a public page).
+- **Forms:** a select in New project and Edit (Proprietary by default); not shown to a partner.
+- **Filter:** "Prod type" under More filters (Any type, Proprietary, Co-production, Service). It
+  replaces the co-production filter; an old `coprod=yes|no` address is read as Co-production or
+  Proprietary.
+- **Invite a partner:** on a Proprietary project, a checkbox "Also set production type to
+  Co-production", ticked by default.
+
 ### Client showcase
 
 A client's showcase page (`/s/:token`, outside the shell, no token, no X-Company; CH-003, not in the
@@ -588,6 +616,10 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-11-30 | CH-007 F7: while a company's Sícala costs are hidden (the default), its money amounts are not shown: the usage page's amounts become percentages, Recent activity's Cost column and the price note are not shown, the monthly budget field is not shown, the estimate notes give a percentage of the allowance. Pedram's ruling: the amounts are hidden on purpose |
 | 2026-11-30 | CH-007 F9: Sícala's panel floats over the page on desktop instead of the page narrowing beside it |
 | 2026-11-30 | CH-007 F6 (found by the e2e and the screenshots, after TD-073's rule): on phones the Greenlight button is not in the top bar but in the project's header card, whole, beside the stage pill ("Start greenlight" in words, size small, or the status pill). As a fifth top-bar tool it first squeezed the status pill to nothing; made an icon, it then squeezed the page title to one letter (seen in the gate board's screenshots, fixed in `211cf5d`). Desktop keeps it in the header tools after Back. The pipeline page's Back to list and Open project are icons only on phones too (it is now every company person's page, and two labelled buttons pushed the phone's page sideways). For Pedram's walk |
+| 2026-11-30 | CH-009 F11d: the card's and the list row's tag no longer means "shared with a partner company": it shows the production type the company chose, "Coprod" (Co-production) or "Service", and nothing for Proprietary. A project shared with a partner but still Proprietary loses its "Coprod" tag until its type is set (the invite offers it; `projects:production-type` sets the ones shared today). The project page header's "Coprod" chip, beside the partners' names, is unchanged |
+| 2026-11-30 | CH-009 F11c: the co-production filter ("Co-prod: all / Co-production / In-house only") is replaced by "Prod type" (Proprietary, Co-production, Service); old links keep working |
+| 2026-11-30 | CH-009 F10: a greenlight status outside the pipeline page reads "Greenlight · <status>" with the gavel (the project page's button, board and list cards); the visually hidden "Greenlight status:" prefix on cards is replaced by the visible text |
+| 2026-11-30 | CH-008: the Team page gains a Groups section between the members and the invitations, and group chips on member rows; the People tab gains "via" lines and a Groups block below the people |
 
 ---
 

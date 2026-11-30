@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v2.6 · 2026-11-30 (CH-008: groups widen access only through rows owners and admins create, "on the project" defined once; CH-009: the production type never public, a partner cannot change it) · v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -390,4 +390,23 @@ No external penetration test yet; no SOC 2; restore rehearsed on staging only un
   greenlight committee (the API always allowed it; the web now offers it). The rule that nobody
   changes their own membership (`MembershipPolicy`) is unchanged; C2 holds whoever acts. Nothing
   seats anyone automatically (inventory: the only seat is `ManageCommittee::add`).
+
+## CH-008 and CH-009 notes (2026-11-30)
+
+- **Groups (CH-008, G1–G4).** A group added to a project gives its people the access of someone
+  added one by one; nothing else. Only owners and admins create groups, put people in them and add
+  them to projects (`GroupPolicy`, `managePeople`). Only active owners, admins and members are ever
+  in a group (G2: the action refuses an external or a disabled member; the database key keeps a
+  person in their own company; a role change to external removes them in the same transaction).
+  **"On the project" is defined once** (`OnProject`, condition C4, an arch test): the direct row, or a
+  live group of the project's own company with the person's active internal membership read in the
+  same query, so a removed group (C1), a disabled person or one turned external (C2) gets nothing from
+  that moment, whatever rows remain. A group never reaches another company's project (P8). A member
+  sees only the groups they are in (P5, P6). No new cross-tenant read: X5b is amended for a partner
+  reading the owner's people on a shared project (`tenancy.md`).
+- **Production type (CH-009 F11).** A company's classification of its project, not personal data
+  (`pii-map.md`). Seen by the company and its partners; never by an external, never on a public
+  share or showcase page (`PublicProjectResource` does not carry it; a test proves it). A partner
+  with edit may not change it (422, like origin). Inviting a partner changes it only when the form's
+  box says so; removing a partner never does.
 
