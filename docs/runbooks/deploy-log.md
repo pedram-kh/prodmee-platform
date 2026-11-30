@@ -25,6 +25,21 @@ Fields nobody checked are written `not read`.
 
 ---
 
+### staging — 2026-11-30 — PENDING (CH-007)
+1. Status: PENDING
+2. Range: `d55cd7a` → `main` after CH-007's close (filled when deployed)
+3. Changes carried: CH-007 (F1–F9, TD-013's parity check in the deploy's smoke checks); the docs
+   commits since `d55cd7a`
+4. Migrations: none
+5. Pre-deploy reads: caller identity, to be read with `--profile prodmee-staging`
+6. Snapshot: RDS automated backups (7 days); no data change by the deploy
+7. Infra: none. New flag `sicala.show_costs` (company scope, off; nothing stored until read or set)
+8. Commands: none
+9. Post-deploy verification: the smoke checks, including the new CSP parity check
+10. Flags changed: none
+11. Operator: Claude Code, on Pedram's "go" in the CH-007 prompt
+12. Anything unexpected: not read
+
 ### staging — 2026-11-28 — DEPLOYED (CH-006)
 1. Status: DEPLOYED
 2. Range: `aa05071` → `d55cd7a` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46185515952

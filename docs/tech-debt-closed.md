@@ -2,6 +2,74 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-010 — Trusted proxies / forwarded headers not configured
+- Where: `api/bootstrap/app.php` (middleware), the Staging phase (A14)'s load balancer
+- What we accepted: 2026-11-12, P0-03, condition C3. With no load balancer, the app trusts no proxy.
+  Behind the ALB, Laravel would see the balancer's address as the client and `http` as the scheme
+  unless `X-Forwarded-*` from the balancer is trusted.
+- Risk on staging: wrong client IPs in logs and rate limits (TD-004), wrong scheme in generated URLs.
+  Trusting every proxy would let clients spoof their IP.
+- Mitigation today: no environment.
+- Triggered by: the Staging phase (A14; before phase 5 at the latest).
+- Resolution: trust only the VPC's balancer range for `X-Forwarded-For/-Proto/-Port`, with a test,
+  and prove it on staging (the logged client IP is the caller's).
+- Owner: Claude Code
+- Built 2026-11-27 (Staging S-01, `6ae09c3`): `TrustLoadBalancer` trusts only the load balancer's
+  subnets (`TRUSTED_PROXIES`) and only `X-Forwarded-For`; `TrustProxies::at()` still wins. Proof:
+  `tests/Feature/Http/EdgeTest.php` (6 tests); break-reverts BR1–BR3, all caught (`S-01-break-reverts.md`).
+  **Not yet proven on staging** (reviewed 2026-11-29): the row asks that the logged client address be
+  the caller's, and the application logs no client address (it is used only as a rate-limit key), so
+  there is nothing to read. The cleared plan's Q7 table asked only for the test. Waits for a probe
+  on staging (for example `/health`'s per-address limit from two addresses) or Pedram's ruling that
+  the test is enough.
+- Wording amended 2026-11-30 (CH-007, Pedram's ruling): the proof is the **rate-limit key**, not a
+  log line (the application logs no client address). Resolution as amended: trust only the
+  balancer's range for `X-Forwarded-For`, with a test, and prove on staging that a client cannot
+  choose its own rate-limit key.
+- **Closed 2026-11-30 (CH-007).** Proof on staging (read only, `https://dzcir7kfa8py8.cloudfront.net`):
+  40 calls to `/api/v1/health` within the minute, each with a different made-up `X-Forwarded-For`
+  (`203.0.113.1`–`.40`), started 00:57:49Z: **30 × 200, then 10 × 429** (`retry-after: 60`); the
+  limit is 30 a minute per address, so the spoofed headers did not give a new key. Control, a fresh
+  window, no header, started 01:00:35Z: **30 × 200, then 10 × 429**. Commit `6ae09c3`
+  (`TrustLoadBalancer`); test `tests/Feature/Http/EdgeTest.php` (6 tests); break-reverts BR1–BR3
+  (`S-01-break-reverts.md`). Recorded in `CH-007-review.md` and `deploy-log.md`.
+- Status: closed
+
+
+### TD-013 — Content-Security-Policy is a meta tag, not a header
+- Where: `web/vite.config.ts` (`cspMetaTag`), checked by `scripts/smoke-web.sh`
+- What we accepted: 2026-11-12, P1-01, condition C1. No server sets headers yet, so the policy is
+  injected into `index.html` at build time.
+- Risk: a meta CSP cannot set `frame-ancestors` (clickjacking), `report-to`, or protect responses
+  other than the page itself.
+- Mitigation today: `default-src 'self'`, `script-src 'self'`, no inline scripts, `object-src 'none'`.
+- Triggered by: the Staging phase (A14) (CloudFront response headers policy).
+- Resolution: send the same policy, plus `frame-ancestors 'none'` and HSTS, as response headers from
+  CloudFront. Remove the meta tag. Keep the smoke check on the header instead.
+- Owner: Claude Code (Staging phase)
+- Built 2026-11-27 (Staging S-01 Terraform, `6ae09c3`, applied `4be021f`): CloudFront's response
+  headers policy sends the build's CSP plus `frame-ancestors 'none'`, HSTS and `X-Frame-Options: DENY`
+  on every answer. Proof on staging: `content-security-policy` arrives as a response header, with the
+  storage origin (`deploy-log.md`, the first application deploy); every deploy's smoke checks pass "CSP
+  header with frame-ancestors 'none'" and "HSTS". **Not done** (reviewed 2026-11-29): the resolution's
+  "Remove the meta tag. Keep the smoke check on the header instead": the build still injects the meta
+  tag (`web/vite.config.ts` `cspMetaTag`) and `scripts/smoke-web.sh` still checks it. That is a code
+  change (the local build and the image smoke test serve no headers), so it waits for its own change.
+- Ruled 2026-11-30 (CH-007, Pedram): **the CSP meta tag stays** (the local build and the image smoke
+  test serve no headers). Resolution as amended: the header and the meta tag must say the same, except
+  that the header alone carries `frame-ancestors 'none'`, and the storage origin is the expected one
+  (only in `img-src`, `media-src`, `connect-src`).
+- **Closed 2026-11-30 (CH-007).** `scripts/check-csp-parity.sh` compares the two directive by
+  directive (sources sorted); `deploy-staging` runs it in the smoke checks after "CSP header"
+  ("CSP header and meta tag differ" fails the deploy). Against staging before the change: `PASS CSP
+  header and meta tag match (10 directives; the header adds frame-ancestors 'none')`. Break-reverts
+  BR6a–c (`CH-007-break-reverts.md`): an extra `'unsafe-inline'` in the meta tag, the header without
+  `frame-ancestors`, an unexpected origin in the header's `connect-src`: each fails with exit 1.
+  `scripts/smoke-web.sh` keeps checking the meta tag in the build. The deploy of CH-007 ran it
+  (`deploy-log.md`).
+- Status: closed
+
+
 ### TD-004 — Health route rate limit
 - Where: `api/routes/api.php`
 - What we accepted: 2026-11-11, P0-01, tracked item T4. No rate limit on `/api/v1/health`, which

@@ -1,0 +1,121 @@
+# CH-007 gate board at 1860a82, interrupted: the local Docker services stopped mid-run (excerpt)
+
+The full output is 27 MB (140,374 lines, mostly the API's repeated connection errors) and is not committed.
+Verbatim excerpts follow: the board's head, every gate line and exit, the first refused connection,
+the e2e:dev and image summaries, and the container status read afterwards. Rerun green: CH-007-gate-board-1860a82.txt.
+
+## Head
+node v26.13.1, npm 11.20.0
+full logs: .gate-board/2026-11-30T03-29-18Z
+
+$ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+1860a82
+?? docs/reviews/CH-007-screenshots/
+exit=0
+
+
+## Every gate command and exit (line: text)
+4:$ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+7:exit=0
+9:$ cd api && composer test
+12:exit=0
+14:$ cd api && composer analyse
+16:exit=0
+18:$ cd api && composer format:check
+20:exit=0
+22:$ cd api && composer audit --no-dev
+24:exit=0
+26:$ cd web && npm ci
+28:exit=0
+30:$ cd web && npm run typecheck
+32:exit=0
+34:$ cd web && npm run lint
+36:exit=0
+38:$ cd web && npm run format:check
+40:exit=0
+42:$ cd web && npm run test
+45:exit=0
+47:$ cd web && npm run i18n:check
+51:exit=0
+53:$ cd web && npm run audit:check
+56:exit=0
+58:$ scripts/check-contract.sh
+60:exit=0
+62:$ cd web && npm run e2e
+14782:exit=0
+14784:$ cd web && npm run e2e:dev
+140229:exit=1
+140231:$ scripts/smoke-web.sh
+140243:exit=0
+140245:$ docker build -t prodmee-api:local api/
+140247:exit=0
+140249:$ scripts/smoke-image.sh prodmee-api:local
+140369:exit=1
+140371:$ docker run --rm -v "$PWD":/repo --workdir /repo rhysd/actionlint:1.7.12 -color=false && echo actionlint-ok
+140373:exit=0
+
+## The first refused connection
+[api] [2026-11-30 03:59:52] local.ERROR: SQLSTATE[08006] [7] connection to server at "127.0.0.1", port 5440 failed: Connection refused
+[api] 	Is the server running on that host and accepting TCP/IP connections? (Connection: pgsql, Host: 127.0.0.1, Port: 5440, Database: prodmee_e2e, SQL: select * from "projects" where "projects"."id" = 01a22a9b-e750-7098-8381-51e23840ed05 and "projects"."company_id" = 01a22a90-aafc-7319-9cc8-d941890e06bd limit 1) {"userId":"01a22a90-aa2f-72e7-a971-44c9a1128112","exception":"[object] (Illuminate\\D
+
+## e2e:dev summary
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [desktop] › e2e/slate-people.spec.ts (7.8m)
+  Slow test file: [phone] › e2e/greenlight.spec.ts (5.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  28 failed
+    [desktop] › e2e/slate.spec.ts:457:1 › the board fills the viewport: columns of at least 256 px that scroll sideways inside the board, columns to the bottom, a long column scrolls inside (walk F1, F2; CH-001 option A) 
+    [desktop] › e2e/slate.spec.ts:623:1 › New project: Create pressed before the format list arrives waits for it, then creates (P2-04 re-walk STOP) 
+    [desktop] › e2e/switch-company.spec.ts:4:1 › switch company ────────────────────────────────────
+    [desktop] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable ─
+    [desktop] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) 
+    [phone] › e2e/company-settings.spec.ts:14:1 › company settings: upload a logo; it shows on the page and beside the switcher 
+    [phone] › e2e/greenlight.spec.ts:103:1 › greenlight: from intake to greenlit, a "Not approved" and Reconsider, the pipeline-only page, no tab for an external 
+    [phone] › e2e/notifications-activity.spec.ts:31:1 › notifications, notification settings, sign-in history and company activity 
+    [phone] › e2e/profile.spec.ts:17:1 › profile: edit everything, upload a photo, see it on the profile and in the sidebar 
+    [phone] › e2e/sales-share.spec.ts:66:1 › sales: a buyer and pitches, moved and filtered; a member sees only the pitches of their projects 
+    [phone] › e2e/sales-share.spec.ts:163:1 › share: the client sees the one-pager signed out and signed in, documents only when shared; a new link stops the old; a showcase 
+    [phone] › e2e/security.spec.ts:6:1 › security: devices, your companies, leaving as the last owner; sign-in history shows the device 
+    [phone] › e2e/session.spec.ts:15:1 › a sign-in check that does not finish keeps the person signed in (TD-074) 
+    [phone] › e2e/sicala.spec.ts:16:1 › sicala: read, propose, reject, confirm, history, usage ─────
+    [phone] › e2e/slate-coproduction.spec.ts:36:1 › co-production: a partner with no Acme membership is invited by code, accepts, edits, is narrowed to read, and leaves 
+    [phone] › e2e/slate-depth.spec.ts:93:1 › the owner fills every depth section; a screener uploads in parts and plays; notify drafts a mail, never sent 
+    [phone] › e2e/slate-documents.spec.ts:36:1 › documents: upload a PDF, an image and a CSV; open, discuss, auto-fill, a cover on the card; an external never sees Budget 
+    [phone] › e2e/slate-filters.spec.ts:116:1 › the filter bars: one row from 1280 px, the rest under "More filters", for an owner and a member 
+    [phone] › e2e/slate-people.spec.ts:35:1 › people on a project: a member and an external, the card, the filter, read-only for the external 
+    [phone] › e2e/slate-sicala-tools.spec.ts:101:1 › Sícala proposes, the person confirms: a one-pager, people on two projects, a page to open 
+    [phone] › e2e/slate-tabs.spec.ts:150:1 › the project page: the address, the keyboard, every tab with axe, nothing typed lost, no stale tab (C1, C2, C3) 
+    [phone] › e2e/slate-tabs.spec.ts:334:1 › Pedram's look: the page fills the width, the tab row, the checklist accordion, one primary, the phone's bell (W1–W3, F1, F3) 
+    [phone] › e2e/slate.spec.ts:46:1 › the Slate: create, fill, move by drag, keyboard and menu, filter, archive and restore 
+    [phone] › e2e/slate.spec.ts:368:1 › a project of another company, or a wrong address, has its own page; switching company goes to the board (C3) 
+    [phone] › e2e/slate.spec.ts:623:1 › New project: Create pressed before the format list arrives waits for it, then creates (P2-04 re-walk STOP) 
+    [phone] › e2e/switch-company.spec.ts:4:1 › switch company ──────────────────────────────────────
+    [phone] › e2e/team.spec.ts:18:1 › invite, accept in a second browser, change a role, disable ───
+    [phone] › e2e/visitor-showcase.spec.ts:91:1 › a client moves through a showcase carousel, opens the centre project, shows all (CH-003) 
+  11 skipped
+  33 passed (58.4m)
+
+e2e: exit 1; full output, results and failure traces in web/test-results/runs/2026-11-30T03-47-30-113Z-dev
+exit=1
+
+$ scripts/smoke-web.sh
+
+## Image smoke test
+== Image: prodmee-api:local
+PASS  1. missing APP_KEY refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: APP_KEY
+PASS  1c. missing WEB_URL refused (exit 64): prodmee-entrypoint: refusing to start: required settings missing: WEB_URL
+PASS  1b. APP_DEBUG=true with APP_ENV=production refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=production
+PASS  1d. APP_DEBUG=true with APP_ENV=staging refused (exit 64): prodmee-entrypoint: refusing to start: APP_DEBUG must be false when APP_ENV=staging
+FAIL  2. migrate failed: [2026-11-30 04:46:07] production.ERROR: SQLSTATE[08006] [7] connection to server at "host.docker.internal" (192.168.65.254), port 5440 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "host.docker.internal" (fdc4:f303:9324::254), port 5440 failed: Network is unreachable
+	Is the server running on that host and accepting TCP/IP connections? (Connection: pgsql, Host: host.docker.internal, Port: 5440, Database: prodmee_smoke, SQL: select exists (select 1 from pg_class c, pg_namespace n where n.nspname = current_schema() and c.relname = 'migrations' and c.relkind in ('r', 'p') and n.oid = c.relnamespace)) {"exception":"[object] (Illuminate\\Database\\QueryException(co
+
+## docker compose ps -a, read after the board (2026-11-30, about 04:46 UTC)
+NAME                 IMAGE                      COMMAND                  SERVICE    CREATED       STATUS                      PORTS
+prodmee-mailpit-1    axllent/mailpit:v1.33.1    "/mailpit"               mailpit    2 weeks ago   Exited (0) 46 minutes ago   
+prodmee-postgres-1   postgres:16-alpine         "docker-entrypoint.s…"   postgres   2 weeks ago   Exited (0) 46 minutes ago   
+prodmee-redis-1      redis:7-alpine             "docker-entrypoint.s…"   redis      2 weeks ago   Exited (0) 46 minutes ago   
+prodmee-s3-1         chrislusf/seaweedfs:4.53   "/entrypoint.sh mini…"   s3         2 weeks ago   Exited (0) 46 minutes ago   

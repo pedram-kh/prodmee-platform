@@ -4,6 +4,31 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-007 — Pedram's feedback round (F1–F9), TD-010 and TD-013 — Landed
+- Why: Pedram's look at staging (rulings 2026-11-30): nine changes, and how TD-010 and TD-013 close.
+- What: F1 the prototype's blue-tinted dark surfaces (tokens; four text tones lifted for AA). F2 the
+  board's ninth column, Archived (collapsed to its count; drag in asks and archives, drag out restores
+  onto that stage; keyboard and menu the same; owners and admins only). F4 one menu item, Slate, with
+  the tabs Board | List | Greenlight. F5 one shown name on the server (display name, else account
+  name; the console shows both). F6 Greenlight leaves the project tabs: a header button ("Start
+  greenlight" or the status) opens the pipeline page. F7 `sicala.show_costs` (off, platform admin
+  only): no Sícala money amount reaches a company while off, percentages instead. F8 owners and admins
+  seat themselves on the committee (C2 holds). F9 Sícala's panel floats over the page. TD-010 closed
+  by a staging probe (30 × 200 then 10 × 429 with a spoofed header, the same without); TD-013 closed:
+  the meta tag stays, a deploy check keeps the header and the tag equal.
+- Touched: api (Identity, Sicala, Slate, Tenancy, Greenlight, Admin), web (shell, Slate, Greenlight,
+  Sícala, Team, admin), `deploy-staging`, `scripts/check-csp-parity.sh`, docs · Migration: none ·
+  Flag: `sicala.show_costs` (new, off)
+- PROD-DATA RISK: NONE (no migration, no row written; staging seed data only)
+- Deploy obligation: staging, PENDING (deploy-log): `deploy-staging` for `main`'s commit after CI
+  (the prompt is the "go"; LOOK: Pedram looks on staging, no local walk)
+- Tech debt: TD-010, TD-013 closed; TD-087 (the console cannot set a company's cap), TD-088 (a past
+  month's usage percent)
+- Commits: `a0ab4a4` (feature), `6de5199` (e2e fixes), `1860a82` (spec and client), `211cf5d` (F6 on
+  phones), then the docs commit and the close · break-reverts 7 (BR1–BR7, all caught) · Gate board:
+  19 of 19 at `211cf5d` (`CH-007-gate-board.txt`) · CI: in the review
+- Review: docs/reviews/CH-007-review.md
+
 ### Docs: the six built Staging rows reviewed — four closed, two open — Landed
 - Why: Pedram's ruling (2026-11-29): close TD-004, 007, 009, 010, 013, 027, each with its proof,
   only where the row's own wording is met.

@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v4.5 · 2026-11-30 (CH-007: TD-010 closed by the staging probe, its wording amended; TD-013 closed, the meta tag stays with a parity check; TD-087 the console cannot set a company's Sícala cap; TD-088 the usage report's percent of a past month) · v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -10,9 +10,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 |---|---|---|---|
 | TD-006 | npm advisories: moderate ones in web dev tooling (the picomatch exception removed 2026-11-24: the advisory was withdrawn) | open | A cleared dependency update; a high or critical advisory |
 | TD-008 | `main` not protected by GitHub (Free plan) | open | A second contributor or phase 8, whichever comes first |
-| TD-010 | Trusted proxies: built and tested (S-01); the staging proof (the caller's address) not done: the app logs none | open | A staging probe, or Pedram's ruling that the test is enough |
 | TD-012 | Web token in localStorage; cookie mode not revisited | open | The production domain is decided (MIGRATION-PLAN M4) |
-| TD-013 | CSP: the header is built and proven on staging; the meta tag is not yet removed (the resolution's last step) | open | A small change: remove the meta tag, move the build's smoke check |
 | TD-014 | Anyone who knows an email can burn its sign-in attempts | open | First report of abuse, or before open sign-up |
 | TD-017 | Verify timing differs slightly when the email has a live code | open | With TD-014, or a security review before phase 8 |
 | TD-019 | No Postgres row-level security under the tenancy scope | open | Staging phase (A14; database roles), before phase 8 data |
@@ -50,6 +48,8 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-075 | A tab that is open when Sícala changes its data shows the change only when opened again | open | User feedback, or the next Sícala chunk |
 | TD-076 | Greenlight announcements (stage cleared, greenlit, not approved, sent to the committee, needs development; prototype L6322–L6439) reach the feed, as company-internal posts, never the prototype's global feed (P3, P1 = A) | open | Phase 5 (the social feed) |
 | TD-077 | A greenlight notification's text does not name the project or the stage (the P2-02 precedent; a click opens it) (P3, P11 = A) | open | User feedback, or the next notifications chunk |
+| TD-088 | Settings → Sícala → Usage: a past month's `percent` is this month's (the amounts are the month asked for) | open | The next change to the usage report |
+| TD-087 | The admin console cannot set a company's Sícala monthly cap; while the company's costs are hidden nobody can change it in the app (CH-007 F7) | open | Pedram asks for it (proposal: `PUT /admin/companies/{c}/sicala-cap`, like the storage quota) |
 | TD-086 | The alarms are not proven on staging and their email is not confirmed (R7) | open | Before production |
 | TD-085 | No database restore rehearsed on staging (R7; the Staging phase's exit, deferred) | open | Before production |
 | TD-084 | `prodmee-staging-deployer` keeps AdministratorAccess on the shared account (R7) | open | Before production |
@@ -146,28 +146,6 @@ a ritual that was skipped, named.
 - Owner: Pedram (setting), Claude Code (exact settings)
 - Status: open
 
-### TD-010 — Trusted proxies / forwarded headers not configured
-- Where: `api/bootstrap/app.php` (middleware), the Staging phase (A14)'s load balancer
-- What we accepted: 2026-11-12, P0-03, condition C3. With no load balancer, the app trusts no proxy.
-  Behind the ALB, Laravel would see the balancer's address as the client and `http` as the scheme
-  unless `X-Forwarded-*` from the balancer is trusted.
-- Risk on staging: wrong client IPs in logs and rate limits (TD-004), wrong scheme in generated URLs.
-  Trusting every proxy would let clients spoof their IP.
-- Mitigation today: no environment.
-- Triggered by: the Staging phase (A14; before phase 5 at the latest).
-- Resolution: trust only the VPC's balancer range for `X-Forwarded-For/-Proto/-Port`, with a test,
-  and prove it on staging (the logged client IP is the caller's).
-- Owner: Claude Code
-- Built 2026-11-27 (Staging S-01, `6ae09c3`): `TrustLoadBalancer` trusts only the load balancer's
-  subnets (`TRUSTED_PROXIES`) and only `X-Forwarded-For`; `TrustProxies::at()` still wins. Proof:
-  `tests/Feature/Http/EdgeTest.php` (6 tests); break-reverts BR1–BR3, all caught (`S-01-break-reverts.md`).
-  **Not yet proven on staging** (reviewed 2026-11-29): the row asks that the logged client address be
-  the caller's, and the application logs no client address (it is used only as a rate-limit key), so
-  there is nothing to read. The cleared plan's Q7 table asked only for the test. Waits for a probe
-  on staging (for example `/health`'s per-address limit from two addresses) or Pedram's ruling that
-  the test is enough.
-- Status: open
-
 ### TD-012 — Web token in localStorage; cookie mode not revisited
 - Where: `web/src/api/session.ts`
 - What we accepted: 2026-11-12, P1-01, ruling P2 = A. The bearer token lives in `localStorage`. A
@@ -183,25 +161,31 @@ a ritual that was skipped, named.
 - Owner: Claude (decision), Claude Code (build)
 - Status: open
 
-### TD-013 — Content-Security-Policy is a meta tag, not a header
-- Where: `web/vite.config.ts` (`cspMetaTag`), checked by `scripts/smoke-web.sh`
-- What we accepted: 2026-11-12, P1-01, condition C1. No server sets headers yet, so the policy is
-  injected into `index.html` at build time.
-- Risk: a meta CSP cannot set `frame-ancestors` (clickjacking), `report-to`, or protect responses
-  other than the page itself.
-- Mitigation today: `default-src 'self'`, `script-src 'self'`, no inline scripts, `object-src 'none'`.
-- Triggered by: the Staging phase (A14) (CloudFront response headers policy).
-- Resolution: send the same policy, plus `frame-ancestors 'none'` and HSTS, as response headers from
-  CloudFront. Remove the meta tag. Keep the smoke check on the header instead.
-- Owner: Claude Code (Staging phase)
-- Built 2026-11-27 (Staging S-01 Terraform, `6ae09c3`, applied `4be021f`): CloudFront's response
-  headers policy sends the build's CSP plus `frame-ancestors 'none'`, HSTS and `X-Frame-Options: DENY`
-  on every answer. Proof on staging: `content-security-policy` arrives as a response header, with the
-  storage origin (`deploy-log.md`, the first application deploy); every deploy's smoke checks pass "CSP
-  header with frame-ancestors 'none'" and "HSTS". **Not done** (reviewed 2026-11-29): the resolution's
-  "Remove the meta tag. Keep the smoke check on the header instead": the build still injects the meta
-  tag (`web/vite.config.ts` `cspMetaTag`) and `scripts/smoke-web.sh` still checks it. That is a code
-  change (the local build and the image smoke test serve no headers), so it waits for its own change.
+### TD-087 — The console cannot set a company's Sícala cap (CH-007 F7)
+- Where: `api/app/Domain/Tenancy/Http/Requests/UpdateCompanyRequest.php` (`aiMonthlyCapUsd`), the
+  admin console (`api/routes/api.php` `/admin/companies/…`)
+- What we accepted: 2026-11-30, CH-007 F7 (Pedram: "If the console has no way to set a company's cap
+  today, say so and propose it; do not build it unasked"). While a company's Sícala costs are hidden
+  (the default) the monthly budget is not shown to its owners and `PATCH /company` refuses it (422);
+  the console shows costs but has no route that sets a company's cap. So the cap stays at its value
+  (or the $50 default) until a platform admin shows the company its costs.
+- Risk: a company that needs a different cap waits for a platform admin; no data risk.
+- Mitigation today: `feature:set sicala.show_costs on --company=<id>`, then the owner sets it.
+- Triggered by: Pedram asks for it.
+- Resolution (proposal): `PUT /admin/companies/{c}/sicala-cap` (platform admin, fresh second factor,
+  recorded as platform and company activity), like `storage-quota`; the company page shows and sets it.
+- Owner: Claude Code
+- Status: open
+
+### TD-088 — A past month's usage percent is this month's
+- Where: `api/app/Domain/Sicala/Usage/UsageReport.php` (`percent` from `Budget::percent($scope)`)
+- What we accepted: 2026-11-30, found in CH-007's inventory. `spentMicros` and the breakdowns are the
+  month asked for; `percent` is always the current month's. With costs hidden (CH-007 F7) the
+  percent is the headline of the usage page, so a past month shows the wrong share.
+- Risk: a misleading number on a past month; no data risk.
+- Triggered by: the next change to the usage report.
+- Resolution: compute the percent from the month asked for (its spend against today's cap).
+- Owner: Claude Code
 - Status: open
 
 ### TD-014 — Anyone who knows an email can burn its sign-in attempts (honest limit)

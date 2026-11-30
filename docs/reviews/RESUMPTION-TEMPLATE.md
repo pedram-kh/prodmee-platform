@@ -18,7 +18,34 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-29 (Staging S-01 to S-03 and CH-006 on `main` and deployed; the walk open)
+### Close — 2026-11-30 (CH-007 Pedram's feedback round; TD-010, TD-013 closed; CH-008 planned)
+- `main` = `origin/main` = `2a1d1df` before CH-007. **CH-007** on `chunk/ch-007-feedback`: `a0ab4a4`
+  (F1–F9, TD-013's parity check), `6de5199` (e2e fixes), `1860a82` (spec and client), `211cf5d` (F6 on
+  phones: the Greenlight button in the header card), then the docs commit and the close. Board 19 of 19
+  at `211cf5d`; break-reverts BR1–BR7. LOOK (ruled): Pedram looks on staging, no local walk; push, CI,
+  `main` and the deploy without waiting for a look. Deploy entry in `deploy-log.md`.
+- New: the flag `sicala.show_costs` (company, off; set only by a platform admin); `PersonName`, the
+  one shown name; `POST /projects/{p}/restore` takes a stage; `GET /projects?withTotal=true`;
+  `scripts/check-csp-parity.sh` in `deploy-staging`.
+- Open threads:
+  - Pedram's look on staging: the CH-007 walk list in `CH-007-review.md`, then the staging walk
+    (`STAGING-walk.md`).
+  - **CH-008 groups**: `CH-008-plan.md` on `chunk/ch-008-groups`, plan only; waits for clearance.
+  - TD-087 (the console cannot set a company's Sícala cap; proposal only, not built unasked), TD-088
+    (a past month's usage percent is this month's).
+  - TD-010 and TD-013 closed (`tech-debt-closed.md`). Deferred by R7 until before production: TD-084,
+    TD-085, TD-086. Waiting (Q7): TD-019, 023, 028, 060, 063, 064. TD-035 open.
+- Owed deploy steps: none once the CH-007 deploy is recorded DEPLOYED.
+- Traps learned:
+  - **The local Docker services can stop under a running board** (all four exited 0 mid-e2e, not by
+    this session). Every failure was a refused connection to 5440. Read `docker compose ps -a` before
+    reading the failures as code.
+  - **No gate measures what a squeezed element still shows.** A fifth phone tool cut the page title to
+    one letter with every gate green. Look at the phone screenshots of every header that changed.
+  - **A changed request parameter needs `composer openapi` and `npm run api:generate`**, or four gates
+    fail together (API `OpenApiTest`, contract, e2e, web smoke).
+
+### Previous close — 2026-11-29 (Staging S-01 to S-03 and CH-006 on `main` and deployed; the walk open)
 - `main` = `origin/main` = `494c107` before the docs catch-up. Staging (eu-west-1,
   https://dzcir7kfa8py8.cloudfront.net) runs `d55cd7a`; every deploy is in `docs/runbooks/deploy-log.md`.
   - **S-01** Foundations: `6ae09c3`, `583d7dc`, `2d075a2` (the "go" changes, Q12 = A), the close
@@ -55,24 +82,4 @@ to `resumption-history.md`._
     in tests (CH-005).
   - **zsh reads `$SHA:r` as a modifier** (it strips the text after the last dot): write
     `"${SHA}:refs/heads/main"` when pushing a commit to main.
-
-### Previous close — 2026-11-27 (CH-005 landed; CI green; `main` next; the Staging phase started)
-- Phase 3 closed (R1). `main` = `origin/main` = `f3396b5` before CH-005. **CH-005** (the staging fixed
-  sign-in code, R4, TD-079) on `chunk/ch-005-fixed-code`: `7932ef0` feature, `367efcb` docs, `08ae0cb` R5
-  (no local look; L1–L5 move into the staging walk), then this close. Final board 19 of 19 at `08ae0cb`;
-  swapped e2e (build) 61 passed. Pushed on Pedram's clearance.
-- **Staging** on `chunk/staging-01` (`52ede92`: inventory, plan, R1–R3 in CLAUDE.md and PROCESS v1.7),
-  rebased onto `main` after CH-005 lands; S-01 Foundations next (rulings Q1–Q11, R5). Nothing created
-  in AWS.
-- Open threads:
-  - CI red at `52fabe5` (an un-awaited e2e check from CH-001, stale since P3); fixed (`0a38bae`, `6545547`,
-    TD-080, TD-081); CI green at `12398d2` (https://github.com/pedram-kh/prodmee-platform/actions/runs/46059027004); "CH-005: CI green and close" pushed; `main`
-    fast-forwarded to it once CI is green at it; then staging-01 rebased onto `main`.
-  - Tech debt TD-006, TD-054–TD-056, TD-058, TD-060, TD-062–TD-068, TD-071, TD-072, TD-075–TD-079;
-    TD-035 open.
-- Owed deploy steps: staging's first deploy (S-02).
-- Traps learned:
-  - **A boot check that takes a secret as an argument prints it**: Laravel's console shows a failed
-    call's arguments in the trace. Pass the config, not the value, and mark `#[\SensitiveParameter]`.
-  - **The image defaults to APP_ENV=production**: staging must set `APP_ENV=staging`.
 

@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -332,6 +332,15 @@ deletions, API-key changes, flag changes, Sícala tool runs.
 - **Cost.** A monthly cap per company ($50; platform key only) and per person ($5), checked before
   every model call; 10 messages a minute and 200 a day per person; at most 6 tool rounds and
   4,096 output tokens per call.
+- **Who sees the money (CH-007 F7, Pedram 2026-11-30).** A company's people see Sícala's money
+  amounts only when a platform admin switched on the company flag `sicala.show_costs` (off by
+  default; `feature:set` or the console, never `PATCH /company`). While it is off the API **omits**
+  every amount on the server (`CostDisplay`: status, usage and its calls, the document, auto-fill and
+  transcription estimates, the monthly budget in `GET /company`), so no amount reaches the browser;
+  percentages of the month's allowance are sent instead, and `PATCH /company` refuses the budget
+  (422). The model is never given a figure. Personal conversations keep their own amounts. The
+  platform admin console reads costs on its own routes and always shows them
+  (`SicalaCostsHiddenTest`).
 
 **As built (P2-03):**
 - **Documents are read, never obeyed.** A message stores a reference to a document. The block is
@@ -367,3 +376,18 @@ Uploaded documents are not scanned for viruses until the Staging phase. They are
 everything but PDF and images is downloaded, never opened in the browser.
 
 No external penetration test yet; no SOC 2; restore rehearsed on staging only until phase 8.
+
+## CH-007 notes (2026-11-30)
+
+- **The shown name (F5).** A person is shown by their profile's display name when it is set,
+  otherwise by their account name, by one server rule (`PersonName`, used by `Accounts` and
+  `Profiles`). The display name was already shown to colleagues (Team, comments); it now also
+  reaches every other place that names a person: people on projects (partners' included),
+  greenlight votes, scores and notes, notifications and their mail, activity and Sícala's context.
+  `profiles.display_name` is in the PII map (cleared, phase 1); nothing new is stored. Search by
+  name matches both names. Only the platform admin console shows the account name as well.
+- **The committee and yourself (F8).** An owner or admin may seat and unseat themself on the
+  greenlight committee (the API always allowed it; the web now offers it). The rule that nobody
+  changes their own membership (`MembershipPolicy`) is unchanged; C2 holds whoever acts. Nothing
+  seats anyone automatically (inventory: the only seat is `ManageCommittee::add`).
+

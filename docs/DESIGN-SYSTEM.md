@@ -1,10 +1,10 @@
 # Prodmee design system
 
-Status: v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The look of every Prodmee screen. Adopted by Pedram on 2026-11-24 from the Catalyst design system, with Prodmee's red as the one accent and Prodmee's logo. Tokens are CSS custom properties in `web/src/shared/design-system/tokens.css`; components are the `Pm*` components. The two reference screens are kept in `docs/design/` (`board.png` and `project-page.png`, added by Pedram); they show layout and style only, and the names, numbers and texts in them are sample content.
 
-**Character:** dark-first, quiet, dense, flat. Near-black neutral surfaces, one red accent (Prodmee red), 1px borders instead of shadows, Inter throughout. Confident, not loud. Productive, not decorative.
+**Character:** dark-first, quiet, dense, flat. Near-black blue-tinted surfaces (the vJul23 prototype's, CH-007 F1), one red accent (Prodmee red), 1px borders instead of shadows, Inter throughout. Confident, not loud. Productive, not decorative.
 
 ---
 
@@ -30,16 +30,16 @@ Status and accent **fills** are the same value in both themes. Only neutrals and
 
 | Token | Dark (default) | Light | Use |
 | --- | --- | --- | --- |
-| `bg-canvas` | `#0b0b0c` | `#f4f4f5` | Page background, input fill |
-| `bg-sidebar` | `#151516` | `#fafafa` | Side navigation |
-| `bg-topbar` | `#18181a` | `#ffffff` | Top bar |
-| `bg-surface` | `#1b1b1d` | `#ffffff` | Cards, tables, panels |
-| `bg-surface-raised` | `#232326` | `#f4f4f5` | Menus, dialogs, tooltips, hover rows |
-| `border-default` | `#2e2e33` | `#e4e4e7` | Card, input and divider borders |
-| `border-strong` | `#3a3a40` | `#d4d4d8` | Emphasised borders, hover on inputs |
+| `bg-canvas` | `#0b0d12` | `#f4f4f5` | Page background, input fill |
+| `bg-sidebar` | `#11151d` | `#fafafa` | Side navigation |
+| `bg-topbar` | `#141922` | `#ffffff` | Top bar |
+| `bg-surface` | `#181e2a` | `#ffffff` | Cards, tables, panels |
+| `bg-surface-raised` | `#232a39` | `#f4f4f5` | Menus, dialogs, tooltips, hover rows |
+| `border-default` | `#2b3344` | `#e4e4e7` | Card, input and divider borders |
+| `border-strong` | `#384154` | `#d4d4d8` | Emphasised borders, hover on inputs |
 | `text-primary` | `#ededed` | `#18181b` | Body and headings |
 | `text-secondary` | `#a0a0a8` | `#52525b` | Sublines, labels, table headers |
-| `text-tertiary` | `#8a8a92` | `#6b6b74` | Captions, placeholders, timestamps |
+| `text-tertiary` | `#9399a6` | `#6b6b74` | Captions, placeholders, timestamps |
 | `text-on-accent` | `#ffffff` | `#ffffff` | Label on a red fill |
 | `text-inverse` | `#ffffff` | `#ffffff` | Text on strong coloured fills |
 | `accent` | `#d23b35` | `#d23b35` | Primary button fill, checked controls |
@@ -49,7 +49,7 @@ Status and accent **fills** are the same value in both themes. Only neutrals and
 | `status-info` | `#4c8dff` | `#4c8dff` | Fill and dot |
 | `status-warning` | `#f5a524` | `#f5a524` | Fill and dot |
 | `status-danger` | `#f0506e` | `#f0506e` | Fill and dot |
-| `status-neutral` | `#a0a0a8` | `#a0a0a8` | Fill and dot |
+| `status-neutral` | `#a6abb6` | `#a6abb6` | Fill and dot |
 | `status-ai` | `#8b6cff` | `#8b6cff` | Fill and dot (machine-generated content) |
 | `shadow-overlay` | `0 12px 32px #0000008c` | `0 12px 32px rgba(24,24,27,0.14)` | Menus and dialogs only |
 
@@ -60,11 +60,21 @@ Status and accent **fills** are the same value in both themes. Only neutrals and
 | success | `#34c77b` | `#16794a` |
 | info | `#70a4ff` | `#2457c5` |
 | warning | `#f5a524` | `#9a5b00` |
-| danger | `#f3738b` | `#bf2a48` |
-| neutral | `#a0a0a8` | `#52525b` |
-| ai | `#a289ff` | `#6240d8` |
+| danger | `#f5809a` | `#bf2a48` |
+| neutral | `#a6abb6` | `#52525b` |
+| ai | `#aa94ff` | `#6240d8` |
 
 **Tints:** status pill background = status fill at 15 %. Applied filter chip = accent at 8 %. Warning banner = warning at 10 to 15 % with a 1px warning border.
+
+**CH-007 F1 (Pedram, 2026-11-30):** the dark theme's surfaces are the prototype's blue-tinted darks
+(vJul23 L11–L12: canvas `#0b0d12`, sidebar `#11151d`, card `#181e2a`, raised `#232a39`); the top bar
+`#141922` sits between sidebar and card; the borders keep CH-001's step above the raised fill,
+tinted blue (`#2b3344`, `#384154`; the prototype's border equals its raised fill, so raised
+surfaces would lose their edge). Four text tones are lifted so every pair stays AA on the bluer
+raised fill: text-tertiary `#9399a6` (was 4.19), and on their 15 % tints over the raised fill
+danger `#f5809a`, ai `#aa94ff`, neutral `#a6abb6`. Flat style, 1px borders, Inter, the red accent,
+spacing and motion are unchanged; tokens only, no per-screen overrides; the light theme is not
+touched.
 
 **Optional tag palette** (for user-defined categories, never for status): `#8b6cff`, `#34c77b`, `#4c8dff`, `#f5a524`, `#3ecf9e`, `#f472b6`.
 
@@ -77,16 +87,16 @@ Status and accent **fills** are the same value in both themes. Only neutrals and
 ```css
 :root,
 [data-theme='dark'] {
-  --bg-canvas: #0b0b0c;
-  --bg-sidebar: #151516;
-  --bg-topbar: #18181a;
-  --bg-surface: #1b1b1d;
-  --bg-surface-raised: #232326;
-  --border-default: #2e2e33;
-  --border-strong: #3a3a40;
+  --bg-canvas: #0b0d12;
+  --bg-sidebar: #11151d;
+  --bg-topbar: #141922;
+  --bg-surface: #181e2a;
+  --bg-surface-raised: #232a39;
+  --border-default: #2b3344;
+  --border-strong: #384154;
   --text-primary: #ededed;
   --text-secondary: #a0a0a8;
-  --text-tertiary: #8a8a92;
+  --text-tertiary: #9399a6;
   --text-on-accent: #ffffff;
   --text-inverse: #ffffff;
   --accent: #d23b35;
@@ -96,14 +106,14 @@ Status and accent **fills** are the same value in both themes. Only neutrals and
   --status-info: #4c8dff;
   --status-warning: #f5a524;
   --status-danger: #f0506e;
-  --status-neutral: #a0a0a8;
+  --status-neutral: #a6abb6;
   --status-ai: #8b6cff;
   --status-success-text: #34c77b;
   --status-info-text: #70a4ff;
   --status-warning-text: #f5a524;
-  --status-danger-text: #f3738b;
-  --status-neutral-text: #a0a0a8;
-  --status-ai-text: #a289ff;
+  --status-danger-text: #f5809a;
+  --status-neutral-text: #a6abb6;
+  --status-ai-text: #aa94ff;
   --shadow-overlay: 0 12px 32px #0000008c;
 }
 
@@ -413,17 +423,38 @@ A card in the system's card style with a 2px accent line on top. From top to bot
 
 Keyboard hint, drag and the move menu behave as today.
 
+### The Slate page (CH-007 F4)
+
+One navigation item, **Slate** (EN and ES), replaces Board, Projects and Greenlight. Its pages have
+a tab row at the top, above the page header: **Board | List | Greenlight** (ES Tablero | Lista | Luz
+verde), the underline look of the tabs (§6), as links (`SlateTabs.vue`): each tab keeps its own
+address (`/slate`, `/projects`, `/greenlight`), so links, Back and reloads work as before; the
+current tab carries `aria-current="page"`. Board and Greenlight are shown to owners, admins and
+members (the old items' rule); an external's Slate has List only and opens on it. The Slate item is
+current on every page under it (a project and its edit page included). Sales stays its own item.
+
 ### Board
 
 Page header (Display title, a caption line with the count, "New project" as the one primary button). Filter row: search, format, genre, People, More filters, Clear, "N shown"; an applied filter uses the applied-chip style. Eight columns, each headed by its stage pill and count; the board scrolls sideways.
+
+**Archived (CH-007 F2; prototype L1351 "Archived / dropped"):** a ninth, last column, headed by a
+neutral pill "Archived" and its count, collapsed by default to a narrow column
+(`--board-col-collapsed-w`, 168) with a Show / Hide button (`aria-expanded`); expanded, it loads its
+cards (with the board's filters) and is as wide as a stage column. A card dropped in asks first
+(the confirm dialog), then is archived; an archived card dropped on a stage is restored onto that
+stage (one request). The keyboard (Space, arrows, Space) and the card's ⋯ menu ("Archive"; on an
+archived card, every stage) do the same. Only a card the API marks `canArchive` (owners and admins of
+its company, the existing archive and restore rules) may cross it; for anyone else Archived is not a
+drop target and is not offered. The phone's stage strip has "Archived · n" last. Archived is never a
+stage. The List keeps its "Archived" filter.
 
 ### Project page
 
 The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
 
-- **Action row:** Back to board, Edit, Archive (or Restore), and "Share with client" as the one primary button; each shown to the same people as today. "Auto-fill from documents" stays on the Edit page, as today (corrected to the app, CH-001).
+- **Action row:** Back to board, the Greenlight button (CH-007 F6), Edit, Archive (or Restore), and "Share with client" as the one primary button; each shown to the same people as today. **The Greenlight button** (prototype L2478–L2480), for the project's own company only (never an external, a partner company or a client page): "Start greenlight" (Soft, with the gavel icon) when the project has none and the person may start one; once a pipeline exists, its status pill as a button that opens the pipeline page. On desktop it sits in the header tools after Back; on phones it sits whole in the header card beside the stage pill (the phone's top bar keeps four icon tools beside the title, TD-073). Nothing starts by itself. "Auto-fill from documents" stays on the Edit page, as today (corrected to the app, CH-001).
 - **Header card:** the cover as a large image with the format, genre and co-production line, the title (Display) and the stage pill on it; under it the eight-stage bar, the current stage marked in the accent.
-- **Tabs** (underline style, counts where a list has items): Overview, People and partners, Documents, Budget, Talent, Pre-production, Production, Post-production, Delivery, Distribution, and (P3) Greenlight last. A tab is shown only to those who see that section today; Greenlight only to the project's own company (never an external or a partner). A tab may carry a status pill from the status table after its label (the Greenlight tab's status).
+- **Tabs** (underline style, counts where a list has items): Overview, People and partners, Documents, Budget, Talent, Pre-production, Production, Post-production, Delivery, Distribution. A tab is shown only to those who see that section today. (P3's Greenlight tab moved to the header's Greenlight button and its own page, CH-007 F6; an old `?tab=greenlight` link opens that page.) A tab may carry a status pill from the status table after its label.
 - **People and partners:** the project's people and its partner companies, and, on a project another company shares with yours, the shared-project panel ("Shared by …", your own people on it, Leave co-production) at the top of this tab.
 - **Overview:** main column with the hook (tagline and logline), Concept, Why now, References, Cast and participants, Packaging, Internal notes (marked Internal), Comments with the comment box; a 360 right panel with Details, Production checklist and Links.
 - **Production checklist** (an accordion, §12): each phase is a row with its name, its count and a
@@ -434,10 +465,11 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
 
 ### Greenlight (P3)
 
-- **Where:** the project page's last tab, Greenlight (`?tab=greenlight`), for the project's own company;
-  the pipeline-only page `/greenlight/:projectId` (an approver or committee member not on the project:
-  the project's title, format and genre only, C1); the Greenlight page `/greenlight` in the navigation
-  for owners, admins and members (the data-table pattern: project, stage, status pill, "Waiting for your
+- **Where (CH-007 F6):** the pipeline page `/greenlight/:projectId`, the one pipeline page for
+  everyone who may view it (opened from the project page's Greenlight button, a row of the list, a
+  notification or Sícala; an approver or committee member not on the project sees the project's
+  title, format and genre only, C1); the Greenlight list `/greenlight`, the Slate page's Greenlight
+  tab, for owners, admins and members (the data-table pattern: project, stage, status pill, "Waiting for your
   vote", updated; stage and status filters).
 - **Walk wording (F3, F4):** a "no" vote reads **Don't approve** (ES No aprobar) at every stage; the
   approver block reads "Approvers · n of m voted" and "Waiting for … to vote."; "Send to the
@@ -451,8 +483,8 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
   `greenlight` collection per quadrant), Ready (the
   22-item check-list, Send, Needs development), the committee (the dossier, Greenlit, Reopen, Not
   approved here, Reconsider), the decision log and the notes.
-- **One primary:** on the project page the page's primary stays "Share with client" (§6), so the
-  pipeline's main action is Soft there; on the pipeline-only page it is the primary.
+- **One primary:** on the project page the primary stays "Share with client" (§6), so "Start
+  greenlight" is Soft there; on the pipeline page the pipeline's main action is the primary.
 - **Status pills** (status table): `greenlight.open` In progress (info), `greenlight.greenlit` Greenlit
   (success), `greenlight.passed` **Not approved** (danger; Pedram, 2026-11-27: the stored `passed` is
   never shown as "passed"); votes yes (success), no (danger), abstain (neutral), waiting (warning);
@@ -461,7 +493,25 @@ The detail-page pattern, with tabs (approved by Pedram, 2026-11-24):
 - **Dialogs:** the intake form and the check-list are wide dialogs (`lg`), full screen on phones, one
   column so nothing scrolls sideways; no "Step 1 / Step 2" titles (P7 = A).
 - **Team page:** a "Greenlight committee" chip on members who sit on it; owners and admins add or remove
-  from the row's actions (never on their own row, F3). Nothing on the row moved.
+  from the row's actions. CH-007 F8: on their own row too ("Add me to the committee" / "Remove me
+  from the committee"); the other controls stay off your own row (F3). C2 stands (the last member who
+  counts cannot leave while a committee vote is open). Nothing on the row moved.
+
+### Sícala's panel (CH-007 F9)
+
+On desktop the open panel floats over the page with the overlay shadow; the page keeps its full
+width (it no longer narrows beside the panel, which replaces P1-07 P13 = B). It stays non-modal:
+the page under it is usable, Escape and ✕ close it. Phones: unchanged (full screen, modal).
+
+### Sícala's costs (CH-007 F7)
+
+A company sees money amounts only when a platform admin has switched on `sicala.show_costs` (off by
+default; docs/feature-flags.md). Otherwise the API sends none, and the screens show percentages:
+the usage page's budget line reads "N% of this month's allowance used", the Cost figure becomes
+"Allowance used", each breakdown's Cost column becomes "Share of the month" (the row's share of the
+month's use), Recent activity has no Cost column and the price note is not shown; the monthly
+budget field is not shown. The document, auto-fill and transcription notes say "about N% of this
+month's allowance". The platform admin console always shows the real costs.
 
 ### Client showcase
 
@@ -532,6 +582,12 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-11-25 | The production checklist becomes an accordion (Pedram's look W3, a shortening he approved): each phase is a row with its name, its count and a chevron that opens its items; the phase of the project's stage opens at first (idea and packaging open Development, delivered opens Delivery), the others are closed. Every item is still there, one click away; ticking, permissions and the total are unchanged. The title is the H4 title with the total as a caption |
 | 2026-11-25 | On phones, the project page's Edit and Archive buttons show their icon only, as Back and Share already do (TD-073, Pedram: A), so no action covers the bell. Each keeps its name for screen readers and as its tooltip |
 | 2026-11-26 | The client showcase opens as a carousel; 'Show all' shows every project at once, as before (CH-003, section 11 "Client showcase") |
+| 2026-11-30 | CH-007 F4: the navigation items Board, Projects and Greenlight become one item, Slate; their pages carry the tabs Board, List, Greenlight at the top (each at its own address). Nothing on the three pages moved |
+| 2026-11-30 | CH-007 F2: archived projects get the board's ninth column, Archived (collapsed to its count; expanded, its cards). The List keeps its Archived filter |
+| 2026-11-30 | CH-007 F6: the project page's Greenlight tab moves out: a button in the header tools ("Start greenlight", or the status pill) opens the pipeline on its own page, the same content in the same order |
+| 2026-11-30 | CH-007 F7: while a company's Sícala costs are hidden (the default), its money amounts are not shown: the usage page's amounts become percentages, Recent activity's Cost column and the price note are not shown, the monthly budget field is not shown, the estimate notes give a percentage of the allowance. Pedram's ruling: the amounts are hidden on purpose |
+| 2026-11-30 | CH-007 F9: Sícala's panel floats over the page on desktop instead of the page narrowing beside it |
+| 2026-11-30 | CH-007 F6 (found by the e2e and the screenshots, after TD-073's rule): on phones the Greenlight button is not in the top bar but in the project's header card, whole, beside the stage pill ("Start greenlight" in words, size small, or the status pill). As a fifth top-bar tool it first squeezed the status pill to nothing; made an icon, it then squeezed the page title to one letter (seen in the gate board's screenshots, fixed in `211cf5d`). Desktop keeps it in the header tools after Back. The pipeline page's Back to list and Open project are icons only on phones too (it is now every company person's page, and two labelled buttons pushed the phone's page sideways). For Pedram's walk |
 
 ---
 
@@ -539,10 +595,10 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 
 ```
 Rule:        nothing shown today is removed or hidden
-Look:        dark-first, flat, dense, 1px borders, no card shadows
+Look:        dark-first, blue-tinted, flat, dense, 1px borders, no card shadows
 Accent:      Prodmee red #d23b35, label on it white; as text #e5736e
-Surfaces:    canvas #0b0b0c, sidebar #151516, topbar #18181a, surface #1b1b1d, raised #232326
-Text:        #ededed / #a0a0a8 / #8a8a92
+Surfaces:    canvas #0b0d12, sidebar #11151d, topbar #141922, surface #181e2a, raised #232a39 (blue-tinted, CH-007)
+Text:        #ededed / #a0a0a8 / #9399a6
 Status:      success #34c77b, info #4c8dff, warning #f5a524, danger #f0506e, neutral #a0a0a8, ai #8b6cff
 Font:        Inter 400/500/600/700, body 14/20, page title 28/36 medium
 Spacing:     4px unit: 4 8 12 16 20 24 32 40 48 64
@@ -569,14 +625,14 @@ column widths) are unchanged in part 2, except the control heights; the shell an
 | Token | Old value | New value | Design-system token |
 | --- | --- | --- | --- |
 | **Colour: surfaces** | | | |
-| `--bg` | `#0b0d12` | `#0b0b0c` | bg-canvas |
-| `--surface` | `#11151d` | `#151516` | bg-sidebar (the shell; today also the project page's panels, which become bg-surface when restyled) |
-| `--card` | `#181e2a` | `#1b1b1d` | bg-surface (cards, tables, panels) |
-| `--card2` | `#232a39` | `#232326` | bg-surface-raised (menus, dialogs, hover rows, today's control fill) |
-| `--bg-topbar` | `(new)` | `#18181a` | bg-topbar (new; the shell part uses it) |
-| `--border` | `#232a39` | `#2e2e33` | border-default |
-| `--border2` | `#2e3645` | `#3a3a40` | border-strong |
-| `--scrim` | `rgb(5 12 22 / 82%)` | `rgb(11 11 12 / 82%)` | none in the system (the overlay backdrop, now neutral) |
+| `--bg` | `#0b0d12` | `#0b0b0c` → CH-007 `#0b0d12` | bg-canvas |
+| `--surface` | `#11151d` | `#151516` → CH-007 `#11151d` | bg-sidebar (the shell; today also the project page's panels, which become bg-surface when restyled) |
+| `--card` | `#181e2a` | `#1b1b1d` → CH-007 `#181e2a` | bg-surface (cards, tables, panels) |
+| `--card2` | `#232a39` | `#232326` → CH-007 `#232a39` | bg-surface-raised (menus, dialogs, hover rows, today's control fill) |
+| `--bg-topbar` | `(new)` | `#18181a` → CH-007 `#141922` | bg-topbar (new; the shell part uses it) |
+| `--border` | `#232a39` | `#2e2e33` → CH-007 `#2b3344` | border-default |
+| `--border2` | `#2e3645` | `#3a3a40` → CH-007 `#384154` | border-strong |
+| `--scrim` | `rgb(5 12 22 / 82%)` | `rgb(11 11 12 / 82%)` → CH-007 `rgb(11 13 18 / 82%)` | none in the system (the overlay backdrop, now neutral) |
 | **Colour: accent** | | | |
 | `--red` | `#d23b35` | `#d23b35` | accent (unchanged) |
 | `--red2` | `#b02f2a` | `#b02f2a` | none in the system (the accent's hover; white on it 6.39:1) |
@@ -589,7 +645,7 @@ column widths) are unchanged in part 2, except the control heights; the shell an
 | `--white` | `#fff` | `#fff` | text-inverse |
 | `--text` | `#eff2f7` | `#ededed` | text-primary |
 | `--text2` | `#9aa5b8` | `#a0a0a8` | text-secondary |
-| `--text3` | `#8a919e` | `#8a8a92` | text-tertiary |
+| `--text3` | `#8a919e` | `#8a8a92` → CH-007 `#9399a6` | text-tertiary |
 | **Colour: status** | | | |
 | `--ok` | `#4dcc88` | `#34c77b` | status-success (fill, dot and text) |
 | `--ok-glow` | `rgb(77 204 136 / 14%)` | `rgb(52 199 123 / 15%)` | status-success at 15 % (pill tint) |
@@ -602,13 +658,13 @@ column widths) are unchanged in part 2, except the control heights; the shell an
 | `--warn-glow` | `rgb(217 138 68 / 16%)` | `rgb(245 165 36 / 15%)` | status-warning at 15 % |
 | `--warn-line` | `rgb(217 138 68 / 42%)` | `#f5a524` | status-warning as a border |
 | `--danger` | `#e0524f` | `#f0506e` | status-danger |
-| `--danger-text` | `#ec7a77` | `#f3738b` | status-danger-text |
+| `--danger-text` | `#ec7a77` | `#f3738b` → CH-007 `#f5809a` | status-danger-text |
 | `--danger-glow` | `rgb(224 82 79 / 14%)` | `rgb(240 80 110 / 15%)` | status-danger at 15 % |
 | `--suggested` | `#8b5cf6` | `#8b6cff` | status-ai (machine-generated content) |
-| `--suggested-text` | `#a78bfa` | `#a289ff` | status-ai-text |
+| `--suggested-text` | `#a78bfa` | `#a289ff` → CH-007 `#aa94ff` | status-ai-text |
 | `--suggested-glow` | `rgb(139 92 246 / 28%)` | `rgb(139 108 255 / 28%)` | status-ai, the suggested field's glow |
-| `--status-neutral` | `(new)` | `#a0a0a8` | status-neutral (fill, dot and text) |
-| `--status-neutral-glow` | `(new)` | `rgb(160 160 168 / 15%)` | status-neutral at 15 % |
+| `--status-neutral` | `(new)` | `#a0a0a8` → CH-007 `#a6abb6` | status-neutral (fill, dot and text) |
+| `--status-neutral-glow` | `(new)` | `rgb(160 160 168 / 15%)` → CH-007 `rgb(166 171 182 / 15%)` | status-neutral at 15 % |
 | **Colour: stages (pill dots)** | | | |
 | `--stage-idea` | `#6b8299` | `#a0a0a8` | idea = neutral |
 | `--stage-development` | `#5599dd` | `#4c8dff` | development = info |

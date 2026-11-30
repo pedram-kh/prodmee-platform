@@ -18,7 +18,10 @@ Plan: `docs/reviews/STAGING-plan.md`, ruled (Q1–Q12, R4–R8).
 - **Deferred by R7 until before production:** narrowing the deployer's permissions (TD-084), the
   database restore rehearsal (TD-085; the phase's exit "a restore done once and logged" waits with it),
   proving the alarms and confirming their email (TD-086).
-- **Open:** Pedram's staging walk (`docs/reviews/STAGING-walk.md`, W1–W10). Then the phase closes.
+- **CH-007** (Pedram's feedback round F1–F9; TD-010 and TD-013 closed), 2026-11-30: on
+  `chunk/ch-007-feedback`, board 19 of 19 at `211cf5d`; to `main` and staging after CI (the prompt is
+  the "go"; Pedram looks on staging). **CH-008** (groups): plan only, waits for clearance.
+- **Open:** Pedram's look at CH-007 on staging, then the staging walk (`docs/reviews/STAGING-walk.md`, W1–W10). Then the phase closes.
 
 CH-005 (the staging fixed sign-in code, R4) landed 2026-11-27: CI green at `12398d2`
 (https://github.com/pedram-kh/prodmee-platform/actions/runs/46059027004), `main` = `0bab8b6`.
