@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
-import { v1ProjectsIndex, type ProjectResource } from '@/api/generated/prodmee'
+import {
+  v1ProjectsArchive,
+  v1ProjectsIndex,
+  v1ProjectsRestore,
+  type ProjectResource,
+  type RestoreProjectRequestStage,
+} from '@/api/generated/prodmee'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import {
   PmButton,
@@ -13,14 +19,17 @@ import {
   PmNotice,
   PmPageHeader,
   PmSkeleton,
+  useConfirm,
+  useToast,
 } from '@/shared/design-system'
 import NewProjectDialog from './NewProjectDialog.vue'
 import PartnerInvitations from './PartnerInvitations.vue'
-import ProjectBoard from './ProjectBoard.vue'
+import ProjectBoard, { type ArchivedColumn } from './ProjectBoard.vue'
 import ProjectFilterBar from './ProjectFilterBar.vue'
 import { useSlateStore } from './slateStore'
 import { filterParams, useProjectFilters } from './useProjectFilters'
 import { useProjectMove } from './useProjectMove'
+import SlateTabs from './SlateTabs.vue'
 
 /*
  * The development slate (prototype 1674-1692; P2-01, D5): the filter bar and the stage board.
@@ -88,12 +97,117 @@ async function load(): Promise<void> {
   loading.value = false
 }
 
-onMounted(load)
-watch(() => [company.activeId, filters.value], load, { deep: true })
+/*
+ * CH-007 F2: the Archived column. Its count comes with the board (one request, `withTotal`, no
+ * cards); expanding it loads its cards, with the board's filters. Dropping a card in asks first,
+ * then archives it; dropping an archived card on a stage restores it there (one request).
+ */
+const archived = reactive<ArchivedColumn>({ count: 0, open: false, loading: false, cards: [] })
+const confirm = useConfirm()
+const toast = useToast()
+const stageName = (code: string) => t(`slate.stage.${code}`)
+let archivedRequest = 0
+async function loadArchivedCount(): Promise<void> {
+  const mine = ++archivedRequest
+  const response = await v1ProjectsIndex({
+    ...filterParams(filters.value),
+    'filter[archived]': 'only',
+    limit: 1,
+    withTotal: true,
+  })
+  if (mine === archivedRequest && response.status === 200)
+    archived.count = response.data.meta.total ?? 0
+}
+async function loadArchivedCards(): Promise<void> {
+  const mine = ++archivedRequest
+  archived.loading = true
+  const limit = slate.meta?.limits.board ?? 500
+  const found: ProjectResource[] = []
+  let cursor: string | null = null
+  do {
+    const response = await v1ProjectsIndex({
+      ...filterParams(filters.value),
+      'filter[archived]': 'only',
+      limit: 100,
+      withTotal: true,
+      ...(cursor ? { cursor } : {}),
+    })
+    if (mine !== archivedRequest) return
+    if (response.status !== 200) break
+    found.push(...response.data.data)
+    archived.count = response.data.meta.total ?? found.length
+    cursor = response.data.meta.nextCursor
+  } while (cursor && found.length < limit)
+  archived.cards = found.slice(0, limit)
+  archived.loading = false
+}
+function toggleArchived(): void {
+  archived.open = !archived.open
+  if (archived.open) void loadArchivedCards()
+}
+async function archive(project: ProjectResource): Promise<void> {
+  const ok = await confirm({
+    title: t('slate.board.archived.confirmTitle'),
+    message: t('slate.board.archived.confirm', { title: project.title }),
+    confirmLabel: t('slate.board.archived.confirmLabel'),
+    danger: true,
+  })
+  if (!ok) {
+    announcement.value = t('slate.board.a11y.cancelled', { title: project.title })
+    return
+  }
+  const response = await v1ProjectsArchive(project.id)
+  if (response.status !== 200) {
+    toast.show(t('slate.board.archived.failed'), 'error')
+    announcement.value = t('slate.board.archived.failed')
+    return
+  }
+  projects.value = projects.value.filter((p) => p.id !== project.id)
+  archived.count += 1
+  if (archived.open)
+    archived.cards = [{ ...project, archivedAt: response.data.data.archivedAt }, ...archived.cards]
+  const message = t('slate.board.archived.archived', { title: project.title })
+  toast.show(message, 'ok')
+  announcement.value = message
+}
+async function restore(project: ProjectResource, stage: string): Promise<void> {
+  const response = await v1ProjectsRestore(project.id, {
+    stage: stage as RestoreProjectRequestStage,
+  })
+  if (response.status !== 200) {
+    toast.show(t('slate.board.archived.failed'), 'error')
+    announcement.value = t('slate.board.archived.failed')
+    return
+  }
+  const live = response.data.data
+  archived.cards = archived.cards.filter((p) => p.id !== project.id)
+  archived.count = Math.max(0, archived.count - 1)
+  projects.value = [
+    { ...project, archivedAt: null, stage: live.stage, stageChangedAt: live.stageChangedAt },
+    ...projects.value,
+  ]
+  const message = t('slate.board.archived.restored', {
+    title: project.title,
+    stage: stageName(live.stage),
+  })
+  toast.show(message, 'ok')
+  announcement.value = message
+}
+
+async function loadAll(): Promise<void> {
+  await load()
+  if (!company.activeId || external.value) return
+  if (archived.open) await loadArchivedCards()
+  else await loadArchivedCount()
+}
+
+onMounted(loadAll)
+watch(() => [company.activeId, filters.value], loadAll, { deep: true })
 </script>
 
 <template>
   <div class="slate">
+    <SlateTabs />
     <PmPageHeader
       :title="t('slate.board.title')"
       :count="t('slate.board.count', { count: projects.length }, projects.length)"
@@ -133,8 +247,12 @@ watch(() => [company.activeId, filters.value], load, { deep: true })
         :projects="projects"
         :stages="slate.meta?.stages ?? []"
         :can-move="!external"
+        :archived="archived"
         @move="move"
         @announce="announcement = $event"
+        @archive="archive"
+        @restore="restore"
+        @toggle-archived="toggleArchived"
       />
       <NewProjectDialog v-if="!external" v-model:open="creating" />
     </template>

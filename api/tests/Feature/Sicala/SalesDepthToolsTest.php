@@ -124,6 +124,21 @@ test('add_distribution_contact: the owner company only; the card shows the group
     expect(sdTool($bea, $beta, 'add_distribution_contact', ['projectId' => $project->id, 'name' => 'X', 'group' => 'crew'])['error'])->toBe('forbidden');
 });
 
+test('open_page (CH-007 F6): a project\'s greenlight pipeline is its own page, for the project\'s own company; the section is gone', function () {
+    sicalaReady();
+    $acme = makeCompany();
+    $ana = memberOf($acme, 'owner', ['locale' => 'en']);
+    $project = makeProject($acme, ['title' => 'Costa Norte', 'people' => [$ana]]);
+
+    expect(sdTool($ana, $acme, 'open_page', ['page' => 'greenlight-pipeline', 'projectId' => $project->id], true)['result'])
+        ->toBe(['route' => 'greenlight-pipeline', 'params' => ['projectId' => $project->id], 'label' => 'Costa Norte · Greenlight'])
+        ->and(sdTool($ana, $acme, 'open_page', ['page' => 'greenlight-pipeline'], true)['error'])->toBe('invalid_input:projectId')
+        ->and(sdTool($ana, $acme, 'open_page', ['page' => 'project', 'projectId' => $project->id, 'section' => 'greenlight'], true)['error'])->toBe('invalid_input:section');
+    $ext = memberOf($acme, 'external');
+    onProject($project, $ext);
+    expect(sdTool($ext, $acme, 'open_page', ['page' => 'greenlight-pipeline', 'projectId' => $project->id], true)['error'])->toBe('forbidden');
+});
+
 test('open_page: a page from the fixed list as the stream\'s link; an unseen project or a section the audience does not see is refused', function () {
     sicalaReady();
     $acme = makeCompany();

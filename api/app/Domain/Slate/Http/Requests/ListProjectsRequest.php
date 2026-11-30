@@ -40,6 +40,9 @@ final class ListProjectsRequest extends FormRequest
             'sort' => ['sometimes', 'string', Rule::in(self::SORTS)],
             'cursor' => ['sometimes', 'string', 'max:500'],
             'limit' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            // CH-007 F2: the number of projects the filters match, for the board's collapsed
+            // Archived column (its count only, before its cards are loaded).
+            'withTotal' => ['sometimes', 'boolean'],
         ];
     }
 

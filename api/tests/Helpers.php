@@ -10,6 +10,7 @@ use App\Domain\Identity\Models\PersonalAccessToken;
 use App\Domain\Identity\Models\SecondFactor;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\Totp;
+use App\Domain\Platform\Services\Flags;
 use App\Domain\Platform\Storage\ObjectStore;
 use App\Domain\Sicala\Models\Message;
 use App\Domain\Sicala\Provider\FakeProvider;
@@ -507,4 +508,10 @@ function seat(Company $company, User ...$people): void
             CommitteeMember::query()->create(['user_id' => $person->id]);
         }
     });
+}
+
+/** CH-007 F7: a company that sees Sícala's money amounts (the flag a platform admin sets). */
+function showSicalaCosts(Company $company): void
+{
+    app(Flags::class)->set('sicala.show_costs', true, $company->id);
 }

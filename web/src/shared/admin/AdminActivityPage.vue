@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bothNames } from './format'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -37,7 +38,9 @@ useAdminReady(() => load())
         <li v-for="e in entries" :key="e.id">
           <span>{{
             t(`admin.events.${e.event}`, {
-              actor: e.actorName ?? t('admin.activity.operator'),
+              actor: e.actorName
+                ? bothNames(e.actorName, e.actorDisplayName, t)
+                : t('admin.activity.operator'),
               subject: e.subjectLabel ?? t('activity.someone'),
               flag: String(e.properties['flag'] ?? ''),
             })

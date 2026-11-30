@@ -24,7 +24,7 @@ import {
   useToast,
   type Tab,
 } from '@/shared/design-system'
-import GreenlightPipeline from '@/doors/greenlight/GreenlightPipeline.vue'
+import ProjectGreenlightButton from '@/doors/greenlight/ProjectGreenlightButton.vue'
 import { pipelineOf, type PipelineAnswer } from '@/doors/greenlight/types'
 import ProjectBudget from './ProjectBudget.vue'
 import ProjectChecklist from './ProjectChecklist.vue'
@@ -111,11 +111,10 @@ type TabKey =
   | 'post'
   | 'delivery'
   | 'distribution'
-  | 'greenlight'
 /*
- * P3 (P8 = A): the Greenlight tab, last, for the project's own company only (an internal audience:
- * owners, admins and members who see the project; never a partner company or an external). Its
- * label carries the pipeline's status pill (C4, status.ts) once a pipeline exists.
+ * CH-007 F6 (Pedram 2026-11-30): Greenlight is no longer a tab. Its button sits in the header tools
+ * (ProjectGreenlightButton) for the project's own company only (an internal audience, never a
+ * partner company or an external), as the tab was; it opens the pipeline on its own page.
  */
 const greenlight = ref<PipelineAnswer | null>(null)
 async function loadGreenlight(): Promise<void> {
@@ -145,14 +144,6 @@ const tabs = computed<Tab[]>(() => {
   }
   if (p.can.manageDistribution)
     list.push({ value: 'distribution', label: t('slate.project.tabs.distribution') })
-  if (showGreenlight.value) {
-    const status = greenlight.value?.pipeline?.status
-    list.push({
-      value: 'greenlight',
-      label: t('greenlight.title'),
-      ...(status ? { status: `greenlight.${status}` as const } : {}),
-    })
-  }
   return list
 })
 const tab = computed<string>({
@@ -165,6 +156,11 @@ const tab = computed<string>({
 // A tab this person does not have (a stale link) or no tab at all: Overview, and the address says
 // so, replaced (no history entry, no error).
 watch([tabs, () => route.query.tab], ([list, asked]) => {
+  // CH-007 F6: an old link to the Greenlight tab opens the pipeline page instead.
+  if (asked === 'greenlight' && showGreenlight.value) {
+    void router.replace({ name: 'greenlight-pipeline', params: { projectId: id.value } })
+    return
+  }
   if (list.length && typeof asked === 'string' && !list.some((x) => x.value === asked)) {
     const query = { ...route.query }
     delete query.tab
@@ -281,6 +277,11 @@ async function restore(): Promise<void> {
           data-test="project-back"
           >{{ isPhone ? '' : back.label }}</PmButton
         >
+        <ProjectGreenlightButton
+          v-if="showGreenlight && project"
+          :project-id="project.id"
+          :answer="greenlight"
+        />
         <PmButton
           v-if="project?.can.update"
           :icon="Pencil"
@@ -436,16 +437,6 @@ async function restore(): Promise<void> {
         <template #distribution>
           <ProjectTabPanel v-if="has('distribution')" :signal="refresh.distribution ?? 0">
             <ProjectDistribution :key="`distribution-${project.id}`" :project="project" />
-          </ProjectTabPanel>
-        </template>
-        <template #greenlight>
-          <ProjectTabPanel v-if="has('greenlight')" :signal="refresh.greenlight ?? 0">
-            <GreenlightPipeline
-              :key="`greenlight-${project.id}`"
-              :project-id="project.id"
-              soft
-              @change="greenlight = $event"
-            />
           </ProjectTabPanel>
         </template>
       </PmTabs>

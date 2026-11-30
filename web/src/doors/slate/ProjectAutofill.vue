@@ -47,14 +47,15 @@ const cut = ref<Cut[]>([])
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // P2-06 C-S4 (QC10 = A): before a large read, what reading the documents costs (as Sícala's panel).
-const costNote = ref<{ first: number; cached: number } | null>(null)
+// CH-007 F7: amounts only when the company sees Sícala's costs, else the share of the allowance.
+const costNote = ref<{ first: number; cached: number } | { percent: number } | null>(null)
 onMounted(async () => {
   const response = await v1ProjectsAutofillEstimate(props.projectId)
-  if (response.status === 200 && response.data.data.large)
-    costNote.value = {
-      first: response.data.data.firstMicros,
-      cached: response.data.data.cachedMicros,
-    }
+  if (response.status !== 200 || !response.data.data.large) return
+  const { firstMicros, cachedMicros, percentOfAllowance } = response.data.data
+  if (firstMicros !== undefined && cachedMicros !== undefined)
+    costNote.value = { first: firstMicros, cached: cachedMicros }
+  else if (typeof percentOfAllowance === 'number') costNote.value = { percent: percentOfAllowance }
 })
 
 async function run(): Promise<void> {
@@ -119,10 +120,12 @@ function fail(reason: string): void {
     </div>
     <p class="autofill__text">{{ t('autofill.text') }}</p>
     <PmNotice v-if="costNote && phase === 'idle'" data-test="autofill-cost-note">{{
-      t('sicala.cost.note', {
-        first: usd(costNote.first, locale),
-        cached: usd(costNote.cached, locale),
-      })
+      'percent' in costNote
+        ? t('sicala.cost.percentNote', { percent: costNote.percent })
+        : t('sicala.cost.note', {
+            first: usd(costNote.first, locale),
+            cached: usd(costNote.cached, locale),
+          })
     }}</PmNotice>
     <p v-if="phase === 'running'" class="autofill__status" role="status">
       {{ t('autofill.running') }}

@@ -83,6 +83,18 @@ const models = computed<SelectOption[]>(() => [
 
 // A Sícala call costs fractions of a cent: amounts under a cent show four decimals, not "$0.00".
 const money = (micros: number) => usd(micros, locale.value)
+/*
+ * CH-007 F7 (Pedram 2026-11-30): a company sees Sícala's money amounts only when a platform admin
+ * switched on `sicala.show_costs`. Otherwise the API sends none (the fields are absent): the usage
+ * shows counts and percentages, each table's cost column is its share of the month, and the
+ * budget setting is not shown (the API refuses it then).
+ */
+const costsShown = computed(() => usage.value?.capMicros !== undefined)
+const capShown = ref(false)
+const costLabel = computed(() =>
+  costsShown.value ? t('sicalaSettings.usage.cost') : t('sicalaSettings.usage.share'),
+)
+const share = (percent: number) => t('sicalaSettings.usage.sharePercent', { percent })
 const tokens = (n: number) => new Intl.NumberFormat(locale.value).format(n)
 const isThisMonth = computed(() => month.value === new Date().toISOString().slice(0, 7))
 const monthLabel = computed(() =>
@@ -98,8 +110,9 @@ async function load(): Promise<void> {
   const [settings, keyRes] = await Promise.all([v1CompanyShow(), v1CompanySicalaKeyShow()])
   if (settings.status === 200) {
     form.model = settings.data.data.aiModel ?? ''
-    form.cap =
-      settings.data.data.aiMonthlyCapUsd === null ? '' : String(settings.data.data.aiMonthlyCapUsd)
+    const cap = settings.data.data.aiMonthlyCapUsd
+    capShown.value = cap !== undefined
+    form.cap = cap === null || cap === undefined ? '' : String(cap)
     form.enabled = settings.data.data.sicalaEnabled
   }
   if (keyRes.status === 200) key.value = keyRes.data.data
@@ -142,7 +155,9 @@ async function save(): Promise<void> {
   try {
     const response = await v1CompanyUpdate({
       aiModel: (form.model || null) as UpdateCompanyRequestAiModel,
-      aiMonthlyCapUsd: String(form.cap).trim() === '' ? null : Number(form.cap),
+      ...(capShown.value
+        ? { aiMonthlyCapUsd: String(form.cap).trim() === '' ? null : Number(form.cap) }
+        : {}),
       sicalaEnabled: form.enabled,
     })
     if (response.status === 200) {
@@ -220,6 +235,7 @@ watch(
             <PmSelect v-model="form.model" :options="models" data-test="sicala-model" />
           </PmField>
           <PmField
+            v-if="capShown"
             :label="t('sicalaSettings.cap')"
             :hint="t('sicalaSettings.capHelp')"
             :error="fields.error('aiMonthlyCapUsd')"
@@ -309,10 +325,13 @@ watch(
           </div>
         </template>
         <div class="sicala-settings__budget">
-          <span data-test="sicala-budget"
-            >{{ money(usage.spentMicros) }} {{ t('sicalaSettings.usage.of') }}
-            {{ money(usage.capMicros) }}</span
+          <span v-if="costsShown" data-test="sicala-budget"
+            >{{ money(usage.spentMicros ?? 0) }} {{ t('sicalaSettings.usage.of') }}
+            {{ money(usage.capMicros ?? 0) }}</span
           >
+          <span v-else data-test="sicala-budget">{{
+            t('sicalaSettings.usage.allowanceUsed', { percent: usage.percent })
+          }}</span>
           <progress
             class="sicala-settings__bar"
             :class="{ 'sicala-settings__bar--warn': usage.percent >= 80 }"
@@ -343,9 +362,13 @@ watch(
             <dt>{{ t('sicalaSettings.usage.output') }}</dt>
             <dd>{{ tokens(usage.totals.outputTokens) }}</dd>
           </div>
-          <div>
+          <div v-if="costsShown">
             <dt>{{ t('sicalaSettings.usage.cost') }}</dt>
-            <dd>{{ money(usage.totals.costMicros) }}</dd>
+            <dd>{{ money(usage.totals.costMicros ?? 0) }}</dd>
+          </div>
+          <div v-else>
+            <dt>{{ t('sicalaSettings.usage.allowance') }}</dt>
+            <dd data-test="sicala-allowance">{{ share(usage.percent) }}</dd>
           </div>
         </dl>
         <p v-if="usage.totals.calls === 0" class="sicala-settings__muted">
@@ -357,14 +380,14 @@ watch(
             :columns="[
               { key: 'name', label: t('sicalaSettings.usage.person') },
               { key: 'calls', label: t('sicalaSettings.usage.calls') },
-              { key: 'cost', label: t('sicalaSettings.usage.cost') },
+              { key: 'cost', label: costLabel },
             ]"
             :rows="
               usage.byPerson.map((p, i) => ({
                 id: String(i),
                 name: p.name ?? t('sicalaSettings.usage.deleted'),
                 calls: tokens(p.calls),
-                cost: money(p.costMicros),
+                cost: costsShown ? money(p.costMicros ?? 0) : share(p.sharePercent),
               }))
             "
             :row-key="(r) => String(r.id)"
@@ -376,14 +399,14 @@ watch(
             :columns="[
               { key: 'feature', label: t('sicalaSettings.usage.feature') },
               { key: 'calls', label: t('sicalaSettings.usage.calls') },
-              { key: 'cost', label: t('sicalaSettings.usage.cost') },
+              { key: 'cost', label: costLabel },
             ]"
             :rows="
               usage.byFeature.map((f) => ({
                 id: f.feature,
                 feature: t(`sicalaSettings.usage.features.${f.feature}`),
                 calls: tokens(f.calls),
-                cost: money(f.costMicros),
+                cost: costsShown ? money(f.costMicros ?? 0) : share(f.sharePercent),
               }))
             "
             :row-key="(r) => String(r.id)"
@@ -399,7 +422,7 @@ watch(
               { key: 'output', label: t('sicalaSettings.usage.output') },
               { key: 'cacheRead', label: t('sicalaSettings.usage.cacheRead') },
               { key: 'cacheWrite', label: t('sicalaSettings.usage.cacheWrite') },
-              { key: 'cost', label: t('sicalaSettings.usage.cost') },
+              { key: 'cost', label: costLabel },
             ]"
             :rows="
               usage.byModel.map((m) => ({
@@ -410,7 +433,7 @@ watch(
                 output: tokens(m.outputTokens),
                 cacheRead: tokens(m.cacheReadTokens),
                 cacheWrite: tokens(m.cacheWriteTokens),
-                cost: money(m.costMicros),
+                cost: costsShown ? money(m.costMicros ?? 0) : share(m.sharePercent),
               }))
             "
             :row-key="(r) => String(r.id)"
@@ -423,7 +446,7 @@ watch(
               { key: 'feature', label: t('sicalaSettings.usage.feature') },
               { key: 'person', label: t('sicalaSettings.usage.person') },
               { key: 'model', label: t('sicalaSettings.usage.model') },
-              { key: 'cost', label: t('sicalaSettings.usage.cost') },
+              ...(costsShown ? [{ key: 'cost', label: t('sicalaSettings.usage.cost') }] : []),
             ]"
             data-test="sicala-recent"
             :rows="
@@ -433,7 +456,7 @@ watch(
                 feature: t(`sicalaSettings.usage.features.${r.feature}`),
                 person: r.name ?? t('sicalaSettings.usage.deleted'),
                 model: MODEL_LABELS[r.model] ?? r.model,
-                cost: money(r.costMicros),
+                cost: r.costMicros === undefined ? '' : money(r.costMicros),
               }))
             "
             :row-key="(r) => String(r.id)"
@@ -447,7 +470,7 @@ watch(
             >{{ t('sicalaSettings.usage.loadMore') }}</PmButton
           >
         </template>
-        <p class="sicala-settings__note">{{ t('sicalaSettings.usage.note') }}</p>
+        <p v-if="costsShown" class="sicala-settings__note">{{ t('sicalaSettings.usage.note') }}</p>
       </PmCard>
     </template>
   </div>

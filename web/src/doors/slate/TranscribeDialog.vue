@@ -73,14 +73,21 @@ async function start(): Promise<void> {
       <p class="transcribe__lead">
         {{ t('documents.transcribe.lead', { name, pages: estimate.pages }, estimate.pages) }}
       </p>
-      <p class="transcribe__cost" data-test="transcribe-cost">
+      <!-- CH-007 F7: the amount only when the company sees Sícala's costs; else the share. -->
+      <p v-if="estimate.micros !== undefined" class="transcribe__cost" data-test="transcribe-cost">
         {{ t('documents.transcribe.cost', { cost: usd(estimate.micros, locale) }) }}
         <template v-if="estimate.remainingMicros === null">{{
           t('documents.transcribe.ownKey')
         }}</template>
-        <template v-else>{{
+        <template v-else-if="estimate.remainingMicros !== undefined">{{
           t('documents.transcribe.left', { left: usd(estimate.remainingMicros, locale) })
         }}</template>
+      </p>
+      <p v-else class="transcribe__cost" data-test="transcribe-cost">
+        <template v-if="typeof estimate.percentOfAllowance === 'number'">{{
+          t('documents.transcribe.percent', { percent: estimate.percentOfAllowance })
+        }}</template>
+        <template v-else>{{ t('documents.transcribe.ownKey') }}</template>
       </p>
       <p class="transcribe__note">{{ t('documents.transcribe.note') }}</p>
       <PmNotice v-if="estimate.reason" tone="warn" data-test="transcribe-reason">{{

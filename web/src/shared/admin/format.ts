@@ -10,6 +10,18 @@ export function money(micros: number, locale: string): string {
   }).format(micros / 1_000_000)
 }
 
+/*
+ * CH-007 F5: the console shows both names: the account's, and the display name the person is
+ * shown by everywhere else, when it is set and differs ("Ana García (shown as Ana G.)").
+ */
+export function bothNames(
+  account: string,
+  shown: string | null | undefined,
+  t: (key: string, values: Record<string, string>) => string,
+): string {
+  return shown && shown !== account ? t('admin.shownAs', { account, shown }) : account
+}
+
 export function count(n: number, locale: string): string {
   return new Intl.NumberFormat(locale).format(n)
 }

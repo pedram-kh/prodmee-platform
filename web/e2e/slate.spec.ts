@@ -41,13 +41,20 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
   const checks = guard(page)
   const title = `Border ${project} ${run.id}`
 
-  // chooseAcme leaves the phone drawer open: the Board link is in it.
+  // chooseAcme leaves the phone drawer open: the Slate link is in it. CH-007 F4: one menu item,
+  // Slate, opening the Board tab; the tabs Board | List | Greenlight at the top.
   await chooseAcme(page, es)
-  await page.getByTestId('nav-board').click()
+  await page.getByTestId('nav-slate').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     es ? 'Slate de desarrollo' : 'Development slate',
   )
-  await expect(page.locator('[data-column]')).toHaveCount(8)
+  await expect(page.getByTestId('slate-tabs').getByRole('link')).toHaveText(
+    es ? ['Tablero', 'Lista', 'Luz verde'] : ['Board', 'List', 'Greenlight'],
+  )
+  await expect(page.getByTestId('slate-tab-board')).toHaveAttribute('aria-current', 'page')
+  // CH-007 F2: eight stages and Archived, the last, collapsed to its count.
+  await expect(page.locator('[data-column]')).toHaveCount(9)
+  await expect(page.getByTestId('archived-toggle')).toHaveAttribute('aria-expanded', 'false')
 
   // Create: the dialog, then the project's own page.
   await page.getByTestId('new-project').click()
@@ -72,7 +79,7 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
   await expect(page.getByTestId('detail-genre')).toContainText(es ? 'Género' : 'Genre')
   await expect(page.getByTestId('detail-genre')).toContainText('Thriller')
   await openSidebar(page)
-  await expect(page.getByTestId('nav-projects')).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByTestId('nav-slate')).toHaveAttribute('aria-current', 'page')
   if (phone) await page.keyboard.press('Escape')
 
   // The checklist: two ticks, each with who and when.
@@ -194,6 +201,48 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
   await page.getByTestId('project-restore').click()
   await expect(page.getByTestId('project-archived')).toHaveCount(0)
   await expect(page.getByTestId('project-stage')).toHaveText(es ? 'Empaquetado' : 'Packaging')
+
+  // CH-007 F2: the board's Archived column. In: asked first, then archived (desktop by drag, a
+  // phone by the ⋯ menu); out: onto a stage, restored there.
+  await page.goto('/slate')
+  await expect(cardIn(page, 'packaging', title)).toBeVisible()
+  if (!phone) {
+    await cardIn(page, 'packaging', title)
+      .getByTestId('card-link')
+      .dragTo(page.getByTestId('column-archived'))
+  } else {
+    await expect(page.getByTestId('strip-archived')).toBeVisible()
+    await cardIn(page, 'packaging', title).getByTestId('card-move').click()
+    await page.getByTestId('menu-archived').click()
+  }
+  const confirmBoard = page.getByRole('alertdialog').or(page.getByRole('dialog'))
+  await expectOverlay(page, confirmBoard, { name: 'board archive confirm' })
+  await page.getByTestId('confirm-ok').click()
+  await expect(page.locator('[data-project]', { hasText: title })).toHaveCount(0)
+  await expect(page.getByTestId('count-archived')).not.toHaveText('0')
+  await expectAccessible(page)
+  if (phone) await page.getByTestId('strip-archived').click()
+  await shot(page, info, 'ch7-board-archived-collapsed')
+  await page.getByTestId('archived-toggle').click()
+  await expect(page.getByTestId('archived-toggle')).toHaveAttribute('aria-expanded', 'true')
+  const archivedCard = page
+    .getByTestId('column-body-archived')
+    .locator('[data-project]', { hasText: title })
+  await expect(archivedCard).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, info, 'ch7-board-archived-expanded')
+  if (!phone) {
+    await archivedCard.getByTestId('card-link').dragTo(column(page, 'development'))
+  } else {
+    await archivedCard.getByTestId('card-move').click()
+    await page.getByTestId('menu-development').click()
+    await page.getByTestId('strip-development').click()
+  }
+  await expect(cardIn(page, 'development', title)).toBeVisible()
+  await expect(archivedCard).toHaveCount(0)
+  await expect(page.getByTestId('live-region')).toContainText(
+    es ? 'se ha restaurado en Desarrollo' : 'is restored to Development',
+  )
 
   await checks.assertClean()
 })

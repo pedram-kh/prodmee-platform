@@ -5,6 +5,7 @@ namespace App\Domain\Identity\Services;
 use App\Domain\Identity\Enums\Locale;
 use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Identity\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The Identity domain's service for other domains (P1-02, P1 = A): find accounts, create an
@@ -14,14 +15,14 @@ final class Accounts
 {
     public function find(string $email): ?AccountRef
     {
-        $user = User::query()->where('email', User::normaliseEmail($email))->first();
+        $user = self::withShownName()->where('users.email', User::normaliseEmail($email))->first();
 
         return $user === null ? null : self::ref($user);
     }
 
     public function findById(string $id): ?AccountRef
     {
-        $user = User::query()->find($id);
+        $user = self::withShownName()->where('users.id', $id)->first();
 
         return $user instanceof User ? self::ref($user) : null;
     }
@@ -43,7 +44,10 @@ final class Accounts
             ['name' => $name, 'locale' => $locale, 'status' => UserStatus::Invited],
         );
 
-        return [self::ref($user), $user->wasRecentlyCreated];
+        $created = $user->wasRecentlyCreated;
+        $shown = self::withShownName()->where('users.id', $user->id)->first();
+
+        return [self::ref($shown instanceof User ? $shown : $user), $created];
     }
 
     /**
@@ -57,15 +61,37 @@ final class Accounts
         }
 
         $refs = [];
-        foreach (User::query()->whereIn('id', array_values(array_unique($ids)))->get() as $user) {
+        foreach (self::withShownName()->whereIn('users.id', array_values(array_unique($ids)))->get() as $user) {
             $refs[$user->id] = self::ref($user);
         }
 
         return $refs;
     }
 
+    /**
+     * Users with their profile's display name (one left join; a profile is optional), for the
+     * one name rule (CH-007 F5).
+     *
+     * @return Builder<User>
+     */
+    private static function withShownName(): Builder
+    {
+        return User::query()
+            ->select('users.*', 'profiles.display_name as profile_display_name')
+            ->leftJoin('profiles', 'profiles.user_id', '=', 'users.id');
+    }
+
     private static function ref(User $user): AccountRef
     {
-        return new AccountRef($user->id, $user->email, $user->name, $user->locale->value, $user->isDisabled());
+        $display = $user->getAttribute('profile_display_name');
+
+        return new AccountRef(
+            $user->id,
+            $user->email,
+            PersonName::pick(is_string($display) ? $display : null, $user->name),
+            $user->locale->value,
+            $user->isDisabled(),
+            $user->name,
+        );
     }
 }

@@ -5,6 +5,7 @@ namespace App\Domain\Identity\Services;
 use App\Domain\Identity\Actions\DisableUser;
 use App\Domain\Identity\Actions\EnableUser;
 use App\Domain\Identity\Enums\PlatformRole;
+use App\Domain\Identity\Models\Profile;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccountGuard\CannotDisableSelf;
 use App\Domain\Identity\Services\AccountGuard\LastOwnerOfCompanies;
@@ -29,7 +30,7 @@ final class AdminUsers
     /**
      * One page of accounts, newest first, optionally searched by name or email.
      *
-     * @return array{items: list<array{id: string, name: string, email: string, status: string, platformAdmin: bool, companies: int, createdAt: string}>, nextCursor: string|null}
+     * @return array{items: list<array{id: string, name: string, displayName: string|null, email: string, status: string, platformAdmin: bool, companies: int, createdAt: string}>, nextCursor: string|null}
      */
     public function page(?string $search, ?string $cursor, int $limit): array
     {
@@ -43,14 +44,15 @@ final class AdminUsers
         /** @var list<User> $users */
         $users = array_values($page->items());
         $counts = $this->companies->membershipCounts(array_map(fn (User $u) => $u->id, $users));
+        $displays = self::displayNames(array_map(fn (User $u) => $u->id, $users));
 
         return [
-            'items' => array_map(fn (User $u): array => [...self::row($u), 'companies' => $counts[$u->id] ?? 0], $users),
+            'items' => array_map(fn (User $u): array => [...self::row($u, $displays[$u->id] ?? null), 'companies' => $counts[$u->id] ?? 0], $users),
             'nextCursor' => $page->nextCursor()?->encode(),
         ];
     }
 
-    /** @return array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string, lastOwner: bool}>}|null */
+    /** @return array{id: string, name: string, displayName: string|null, email: string, status: string, platformAdmin: bool, createdAt: string, memberships: list<array{companyId: string, name: string, companyStatus: string, role: string, status: string, lastOwner: bool}>}|null */
     public function find(string $id): ?array
     {
         $user = User::query()->find($id);
@@ -58,7 +60,7 @@ final class AdminUsers
             return null;
         }
 
-        return [...self::row($user), 'memberships' => $this->companies->membershipsOf($user->id)];
+        return [...self::row($user, self::displayNames([$user->id])[$user->id] ?? null), 'memberships' => $this->companies->membershipsOf($user->id)];
     }
 
     /** @throws CannotDisableSelf|LastPlatformAdmin|LastOwnerOfCompanies */
@@ -84,12 +86,28 @@ final class AdminUsers
         return ($this->enable)(User::query()->findOrFail($id), $actorId);
     }
 
-    /** @return array{id: string, name: string, email: string, status: string, platformAdmin: bool, createdAt: string} */
-    private static function row(User $u): array
+    /**
+     * The profiles' display names by user id (CH-007 F5: the console shows the account name and,
+     * when set, the display name the person is shown by elsewhere).
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    private static function displayNames(array $ids): array
+    {
+        /** @var array<string, string> $names */
+        $names = Profile::query()->whereIn('user_id', $ids)->pluck('display_name', 'user_id')->all();
+
+        return array_filter($names, fn (string $n): bool => trim($n) !== '');
+    }
+
+    /** @return array{id: string, name: string, displayName: string|null, email: string, status: string, platformAdmin: bool, createdAt: string} */
+    private static function row(User $u, ?string $displayName): array
     {
         return [
             'id' => $u->id,
             'name' => $u->name,
+            'displayName' => $displayName,
             'email' => $u->email,
             'status' => $u->status->value,
             'platformAdmin' => $u->platform_role === PlatformRole::Admin,

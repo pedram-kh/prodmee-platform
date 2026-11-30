@@ -36,7 +36,7 @@ final class AdminCompanies
      * One page of companies, newest first, optionally searched by name or slug, with their member
      * counts and owners (X7a).
      *
-     * @return array{items: list<array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>}>, nextCursor: string|null}
+     * @return array{items: list<array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>}>, nextCursor: string|null}
      */
     public function page(?string $search, ?string $cursor, int $limit): array
     {
@@ -53,7 +53,7 @@ final class AdminCompanies
         return ['items' => $this->describe($companies), 'nextCursor' => $page->nextCursor()?->encode()];
     }
 
-    /** @return array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>}|null */
+    /** @return array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>}|null */
     public function find(string $id): ?array
     {
         $company = Company::query()->find($id);
@@ -182,7 +182,7 @@ final class AdminCompanies
      * Member counts and active owners for a page of companies (X7a).
      *
      * @param  list<Company>  $companies
-     * @return list<array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>}>
+     * @return list<array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>}>
      */
     private function describe(array $companies): array
     {
@@ -207,7 +207,7 @@ final class AdminCompanies
             'createdAt' => $c->created_at?->toIso8601String() ?? '',
             'members' => $members[$c->id] ?? 0,
             'owners' => array_values(array_filter(array_map(
-                fn (string $uid): ?array => isset($people[$uid]) ? ['id' => $uid, 'name' => $people[$uid]->name, 'email' => $people[$uid]->email] : null,
+                fn (string $uid): ?array => isset($people[$uid]) ? ['id' => $uid, 'name' => $people[$uid]->accountName, 'displayName' => $people[$uid]->name, 'email' => $people[$uid]->email] : null,
                 $owners[$c->id] ?? [],
             ))),
         ], $companies);

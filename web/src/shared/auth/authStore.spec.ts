@@ -18,6 +18,7 @@ const user = {
   id: '0192f0c8-0000-7000-8000-000000000001',
   email: 'ana@example.test',
   name: 'Ana',
+  accountName: 'Ana',
   locale: 'en' as const,
   platformRole: 'none' as const,
 }

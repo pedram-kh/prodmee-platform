@@ -62,6 +62,7 @@ export interface AddProjectPersonRequest {
 export type AdminCompanyResourceOwnersItem = {
   id: string
   name: string
+  displayName: string
   email: string
 }
 
@@ -100,9 +101,11 @@ export interface AutofillCostResource {
   large: boolean
   pages: number
   chars: number
-  firstMicros: number
-  cachedMicros: number
-  currency: string
+  firstMicros?: number
+  cachedMicros?: number
+  currency?: string
+  /** @nullable */
+  percentOfAllowance: number | null
   notRead: AutofillCostResourceNotReadItem[]
 }
 
@@ -510,8 +513,12 @@ export interface CompanyResource {
    * @nullable
    */
   aiModel: string | null
-  /** @nullable */
-  aiMonthlyCapUsd: number | null
+  /**
+   * CH-007 F7: the monthly budget is a money amount: left out while the company's Sícala
+   * costs are hidden (the flag sicala.show_costs, set only by a platform admin).
+   * @nullable
+   */
+  aiMonthlyCapUsd?: number | null
   sicalaEnabled: boolean
 }
 
@@ -765,9 +772,11 @@ export interface DocumentCostResource {
   large: boolean
   pages: number
   chars: number
-  firstMicros: number
-  cachedMicros: number
-  currency: string
+  firstMicros?: number
+  cachedMicros?: number
+  currency?: string
+  /** @nullable */
+  percentOfAllowance: number | null
   notRead: DocumentCostResourceNotReadItem[]
 }
 
@@ -2225,6 +2234,13 @@ export interface ProjectResource {
   /** @nullable */
   archivedAt: string | null
   /**
+   * CH-007 F2: whether this person may archive it (a live project) or restore it (an
+   * archived one), by the existing rules (ProjectPolicy): the board's Archived column
+   * lets a card be dragged in or out only when this is true. For a manager the check reads
+   * no rows (ProjectAccess::sees); for anyone else it stops at manages().
+   */
+  canArchive: boolean
+  /**
    * P3 walk F7: the greenlight status pill, for the project's own company only (an
    * external, a partner and a client page never get it).
    * @nullable
@@ -2454,6 +2470,32 @@ export interface ReopenRequest {
 export interface RequestLoginCodeRequest {
   /** @maxLength 254 */
   email: string
+}
+
+/**
+ * @nullable
+ */
+export type RestoreProjectRequestStage =
+  (typeof RestoreProjectRequestStage)[keyof typeof RestoreProjectRequestStage] | null
+
+export const RestoreProjectRequestStage = {
+  idea: 'idea',
+  development: 'development',
+  packaging: 'packaging',
+  financing: 'financing',
+  preproduction: 'preproduction',
+  production: 'production',
+  postproduction: 'postproduction',
+  delivered: 'delivered',
+} as const
+
+/**
+ * Restore an archived project (CH-007 F2): optionally onto another stage, the one its card was
+ * dropped on from the board's Archived column. Without `stage` it returns to the stage it had.
+ */
+export interface RestoreProjectRequest {
+  /** @nullable */
+  stage?: RestoreProjectRequestStage
 }
 
 /**
@@ -2688,16 +2730,46 @@ export interface TalentCandidateUpdateRequest {
   status?: TalentCandidateUpdateRequestStatus
 }
 
+/**
+ * @nullable
+ */
+export type TranscriptionResourceReason =
+  (typeof TranscriptionResourceReason)[keyof typeof TranscriptionResourceReason] | null
+
+export const TranscriptionResourceReason = {
+  not_scanned: 'not_scanned',
+  not_readable: 'not_readable',
+  too_many_pages: 'too_many_pages',
+  running: 'running',
+  not_configured: 'not_configured',
+  over_cap: 'over_cap',
+} as const
+
+/**
+ * @nullable
+ */
+export type TranscriptionResourceStatus =
+  (typeof TranscriptionResourceStatus)[keyof typeof TranscriptionResourceStatus] | null
+
+export const TranscriptionResourceStatus = {
+  running: 'running',
+  paused: 'paused',
+  failed: 'failed',
+  done: 'done',
+} as const
+
 export interface TranscriptionResource {
   pages: number
-  micros: number
-  currency: string
+  micros?: number
+  currency?: string
   /** @nullable */
-  remainingMicros: number | null
+  remainingMicros?: number | null
   /** @nullable */
-  reason: string | null
+  percentOfAllowance: number | null
   /** @nullable */
-  status: string | null
+  reason: TranscriptionResourceReason
+  /** @nullable */
+  status: TranscriptionResourceStatus
 }
 
 export type UpdateCompanyRequestDefaultLocale =
@@ -2752,6 +2824,7 @@ export interface UpdateCompanyRequest {
    */
   aiModel?: UpdateCompanyRequestAiModel
   /**
+   * CH-007 F7: refused while the company's Sícala costs are hidden (an amount it cannot see).
    * @minimum 0
    * @maximum 100000
    * @nullable
@@ -3459,6 +3532,7 @@ export interface UserResource {
   id: string
   email: string
   name: string
+  accountName: string
   locale: UserResourceLocale
   platformRole: UserResourcePlatformRole
 }
@@ -4713,6 +4787,7 @@ export type V1AdminCompaniesIndexParams = {
 export type V1AdminCompaniesIndex200DataItemOwnersItem = {
   id: string
   name: string
+  displayName: string
   email: string
 }
 
@@ -4743,6 +4818,7 @@ export type V1AdminCompaniesStore201 = {
 export type V1AdminCompaniesShow200DataOwnersItem = {
   id: string
   name: string
+  displayName: string
   email: string
 }
 
@@ -4799,6 +4875,7 @@ export type V1AdminCompaniesShow200 = {
 export type V1AdminCompaniesSuspend200DataOwnersItem = {
   id: string
   name: string
+  displayName: string
   email: string
 }
 
@@ -4819,6 +4896,7 @@ export type V1AdminCompaniesSuspend200 = {
 export type V1AdminCompaniesReactivate200DataOwnersItem = {
   id: string
   name: string
+  displayName: string
   email: string
 }
 
@@ -8691,6 +8769,8 @@ export type V1AdminActivity200DataItem = {
   /** @nullable */
   actorName: string | null
   /** @nullable */
+  actorDisplayName: string | null
+  /** @nullable */
   subjectType: string | null
   /** @nullable */
   subjectId: string | null
@@ -11350,6 +11430,11 @@ export type V1ProjectsIndexParams = {
    * @maximum 100
    */
   limit?: number
+  /**
+   * CH-007 F2: the number of projects the filters match, for the board's collapsed
+   * Archived column (its count only, before its cards are loaded).
+   */
+  withTotal?: boolean
 }
 
 export type V1ProjectsIndexFilterStage =
@@ -11414,6 +11499,8 @@ export const V1ProjectsIndexSort = {
 export type V1ProjectsIndex200Meta = {
   /** @nullable */
   nextCursor: string | null
+  /** @minimum 0 */
+  total: number
 }
 
 export type V1ProjectsIndex200 = {
@@ -11666,6 +11753,27 @@ export type V1ProjectsRestore403Error = {
 
 export type V1ProjectsRestore403 = {
   error: V1ProjectsRestore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsRestore409ErrorCode =
+  (typeof V1ProjectsRestore409ErrorCode)[keyof typeof V1ProjectsRestore409ErrorCode]
+
+export const V1ProjectsRestore409ErrorCode = {
+  stage_conflict: 'stage_conflict',
+} as const
+
+export type V1ProjectsRestore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsRestore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsRestore409 = {
+  error: V1ProjectsRestore409Error
 }
 
 export type V1PublicShareShow200 = {
@@ -12521,8 +12629,8 @@ export type V1MeSicalaStatus200Data = {
   /** @nullable */
   keySource: string | null
   model: string
-  capMicros: number
-  spentMicros: number
+  capMicros?: number
+  spentMicros?: number
   percent: number
   warning: boolean
   reached: boolean
@@ -12539,8 +12647,8 @@ export type V1CompanySicalaStatus200Data = {
   /** @nullable */
   keySource: string | null
   model: string
-  capMicros: number
-  spentMicros: number
+  capMicros?: number
+  spentMicros?: number
   percent: number
   warning: boolean
   reached: boolean
@@ -12620,7 +12728,7 @@ export type V1MeSicalaUsage200DataTotals = {
   outputTokens: number
   cacheReadTokens: number
   cacheWriteTokens: number
-  costMicros: number
+  costMicros?: number
 }
 
 export type V1MeSicalaUsage200DataByPersonItem = {
@@ -12629,13 +12737,15 @@ export type V1MeSicalaUsage200DataByPersonItem = {
   /** @nullable */
   name: string | null
   calls: number
-  costMicros: number
+  costMicros?: number
+  sharePercent: number
 }
 
 export type V1MeSicalaUsage200DataByFeatureItem = {
   feature: string
   calls: number
-  costMicros: number
+  costMicros?: number
+  sharePercent: number
 }
 
 export type V1MeSicalaUsage200DataByModelItem = {
@@ -12645,13 +12755,14 @@ export type V1MeSicalaUsage200DataByModelItem = {
   outputTokens: number
   cacheReadTokens: number
   cacheWriteTokens: number
-  costMicros: number
+  costMicros?: number
+  sharePercent: number
 }
 
 export type V1MeSicalaUsage200Data = {
   month: string
-  capMicros: number
-  spentMicros: number
+  capMicros?: number
+  spentMicros?: number
   percent: number
   totals: V1MeSicalaUsage200DataTotals
   byPerson: V1MeSicalaUsage200DataByPersonItem[]
@@ -12686,7 +12797,7 @@ export type V1MeSicalaUsageCalls200DataItem = {
   keySource: string
   inputTokens: number
   outputTokens: number
-  costMicros: number
+  costMicros?: number
 }
 
 export type V1MeSicalaUsageCalls200Meta = {
@@ -12710,7 +12821,7 @@ export type V1CompanySicalaUsage200DataTotals = {
   outputTokens: number
   cacheReadTokens: number
   cacheWriteTokens: number
-  costMicros: number
+  costMicros?: number
 }
 
 export type V1CompanySicalaUsage200DataByPersonItem = {
@@ -12719,13 +12830,15 @@ export type V1CompanySicalaUsage200DataByPersonItem = {
   /** @nullable */
   name: string | null
   calls: number
-  costMicros: number
+  costMicros?: number
+  sharePercent: number
 }
 
 export type V1CompanySicalaUsage200DataByFeatureItem = {
   feature: string
   calls: number
-  costMicros: number
+  costMicros?: number
+  sharePercent: number
 }
 
 export type V1CompanySicalaUsage200DataByModelItem = {
@@ -12735,13 +12848,14 @@ export type V1CompanySicalaUsage200DataByModelItem = {
   outputTokens: number
   cacheReadTokens: number
   cacheWriteTokens: number
-  costMicros: number
+  costMicros?: number
+  sharePercent: number
 }
 
 export type V1CompanySicalaUsage200Data = {
   month: string
-  capMicros: number
-  spentMicros: number
+  capMicros?: number
+  spentMicros?: number
   percent: number
   totals: V1CompanySicalaUsage200DataTotals
   byPerson: V1CompanySicalaUsage200DataByPersonItem[]
@@ -12797,7 +12911,7 @@ export type V1CompanySicalaUsageCalls200DataItem = {
   keySource: string
   inputTokens: number
   outputTokens: number
-  costMicros: number
+  costMicros?: number
 }
 
 export type V1CompanySicalaUsageCalls200Meta = {
@@ -12893,6 +13007,8 @@ export type V1AdminUsersIndexParams = {
 export type V1AdminUsersIndex200DataItem = {
   id: string
   name: string
+  /** @nullable */
+  displayName: string | null
   email: string
   status: string
   platformAdmin: boolean
@@ -12922,6 +13038,8 @@ export type V1AdminUsersShow200DataMembershipsItem = {
 export type V1AdminUsersShow200Data = {
   id: string
   name: string
+  /** @nullable */
+  displayName: string | null
   email: string
   status: string
   platformAdmin: boolean
@@ -12938,6 +13056,8 @@ export type V1AdminUsersDisable200 =
       data: {
         id: string
         name: string
+        /** @nullable */
+        displayName: string | null
         email: string
         status: string
         platformAdmin: boolean
@@ -12991,6 +13111,8 @@ export type V1AdminUsersEnable200DataMembershipsItem = {
 export type V1AdminUsersEnable200Data = {
   id: string
   name: string
+  /** @nullable */
+  displayName: string | null
   email: string
   status: string
   platformAdmin: boolean
@@ -24581,7 +24703,8 @@ export const getV1ProjectsIndexUrl = (params?: V1ProjectsIndexParams) => {
 /**
  * @summary The projects you can see: search, filters, sort, cursor pages (the board and the list).
 Owners and admins see every project; members and externals the ones they are on. Each card
-has its first four people and their count
+has its first four people and their count. `withTotal=1` adds `meta.total`, how many projects
+the filters match (CH-007 F2: the Archived column's count)
  */
 export const v1ProjectsIndex = async (
   params?: V1ProjectsIndexParams,
@@ -24992,11 +25115,25 @@ export type v1ProjectsRestoreResponse404 = {
   status: 404
 }
 
+export type v1ProjectsRestoreResponse409 = {
+  data: V1ProjectsRestore409
+  status: 409
+}
+
+export type v1ProjectsRestoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
 export type v1ProjectsRestoreResponseSuccess = v1ProjectsRestoreResponse200 & {
   headers: Headers
 }
 export type v1ProjectsRestoreResponseError = (
-  v1ProjectsRestoreResponse401 | v1ProjectsRestoreResponse403 | v1ProjectsRestoreResponse404
+  | v1ProjectsRestoreResponse401
+  | v1ProjectsRestoreResponse403
+  | v1ProjectsRestoreResponse404
+  | v1ProjectsRestoreResponse409
+  | v1ProjectsRestoreResponse422
 ) & {
   headers: Headers
 }
@@ -25009,15 +25146,39 @@ export const getV1ProjectsRestoreUrl = (project: string) => {
 }
 
 /**
- * @summary Restore an archived project to the stage it had (owners and admins)
+ * @summary Restore an archived project to the stage it had (owners and admins), or, with `stage`, onto
+that stage (CH-007 F2: a card dragged out of the board's Archived column). One transaction:
+the restore and the move are both kept or neither
  */
 export const v1ProjectsRestore = async (
   project: string,
+  restoreProjectRequest?: RestoreProjectRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1ProjectsRestoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
   return apiFetch<v1ProjectsRestoreResponse>(getV1ProjectsRestoreUrl(project), {
     ...options,
     method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(restoreProjectRequest),
   })
 }
 

@@ -14,6 +14,10 @@ return [
         // Sícala per company (P1-06, D11): on by default in every environment. Off: the panel is hidden
         // and the API answers sicala_disabled. Owners and admins switch it in Settings → Sícala.
         'sicala.enabled' => ['scope' => 'company', 'default_on_in' => ['*']],
+        // Sícala's money amounts per company (CH-007 F7, Pedram 2026-11-30): off by default in every
+        // environment; only a platform admin switches it (console or feature:set), never PATCH /company.
+        // Off: the company's people get no amount (CostDisplay), only percentages of the allowance.
+        'sicala.show_costs' => ['scope' => 'company', 'default_on_in' => []],
     ],
 
     // Mailables that are sent whatever mail.outbound says. Exempt only when the message carries

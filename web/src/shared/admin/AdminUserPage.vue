@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bothNames } from './format'
 import type { StatusKey } from '@/shared/design-system'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
@@ -68,7 +69,7 @@ async function setDisabled(disable: boolean): Promise<void> {
 </script>
 
 <template>
-  <AdminGate :title="user?.name ?? t('admin.users.title')">
+  <AdminGate :title="user ? bothNames(user.name, user.displayName, t) : t('admin.users.title')">
     <template v-if="user">
       <PmCard>
         <p class="admin-line">

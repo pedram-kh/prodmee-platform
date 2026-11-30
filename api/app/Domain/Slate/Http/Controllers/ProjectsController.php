@@ -14,6 +14,7 @@ use App\Domain\Slate\Exceptions\StageConflict;
 use App\Domain\Slate\Http\Requests\ListProjectsRequest;
 use App\Domain\Slate\Http\Requests\MoveStageRequest;
 use App\Domain\Slate\Http\Requests\ProjectRequest;
+use App\Domain\Slate\Http\Requests\RestoreProjectRequest;
 use App\Domain\Slate\Http\Resources\ProjectCard;
 use App\Domain\Slate\Http\Resources\ProjectDetailResource;
 use App\Domain\Slate\Http\Resources\ProjectPersonResource;
@@ -30,6 +31,7 @@ use App\Support\Api\Attributes\ApiErrors;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -44,7 +46,8 @@ final class ProjectsController extends SlateController
     /**
      * The projects you can see: search, filters, sort, cursor pages (the board and the list).
      * Owners and admins see every project; members and externals the ones they are on. Each card
-     * has its first four people and their count.
+     * has its first four people and their count. `withTotal=1` adds `meta.total`, how many projects
+     * the filters match (CH-007 F2: the Archived column's count).
      */
     public function index(ListProjectsRequest $request, ProjectQuery $projects, ProjectPeople $people, PartnerAccess $partners, ProjectAccess $access, Companies $companies, ProjectCover $covers, GreenlightStatuses $greenlightStatuses): AnonymousResourceCollection
     {
@@ -74,7 +77,12 @@ final class ProjectsController extends SlateController
             $greenlights[$p->id] ?? null,
         ), $items);
 
-        return ProjectResource::collection($cards)->additional(['meta' => ['nextCursor' => $page->nextCursor()?->encode()]]);
+        $meta = ['nextCursor' => $page->nextCursor()?->encode()];
+        if ($request->boolean('withTotal')) {
+            $meta['total'] = $projects->query($filters)->count();
+        }
+
+        return ProjectResource::collection($cards)->additional(['meta' => $meta]);
     }
 
     /**
@@ -154,12 +162,25 @@ final class ProjectsController extends SlateController
     }
 
     /**
-     * Restore an archived project to the stage it had (owners and admins).
+     * Restore an archived project to the stage it had (owners and admins), or, with `stage`, onto
+     * that stage (CH-007 F2: a card dragged out of the board's Archived column). One transaction:
+     * the restore and the move are both kept or neither.
      */
-    public function restore(Request $request, Project $project, ArchiveProject $archive): ProjectDetailResource
+    #[ApiErrors(StageConflict::class)]
+    public function restore(RestoreProjectRequest $request, Project $project, ArchiveProject $archive, MoveProjectStage $move): ProjectDetailResource
     {
         Gate::authorize('restore', $project);
-        $archive->restore($project, self::actorId($request));
+        $actorId = self::actorId($request);
+        $stage = $request->filled('stage') ? $request->string('stage')->toString() : null;
+        $wasArchived = $project->trashed();
+        $project = DB::transaction(function () use ($project, $archive, $move, $stage, $actorId, $wasArchived): Project {
+            $archive->restore($project, $actorId);
+            if ($wasArchived && $stage !== null && $stage !== $project->stage) {
+                return $move($project, $project->stage, $stage, $actorId);
+            }
+
+            return $project;
+        });
 
         return new ProjectDetailResource($this->pages->detail($project, self::user($request)));
     }

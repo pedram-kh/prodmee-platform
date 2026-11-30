@@ -89,7 +89,7 @@ final class ListTeamMembers implements Tool
             if ($account === null) {
                 continue;
             }
-            if ($query !== '' && ! str_contains(mb_strtolower($account->name), $query) && ! str_contains(mb_strtolower($account->email), $query)) {
+            if ($query !== '' && ! str_contains(mb_strtolower($account->name), $query) && ! str_contains(mb_strtolower($account->accountName), $query) && ! str_contains(mb_strtolower($account->email), $query)) {
                 continue;
             }
             $rows[] = [

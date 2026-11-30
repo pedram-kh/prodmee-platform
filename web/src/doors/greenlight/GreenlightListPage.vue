@@ -24,6 +24,7 @@ import {
 } from '@/shared/design-system'
 import { shortDate } from '@/shared/time'
 import { STAGES } from './types'
+import SlateTabs from '@/doors/slate/SlateTabs.vue'
 
 /*
  * P3 (P9 = A, not in the prototype): the Greenlight page. The company's pipelines this person may
@@ -80,10 +81,9 @@ const columns = computed<Column[]>(() => [
   { key: 'updated', label: t('greenlight.list.columns.updated') },
 ])
 
+// CH-007 F6: a row opens the one pipeline page, for everyone (the project page has no tab for it).
 function target(row: GreenlightRowResource) {
-  return row.openProject
-    ? { name: 'project', params: { projectId: row.projectId }, query: { tab: 'greenlight' } }
-    : { name: 'greenlight-pipeline', params: { projectId: row.projectId } }
+  return { name: 'greenlight-pipeline', params: { projectId: row.projectId } }
 }
 const asRow = (r: GreenlightRowResource) => r as unknown as Record<string, unknown>
 const of = (r: Record<string, unknown>) => r as unknown as GreenlightRowResource
@@ -93,6 +93,7 @@ const facts = (r: GreenlightRowResource) =>
 
 <template>
   <div class="gllist">
+    <SlateTabs />
     <PmPageHeader
       :title="t('shell.nav.greenlight')"
       :count="

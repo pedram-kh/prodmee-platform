@@ -190,7 +190,8 @@
       "board": "Board",
       "projects": "Projects",
       "sales": "Sales",
-      "greenlight": "Greenlight"
+      "greenlight": "Greenlight",
+      "slate": "Slate"
     },
     "doors": {
       "label": "Doors",
@@ -980,7 +981,8 @@
       "cutItem": "{name} (the first {sent} of {total} characters)"
     },
     "cost": {
-      "note": "Reading these documents costs about {first} for this message, then about {cached} for each next one."
+      "note": "Reading these documents costs about {first} for this message, then about {cached} for each next one.",
+      "percentNote": "Reading these documents will use about {percent}% of this month's allowance for this message, and less for each next one."
     },
     "files": {
       "title": "Files in this conversation",
@@ -1046,7 +1048,11 @@
         "autofill": "Auto-fill",
         "transcription": "Transcriptions"
       },
-      "deleted": "Deleted user"
+      "deleted": "Deleted user",
+      "allowanceUsed": "{percent}% of this month's allowance used",
+      "allowance": "Allowance used",
+      "share": "Share of the month",
+      "sharePercent": "{percent}%"
     }
   },
   "admin": {
@@ -1158,7 +1164,8 @@
           "outbound": "Outbound email"
         },
         "sicala": {
-          "enabled": "Sícala"
+          "enabled": "Sícala",
+          "show_costs": "Show Sícala costs"
         }
       },
       "everywhere": "Whole platform",
@@ -1186,7 +1193,8 @@
         "enrolment_opened": "{actor} opened second-factor setup for {subject}",
         "reset": "{actor} reset the second factor of {subject}"
       }
-    }
+    },
+    "shownAs": "{account} (shown as {shown})"
   },
   "secondFactor": {
     "code": "Code from your authenticator app",
@@ -1363,7 +1371,20 @@
         "idle": "Space to pick up · then ← → to choose a stage · Space to drop · Esc to cancel",
         "picked": "← → choose a stage · Space drops here · Esc cancels"
       },
-      "region": "Stage board"
+      "region": "Stage board",
+      "archived": {
+        "title": "Archived",
+        "expand": "Show",
+        "collapse": "Hide",
+        "loading": "Loading…",
+        "moveTo": "Archive",
+        "confirmTitle": "Archive this project?",
+        "confirm": "{title} leaves the board and goes to Archived. You can restore it later.",
+        "confirmLabel": "Archive",
+        "archived": "{title} is archived.",
+        "restored": "{title} is restored to {stage}.",
+        "failed": "The project could not be moved. It is back where it was."
+      }
     },
     "filters": {
       "search": "Search by title or logline…",
@@ -1545,6 +1566,12 @@
       "removeConfirm": "{name} will no longer see “{title}” unless they are an owner or an admin.",
       "removed": "{name} removed from the project",
       "managersSee": "Owners and admins of {company} also see this project."
+    },
+    "tabs": {
+      "label": "Slate",
+      "board": "Board",
+      "list": "List",
+      "greenlight": "Greenlight"
     }
   },
   "partners": {
@@ -1739,7 +1766,8 @@
         "running": "A transcription of this document is already running.",
         "not_configured": "Sícala is not set up for this company.",
         "over_cap": "It would cost more than what is left of this month's Sícala limit."
-      }
+      },
+      "percent": "It will use about {percent}% of this month's allowance."
     }
   },
   "cover": {
@@ -2436,6 +2464,10 @@
       "remove": "Remove from committee",
       "addOf": "Add to committee: {name}",
       "removeOf": "Remove from committee: {name}",
+      "addMe": "Add me to the committee",
+      "removeMe": "Remove me from the committee",
+      "addedMe": "You are on the greenlight committee.",
+      "removedMe": "You are no longer on the greenlight committee.",
       "added": "{name} is on the greenlight committee.",
       "removed": "{name} is no longer on the greenlight committee."
     },
@@ -2491,6 +2523,11 @@
     },
     "card": {
       "label": "Greenlight status:"
+    },
+    "button": {
+      "start": "Start greenlight",
+      "open": "Greenlight: {status}. Open the pipeline",
+      "startFailed": "The greenlight could not be started."
     }
   }
 }

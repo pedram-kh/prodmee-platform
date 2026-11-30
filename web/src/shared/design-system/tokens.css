@@ -12,15 +12,19 @@
 :root {
   color-scheme: dark;
 
-  /* Surfaces (prototype) */
-  --bg: #0b0b0c;
-  --surface: #151516;
-  --card: #1b1b1d;
-  --card2: #232326;
-  --bg-topbar: #18181a;
-  --border: #2e2e33;
-  --border2: #3a3a40;
-  --scrim: rgb(11 11 12 / 82%);
+  /*
+   * Surfaces: the vJul23 prototype's blue-tinted darks (CH-007 F1, Pedram 2026-11-30). The top bar
+   * sits between the sidebar and the card; the borders keep CH-001's step above the raised fill,
+   * tinted blue to match.
+   */
+  --bg: #0b0d12;
+  --surface: #11151d;
+  --card: #181e2a;
+  --card2: #232a39;
+  --bg-topbar: #141922;
+  --border: #2b3344;
+  --border2: #384154;
+  --scrim: rgb(11 13 18 / 82%);
   --scrim-blur: 6px;
 
   /* Accent (prototype) */
@@ -34,7 +38,7 @@
   --white: #fff;
   --text: #ededed;
   --text2: #a0a0a8;
-  --text3: #8a8a92;
+  --text3: #9399a6;
   --red-text: #e5736e;
   --on-red: #fff;
 
@@ -50,7 +54,7 @@
   --warn-glow: rgb(245 165 36 / 15%);
   --warn-line: #f5a524;
   --danger: #f0506e;
-  --danger-text: #f3738b;
+  --danger-text: #f5809a;
   --danger-glow: rgb(240 80 110 / 15%);
   /*
    * P3 walk F2: the Success button (approve and advance in Greenlight only): the success tone's
@@ -68,12 +72,12 @@
    * also carries the tag "Suggested by Sícala", read by screen readers.
    */
   --suggested: #8b6cff;
-  --suggested-text: #a289ff;
+  --suggested-text: #aa94ff;
   --suggested-glow: rgb(139 108 255 / 28%);
   /* CH-001 part 4: the ai tone at 15 % (a status pill's tint). */
   --ai-glow: rgb(139 108 255 / 15%);
-  --status-neutral: #a0a0a8;
-  --status-neutral-glow: rgb(160 160 168 / 15%);
+  --status-neutral: #a6abb6;
+  --status-neutral-glow: rgb(166 171 182 / 15%);
 
   /* Type */
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
@@ -252,6 +256,8 @@
   --stage-delivered-tint: rgb(52 199 123 / 15%);
   /* CH-001 part 3 (option A): a board column is at least this wide and grows when there is room. */
   --board-col-w: 256px;
+  /* CH-007 F2: the board's Archived column while collapsed (its name, count and Show button). */
+  --board-col-collapsed-w: 168px;
   /*
    * CH-001 part 4: the Sales pipeline's six columns fit at 1920 px (0a asked for 248; with the
    * shell's 280 sidebar and 32 padding, 1920 leaves 1576 px: six columns and five gaps of 20 fit

@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class AdminCompanyResource extends JsonResource
 {
-    /** @return array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>} */
+    /** @return array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>} */
     public function toArray(Request $request): array
     {
         $c = $this->resource;

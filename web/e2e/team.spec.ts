@@ -40,6 +40,24 @@ test('invite, accept in a second browser, change a role, disable', async ({
   await expectAccessible(page)
   await shot(page, info, '04-team')
 
+  // CH-007 F8: an owner adds themself to the greenlight committee and removes themself again.
+  const addMe = page.getByTestId('committee-add').filter({
+    hasText: es ? 'Añadirme al comité' : 'Add me to the committee',
+  })
+  await expect(addMe).toHaveCount(1)
+  await addMe.click()
+  await expect(page.getByTestId('toast').last()).toContainText(
+    es ? 'Estás en el comité de luz verde.' : 'You are on the greenlight committee.',
+  )
+  const removeMe = page.getByTestId('committee-remove').filter({
+    hasText: es ? 'Quitarme del comité' : 'Remove me from the committee',
+  })
+  await expect(removeMe).toHaveCount(1)
+  await expectAccessible(page)
+  await shot(page, info, 'ch7-team-committee-me')
+  await removeMe.click()
+  await expect(addMe).toHaveCount(1)
+
   // Invite as Member from the dialog.
   const since = Date.now()
   // Escape closes the dialog in a real browser (D7; BR5), then it opens again.

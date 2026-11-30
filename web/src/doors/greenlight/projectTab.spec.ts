@@ -17,8 +17,10 @@ import { detail } from '@/doors/slate/fixtures'
 import { answer, ok, pipeline } from './fixtures'
 
 /*
- * P3 A7 (P8 = A, C4): the project page's last tab, Greenlight, for the project's own company only,
- * with the pipeline's status pill; nothing of the other tabs moves.
+ * CH-007 F6 (Pedram 2026-11-30; prototype L2478–L2480): Greenlight is not a project tab (it was
+ * P3 A7's last tab). The header tools carry "Start greenlight" (none yet, for those who may start
+ * one) or the status as a pill-button to the pipeline page; for the project's own company only.
+ * Nothing starts by itself.
  */
 
 vi.mock('@/api/generated/prodmee', async (original) => ({
@@ -30,6 +32,7 @@ vi.mock('@/api/generated/prodmee', async (original) => ({
   v1ProjectsCommentsIndex: vi.fn(),
   v1ProjectsLinksIndex: vi.fn(),
   v1GreenlightShow: vi.fn(),
+  v1GreenlightStart: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
@@ -38,7 +41,7 @@ const reply = (status: number, data?: unknown) =>
 const meta = JSON.parse(
   readFileSync(resolve(process.cwd(), '../contracts/slate-meta.json'), 'utf8'),
 )
-const $$ = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)]
+const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)]
 
 async function openProject(project: ReturnType<typeof detail>, tab?: string) {
   vi.mocked(api.v1ProjectsShow).mockResolvedValue(reply(200, { data: project }))
@@ -46,6 +49,11 @@ async function openProject(project: ReturnType<typeof detail>, tab?: string) {
     history: createMemoryHistory(),
     routes: [
       { path: '/projects/:projectId', name: 'project', component: ProjectPage },
+      {
+        path: '/greenlight/:projectId',
+        name: 'greenlight-pipeline',
+        component: { render: () => null },
+      },
       ...['project-edit', 'slate-board', 'projects'].map((name) => ({
         path: `/${name}/:projectId?`,
         name,
@@ -57,6 +65,7 @@ async function openProject(project: ReturnType<typeof detail>, tab?: string) {
   await router.push({ path: `/projects/${project.id}`, query: tab ? { tab } : {} })
   mountUi({ render: () => h(RouterView) }, { global: { plugins: [createAppI18n('en'), router] } })
   await flushPromises()
+  return router
 }
 
 beforeEach(async () => {
@@ -78,25 +87,56 @@ beforeEach(async () => {
   )
 })
 
-describe('the Greenlight tab on the project page', () => {
-  it('is the last tab for the own company, with the status pill; the other tabs are unchanged', async () => {
+describe('the Greenlight button on the project page (CH-007 F6)', () => {
+  it('shows the status as a pill-button to the pipeline page; there is no Greenlight tab', async () => {
     vi.mocked(api.v1GreenlightShow).mockResolvedValue(ok(answer(pipeline({ stage: 'initial' }))))
     await openProject(detail())
-    const tabs = $$('[role="tab"]').map((x) => x.dataset.test)
-    expect(tabs[tabs.length - 1]).toBe('tab-greenlight')
+    const tabs = all('[role="tab"]').map((x) => x.dataset.test)
+    expect(tabs).not.toContain('tab-greenlight')
     expect(tabs.slice(0, 3)).toEqual(['tab-overview', 'tab-people', 'tab-documents'])
-    expect($$('[data-test="tab-status-greenlight"]').map((x) => x.textContent?.trim())).toEqual([
-      'In progress',
+    const pill = document.querySelector<HTMLAnchorElement>('[data-test="project-greenlight"]')!
+    expect(pill.getAttribute('href')).toBe(`/greenlight/${detail().id}`)
+    expect(pill.getAttribute('aria-label')).toBe('Greenlight: In progress. Open the pipeline')
+    expect(pill.textContent?.trim()).toBe('In progress')
+    // In the header tools, right after Back and before Edit (the prototype's order).
+    const tools = all(
+      '[data-test="project-back"], [data-test="project-greenlight"], [data-test="project-edit"]',
+    )
+    expect(tools.map((x) => x.dataset.test)).toEqual([
+      'project-back',
+      'project-greenlight',
+      'project-edit',
     ])
+    expect(document.querySelector('[data-test="project-greenlight-start"]')).toBeNull()
   })
 
-  it('opens with ?tab=greenlight and shows the pipeline', async () => {
+  it('offers "Start greenlight" when none exists; it starts only on a click, then opens the page', async () => {
     vi.mocked(api.v1GreenlightShow).mockResolvedValue(ok(answer(null, { start: true })))
-    await openProject(detail(), 'greenlight')
-    // "Share with client" stays the page's one primary: the pipeline's own action is Soft here.
-    expect(document.querySelector('[data-test="gl-start"]')?.className).toContain('pm-button--soft')
-    // Not started: no pill on the tab.
-    expect(document.querySelector('[data-test="tab-status-greenlight"]')).toBeNull()
+    const router = await openProject(detail())
+    expect(api.v1GreenlightStart).not.toHaveBeenCalled()
+    const start = document.querySelector<HTMLElement>('[data-test="project-greenlight-start"]')!
+    expect(start.textContent?.trim()).toBe('Start greenlight')
+    // "Share with client" stays the page's one primary.
+    expect(start.className).toContain('pm-button--soft')
+    vi.mocked(api.v1GreenlightStart).mockResolvedValue(reply(201, { data: {} }))
+    start.click()
+    await flushPromises()
+    expect(api.v1GreenlightStart).toHaveBeenCalledWith(detail().id)
+    expect(router.currentRoute.value.name).toBe('greenlight-pipeline')
+  })
+
+  it('shows nothing to someone who may not start one when none exists', async () => {
+    vi.mocked(api.v1GreenlightShow).mockResolvedValue(ok(answer(null, { start: false })))
+    await openProject(detail())
+    expect(document.querySelector('[data-test="project-greenlight"]')).toBeNull()
+    expect(document.querySelector('[data-test="project-greenlight-start"]')).toBeNull()
+  })
+
+  it('an old ?tab=greenlight link opens the pipeline page', async () => {
+    vi.mocked(api.v1GreenlightShow).mockResolvedValue(ok(answer(pipeline({ stage: 'initial' }))))
+    const router = await openProject(detail(), 'greenlight')
+    expect(router.currentRoute.value.name).toBe('greenlight-pipeline')
+    expect(router.currentRoute.value.params.projectId).toBe(detail().id)
   })
 
   it.each(['external', 'partner_read'] as const)(
@@ -104,7 +144,8 @@ describe('the Greenlight tab on the project page', () => {
     async (audience) => {
       await openProject(detail({ audience }))
       expect(document.querySelector('[data-test="tab-overview"]')).not.toBeNull()
-      expect(document.querySelector('[data-test="tab-greenlight"]')).toBeNull()
+      expect(document.querySelector('[data-test="project-greenlight"]')).toBeNull()
+      expect(document.querySelector('[data-test="project-greenlight-start"]')).toBeNull()
       expect(api.v1GreenlightShow).not.toHaveBeenCalled()
     },
   )

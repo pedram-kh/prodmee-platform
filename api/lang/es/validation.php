@@ -40,6 +40,7 @@ return [
     'distinct' => 'El campo :attribute tiene un valor duplicado.',
     'link_host' => 'El campo :attribute debe ser un enlace https de :host.',
     'present' => 'El campo :attribute debe estar presente.',
+    'prohibited' => 'El campo :attribute no se puede definir aquí.',
     'after' => 'El campo :attribute debe ser una fecha posterior a :date.',
     'boolean' => 'El campo :attribute debe ser verdadero o falso.',
     'date' => 'El campo :attribute debe ser una fecha válida.',
@@ -231,5 +232,6 @@ return [
         'token' => 'token de invitación',
         'cursor' => 'cursor',
         'limit' => 'límite',
+        'withTotal' => 'con total',
     ],
 ];

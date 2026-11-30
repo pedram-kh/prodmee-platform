@@ -56,9 +56,9 @@ test('every member can see the company, its settings and their own role', functi
             'defaultCurrency' => 'EUR',
             'myRole' => $role,
             'logo' => null,
-            // Sícala settings (P1-06): the platform defaults, and on.
+            // Sícala settings (P1-06): the platform defaults, and on. CH-007 F7: no monthly budget
+            // (an amount) while the company's Sícala costs are hidden, the default.
             'aiModel' => null,
-            'aiMonthlyCapUsd' => null,
             'sicalaEnabled' => true,
         ]]);
 })->with(['owner', 'admin', 'member', 'external']);

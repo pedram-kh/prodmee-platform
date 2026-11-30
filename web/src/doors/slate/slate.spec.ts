@@ -243,6 +243,135 @@ describe('ProjectBoard', () => {
   })
 })
 
+// CH-007 F2 (Pedram 2026-11-30): Archived, the board's last column.
+describe('ProjectBoard: the Archived column (CH-007 F2)', () => {
+  const live = card({ id: 'p1', title: 'Live', stage: 'idea', canArchive: true })
+  const locked = card({ id: 'p2', title: 'Locked', stage: 'idea', canArchive: false })
+  const gone = card({
+    id: 'p9',
+    title: 'Gone',
+    stage: 'financing',
+    archivedAt: '2026-11-20T10:00:00Z',
+    canArchive: true,
+  })
+  const goneLocked = card({
+    id: 'p8',
+    title: 'Gone locked',
+    stage: 'idea',
+    archivedAt: '2026-11-20T10:00:00Z',
+    canArchive: false,
+  })
+  const data = () => ({ setData: vi.fn(), effectAllowed: '', dropEffect: '' })
+
+  function board(open: boolean, cards = [gone, goneLocked]) {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/:any(.*)*', component: { render: () => null } },
+        { path: '/projects/:projectId', name: 'project', component: { render: () => null } },
+      ],
+    })
+    return mountUi(ProjectBoard, {
+      props: {
+        projects: [live, locked],
+        stages: meta.stages,
+        canMove: true,
+        archived: { count: 2, open, loading: false, cards: open ? cards : [] },
+      },
+      global: { plugins: [createAppI18n('en'), router] },
+    })
+  }
+
+  it('is the ninth and last column, collapsed to its count; Show asks for its cards', async () => {
+    const wrapper = board(false)
+    const columns = wrapper.findAll('[data-column]').map((c) => c.attributes('data-column'))
+    expect(columns).toHaveLength(9)
+    expect(columns[8]).toBe('archived')
+    expect(wrapper.get('[data-test="count-archived"]').text()).toBe('2')
+    expect(wrapper.find('[data-test="column-body-archived"]').exists()).toBe(false)
+    const toggle = wrapper.get('[data-test="archived-toggle"]')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(toggle.text()).toBe('Show')
+    await toggle.trigger('click')
+    expect(wrapper.emitted('toggleArchived')).toHaveLength(1)
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('expanded, shows its cards', async () => {
+    const wrapper = board(true)
+    expect(wrapper.get('[data-test="archived-toggle"]').attributes('aria-expanded')).toBe('true')
+    expect(
+      wrapper
+        .get('[data-test="column-body-archived"]')
+        .findAll('[data-project]')
+        .map((c) => c.attributes('data-project')),
+    ).toEqual(['p9', 'p8'])
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('a card dropped in is archived (the page asks first); one that may not be archived is refused', async () => {
+    const wrapper = board(false)
+    const target = wrapper.get('[data-test="column-archived"]')
+    let d = data()
+    await wrapper
+      .get('[data-project="p1"] [data-test="card-link"]')
+      .trigger('dragstart', { dataTransfer: d })
+    await target.trigger('dragover', { dataTransfer: d })
+    expect(target.classes()).toContain('col--target')
+    await target.trigger('drop', { dataTransfer: d })
+    expect(wrapper.emitted('archive')?.[0]?.[0]).toMatchObject({ id: 'p1' })
+
+    d = data()
+    await wrapper
+      .get('[data-project="p2"] [data-test="card-link"]')
+      .trigger('dragstart', { dataTransfer: d })
+    await target.trigger('dragover', { dataTransfer: d })
+    expect(target.classes()).not.toContain('col--target')
+    await target.trigger('drop', { dataTransfer: d })
+    expect(wrapper.emitted('archive')).toHaveLength(1)
+    expect(wrapper.emitted('move')).toBeUndefined()
+  })
+
+  it('an archived card dropped on a stage is restored there; one that may not be restored does not move', async () => {
+    const wrapper = board(true)
+    let d = data()
+    await wrapper
+      .get('[data-project="p9"] [data-test="card-link"]')
+      .trigger('dragstart', { dataTransfer: d })
+    await wrapper.get('[data-test="column-production"]').trigger('dragover', { dataTransfer: d })
+    await wrapper.get('[data-test="column-production"]').trigger('drop', { dataTransfer: d })
+    expect(wrapper.emitted('restore')?.[0]?.[1]).toBe('production')
+    expect(wrapper.emitted('move')).toBeUndefined()
+
+    d = data()
+    await wrapper
+      .get('[data-project="p8"] [data-test="card-link"]')
+      .trigger('dragstart', { dataTransfer: d })
+    await wrapper.get('[data-test="column-production"]').trigger('drop', { dataTransfer: d })
+    expect(wrapper.emitted('restore')).toHaveLength(1)
+    expect(wrapper.find('[data-project="p8"] [data-test="card-move"]').exists()).toBe(false)
+  })
+
+  it('the keyboard and the ⋯ menu offer Archived by the same rule', async () => {
+    const wrapper = board(false)
+    const link = wrapper.get('[data-project="p1"] [data-test="card-link"]')
+    await link.trigger('keydown', { key: ' ' })
+    for (let i = 0; i < 8; i++) await link.trigger('keydown', { key: 'ArrowRight' })
+    expect(wrapper.get('[data-test="column-archived"]').classes()).toContain('col--target')
+    await link.trigger('keydown', { key: ' ' })
+    expect(wrapper.emitted('archive')?.[0]?.[0]).toMatchObject({ id: 'p1' })
+    expect(wrapper.emitted('announce')?.slice(-1)[0]?.[0]).toBe('Over Archived.')
+
+    // The locked card's keyboard stops at Delivered.
+    const other = wrapper.get('[data-project="p2"] [data-test="card-link"]')
+    await other.trigger('keydown', { key: ' ' })
+    for (let i = 0; i < 9; i++) await other.trigger('keydown', { key: 'ArrowRight' })
+    expect(wrapper.get('[data-test="column-archived"]').classes()).not.toContain('col--target')
+    await other.trigger('keydown', { key: 'Escape' })
+    expect(wrapper.emitted('archive')).toHaveLength(1)
+  })
+})
+
 describe('useProjectMove (C2)', () => {
   function harness(start = card({ stage: 'packaging' })) {
     const projects = ref([start])

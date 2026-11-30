@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bothNames } from './format'
 import type { StatusKey } from '@/shared/design-system'
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -100,7 +101,7 @@ async function create(): Promise<void> {
           id: c.id,
           name: c.name,
           status: c.status,
-          owners: c.owners.map((o) => o.name).join(', '),
+          owners: c.owners.map((o) => bothNames(o.name, o.displayName, t)).join(', '),
           members: String(c.members),
           created: fullDate(c.createdAt, locale),
         }))

@@ -41,6 +41,7 @@ return [
     'distinct' => 'The :attribute field has a duplicate value.',
     'link_host' => 'The :attribute must be an https link on :host.',
     'present' => 'The :attribute field must be present.',
+    'prohibited' => 'The :attribute field cannot be set here.',
     'after' => 'The :attribute field must be a date after :date.',
     'boolean' => 'The :attribute field must be true or false.',
     'date' => 'The :attribute field must be a valid date.',
@@ -232,5 +233,6 @@ return [
         'token' => 'invitation token',
         'cursor' => 'cursor',
         'limit' => 'limit',
+        'withTotal' => 'with total',
     ],
 ];

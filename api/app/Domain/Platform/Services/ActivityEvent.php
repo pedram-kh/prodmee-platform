@@ -190,7 +190,7 @@ enum ActivityEvent: string
             self::InvitationCreated, self::InvitationResent, self::InvitationRevoked, self::InvitationAccepted, self::MemberAdded => ['role' => self::ROLES],
             self::MemberRoleChanged => ['from' => self::ROLES, 'to' => self::ROLES],
             self::ProfileVisibilityChanged => ['from' => 'enum:public,connections,private', 'to' => 'enum:public,connections,private'],
-            self::FlagChanged => ['flag' => 'enum:mail.outbound,sicala.enabled', 'from' => 'bool', 'to' => 'bool'],
+            self::FlagChanged => ['flag' => 'enum:mail.outbound,sicala.enabled,sicala.show_costs', 'from' => 'bool', 'to' => 'bool'],
             // Tool names and statuses only: never an argument value or conversation text (C3).
             self::SicalaToolProposed, self::SicalaToolConfirmed, self::SicalaToolExecuted => ['tool' => self::TOOLS],
             self::SicalaToolRejected, self::SicalaToolFailed => ['tool' => self::TOOLS, 'reason' => 'enum:superseded,expired,policy,invalid,error,person'],

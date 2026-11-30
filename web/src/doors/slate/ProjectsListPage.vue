@@ -23,6 +23,7 @@ import ProjectFilterBar from './ProjectFilterBar.vue'
 import { useSlateLabels } from './labels'
 import { useSlateStore } from './slateStore'
 import { filterParams, useProjectFilters } from './useProjectFilters'
+import SlateTabs from './SlateTabs.vue'
 
 /*
  * Every project in a table (P2-01, D6; not in the prototype, whose Slate is the board only): the
@@ -94,6 +95,7 @@ const project = (row: Record<string, unknown>) => row as unknown as ProjectResou
 
 <template>
   <div class="projects">
+    <SlateTabs />
     <PmPageHeader :title="t('slate.list.title')">
       <template #actions>
         <PmButton

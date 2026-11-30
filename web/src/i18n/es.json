@@ -190,7 +190,8 @@
       "board": "Tablero",
       "projects": "Proyectos",
       "sales": "Ventas",
-      "greenlight": "Luz verde"
+      "greenlight": "Luz verde",
+      "slate": "Slate"
     },
     "doors": {
       "label": "Puertas",
@@ -980,7 +981,8 @@
       "cutItem": "{name} (los primeros {sent} de {total} caracteres)"
     },
     "cost": {
-      "note": "Leer estos documentos cuesta unos {first} en este mensaje y luego unos {cached} en cada uno de los siguientes."
+      "note": "Leer estos documentos cuesta unos {first} en este mensaje y luego unos {cached} en cada uno de los siguientes.",
+      "percentNote": "Leer estos documentos usará aproximadamente el {percent} % de la asignación de este mes en este mensaje, y menos en cada mensaje siguiente."
     },
     "files": {
       "title": "Archivos de esta conversación",
@@ -1046,7 +1048,11 @@
         "autofill": "Autocompletar",
         "transcription": "Transcripciones"
       },
-      "deleted": "Usuario eliminado"
+      "deleted": "Usuario eliminado",
+      "allowanceUsed": "{percent} % de la asignación de este mes usado",
+      "allowance": "Asignación usada",
+      "share": "Parte del mes",
+      "sharePercent": "{percent} %"
     }
   },
   "admin": {
@@ -1158,7 +1164,8 @@
           "outbound": "Email saliente"
         },
         "sicala": {
-          "enabled": "Sícala"
+          "enabled": "Sícala",
+          "show_costs": "Mostrar los costes de Sícala"
         }
       },
       "everywhere": "Toda la plataforma",
@@ -1186,7 +1193,8 @@
         "enrolment_opened": "{actor} abrió la configuración del segundo factor de {subject}",
         "reset": "{actor} restableció el segundo factor de {subject}"
       }
-    }
+    },
+    "shownAs": "{account} (se muestra como {shown})"
   },
   "secondFactor": {
     "code": "Código de tu app de autenticación",
@@ -1363,7 +1371,20 @@
         "idle": "Espacio para tomarlo · luego ← → para elegir etapa · Espacio para soltar · Esc para cancelar",
         "picked": "← → elige la etapa · Espacio lo suelta aquí · Esc cancela"
       },
-      "region": "Tablero de etapas"
+      "region": "Tablero de etapas",
+      "archived": {
+        "title": "Archivado",
+        "expand": "Mostrar",
+        "collapse": "Ocultar",
+        "loading": "Cargando…",
+        "moveTo": "Archivar",
+        "confirmTitle": "¿Archivar este proyecto?",
+        "confirm": "{title} sale del tablero y pasa a Archivado. Puedes restaurarlo más tarde.",
+        "confirmLabel": "Archivar",
+        "archived": "{title} está archivado.",
+        "restored": "{title} se ha restaurado en {stage}.",
+        "failed": "No se ha podido mover el proyecto. Ha vuelto a donde estaba."
+      }
     },
     "filters": {
       "search": "Buscar por título o logline…",
@@ -1545,6 +1566,12 @@
       "removeConfirm": "{name} dejará de ver «{title}», salvo que sea propietario o administrador.",
       "removed": "{name} quitado del proyecto",
       "managersSee": "Los propietarios y administradores de {company} también ven este proyecto."
+    },
+    "tabs": {
+      "label": "Slate",
+      "board": "Tablero",
+      "list": "Lista",
+      "greenlight": "Luz verde"
     }
   },
   "partners": {
@@ -1739,7 +1766,8 @@
         "running": "Ya se está transcribiendo este documento.",
         "not_configured": "Sícala no está configurada para esta empresa.",
         "over_cap": "Costaría más de lo que queda del límite de Sícala de este mes."
-      }
+      },
+      "percent": "Usará aproximadamente el {percent} % de la asignación de este mes."
     }
   },
   "cover": {
@@ -2436,6 +2464,10 @@
       "remove": "Quitar del comité",
       "addOf": "Añadir al comité: {name}",
       "removeOf": "Quitar del comité: {name}",
+      "addMe": "Añadirme al comité",
+      "removeMe": "Quitarme del comité",
+      "addedMe": "Estás en el comité de luz verde.",
+      "removedMe": "Ya no estás en el comité de luz verde.",
       "added": "{name} está en el comité de luz verde.",
       "removed": "{name} ya no está en el comité de luz verde."
     },
@@ -2491,6 +2523,11 @@
     },
     "card": {
       "label": "Estado de luz verde:"
+    },
+    "button": {
+      "start": "Iniciar luz verde",
+      "open": "Luz verde: {status}. Abrir el proceso",
+      "startFailed": "No se ha podido iniciar la luz verde."
     }
   }
 }

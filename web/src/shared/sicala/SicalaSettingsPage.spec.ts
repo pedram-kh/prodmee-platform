@@ -144,6 +144,60 @@ describe('SicalaSettingsPage', () => {
     await expectNoA11yViolations(wrapper.element)
   })
 
+  // CH-007 F7 (Pedram 2026-11-30): with the company's costs hidden (the default) the API sends no
+  // amount; the page shows counts and percentages and no budget field, and never sends the budget.
+  it('with costs hidden: percentages, no money, no budget field; saving sends no budget', async () => {
+    const hidden = JSON.parse(
+      JSON.stringify(usage, (key, value) =>
+        ['capMicros', 'spentMicros', 'costMicros'].includes(key) ? undefined : value,
+      ),
+    )
+    hidden.byPerson[0].sharePercent = 100
+    hidden.byFeature[0].sharePercent = 100
+    hidden.byModel[0].sharePercent = 100
+    hidden.byModel[1].sharePercent = 0
+    vi.mocked(api.v1CompanySicalaUsageCalls).mockResolvedValue(
+      reply(200, {
+        data: [{ ...call('Ana García', 1), costMicros: undefined }],
+        meta: { nextCursor: null },
+      }),
+    )
+    const wrapper = await asRole('owner')
+    vi.mocked(api.v1CompanyShow).mockResolvedValue(
+      reply(200, { data: { aiModel: null, sicalaEnabled: true } }),
+    )
+    vi.mocked(api.v1CompanySicalaUsage).mockResolvedValue(reply(200, { data: hidden }))
+    wrapper.unmount()
+    const page = mountUi(SicalaSettingsPage)
+    await flushPromises()
+    expect(page.get('[data-test="sicala-budget"]').text()).toBe(
+      "24% of this month's allowance used",
+    )
+    expect(page.get('[data-test="sicala-allowance"]').text()).toBe('24%')
+    expect(page.find('[data-test="sicala-cap"]').exists()).toBe(false)
+    const rows = page
+      .get('[data-test="sicala-by-model"]')
+      .findAll('tbody tr')
+      .map((r) => r.findAll('td').map((c) => c.text()))
+    expect(rows).toEqual([
+      ['Claude Sonnet 5.5', '2', '1,200', '300', '5,000', '800', '100%'],
+      ['Claude Haiku 5.5', '1', '150', '10', '0', '0', '0%'],
+    ])
+    expect(page.text()).not.toContain('$')
+    expect(
+      page
+        .get('[data-test="sicala-recent"]')
+        .findAll('th')
+        .map((h) => h.text()),
+    ).not.toContain('Cost')
+
+    vi.mocked(api.v1CompanyUpdate).mockResolvedValue(reply(200, { data: {} }))
+    await page.get('[data-test="sicala-settings-form"]').trigger('submit')
+    await flushPromises()
+    expect(api.v1CompanyUpdate).toHaveBeenCalledWith({ aiModel: null, sicalaEnabled: true })
+    await expectNoA11yViolations(page.element)
+  })
+
   it('pages Recent activity: Load more adds the next page and goes away after the last', async () => {
     const wrapper = await asRole('owner')
     const people = () =>

@@ -198,9 +198,13 @@ test('a file dropped into the conversation is filed into a project; a long PDF s
   const long = page.locator('[data-test^="document-"]', { hasText: 'long-script.pdf' }).first()
   await expect(long.getByTestId('document-discuss')).toBeVisible({ timeout: 30_000 })
   await long.getByTestId('document-discuss').click()
+  // CH-007 F7: the company's costs are hidden (the default): the share of the allowance, no amount.
   await expect(panel.getByTestId('sicala-cost-note')).toContainText(
-    es ? 'Leer estos documentos cuesta unos' : 'Reading these documents costs about',
+    es
+      ? 'Leer estos documentos usará aproximadamente el'
+      : 'Reading these documents will use about',
   )
+  await expect(panel.getByTestId('sicala-cost-note')).not.toContainText('$')
   await expectAccessible(page)
   await shot(page, info, '92-sicala-cost-note')
   await send('Read the long one')
@@ -228,7 +232,11 @@ test('a cover from a PDF page; a scanned PDF transcribed after its cost is shown
   await expect(scanned.getByTestId('document-reading-scanned')).toBeVisible({ timeout: 30_000 })
   await scanned.getByTestId('document-transcribe').click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText(es ? 'Cuesta unos' : 'It costs about')
+  // CH-007 F7: the share of this month's allowance, no amount (the company's costs are hidden).
+  await expect(dialog.getByTestId('transcribe-cost')).toContainText(
+    es ? 'Usará aproximadamente el' : 'It will use about',
+  )
+  await expect(dialog.getByTestId('transcribe-cost')).not.toContainText('$')
   await expectAccessible(page)
   await shot(page, info, '93-transcribe-cost')
   await dialog.getByTestId('transcribe-start').click()

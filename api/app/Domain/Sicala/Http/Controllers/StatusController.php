@@ -4,6 +4,7 @@ namespace App\Domain\Sicala\Http\Controllers;
 
 use App\Domain\Platform\Services\Flags;
 use App\Domain\Sicala\Conversations\TurnRunner;
+use App\Domain\Sicala\Services\CostDisplay;
 use App\Domain\Sicala\Support\ScopeResolver;
 use App\Domain\Sicala\Usage\Budget;
 use App\Domain\Sicala\Usage\KeyResolver;
@@ -23,12 +24,13 @@ final class StatusController extends Controller
         private readonly KeyResolver $keys,
         private readonly Budget $budget,
         private readonly TurnRunner $turns,
+        private readonly CostDisplay $costs,
     ) {}
 
     /**
      * Sícala's status here: on or off, configured, the model, and this month's budget.
      *
-     * @response array{data: array{enabled: bool, configured: bool, keySource: string|null, model: string, capMicros: int, spentMicros: int, percent: int, warning: bool, reached: bool, resetsOn: string}}
+     * @response array{data: array{enabled: bool, configured: bool, keySource: string|null, model: string, capMicros?: int, spentMicros?: int, percent: int, warning: bool, reached: bool, resetsOn: string}}
      */
     public function __invoke(Request $request): JsonResponse
     {
@@ -39,7 +41,8 @@ final class StatusController extends Controller
         $percent = $this->budget->percent($scope);
         $own = $key?->source === KeyResolver::COMPANY;
 
-        return response()->json(['data' => [
+        // CH-007 F7: no money amount while the company's costs are hidden (the percent stays).
+        return response()->json(['data' => $this->costs->strip([
             'enabled' => $enabled,
             'configured' => $key !== null,
             'keySource' => $key?->source,
@@ -51,6 +54,6 @@ final class StatusController extends Controller
             'warning' => ! $own && $percent >= (is_int($warning) ? $warning : 80),
             'reached' => $key !== null && $this->budget->reached($scope, $key->source),
             'resetsOn' => Budget::resetsOn()->toDateString(),
-        ]]);
+        ], $this->costs->shown($scope))]);
     }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bothNames } from './format'
 import type { StatusKey } from '@/shared/design-system'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -57,7 +58,7 @@ useAdminReady(() => load())
       :rows="
         users.map((u) => ({
           id: u.id,
-          name: u.name,
+          name: bothNames(u.name, u.displayName, t),
           email: u.email,
           status: u.status,
           admin: u.platformAdmin,

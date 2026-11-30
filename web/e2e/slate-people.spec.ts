@@ -149,7 +149,9 @@ test('people on a project: a member and an external, the card, the filter, read-
   await expect(theirs.getByTestId('filter-origin')).toHaveCount(0)
   await theirs.keyboard.press('Escape')
   await expect(theirs.getByTestId('filter-more-panel')).toBeHidden()
-  await expect(theirs.getByTestId('nav-board')).toHaveCount(0)
+  // CH-007 F4: an external's Slate has the List tab only (no Board).
+  await expect(theirs.getByTestId('slate-tab-board')).toHaveCount(0)
+  await expect(theirs.getByTestId('slate-tab-list')).toHaveAttribute('aria-current', 'page')
   await expectAccessible(theirs)
   await shot(theirs, info, '47-external-projects')
   await theirs.goto(sharedUrl)

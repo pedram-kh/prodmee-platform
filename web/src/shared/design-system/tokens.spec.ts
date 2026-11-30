@@ -94,7 +94,7 @@ describe('design tokens', () => {
     expect(failures).toEqual([])
   })
 
-  it("the design system's dark values (CH-001): surfaces, white on the accent, the accent as text", () => {
+  it("the design system's dark values (CH-001; CH-007 F1 the prototype's blue surfaces): surfaces, white on the accent, the accent as text", () => {
     const t = tokens()
     expect([
       t.get('--bg'),
@@ -104,7 +104,7 @@ describe('design tokens', () => {
       t.get('--bg-topbar'),
       t.get('--border'),
       t.get('--border2'),
-    ]).toEqual(['#0b0b0c', '#151516', '#1b1b1d', '#232326', '#18181a', '#2e2e33', '#3a3a40'])
+    ]).toEqual(['#0b0d12', '#11151d', '#181e2a', '#232a39', '#141922', '#2b3344', '#384154'])
     expect([t.get('--red'), t.get('--on-red'), t.get('--red-text'), t.get('--red-glow2')]).toEqual([
       '#d23b35',
       '#fff',
@@ -114,7 +114,7 @@ describe('design tokens', () => {
     expect([t.get('--text'), t.get('--text2'), t.get('--text3')]).toEqual([
       '#ededed',
       '#a0a0a8',
-      '#8a8a92',
+      '#9399a6',
     ])
   })
 

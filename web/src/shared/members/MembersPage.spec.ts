@@ -33,6 +33,7 @@ const me = {
   id: 'u-me',
   email: 'me@example.test',
   name: 'Me',
+  accountName: 'Me',
   locale: 'en' as const,
   platformRole: 'none' as const,
 }
@@ -160,7 +161,8 @@ describe('MembersPage', () => {
       reply(200, {
         data: [
           {
-            ...member('u-own', 'Olga', 'owner'),
+            // CH-007 F5: the server sends the shown name (the display name) as user.name.
+            ...member('u-own', 'Olga Ruiz', 'owner'),
             profile: {
               displayName: 'Olga Ruiz',
               headline: 'Producer, Madrid',
@@ -372,8 +374,11 @@ describe('MembersPage', () => {
       row('u-own@example.test').querySelector('[data-test="member-committee"]')?.textContent,
     ).toContain('Greenlight committee')
     expect(row('u-mem@example.test').querySelector('[data-test="member-committee"]')).toBeNull()
-    // F3: your own row keeps no actions, the committee button included.
-    expect(row('u-me@example.test').querySelector('[data-test="committee-add"]')).toBeNull()
+    // CH-007 F8: your own row has the committee button ("Add me"); F3's other controls stay off it.
+    expect(
+      row('u-me@example.test').querySelector('[data-test="committee-add"]')?.textContent?.trim(),
+    ).toBe('Add me to the committee')
+    expect(row('u-me@example.test').querySelector('[data-test="disable"]')).toBeNull()
     // Nothing on the row moved: the name, role and status cells are where they were.
     expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual([
       'Name',
@@ -401,6 +406,48 @@ describe('MembersPage', () => {
     ).click()
     await flushPromises()
     expect(api.v1GreenlightCommitteeDestroy).toHaveBeenCalledWith('u-own')
+    await expectNoA11yViolations(wrapper.element as HTMLElement)
+  })
+
+  // CH-007 F8 (Pedram 2026-11-30): an owner adds and removes themself; C2's refusal is shown.
+  it('lets an owner add themself to the committee and remove themself', async () => {
+    setup('owner')
+    const seats = (members: string[], candidates: string[]) =>
+      reply<never>(200, {
+        data: {
+          members: members.map((id) => ({ id, name: id, counts: true })),
+          candidates: candidates.map((id) => ({ id, name: id, counts: true })),
+          can: { manage: true },
+        },
+      })
+    vi.mocked(api.v1GreenlightCommitteeIndex).mockResolvedValue(seats([], ['u-me', 'u-mem']))
+    const wrapper = await mountMembers()
+    vi.mocked(api.v1GreenlightCommitteeStore).mockResolvedValue(reply(204, undefined))
+    vi.mocked(api.v1GreenlightCommitteeIndex).mockResolvedValue(seats(['u-me'], ['u-mem']))
+    const add = row('u-me@example.test').querySelector('[data-test="committee-add"]') as HTMLElement
+    expect(add.getAttribute('aria-label')).toBe('Add me to the committee')
+    add.click()
+    await flushPromises()
+    expect(api.v1GreenlightCommitteeStore).toHaveBeenCalledWith({ userId: 'u-me' })
+    expect(toastState.toasts.map((x) => x.message)).toContain(
+      'You are on the greenlight committee.',
+    )
+
+    vi.mocked(api.v1GreenlightCommitteeDestroy).mockResolvedValue(
+      reply<never>(409, {
+        error: { code: 'greenlight_pool_empty', message: 'The last member cannot leave.' },
+      }),
+    )
+    const remove = row('u-me@example.test').querySelector(
+      '[data-test="committee-remove"]',
+    ) as HTMLElement
+    expect(remove.textContent?.trim()).toBe('Remove me from the committee')
+    remove.click()
+    await flushPromises()
+    expect(api.v1GreenlightCommitteeDestroy).toHaveBeenCalledWith('u-me')
+    expect(toastState.toasts.map((x) => x.message)).not.toContain(
+      'You are no longer on the greenlight committee.',
+    )
     await expectNoA11yViolations(wrapper.element as HTMLElement)
   })
 

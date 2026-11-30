@@ -26,6 +26,8 @@ vi.mock('@/api/generated/prodmee', () => ({
     .mockResolvedValue({ status: 200, data: { data: { enabled: false } }, headers: new Headers() }),
   v1MeUpdate: vi.fn(),
   v1AuthLogout: vi.fn(),
+  v1CompanySicalaConversationsIndex: vi.fn(),
+  v1MeSicalaConversationsIndex: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
@@ -33,6 +35,7 @@ const ana = {
   id: 'u1',
   email: 'ana@example.test',
   name: 'Ana García',
+  accountName: 'Ana García',
   locale: 'en' as const,
   platformRole: 'none' as const,
 }
@@ -146,13 +149,12 @@ describe('AppShell', () => {
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('Owner')
     // P1-04: My profile for everyone; Settings for owners and admins. P1-05: Activity too.
     // P1-06: Sícala settings for owners and admins. P2-01: the Slate's Board and Projects.
-    // P2-04: Sales for the company's own people. P3: Greenlight for them too, never externals.
+    // P2-04: Sales for the company's own people. CH-007 F4: Board, Projects and Greenlight are one
+    // item, Slate (its page has the tabs), opening the Board.
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
-      'Board',
+      'Slate',
       'Sales',
-      'Projects',
-      'Greenlight',
       'Team',
       'Activity',
       'Sícala',
@@ -164,6 +166,8 @@ describe('AppShell', () => {
       wrapper.get('[data-test="user-menu"] [data-test="avatar-photo"]').attributes('src'),
     ).toBe('http://files.test/sm.webp')
     expect(wrapper.get('[data-test="nav-team"]').attributes('aria-current')).toBe('page')
+    expect(wrapper.get('[data-test="nav-slate"]').attributes('href')).toBe('/slate')
+    expect(wrapper.get('[data-test="nav-slate"]').attributes('aria-current')).toBeUndefined()
     expect(wrapper.find('[data-test="door-switcher"]').exists()).toBe(false)
     // The page header renders in the shell's header bar.
     expect(document.querySelector('.shell__header h1')?.textContent).toBe('Team')
@@ -184,10 +188,11 @@ describe('AppShell', () => {
   it('hides Team from an external, and shows no company switcher without a company', async () => {
     companies([{ id: ACME, name: 'Acme Films', role: 'external' }])
     const external = await mountShell('/')
-    // P2-01 (P7 = A): an external has the Slate door: Projects (empty until P2-02), no Board.
+    // P2-01 (P7 = A): an external has the Slate door, no Board: Slate opens the List (CH-007 F4).
     expect(
       external.wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text()),
-    ).toEqual(['Home', 'Projects', 'My profile'])
+    ).toEqual(['Home', 'Slate', 'My profile'])
+    expect(external.wrapper.get('[data-test="nav-slate"]').attributes('href')).toBe('/projects')
     external.wrapper.unmount()
 
     setActivePinia(createPinia())
@@ -284,7 +289,7 @@ describe('AppShell', () => {
     expect(wrapper.get('[data-test="user-menu"]').text()).toContain('External')
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
-      'Projects',
+      'Slate',
       'My profile',
     ])
   })
@@ -320,5 +325,26 @@ describe('AppShell', () => {
     await flushPromises()
     expect(useSicalaStore().available).toBe(false)
     expect(off.wrapper.find('[data-test="sicala-launcher"]').exists()).toBe(false)
+  })
+
+  // CH-007 F9 (Pedram 2026-11-30, replacing P1-07 P13 = B): the page keeps its width with Sícala open.
+  it('does not narrow the page while Sícala is open on desktop', async () => {
+    const status = {
+      status: 200,
+      data: { data: { enabled: true } },
+      headers: new Headers(),
+    } as never
+    vi.mocked(api.v1CompanySicalaStatus).mockResolvedValue(status)
+    vi.mocked(api.v1MeSicalaStatus).mockResolvedValue(status)
+    const none = { status: 200, data: { data: [] }, headers: new Headers() } as never
+    vi.mocked(api.v1CompanySicalaConversationsIndex).mockResolvedValue(none)
+    vi.mocked(api.v1MeSicalaConversationsIndex).mockResolvedValue(none)
+    const { wrapper } = await mountShell()
+    await flushPromises()
+    useSicalaStore().open = true
+    await flushPromises()
+    const main = wrapper.get('[data-test="shell-main"]')
+    expect(main.classes()).toEqual(['shell__main'])
+    expect((main.element as HTMLElement).style.marginRight).toBe('')
   })
 })

@@ -40,6 +40,9 @@ test('at the monthly cap a send is refused with sicala_cap_reached; own-key usag
 
     // Platform spend of exactly $50: refused before any stream starts.
     spend($company, $owner, 50_000_000);
+    // CH-007 F7: by default the company sees no amount, the percent only; then a platform admin shows them.
+    expect(getJson('/api/v1/company/sicala', $headers)->assertOk()->json('data'))->not->toHaveKey('capMicros');
+    showSicalaCosts($company);
     postJson("/api/v1/company/sicala/conversations/{$id}/messages", ['text' => 'Hi again'], $headers)
         ->assertStatus(422)->assertJsonPath('error.code', 'sicala_cap_reached');
     getJson('/api/v1/company/sicala', $headers)->assertOk()
@@ -56,6 +59,8 @@ test('a company\'s own cap from settings applies; owners and admins change it an
     $company = makeCompany();
     $admin = memberOf($company, 'admin');
     $member = memberOf($company, 'member');
+    // CH-007 F7: the budget is set only while the company sees Sícala's costs.
+    showSicalaCosts($company);
 
     patchJson('/api/v1/company', ['aiMonthlyCapUsd' => 10, 'aiModel' => 'claude-opus-5-5'], actingInCompany($admin, $company))->assertOk()
         ->assertJsonPath('data.aiMonthlyCapUsd', 10)->assertJsonPath('data.aiModel', 'claude-opus-5-5');

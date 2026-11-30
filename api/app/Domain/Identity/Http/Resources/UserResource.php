@@ -2,25 +2,32 @@
 
 namespace App\Domain\Identity\Http\Resources;
 
+use App\Domain\Identity\Models\Profile;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Services\PersonName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
+ * The signed-in user. `name` is the name shown for them everywhere (CH-007 F5: the profile's display
+ * name, else the account name); `accountName` is the account's own.
+ *
  * @mixin User
  */
 final class UserResource extends JsonResource
 {
-    /** @return array{id: string, email: string, name: string, locale: string, platformRole: string} */
+    /** @return array{id: string, email: string, name: string, accountName: string, locale: string, platformRole: string} */
     public function toArray(Request $request): array
     {
         $user = $this->resource;
         assert($user instanceof User);
+        $display = Profile::query()->where('user_id', $user->id)->value('display_name');
 
         return [
             'id' => $user->id,
             'email' => $user->email,
-            'name' => $user->name,
+            'name' => PersonName::pick(is_string($display) ? $display : null, $user->name),
+            'accountName' => $user->name,
             'locale' => $user->locale->value,
             'platformRole' => $user->platform_role->value,
         ];

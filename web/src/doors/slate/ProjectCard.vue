@@ -62,9 +62,17 @@ const progress = computed(() =>
   Math.round((props.project.checklist.done / props.project.checklist.total) * 100),
 )
 const items = computed<MenuItem[]>(() =>
+  // CH-007 F2: an archived card may go back to any stage, its own included; "archived" is the
+  // board's Archived column, not a stage.
   props.stages
-    .filter((s) => s !== props.project.stage)
-    .map((s) => ({ key: s, label: t('slate.board.moveTo', { stage: labels.stage(s) }) })),
+    .filter((s) => props.project.archivedAt !== null || s !== props.project.stage)
+    .map((s) => ({
+      key: s,
+      label:
+        s === 'archived'
+          ? t('slate.board.archived.moveTo')
+          : t('slate.board.moveTo', { stage: labels.stage(s) }),
+    })),
 )
 </script>
 

@@ -24,6 +24,7 @@ describe('App', () => {
       id: 'u',
       email: 'ana@example.test',
       name: 'Ana',
+      accountName: 'Ana',
       locale: 'es',
       platformRole: 'none',
     }

@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  FolderKanban,
-  Gavel,
   Handshake,
   History,
   House,
@@ -33,12 +31,17 @@ const showTeam = computed(() => company.active !== null && company.active.role !
 const doors = useDoors()
 const showSlate = computed(() => doors.value.includes('slate') && company.active !== null)
 const showBoard = computed(() => showSlate.value && company.active?.role !== 'external')
-// P3 (P9 = A): the Greenlight page, for owners, admins and members (never externals).
-const showGreenlight = computed(() => showBoard.value)
-// Walk F4: a project's page and its edit page belong to Projects, whichever way the person came.
-// The routes are flat, so the router's own active class does not cover them.
+// CH-007 F4 (Pedram 2026-11-30): Board, Projects and Greenlight are one item, Slate, whose page has
+// the tabs Board | List | Greenlight (SlateTabs.vue). It opens the Board, or the List for an
+// external (who has no board, P2-01 P7 = A). A project's page and its edit page belong to it too
+// (walk F4); the routes are flat, so the router's own active class does not cover them.
 const route = useRoute()
-const inProjects = computed(() => route.path === '/projects' || route.path.startsWith('/projects/'))
+const slateHome = computed(() => (showBoard.value ? '/slate' : '/projects'))
+const inSlate = computed(() =>
+  ['/slate', '/projects', '/greenlight'].some(
+    (base) => route.path === base || route.path.startsWith(`${base}/`),
+  ),
+)
 // The platform admin console (P1-07, D2): only for platform admins; the API is 404 for others.
 const auth = useAuthStore()
 const showAdmin = computed(() => auth.user?.platformRole === 'admin')
@@ -63,15 +66,18 @@ const showSettings = computed(
           <span>{{ t('shell.nav.home') }}</span>
         </RouterLink>
       </li>
-      <li v-if="showBoard">
+      <li v-if="showSlate">
         <RouterLink
-          to="/slate"
+          :to="slateHome"
           class="nav__item"
-          active-class="nav__item--active"
-          data-test="nav-board"
+          :class="{ 'nav__item--active': inSlate }"
+          active-class=""
+          exact-active-class=""
+          :aria-current="inSlate ? 'page' : undefined"
+          data-test="nav-slate"
         >
           <PmIcon :icon="KanbanSquare" size="sm" />
-          <span>{{ t('shell.nav.board') }}</span>
+          <span>{{ t('shell.nav.slate') }}</span>
         </RouterLink>
       </li>
       <li v-if="showBoard">
@@ -83,31 +89,6 @@ const showSettings = computed(
         >
           <PmIcon :icon="Handshake" size="sm" />
           <span>{{ t('shell.nav.sales') }}</span>
-        </RouterLink>
-      </li>
-      <li v-if="showSlate">
-        <RouterLink
-          to="/projects"
-          class="nav__item"
-          :class="{ 'nav__item--active': inProjects }"
-          active-class=""
-          exact-active-class=""
-          :aria-current="inProjects ? 'page' : undefined"
-          data-test="nav-projects"
-        >
-          <PmIcon :icon="FolderKanban" size="sm" />
-          <span>{{ t('shell.nav.projects') }}</span>
-        </RouterLink>
-      </li>
-      <li v-if="showGreenlight">
-        <RouterLink
-          to="/greenlight"
-          class="nav__item"
-          active-class="nav__item--active"
-          data-test="nav-greenlight"
-        >
-          <PmIcon :icon="Gavel" size="sm" />
-          <span>{{ t('shell.nav.greenlight') }}</span>
         </RouterLink>
       </li>
       <li v-if="showTeam">

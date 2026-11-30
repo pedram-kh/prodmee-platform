@@ -205,7 +205,10 @@ async function seat(member: MemberResource, on: boolean): Promise<void> {
   const ok = on
     ? await run(() => v1GreenlightCommitteeStore({ userId: member.user.id }), [204])
     : await run(() => v1GreenlightCommitteeDestroy(member.user.id), [204])
-  if (ok)
+  if (!ok) return
+  if (member.user.id === auth.user?.id)
+    toast.show(t(on ? 'greenlight.committeeTeam.addedMe' : 'greenlight.committeeTeam.removedMe'))
+  else
     toast.show(
       t(on ? 'greenlight.committeeTeam.added' : 'greenlight.committeeTeam.removed', { name }),
     )
@@ -325,31 +328,50 @@ onMounted(async () => {
             {{ t('members.actions.enable') }}
           </PmButton>
         </template>
-        <!-- F3 stands: your own row keeps an empty actions cell (another owner or admin seats you). -->
-        <template v-if="managesCommittee && m.user.id !== auth.user?.id">
+        <!--
+          CH-007 F8 (Pedram 2026-11-30): an owner or admin may seat or unseat themself; the rest of
+          F3 stands (no role or disable control on your own row). C2 is the API's (409).
+        -->
+        <template v-if="managesCommittee">
           <PmButton
             v-if="seated.has(m.user.id)"
             size="sm"
             variant="ghost"
             class="members__committee"
-            :aria-label="t('greenlight.committeeTeam.removeOf', { name: m.user.name })"
+            :aria-label="
+              m.user.id === auth.user?.id
+                ? t('greenlight.committeeTeam.removeMe')
+                : t('greenlight.committeeTeam.removeOf', { name: m.user.name })
+            "
             :disabled="busy"
             data-test="committee-remove"
             @click="seat(m, false)"
           >
-            {{ t('greenlight.committeeTeam.remove') }}
+            {{
+              m.user.id === auth.user?.id
+                ? t('greenlight.committeeTeam.removeMe')
+                : t('greenlight.committeeTeam.remove')
+            }}
           </PmButton>
           <PmButton
             v-else-if="seatable.has(m.user.id)"
             size="sm"
             variant="ghost"
             class="members__committee"
-            :aria-label="t('greenlight.committeeTeam.addOf', { name: m.user.name })"
+            :aria-label="
+              m.user.id === auth.user?.id
+                ? t('greenlight.committeeTeam.addMe')
+                : t('greenlight.committeeTeam.addOf', { name: m.user.name })
+            "
             :disabled="busy"
             data-test="committee-add"
             @click="seat(m, true)"
           >
-            {{ t('greenlight.committeeTeam.add') }}
+            {{
+              m.user.id === auth.user?.id
+                ? t('greenlight.committeeTeam.addMe')
+                : t('greenlight.committeeTeam.add')
+            }}
           </PmButton>
         </template>
       </template>

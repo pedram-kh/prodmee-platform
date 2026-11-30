@@ -22,9 +22,10 @@ use Illuminate\Support\Facades\Gate;
 final class OpenPageTool implements OpensPage, Tool
 {
     /** The pages Sícala may offer, by the web's route names. */
-    public const PAGES = ['project', 'slate-board', 'projects', 'sales', 'members', 'company-settings', 'company-activity', 'greenlight'];
+    public const PAGES = ['project', 'slate-board', 'projects', 'sales', 'members', 'company-settings', 'company-activity', 'greenlight', 'greenlight-pipeline'];
 
-    public const SECTIONS = ['budget', 'shortlist', 'prepro', 'production', 'post', 'delivery', 'distribution', 'documents', 'greenlight'];
+    /** CH-007 F6: Greenlight is no longer a project section; its pipeline is the page `greenlight-pipeline`. */
+    public const SECTIONS = ['budget', 'shortlist', 'prepro', 'production', 'post', 'delivery', 'distribution', 'documents'];
 
     public function __construct(private readonly SlateTools $slate, private readonly ProjectAccess $access) {}
 
@@ -36,7 +37,7 @@ final class OpenPageTool implements OpensPage, Tool
     public function description(): string
     {
         return 'Offer the person a button that opens a page of Prodmee: page is one of '.implode(', ', self::PAGES).'. For page "project" give projectId and optionally a section ('
-            .implode(', ', self::SECTIONS).'). The button opens nothing until the person presses it.';
+            .implode(', ', self::SECTIONS).'); for page "greenlight-pipeline" (a project\'s greenlight pipeline) give projectId. The button opens nothing until the person presses it.';
     }
 
     public function schema(): array
@@ -52,7 +53,7 @@ final class OpenPageTool implements OpensPage, Tool
     {
         return [
             'page' => ['required', 'string', 'in:'.implode(',', self::PAGES)],
-            'projectId' => ['required_if:page,project', 'nullable', 'string', 'max:36'],
+            'projectId' => ['required_if:page,project,greenlight-pipeline', 'nullable', 'string', 'max:36'],
             'section' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', self::SECTIONS)],
         ];
     }
@@ -86,6 +87,15 @@ final class OpenPageTool implements OpensPage, Tool
     {
         $page = is_string($arguments['page'] ?? null) ? $arguments['page'] : '';
         $locale = $this->slate->locale($context);
+        if ($page === 'greenlight-pipeline') {
+            // CH-007 F6: a project's pipeline page, offered to its own company's people (P4 = A).
+            $project = $this->slate->project($arguments['projectId'] ?? null, $context) ?? throw new ToolFailed('not_found');
+            if ($this->access->audience($project) !== ProjectAccess::INTERNAL) {
+                throw new ToolFailed('forbidden');
+            }
+
+            return ['route' => 'greenlight-pipeline', 'params' => ['projectId' => $project->id], 'label' => $project->title.' · '.__('slate.sections.greenlight', [], $locale)];
+        }
         if ($page !== 'project') {
             // An external has no board, Sales or team: their own pages refuse them; they are not offered.
             if ($context->role === 'external' && $page !== 'projects') {
@@ -125,8 +135,6 @@ final class OpenPageTool implements OpensPage, Tool
             'shortlist' => ProjectAccess::seesShortlist($audience),
             'distribution' => ProjectAccess::seesDistribution($audience),
             'post', 'delivery' => ProjectAccess::seesVideo($audience),
-            // P3: the project's Greenlight tab, for its own company's people only (P4 = A).
-            'greenlight' => $audience === ProjectAccess::INTERNAL,
             default => true,
         };
     }

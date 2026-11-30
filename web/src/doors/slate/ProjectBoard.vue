@@ -16,14 +16,55 @@ import { useSlateLabels } from './labels'
  *   drops, Escape cancels; every step is announced (`announce`);
  * - the card's ⋯ menu (every device; the only one on a phone).
  * On a phone the columns scroll sideways and snap; the stage strip jumps to a column (P11 = A).
+ *
+ * CH-007 F2 (Pedram 2026-11-30; prototype L1351 "Archived / dropped", the ninth column): the last
+ * column is Archived, collapsed by default to its count; expanding it loads its cards (the page
+ * does, `toggleArchived`). A card dropped in asks first and is archived (`archive`); an archived
+ * card dropped on a stage is restored there (`restore`). The keyboard and the ⋯ menu offer the
+ * same, by the same rule: only a card whose `canArchive` is true (the API's archive and restore
+ * rules: owners and admins of its company). Archived is never a stage: it is not in `stages`.
  */
-const props = defineProps<{ projects: ProjectResource[]; stages: string[]; canMove: boolean }>()
+export interface ArchivedColumn {
+  count: number
+  open: boolean
+  loading: boolean
+  cards: ProjectResource[]
+}
+const ARCHIVED = 'archived'
+const props = defineProps<{
+  projects: ProjectResource[]
+  stages: string[]
+  canMove: boolean
+  archived?: ArchivedColumn
+}>()
 // P2-02 half 2: a project shared read-only is not moved here (D8; P11: edit moves the stage).
 const movable = (project: ProjectResource) => props.canMove && project.audience !== 'partner_read'
 const emit = defineEmits<{
   move: [project: ProjectResource, stage: string]
   announce: [message: string]
+  archive: [project: ProjectResource]
+  restore: [project: ProjectResource, stage: string]
+  toggleArchived: []
 }>()
+const isArchived = (project: ProjectResource) => project.archivedAt !== null
+// Where a card may go: a live card to another stage, or Archived when it may be archived; an
+// archived card back onto any stage, when it may be restored.
+function targetsOf(project: ProjectResource): string[] {
+  if (isArchived(project)) return project.canArchive ? props.stages : []
+  return props.archived && project.canArchive ? [...props.stages, ARCHIVED] : props.stages
+}
+const draggable = (project: ProjectResource) =>
+  movable(project) && (!isArchived(project) || project.canArchive)
+const fromOf = (project: ProjectResource) => (isArchived(project) ? ARCHIVED : project.stage)
+function place(project: ProjectResource, target: string): void {
+  if (target === fromOf(project)) return
+  if (target === ARCHIVED) emit('archive', project)
+  else if (isArchived(project)) emit('restore', project, target)
+  else emit('move', project, target)
+}
+const allCards = () => [...props.projects, ...(props.archived?.cards ?? [])]
+const stageLabel = (code: string) =>
+  code === ARCHIVED ? t('slate.board.archived.title') : labels.stage(code)
 const { t } = useI18n()
 const labels = useSlateLabels()
 const isPhone = useIsPhone()
@@ -50,23 +91,26 @@ const dragging = ref<string | null>(null)
 const over = ref<string | null>(null)
 
 function dragStart(project: ProjectResource, event: DragEvent): void {
-  if (!movable(project) || isPhone.value) return
+  if (!draggable(project) || isPhone.value) return
   dragging.value = project.id
   event.dataTransfer?.setData('text/plain', project.id)
   if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
 }
 function dragOver(stage: string, event: DragEvent): void {
   if (!dragging.value) return
+  const project = allCards().find((p) => p.id === dragging.value)
+  // Not a drop target for this card (Archived without the right, or its own place).
+  if (!project || !targetsOf(project).includes(stage)) return
   event.preventDefault()
   if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
   over.value = stage
 }
 function drop(stage: string, event: DragEvent): void {
   event.preventDefault()
-  const project = props.projects.find((p) => p.id === dragging.value)
+  const project = allCards().find((p) => p.id === dragging.value)
   dragging.value = null
   over.value = null
-  if (project && project.stage !== stage) emit('move', project, stage)
+  if (project && targetsOf(project).includes(stage)) place(project, stage)
 }
 function dragEnd(): void {
   dragging.value = null
@@ -83,7 +127,7 @@ function focusIn(project: ProjectResource): void {
   pressed.value = null
 }
 function hintFor(project: ProjectResource): string | undefined {
-  if (!movable(project) || focused.value !== project.id) return undefined
+  if (!draggable(project) || focused.value !== project.id) return undefined
   return picked.value?.id === project.id ? t('slate.board.hint.picked') : t('slate.board.hint.idle')
 }
 
@@ -94,29 +138,31 @@ function focusCard(id: string): void {
 }
 
 function keydown(project: ProjectResource, event: KeyboardEvent): void {
-  if (!movable(project)) return
+  if (!draggable(project)) return
   const p = picked.value
   if (!p || p.id !== project.id) {
     if (event.key === ' ') {
       event.preventDefault()
-      picked.value = { id: project.id, from: project.stage, target: project.stage }
+      const from = fromOf(project)
+      picked.value = { id: project.id, from, target: from }
       emit(
         'announce',
-        t('slate.board.a11y.pickedUp', {
-          title: project.title,
-          stage: labels.stage(project.stage),
-        }),
+        t('slate.board.a11y.pickedUp', { title: project.title, stage: stageLabel(from) }),
       )
     }
     return
   }
-  const index = props.stages.indexOf(p.target)
+  // The columns in order, Archived last: the card's own place and where it may go.
+  const order = [...props.stages, ...(props.archived ? [ARCHIVED] : [])].filter(
+    (c) => c === p.from || targetsOf(project).includes(c),
+  )
+  const index = order.indexOf(p.target)
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     event.preventDefault()
-    const next = props.stages[index + (event.key === 'ArrowRight' ? 1 : -1)]
+    const next = order[index + (event.key === 'ArrowRight' ? 1 : -1)]
     if (next) {
       p.target = next
-      emit('announce', t('slate.board.a11y.over', { stage: labels.stage(next) }))
+      emit('announce', t('slate.board.a11y.over', { stage: stageLabel(next) }))
     }
   } else if (event.key === ' ' || event.key === 'Enter') {
     event.preventDefault()
@@ -124,8 +170,8 @@ function keydown(project: ProjectResource, event: KeyboardEvent): void {
     if (p.target === p.from) {
       emit('announce', t('slate.board.a11y.cancelled', { title: project.title }))
     } else {
-      emit('move', project, p.target)
-      focusCard(project.id)
+      place(project, p.target)
+      if (p.target !== ARCHIVED && !isArchived(project)) focusCard(project.id)
     }
   } else if (event.key === 'Escape' || event.key === 'Tab') {
     if (event.key === 'Escape') event.preventDefault()
@@ -135,8 +181,8 @@ function keydown(project: ProjectResource, event: KeyboardEvent): void {
 }
 
 function menuMove(project: ProjectResource, stage: string): void {
-  emit('move', project, stage)
-  focusCard(project.id)
+  place(project, stage)
+  if (stage !== ARCHIVED && !isArchived(project)) focusCard(project.id)
 }
 
 // --- Phone: jump to a column ----------------------------------------------------------------------
@@ -167,6 +213,16 @@ function jump(stage: string): void {
       >
         <span class="dot" :class="`dot--${col.stage}`" aria-hidden="true" />
         {{ labels.stage(col.stage) }} · {{ col.cards.length }}
+      </button>
+      <button
+        v-if="archived"
+        type="button"
+        class="strip__item"
+        data-test="strip-archived"
+        @click="jump(ARCHIVED)"
+      >
+        <span class="dot dot--archived" aria-hidden="true" />
+        {{ t('slate.board.archived.title') }} · {{ archived.count }}
       </button>
     </nav>
     <!-- P2-02 half 2 (found by the co-production e2e): an empty board still scrolls sideways, so it
@@ -207,9 +263,9 @@ function jump(stage: string): void {
             >
               <ProjectCard
                 :project="project"
-                :stages="stages"
+                :stages="targetsOf(project)"
                 :can-move="movable(project)"
-                :draggable="movable(project) && !isPhone"
+                :draggable="draggable(project) && !isPhone"
                 :picked="picked?.id === project.id"
                 :hint="hintFor(project)"
                 @move="menuMove(project, $event)"
@@ -225,6 +281,76 @@ function jump(stage: string): void {
           <p v-if="col.cards.length === 0" class="col__empty">
             {{ t('slate.board.emptyColumn') }}
           </p>
+        </div>
+      </section>
+      <section
+        v-if="archived"
+        class="col col--archived"
+        :class="{
+          'col--collapsed': !archived.open,
+          'col--target': over === ARCHIVED || (picked && picked.target === ARCHIVED),
+        }"
+        :data-column="ARCHIVED"
+        data-test="column-archived"
+        aria-labelledby="col-archived"
+        @dragover="dragOver(ARCHIVED, $event)"
+        @dragleave="over === ARCHIVED && (over = null)"
+        @drop="drop(ARCHIVED, $event)"
+      >
+        <header class="col__head">
+          <span class="col__pill col__pill--archived">
+            <span class="dot dot--archived" aria-hidden="true" />
+            <h2 id="col-archived" class="col__title">{{ t('slate.board.archived.title') }}</h2>
+          </span>
+          <span class="col__count" data-test="count-archived">{{ archived.count }}</span>
+        </header>
+        <button
+          type="button"
+          class="col__toggle"
+          :aria-expanded="archived.open"
+          aria-controls="col-archived-body"
+          data-test="archived-toggle"
+          @click="emit('toggleArchived')"
+        >
+          {{
+            archived.open ? t('slate.board.archived.collapse') : t('slate.board.archived.expand')
+          }}
+        </button>
+        <div
+          v-if="archived.open"
+          id="col-archived-body"
+          class="col__body"
+          data-test="column-body-archived"
+        >
+          <p v-if="archived.loading" class="col__empty">{{ t('slate.board.archived.loading') }}</p>
+          <template v-else>
+            <ul class="col__cards">
+              <li
+                v-for="project in archived.cards"
+                :key="project.id"
+                :class="{ dragging: dragging === project.id }"
+              >
+                <ProjectCard
+                  :project="project"
+                  :stages="targetsOf(project)"
+                  :can-move="draggable(project)"
+                  :draggable="draggable(project) && !isPhone"
+                  :picked="picked?.id === project.id"
+                  :hint="hintFor(project)"
+                  @move="menuMove(project, $event)"
+                  @dragstart="dragStart(project, $event)"
+                  @dragend="dragEnd"
+                  @keydown="keydown(project, $event)"
+                  @focus="focusIn(project)"
+                  @pointerdown="pressed = project.id"
+                  @blur="focused === project.id && (focused = null)"
+                />
+              </li>
+            </ul>
+            <p v-if="archived.cards.length === 0" class="col__empty">
+              {{ t('slate.board.emptyColumn') }}
+            </p>
+          </template>
         </div>
       </section>
     </div>
@@ -331,6 +457,34 @@ function jump(stage: string): void {
   background: var(--stage-delivered-tint);
   color: var(--stage-delivered-text);
 }
+.col__pill--archived {
+  background: var(--status-neutral-glow);
+  color: var(--status-neutral);
+}
+/* CH-007 F2: collapsed, Archived is a narrow column (still a drop target for its full height). */
+.col--collapsed {
+  flex: 0 0 var(--board-col-collapsed-w);
+  min-width: var(--board-col-collapsed-w);
+}
+.col__toggle {
+  align-self: flex-start;
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.col__toggle:hover {
+  border-color: var(--border2);
+  color: var(--text);
+}
+.col__toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
 .col__count {
   flex: none;
   color: var(--text2);
@@ -401,6 +555,9 @@ function jump(stage: string): void {
 }
 .dot--delivered {
   background: var(--stage-delivered);
+}
+.dot--archived {
+  background: var(--status-neutral);
 }
 .strip {
   display: flex;

@@ -99,7 +99,7 @@ final class Profiles
             $count = $credits[$profile->id] ?? 0;
             $cards[$userId] = new ProfileCard(
                 $userId,
-                $profile->display_name,
+                PersonName::pick($profile->display_name, $name),
                 $profile->headline,
                 is_string($role) ? $role : null,
                 self::locationsOf($locations->get($profile->id)),

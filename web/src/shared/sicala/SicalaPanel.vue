@@ -62,8 +62,7 @@ const SECTION_TAB: Record<string, string> = {
   delivery: 'delivery',
   distribution: 'distribution',
   documents: 'documents',
-  // P3: the project page's Greenlight tab.
-  greenlight: 'greenlight',
+  // CH-007 F6: no Greenlight tab; Sícala offers the page `greenlight-pipeline` instead.
 }
 /** The element once it is on the page (the project loads first), or null after a few seconds. */
 async function appears(selector: string, ms = 5000): Promise<HTMLElement | null> {
@@ -105,9 +104,9 @@ const isPhone = useIsPhone()
 const draft = ref('')
 
 /*
- * Beside the page (P1-07, P13 = B; C4): on desktop the panel is not modal. The page beside it stays
- * usable (no focus trap, nothing hidden from assistive technology, and the shell narrows the page
- * so nothing sits under the panel). Clicking the page does not close it; Escape and ✕ do. Opening
+ * Over the page (CH-007 F9, replacing P1-07 P13 = B; C4 stands): on desktop the panel is not modal
+ * and floats over the page with the overlay shadow; the page keeps its full width and stays usable
+ * (no focus trap, nothing hidden from assistive technology). Clicking the page does not close it; Escape and ✕ do. Opening
  * moves focus to the message field; closing returns it to the orb. On phones it fills the screen
  * and is modal.
  */
@@ -542,10 +541,12 @@ async function remove(id: string): Promise<void> {
           class="sicala-panel__notice"
           data-test="sicala-cost-note"
           >{{
-            t('sicala.cost.note', {
-              first: usd(sicala.costNote.first, locale),
-              cached: usd(sicala.costNote.cached, locale),
-            })
+            'percent' in sicala.costNote
+              ? t('sicala.cost.percentNote', { percent: sicala.costNote.percent })
+              : t('sicala.cost.note', {
+                  first: usd(sicala.costNote.first, locale),
+                  cached: usd(sicala.costNote.cached, locale),
+                })
           }}</PmNotice
         >
 

@@ -401,18 +401,21 @@ export function totp(secret: string, stepOffset = 0): string {
 }
 
 /**
- * The Sícala panel beside the page (P1-07, P13 = B): not modal, the page beside it not covered and
- * still usable (desktop). On phones the panel is a full-screen overlay (expectOverlay).
+ * The Sícala panel over the page (CH-007 F9, replacing P1-07 P13 = B): not modal, floating over the
+ * page with the overlay shadow; the page keeps its full width (it does not narrow) and stays usable
+ * (desktop). On phones the panel is a full-screen overlay (expectOverlay).
  */
-export async function expectBeside(page: Page, panel: Locator, main: Locator): Promise<void> {
+export async function expectFloating(page: Page, panel: Locator, main: Locator): Promise<void> {
   await expect(panel).toBeVisible()
   expect(await panel.getAttribute('aria-modal')).not.toBe('true')
   const p = (await panel.boundingBox())!
   const m = (await main.boundingBox())!
-  expect(m.x + m.width <= p.x + 1, 'the page ends where the panel begins').toBe(true)
+  expect(m.x + m.width > p.x + p.width / 2, 'the page runs on under the panel').toBe(true)
+  const shadow = await panel.evaluate((el) => getComputedStyle(el).boxShadow)
+  expect(shadow, 'the panel carries the overlay shadow').not.toBe('none')
   // Nothing outside the panel is hidden from assistive technology or made inert.
   const hidden = await main.evaluate((el) => el.closest('[aria-hidden="true"], [inert]') !== null)
-  expect(hidden, 'the page beside the panel is still usable').toBe(false)
+  expect(hidden, 'the page under the panel is still usable').toBe(false)
 }
 
 /**

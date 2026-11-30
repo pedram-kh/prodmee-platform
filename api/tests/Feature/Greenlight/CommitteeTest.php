@@ -124,3 +124,39 @@ test('C2, every way but one: with no open committee vote, or another member coun
     DB::update("update greenlights set stage = 'ready' where id = ?", [$open]);
     deleteJson("/api/v1/greenlight/committee/{$leo->id}", [], actingInCompany($admin, $company))->assertNoContent();
 });
+
+/*
+| CH-007 F8 (Pedram 2026-11-30): an owner or admin adds themself to, and removes themself from, the
+| committee. Nothing seats anyone automatically (the inventory: the only seat is ManageCommittee's).
+*/
+test('an owner or admin seats and unseats themself; nobody is told (you did it), the log names you', function (string $role) {
+    $company = makeCompany();
+    $me = memberOf($company, $role, ['name' => 'Olga']);
+
+    expect(array_column((array) getJson('/api/v1/greenlight/committee', actingInCompany($me, $company))->json('data.candidates'), 'name'))->toBe(['Olga']);
+    postJson('/api/v1/greenlight/committee', ['userId' => $me->id], actingInCompany($me, $company))->assertNoContent();
+    expect(getJson('/api/v1/greenlight/committee', actingInCompany($me, $company))->json('data.members'))->toBe([['id' => $me->id, 'name' => 'Olga', 'counts' => true]])
+        ->and(Notification::query()->where('user_id', $me->id)->count())->toBe(0)
+        ->and(inCompany($company, fn () => CompanyActivity::query()->where('event', 'greenlight.committee_added')->sole()->only(['actor_id', 'subject_id'])))->toEqual(['actor_id' => $me->id, 'subject_id' => $me->id]);
+
+    deleteJson("/api/v1/greenlight/committee/{$me->id}", [], actingInCompany($me, $company))->assertNoContent();
+    expect(inCompany($company, fn () => CommitteeMember::query()->count()))->toBe(0);
+})->with(['owner', 'admin']);
+
+test('C2 holds for yourself: the last member who counts cannot remove themself while a committee vote is open', function () {
+    $company = makeCompany();
+    $me = memberOf($company, 'owner');
+    seat($company, $me);
+    DB::insert('insert into greenlights (id, company_id, project_id, stage, status, created_at, updated_at) values (?, ?, ?, ?, ?, now(), now())', [(string) Str::uuid7(), $company->id, makeProject($company)->id, 'committee', 'open']);
+
+    deleteJson("/api/v1/greenlight/committee/{$me->id}", [], actingInCompany($me, $company))->assertStatus(409)->assertJsonPath('error.code', 'greenlight_pool_empty');
+    expect(inCompany($company, fn () => CommitteeMember::query()->pluck('user_id')->all()))->toBe([$me->id]);
+});
+
+test('a member still cannot seat themself', function () {
+    $company = makeCompany();
+    $member = memberOf($company);
+
+    postJson('/api/v1/greenlight/committee', ['userId' => $member->id], actingInCompany($member, $company))->assertForbidden();
+    expect(inCompany($company, fn () => CommitteeMember::query()->count()))->toBe(0);
+});

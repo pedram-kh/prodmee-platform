@@ -25,7 +25,7 @@ final class CompaniesController extends Controller
     /**
      * Companies, newest first; `query` searches name and slug.
      *
-     * @response array{data: list<array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>}>, meta: array{nextCursor: string|null}}
+     * @response array{data: list<array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>}>, meta: array{nextCursor: string|null}}
      */
     public function index(AdminListRequest $request): JsonResponse
     {
@@ -37,7 +37,7 @@ final class CompaniesController extends Controller
     /**
      * One company: owners, members, this month's Sícala usage by model, and its flag values.
      *
-     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>, usage: array{month: string, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int, platformCostMicros: int}, byModel: list<array{model: string, calls: int, costMicros: int}>}, flags: list<array{flag: string, value: bool}>, storage: array{quotaBytes: int|null, defaultBytes: int}}}
+     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>, usage: array{month: string, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int, platformCostMicros: int}, byModel: list<array{model: string, calls: int, costMicros: int}>}, flags: list<array{flag: string, value: bool}>, storage: array{quotaBytes: int|null, defaultBytes: int}}}
      */
     public function show(string $company, PlatformUsage $usage, Flags $flags): JsonResponse
     {
@@ -94,7 +94,7 @@ final class CompaniesController extends Controller
     /**
      * Suspend a company: its members are refused on their next request; its owners are told. Needs a fresh second factor.
      *
-     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>}}
+     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>}}
      */
     public function suspend(Request $request, string $company): JsonResponse
     {
@@ -104,7 +104,7 @@ final class CompaniesController extends Controller
     /**
      * Reactivate a suspended company; its owners are told. Needs a fresh second factor.
      *
-     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, email: string}>}}
+     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>}}
      */
     public function reactivate(Request $request, string $company): JsonResponse
     {

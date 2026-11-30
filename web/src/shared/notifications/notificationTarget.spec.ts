@@ -64,10 +64,10 @@ describe('greenlight notification targets', () => {
   })
 
   it.each(projectTypes)(
-    '%s: the project tab for someone on the project, in its company',
+    '%s: the pipeline page for someone on the project too (CH-007 F6), in its company',
     async (type) => {
       vi.mocked(api.v1GreenlightShow).mockResolvedValue(pipelineAnswer(true))
-      expect(await notificationTarget(note(type))).toBe('/projects/p1?tab=greenlight')
+      expect(await notificationTarget(note(type))).toBe('/greenlight/p1')
       expect(api.v1GreenlightShow).toHaveBeenCalledWith('p1', { headers: { 'X-Company': ACME } })
       expect(useCompanyStore().activeId).toBe(ACME)
     },

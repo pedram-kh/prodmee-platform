@@ -50,6 +50,14 @@ test('the estimate first: pages, the cost, what is left of the cap; nothing star
     $fake = sicalaReady();
     $s = scannedOnProject();
 
+    // CH-007 F7: by default no amount, the share of this month's allowance only.
+    $hidden = getJson(transcriptionUrl($s), $s['h'])->assertOk();
+    expect($hidden->json('data'))->not->toHaveKeys(['micros', 'currency', 'remainingMicros'])
+        ->and($hidden->json('data.percentOfAllowance'))->toBeGreaterThanOrEqual(1)
+        ->and($hidden->json('data.reason'))->toBeNull();
+    showSicalaCosts($s['acme']);
+    app('auth')->forgetGuards();
+
     $r = getJson(transcriptionUrl($s), $s['h'])->assertOk();
     expect($r->json('data'))->toMatchArray(['pages' => 13, 'currency' => 'USD', 'remainingMicros' => 50_000_000, 'reason' => null, 'status' => null])
         ->and($r->json('data.micros'))->toBeGreaterThan(0)

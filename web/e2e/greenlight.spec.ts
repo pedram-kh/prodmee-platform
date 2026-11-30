@@ -17,7 +17,6 @@ import {
   expectAccessible,
   guard,
   openSidebar,
-  openTab,
   readRun,
   secondPerson,
   shot,
@@ -143,18 +142,34 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   const leoToken = await tokenFor(page.request, leo.email)
   const asLeo = as(page.request, leoToken, company)
 
-  // The Greenlight tab: last, no pill before it starts; the empty state with Start.
+  // CH-007 F6: the project page's Greenlight button shows the status as a pill-button to the
+  // pipeline page; checked on the project page, then back on the pipeline page.
+  const expectButtonStatus = async (word: string): Promise<void> => {
+    await page.goto(`/projects/${id}`)
+    const pill = page.getByTestId('project-greenlight')
+    await expect(pill.getByTestId('project-greenlight-status')).toHaveText(word)
+    await expect(pill).toHaveAttribute('href', `/greenlight/${id}`)
+    await pill.click()
+    await expect(page).toHaveURL(new RegExp(`/greenlight/${id}$`))
+    await expect(page.getByTestId('gl-pipeline')).toBeVisible()
+  }
+  // CH-007 F6: no Greenlight tab; "Start greenlight" in the project page's header tools. Nothing
+  // starts until it is pressed; then the pipeline opens on its own page.
   await page.goto(`/projects/${id}`)
-  const tab = page.getByTestId('tab-greenlight')
-  await expect(page.locator('[role="tab"]').last()).toHaveAttribute('data-test', 'tab-greenlight')
-  await expect(tab.getByTestId('tab-status-greenlight')).toHaveCount(0)
-  await openTab(page, 'greenlight')
-  await expect(page.getByTestId('gl-empty')).toBeVisible()
+  await expect(page.getByTestId('tab-overview')).toBeVisible()
+  await expect(page.getByTestId('tab-greenlight')).toHaveCount(0)
+  const start = page.getByTestId('project-greenlight-start')
+  await expect(start).toHaveText(L('Start greenlight', 'Iniciar luz verde'))
+  expect(
+    ((await api(page, 'GET', `/projects/${id}/greenlight`)).data as { data: { pipeline: unknown } })
+      .data.pipeline,
+  ).toBeNull()
   await expectAccessible(page)
-  await shot(page, info, 'p3-01-tab-empty')
-  await page.getByTestId('gl-start').click()
+  await shot(page, info, 'ch7-project-greenlight-start')
+  await start.click()
+  await expect(page).toHaveURL(new RegExp(`/greenlight/${id}$`))
   await expect(page.getByTestId('gl-step-submission')).toHaveAttribute('data-state', 'current')
-  await expect(tab.getByTestId('tab-status-greenlight')).toHaveText(L('In progress', 'En curso'))
+  await expectButtonStatus(L('In progress', 'En curso'))
 
   // The intake form: the six required fields (the production company is offered from the company).
   await page.getByTestId('gl-open-intake').click()
@@ -212,9 +227,7 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   ).toBe(200)
   await page.reload()
   await expect(page.getByTestId('gl-status')).toHaveText(L('Not approved', 'No aprobado'))
-  await expect(tab.getByTestId('tab-status-greenlight')).toHaveText(
-    L('Not approved', 'No aprobado'),
-  )
+  await expectButtonStatus(L('Not approved', 'No aprobado'))
   await expect(page.getByTestId('gl-step-gutcheck')).toHaveAttribute('data-state', 'passed')
   await expect(page.getByTestId('gl-passed-here')).toContainText(
     L('Not approved here · 0–1', 'No aprobado aquí · 0–1'),
@@ -280,8 +293,11 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   const herChecks = guard(hers)
   await hers.goto('/')
   await openSidebar(hers)
-  await hers.getByTestId('nav-greenlight').click()
+  // CH-007 F4: Slate, then its Greenlight tab.
+  await hers.getByTestId('nav-slate').click()
+  await hers.getByTestId('slate-tab-greenlight').click()
   await expect(hers).toHaveURL(/\/greenlight$/)
+  await expect(hers.getByTestId('slate-tab-greenlight')).toHaveAttribute('aria-current', 'page')
   const row = hers.getByTestId(`gl-row-${id}`)
   await expect(row.getByTestId('gl-row-waiting')).toHaveText(
     L('Waiting for your vote', 'Espera tu voto'),
@@ -392,7 +408,7 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   ).toBe(200)
   await page.reload()
   await expect(page.getByTestId('gl-greenlit')).toHaveText(L('Greenlit · 2–1', 'Luz verde · 2–1'))
-  await expect(tab.getByTestId('tab-status-greenlight')).toHaveText(L('Greenlit', 'Luz verde'))
+  await expectButtonStatus(L('Greenlit', 'Luz verde'))
   await expect(page.getByTestId('gl-log-final')).toBeVisible()
   await expect(page.getByTestId('gl-reopen')).toBeVisible()
   await expectAccessible(page)
@@ -425,9 +441,13 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   await his.goto(`/projects/${id}`)
   await expect(his.getByTestId('tab-overview')).toBeVisible()
   await expect(his.getByTestId('tab-greenlight')).toHaveCount(0)
+  await expect(his.getByTestId('project-greenlight')).toHaveCount(0)
   await openSidebar(his)
-  await expect(his.getByTestId('nav-projects')).toBeVisible()
-  await expect(his.getByTestId('nav-greenlight')).toHaveCount(0)
+  // CH-007 F4: an external's Slate opens the List; no Greenlight tab for them.
+  await expect(his.getByTestId('nav-slate')).toHaveAttribute('href', '/projects')
+  await his.getByTestId('nav-slate').click()
+  await expect(his.getByTestId('slate-tab-list')).toHaveAttribute('aria-current', 'page')
+  await expect(his.getByTestId('slate-tab-greenlight')).toHaveCount(0)
   expect(await as(page.request, gusToken, company)('GET', `/projects/${id}/greenlight`)).toBe(404)
   await hisChecks.assertClean()
   await miaContext.close()

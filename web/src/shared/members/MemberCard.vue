@@ -14,7 +14,8 @@ import { displayName } from '@/shared/profile/displayNames'
 const props = defineProps<{ member: MemberResource }>()
 const { t, locale } = useI18n()
 
-const name = computed(() => props.member.profile?.displayName ?? props.member.user.name)
+// CH-007 F5: the server sends the name shown for the person (one rule, PersonName); not composed here.
+const name = computed(() => props.member.user.name)
 const meta = computed(() => {
   const p = props.member.profile
   if (!p) return ''

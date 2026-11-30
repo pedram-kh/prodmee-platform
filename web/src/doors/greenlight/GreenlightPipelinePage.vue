@@ -11,8 +11,9 @@ import GreenlightPipeline from './GreenlightPipeline.vue'
 import type { PipelineAnswer } from './types'
 
 /*
- * P3 (P4 = A, C1): a project's pipeline on its own page, for the approvers and committee members
- * who are not on the project (its project page is a 404 for them). The header shows the project's
+ * P3 (P4 = A, C1): a project's pipeline on its own page. CH-007 F6: the one pipeline page, for
+ * everyone who may view it (the project page's Greenlight button opens it; approvers and committee
+ * members not on the project come here too: its project page is a 404 for them). The header shows the project's
  * title, format and genre, nothing else of it. Those who may open the project get a link to it.
  */
 const route = useRoute()
@@ -47,7 +48,7 @@ watch(
         <PmButton
           v-if="answer?.can.openProject"
           :icon="ArrowUpRight"
-          :to="{ name: 'project', params: { projectId }, query: { tab: 'greenlight' } }"
+          :to="{ name: 'project', params: { projectId } }"
           data-test="gl-page-open-project"
           >{{ t('greenlight.page.openProject') }}</PmButton
         >

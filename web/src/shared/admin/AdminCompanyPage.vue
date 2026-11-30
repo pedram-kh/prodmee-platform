@@ -26,7 +26,7 @@ import { useConfirm } from '@/shared/design-system/confirm'
 import { fullDate } from '@/shared/time'
 import AdminGate from './AdminGate.vue'
 import { useAdminReady, useAdminStore } from './adminStore'
-import { MODEL_LABELS, count, money } from './format'
+import { MODEL_LABELS, count, money, bothNames } from './format'
 
 /*
  * One company in the console (P1-07, D3, D4): about it, never into it. Its owners and member count,
@@ -147,7 +147,7 @@ async function switchFlag(flag: string, value: boolean): Promise<void> {
             <dt>{{ t('admin.companies.owners') }}</dt>
             <dd>
               <span v-for="o in company.owners" :key="o.id" class="admin-owner"
-                >{{ o.name }} · {{ o.email }}</span
+                >{{ bothNames(o.name, o.displayName, t) }} · {{ o.email }}</span
               >
             </dd>
           </div>

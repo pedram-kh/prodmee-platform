@@ -16,6 +16,7 @@ const ana = {
   id: 'u1',
   email: 'ana@example.test',
   name: 'Ana',
+  accountName: 'Ana',
   locale: 'en' as const,
   platformRole: 'none' as const,
 }

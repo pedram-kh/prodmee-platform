@@ -126,7 +126,7 @@ test('Sícala and the person are told why a scanned or protected PDF was not rea
     $stream = (string) Pest\Laravel\postJson("/api/v1/company/sicala/conversations/{$conversation}/messages", ['text' => 'Read both', 'projectId' => $project->id, 'documentIds' => [$docs['scan.pdf'], $docs['locked.pdf']]], $h)->assertOk()->streamedContent();
 
     expect($stream)->toContain('"name":"scan.pdf","reason":"scanned"')->toContain('"name":"locked.pdf","reason":"protected"')
-        ->and(chatTexts($fake))->toContain('[Document not sent this turn: scan.pdf — a scanned PDF with no text layer; not read yet. It can be transcribed by AI on the project\'s documents (the person sees the cost first).]')
+        ->and(chatTexts($fake))->toContain('[Document not sent this turn: scan.pdf — a scanned PDF with no text layer; not read yet. It can be transcribed by AI on the project\'s documents (the person sees an estimate first).]')
         ->and(chatTexts($fake))->toContain('[Document not sent this turn: locked.pdf — a password-protected PDF; not read.]');
 });
 
@@ -176,6 +176,16 @@ test('the panel\'s estimate route: the person\'s documents only, the not-read on
     $r = Pest\Laravel\postJson('/api/v1/company/sicala/documents/estimate', ['projectId' => $project->id, 'documentIds' => [$docs['long.pdf'], $docs['scan.pdf']]], $h)->assertOk();
     expect($r->json('data.large'))->toBeTrue()->and($r->json('data.pages'))->toBe(40)
         ->and($r->json('data.notRead'))->toBe([['id' => $docs['scan.pdf'], 'name' => 'scan.pdf', 'reason' => 'scanned']]);
+    // CH-007 F7: by default no amount, the share of this month's allowance instead; shown on the flag.
+    expect($r->json('data'))->not->toHaveKeys(['firstMicros', 'cachedMicros', 'currency'])
+        ->and($r->json('data.percentOfAllowance'))->toBeGreaterThanOrEqual(1);
+    showSicalaCosts($acme);
+    app('auth')->forgetGuards();
+    $shown = Pest\Laravel\postJson('/api/v1/company/sicala/documents/estimate', ['projectId' => $project->id, 'documentIds' => [$docs['long.pdf']]], $h)->assertOk();
+    expect($shown->json('data.firstMicros'))->toBeGreaterThan(0)->and($shown->json('data.currency'))->toBe('USD');
+    // The auto-fill estimate of the same project: the same rule (it carries the amounts now).
+    app('auth')->forgetGuards();
+    expect(Pest\Laravel\getJson("/api/v1/projects/{$project->id}/autofill/estimate", $h)->assertOk()->json('data'))->toHaveKeys(['firstMicros', 'percentOfAllowance']);
 
     // Another company's document: refused as the attach is (422).
     $other = makeCompany();

@@ -64,6 +64,8 @@ test('the company key: owners only, write-only, last four shown, recorded withou
 test('the usage summary by month, person, feature and model matches the usage rows; members cannot see it', function () {
     artisan('sicala:prices');
     $company = makeCompany();
+    // CH-007 F7: the amounts, for a company a platform admin shows them to (SicalaCostsHiddenTest: the default).
+    showSicalaCosts($company);
     $owner = memberOf($company, 'owner', ['name' => 'Olga Owner']);
     $member = memberOf($company, 'member', ['name' => 'Mario Member']);
     $row = fn (User $u, string $feature, int $cost, string $source = 'platform', string $model = 'claude-sonnet-5-5') => inCompany($company, fn () => CompanyUsageEvent::query()->create([
@@ -89,8 +91,8 @@ test('the usage summary by month, person, feature and model matches the usage ro
         ->toBe([['sicala', 3], ['sicala_title', 1]])
         // By model (Pedram's walk, W9): calls, tokens and cost per model, most expensive first.
         ->and($report->json('data.byModel'))->toBe([
-            ['model' => 'claude-sonnet-5-5', 'calls' => 3, 'inputTokens' => 300, 'outputTokens' => 30, 'cacheReadTokens' => 3000, 'cacheWriteTokens' => 150, 'costMicros' => 15_000],
-            ['model' => 'claude-haiku-5-5', 'calls' => 1, 'inputTokens' => 100, 'outputTokens' => 10, 'cacheReadTokens' => 1000, 'cacheWriteTokens' => 50, 'costMicros' => 20],
+            ['model' => 'claude-sonnet-5-5', 'calls' => 3, 'inputTokens' => 300, 'outputTokens' => 30, 'cacheReadTokens' => 3000, 'cacheWriteTokens' => 150, 'costMicros' => 15_000, 'sharePercent' => 100],
+            ['model' => 'claude-haiku-5-5', 'calls' => 1, 'inputTokens' => 100, 'outputTokens' => 10, 'cacheReadTokens' => 1000, 'cacheWriteTokens' => 50, 'costMicros' => 20, 'sharePercent' => 0],
         ])
         ->and($report->json('data'))->not->toHaveKey('recent');
 

@@ -24,6 +24,7 @@ export function card(overrides: Partial<ProjectResource> = {}): ProjectResource 
     createdAt: '2026-11-15T10:00:00Z',
     updatedAt: '2026-11-15T10:00:00Z',
     archivedAt: null,
+    canArchive: true,
     greenlight: null,
     ...overrides,
   }

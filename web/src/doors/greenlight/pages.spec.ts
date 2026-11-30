@@ -98,7 +98,8 @@ describe('GreenlightListPage', () => {
     ])
     expect($$('[data-test="gl-row-open"]').map((a) => a.getAttribute('href'))).toEqual([
       '/greenlight/p1',
-      '/projects/p2?tab=greenlight',
+      // CH-007 F6: every row opens the one pipeline page, even for someone on the project.
+      '/greenlight/p2',
     ])
     expect($('[data-test="gl-row-p1"]')?.textContent).toContain('Film · Drama')
     expect($('[data-test="gl-row-p2"]')?.textContent).toContain('Gut-check and sign-off')
@@ -167,8 +168,9 @@ describe('GreenlightPipelinePage', () => {
     await r.push(`/greenlight/${PROJECT_ID}`)
     mountUi({ render: () => h(RouterView) }, { global: { plugins: [createAppI18n('en'), r] } })
     await flushPromises()
+    // CH-007 F6: the project page itself (it has no Greenlight tab any more).
     expect($('[data-test="gl-page-open-project"]')?.getAttribute('href')).toBe(
-      `/projects/${PROJECT_ID}?tab=greenlight`,
+      `/projects/${PROJECT_ID}`,
     )
   })
 

@@ -20,7 +20,7 @@ final class UsageReport
     public function __construct(private readonly Budget $budget, private readonly Accounts $accounts) {}
 
     /**
-     * @return array{month: string, capMicros: int, spentMicros: int, percent: int, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}, byPerson: list<array{userId: string|null, name: string|null, calls: int, costMicros: int}>, byFeature: list<array{feature: string, calls: int, costMicros: int}>, byModel: list<array{model: string, calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}>}
+     * @return array{month: string, capMicros: int, spentMicros: int, percent: int, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int}, byPerson: list<array{userId: string|null, name: string|null, calls: int, costMicros: int, sharePercent: int}>, byFeature: list<array{feature: string, calls: int, costMicros: int, sharePercent: int}>, byModel: list<array{model: string, calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int, sharePercent: int}>}
      */
     public function month(Scope $scope, Carbon $month): array
     {
@@ -69,6 +69,19 @@ final class UsageReport
         usort($byFeature, $sort);
         $byModel = array_values($byModel);
         usort($byModel, $sort);
+        // CH-007 F7: each row's share of the month's cost, in whole percent (shown when the amounts
+        // are not).
+        $total = $totals['costMicros'];
+        $share = fn (int $cost): int => $total > 0 ? (int) round($cost * 100 / $total) : 0;
+        foreach ($byPerson as $i => $row) {
+            $byPerson[$i]['sharePercent'] = $share($row['costMicros']);
+        }
+        foreach ($byFeature as $i => $row) {
+            $byFeature[$i]['sharePercent'] = $share($row['costMicros']);
+        }
+        foreach ($byModel as $i => $row) {
+            $byModel[$i]['sharePercent'] = $share($row['costMicros']);
+        }
 
         return [
             'month' => $start->format('Y-m'),

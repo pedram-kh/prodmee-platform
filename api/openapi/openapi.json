@@ -2832,6 +2832,9 @@
                                                                 "name": {
                                                                     "type": "string"
                                                                 },
+                                                                "displayName": {
+                                                                    "type": "string"
+                                                                },
                                                                 "email": {
                                                                     "type": "string"
                                                                 }
@@ -2839,6 +2842,7 @@
                                                             "required": [
                                                                 "id",
                                                                 "name",
+                                                                "displayName",
                                                                 "email"
                                                             ]
                                                         }
@@ -2990,6 +2994,9 @@
                                                             "name": {
                                                                 "type": "string"
                                                             },
+                                                            "displayName": {
+                                                                "type": "string"
+                                                            },
                                                             "email": {
                                                                 "type": "string"
                                                             }
@@ -2997,6 +3004,7 @@
                                                         "required": [
                                                             "id",
                                                             "name",
+                                                            "displayName",
                                                             "email"
                                                         ]
                                                     }
@@ -3195,6 +3203,9 @@
                                                             "name": {
                                                                 "type": "string"
                                                             },
+                                                            "displayName": {
+                                                                "type": "string"
+                                                            },
                                                             "email": {
                                                                 "type": "string"
                                                             }
@@ -3202,6 +3213,7 @@
                                                         "required": [
                                                             "id",
                                                             "name",
+                                                            "displayName",
                                                             "email"
                                                         ]
                                                     }
@@ -3288,6 +3300,9 @@
                                                             "name": {
                                                                 "type": "string"
                                                             },
+                                                            "displayName": {
+                                                                "type": "string"
+                                                            },
                                                             "email": {
                                                                 "type": "string"
                                                             }
@@ -3295,6 +3310,7 @@
                                                         "required": [
                                                             "id",
                                                             "name",
+                                                            "displayName",
                                                             "email"
                                                         ]
                                                     }
@@ -13688,6 +13704,12 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "actorDisplayName": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "subjectType": {
                                                         "type": [
                                                             "string",
@@ -13719,6 +13741,7 @@
                                                     "event",
                                                     "actorId",
                                                     "actorName",
+                                                    "actorDisplayName",
                                                     "subjectType",
                                                     "subjectId",
                                                     "subjectLabel",
@@ -21175,7 +21198,7 @@
         "/projects": {
             "get": {
                 "operationId": "v1.projects.index",
-                "summary": "The projects you can see: search, filters, sort, cursor pages (the board and the list).\nOwners and admins see every project; members and externals the ones they are on. Each card\nhas its first four people and their count",
+                "summary": "The projects you can see: search, filters, sort, cursor pages (the board and the list).\nOwners and admins see every project; members and externals the ones they are on. Each card\nhas its first four people and their count. `withTotal=1` adds `meta.total`, how many projects\nthe filters match (CH-007 F2: the Archived column's count)",
                 "tags": [
                     "Projects"
                 ],
@@ -21310,6 +21333,14 @@
                             "minimum": 1,
                             "maximum": 100
                         }
+                    },
+                    {
+                        "name": "withTotal",
+                        "in": "query",
+                        "description": "CH-007 F2: the number of projects the filters match, for the board's collapsed\nArchived column (its count only, before its cards are loaded).",
+                        "schema": {
+                            "type": "boolean"
+                        }
                     }
                 ],
                 "responses": {
@@ -21334,10 +21365,15 @@
                                                         "string",
                                                         "null"
                                                     ]
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "minimum": 0
                                                 }
                                             },
                                             "required": [
-                                                "nextCursor"
+                                                "nextCursor",
+                                                "total"
                                             ]
                                         }
                                     },
@@ -22016,7 +22052,7 @@
         "/projects/{project}/restore": {
             "post": {
                 "operationId": "v1.projects.restore",
-                "summary": "Restore an archived project to the stage it had (owners and admins)",
+                "summary": "Restore an archived project to the stage it had (owners and admins), or, with `stage`, onto\nthat stage (CH-007 F2: a card dragged out of the board's Archived column). One transaction:\nthe restore and the move are both kept or neither",
                 "tags": [
                     "Projects"
                 ],
@@ -22032,6 +22068,15 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RestoreProjectRequest"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "`ProjectDetailResource`",
@@ -22056,6 +22101,44 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "409": {
+                        "description": "The project is no longer at the stage the move started from",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "stage_conflict"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "403": {
                         "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
@@ -24503,8 +24586,6 @@
                                                 "configured",
                                                 "keySource",
                                                 "model",
-                                                "capMicros",
-                                                "spentMicros",
                                                 "percent",
                                                 "warning",
                                                 "reached",
@@ -24582,8 +24663,6 @@
                                                 "configured",
                                                 "keySource",
                                                 "model",
-                                                "capMicros",
-                                                "spentMicros",
                                                 "percent",
                                                 "warning",
                                                 "reached",
@@ -24816,8 +24895,7 @@
                                                         "inputTokens",
                                                         "outputTokens",
                                                         "cacheReadTokens",
-                                                        "cacheWriteTokens",
-                                                        "costMicros"
+                                                        "cacheWriteTokens"
                                                     ]
                                                 },
                                                 "byPerson": {
@@ -24842,13 +24920,16 @@
                                                             },
                                                             "costMicros": {
                                                                 "type": "integer"
+                                                            },
+                                                            "sharePercent": {
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
                                                             "userId",
                                                             "name",
                                                             "calls",
-                                                            "costMicros"
+                                                            "sharePercent"
                                                         ]
                                                     }
                                                 },
@@ -24865,12 +24946,15 @@
                                                             },
                                                             "costMicros": {
                                                                 "type": "integer"
+                                                            },
+                                                            "sharePercent": {
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
                                                             "feature",
                                                             "calls",
-                                                            "costMicros"
+                                                            "sharePercent"
                                                         ]
                                                     }
                                                 },
@@ -24899,6 +24983,9 @@
                                                             },
                                                             "costMicros": {
                                                                 "type": "integer"
+                                                            },
+                                                            "sharePercent": {
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
@@ -24908,15 +24995,13 @@
                                                             "outputTokens",
                                                             "cacheReadTokens",
                                                             "cacheWriteTokens",
-                                                            "costMicros"
+                                                            "sharePercent"
                                                         ]
                                                     }
                                                 }
                                             },
                                             "required": [
                                                 "month",
-                                                "capMicros",
-                                                "spentMicros",
                                                 "percent",
                                                 "totals",
                                                 "byPerson",
@@ -25030,8 +25115,7 @@
                                                     "name",
                                                     "keySource",
                                                     "inputTokens",
-                                                    "outputTokens",
-                                                    "costMicros"
+                                                    "outputTokens"
                                                 ]
                                             }
                                         },
@@ -25134,8 +25218,7 @@
                                                         "inputTokens",
                                                         "outputTokens",
                                                         "cacheReadTokens",
-                                                        "cacheWriteTokens",
-                                                        "costMicros"
+                                                        "cacheWriteTokens"
                                                     ]
                                                 },
                                                 "byPerson": {
@@ -25160,13 +25243,16 @@
                                                             },
                                                             "costMicros": {
                                                                 "type": "integer"
+                                                            },
+                                                            "sharePercent": {
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
                                                             "userId",
                                                             "name",
                                                             "calls",
-                                                            "costMicros"
+                                                            "sharePercent"
                                                         ]
                                                     }
                                                 },
@@ -25183,12 +25269,15 @@
                                                             },
                                                             "costMicros": {
                                                                 "type": "integer"
+                                                            },
+                                                            "sharePercent": {
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
                                                             "feature",
                                                             "calls",
-                                                            "costMicros"
+                                                            "sharePercent"
                                                         ]
                                                     }
                                                 },
@@ -25217,6 +25306,9 @@
                                                             },
                                                             "costMicros": {
                                                                 "type": "integer"
+                                                            },
+                                                            "sharePercent": {
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
@@ -25226,15 +25318,13 @@
                                                             "outputTokens",
                                                             "cacheReadTokens",
                                                             "cacheWriteTokens",
-                                                            "costMicros"
+                                                            "sharePercent"
                                                         ]
                                                     }
                                                 }
                                             },
                                             "required": [
                                                 "month",
-                                                "capMicros",
-                                                "spentMicros",
                                                 "percent",
                                                 "totals",
                                                 "byPerson",
@@ -25389,8 +25479,7 @@
                                                     "name",
                                                     "keySource",
                                                     "inputTokens",
-                                                    "outputTokens",
-                                                    "costMicros"
+                                                    "outputTokens"
                                                 ]
                                             }
                                         },
@@ -25676,6 +25765,12 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
+                                                    "displayName": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "email": {
                                                         "type": "string"
                                                     },
@@ -25695,6 +25790,7 @@
                                                 "required": [
                                                     "id",
                                                     "name",
+                                                    "displayName",
                                                     "email",
                                                     "status",
                                                     "platformAdmin",
@@ -25769,6 +25865,12 @@
                                                 "name": {
                                                     "type": "string"
                                                 },
+                                                "displayName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "email": {
                                                     "type": "string"
                                                 },
@@ -25819,6 +25921,7 @@
                                             "required": [
                                                 "id",
                                                 "name",
+                                                "displayName",
                                                 "email",
                                                 "status",
                                                 "platformAdmin",
@@ -25879,6 +25982,12 @@
                                                         "name": {
                                                             "type": "string"
                                                         },
+                                                        "displayName": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
                                                         "email": {
                                                             "type": "string"
                                                         },
@@ -25929,6 +26038,7 @@
                                                     "required": [
                                                         "id",
                                                         "name",
+                                                        "displayName",
                                                         "email",
                                                         "status",
                                                         "platformAdmin",
@@ -26039,6 +26149,12 @@
                                                 "name": {
                                                     "type": "string"
                                                 },
+                                                "displayName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "email": {
                                                     "type": "string"
                                                 },
@@ -26089,6 +26205,7 @@
                                             "required": [
                                                 "id",
                                                 "name",
+                                                "displayName",
                                                 "email",
                                                 "status",
                                                 "platformAdmin",
@@ -26278,6 +26395,9 @@
                                 "name": {
                                     "type": "string"
                                 },
+                                "displayName": {
+                                    "type": "string"
+                                },
                                 "email": {
                                     "type": "string"
                                 }
@@ -26285,6 +26405,7 @@
                             "required": [
                                 "id",
                                 "name",
+                                "displayName",
                                 "email"
                             ]
                         }
@@ -26349,6 +26470,12 @@
                     "currency": {
                         "type": "string"
                     },
+                    "percentOfAllowance": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "notRead": {
                         "type": "array",
                         "items": {
@@ -26376,9 +26503,7 @@
                     "large",
                     "pages",
                     "chars",
-                    "firstMicros",
-                    "cachedMicros",
-                    "currency",
+                    "percentOfAllowance",
                     "notRead"
                 ],
                 "title": "AutofillCostResource"
@@ -27140,7 +27265,8 @@
                         "type": [
                             "integer",
                             "null"
-                        ]
+                        ],
+                        "description": "CH-007 F7: the monthly budget is a money amount: left out while the company's S\u00edcala\ncosts are hidden (the flag sicala.show_costs, set only by a platform admin)."
                     },
                     "sicalaEnabled": {
                         "type": "boolean"
@@ -27154,7 +27280,6 @@
                     "myRole",
                     "logo",
                     "aiModel",
-                    "aiMonthlyCapUsd",
                     "sicalaEnabled"
                 ],
                 "title": "CompanyResource"
@@ -27483,6 +27608,12 @@
                     "currency": {
                         "type": "string"
                     },
+                    "percentOfAllowance": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "notRead": {
                         "type": "array",
                         "items": {
@@ -27510,9 +27641,7 @@
                     "large",
                     "pages",
                     "chars",
-                    "firstMicros",
-                    "cachedMicros",
-                    "currency",
+                    "percentOfAllowance",
                     "notRead"
                 ],
                 "title": "DocumentCostResource"
@@ -30348,6 +30477,10 @@
                             "null"
                         ]
                     },
+                    "canArchive": {
+                        "type": "boolean",
+                        "description": "CH-007 F2: whether this person may archive it (a live project) or restore it (an\narchived one), by the existing rules (ProjectPolicy): the board's Archived column\nlets a card be dragged in or out only when this is true. For a manager the check reads\nno rows (ProjectAccess::sees); for anyone else it stops at manages()."
+                    },
                     "greenlight": {
                         "type": [
                             "object",
@@ -30389,6 +30522,7 @@
                     "createdAt",
                     "updatedAt",
                     "archivedAt",
+                    "canArchive",
                     "greenlight"
                 ],
                 "title": "ProjectResource"
@@ -30878,6 +31012,30 @@
                     "email"
                 ],
                 "title": "RequestLoginCodeRequest"
+            },
+            "RestoreProjectRequest": {
+                "type": "object",
+                "description": "Restore an archived project (CH-007 F2): optionally onto another stage, the one its card was\ndropped on from the board's Archived column. Without `stage` it returns to the stage it had.",
+                "properties": {
+                    "stage": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "idea",
+                            "development",
+                            "packaging",
+                            "financing",
+                            "preproduction",
+                            "production",
+                            "postproduction",
+                            "delivered",
+                            null
+                        ]
+                    }
+                },
+                "title": "RestoreProjectRequest"
             },
             "SecondFactorCodeRequest": {
                 "type": "object",
@@ -31437,24 +31595,44 @@
                             "null"
                         ]
                     },
+                    "percentOfAllowance": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "reason": {
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "not_scanned",
+                            "not_readable",
+                            "too_many_pages",
+                            "running",
+                            "not_configured",
+                            "over_cap",
+                            null
                         ]
                     },
                     "status": {
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "running",
+                            "paused",
+                            "failed",
+                            "done",
+                            null
                         ]
                     }
                 },
                 "required": [
                     "pages",
-                    "micros",
-                    "currency",
-                    "remainingMicros",
+                    "percentOfAllowance",
                     "reason",
                     "status"
                 ],
@@ -31507,6 +31685,7 @@
                             "integer",
                             "null"
                         ],
+                        "description": "CH-007 F7: refused while the company's S\u00edcala costs are hidden (an amount it cannot see).",
                         "minimum": 0,
                         "maximum": 100000
                     },
@@ -32337,6 +32516,9 @@
                     "name": {
                         "type": "string"
                     },
+                    "accountName": {
+                        "type": "string"
+                    },
                     "locale": {
                         "type": "string",
                         "enum": [
@@ -32358,6 +32540,7 @@
                     "id",
                     "email",
                     "name",
+                    "accountName",
                     "locale",
                     "platformRole"
                 ],

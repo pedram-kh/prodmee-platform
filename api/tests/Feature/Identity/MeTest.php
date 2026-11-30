@@ -24,6 +24,7 @@ test('me returns the signed-in user', function () {
             'id' => $user->id,
             'email' => 'ana@example.test',
             'name' => 'Ana',
+            'accountName' => 'Ana',
             'locale' => 'en',
             'platformRole' => 'none',
         ]]);

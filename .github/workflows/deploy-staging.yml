@@ -188,6 +188,7 @@ jobs:
           SUBNETS: ${{ vars.STAGING_TASK_SUBNETS }}
           SG: ${{ vars.STAGING_TASK_SECURITY_GROUP }}
           SHA: ${{ inputs.sha }}
+          STORAGE: ${{ vars.STAGING_STORAGE_ORIGIN }}
         run: |
           set -euo pipefail
           fail() { echo "FAIL $1"; exit 1; }
@@ -199,6 +200,8 @@ jobs:
           jq -e '.data.fixedCode == true' <<< "$options" > /dev/null || fail "staging marker off"; pass "staging marker on"
           headers=$(curl -fsSI "$ORIGIN/") || fail "index"
           grep -qi '^content-security-policy:.*frame-ancestors .none.' <<< "$headers" || fail "CSP header"; pass "CSP header with frame-ancestors 'none'"
+          # TD-013 (CH-007): the header and the page's meta tag say the same (but frame-ancestors).
+          scripts/check-csp-parity.sh --origin "$ORIGIN" "$STORAGE" || fail "CSP header and meta tag differ"
           grep -qi '^strict-transport-security:' <<< "$headers" || fail "HSTS"; pass "HSTS"
           grep -qi '^x-robots-tag: noindex, nofollow' <<< "$headers" || fail "X-Robots-Tag"; pass "X-Robots-Tag noindex, nofollow"
           api_headers=$(curl -sS -o /dev/null -D - "$ORIGIN/api/v1/live") || fail "api headers"

@@ -5,7 +5,7 @@
 import {
   expect,
   expectAccessible,
-  expectBeside,
+  expectFloating,
   expectOverlay,
   guard,
   openSidebar,
@@ -26,8 +26,8 @@ test('sicala: read, propose, reject, confirm, history, usage', async ({ page }, 
   await expect(page.getByTestId('home-company')).toContainText('Acme Films')
   if (info.project.name === 'phone') await page.keyboard.press('Escape')
 
-  // The launcher opens the panel. Desktop (P1-07, P13 = B): beside the page, not modal, the page
-  // still usable; a click on the page keeps it open. Phones: a full-screen overlay above the page.
+  // The launcher opens the panel. Desktop (CH-007 F9): over the page, not modal, the page keeps its
+  // width and stays usable; a click on the page keeps it open. Phones: a full-screen overlay.
   const launcher = page.getByTestId('sicala-launcher')
   await expect(launcher).toBeVisible()
   await launcher.click()
@@ -35,7 +35,7 @@ test('sicala: read, propose, reject, confirm, history, usage', async ({ page }, 
   if (info.project.name === 'phone') {
     await expectOverlay(page, panel, { name: 'Sícala panel', covers: [page.locator('main')] })
   } else {
-    await expectBeside(page, panel, page.locator('main'))
+    await expectFloating(page, panel, page.locator('main'))
     await page.getByTestId('home-company').click()
     await expect(panel).toBeVisible()
     await expect(page.getByTestId('sicala-input')).toBeVisible()
@@ -94,6 +94,12 @@ test('sicala: read, propose, reject, confirm, history, usage', async ({ page }, 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sícala')
   await expect(page.getByTestId('sicala-calls')).not.toHaveText('0')
   await expect(page.getByTestId('sicala-key-state')).toBeVisible()
+  // CH-007 F7: the company's Sícala costs are hidden (the default): percentages, no money, no
+  // budget field.
+  await expect(page.getByTestId('sicala-budget')).toContainText('%')
+  await expect(page.getByTestId('sicala-allowance')).toContainText('%')
+  await expect(page.getByTestId('sicala-cap')).toHaveCount(0)
+  expect(await page.locator('main').innerText()).not.toMatch(/\$\s?\d|US\$|\d\s?\$/)
   await expectAccessible(page)
   await shot(page, info, '28-sicala-settings')
 

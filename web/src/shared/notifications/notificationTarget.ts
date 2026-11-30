@@ -56,8 +56,8 @@ async function greenlightTarget(n: NotificationResource): Promise<string> {
   const response = await v1GreenlightShow(projectId, { headers: { 'X-Company': companyId } })
   if (response.status !== 200) return '/notifications'
   if (company.activeId !== companyId) company.select(companyId)
-  const can = (response.data.data as { can?: { openProject?: boolean } }).can
-  return can?.openProject ? `/projects/${projectId}?tab=greenlight` : `/greenlight/${projectId}`
+  // CH-007 F6: the one pipeline page, for everyone who may view it (no project tab any more).
+  return `/greenlight/${projectId}`
 }
 
 /**

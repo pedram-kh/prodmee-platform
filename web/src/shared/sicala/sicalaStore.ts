@@ -357,7 +357,9 @@ export const useSicalaStore = defineStore('sicala', () => {
    * reading the attached documents costs on this message and on each next one. Asked again when
    * the attached documents change; a stale answer is dropped.
    */
-  const costNote = ref<{ first: number; cached: number } | null>(null)
+  // CH-007 F7: the amounts only when the company sees Sícala's costs; otherwise the share of this
+  // month's allowance the first message will use (null with the company's own key: no note).
+  const costNote = ref<{ first: number; cached: number } | { percent: number } | null>(null)
   let costAsked = 0
   watch(
     () => attached.value.map((d) => d.id).join(','),
@@ -371,10 +373,11 @@ export const useSicalaStore = defineStore('sicala', () => {
         documentIds: docs.map((d) => d.id),
       })
       if (asked !== costAsked || response.status !== 200 || !response.data.data.large) return
-      costNote.value = {
-        first: response.data.data.firstMicros,
-        cached: response.data.data.cachedMicros,
-      }
+      const { firstMicros, cachedMicros, percentOfAllowance } = response.data.data
+      if (firstMicros !== undefined && cachedMicros !== undefined)
+        costNote.value = { first: firstMicros, cached: cachedMicros }
+      else if (typeof percentOfAllowance === 'number')
+        costNote.value = { percent: percentOfAllowance }
     },
   )
 

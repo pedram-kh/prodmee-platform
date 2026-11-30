@@ -172,7 +172,7 @@ final class Attachments
             'too_large' => 'too large to read.',
             'unreadable' => 'its text could not be read.',
             'protected' => 'a password-protected PDF; not read.',
-            'scanned' => 'a scanned PDF with no text layer; not read yet. It can be transcribed by AI on the project\'s documents (the person sees the cost first).',
+            'scanned' => 'a scanned PDF with no text layer; not read yet. It can be transcribed by AI on the project\'s documents (the person sees an estimate first).',
             'no_access', 'removed' => 'a document the person can no longer open.',
             default => 'a kind of file Sícala cannot read.',
         };

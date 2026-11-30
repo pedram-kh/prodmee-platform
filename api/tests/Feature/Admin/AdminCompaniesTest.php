@@ -37,7 +37,7 @@ test('companies are listed newest first with their active member count and owner
     expect(array_column((array) $list->json('data'), 'name'))->toBe(['Nightjar Pictures', 'Acme Films']);
     $row = collect((array) $list->json('data'))->firstWhere('name', 'Acme Films');
     expect($row)->toMatchArray(['slug' => 'acme-films', 'status' => 'active', 'members' => 2])
-        ->and(data_get($row, 'owners'))->toBe([['id' => $ana->id, 'name' => 'Ana García', 'email' => 'ana@acme.test']]);
+        ->and(data_get($row, 'owners'))->toBe([['id' => $ana->id, 'name' => 'Ana García', 'displayName' => 'Ana García', 'email' => 'ana@acme.test']]);
 
     expect(array_column((array) getJson('/api/v1/admin/companies?query=night', $headers)->json('data'), 'name'))->toBe(['Nightjar Pictures'])
         ->and(array_column((array) getJson('/api/v1/admin/companies?query=ACME-f', $headers)->json('data'), 'name'))->toBe(['Acme Films'])
@@ -112,7 +112,8 @@ test('a company detail shows this month\'s usage by model and its flags, and not
 
     $detail = getJson("/api/v1/admin/companies/{$company->id}", $headers)->assertOk();
     expect($detail->json('data.usage.byModel'))->toBe([['model' => 'claude-sonnet-5-5', 'calls' => 1, 'costMicros' => 2_500]])
-        ->and($detail->json('data.flags'))->toBe([['flag' => 'sicala.enabled', 'value' => true]])
+        // CH-007 F7: the console lists the company's cost switch too, off by default.
+        ->and($detail->json('data.flags'))->toBe([['flag' => 'sicala.enabled', 'value' => true], ['flag' => 'sicala.show_costs', 'value' => false]])
         ->and((string) $detail->getContent())->not->toContain('0192f0c8-0000-7000-8000-00000000c0de')
         ->and((string) $detail->getContent())->not->toContain($owner->id.'","feature');
 

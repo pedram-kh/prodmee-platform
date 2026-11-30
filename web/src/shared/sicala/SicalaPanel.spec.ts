@@ -97,7 +97,7 @@ beforeEach(() => {
 })
 
 describe('SicalaPanel', () => {
-  it('on desktop sits beside the page: not modal, the page stays usable, clicking it keeps the panel open; Escape closes and focus returns to the orb (P1-07, P13 = B, C4)', async () => {
+  it('on desktop floats over the page: not modal, the page stays usable, clicking it keeps the panel open; Escape closes and focus returns to the orb (CH-007 F9, C4)', async () => {
     const page = document.createElement('button')
     page.textContent = 'A page button'
     page.dataset.test = 'page-button'
