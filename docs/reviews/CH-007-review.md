@@ -135,8 +135,9 @@ of the sales pages), taken by the final board's e2e at `211cf5d`. The ones the p
 
 ## CI, main, deploy
 
-Filled by the close commit: CI at the docs commit, CI at the close, `main`, the deploy run and its
-smoke checks.
+- CI green at `ab2cf54` (the docs commit; jobs api, web, contract, e2e, image, terraform): https://github.com/pedram-kh/prodmee-platform/actions/runs/46364100322
+- "CH-007: CI green and close" next; `main` fast-forwarded to it once CI is green at it (TD-008);
+  then `deploy-staging` for `main`'s commit. Both recorded in `deploy-log.md` and the change log.
 
 ## Staging walk (Pedram's look; LOOK ruled: on staging, not locally)
 

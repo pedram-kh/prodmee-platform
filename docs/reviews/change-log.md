@@ -26,7 +26,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   month's usage percent)
 - Commits: `a0ab4a4` (feature), `6de5199` (e2e fixes), `1860a82` (spec and client), `211cf5d` (F6 on
   phones), then the docs commit and the close · break-reverts 7 (BR1–BR7, all caught) · Gate board:
-  19 of 19 at `211cf5d` (`CH-007-gate-board.txt`) · CI: in the review
+  19 of 19 at `211cf5d` (`CH-007-gate-board.txt`) · CI green at `ab2cf54`:
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/46364100322
 - Review: docs/reviews/CH-007-review.md
 
 ### Docs: the six built Staging rows reviewed — four closed, two open — Landed
