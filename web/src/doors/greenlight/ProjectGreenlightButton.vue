@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router'
 
 import { v1GreenlightStart } from '@/api/generated/prodmee'
 import { PmBadge, PmButton, useToast } from '@/shared/design-system'
-import { useIsPhone } from '@/shared/layout/useIsPhone'
 import { apiMessage, type PipelineAnswer } from './types'
 
 /*
@@ -20,15 +19,19 @@ import { apiMessage, type PipelineAnswer } from './types'
  *
  * The page passes `answer` only for the project's own company (an internal audience, not a shared
  * project); for anyone else it is null and nothing is shown.
+ *
+ * Where: on desktop in the header tools after Back; on phones in the header card beside the stage
+ * pill (`size="sm"`), whole, because the phone's top bar holds only the four icon tools beside the
+ * page title (TD-073): a fifth squeezed the title to nothing (CH-007, found in its screenshots).
  */
-const props = defineProps<{ projectId: string; answer: PipelineAnswer | null }>()
+const props = withDefaults(
+  defineProps<{ projectId: string; answer: PipelineAnswer | null; size?: 'md' | 'sm' }>(),
+  { size: 'md' },
+)
 const { t } = useI18n()
 const router = useRouter()
 const toast = useToast()
 const busy = ref(false)
-// On phones "Start greenlight" shows its icon only, as Edit and Archive do (TD-073), so the header's
-// tools fit beside the bell; its name stays for screen readers and as its tooltip.
-const isPhone = useIsPhone()
 
 const status = computed(() => props.answer?.pipeline?.status ?? null)
 const statusWord = computed(() => (status.value ? t(`greenlight.statuses.${status.value}`) : ''))
@@ -50,18 +53,8 @@ async function start(): Promise<void> {
 </script>
 
 <template>
-  <!-- Phones: the gavel as an icon button, its status in its name and tooltip (the pill does not
-       fit beside the bell; as Edit and Archive, TD-073). -->
-  <PmButton
-    v-if="status && isPhone"
-    :icon="Gavel"
-    icon-only
-    :label="t('greenlight.button.open', { status: statusWord })"
-    :to="{ name: 'greenlight-pipeline', params: { projectId } }"
-    data-test="project-greenlight"
-  />
   <RouterLink
-    v-else-if="status"
+    v-if="status"
     class="gl-button"
     :to="{ name: 'greenlight-pipeline', params: { projectId } }"
     :aria-label="t('greenlight.button.open', { status: statusWord })"
@@ -74,12 +67,11 @@ async function start(): Promise<void> {
     v-else-if="answer?.can.start"
     :icon="Gavel"
     variant="soft"
+    :size="size"
     :loading="busy"
-    :icon-only="isPhone"
-    :label="isPhone ? t('greenlight.button.start') : undefined"
     data-test="project-greenlight-start"
     @click="start"
-    >{{ isPhone ? '' : t('greenlight.button.start') }}</PmButton
+    >{{ t('greenlight.button.start') }}</PmButton
   >
 </template>
 
@@ -88,7 +80,6 @@ async function start(): Promise<void> {
 .gl-button {
   display: inline-flex;
   align-items: center;
-  min-height: var(--control-h);
   border-radius: var(--r-pill);
   text-decoration: none;
   cursor: pointer;

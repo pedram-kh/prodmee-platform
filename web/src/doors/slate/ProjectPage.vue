@@ -278,7 +278,7 @@ async function restore(): Promise<void> {
           >{{ isPhone ? '' : back.label }}</PmButton
         >
         <ProjectGreenlightButton
-          v-if="showGreenlight && project"
+          v-if="showGreenlight && project && !isPhone"
           :project-id="project.id"
           :answer="greenlight"
         />
@@ -360,6 +360,13 @@ async function restore(): Promise<void> {
       <ProjectHeaderCard :sheet="sheet" :stage="project.stage" :stages="slate.meta?.stages ?? []">
         <template #badges>
           <PmBadge v-if="project.archivedAt" status="project.archived" />
+          <!-- Phones: Greenlight beside the stage pill, not in the full top bar (TD-073). -->
+          <ProjectGreenlightButton
+            v-if="showGreenlight && isPhone"
+            :project-id="project.id"
+            :answer="greenlight"
+            size="sm"
+          />
         </template>
         <template #coline>
           <p v-if="coLine" class="sheet__co" data-test="project-coline">{{ coLine }}</p>

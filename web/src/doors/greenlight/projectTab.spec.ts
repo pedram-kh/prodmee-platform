@@ -110,6 +110,26 @@ describe('the Greenlight button on the project page (CH-007 F6)', () => {
     expect(document.querySelector('[data-test="project-greenlight-start"]')).toBeNull()
   })
 
+  it('on a phone sits whole in the header card beside the stage, not in the top bar (TD-073)', async () => {
+    const matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    vi.stubGlobal('matchMedia', matchMedia)
+    try {
+      vi.mocked(api.v1GreenlightShow).mockResolvedValue(ok(answer(null, { start: true })))
+      await openProject(detail())
+      const start = document.querySelector<HTMLElement>('[data-test="project-greenlight-start"]')!
+      expect(start.closest('[data-test="project-hero"]')).not.toBeNull()
+      expect(start.closest('.pm-page-header')).toBeNull()
+      expect(start.textContent?.trim()).toBe('Start greenlight')
+      expect(document.querySelectorAll('[data-test="project-greenlight-start"]')).toHaveLength(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('offers "Start greenlight" when none exists; it starts only on a click, then opens the page', async () => {
     vi.mocked(api.v1GreenlightShow).mockResolvedValue(ok(answer(null, { start: true })))
     const router = await openProject(detail())

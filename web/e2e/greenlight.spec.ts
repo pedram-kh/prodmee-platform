@@ -8,7 +8,7 @@
 // P3 walk: quadrants are scored per person (D1–D5: the owner's score is listed by name); approve
 // and advance are Success buttons, "no" reads "Don't approve" (F2, F3); "Send" stays disabled with
 // the items left until the 22 are answered (F6); the board card shows the greenlight pill (F7).
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import {
   artisan,
@@ -142,15 +142,26 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   const leoToken = await tokenFor(page.request, leo.email)
   const asLeo = as(page.request, leoToken, company)
 
+  // CH-007 F6: desktop, in the header tools; phones, in the header card beside the stage pill, so
+  // the top bar keeps the page title readable beside its four icon tools (TD-073; a fifth tool
+  // squeezed the title to one letter, found in CH-007's screenshots).
+  const expectGreenlightPlaced = async (button: Locator): Promise<void> => {
+    const phone = info.project.name === 'phone'
+    await expect(page.getByTestId('project-hero').locator(button)).toHaveCount(phone ? 1 : 0)
+    const title = (await page.locator('.pm-page-header__title').boundingBox())!
+    expect(title.width, 'the top bar keeps room for the page title').toBeGreaterThanOrEqual(
+      phone ? 40 : 200,
+    )
+  }
   // CH-007 F6: the project page's Greenlight button shows the status as a pill-button to the
   // pipeline page; checked on the project page, then back on the pipeline page.
   const expectButtonStatus = async (word: string): Promise<void> => {
     await page.goto(`/projects/${id}`)
     const pill = page.getByTestId('project-greenlight')
-    // Desktop: the status pill; phones: the gavel icon, the status in its name.
-    if (info.project.name === 'phone')
-      await expect(pill).toHaveAccessibleName(new RegExp(`: ${word}\\.`))
-    else await expect(pill.getByTestId('project-greenlight-status')).toHaveText(word)
+    // The status pill, its status in its name too; on phones in the header card (TD-073).
+    await expect(pill.getByTestId('project-greenlight-status')).toHaveText(word)
+    await expect(pill).toHaveAccessibleName(new RegExp(`: ${word}\\.`))
+    await expectGreenlightPlaced(pill)
     await expect(pill).toHaveAttribute('href', `/greenlight/${id}`)
     await pill.click()
     await expect(page).toHaveURL(new RegExp(`/greenlight/${id}$`))
@@ -168,8 +179,8 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   await expect(page.getByTestId('tab-overview')).toBeVisible()
   await expect(page.getByTestId('tab-greenlight')).toHaveCount(0)
   const start = page.getByTestId('project-greenlight-start')
-  // On phones the button is its icon, with its name for screen readers (as Edit and Archive).
-  await expect(start).toHaveAccessibleName(L('Start greenlight', 'Iniciar luz verde'))
+  await expect(start).toHaveText(L('Start greenlight', 'Iniciar luz verde'))
+  await expectGreenlightPlaced(start)
   expect(
     ((await api(page, 'GET', `/projects/${id}/greenlight`)).data as { data: { pipeline: unknown } })
       .data.pipeline,
