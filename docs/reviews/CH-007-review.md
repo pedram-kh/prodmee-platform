@@ -240,3 +240,9 @@ Gate board at `0a63032` (ruling B with both fixes): **19 of 19** (`CH-007-ruling
 API 1386 passed, web 434, e2e and e2e:dev 61 passed each, web and image smoke tests (with the
 here-strings), actionlint. Docker Desktop was found stopped once more before this run and was
 started again (the trap is in the resumption notes).
+
+CI green at `b694e67` (ruling B's board commit; api, web, contract, e2e, image, terraform):
+https://github.com/pedram-kh/prodmee-platform/actions/runs/46468583475. (Run 46406114343's image job
+had failed on TD-089's race, and its rerun never started: GitHub Actions was blocked by the
+account's billing, since fixed by Pedram.) Then "CH-007 ruling B: CI green and close", CI again,
+`main`, and `deploy-staging` for `main`'s commit (deploy log).
