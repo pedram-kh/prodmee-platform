@@ -11433,8 +11433,10 @@ export type V1ProjectsIndexParams = {
   /**
    * CH-007 F2: the number of projects the filters match, for the board's collapsed
    * Archived column (its count only, before its cards are loaded).
+   * The generated client sends a boolean query value as "true" / "false" (Laravel's `boolean`
+   * rule refuses those strings): both spellings are accepted, read with boolean().
    */
-  withTotal?: boolean
+  withTotal?: V1ProjectsIndexWithTotal
 }
 
 export type V1ProjectsIndexFilterStage =
@@ -11494,6 +11496,16 @@ export const V1ProjectsIndexSort = {
   title: 'title',
   '-createdAt': '-createdAt',
   '-updatedAt': '-updatedAt',
+} as const
+
+export type V1ProjectsIndexWithTotal =
+  (typeof V1ProjectsIndexWithTotal)[keyof typeof V1ProjectsIndexWithTotal]
+
+export const V1ProjectsIndexWithTotal = {
+  true: 'true',
+  false: 'false',
+  NUMBER_1: '1',
+  NUMBER_0: '0',
 } as const
 
 export type V1ProjectsIndex200Meta = {

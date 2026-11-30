@@ -113,7 +113,7 @@ async function loadArchivedCount(): Promise<void> {
     ...filterParams(filters.value),
     'filter[archived]': 'only',
     limit: 1,
-    withTotal: true,
+    withTotal: 'true',
   })
   if (mine === archivedRequest && response.status === 200)
     archived.count = response.data.meta.total ?? 0
@@ -129,7 +129,7 @@ async function loadArchivedCards(): Promise<void> {
       ...filterParams(filters.value),
       'filter[archived]': 'only',
       limit: 100,
-      withTotal: true,
+      withTotal: 'true',
       ...(cursor ? { cursor } : {}),
     })
     if (mine !== archivedRequest) return

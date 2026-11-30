@@ -21337,9 +21337,15 @@
                     {
                         "name": "withTotal",
                         "in": "query",
-                        "description": "CH-007 F2: the number of projects the filters match, for the board's collapsed\nArchived column (its count only, before its cards are loaded).",
+                        "description": "CH-007 F2: the number of projects the filters match, for the board's collapsed\nArchived column (its count only, before its cards are loaded).\nThe generated client sends a boolean query value as \"true\" / \"false\" (Laravel's `boolean`\nrule refuses those strings): both spellings are accepted, read with boolean().",
                         "schema": {
-                            "type": "boolean"
+                            "type": "string",
+                            "enum": [
+                                "true",
+                                "false",
+                                "1",
+                                "0"
+                            ]
                         }
                     }
                 ],
