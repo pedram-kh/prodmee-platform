@@ -34,6 +34,14 @@ final class SlateLabels
         return $code === null ? null : (self::BUDGETS[$code] ?? $code);
     }
 
+    /** CH-009 F11: a production type's label in the person's language. */
+    public function productionType(string $code, string $locale): string
+    {
+        $label = __('slate.production_type.'.$code, [], $locale);
+
+        return is_string($label) ? $label : $code;
+    }
+
     public function checklistItem(string $key, string $locale): string
     {
         return $this->lists->label('checklist', $key, $locale);

@@ -97,7 +97,8 @@ describe('the Greenlight button on the project page (CH-007 F6)', () => {
     const pill = document.querySelector<HTMLAnchorElement>('[data-test="project-greenlight"]')!
     expect(pill.getAttribute('href')).toBe(`/greenlight/${detail().id}`)
     expect(pill.getAttribute('aria-label')).toBe('Greenlight: In progress. Open the pipeline')
-    expect(pill.textContent?.trim()).toBe('In progress')
+    // CH-009 F10: the pill names itself.
+    expect(pill.textContent?.trim()).toBe('Greenlight · In progress')
     // In the header tools, right after Back and before Edit (the prototype's order).
     const tools = all(
       '[data-test="project-back"], [data-test="project-greenlight"], [data-test="project-edit"]',

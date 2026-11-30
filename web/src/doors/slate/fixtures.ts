@@ -14,6 +14,7 @@ export function card(overrides: Partial<ProjectResource> = {}): ProjectResource 
     sharedBy: null,
     coprod: false,
     origin: 'internal',
+    productionType: 'proprietary',
     budgetTier: '5_10m',
     logline: 'A prosecutor pulls one thread.',
     tagline: null,

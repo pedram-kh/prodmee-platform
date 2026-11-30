@@ -39,6 +39,16 @@ export function useSlateLabels() {
       choice ? (choice.name ?? (choice.code ? t(`slate.genre.${choice.code}`) : '')) : '',
     origin: (code: string) => t(`slate.origin.${code}`),
     budget: budgetLabel,
+    /**
+     * CH-009 F11d: the card tag from the production type: "Coprod" or "Service"; nothing for
+     * Proprietary (or for someone who does not see the type).
+     */
+    productionTag: (type: string | null | undefined) =>
+      type === 'coproduction'
+        ? t('partners.coprod')
+        : type === 'service'
+          ? t('slate.card.service')
+          : '',
     checklistItem: (key: string) => t(`slate.checklist.item.${key}`),
     phase: (key: string) => t(`slate.checklist.phase.${key}`),
   }

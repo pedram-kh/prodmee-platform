@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Gate;
  */
 final class ProjectResource extends JsonResource
 {
-    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, cover: array{card: string, hero: string}|null, createdAt: string, updatedAt: string, archivedAt: string|null, canArchive: bool, greenlight: array{status: string, stage: string}|null} */
+    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, productionType: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, cover: array{card: string, hero: string}|null, createdAt: string, updatedAt: string, archivedAt: string|null, canArchive: bool, greenlight: array{status: string, stage: string}|null} */
     public function toArray(Request $request): array
     {
         $card = $this->resource;
@@ -39,6 +39,7 @@ final class ProjectResource extends JsonResource
             'coprod' => $card->coprod,
             'origin' => ProjectAccess::seesNotes($audience) ? $p->origin : null,
             'budgetTier' => ProjectAccess::seesBudget($audience) ? $p->budget_tier : null,
+            'productionType' => ProjectAccess::seesProductionType($audience) ? $p->production_type : null,
             'logline' => $p->logline,
             'tagline' => $p->tagline,
             'checklist' => ['done' => is_numeric($done) ? (int) $done : 0, 'total' => 27],

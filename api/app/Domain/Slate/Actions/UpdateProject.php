@@ -21,7 +21,7 @@ final class UpdateProject
         'language' => 'language', 'episodes' => 'episodes', 'territory' => 'territory',
         'logline' => 'logline', 'tagline' => 'tagline', 'concept' => 'concept', 'why_now' => 'why_now',
         'references_text' => 'references', 'participants' => 'participants', 'packaging' => 'packaging',
-        'notes' => 'notes',
+        'notes' => 'notes', 'production_type' => 'production_type',
     ];
 
     public function __construct(private readonly Activity $activity) {}

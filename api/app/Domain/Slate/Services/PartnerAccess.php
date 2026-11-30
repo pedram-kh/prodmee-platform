@@ -141,26 +141,6 @@ final class PartnerAccess
     }
 
     /**
-     * `filter[coprod]` (D12): yes = shared with the current company, or own with an active partner;
-     * no = own without one.
-     *
-     * @param  Builder<Project>  $query
-     */
-    public function whereCoproduced(Builder $query, bool $yes): void
-    {
-        $companyId = $this->current->require();
-        $active = fn (QueryBuilder $on) => $on->from('project_companies')
-            ->whereColumn('project_companies.project_id', 'projects.id')
-            ->whereColumn('project_companies.company_id', 'projects.company_id')
-            ->where('project_companies.status', 'active');
-        if ($yes) {
-            $query->where(fn (Builder $q) => $q->where('projects.company_id', '<>', $companyId)->orWhereExists($active));
-        } else {
-            $query->where('projects.company_id', $companyId)->whereNotExists($active);
-        }
-    }
-
-    /**
      * Which of the current company's own projects have an active partner (the "Coprod" mark).
      *
      * @param  list<string>  $projectIds

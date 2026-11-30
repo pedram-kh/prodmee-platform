@@ -432,7 +432,8 @@
       "references": "references",
       "participants": "cast & talent",
       "packaging": "packaging",
-      "notes": "internal notes"
+      "notes": "internal notes",
+      "production_type": "production type"
     },
     "logo": {
       "set": "set a new logo",
@@ -1431,14 +1432,12 @@
       "peopleCount": "People · {count}",
       "peopleHint": "Projects with everyone ticked",
       "noPeople": "No one to filter by yet.",
-      "coprod": "Co-production",
-      "anyCoprod": "Own and shared",
-      "coprodYes": "Co-productions",
-      "coprodNo": "Own only",
       "more": "More filters",
       "moreCount": "More filters · {count}",
       "group": "Group",
-      "anyGroup": "Any group"
+      "anyGroup": "Any group",
+      "prodType": "Prod type",
+      "anyProdType": "Any type"
     },
     "list": {
       "title": "Projects",
@@ -1607,6 +1606,18 @@
       "board": "Board",
       "list": "List",
       "greenlight": "Greenlight"
+    },
+    "productionType": {
+      "label": "Production type",
+      "proprietary": "Proprietary",
+      "coproduction": "Co-production",
+      "service": "Service"
+    },
+    "card": {
+      "service": "Service"
+    },
+    "partners": {
+      "setCoproduction": "Also set production type to Co-production"
     }
   },
   "partners": {
@@ -2563,6 +2574,10 @@
       "start": "Start greenlight",
       "open": "Greenlight: {status}. Open the pipeline",
       "startFailed": "The greenlight could not be started."
+    },
+    "pill": {
+      "prefix": "Greenlight",
+      "label": "Greenlight · {status}"
     }
   },
   "groups": {

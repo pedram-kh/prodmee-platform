@@ -383,6 +383,11 @@ async function restore(): Promise<void> {
               :sheet="sheet"
               :stage="labels.stage(project.stage)"
               :budget="external ? undefined : labels.budget(project.budgetTier)"
+              :production-type="
+                project.productionType
+                  ? t(`slate.productionType.${project.productionType}`)
+                  : undefined
+              "
               :notes="internal ? project.notes : undefined"
             >
               <template #main-end>

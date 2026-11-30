@@ -38,9 +38,9 @@ final class UpdateProjectTool implements Tool
 
     public function description(): string
     {
-        return 'Propose changes to the fields of one project (several fields in one proposal): title, format, genre, origin, budgetTier, language, episodes, territory, logline, tagline, concept, whyNow, references, participants (cast and talent), packaging, notes (internal). '
+        return 'Propose changes to the fields of one project (several fields in one proposal): title, format, genre, origin, productionType, budgetTier, language, episodes, territory, logline, tagline, concept, whyNow, references, participants (cast and talent), packaging, notes (internal). '
             .'Send only the fields to change; an empty string clears a field. Format and genre are {"code": …} for a built-in item. Never the stage: use move_project_stage. '
-            .'The person sees each field as old → new and must confirm. A partner company cannot change origin or internal notes.';
+            .'The person sees each field as old → new and must confirm. A partner company cannot change origin, production type or internal notes.';
     }
 
     public function schema(): array
@@ -86,7 +86,7 @@ final class UpdateProjectTool implements Tool
         $project = $this->slate->project($arguments['projectId'], $context);
         if ($project->partnerGrant !== null) {
             // C10 and TD-058: what a partner's own route refuses.
-            if (array_key_exists('origin', $fields) || array_key_exists('notes', $fields)) {
+            if (array_key_exists('origin', $fields) || array_key_exists('notes', $fields) || array_key_exists('productionType', $fields)) {
                 return 'forbidden_field';
             }
             foreach (['format', 'genre'] as $kind) {
@@ -121,6 +121,7 @@ final class UpdateProjectTool implements Tool
                 'format', 'genre' => is_array($value) ? $this->slate->optionLabel($name, is_string($value['code'] ?? null) ? $value['code'] : null, is_string($value['optionId'] ?? null) ? $value['optionId'] : null, $locale) : null,
                 'budgetTier' => $this->slate->budgetLabel(is_string($value) && $value !== '' ? $value : null),
                 'origin' => $this->slate->originLabel(is_string($value) ? $value : null, $locale),
+                'productionType' => $this->slate->productionTypeLabel(is_string($value) ? $value : null, $locale),
                 default => is_string($value) ? trim($value) : null,
             };
             $card[$name] = SlateTools::change($old, $new);

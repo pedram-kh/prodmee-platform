@@ -15,6 +15,7 @@ import {
 import {
   PmBadge,
   PmButton,
+  PmCheckbox,
   PmField,
   PmIcon,
   PmInput,
@@ -42,7 +43,10 @@ const fields = useFieldErrors()
 
 const partners = ref<PartnershipResource[]>([])
 const state = ref<'loading' | 'ready' | 'error'>('loading')
-const form = reactive({ code: '', access: 'read' })
+const form = reactive({ code: '', access: 'read', setCoproduction: true })
+// CH-009 F11e: inviting a partner to a Proprietary project offers to make it a Co-production
+// (ticked by default); the type never changes silently, and removing a partner never changes it.
+const offerCoproduction = computed(() => props.project.productionType === 'proprietary')
 const saving = ref(false)
 const accesses = computed<SelectOption[]>(() => [
   { value: 'read', label: t('partners.access.read') },
@@ -75,6 +79,7 @@ async function invite(): Promise<void> {
   const response = await v1ProjectsPartnersStore(props.project.id, {
     code: form.code.trim(),
     access: form.access as 'read' | 'edit',
+    ...(offerCoproduction.value ? { setCoproduction: form.setCoproduction } : {}),
   })
   saving.value = false
   if (response.status === 201) {
@@ -175,6 +180,13 @@ async function remove(p: PartnershipResource): Promise<void> {
       <PmField :label="t('partners.access.label')">
         <PmSelect v-model="form.access" :options="accesses" data-test="partner-invite-access" />
       </PmField>
+      <PmCheckbox
+        v-if="offerCoproduction"
+        v-model="form.setCoproduction"
+        class="partners__also"
+        :label="t('slate.partners.setCoproduction')"
+        data-test="partner-invite-set-coproduction"
+      />
       <PmButton
         type="submit"
         :loading="saving"
@@ -187,6 +199,9 @@ async function remove(p: PartnershipResource): Promise<void> {
 </template>
 
 <style scoped>
+.partners__also {
+  flex-basis: 100%;
+}
 .partners {
   display: grid;
   gap: var(--sp-4);

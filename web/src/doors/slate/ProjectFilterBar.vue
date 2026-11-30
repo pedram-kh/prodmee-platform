@@ -116,10 +116,13 @@ const budgets = computed<SelectOption[]>(() => [
   all(t('slate.filters.anyBudget')),
   ...(slate.meta?.budgetTiers ?? []).map((code) => ({ value: code, label: labels.budget(code) })),
 ])
-const coprods = computed<SelectOption[]>(() => [
-  all(t('slate.filters.anyCoprod')),
-  { value: 'yes', label: t('slate.filters.coprodYes') },
-  { value: 'no', label: t('slate.filters.coprodNo') },
+// CH-009 F11c: "Prod type" replaced the co-production filter ("Owned" is now "Proprietary").
+const prodTypes = computed<SelectOption[]>(() => [
+  all(t('slate.filters.anyProdType')),
+  ...['proprietary', 'coproduction', 'service'].map((c) => ({
+    value: c,
+    label: t(`slate.productionType.${c}`),
+  })),
 ])
 const stages = computed<SelectOption[]>(() => [
   all(t('slate.filters.anyStage')),
@@ -139,7 +142,7 @@ const moreActive = computed(
     [
       !props.external && props.filters.origin,
       !props.external && props.filters.budget,
-      props.filters.coprod,
+      !props.external && props.filters.prodType,
       props.filters.group,
       props.withStage && !STAGE_IN_BAR && props.filters.stage,
       props.withStage && props.filters.archived,
@@ -263,12 +266,12 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
             @update:model-value="choose('budget', $event)"
           />
         </PmField>
-        <PmField :label="t('slate.filters.coprod')">
+        <PmField v-if="!external" :label="t('slate.filters.prodType')">
           <PmSelect
-            :model-value="filters.coprod"
-            :options="coprods"
-            data-test="filter-coprod"
-            @update:model-value="choose('coprod', $event)"
+            :model-value="filters.prodType"
+            :options="prodTypes"
+            data-test="filter-prod-type"
+            @update:model-value="choose('prodType', $event)"
           />
         </PmField>
         <PmField v-if="groupList.length" :label="t('slate.filters.group')">

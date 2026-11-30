@@ -2,6 +2,7 @@
 
 namespace App\Domain\Slate\Http\Requests;
 
+use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Services\ProjectAccess;
 use App\Domain\Slate\Services\SlateLists;
 use App\Domain\Tenancy\Services\Groups;
@@ -30,7 +31,7 @@ final class ListProjectsRequest extends FormRequest
         }];
 
         return [
-            'filter' => ['sometimes', 'array:q,stage,format,genre,origin,budgetTier,archived,people,coprod,group'],
+            'filter' => ['sometimes', 'array:q,stage,format,genre,origin,budgetTier,archived,people,coprod,group,prodType'],
             'filter.q' => ['sometimes', 'string', 'max:200'],
             'filter.stage' => ['sometimes', 'string', Rule::in($lists->stages())],
             'filter.format' => $codeOrUuid($lists->formats()),
@@ -39,7 +40,10 @@ final class ListProjectsRequest extends FormRequest
             'filter.budgetTier' => ['sometimes', 'string', Rule::in($lists->budgetTiers())],
             'filter.archived' => ['sometimes', 'string', Rule::in(['only'])],
             'filter.people' => ['sometimes', 'array', 'list', 'max:10'],
+            // CH-009 F11c: the production type replaces the co-production filter; an old
+            // `coprod=yes|no` is still accepted and read as coproduction|proprietary (ProjectsController).
             'filter.coprod' => ['sometimes', 'string', Rule::in(['yes', 'no'])],
+            'filter.prodType' => ['sometimes', 'string', Rule::in(Project::PRODUCTION_TYPES)],
             'filter.people.*' => ['string', 'uuid'],
             'filter.group' => ['sometimes', 'string', 'uuid', function (string $attribute, mixed $value, \Closure $fail): void {
                 $groups = app(Groups::class);

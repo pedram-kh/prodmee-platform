@@ -126,6 +126,7 @@ final class SlateTools
             'genre' => $this->labels->genre($project, $locale),
             'budget_tier' => $this->labels->budget($project->budget_tier),
             'origin' => $this->lists->label('origin', $project->origin, $locale),
+            'production_type' => $this->labels->productionType($project->production_type, $locale),
             default => self::text($project->getAttribute($column)),
         };
     }
@@ -133,6 +134,12 @@ final class SlateTools
     public function budgetLabel(?string $code): ?string
     {
         return $this->labels->budget($code);
+    }
+
+    /** CH-009 F11g: a production type's label on a confirm card. */
+    public function productionTypeLabel(?string $code, string $locale): ?string
+    {
+        return $code === null ? null : $this->labels->productionType($code, $locale);
     }
 
     public function originLabel(?string $code, string $locale): ?string

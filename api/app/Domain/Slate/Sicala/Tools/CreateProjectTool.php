@@ -89,6 +89,7 @@ final class CreateProjectTool implements Tool
                 'format', 'genre' => is_array($value) ? $this->slate->optionLabel($name, is_string($value['code'] ?? null) ? $value['code'] : null, is_string($value['optionId'] ?? null) ? $value['optionId'] : null, $locale) : null,
                 'budgetTier' => $this->slate->budgetLabel(is_string($value) && $value !== '' ? $value : null),
                 'origin' => $this->slate->originLabel(is_string($value) ? $value : null, $locale),
+                'productionType' => $this->slate->productionTypeLabel(is_string($value) ? $value : null, $locale),
                 default => is_string($value) ? trim($value) : null,
             };
             if ($shown !== null && $shown !== '') {

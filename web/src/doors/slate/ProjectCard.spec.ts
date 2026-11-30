@@ -51,6 +51,8 @@ describe('ProjectCard (CH-001 part 3)', () => {
     const wrapper = mounted({
       cover: { card: '/cover-card.jpg', hero: '/cover-hero.jpg' },
       coprod: true,
+      // CH-009 F11d: the tag follows the production type, no longer the sharing.
+      productionType: 'coproduction',
       sharedBy: { id: 'acme', name: 'Acme Films' },
       audience: 'partner_edit',
       tagline: 'Beautiful, and different.',
@@ -109,8 +111,9 @@ describe('ProjectCard (CH-001 part 3)', () => {
   it('shows the greenlight status as a pill when the card has one, and nothing when it is null', async () => {
     const wrapper = mounted({ greenlight: { status: 'open', stage: 'gutcheck' } })
     const pill = wrapper.get('[data-test="card-greenlight"]')
-    expect(pill.text()).toBe('Greenlight status: In progress')
-    expect(pill.get('.visually-hidden').text()).toBe('Greenlight status:')
+    // CH-009 F10: the pill names itself, with the gavel.
+    expect(pill.text()).toBe('Greenlight · In progress')
+    expect(pill.find('svg').exists()).toBe(true)
     expect(pill.classes()).toEqual(expect.arrayContaining(['pm-badge--pill', 'pm-badge--info']))
     expect(pill.attributes('title')).toBe('Gut-check and sign-off')
     expect(pill.element.parentElement?.classList).toContain('card__head')

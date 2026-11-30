@@ -22,6 +22,7 @@ final class ProjectRequest extends FormRequest
         'logline' => 'logline', 'tagline' => 'tagline', 'concept' => 'concept', 'whyNow' => 'why_now',
         'references' => 'references_text', 'participants' => 'participants', 'packaging' => 'packaging',
         'notes' => 'notes', 'origin' => 'origin', 'budgetTier' => 'budget_tier',
+        'productionType' => 'production_type',
     ];
 
     /** @return array<string, mixed> */
@@ -65,6 +66,8 @@ final class ProjectRequest extends FormRequest
             'participants' => ['sometimes', 'nullable', 'string', 'max:10000'],
             'packaging' => ['sometimes', 'nullable', 'string', 'max:10000'],
             'notes' => $partner ? ['prohibited'] : ['sometimes', 'nullable', 'string', 'max:10000'],
+            // CH-009 F11b: the owner company decides the type; a partner with edit may not change it (like origin).
+            'productionType' => $partner ? ['prohibited'] : ['sometimes', 'string', Rule::in(Project::PRODUCTION_TYPES)],
         ];
     }
 

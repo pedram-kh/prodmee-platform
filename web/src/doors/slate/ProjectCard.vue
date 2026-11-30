@@ -57,6 +57,9 @@ const kind = computed(() =>
     .filter(Boolean)
     .join(' · '),
 )
+// CH-009 F11d (DESIGN-SYSTEM §12): the tag that said "Coprod" (shared with a partner) now says the
+// chosen production type: "Coprod" or "Service", nothing for Proprietary.
+const productionTag = computed(() => labels.productionTag(props.project.productionType))
 const hook = computed(() => props.project.tagline ?? props.project.logline ?? '')
 const progress = computed(() =>
   Math.round((props.project.checklist.done / props.project.checklist.total) * 100),
@@ -105,14 +108,14 @@ const items = computed<MenuItem[]>(() =>
         data-test="card-cover"
       />
       <span
-        v-if="kind || project.coprod || project.sharedBy || project.greenlight"
+        v-if="kind || productionTag || project.sharedBy || project.greenlight"
         class="card__head"
       >
-        <span v-if="kind || project.coprod" class="card__top">
+        <span v-if="kind || productionTag" class="card__top">
           <span v-if="kind" class="card__dot" aria-hidden="true" />
           <span v-if="kind" class="card__kind" data-test="card-kind">{{ kind }}</span>
-          <span v-if="project.coprod" class="card__coprod" data-test="card-coprod">{{
-            t('partners.coprod')
+          <span v-if="productionTag" class="card__coprod" data-test="card-coprod">{{
+            productionTag
           }}</span>
         </span>
         <span v-if="project.sharedBy" class="card__owner" data-test="card-owner">{{

@@ -5,7 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { v1GreenlightStart } from '@/api/generated/prodmee'
-import { PmBadge, PmButton, useToast } from '@/shared/design-system'
+import { PmButton, useToast } from '@/shared/design-system'
+import GreenlightPill from './GreenlightPill.vue'
 import { apiMessage, type PipelineAnswer } from './types'
 
 /*
@@ -61,7 +62,7 @@ async function start(): Promise<void> {
     :title="t('greenlight.button.open', { status: statusWord })"
     data-test="project-greenlight"
   >
-    <PmBadge :status="`greenlight.${status}`" data-test="project-greenlight-status" />
+    <GreenlightPill :status="status" data-test="project-greenlight-status" />
   </RouterLink>
   <PmButton
     v-else-if="answer?.can.start"

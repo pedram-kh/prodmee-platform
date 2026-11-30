@@ -78,7 +78,7 @@ const filters = (patch: Partial<ProjectFilters> = {}): ProjectFilters => ({
   budget: '',
   stage: '',
   archived: false,
-  coprod: '',
+  prodType: '',
   people: [],
   group: '',
   ...patch,
@@ -369,7 +369,8 @@ describe('the people filter (D12, AND)', () => {
     await flushPromises()
 
     expect(document.querySelector('[data-test="filter-more-panel"]')).not.toBeNull()
-    expect(document.querySelector('[data-test="filter-coprod"]')).not.toBeNull()
+    // CH-009 F11c, F11f: the production type is the company's and its partners', not an external's.
+    expect(document.querySelector('[data-test="filter-prod-type"]')).toBeNull()
     expect(document.querySelector('[data-test="filter-origin"]')).toBeNull()
     expect(document.querySelector('[data-test="filter-budget"]')).toBeNull()
     expect(wrapper.find('[data-test="filter-format"]').exists()).toBe(true)
@@ -381,7 +382,12 @@ describe('the people filter (D12, AND)', () => {
     vi.mocked(api.v1ProjectsPeople).mockResolvedValue(reply(200, { data: [] }))
     const wrapper = mountUi(ProjectFilterBar, {
       props: {
-        filters: filters({ origin: 'internal', coprod: 'no', archived: true, stage: 'idea' }),
+        filters: filters({
+          origin: 'internal',
+          prodType: 'proprietary',
+          archived: true,
+          stage: 'idea',
+        }),
         shown: 1,
         withStage: true,
       },

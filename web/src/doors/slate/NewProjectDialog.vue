@@ -41,6 +41,7 @@ const form = reactive({
   genre: '',
   origin: 'internal',
   budget: '',
+  productionType: 'proprietary',
 })
 
 watch(open, (value) => {
@@ -52,11 +53,19 @@ watch(open, (value) => {
       genre: '',
       origin: 'internal',
       budget: '',
+      productionType: 'proprietary',
     })
     fields.clear()
   }
 })
 
+// CH-009 F11b: the production type (Proprietary by default).
+const productionTypes = computed<SelectOption[]>(() =>
+  ['proprietary', 'coproduction', 'service'].map((c) => ({
+    value: c,
+    label: t(`slate.productionType.${c}`),
+  })),
+)
 const origins = computed<SelectOption[]>(() =>
   ['internal', 'external'].map((c) => ({ value: c, label: labels.origin(c) })),
 )
@@ -78,6 +87,7 @@ async function create(): Promise<void> {
     genre: choiceBody(form.genre),
     origin: form.origin,
     budgetTier: form.budget || null,
+    productionType: form.productionType,
     logline: form.logline.trim() || null,
   } as unknown as ProjectRequest
   const response = await v1ProjectsStore(body)
@@ -124,6 +134,13 @@ async function create(): Promise<void> {
         </PmField>
         <PmField :label="t('slate.project.fields.budgetTier')" :error="fields.error('budgetTier')">
           <PmSelect v-model="form.budget" :options="budgets" data-test="new-budget" />
+        </PmField>
+        <PmField :label="t('slate.productionType.label')" :error="fields.error('productionType')">
+          <PmSelect
+            v-model="form.productionType"
+            :options="productionTypes"
+            data-test="new-production-type"
+          />
         </PmField>
       </div>
       <div class="new__actions">

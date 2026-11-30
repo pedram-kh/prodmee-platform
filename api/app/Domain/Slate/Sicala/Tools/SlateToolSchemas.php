@@ -2,6 +2,7 @@
 
 namespace App\Domain\Slate\Sicala\Tools;
 
+use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Services\SlateLists;
 
 /**
@@ -27,6 +28,8 @@ final class SlateToolSchemas
             'genre' => $choice('genre', $lists->genres()),
             'origin' => ['type' => 'string', 'enum' => $lists->origins(), 'description' => 'Internal (developed in-house) or external (brought in)'],
             'budgetTier' => ['type' => 'string', 'enum' => $lists->budgetTiers(), 'description' => 'The budget tier'],
+            // CH-009 F11g.
+            'productionType' => ['type' => 'string', 'enum' => Project::PRODUCTION_TYPES, 'description' => 'Proprietary (the company\'s own), co-production (with partners) or service (made for a client)'],
             'language' => $text('Language'),
             'episodes' => $text('Episodes, for example "8 x 50 min"'),
             'territory' => $text('Territory'),

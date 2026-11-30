@@ -1265,11 +1265,14 @@ export const InvitePartnerRequestAccess = {
 
 /**
  * Invite a company to co-produce a project by its code (P2-02 half 2, D7): read or edit access.
+ * CH-009 F11e: `setCoproduction`, the form's "Also set production type to Co-production" (ticked by
+ * default there): applied only to a Proprietary project; never otherwise, never silently.
  */
 export interface InvitePartnerRequest {
   /** @maxLength 30 */
   code: string
   access: InvitePartnerRequestAccess
+  setCoproduction?: boolean
 }
 
 export interface LastOwnerOfCompanies {
@@ -1955,6 +1958,8 @@ export interface ProjectDetailResource {
   /** @nullable */
   budgetTier: string | null
   /** @nullable */
+  productionType: string | null
+  /** @nullable */
   language: string | null
   /** @nullable */
   episodes: string | null
@@ -2110,6 +2115,18 @@ export const ProjectRequestBudgetTier = {
 } as const
 
 /**
+ * CH-009 F11b: the owner company decides the type; a partner with edit may not change it (like origin).
+ */
+export type ProjectRequestProductionType =
+  (typeof ProjectRequestProductionType)[keyof typeof ProjectRequestProductionType]
+
+export const ProjectRequestProductionType = {
+  proprietary: 'proprietary',
+  coproduction: 'coproduction',
+  service: 'service',
+} as const
+
+/**
  * Create (POST) or change (PATCH) a project (P2-01, D6). On create, `title` and `format` are
  * required; on change every field is optional. `stage` is refused: only the move changes it (D4).
  * `format` and `genre` are `{code}` (built-in) or `{optionId}` (the company's own), never both (C7).
@@ -2181,6 +2198,8 @@ export interface ProjectRequest {
    * @nullable
    */
   notes?: string | null
+  /** CH-009 F11b: the owner company decides the type; a partner with edit may not change it (like origin). */
+  productionType?: ProjectRequestProductionType
 }
 
 /**
@@ -2267,6 +2286,8 @@ export interface ProjectResource {
   origin: string | null
   /** @nullable */
   budgetTier: string | null
+  /** @nullable */
+  productionType: string | null
   /** @nullable */
   logline: string | null
   /** @nullable */
@@ -11750,7 +11771,12 @@ export type V1ProjectsIndexParams = {
   'filter[origin]'?: V1ProjectsIndexFilterOrigin
   'filter[budgetTier]'?: V1ProjectsIndexFilterBudgetTier
   'filter[archived]'?: V1ProjectsIndexFilterArchived
+  /**
+   * CH-009 F11c: the production type replaces the co-production filter; an old
+   * `coprod=yes|no` is still accepted and read as coproduction|proprietary (ProjectsController).
+   */
   'filter[coprod]'?: V1ProjectsIndexFilterCoprod
+  'filter[prodType]'?: V1ProjectsIndexFilterProdType
   /** @maxItems 10 */
   'filter[people][]'?: string[]
   'filter[group]'?: string
@@ -11819,6 +11845,15 @@ export type V1ProjectsIndexFilterCoprod =
 export const V1ProjectsIndexFilterCoprod = {
   yes: 'yes',
   no: 'no',
+} as const
+
+export type V1ProjectsIndexFilterProdType =
+  (typeof V1ProjectsIndexFilterProdType)[keyof typeof V1ProjectsIndexFilterProdType]
+
+export const V1ProjectsIndexFilterProdType = {
+  proprietary: 'proprietary',
+  coproduction: 'coproduction',
+  service: 'service',
 } as const
 
 export type V1ProjectsIndexSort = (typeof V1ProjectsIndexSort)[keyof typeof V1ProjectsIndexSort]

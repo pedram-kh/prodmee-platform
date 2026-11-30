@@ -144,7 +144,8 @@ test('people on a project: a member and an external, the card, the filter, read-
   await expect(theirs.getByTestId('new-project')).toHaveCount(0)
   // P2-05 walk F1: origin and budget would be under "More filters"; open it to look.
   await theirs.getByTestId('filter-more').click()
-  await expect(theirs.getByTestId('filter-coprod')).toBeVisible()
+  // CH-009 F11c, F11f: the production type is the company's and its partners', not an external's.
+  await expect(theirs.getByTestId('filter-prod-type')).toHaveCount(0)
   await expect(theirs.getByTestId('filter-budget')).toHaveCount(0)
   await expect(theirs.getByTestId('filter-origin')).toHaveCount(0)
   await theirs.keyboard.press('Escape')

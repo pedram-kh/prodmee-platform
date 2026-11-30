@@ -91,6 +91,8 @@ watch(
 
 const asRow = (p: ProjectResource) => p as unknown as Record<string, unknown>
 const project = (row: Record<string, unknown>) => row as unknown as ProjectResource
+// CH-009 F11d: the row's tag from the production type ("Coprod", "Service"; nothing for Proprietary).
+const productionTag = (p: ProjectResource) => labels.productionTag(p.productionType)
 </script>
 
 <template>
@@ -140,8 +142,8 @@ const project = (row: Record<string, unknown>) => row as unknown as ProjectResou
             >{{ project(row).title }}</RouterLink
           >
           <PmBadge v-if="project(row).archivedAt" status="project.archived" />
-          <PmBadge v-if="project(row).coprod" tone="info" data-test="row-coprod">{{
-            t('partners.coprod')
+          <PmBadge v-if="productionTag(project(row))" tone="info" data-test="row-coprod">{{
+            productionTag(project(row))
           }}</PmBadge>
           <GreenlightCardPill
             v-if="project(row).greenlight"

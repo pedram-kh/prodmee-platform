@@ -4,6 +4,7 @@ namespace App\Domain\Slate;
 
 use App\Domain\Platform\Services\Files;
 use App\Domain\Slate\Actions\ProjectCover;
+use App\Domain\Slate\Console\ProductionTypeCommand;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Slate\Models\ProjectOption;
@@ -60,6 +61,10 @@ class SlateServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            // CH-009 F11a: the one-off production type command (dry run first).
+            $this->commands([ProductionTypeCommand::class]);
+        }
         Gate::policy(Project::class, ProjectPolicy::class);
 
         // Public share and showcase pages (P2-04, DA-T7): 60 requests a minute per IP. Misses (20 per

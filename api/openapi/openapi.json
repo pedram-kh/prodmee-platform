@@ -22201,11 +22201,24 @@
                     {
                         "name": "filter[coprod]",
                         "in": "query",
+                        "description": "CH-009 F11c: the production type replaces the co-production filter; an old\n`coprod=yes|no` is still accepted and read as coproduction|proprietary (ProjectsController).",
                         "schema": {
                             "type": "string",
                             "enum": [
                                 "yes",
                                 "no"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[prodType]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "proprietary",
+                                "coproduction",
+                                "service"
                             ]
                         }
                     },
@@ -29389,7 +29402,7 @@
             },
             "InvitePartnerRequest": {
                 "type": "object",
-                "description": "Invite a company to co-produce a project by its code (P2-02 half 2, D7): read or edit access.",
+                "description": "Invite a company to co-produce a project by its code (P2-02 half 2, D7): read or edit access.\nCH-009 F11e: `setCoproduction`, the form's \"Also set production type to Co-production\" (ticked by\ndefault there): applied only to a Proprietary project; never otherwise, never silently.",
                 "properties": {
                     "code": {
                         "type": "string",
@@ -29401,6 +29414,9 @@
                             "read",
                             "edit"
                         ]
+                    },
+                    "setCoproduction": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -30775,6 +30791,12 @@
                             "null"
                         ]
                     },
+                    "productionType": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "language": {
                         "type": [
                             "string",
@@ -31018,6 +31040,7 @@
                     "coprod",
                     "origin",
                     "budgetTier",
+                    "productionType",
                     "language",
                     "episodes",
                     "territory",
@@ -31327,6 +31350,15 @@
                             "null"
                         ],
                         "maxLength": 10000
+                    },
+                    "productionType": {
+                        "type": "string",
+                        "description": "CH-009 F11b: the owner company decides the type; a partner with edit may not change it (like origin).",
+                        "enum": [
+                            "proprietary",
+                            "coproduction",
+                            "service"
+                        ]
                     }
                 },
                 "required": [
@@ -31462,6 +31494,12 @@
                             "null"
                         ]
                     },
+                    "productionType": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "logline": {
                         "type": [
                             "string",
@@ -31565,6 +31603,7 @@
                     "coprod",
                     "origin",
                     "budgetTier",
+                    "productionType",
                     "logline",
                     "tagline",
                     "checklist",

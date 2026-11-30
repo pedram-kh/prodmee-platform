@@ -149,7 +149,7 @@ describe('the Group filter (CH-008 G4)', () => {
       budget: '',
       stage: '',
       archived: false,
-      coprod: '',
+      prodType: '',
       people: [],
       group: '',
     }

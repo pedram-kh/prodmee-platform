@@ -22,7 +22,7 @@ final class ProjectQuery
     public function __construct(private readonly ProjectAccess $access, private readonly PartnerAccess $partners, private readonly CurrentCompany $current) {}
 
     /**
-     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, coprod?: string|null, group?: string|null}  $filters
+     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, group?: string|null, prodType?: string|null}  $filters
      * @return CursorPaginator<int, Project>
      */
     public function page(array $filters, string $sort, ?string $cursor, int $limit): CursorPaginator
@@ -39,7 +39,7 @@ final class ProjectQuery
     }
 
     /**
-     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, coprod?: string|null, group?: string|null}  $filters
+     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, group?: string|null, prodType?: string|null}  $filters
      * @return Builder<Project>
      */
     public function query(array $filters): Builder
@@ -95,8 +95,11 @@ final class ProjectQuery
         if (is_string($filters['group'] ?? null)) {
             OnProject::whereGroup($query, $filters['group']);
         }
-        if (in_array($filters['coprod'] ?? null, ['yes', 'no'], true)) {
-            $this->partners->whereCoproduced($query, $filters['coprod'] === 'yes');
+        // CH-009 F11c: the production type (it replaced the co-production filter). A partner reads the
+        // owner's type of a shared project (it is theirs to see, F11f); an external's filter is
+        // ignored, as for origin and budget (the field is not theirs to see).
+        if (in_array($filters['prodType'] ?? null, Project::PRODUCTION_TYPES, true) && $this->access->audience() !== ProjectAccess::EXTERNAL) {
+            $query->where('projects.production_type', $filters['prodType']);
         }
 
         return $query;

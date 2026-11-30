@@ -45,9 +45,15 @@ final class ManagePartnerships
         private readonly Companies $companies,
         private readonly Activity $activity,
         private readonly Notifications $notifications,
+        private readonly UpdateProject $updateProject,
     ) {}
 
-    public function invite(Project $project, string $code, string $access, string $actorId): ProjectCompany
+    /**
+     * CH-009 F11e: with `$setCoproduction` (the form's box, ticked by default), a Proprietary project
+     * becomes Co-production in the invite's own transaction, recorded as a project update; a project
+     * already Co-production or Service is left as it is. Removing a partner never changes the type.
+     */
+    public function invite(Project $project, string $code, string $access, string $actorId, bool $setCoproduction = false): ProjectCompany
     {
         if ($project->trashed()) {
             throw new ProjectArchived;
@@ -67,12 +73,15 @@ final class ManagePartnerships
         }
 
         try {
-            $row = DB::transaction(function () use ($project, $partner, $access, $actorId): ProjectCompany {
+            $row = DB::transaction(function () use ($project, $partner, $access, $actorId, $setCoproduction): ProjectCompany {
                 $row = ProjectCompany::query()->create([
                     'project_id' => $project->id, 'partner_company_id' => $partner, 'access' => $access,
                     'status' => 'invited', 'invited_by' => $actorId,
                 ]);
                 $this->bothLogs(ActivityEvent::ProjectPartnerInvited, $actorId, $row, ['access' => $access]);
+                if ($setCoproduction && $project->production_type === 'proprietary') {
+                    ($this->updateProject)($project, ['production_type' => 'coproduction'], $actorId);
+                }
                 foreach ($this->companies->managerIdsOf($partner) as $userId) {
                     $this->notifications->notify(NotificationType::CoproductionInvited, $userId, $actorId, $row->company_id, ['project' => $row->project_id, 'company' => $partner]);
                 }

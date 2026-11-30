@@ -159,7 +159,12 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
     await page.goto(`/projects/${id}`)
     const pill = page.getByTestId('project-greenlight')
     // The status pill, its status in its name too; on phones in the header card (TD-073).
-    await expect(pill.getByTestId('project-greenlight-status')).toHaveText(word)
+    // CH-009 F10: the pill names itself ("Greenlight · In progress"); the word once when it is the
+    // prefix (Spanish "Luz verde").
+    const prefix = L('Greenlight', 'Luz verde')
+    await expect(pill.getByTestId('project-greenlight-status')).toHaveText(
+      word === prefix ? word : `${prefix} · ${word}`,
+    )
     await expect(pill).toHaveAccessibleName(new RegExp(`: ${word}\\.`))
     await expectGreenlightPlaced(pill)
     await expect(pill).toHaveAttribute('href', `/greenlight/${id}`)

@@ -47,7 +47,7 @@ final class ProjectPartnersController extends SlateController
     public function store(InvitePartnerRequest $request, Project $project, ManagePartnerships $manage): JsonResponse
     {
         Gate::authorize('managePartners', $project);
-        $manage->invite($project, $request->string('code')->toString(), $request->string('access')->toString(), self::actorId($request));
+        $manage->invite($project, $request->string('code')->toString(), $request->string('access')->toString(), self::actorId($request), $request->boolean('setCoproduction'));
 
         return $this->list($project)->response()->setStatusCode(201);
     }

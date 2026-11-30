@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
  * every route, every Sícala tool and the context resolve projects through visible().
  *
  * - Owners and admins see every project of the company.
- * - Members and externals see the projects they are on (OnProject: a `project_members` row for
- *   them, or, for a member, a live group of theirs on the project; CH-008, G3).
+ * - Members and externals see the projects they are on (OnProject: put on it themselves, or, for a
+ *   member, through a live group of theirs on the project; CH-008, G3).
  * - An external sees a project read-only, without notes, budget, origin or comments (audience()).
  *
  * The role and the person come from the verified membership (CurrentCompany, set by the `company`
@@ -40,7 +40,7 @@ final class ProjectAccess
 
     private const MANAGERS = ['owner', 'admin'];
 
-    public function __construct(private readonly CurrentCompany $current, private readonly OnProject $onProject) {}
+    public function __construct(private readonly CurrentCompany $current, private readonly OnProject $onProject = new OnProject) {}
 
     /**
      * Limit a project query to what the current person may see (archived projects included only
@@ -121,6 +121,15 @@ final class ProjectAccess
 
     /** Budget tier: the company and its partners, never externals (D5, D11). */
     public static function seesBudget(string $audience): bool
+    {
+        return in_array($audience, [self::INTERNAL, self::PARTNER_READ, self::PARTNER_EDIT], true);
+    }
+
+    /**
+     * CH-009 F11f: the production type: the company and its partners (internal people and partners,
+     * Pedram's ruling); never an external, never a client (a public page never carries it).
+     */
+    public static function seesProductionType(string $audience): bool
     {
         return in_array($audience, [self::INTERNAL, self::PARTNER_READ, self::PARTNER_EDIT], true);
     }

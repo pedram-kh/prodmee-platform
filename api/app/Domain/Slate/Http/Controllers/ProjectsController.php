@@ -53,9 +53,11 @@ final class ProjectsController extends SlateController
     {
         Gate::authorize('viewAny', Project::class);
         $filters = ['people' => $request->people()];
-        foreach (['q', 'stage', 'format', 'genre', 'origin', 'budgetTier', 'archived', 'coprod', 'group'] as $name) {
+        foreach (['q', 'stage', 'format', 'genre', 'origin', 'budgetTier', 'archived', 'group', 'prodType'] as $name) {
             $filters[$name] = $request->filter($name);
         }
+        // CH-009 F11c: the old co-production filter, read as the production type it became.
+        $filters['prodType'] ??= ['yes' => 'coproduction', 'no' => 'proprietary'][$request->filter('coprod') ?? ''] ?? null;
         $page = $projects->page($filters, $request->sort(), $request->string('cursor')->toString() ?: null, $request->limit());
         $items = array_values($page->items());
         // P2-02 half 2: shared projects carry their grant; the owner's name; "Coprod" (D10, D12).

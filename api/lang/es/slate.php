@@ -9,6 +9,8 @@ return [
     // P2-06 C-S2: words on Sícala's cards and the project's origin.
     'card' => ['ai_suggestion' => 'Posible · sugerencia de IA, verificar', 'page' => 'Página :page', 'done' => 'Hecho', 'pending' => 'Pendiente'],
     'origin' => ['internal' => 'Interno', 'external' => 'Externo'],
+    // CH-009 F11: el tipo de producción.
+    'production_type' => ['proprietary' => 'Propia', 'coproduction' => 'Coproducción', 'service' => 'Servicio'],
     // P2-06 C-S5: a project document collection's name on Sícala's cards.
     'collections' => [
         'pitch_deck' => 'Pitch deck',

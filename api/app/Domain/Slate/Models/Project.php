@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property string $stage
  * @property Carbon $stage_changed_at
  * @property string $origin
+ * @property string $production_type CH-009 F11: proprietary, coproduction or service
  * @property string|null $budget_tier
  * @property string|null $language
  * @property string|null $episodes
@@ -60,12 +61,15 @@ class Project extends Model
     public const EDITABLE = [
         'title', 'format', 'format_option_id', 'genre', 'genre_option_id', 'origin', 'budget_tier',
         'language', 'episodes', 'territory', 'logline', 'tagline', 'concept', 'why_now',
-        'references_text', 'participants', 'packaging', 'notes',
+        'references_text', 'participants', 'packaging', 'notes', 'production_type',
     ];
+
+    /** CH-009 F11: the production types, in their order on the forms and the filter. */
+    public const PRODUCTION_TYPES = ['proprietary', 'coproduction', 'service'];
 
     protected $fillable = self::EDITABLE;
 
-    protected $attributes = ['stage' => 'idea', 'origin' => 'internal'];
+    protected $attributes = ['stage' => 'idea', 'origin' => 'internal', 'production_type' => 'proprietary'];
 
     /** @return array<string, string> */
     protected function casts(): array

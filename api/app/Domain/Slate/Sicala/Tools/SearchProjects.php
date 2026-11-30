@@ -44,8 +44,8 @@ final class SearchProjects implements Tool
     {
         return 'Find projects on the current company\'s slate. Optionally filter by words in the title, logline or tagline (query), '
             .'by stage code (idea, development, packaging, financing, preproduction, production, postproduction, delivered), '
-            .'by format (a name such as "Series" or "Film", or one of the company\'s own formats), or list archived projects instead. '
-            .'Returns id, title, stage, format, genre, logline, budget (left out for an external collaborator) and checklist progress, newest moves first. Paged: pass nextCursor for more. '
+            .'by format (a name such as "Series" or "Film", or one of the company\'s own formats), by production type (proprietary, coproduction, service), or list archived projects instead. '
+            .'Returns id, title, stage, format, genre, logline, production type and budget (both left out for an external collaborator) and checklist progress, newest moves first. Paged: pass nextCursor for more. '
             .'Use get_project with an id for everything about one project.';
     }
 
@@ -56,6 +56,7 @@ final class SearchProjects implements Tool
             'stage' => ['type' => 'string', 'enum' => $this->lists->stages()],
             'format' => ['type' => 'string', 'maxLength' => 60, 'description' => 'A format name or code'],
             'archived' => ['type' => 'boolean', 'description' => 'true to list archived projects only'],
+            'productionType' => ['type' => 'string', 'enum' => Project::PRODUCTION_TYPES],
             'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 25],
             'cursor' => ['type' => 'string', 'maxLength' => 500],
         ]];
@@ -68,6 +69,7 @@ final class SearchProjects implements Tool
             'stage' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', $this->lists->stages())],
             'format' => ['sometimes', 'nullable', 'string', 'max:60'],
             'archived' => ['sometimes', 'boolean'],
+            'productionType' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', Project::PRODUCTION_TYPES)],
             'limit' => ['sometimes', 'integer', 'min:1', 'max:25'],
             'cursor' => ['sometimes', 'nullable', 'string', 'max:500'],
         ];
@@ -114,6 +116,7 @@ final class SearchProjects implements Tool
             'stage' => is_string($arguments['stage'] ?? null) ? $arguments['stage'] : null,
             'format' => $format,
             'archived' => ($arguments['archived'] ?? false) === true ? 'only' : null,
+            'prodType' => is_string($arguments['productionType'] ?? null) ? $arguments['productionType'] : null,
         ], '-stageChangedAt', is_string($arguments['cursor'] ?? null) ? $arguments['cursor'] : null, is_int($arguments['limit'] ?? null) ? $arguments['limit'] : 10);
 
         // P2-02 half 2 (D16): shared projects carry their grant; a partner sees their budget (D11).
@@ -130,6 +133,7 @@ final class SearchProjects implements Tool
                 'format' => $this->labels->format($project, $locale),
                 'genre' => $this->labels->genre($project, $locale),
                 'logline' => $project->logline,
+                'productionType' => $this->labels->productionType($project->production_type, $locale),
                 'budget' => $this->labels->budget($project->budget_tier),
                 'checklist' => (is_numeric($done) ? (int) $done : 0).'/27',
                 'archived' => $project->trashed(),
@@ -137,6 +141,9 @@ final class SearchProjects implements Tool
             // An external's rows leave the budget out (walk F6), rather than a null that reads as "none".
             if (! ProjectAccess::seesBudget($this->access->audience($project))) {
                 unset($rows[array_key_last($rows)]['budget']);
+            }
+            if (! ProjectAccess::seesProductionType($this->access->audience($project))) {
+                unset($rows[array_key_last($rows)]['productionType']);
             }
             if ($project->partnerGrant !== null) {
                 $rows[array_key_last($rows)]['sharedBy'] = $owners[$project->company_id] ?? null;

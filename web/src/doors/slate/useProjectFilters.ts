@@ -12,8 +12,11 @@ export interface ProjectFilters {
   budget: string
   stage: string
   archived: boolean
-  /** P2-02 half 2 (D12): `yes` co-productions only, `no` your own without a partner. */
-  coprod: string
+  /**
+   * CH-009 F11c: the production type (proprietary, coproduction, service). It replaced the
+   * co-production filter: an old address with `coprod=yes|no` is read as coproduction|proprietary.
+   */
+  prodType: string
   /** P2-02 (D12): user ids; a project must have every one of them (AND). In the address as `people=a,b`. */
   people: string[]
   /** CH-008 (G4): a group's id: the projects that group is on. */
@@ -28,7 +31,7 @@ const KEYS = [
   'budget',
   'stage',
   'archived',
-  'coprod',
+  'prodType',
   'people',
   'group',
 ] as const
@@ -50,7 +53,12 @@ export function useProjectFilters() {
     budget: text(route.query, 'budget'),
     stage: text(route.query, 'stage'),
     archived: text(route.query, 'archived') === '1',
-    coprod: text(route.query, 'coprod'),
+    prodType:
+      text(route.query, 'prodType') ||
+      ({ yes: 'coproduction', no: 'proprietary' } as Record<string, string>)[
+        text(route.query, 'coprod')
+      ] ||
+      '',
     people: text(route.query, 'people').split(',').filter(Boolean),
     group: text(route.query, 'group'),
   }))
@@ -95,7 +103,7 @@ export function filterParams(f: ProjectFilters): V1ProjectsIndexParams {
   if (f.budget) params['filter[budgetTier]'] = f.budget
   if (f.stage) params['filter[stage]'] = f.stage
   if (f.archived) params['filter[archived]'] = 'only'
-  if (f.coprod) params['filter[coprod]'] = f.coprod
+  if (f.prodType) params['filter[prodType]'] = f.prodType
   if (f.people.length) params['filter[people][]'] = f.people
   if (f.group) params['filter[group]'] = f.group
   return params as V1ProjectsIndexParams

@@ -51,7 +51,7 @@ final class GetProject implements Tool
     public function description(): string
     {
         return 'Read one project of the current company by its id (from search_projects, or the currentProject in the context): '
-            .'title, stage, format, genre, origin, budget, language, episodes, territory, logline, tagline, concept, why now, references, '
+            .'title, stage, format, genre, origin, production type (Proprietary, Co-production or Service), budget, language, episodes, territory, logline, tagline, concept, why now, references, '
             .'cast and talent, packaging, internal notes, the people on it (names; external collaborators marked), the production checklist (done and pending items), links, and the last 10 internal comments. '
             .'For an external collaborator, origin, budget, internal notes and comments are not shared with them and are left out of the answer: never describe them as empty.';
     }
@@ -119,6 +119,7 @@ final class GetProject implements Tool
             'format' => $this->labels->format($project, $locale),
             'genre' => $this->labels->genre($project, $locale),
             'origin' => $project->origin,
+            'productionType' => $this->labels->productionType($project->production_type, $locale),
             'budget' => $this->labels->budget($project->budget_tier),
             'language' => $project->language,
             'episodes' => $project->episodes,
@@ -152,6 +153,10 @@ final class GetProject implements Tool
         }
         if (! ProjectAccess::seesBudget($audience)) {
             unset($fields['budget']);
+        }
+        // CH-009 F11f: the company and its partners only.
+        if (! ProjectAccess::seesProductionType($audience)) {
+            unset($fields['productionType']);
         }
         if (! ProjectAccess::seesComments($audience)) {
             unset($fields['recentComments']);

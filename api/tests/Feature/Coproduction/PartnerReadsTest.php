@@ -172,6 +172,9 @@ test('filters: coprod yes and no; origin ignores shared rows; the people filter 
     $beaPerson = memberOf($s['beta']);
     inCompany($s['beta'], fn () => PartnerProjectMember::query()->create(['partnership_id' => $s['row']->id, 'user_id' => $beaPerson->id]));
     makeProject($s['beta'], ['title' => 'Beta own', 'origin' => 'internal']);
+    // CH-009 F11c: the old co-production filter is read as the production type, which the owner
+    // sets (here, as the invite's box or the command would have).
+    inCompany($s['acme'], fn () => Project::query()->findOrFail($s['project']->id)->update(['production_type' => 'coproduction']));
 
     expect(boardTitles($s['bea'], $s['beta'], '?filter[coprod]=yes'))->toBe(['The Border'])
         ->and(boardTitles($s['bea'], $s['beta'], '?filter[coprod]=no'))->toBe(['Beta own'])

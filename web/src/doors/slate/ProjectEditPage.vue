@@ -63,6 +63,7 @@ const form = reactive({
   territory: '',
   origin: 'internal',
   budgetTier: '',
+  productionType: 'proprietary',
   concept: '',
   whyNow: '',
   references: '',
@@ -93,6 +94,7 @@ async function load(): Promise<void> {
     territory: p.territory ?? '',
     origin: p.origin === 'external' ? 'external' : 'internal',
     budgetTier: p.budgetTier ?? '',
+    productionType: p.productionType ?? 'proprietary',
     concept: p.concept ?? '',
     whyNow: p.whyNow ?? '',
     references: p.references ?? '',
@@ -110,6 +112,13 @@ watch(
   },
 )
 
+// CH-009 F11b: the production type; a partner company sees it but may not change it (like origin).
+const productionTypes = computed<SelectOption[]>(() =>
+  ['proprietary', 'coproduction', 'service'].map((c) => ({
+    value: c,
+    label: t(`slate.productionType.${c}`),
+  })),
+)
 const origins = computed<SelectOption[]>(() =>
   ['internal', 'external'].map((c) => ({ value: c, label: labels.origin(c) })),
 )
@@ -186,6 +195,7 @@ async function save(): Promise<void> {
     genre: choiceBody(form.genre),
     origin: form.origin,
     budgetTier: form.budgetTier || null,
+    productionType: form.productionType,
     tagline: text(form.tagline),
     logline: text(form.logline),
     language: text(form.language),
@@ -201,6 +211,7 @@ async function save(): Promise<void> {
   if (!internal.value) {
     delete body['origin']
     delete body['notes']
+    delete body['productionType']
   }
   const response = await v1ProjectsUpdate(project.value.id, body as unknown as ProjectRequest)
   saving.value = false
@@ -324,6 +335,17 @@ async function save(): Promise<void> {
         </PmField>
         <PmField :label="t('slate.project.fields.budgetTier')" :error="fields.error('budgetTier')">
           <PmSelect v-model="form.budgetTier" :options="budgets" data-test="edit-budget" />
+        </PmField>
+        <PmField
+          v-if="internal"
+          :label="t('slate.productionType.label')"
+          :error="fields.error('productionType')"
+        >
+          <PmSelect
+            v-model="form.productionType"
+            :options="productionTypes"
+            data-test="edit-production-type"
+          />
         </PmField>
         <PmField
           class="edit__wide"

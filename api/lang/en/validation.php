@@ -234,5 +234,11 @@ return [
         'cursor' => 'cursor',
         'limit' => 'limit',
         'withTotal' => 'with total',
+        // CH-008, CH-009.
+        'groupId' => 'group',
+        'setCoproduction' => 'set co-production',
+        'filter.prodType' => 'production type filter',
+        'filter.group' => 'group filter',
+        'productionType' => 'production type',
     ],
 ];

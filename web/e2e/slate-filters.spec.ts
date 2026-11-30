@@ -86,15 +86,16 @@ async function expectMoreMenu(page: Page, es: boolean, withStage = false): Promi
   await expect(page.getByTestId('filter-budget')).toBeVisible()
   // CH-001 part 4: on the list, Stage is in this panel.
   await expect(panel.getByTestId('filter-stage')).toHaveCount(withStage ? 1 : 0)
-  await page.getByTestId('filter-coprod').selectOption('no')
-  await expect(page).toHaveURL(/coprod=no/)
+  // CH-009 F11c: "Prod type" replaced the co-production filter.
+  await page.getByTestId('filter-prod-type').selectOption('proprietary')
+  await expect(page).toHaveURL(/prodType=proprietary/)
   await expect(more).toHaveText(es ? 'Más filtros · 1' : 'More filters · 1')
   await expectAccessible(page)
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
   await expect(more).toBeFocused()
   await page.getByTestId('filter-clear').click()
-  await expect(page).not.toHaveURL(/coprod=/)
+  await expect(page).not.toHaveURL(/prodType=/)
   await expect(more).toHaveText(es ? 'Más filtros' : 'More filters')
 }
 

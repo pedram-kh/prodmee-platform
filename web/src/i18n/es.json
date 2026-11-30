@@ -432,7 +432,8 @@
       "references": "referencias",
       "participants": "reparto y talento",
       "packaging": "empaquetado",
-      "notes": "notas internas"
+      "notes": "notas internas",
+      "production_type": "tipo de producción"
     },
     "logo": {
       "set": "puso un logo nuevo",
@@ -1431,14 +1432,12 @@
       "peopleCount": "Personas · {count}",
       "peopleHint": "Proyectos con todas las personas marcadas",
       "noPeople": "Todavía no hay nadie por quien filtrar.",
-      "coprod": "Coproducción",
-      "anyCoprod": "Propios y compartidos",
-      "coprodYes": "Coproducciones",
-      "coprodNo": "Solo propios",
       "more": "Más filtros",
       "moreCount": "Más filtros · {count}",
       "group": "Grupo",
-      "anyGroup": "Cualquier grupo"
+      "anyGroup": "Cualquier grupo",
+      "prodType": "Tipo de prod.",
+      "anyProdType": "Cualquier tipo"
     },
     "list": {
       "title": "Proyectos",
@@ -1607,6 +1606,18 @@
       "board": "Tablero",
       "list": "Lista",
       "greenlight": "Luz verde"
+    },
+    "productionType": {
+      "label": "Tipo de producción",
+      "proprietary": "Propia",
+      "coproduction": "Coproducción",
+      "service": "Servicio"
+    },
+    "card": {
+      "service": "Servicio"
+    },
+    "partners": {
+      "setCoproduction": "Poner también el tipo de producción en Coproducción"
     }
   },
   "partners": {
@@ -2563,6 +2574,10 @@
       "start": "Iniciar luz verde",
       "open": "Luz verde: {status}. Abrir el proceso",
       "startFailed": "No se ha podido iniciar la luz verde."
+    },
+    "pill": {
+      "prefix": "Luz verde",
+      "label": "Luz verde · {status}"
     }
   },
   "groups": {

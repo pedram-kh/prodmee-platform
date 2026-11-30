@@ -179,9 +179,11 @@ describe('ProjectPartners (the owner)', () => {
     await wrapper.get('[data-test="partner-invite-code"]').setValue('zzzz-zzzz-zzzz')
     await wrapper.get('[data-test="partner-invite"]').trigger('submit')
     await flushPromises()
+    // CH-009 F11e: a Proprietary project's invite also sets Co-production (the box, ticked by default).
     expect(api.v1ProjectsPartnersStore).toHaveBeenCalledWith('p1', {
       code: 'zzzz-zzzz-zzzz',
       access: 'read',
+      setCoproduction: true,
     })
     expect(wrapper.text()).toContain('No company has this code.')
     await expectNoA11yViolations(wrapper.element)
@@ -301,6 +303,7 @@ describe('shared cards', () => {
       props: {
         project: card({
           coprod: true,
+          productionType: 'coproduction',
           sharedBy: { id: 'acme', name: 'Acme Films' },
           audience: 'partner_read',
         }),
@@ -331,6 +334,7 @@ describe('shared cards', () => {
       props: {
         project: card({
           coprod: true,
+          productionType: 'coproduction',
           sharedBy: { id: 'acme', name: 'Acme Films' },
           audience: 'partner_edit',
           tagline: 'Beautiful, and different.',

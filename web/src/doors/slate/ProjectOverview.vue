@@ -13,13 +13,16 @@ import { useOnePagerParts } from './onePagerParts'
  * then the internal notes (internal people only, marked Internal) and #main-end (the comments, P7).
  * The right panel (360, stacked under the main column when there is no room): Details (format,
  * genre, stage, language, episodes, territory, budget tier; the budget tier not for externals, as
- * today; no origin, P4 = A) and #side-end (the checklist in full, P5 = A, and the links).
+ * today; no origin, P4 = A; CH-009 F11b: the production type under Budget, for the company and its
+ * partners) and #side-end (the checklist in full, P5 = A, and the links).
  */
 const props = defineProps<{
   sheet: OnePagerFields
   stage: string
   /** The budget tier's label; undefined hides the row (an external), '' shows a dash. */
   budget?: string
+  /** CH-009 F11b: the production type's label; undefined hides the row (an external). */
+  productionType?: string
   /** The internal notes; undefined hides the card (not internal), null shows a dash. */
   notes?: string | null
 }>()
@@ -38,6 +41,15 @@ const rows = computed(() => {
     ...(props.budget === undefined
       ? []
       : [{ key: 'budget', label: t('slate.project.sections.budget'), value: props.budget || '—' }]),
+    ...(props.productionType === undefined
+      ? []
+      : [
+          {
+            key: 'productionType',
+            label: t('slate.productionType.label'),
+            value: props.productionType,
+          },
+        ]),
   ]
 })
 </script>
