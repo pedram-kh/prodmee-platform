@@ -3,17 +3,16 @@
 namespace App\Domain\Slate\Services;
 
 use App\Domain\Slate\Models\Project;
-use App\Domain\Slate\Models\ProjectMember;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * Which of the current company's projects a person sees (P2-01, D3; P2-02, D2–D5). The one rule:
  * every route, every Sícala tool and the context resolve projects through visible().
  *
  * - Owners and admins see every project of the company.
- * - Members and externals see the projects they are on (a `project_members` row for them).
+ * - Members and externals see the projects they are on (OnProject: a `project_members` row for
+ *   them, or, for a member, a live group of theirs on the project; CH-008, G3).
  * - An external sees a project read-only, without notes, budget, origin or comments (audience()).
  *
  * The role and the person come from the verified membership (CurrentCompany, set by the `company`
@@ -41,7 +40,7 @@ final class ProjectAccess
 
     private const MANAGERS = ['owner', 'admin'];
 
-    public function __construct(private readonly CurrentCompany $current) {}
+    public function __construct(private readonly CurrentCompany $current, private readonly OnProject $onProject) {}
 
     /**
      * Limit a project query to what the current person may see (archived projects included only
@@ -69,10 +68,7 @@ final class ProjectAccess
 
             return $query;
         }
-        $query->whereExists(fn (QueryBuilder $on) => $on->from('project_members')
-            ->whereColumn('project_members.company_id', 'projects.company_id')
-            ->whereColumn('project_members.project_id', 'projects.id')
-            ->where('project_members.user_id', $userId));
+        OnProject::where($query, $userId);
 
         return $query;
     }
@@ -93,7 +89,7 @@ final class ProjectAccess
 
         return $userId !== null
             && in_array($this->current->role(), ['member', 'external'], true)
-            && ProjectMember::query()->where('project_id', $project->id)->where('user_id', $userId)->exists();
+            && $this->onProject->is($project, $userId);
     }
 
     /**

@@ -18,10 +18,13 @@ use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Slate\Models\PartnerProjectMember;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectCompany;
+use App\Domain\Slate\Models\ProjectGroup;
 use App\Domain\Slate\Models\ProjectMember;
 use App\Domain\Tenancy\Mail\InvitationMail;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
+use App\Domain\Tenancy\Models\Group;
+use App\Domain\Tenancy\Models\GroupMember;
 use App\Domain\Tenancy\Models\Membership;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\QueryException;
@@ -514,4 +517,26 @@ function seat(Company $company, User ...$people): void
 function showSicalaCosts(Company $company): void
 {
     app(Flags::class)->set('sicala.show_costs', true, $company->id);
+}
+
+/**
+ * CH-008: a group of the company with these people in it, written as ManageGroups would leave it
+ * (without the activity rows).
+ */
+function makeGroup(Company $company, string $name = 'Mexico', User ...$people): Group
+{
+    return inCompany($company, function () use ($name, $people): Group {
+        $group = Group::query()->create(['name' => $name]);
+        foreach ($people as $person) {
+            GroupMember::query()->create(['group_id' => $group->id, 'user_id' => $person->id]);
+        }
+
+        return $group;
+    });
+}
+
+/** CH-008: a group on a project, as ManageProjectGroups would leave it. */
+function groupOnProject(Project $project, Group $group): void
+{
+    inCompany($project->company_id, fn () => ProjectGroup::query()->create(['project_id' => $project->id, 'group_id' => $group->id]));
 }

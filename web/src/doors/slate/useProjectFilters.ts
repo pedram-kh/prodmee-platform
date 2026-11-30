@@ -16,6 +16,8 @@ export interface ProjectFilters {
   coprod: string
   /** P2-02 (D12): user ids; a project must have every one of them (AND). In the address as `people=a,b`. */
   people: string[]
+  /** CH-008 (G4): a group's id: the projects that group is on. */
+  group: string
 }
 
 const KEYS = [
@@ -28,6 +30,7 @@ const KEYS = [
   'archived',
   'coprod',
   'people',
+  'group',
 ] as const
 
 function text(query: LocationQuery, key: string): string {
@@ -49,6 +52,7 @@ export function useProjectFilters() {
     archived: text(route.query, 'archived') === '1',
     coprod: text(route.query, 'coprod'),
     people: text(route.query, 'people').split(',').filter(Boolean),
+    group: text(route.query, 'group'),
   }))
 
   const active = computed(() =>
@@ -93,5 +97,6 @@ export function filterParams(f: ProjectFilters): V1ProjectsIndexParams {
   if (f.archived) params['filter[archived]'] = 'only'
   if (f.coprod) params['filter[coprod]'] = f.coprod
   if (f.people.length) params['filter[people][]'] = f.people
+  if (f.group) params['filter[group]'] = f.group
   return params as V1ProjectsIndexParams
 }

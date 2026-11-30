@@ -53,6 +53,20 @@ export interface ActivityEntryResource {
 }
 
 /**
+ * Put a person in a group: an active owner, admin or member of this company (G2, checked by ManageGroups).
+ */
+export interface AddGroupMemberRequest {
+  membershipId: string
+}
+
+/**
+ * Put a group on a project: a live group of this company (checked by ManageProjectGroups).
+ */
+export interface AddProjectGroupRequest {
+  groupId: string
+}
+
+/**
  * Put a person on a project: an active membership of this company (checked by ManageProjectPeople).
  */
 export interface AddProjectPersonRequest {
@@ -974,6 +988,31 @@ export interface GreenlightRowResource {
   waitingForMe: boolean
   openProject: boolean
   updatedAt: string
+}
+
+/**
+ * A group's name (CH-008): 1–80 characters, trimmed; unique among the company's live groups (ManageGroups).
+ */
+export interface GroupRequest {
+  /**
+   * @minLength 1
+   * @maxLength 80
+   */
+  name: string
+}
+
+export type GroupResourcePeopleItem = {
+  userId: string
+  membershipId: string
+  name: string
+  role: string
+}
+
+export interface GroupResource {
+  id: string
+  name: string
+  projects: number
+  people: GroupResourcePeopleItem[]
 }
 
 export type IntakeRequestFields = {
@@ -1951,6 +1990,12 @@ export interface ProjectDetailResource {
   can: ProjectDetailResourceCan
 }
 
+export interface ProjectGroupResource {
+  id: string
+  name: string
+  count: number
+}
+
 export interface ProjectOptionResource {
   id: string
   kind: string
@@ -1974,6 +2019,8 @@ export interface ProjectPersonResource {
   photo: ProjectPersonResourcePhoto
   external: boolean
   companyId: string
+  direct: boolean
+  via: string[]
 }
 
 /**
@@ -2883,6 +2930,7 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   company_reactivated: 'company_reactivated',
   member_left: 'member_left',
   added_to_project: 'added_to_project',
+  added_to_group: 'added_to_group',
   coproduction_invited: 'coproduction_invited',
   coproduction_accepted: 'coproduction_accepted',
   coproduction_declined: 'coproduction_declined',
@@ -5040,6 +5088,13 @@ export const V1CompanyActivityEvent = {
   projectcover_removed: 'project.cover_removed',
   projectperson_added: 'project.person_added',
   projectperson_removed: 'project.person_removed',
+  groupcreated: 'group.created',
+  grouprenamed: 'group.renamed',
+  groupremoved: 'group.removed',
+  groupmember_added: 'group.member_added',
+  groupmember_removed: 'group.member_removed',
+  projectgroup_added: 'project.group_added',
+  projectgroup_removed: 'project.group_removed',
   projectpartner_invited: 'project.partner_invited',
   projectpartner_access_changed: 'project.partner_access_changed',
   projectpartner_removed: 'project.partner_removed',
@@ -6641,6 +6696,162 @@ export type V1GreenlightIndex403Error = {
 
 export type V1GreenlightIndex403 = {
   error: V1GreenlightIndex403Error
+}
+
+export type V1CompanyGroupsIndex200 = {
+  data: GroupResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyGroupsIndex403ErrorCode =
+  (typeof V1CompanyGroupsIndex403ErrorCode)[keyof typeof V1CompanyGroupsIndex403ErrorCode]
+
+export const V1CompanyGroupsIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyGroupsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyGroupsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyGroupsIndex403 = {
+  error: V1CompanyGroupsIndex403Error
+}
+
+export type V1CompanyGroupsStore200 = {
+  data: GroupResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyGroupsStore403ErrorCode =
+  (typeof V1CompanyGroupsStore403ErrorCode)[keyof typeof V1CompanyGroupsStore403ErrorCode]
+
+export const V1CompanyGroupsStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyGroupsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyGroupsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyGroupsStore403 = {
+  error: V1CompanyGroupsStore403Error
+}
+
+export type V1CompanyGroupsUpdate200 = {
+  data: GroupResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyGroupsUpdate403ErrorCode =
+  (typeof V1CompanyGroupsUpdate403ErrorCode)[keyof typeof V1CompanyGroupsUpdate403ErrorCode]
+
+export const V1CompanyGroupsUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyGroupsUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyGroupsUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyGroupsUpdate403 = {
+  error: V1CompanyGroupsUpdate403Error
+}
+
+export type V1CompanyGroupsDestroy200 = {
+  data: GroupResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyGroupsDestroy403ErrorCode =
+  (typeof V1CompanyGroupsDestroy403ErrorCode)[keyof typeof V1CompanyGroupsDestroy403ErrorCode]
+
+export const V1CompanyGroupsDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyGroupsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyGroupsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyGroupsDestroy403 = {
+  error: V1CompanyGroupsDestroy403Error
+}
+
+export type V1CompanyGroupsMembersStore200 = {
+  data: GroupResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyGroupsMembersStore403ErrorCode =
+  (typeof V1CompanyGroupsMembersStore403ErrorCode)[keyof typeof V1CompanyGroupsMembersStore403ErrorCode]
+
+export const V1CompanyGroupsMembersStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyGroupsMembersStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyGroupsMembersStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyGroupsMembersStore403 = {
+  error: V1CompanyGroupsMembersStore403Error
+}
+
+export type V1CompanyGroupsMembersDestroy200 = {
+  data: GroupResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1CompanyGroupsMembersDestroy403ErrorCode =
+  (typeof V1CompanyGroupsMembersDestroy403ErrorCode)[keyof typeof V1CompanyGroupsMembersDestroy403ErrorCode]
+
+export const V1CompanyGroupsMembersDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1CompanyGroupsMembersDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1CompanyGroupsMembersDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1CompanyGroupsMembersDestroy403 = {
+  error: V1CompanyGroupsMembersDestroy403Error
 }
 
 export type V1Health200DataStatus =
@@ -9920,6 +10131,126 @@ export type V1ProjectsDocumentsUrl403 = {
   error: V1ProjectsDocumentsUrl403Error
 }
 
+export type V1ProjectsGroupsIndex200 = {
+  data: ProjectGroupResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsGroupsIndex403ErrorCode =
+  (typeof V1ProjectsGroupsIndex403ErrorCode)[keyof typeof V1ProjectsGroupsIndex403ErrorCode]
+
+export const V1ProjectsGroupsIndex403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsGroupsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsGroupsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsGroupsIndex403 = {
+  error: V1ProjectsGroupsIndex403Error
+}
+
+export type V1ProjectsGroupsStore200 = {
+  data: ProjectGroupResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsGroupsStore403ErrorCode =
+  (typeof V1ProjectsGroupsStore403ErrorCode)[keyof typeof V1ProjectsGroupsStore403ErrorCode]
+
+export const V1ProjectsGroupsStore403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsGroupsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsGroupsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsGroupsStore403 = {
+  error: V1ProjectsGroupsStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsGroupsStore409ErrorCode =
+  (typeof V1ProjectsGroupsStore409ErrorCode)[keyof typeof V1ProjectsGroupsStore409ErrorCode]
+
+export const V1ProjectsGroupsStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsGroupsStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsGroupsStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsGroupsStore409 = {
+  error: V1ProjectsGroupsStore409Error
+}
+
+export type V1ProjectsGroupsDestroy200 = {
+  data: ProjectGroupResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsGroupsDestroy403ErrorCode =
+  (typeof V1ProjectsGroupsDestroy403ErrorCode)[keyof typeof V1ProjectsGroupsDestroy403ErrorCode]
+
+export const V1ProjectsGroupsDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ProjectsGroupsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsGroupsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsGroupsDestroy403 = {
+  error: V1ProjectsGroupsDestroy403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ProjectsGroupsDestroy409ErrorCode =
+  (typeof V1ProjectsGroupsDestroy409ErrorCode)[keyof typeof V1ProjectsGroupsDestroy409ErrorCode]
+
+export const V1ProjectsGroupsDestroy409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1ProjectsGroupsDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ProjectsGroupsDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ProjectsGroupsDestroy409 = {
+  error: V1ProjectsGroupsDestroy409Error
+}
+
 export type V1ProjectsVideosStart201 = {
   data: VideoTicketResource
 }
@@ -11422,6 +11753,7 @@ export type V1ProjectsIndexParams = {
   'filter[coprod]'?: V1ProjectsIndexFilterCoprod
   /** @maxItems 10 */
   'filter[people][]'?: string[]
+  'filter[group]'?: string
   sort?: V1ProjectsIndexSort
   /** @maxLength 500 */
   cursor?: string
@@ -17225,6 +17557,360 @@ export const v1GreenlightIndex = async (
   })
 }
 
+export type v1CompanyGroupsIndexResponse200 = {
+  data: V1CompanyGroupsIndex200
+  status: 200
+}
+
+export type v1CompanyGroupsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyGroupsIndexResponse403 = {
+  data: V1CompanyGroupsIndex403
+  status: 403
+}
+
+export type v1CompanyGroupsIndexResponseSuccess = v1CompanyGroupsIndexResponse200 & {
+  headers: Headers
+}
+export type v1CompanyGroupsIndexResponseError = (
+  v1CompanyGroupsIndexResponse401 | v1CompanyGroupsIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanyGroupsIndexResponse =
+  v1CompanyGroupsIndexResponseSuccess | v1CompanyGroupsIndexResponseError
+
+export const getV1CompanyGroupsIndexUrl = () => {
+  return `/api/v1/company/groups`
+}
+
+/**
+ * @summary The live groups, A–Z, with their people (owners and admins: all; a member: their own)
+ */
+export const v1CompanyGroupsIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyGroupsIndexResponse> => {
+  return apiFetch<v1CompanyGroupsIndexResponse>(getV1CompanyGroupsIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1CompanyGroupsStoreResponse200 = {
+  data: V1CompanyGroupsStore200
+  status: 200
+}
+
+export type v1CompanyGroupsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyGroupsStoreResponse403 = {
+  data: V1CompanyGroupsStore403
+  status: 403
+}
+
+export type v1CompanyGroupsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyGroupsStoreResponseSuccess = v1CompanyGroupsStoreResponse200 & {
+  headers: Headers
+}
+export type v1CompanyGroupsStoreResponseError = (
+  | v1CompanyGroupsStoreResponse401
+  | v1CompanyGroupsStoreResponse403
+  | v1CompanyGroupsStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanyGroupsStoreResponse =
+  v1CompanyGroupsStoreResponseSuccess | v1CompanyGroupsStoreResponseError
+
+export const getV1CompanyGroupsStoreUrl = () => {
+  return `/api/v1/company/groups`
+}
+
+/**
+ * @summary Create a group (owners and admins)
+ */
+export const v1CompanyGroupsStore = async (
+  groupRequest: GroupRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyGroupsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanyGroupsStoreResponse>(getV1CompanyGroupsStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(groupRequest),
+  })
+}
+
+export type v1CompanyGroupsUpdateResponse200 = {
+  data: V1CompanyGroupsUpdate200
+  status: 200
+}
+
+export type v1CompanyGroupsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyGroupsUpdateResponse403 = {
+  data: V1CompanyGroupsUpdate403
+  status: 403
+}
+
+export type v1CompanyGroupsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyGroupsUpdateResponseSuccess = v1CompanyGroupsUpdateResponse200 & {
+  headers: Headers
+}
+export type v1CompanyGroupsUpdateResponseError = (
+  | v1CompanyGroupsUpdateResponse401
+  | v1CompanyGroupsUpdateResponse403
+  | v1CompanyGroupsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanyGroupsUpdateResponse =
+  v1CompanyGroupsUpdateResponseSuccess | v1CompanyGroupsUpdateResponseError
+
+export const getV1CompanyGroupsUpdateUrl = (group: string) => {
+  return `/api/v1/company/groups/${group}`
+}
+
+/**
+ * @summary Rename a group (owners and admins)
+ */
+export const v1CompanyGroupsUpdate = async (
+  group: string,
+  groupRequest: GroupRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyGroupsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanyGroupsUpdateResponse>(getV1CompanyGroupsUpdateUrl(group), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(groupRequest),
+  })
+}
+
+export type v1CompanyGroupsDestroyResponse200 = {
+  data: V1CompanyGroupsDestroy200
+  status: 200
+}
+
+export type v1CompanyGroupsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyGroupsDestroyResponse403 = {
+  data: V1CompanyGroupsDestroy403
+  status: 403
+}
+
+export type v1CompanyGroupsDestroyResponseSuccess = v1CompanyGroupsDestroyResponse200 & {
+  headers: Headers
+}
+export type v1CompanyGroupsDestroyResponseError = (
+  v1CompanyGroupsDestroyResponse401 | v1CompanyGroupsDestroyResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanyGroupsDestroyResponse =
+  v1CompanyGroupsDestroyResponseSuccess | v1CompanyGroupsDestroyResponseError
+
+export const getV1CompanyGroupsDestroyUrl = (group: string) => {
+  return `/api/v1/company/groups/${group}`
+}
+
+/**
+ * @summary Remove a group (owners and admins): its people lose what it gave them, unless they have it otherwise (P1 = A)
+ */
+export const v1CompanyGroupsDestroy = async (
+  group: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyGroupsDestroyResponse> => {
+  return apiFetch<v1CompanyGroupsDestroyResponse>(getV1CompanyGroupsDestroyUrl(group), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1CompanyGroupsMembersStoreResponse200 = {
+  data: V1CompanyGroupsMembersStore200
+  status: 200
+}
+
+export type v1CompanyGroupsMembersStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyGroupsMembersStoreResponse403 = {
+  data: V1CompanyGroupsMembersStore403
+  status: 403
+}
+
+export type v1CompanyGroupsMembersStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1CompanyGroupsMembersStoreResponseSuccess = v1CompanyGroupsMembersStoreResponse200 & {
+  headers: Headers
+}
+export type v1CompanyGroupsMembersStoreResponseError = (
+  | v1CompanyGroupsMembersStoreResponse401
+  | v1CompanyGroupsMembersStoreResponse403
+  | v1CompanyGroupsMembersStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1CompanyGroupsMembersStoreResponse =
+  v1CompanyGroupsMembersStoreResponseSuccess | v1CompanyGroupsMembersStoreResponseError
+
+export const getV1CompanyGroupsMembersStoreUrl = (group: string) => {
+  return `/api/v1/company/groups/${group}/members`
+}
+
+/**
+ * @summary Put an owner, admin or member of this company in the group (G2)
+ */
+export const v1CompanyGroupsMembersStore = async (
+  group: string,
+  addGroupMemberRequest: AddGroupMemberRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyGroupsMembersStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1CompanyGroupsMembersStoreResponse>(getV1CompanyGroupsMembersStoreUrl(group), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(addGroupMemberRequest),
+  })
+}
+
+export type v1CompanyGroupsMembersDestroyResponse200 = {
+  data: V1CompanyGroupsMembersDestroy200
+  status: 200
+}
+
+export type v1CompanyGroupsMembersDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1CompanyGroupsMembersDestroyResponse403 = {
+  data: V1CompanyGroupsMembersDestroy403
+  status: 403
+}
+
+export type v1CompanyGroupsMembersDestroyResponseSuccess =
+  v1CompanyGroupsMembersDestroyResponse200 & {
+    headers: Headers
+  }
+export type v1CompanyGroupsMembersDestroyResponseError = (
+  v1CompanyGroupsMembersDestroyResponse401 | v1CompanyGroupsMembersDestroyResponse403
+) & {
+  headers: Headers
+}
+
+export type v1CompanyGroupsMembersDestroyResponse =
+  v1CompanyGroupsMembersDestroyResponseSuccess | v1CompanyGroupsMembersDestroyResponseError
+
+export const getV1CompanyGroupsMembersDestroyUrl = (group: string, user: string) => {
+  return `/api/v1/company/groups/${group}/members/${user}`
+}
+
+/**
+ * @summary Take a person out of the group
+ */
+export const v1CompanyGroupsMembersDestroy = async (
+  group: string,
+  user: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1CompanyGroupsMembersDestroyResponse> => {
+  return apiFetch<v1CompanyGroupsMembersDestroyResponse>(
+    getV1CompanyGroupsMembersDestroyUrl(group, user),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
 export type v1HealthResponse200 = {
   data: V1Health200
   status: 200
@@ -22440,6 +23126,200 @@ export const v1ProjectsDocumentsUrl = async (
       method: 'GET',
     },
   )
+}
+
+export type v1ProjectsGroupsIndexResponse200 = {
+  data: V1ProjectsGroupsIndex200
+  status: 200
+}
+
+export type v1ProjectsGroupsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsGroupsIndexResponse403 = {
+  data: V1ProjectsGroupsIndex403
+  status: 403
+}
+
+export type v1ProjectsGroupsIndexResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsGroupsIndexResponseSuccess = v1ProjectsGroupsIndexResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsGroupsIndexResponseError = (
+  | v1ProjectsGroupsIndexResponse401
+  | v1ProjectsGroupsIndexResponse403
+  | v1ProjectsGroupsIndexResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsGroupsIndexResponse =
+  v1ProjectsGroupsIndexResponseSuccess | v1ProjectsGroupsIndexResponseError
+
+export const getV1ProjectsGroupsIndexUrl = (project: string) => {
+  return `/api/v1/projects/${project}/groups`
+}
+
+/**
+ * @summary The live groups on the project, A–Z, each with how many people it brings
+ */
+export const v1ProjectsGroupsIndex = async (
+  project: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsGroupsIndexResponse> => {
+  return apiFetch<v1ProjectsGroupsIndexResponse>(getV1ProjectsGroupsIndexUrl(project), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ProjectsGroupsStoreResponse200 = {
+  data: V1ProjectsGroupsStore200
+  status: 200
+}
+
+export type v1ProjectsGroupsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsGroupsStoreResponse403 = {
+  data: V1ProjectsGroupsStore403
+  status: 403
+}
+
+export type v1ProjectsGroupsStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsGroupsStoreResponse409 = {
+  data: V1ProjectsGroupsStore409
+  status: 409
+}
+
+export type v1ProjectsGroupsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ProjectsGroupsStoreResponseSuccess = v1ProjectsGroupsStoreResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsGroupsStoreResponseError = (
+  | v1ProjectsGroupsStoreResponse401
+  | v1ProjectsGroupsStoreResponse403
+  | v1ProjectsGroupsStoreResponse404
+  | v1ProjectsGroupsStoreResponse409
+  | v1ProjectsGroupsStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsGroupsStoreResponse =
+  v1ProjectsGroupsStoreResponseSuccess | v1ProjectsGroupsStoreResponseError
+
+export const getV1ProjectsGroupsStoreUrl = (project: string) => {
+  return `/api/v1/projects/${project}/groups`
+}
+
+/**
+ * @summary Put a group of this company on the project; the people it brings are told once. Answers the project's groups
+ */
+export const v1ProjectsGroupsStore = async (
+  project: string,
+  addProjectGroupRequest: AddProjectGroupRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsGroupsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ProjectsGroupsStoreResponse>(getV1ProjectsGroupsStoreUrl(project), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(addProjectGroupRequest),
+  })
+}
+
+export type v1ProjectsGroupsDestroyResponse200 = {
+  data: V1ProjectsGroupsDestroy200
+  status: 200
+}
+
+export type v1ProjectsGroupsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ProjectsGroupsDestroyResponse403 = {
+  data: V1ProjectsGroupsDestroy403
+  status: 403
+}
+
+export type v1ProjectsGroupsDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1ProjectsGroupsDestroyResponse409 = {
+  data: V1ProjectsGroupsDestroy409
+  status: 409
+}
+
+export type v1ProjectsGroupsDestroyResponseSuccess = v1ProjectsGroupsDestroyResponse200 & {
+  headers: Headers
+}
+export type v1ProjectsGroupsDestroyResponseError = (
+  | v1ProjectsGroupsDestroyResponse401
+  | v1ProjectsGroupsDestroyResponse403
+  | v1ProjectsGroupsDestroyResponse404
+  | v1ProjectsGroupsDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ProjectsGroupsDestroyResponse =
+  v1ProjectsGroupsDestroyResponseSuccess | v1ProjectsGroupsDestroyResponseError
+
+export const getV1ProjectsGroupsDestroyUrl = (project: string, group: string) => {
+  return `/api/v1/projects/${project}/groups/${group}`
+}
+
+/**
+ * @summary Take a group off the project (its people keep what they have themselves). Answers the project's groups
+ */
+export const v1ProjectsGroupsDestroy = async (
+  project: string,
+  group: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ProjectsGroupsDestroyResponse> => {
+  return apiFetch<v1ProjectsGroupsDestroyResponse>(getV1ProjectsGroupsDestroyUrl(project, group), {
+    ...options,
+    method: 'DELETE',
+  })
 }
 
 export type v1ProjectsVideosStartResponse201 = {

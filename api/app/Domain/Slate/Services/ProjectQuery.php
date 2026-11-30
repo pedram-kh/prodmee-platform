@@ -22,7 +22,7 @@ final class ProjectQuery
     public function __construct(private readonly ProjectAccess $access, private readonly PartnerAccess $partners, private readonly CurrentCompany $current) {}
 
     /**
-     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, coprod?: string|null}  $filters
+     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, coprod?: string|null, group?: string|null}  $filters
      * @return CursorPaginator<int, Project>
      */
     public function page(array $filters, string $sort, ?string $cursor, int $limit): CursorPaginator
@@ -39,7 +39,7 @@ final class ProjectQuery
     }
 
     /**
-     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, coprod?: string|null}  $filters
+     * @param  array{q?: string|null, stage?: string|null, format?: string|null, genre?: string|null, origin?: string|null, budgetTier?: string|null, archived?: string|null, people?: list<string>, coprod?: string|null, group?: string|null}  $filters
      * @return Builder<Project>
      */
     public function query(array $filters): Builder
@@ -89,6 +89,11 @@ final class ProjectQuery
         }
         foreach ($filters['people'] ?? [] as $userId) {
             $this->partners->whereOnProject($query, $userId);
+        }
+        // CH-008 (G4): the projects a live group of this company is on (validated by the request:
+        // a member's own groups only, P6). A shared project never matches (P8).
+        if (is_string($filters['group'] ?? null)) {
+            OnProject::whereGroup($query, $filters['group']);
         }
         if (in_array($filters['coprod'] ?? null, ['yes', 'no'], true)) {
             $this->partners->whereCoproduced($query, $filters['coprod'] === 'yes');

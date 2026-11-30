@@ -27,6 +27,9 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1ProjectsPeopleStore: vi.fn(),
   v1ProjectsPeopleDestroy: vi.fn(),
   v1ProjectsPeople: vi.fn(),
+  // CH-008: the People tab and the filter bar also read groups.
+  v1ProjectsGroupsIndex: vi.fn(),
+  v1CompanyGroupsIndex: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
@@ -44,6 +47,8 @@ const person = (
   photo: null,
   external,
   companyId,
+  direct: true,
+  via: [],
 })
 const ONE_COMPANY = { companies: [{ id: ACME, name: 'Acme' }] }
 const listed = (...people: ProjectPersonResource[]) =>
@@ -75,6 +80,7 @@ const filters = (patch: Partial<ProjectFilters> = {}): ProjectFilters => ({
   archived: false,
   coprod: '',
   people: [],
+  group: '',
   ...patch,
 })
 
@@ -95,6 +101,8 @@ beforeEach(() => {
   vi.clearAllMocks()
   toastState.toasts = []
   confirmState.pending = null
+  vi.mocked(api.v1ProjectsGroupsIndex).mockResolvedValue(reply(200, { data: [] }))
+  vi.mocked(api.v1CompanyGroupsIndex).mockResolvedValue(reply(200, { data: [] }))
 })
 
 describe('ProjectPeople', () => {

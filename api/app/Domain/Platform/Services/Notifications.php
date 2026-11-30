@@ -16,12 +16,17 @@ use InvalidArgumentException;
  */
 final class Notifications
 {
-    /** @param  array<string, string>  $data */
+    /** @param  array<string, string|int>  $data */
     public function notify(NotificationType $type, string $recipientId, ?string $actorId, ?string $aboutCompanyId, array $data = []): void
     {
         foreach ($data as $key => $value) {
             $rule = $type->data()[$key] ?? [];
-            if ($rule === 'uuid' ? ! Str::isUuid($value) : ! in_array($value, $rule, true)) {
+            $valid = match (true) {
+                $rule === 'uuid' => is_string($value) && Str::isUuid($value),
+                $rule === 'count' => is_int($value) && $value >= 0 && $value <= 100_000,
+                default => in_array($value, $rule, true),
+            };
+            if (! $valid) {
                 throw new InvalidArgumentException("{$type->value}.{$key} must be one of the allowed codes.");
             }
         }

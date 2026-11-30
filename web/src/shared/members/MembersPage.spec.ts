@@ -24,6 +24,8 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1CompanyMembersDisable: vi.fn(),
   v1CompanyMembersEnable: vi.fn(),
   v1GreenlightCommitteeIndex: vi.fn(),
+  // CH-008: the Team page also reads the company's groups.
+  v1CompanyGroupsIndex: vi.fn(),
   v1GreenlightCommitteeStore: vi.fn(),
   v1GreenlightCommitteeDestroy: vi.fn(),
 }))
@@ -82,6 +84,7 @@ function setup(myRole: string, invitations: unknown[] = []) {
     reply(200, { data: invitations, meta: { nextCursor: null } }),
   )
   // P3: no committee yet, and nobody to seat (the committee tests set their own).
+  vi.mocked(api.v1CompanyGroupsIndex).mockResolvedValue(reply(200, { data: [] }))
   vi.mocked(api.v1GreenlightCommitteeIndex).mockResolvedValue(
     reply(200, { data: { members: [], candidates: [], can: { manage: false } } }),
   )

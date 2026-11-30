@@ -53,7 +53,7 @@ final class ProjectsController extends SlateController
     {
         Gate::authorize('viewAny', Project::class);
         $filters = ['people' => $request->people()];
-        foreach (['q', 'stage', 'format', 'genre', 'origin', 'budgetTier', 'archived', 'coprod'] as $name) {
+        foreach (['q', 'stage', 'format', 'genre', 'origin', 'budgetTier', 'archived', 'coprod', 'group'] as $name) {
             $filters[$name] = $request->filter($name);
         }
         $page = $projects->page($filters, $request->sort(), $request->string('cursor')->toString() ?: null, $request->limit());

@@ -37,6 +37,7 @@ use App\Domain\Slate\Http\Controllers\ProjectDocumentsController;
 use App\Domain\Slate\Http\Controllers\ProjectMediaController;
 use App\Domain\Slate\Http\Controllers\ProjectOptionsController;
 use App\Domain\Slate\Http\Controllers\ProjectPartnersController;
+use App\Domain\Slate\Http\Controllers\ProjectGroupsController;
 use App\Domain\Slate\Http\Controllers\ProjectPeopleController;
 use App\Domain\Slate\Http\Controllers\ProjectsController;
 use App\Domain\Slate\Http\Controllers\ProjectShareLinkController;
@@ -53,6 +54,7 @@ use App\Domain\Tenancy\Http\Controllers\CompanyController;
 use App\Domain\Tenancy\Http\Controllers\CompanyLogoController;
 use App\Domain\Tenancy\Http\Controllers\InvitationsController;
 use App\Domain\Tenancy\Http\Controllers\LeaveCompanyController;
+use App\Domain\Tenancy\Http\Controllers\GroupsController;
 use App\Domain\Tenancy\Http\Controllers\MembersController;
 use App\Domain\Tenancy\Http\Controllers\MyCompaniesController;
 use App\Domain\Tenancy\Http\Controllers\PartnerCodeController;
@@ -195,6 +197,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/members/{member}/disable', [MembersController::class, 'disable'])->whereUuid('member')->name('members.disable');
         Route::get('/members/{member}/profile', [MembersController::class, 'profile'])->whereUuid('member')->name('members.profile');
         Route::post('/members/{member}/enable', [MembersController::class, 'enable'])->whereUuid('member')->name('members.enable');
+        // CH-008: groups of the company's people (owners and admins manage; a member reads their own).
+        Route::get('/groups', [GroupsController::class, 'index'])->name('groups.index');
+        Route::post('/groups', [GroupsController::class, 'store'])->name('groups.store');
+        Route::patch('/groups/{group}', [GroupsController::class, 'update'])->whereUuid('group')->name('groups.update');
+        Route::delete('/groups/{group}', [GroupsController::class, 'destroy'])->whereUuid('group')->name('groups.destroy');
+        Route::post('/groups/{group}/members', [GroupsController::class, 'addMember'])->whereUuid('group')->name('groups.members.store');
+        Route::delete('/groups/{group}/members/{user}', [GroupsController::class, 'removeMember'])->whereUuid(['group', 'user'])->name('groups.members.destroy');
 
         Route::get('/invitations', [InvitationsController::class, 'index'])->name('invitations.index');
         Route::post('/invitations', [InvitationsController::class, 'store'])->name('invitations.store');
@@ -307,6 +316,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/projects/{project}/people', [ProjectPeopleController::class, 'index'])->whereUuid('project')->name('projects.people.index');
         Route::post('/projects/{project}/people', [ProjectPeopleController::class, 'store'])->whereUuid('project')->name('projects.people.store');
         Route::delete('/projects/{project}/people/{user}', [ProjectPeopleController::class, 'destroy'])->whereUuid(['project', 'user'])->name('projects.people.destroy');
+        // CH-008: groups on a project (the project's own company only).
+        Route::get('/projects/{project}/groups', [ProjectGroupsController::class, 'index'])->whereUuid('project')->name('projects.groups.index');
+        Route::post('/projects/{project}/groups', [ProjectGroupsController::class, 'store'])->whereUuid('project')->name('projects.groups.store');
+        Route::delete('/projects/{project}/groups/{group}', [ProjectGroupsController::class, 'destroy'])->whereUuid(['project', 'group'])->name('projects.groups.destroy');
         // P2-02 half 2 (D7, D8): the companies co-producing a project (its owner's owners and admins).
         Route::get('/projects/{project}/partners', [ProjectPartnersController::class, 'index'])->whereUuid('project')->name('projects.partners.index');
         Route::post('/projects/{project}/partners', [ProjectPartnersController::class, 'store'])->whereUuid('project')->name('projects.partners.store');

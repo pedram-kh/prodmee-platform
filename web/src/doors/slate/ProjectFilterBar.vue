@@ -3,7 +3,12 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { Search, SlidersHorizontal, Users } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
-import { v1ProjectsPeople, type ProjectPersonResource } from '@/api/generated/prodmee'
+import {
+  v1CompanyGroupsIndex,
+  v1ProjectsPeople,
+  type GroupResource,
+  type ProjectPersonResource,
+} from '@/api/generated/prodmee'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import {
   PmAvatar,
@@ -54,6 +59,21 @@ async function loadPeople(): Promise<void> {
 }
 onMounted(loadPeople)
 watch(() => company.activeId, loadPeople)
+// CH-008 (G4, P6 = A): the Group filter: owners and admins see every group of the company, a member
+// the groups they are in (the API answers each person's own list); an external none.
+const groupList = ref<GroupResource[]>([])
+async function loadGroups(): Promise<void> {
+  const id = company.activeId
+  if (!id || props.external) return
+  const response = await v1CompanyGroupsIndex()
+  if (company.activeId === id && response.status === 200) groupList.value = response.data.data
+}
+onMounted(loadGroups)
+watch(() => company.activeId, loadGroups)
+const groupOptions = computed<SelectOption[]>(() => [
+  all(t('slate.filters.anyGroup')),
+  ...groupList.value.map((g) => ({ value: g.id, label: g.name })),
+])
 const picked = computed(() => new Set(props.filters.people))
 function togglePerson(id: string, on: boolean): void {
   const next = props.filters.people.filter((p) => p !== id)
@@ -120,6 +140,7 @@ const moreActive = computed(
       !props.external && props.filters.origin,
       !props.external && props.filters.budget,
       props.filters.coprod,
+      props.filters.group,
       props.withStage && !STAGE_IN_BAR && props.filters.stage,
       props.withStage && props.filters.archived,
     ].filter(Boolean).length,
@@ -248,6 +269,14 @@ function choose(key: keyof ProjectFilters, value: string | boolean): void {
             :options="coprods"
             data-test="filter-coprod"
             @update:model-value="choose('coprod', $event)"
+          />
+        </PmField>
+        <PmField v-if="groupList.length" :label="t('slate.filters.group')">
+          <PmSelect
+            :model-value="filters.group"
+            :options="groupOptions"
+            data-test="filter-group"
+            @update:model-value="choose('group', $event)"
           />
         </PmField>
         <PmField v-if="withStage && !STAGE_IN_BAR" :label="t('slate.filters.stage')">

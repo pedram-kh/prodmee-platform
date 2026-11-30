@@ -69,6 +69,15 @@ enum ActivityEvent: string
     // P2-02 (D4): a person put on or taken off a project; `person` is their user id.
     case ProjectPersonAdded = 'project.person_added';
     case ProjectPersonRemoved = 'project.person_removed';
+    // CH-008: groups (subject the group; a person's rows: the person) and a group on a project
+    // (subject the project; `group` its id).
+    case GroupCreated = 'group.created';
+    case GroupRenamed = 'group.renamed';
+    case GroupRemoved = 'group.removed';
+    case GroupMemberAdded = 'group.member_added';
+    case GroupMemberRemoved = 'group.member_removed';
+    case ProjectGroupAdded = 'project.group_added';
+    case ProjectGroupRemoved = 'project.group_removed';
     // P2-02 half 2 (D7, D8): partnerships. In the owner's log the subject is the project; in the
     // partner's log the partnership (the partner cannot read the owner's project title there).
     case ProjectPartnerInvited = 'project.partner_invited';
@@ -198,6 +207,8 @@ enum ActivityEvent: string
             self::ProjectShareLinkChanged => ['fields' => 'list:share_documents,expires_at'],
             self::ShowcaseUpdated => ['fields' => 'list:title,note,projects,share_documents,expires_at'],
             self::ProjectPersonAdded, self::ProjectPersonRemoved => ['person' => 'uuid'],
+            self::GroupMemberAdded, self::GroupMemberRemoved => ['person' => 'uuid'],
+            self::ProjectGroupAdded, self::ProjectGroupRemoved => ['group' => 'uuid'],
             self::ProjectPartnerInvited => ['partnership' => 'uuid', 'access' => 'enum:read,edit'],
             self::ProjectPartnerAccessChanged => ['partnership' => 'uuid', 'from' => 'enum:read,edit', 'to' => 'enum:read,edit'],
             self::ProjectPartnerRemoved, self::ProjectPartnerAccepted, self::ProjectPartnerDeclined, self::ProjectPartnerLeft => ['partnership' => 'uuid'],

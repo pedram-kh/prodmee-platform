@@ -42,6 +42,8 @@ const people = ['Gala Díaz', 'Juan M', 'Sara G', 'Sol T'].map((name, i) => ({
   photo: null,
   external: false,
   companyId: 'acme',
+  direct: true,
+  via: [],
 }))
 
 describe('ProjectCard (CH-001 part 3)', () => {

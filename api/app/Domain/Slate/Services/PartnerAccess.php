@@ -9,7 +9,6 @@ use App\Domain\Slate\Models\CompanyProjectGenre;
 use App\Domain\Slate\Models\PartnerProjectMember;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectCompany;
-use App\Domain\Slate\Models\ProjectMember;
 use App\Domain\Tenancy\Services\Companies;
 use App\Support\Tenancy\CompanyScope;
 use App\Support\Tenancy\CurrentCompany;
@@ -39,7 +38,7 @@ final class PartnerAccess
 
     private ?string $grantsFor = null;
 
-    public function __construct(private readonly CurrentCompany $current, private readonly Companies $companies, private readonly Files $files) {}
+    public function __construct(private readonly CurrentCompany $current, private readonly Companies $companies, private readonly Files $files, private readonly OnProject $onProject) {}
 
     /**
      * The current person's active grants, by project id (X5a). Empty inside setter S7, with no
@@ -129,11 +128,10 @@ final class PartnerAccess
      */
     public function whereOnProject(Builder $query, string $userId): void
     {
+        // On the project in its own company (OnProject: directly or through a live group, CH-008), or
+        // the partner's own person on an active partnership of it.
         $query->where(fn (Builder $q) => $q
-            ->whereExists(fn (QueryBuilder $on) => $on->from('project_members')
-                ->whereColumn('project_members.company_id', 'projects.company_id')
-                ->whereColumn('project_members.project_id', 'projects.id')
-                ->where('project_members.user_id', $userId))
+            ->where(fn (Builder $own) => OnProject::where($own, $userId))
             ->orWhereExists(fn (QueryBuilder $on) => $on->from('partner_project_members')
                 ->join('project_companies', 'project_companies.id', '=', 'partner_project_members.partnership_id')
                 ->whereColumn('project_companies.project_id', 'projects.id')
@@ -256,10 +254,12 @@ final class PartnerAccess
      * Everyone on these projects, both companies (P12 = A), in the order they were added:
      * [projectId => list of [userId, role]] for people with an active membership of their own
      * company. Own projects: the company's people and its active partners' people (X5c). Shared
-     * projects: the owner's people (X5b) and the partner's own people on that partnership.
+     * projects: the owner's people (X5b, groups included since CH-008) and the partner's own people on
+     * that partnership. The company's own people come from OnProject: `direct` when on the project
+     * themself, `via` the live groups that bring them (CH-008, P7 = A: each person once).
      *
      * @param  list<Project>  $projects
-     * @return array<string, list<array{userId: string, role: string, companyId: string}>>
+     * @return array<string, list<array{userId: string, role: string, companyId: string, direct: bool, via: list<string>}>>
      */
     public function people(array $projects): array
     {
@@ -272,29 +272,31 @@ final class PartnerAccess
                 $shared[] = $p;
             }
         }
-        /** @var list<array{projectId: string, userId: string, companyId: string, at: string}> $rows */
+        /** @var list<array{projectId: string, userId: string, companyId: string, at: string, direct: bool, via: list<string>}> $rows */
         $rows = [];
         if ($own !== []) {
-            foreach (ProjectMember::query()->whereIn('project_id', $own)->get(['project_id', 'user_id', 'company_id', 'created_at']) as $r) {
-                $rows[] = ['projectId' => $r->project_id, 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at];
+            $companyId = $this->current->require();
+            foreach ($this->onProject->people($companyId, $own) as $projectId => $list) {
+                foreach ($list as $r) {
+                    $rows[] = ['projectId' => $projectId, 'userId' => $r['userId'], 'companyId' => $companyId, 'at' => $r['at'], 'direct' => $r['direct'], 'via' => $r['via']];
+                }
             }
             foreach (PartnerProjectMember::query()->withoutGlobalScope(CompanyScope::class)
                 ->join('project_companies', 'project_companies.id', '=', 'partner_project_members.partnership_id')
                 ->where('project_companies.company_id', $this->current->require())
                 ->whereIn('project_companies.project_id', $own)->where('project_companies.status', 'active')
                 ->get(['project_companies.project_id', 'partner_project_members.user_id', 'partner_project_members.company_id', 'partner_project_members.created_at']) as $r) {
-                $rows[] = ['projectId' => self::text($r->getAttribute('project_id')), 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at];
+                $rows[] = ['projectId' => self::text($r->getAttribute('project_id')), 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at, 'direct' => true, 'via' => []];
             }
         }
         foreach ($shared as $p) {
             $grant = $p->partnerGrant;
             assert($grant !== null);
-            foreach (ProjectMember::query()->withoutGlobalScope(CompanyScope::class)->where('company_id', $grant->ownerCompanyId)
-                ->where('project_id', $grant->projectId)->get(['user_id', 'company_id', 'created_at']) as $r) {
-                $rows[] = ['projectId' => $p->id, 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at];
+            foreach ($this->onProject->people($grant->ownerCompanyId, [$grant->projectId])[$grant->projectId] ?? [] as $r) {
+                $rows[] = ['projectId' => $p->id, 'userId' => $r['userId'], 'companyId' => $grant->ownerCompanyId, 'at' => $r['at'], 'direct' => $r['direct'], 'via' => $r['via']];
             }
             foreach (PartnerProjectMember::query()->where('partnership_id', $grant->grantId)->get(['user_id', 'company_id', 'created_at']) as $r) {
-                $rows[] = ['projectId' => $p->id, 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at];
+                $rows[] = ['projectId' => $p->id, 'userId' => $r->user_id, 'companyId' => $r->company_id, 'at' => (string) $r->created_at, 'direct' => true, 'via' => []];
             }
         }
         usort($rows, fn (array $a, array $b) => strcmp($a['at'], $b['at']));
@@ -314,7 +316,7 @@ final class PartnerAccess
         foreach ($rows as $r) {
             $role = $roles[$r['companyId']][$r['userId']] ?? null;
             if ($role !== null) {
-                $people[$r['projectId']][$r['userId']] = ['userId' => $r['userId'], 'role' => $role, 'companyId' => $r['companyId']];
+                $people[$r['projectId']][$r['userId']] ??= ['userId' => $r['userId'], 'role' => $role, 'companyId' => $r['companyId'], 'direct' => $r['direct'], 'via' => $r['via']];
             }
         }
 

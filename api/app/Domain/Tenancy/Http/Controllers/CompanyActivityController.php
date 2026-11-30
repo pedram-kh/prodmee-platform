@@ -12,6 +12,7 @@ use App\Domain\Tenancy\Http\Requests\ActivityListRequest;
 use App\Domain\Tenancy\Http\Resources\ActivityEntryResource;
 use App\Domain\Tenancy\Http\Resources\ActivityEntryView;
 use App\Domain\Tenancy\Models\Company;
+use App\Domain\Tenancy\Models\Group;
 use App\Domain\Tenancy\Models\Invitation;
 use App\Domain\Tenancy\Models\Membership;
 use App\Http\Controllers\Controller;
@@ -46,6 +47,8 @@ final class CompanyActivityController extends Controller
         $shared = $this->partners->sharedTitles($ids('partnership'));
         // P2-04: a buyer by its platform, a pitch as "project → buyer", a showcase by its title (read now).
         $sales = $this->sales->labels($ids('buyer'), $ids('pitch'), $ids('showcase'));
+        // CH-008: a group by its name (removed ones too, read now).
+        $groups = Group::query()->withTrashed()->whereIn('id', $ids('group'))->pluck('name', 'id')->all();
         // P2-02 walk F3: the person a project row is about (`properties.person`), named by their
         // account, so someone no longer in the company is still named.
         $persons = array_map(fn (ActivityEntry $e) => $e->properties['person'] ?? null, $entries);
@@ -56,7 +59,7 @@ final class CompanyActivityController extends Controller
             ...$persons,
         ], 'is_string'))));
 
-        $views = array_map(function (ActivityEntry $e) use ($memberships, $emails, $people, $company, $titles, $optionNames, $shared, $sales): ActivityEntryView {
+        $views = array_map(function (ActivityEntry $e) use ($memberships, $emails, $people, $company, $titles, $optionNames, $shared, $sales, $groups): ActivityEntryView {
             $label = match ($e->subjectType) {
                 'membership' => is_string($uid = $memberships[$e->subjectId] ?? null) ? ($people[$uid]->name ?? null) : null,
                 'user' => $people[(string) $e->subjectId]->name ?? null,
@@ -68,6 +71,7 @@ final class CompanyActivityController extends Controller
                 'buyer' => $sales['buyers'][(string) $e->subjectId] ?? null,
                 'pitch' => $sales['pitches'][(string) $e->subjectId] ?? null,
                 'showcase' => $sales['showcases'][(string) $e->subjectId] ?? null,
+                'group' => is_string($groupName = $groups[(string) $e->subjectId] ?? null) ? $groupName : null,
                 default => null,
             };
 

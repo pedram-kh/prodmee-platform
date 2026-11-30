@@ -7,7 +7,6 @@ use App\Domain\Platform\Services\Files;
 use App\Domain\Slate\Http\Resources\ChoiceShape;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectDocument;
-use App\Domain\Slate\Models\ProjectMember;
 use App\Support\Tenancy\CurrentCompany;
 
 /**
@@ -26,6 +25,7 @@ final class GreenlightProjects
         private readonly CurrentCompany $current,
         private readonly Files $files,
         private readonly SlateLists $lists,
+        private readonly OnProject $onProject,
     ) {}
 
     /** A project of the current company by id (archived included), with the pipeline's fields; null otherwise. */
@@ -96,10 +96,8 @@ final class GreenlightProjects
      */
     public function peopleIds(string $id): array
     {
-        /** @var list<string> $ids */
-        $ids = ProjectMember::query()->where('project_id', $id)->orderBy('created_at')->pluck('user_id')->all();
-
-        return $ids;
+        // OnProject (CH-008): directly or through a live group of theirs (G3).
+        return $this->onProject->userIds($this->current->require(), $id);
     }
 
     /**

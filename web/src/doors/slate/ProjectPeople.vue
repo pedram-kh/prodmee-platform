@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { UserPlus, X } from '@lucide/vue'
+import { Users, UserPlus, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import {
+  v1CompanyGroupsIndex,
   v1CompanyMembersIndex,
+  v1ProjectsGroupsDestroy,
+  v1ProjectsGroupsIndex,
+  v1ProjectsGroupsStore,
   v1ProjectsPeopleDestroy,
   v1ProjectsPeopleIndex,
   v1ProjectsPeopleStore,
+  type GroupResource,
   type MemberResource,
   type ProjectDetailResource,
+  type ProjectGroupResource,
   type ProjectPersonResource,
 } from '@/api/generated/prodmee'
 import {
@@ -35,6 +41,11 @@ import { onTabRefresh } from './tabRefresh'
  * first, each with one line saying its owners and admins also see the project (they are not listed
  * by name unless they are on it). A project with no partner keeps one plain list. Only the owner
  * company's own people can be removed here (a partner's people are the partner's to manage).
+ *
+ * CH-008 (G3, P7 = A): groups. A person a group brings is listed once, "via Mexico" (or "also via
+ * Mexico" when also on the project themself); only people on it themself have a remove button. The
+ * project's groups are listed below the people (the project's own company only; a shared project
+ * shows none): owners and admins add a group of the company and take one off.
  */
 const props = defineProps<{ project: ProjectDetailResource }>()
 const { t } = useI18n()
@@ -96,10 +107,69 @@ async function loadMembers(): Promise<void> {
   members.value = found
 }
 
-onMounted(() => Promise.all([load(), loadMembers()]))
-watch(() => props.project.id, load)
+// CH-008: the project's groups (null: not this company's to show, e.g. a shared project) and, for
+// owners and admins, the company's groups to add.
+const projectGroups = ref<ProjectGroupResource[] | null>(null)
+const companyGroups = ref<GroupResource[]>([])
+const groupChoice = ref('')
+const groupChoices = computed<SelectOption[]>(() => {
+  const on = new Set((projectGroups.value ?? []).map((g) => g.id))
+  return [
+    { value: '', label: t('slate.people.chooseGroup') },
+    ...companyGroups.value
+      .filter((g) => !on.has(g.id))
+      .map((g) => ({ value: g.id, label: g.name })),
+  ]
+})
+async function loadGroups(): Promise<void> {
+  const response = await v1ProjectsGroupsIndex(props.project.id)
+  projectGroups.value = response.status === 200 ? response.data.data : null
+  if (manage.value && projectGroups.value !== null) {
+    const all = await v1CompanyGroupsIndex()
+    companyGroups.value = all.status === 200 ? all.data.data : []
+  }
+}
+function viaLine(p: ProjectPersonResource): string {
+  if (!p.via?.length) return ''
+  return t(p.direct ? 'slate.people.alsoVia' : 'slate.people.via', { groups: p.via.join(', ') })
+}
+async function addGroup(): Promise<void> {
+  if (!groupChoice.value) return
+  saving.value = true
+  const id = groupChoice.value
+  const response = await v1ProjectsGroupsStore(props.project.id, { groupId: id })
+  saving.value = false
+  if (response.status === 200) {
+    projectGroups.value = response.data.data
+    const name = companyGroups.value.find((g) => g.id === id)?.name ?? ''
+    groupChoice.value = ''
+    toast.show(t('slate.people.groupAdded', { name }), 'ok')
+    await load()
+  } else toast.show(t('errors.generic'), 'error')
+}
+async function removeGroup(group: ProjectGroupResource): Promise<void> {
+  const ok = await confirm({
+    title: t('slate.people.removeGroupTitle'),
+    message: t('slate.people.removeGroupConfirm', { name: group.name, title: props.project.title }),
+    confirmLabel: t('slate.people.remove'),
+    danger: true,
+  })
+  if (!ok) return
+  const response = await v1ProjectsGroupsDestroy(props.project.id, group.id)
+  if (response.status === 200) {
+    projectGroups.value = response.data.data
+    toast.show(t('slate.people.groupRemoved', { name: group.name }), 'ok')
+    await load()
+  } else toast.show(t('errors.generic'), 'error')
+}
+
+onMounted(() => Promise.all([load(), loadMembers(), loadGroups()]))
+watch(
+  () => props.project.id,
+  () => Promise.all([load(), loadGroups()]),
+)
 // CH-001 part 5 (C1): loaded again each time its tab is opened again.
-onTabRefresh(load)
+onTabRefresh(() => Promise.all([load(), loadGroups()]))
 watch(manage, loadMembers)
 
 async function add(): Promise<void> {
@@ -165,11 +235,14 @@ async function remove(person: ProjectPersonResource): Promise<void> {
             size="sm"
           />
           <span class="people__name">{{ p.name }}</span>
+          <span v-if="p.via?.length" class="people__via" data-test="person-via">{{
+            viaLine(p)
+          }}</span>
           <PmBadge v-if="p.external" tone="neutral" data-test="person-external">{{
             t('slate.people.external')
           }}</PmBadge>
           <PmButton
-            v-if="manage && (g.id === 'all' || g.id === companies[0]?.id)"
+            v-if="manage && p.direct !== false && (g.id === 'all' || g.id === companies[0]?.id)"
             size="sm"
             variant="ghost"
             :icon="X"
@@ -183,6 +256,56 @@ async function remove(person: ProjectPersonResource): Promise<void> {
       <p v-if="grouped" class="people__managers" data-test="people-managers">
         {{ t('slate.people.managersSee', { company: g.name }) }}
       </p>
+    </div>
+    <div
+      v-if="projectGroups !== null && (projectGroups.length || (manage && companyGroups.length))"
+      class="people__groups"
+      data-test="project-groups"
+    >
+      <h3 class="people__co">{{ t('slate.people.groups') }}</h3>
+      <p v-if="projectGroups.length === 0" class="people__managers">
+        {{ t('slate.people.noGroups') }}
+      </p>
+      <ul v-else class="people__list">
+        <li
+          v-for="g in projectGroups"
+          :key="g.id"
+          class="people__row"
+          :data-test="`project-group-${g.name}`"
+        >
+          <span class="people__group-icon" aria-hidden="true"><Users :size="16" /></span>
+          <span class="people__name">{{ g.name }}</span>
+          <span class="people__via">{{ t('slate.people.groupCount', { count: g.count }) }}</span>
+          <PmButton
+            v-if="manage"
+            size="sm"
+            variant="ghost"
+            :icon="X"
+            icon-only
+            :label="t('slate.people.removeGroupLabel', { name: g.name })"
+            data-test="project-group-remove"
+            @click="removeGroup(g)"
+          />
+        </li>
+      </ul>
+      <form
+        v-if="manage && companyGroups.length"
+        class="people__add"
+        data-test="groups-add"
+        @submit.prevent="addGroup"
+      >
+        <PmField :label="t('slate.people.addGroupLabel')">
+          <PmSelect v-model="groupChoice" :options="groupChoices" data-test="groups-choice" />
+        </PmField>
+        <PmButton
+          type="submit"
+          :icon="Users"
+          :loading="saving"
+          :disabled="!groupChoice"
+          data-test="groups-add-submit"
+          >{{ t('slate.people.addGroup') }}</PmButton
+        >
+      </form>
     </div>
     <form v-if="manage" class="people__add" data-test="people-add" @submit.prevent="add">
       <PmField :label="t('slate.people.addLabel')" :error="fields.error('membershipId')">
@@ -266,6 +389,29 @@ async function remove(person: ProjectPersonResource): Promise<void> {
   color: var(--text);
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
+}
+.people__via {
+  flex: none;
+  color: var(--text3);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.people__groups {
+  display: grid;
+  gap: var(--sp-2);
+  padding-top: var(--sp-4);
+  border-top: var(--hairline) solid var(--border);
+}
+.people__group-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-sm);
+  height: var(--avatar-sm);
+  border-radius: var(--r-pill);
+  background: var(--card2);
+  color: var(--text2);
 }
 .people__managers {
   margin: 0;

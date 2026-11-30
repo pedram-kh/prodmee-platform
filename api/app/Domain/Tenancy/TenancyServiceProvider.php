@@ -7,9 +7,11 @@ use App\Domain\Tenancy\Actions\CompanyLogo;
 use App\Domain\Tenancy\Console\AddMemberCommand;
 use App\Domain\Tenancy\Console\CreateCompanyCommand;
 use App\Domain\Tenancy\Models\Company;
+use App\Domain\Tenancy\Models\Group;
 use App\Domain\Tenancy\Models\Invitation;
 use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Policies\CompanyPolicy;
+use App\Domain\Tenancy\Policies\GroupPolicy;
 use App\Domain\Tenancy\Policies\InvitationPolicy;
 use App\Domain\Tenancy\Policies\MembershipPolicy;
 use App\Domain\Tenancy\Sicala\Tools\InviteMember;
@@ -43,6 +45,7 @@ class TenancyServiceProvider extends ServiceProvider
         Gate::policy(Company::class, CompanyPolicy::class);
         Gate::policy(Membership::class, MembershipPolicy::class);
         Gate::policy(Invitation::class, InvitationPolicy::class);
+        Gate::policy(Group::class, GroupPolicy::class);
 
         // The company logo (P1-04): set when an upload is ready; never pruned while in use (C2).
         $files = $this->app->make(Files::class);

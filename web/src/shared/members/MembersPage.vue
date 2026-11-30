@@ -14,10 +14,12 @@ import {
   v1CompanyMembersIndex,
   v1CompanyMembersUpdate,
   v1CompanyShow,
+  v1CompanyGroupsIndex,
   v1GreenlightCommitteeDestroy,
   v1GreenlightCommitteeIndex,
   v1GreenlightCommitteeStore,
   type CommitteeResource,
+  type GroupResource,
   type CreateInvitationRequestRole,
   type InvitationResource,
   type MemberResource,
@@ -40,6 +42,7 @@ import {
   type SelectOption,
 } from '@/shared/design-system'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import GroupsSection from './GroupsSection.vue'
 import MemberCard from './MemberCard.vue'
 
 type Role = CreateInvitationRequestRole
@@ -59,6 +62,15 @@ const committee = ref<CommitteeResource | null>(null)
 const seated = computed(() => new Set((committee.value?.members ?? []).map((m) => m.id)))
 const seatable = computed(() => new Set((committee.value?.candidates ?? []).map((m) => m.id)))
 const managesCommittee = computed(() => Boolean(committee.value?.can.manage))
+// CH-008: the company's groups (owners and admins: all, managed in GroupsSection; a member: the
+// groups they are in, shown as chips on their own row only, P5 = A).
+const groups = ref<GroupResource[]>([])
+function groupsOf(member: MemberResource): string[] {
+  if (!manages.value && member.user.id !== auth.user?.id) return []
+  return groups.value
+    .filter((g) => g.people.some((p) => p.userId === member.user.id))
+    .map((g) => g.name)
+}
 const failure = ref<string | null>(null)
 const inviteOpen = ref(false)
 const toast = useToast()
@@ -135,6 +147,9 @@ async function load(): Promise<void> {
 
   const seats = await v1GreenlightCommitteeIndex()
   committee.value = seats.status === 200 ? seats.data.data : null
+
+  const grouped = await v1CompanyGroupsIndex()
+  groups.value = grouped.status === 200 ? grouped.data.data : []
 
   if (manages.value) {
     const pending = await v1CompanyInvitationsIndex({ limit: 100 })
@@ -281,6 +296,9 @@ onMounted(async () => {
           <PmBadge v-if="seated.has(m.user.id)" tone="success" data-test="member-committee">{{
             t('greenlight.committeeTeam.chip')
           }}</PmBadge>
+          <PmBadge v-for="g in groupsOf(m)" :key="g" tone="neutral" data-test="member-group">{{
+            g
+          }}</PmBadge>
         </span>
       </template>
       <template #cell-email="{ row: m }">
@@ -376,6 +394,13 @@ onMounted(async () => {
         </template>
       </template>
     </component>
+
+    <GroupsSection
+      v-if="manages"
+      :groups="groups"
+      :members="members"
+      @changed="(next: GroupResource[]) => (groups = next)"
+    />
 
     <section v-if="manages" class="members__section" aria-labelledby="pending-title">
       <h2 id="pending-title" class="members__heading">{{ t('members.invitations.title') }}</h2>
@@ -499,6 +524,7 @@ onMounted(async () => {
 }
 .members__who {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3);
 }

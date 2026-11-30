@@ -14,11 +14,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ProjectPersonResource extends JsonResource
 {
-    /** @return array{id: string, name: string, photo: array{sm: string, lg: string}|null, external: bool, companyId: string} */
+    /**
+     * CH-008: `direct` (on the project themself) and `via` (the groups that bring them, A–Z).
+     *
+     * @return array{id: string, name: string, photo: array{sm: string, lg: string}|null, external: bool, companyId: string, direct: bool, via: list<string>}
+     */
     public function toArray(Request $request): array
     {
         $p = $this->resource;
 
-        return ['id' => $p->id, 'name' => $p->name, 'photo' => $p->photo, 'external' => $p->external, 'companyId' => $p->companyId];
+        return ['id' => $p->id, 'name' => $p->name, 'photo' => $p->photo, 'external' => $p->external, 'companyId' => $p->companyId, 'direct' => $p->direct, 'via' => $p->via];
     }
 }

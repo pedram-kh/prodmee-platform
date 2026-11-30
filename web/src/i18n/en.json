@@ -359,7 +359,8 @@
       "greenlight_decided": "A project in {company}'s greenlight has been decided",
       "greenlight_needs_development": "{actor} marked a project in {company}'s greenlight as needing development",
       "greenlight_approver_named": "{actor} named you a greenlight approver in {company}",
-      "greenlight_committee_added": "{actor} added you to {company}'s greenlight committee"
+      "greenlight_committee_added": "{actor} added you to {company}'s greenlight committee",
+      "added_to_group": "{actor} added you to a group in {company}"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -392,7 +393,8 @@
       "greenlight_decided": "A greenlight stage is decided",
       "greenlight_needs_development": "A greenlight project needs development",
       "greenlight_approver_named": "Someone names me a greenlight approver",
-      "greenlight_committee_added": "Someone puts me on the greenlight committee"
+      "greenlight_committee_added": "Someone puts me on the greenlight committee",
+      "added_to_group": "Someone puts you in a group"
     }
   },
   "activity": {
@@ -509,7 +511,9 @@
         "media_link_added": "{actor} added a viewing link to {subject}",
         "media_link_removed": "{actor} removed a viewing link from {subject}",
         "distribution_changed": "{actor} changed the distribution list of {subject}: {change}",
-        "notify_opened": "{actor} prepared an email to {count} people of {subject}"
+        "notify_opened": "{actor} prepared an email to {count} people of {subject}",
+        "group_added": "{actor} added a group to {subject}",
+        "group_removed": "{actor} took a group off {subject}"
       },
       "slate": {
         "option_created": "{actor} added the {kind} {subject}",
@@ -557,6 +561,13 @@
         "note_deleted": "{actor} removed a greenlight note on {subject}",
         "committee_added": "{actor} added {subject} to the greenlight committee",
         "committee_removed": "{actor} removed {subject} from the greenlight committee"
+      },
+      "group": {
+        "created": "{actor} created the group {subject}",
+        "renamed": "{actor} renamed a group to {subject}",
+        "removed": "{actor} removed the group {subject}",
+        "member_added": "{actor} added {person} to {subject}",
+        "member_removed": "{actor} took {person} out of {subject}"
       }
     },
     "eventNames": {
@@ -632,7 +643,9 @@
         "media_link_added": "Viewing link added",
         "media_link_removed": "Viewing link removed",
         "distribution_changed": "Distribution list changed",
-        "notify_opened": "Notify prepared"
+        "notify_opened": "Notify prepared",
+        "group_added": "Group added to a project",
+        "group_removed": "Group taken off a project"
       },
       "slate": {
         "option_created": "Format or genre added",
@@ -680,6 +693,13 @@
         "note_deleted": "Greenlight note removed",
         "committee_added": "Added to the committee",
         "committee_removed": "Removed from the committee"
+      },
+      "group": {
+        "created": "Group created",
+        "renamed": "Group renamed",
+        "removed": "Group removed",
+        "member_added": "Person added to a group",
+        "member_removed": "Person taken out of a group"
       }
     },
     "tools": {
@@ -1416,7 +1436,9 @@
       "coprodYes": "Co-productions",
       "coprodNo": "Own only",
       "more": "More filters",
-      "moreCount": "More filters · {count}"
+      "moreCount": "More filters · {count}",
+      "group": "Group",
+      "anyGroup": "Any group"
     },
     "list": {
       "title": "Projects",
@@ -1565,7 +1587,20 @@
       "removeTitle": "Remove from the project?",
       "removeConfirm": "{name} will no longer see “{title}” unless they are an owner or an admin.",
       "removed": "{name} removed from the project",
-      "managersSee": "Owners and admins of {company} also see this project."
+      "managersSee": "Owners and admins of {company} also see this project.",
+      "via": "via {groups}",
+      "alsoVia": "also via {groups}",
+      "groups": "Groups",
+      "noGroups": "No group is on this project.",
+      "groupCount": "{count} people",
+      "chooseGroup": "Choose a group…",
+      "addGroup": "Add group",
+      "addGroupLabel": "Add a group",
+      "groupAdded": "{name} added to the project",
+      "groupRemoved": "{name} taken off the project",
+      "removeGroupTitle": "Take the group off the project?",
+      "removeGroupConfirm": "Its people lose {title}, unless they are on it themselves or through another group.",
+      "removeGroupLabel": "Take {name} off the project"
     },
     "tabs": {
       "label": "Slate",
@@ -2529,5 +2564,27 @@
       "open": "Greenlight: {status}. Open the pipeline",
       "startFailed": "The greenlight could not be started."
     }
+  },
+  "groups": {
+    "title": "Groups",
+    "lede": "Put people in a group, then add the group to a project: everyone in it sees the project, now and later.",
+    "new": "New group",
+    "newTitle": "New group",
+    "create": "Create",
+    "created": "Group created",
+    "rename": "Rename",
+    "renameTitle": "Rename {name}",
+    "renamed": "Group renamed",
+    "remove": "Remove group",
+    "removeTitle": "Remove {name}?",
+    "removeConfirm": "It is on {projects} projects; its {people} people lose what it gave them, unless they are on those projects themselves.",
+    "removed": "Group removed",
+    "empty": "No groups yet.",
+    "count": "{people} people · {projects} projects",
+    "name": "Name",
+    "addPerson": "Add a person…",
+    "addPersonTo": "Add a person to {group}",
+    "personAdded": "Added to the group",
+    "removePerson": "Take {name} out of {group}"
   }
 }

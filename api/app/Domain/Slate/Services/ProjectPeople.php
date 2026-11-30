@@ -85,7 +85,7 @@ final class ProjectPeople
             foreach ($list as $r) {
                 $card = $cards[$r['userId']] ?? null;
                 if ($card !== null) {
-                    $people[$projectId][] = new ProjectPerson($r['userId'], $card->displayName, $card->photo?->toArray(), $r['role'] === 'external', $r['companyId']);
+                    $people[$projectId][] = new ProjectPerson($r['userId'], $card->displayName, $card->photo?->toArray(), $r['role'] === 'external', $r['companyId'], $r['direct'], $r['via']);
                 }
             }
         }

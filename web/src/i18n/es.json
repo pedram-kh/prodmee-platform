@@ -359,7 +359,8 @@
       "greenlight_decided": "Se decidió un proyecto de la luz verde de {company}",
       "greenlight_needs_development": "{actor} marcó que un proyecto de la luz verde de {company} necesita desarrollo",
       "greenlight_approver_named": "{actor} te nombró aprobador de luz verde en {company}",
-      "greenlight_committee_added": "{actor} te añadió al comité de luz verde de {company}"
+      "greenlight_committee_added": "{actor} te añadió al comité de luz verde de {company}",
+      "added_to_group": "{actor} te añadió a un grupo en {company}"
     },
     "unreadLabel": "Notificaciones sin leer:"
   },
@@ -392,7 +393,8 @@
       "greenlight_decided": "Se decide una etapa de luz verde",
       "greenlight_needs_development": "Un proyecto de luz verde necesita desarrollo",
       "greenlight_approver_named": "Alguien me nombra aprobador de luz verde",
-      "greenlight_committee_added": "Alguien me pone en el comité de luz verde"
+      "greenlight_committee_added": "Alguien me pone en el comité de luz verde",
+      "added_to_group": "Alguien te pone en un grupo"
     }
   },
   "activity": {
@@ -509,7 +511,9 @@
         "media_link_added": "{actor} añadió un enlace de visionado a {subject}",
         "media_link_removed": "{actor} quitó un enlace de visionado de {subject}",
         "distribution_changed": "{actor} cambió la lista de distribución de {subject}: {change}",
-        "notify_opened": "{actor} preparó un correo a {count} personas de {subject}"
+        "notify_opened": "{actor} preparó un correo a {count} personas de {subject}",
+        "group_added": "{actor} añadió un grupo a {subject}",
+        "group_removed": "{actor} quitó un grupo de {subject}"
       },
       "slate": {
         "option_created": "{actor} añadió el {kind} {subject}",
@@ -557,6 +561,13 @@
         "note_deleted": "{actor} quitó una nota de luz verde en {subject}",
         "committee_added": "{actor} añadió a {subject} al comité de luz verde",
         "committee_removed": "{actor} quitó a {subject} del comité de luz verde"
+      },
+      "group": {
+        "created": "{actor} creó el grupo {subject}",
+        "renamed": "{actor} renombró un grupo a {subject}",
+        "removed": "{actor} eliminó el grupo {subject}",
+        "member_added": "{actor} añadió a {person} a {subject}",
+        "member_removed": "{actor} quitó a {person} de {subject}"
       }
     },
     "eventNames": {
@@ -632,7 +643,9 @@
         "media_link_added": "Enlace de visionado añadido",
         "media_link_removed": "Enlace de visionado quitado",
         "distribution_changed": "Lista de distribución cambiada",
-        "notify_opened": "Aviso preparado"
+        "notify_opened": "Aviso preparado",
+        "group_added": "Grupo añadido a un proyecto",
+        "group_removed": "Grupo quitado de un proyecto"
       },
       "slate": {
         "option_created": "Formato o género añadido",
@@ -680,6 +693,13 @@
         "note_deleted": "Nota de luz verde quitada",
         "committee_added": "Añadido al comité",
         "committee_removed": "Quitado del comité"
+      },
+      "group": {
+        "created": "Grupo creado",
+        "renamed": "Grupo renombrado",
+        "removed": "Grupo eliminado",
+        "member_added": "Persona añadida a un grupo",
+        "member_removed": "Persona quitada de un grupo"
       }
     },
     "tools": {
@@ -1416,7 +1436,9 @@
       "coprodYes": "Coproducciones",
       "coprodNo": "Solo propios",
       "more": "Más filtros",
-      "moreCount": "Más filtros · {count}"
+      "moreCount": "Más filtros · {count}",
+      "group": "Grupo",
+      "anyGroup": "Cualquier grupo"
     },
     "list": {
       "title": "Proyectos",
@@ -1565,7 +1587,20 @@
       "removeTitle": "¿Quitar del proyecto?",
       "removeConfirm": "{name} dejará de ver «{title}», salvo que sea propietario o administrador.",
       "removed": "{name} quitado del proyecto",
-      "managersSee": "Los propietarios y administradores de {company} también ven este proyecto."
+      "managersSee": "Los propietarios y administradores de {company} también ven este proyecto.",
+      "via": "vía {groups}",
+      "alsoVia": "también vía {groups}",
+      "groups": "Grupos",
+      "noGroups": "Ningún grupo está en este proyecto.",
+      "groupCount": "{count} personas",
+      "chooseGroup": "Elige un grupo…",
+      "addGroup": "Añadir grupo",
+      "addGroupLabel": "Añadir un grupo",
+      "groupAdded": "{name} añadido al proyecto",
+      "groupRemoved": "{name} quitado del proyecto",
+      "removeGroupTitle": "¿Quitar el grupo del proyecto?",
+      "removeGroupConfirm": "Sus personas pierden {title}, salvo que estén en él por sí mismas o por otro grupo.",
+      "removeGroupLabel": "Quitar {name} del proyecto"
     },
     "tabs": {
       "label": "Slate",
@@ -2529,5 +2564,27 @@
       "open": "Luz verde: {status}. Abrir el proceso",
       "startFailed": "No se ha podido iniciar la luz verde."
     }
+  },
+  "groups": {
+    "title": "Grupos",
+    "lede": "Pon personas en un grupo y añade el grupo a un proyecto: todas ven el proyecto, ahora y en adelante.",
+    "new": "Nuevo grupo",
+    "newTitle": "Nuevo grupo",
+    "create": "Crear",
+    "created": "Grupo creado",
+    "rename": "Renombrar",
+    "renameTitle": "Renombrar {name}",
+    "renamed": "Grupo renombrado",
+    "remove": "Eliminar grupo",
+    "removeTitle": "¿Eliminar {name}?",
+    "removeConfirm": "Está en {projects} proyectos; sus {people} personas pierden lo que les daba, salvo que estén en esos proyectos por sí mismas.",
+    "removed": "Grupo eliminado",
+    "empty": "Todavía no hay grupos.",
+    "count": "{people} personas · {projects} proyectos",
+    "name": "Nombre",
+    "addPerson": "Añadir una persona…",
+    "addPersonTo": "Añadir una persona a {group}",
+    "personAdded": "Añadida al grupo",
+    "removePerson": "Quitar a {name} de {group}"
   }
 }

@@ -12,6 +12,7 @@ return [
         'company_suspended' => ['subject' => ':company was suspended', 'line' => 'Prodmee suspended :company. Its members cannot open it until it is reactivated. Contact Prodmee if you think this is a mistake.'],
         'company_reactivated' => ['subject' => ':company is active again', 'line' => 'Prodmee reactivated :company. Its members can open it again.'],
         'member_left' => ['subject' => ':actor left :company', 'line' => ':actor left :company.'],
+        'added_to_group' => ['subject' => ':actor added you to a group in :company', 'line' => ':actor added you to a group in :company, which gives you its projects. Open Prodmee to see them.'],
         'added_to_project' => ['subject' => ':actor added you to a project in :company', 'line' => ':actor added you to a project in :company. Open Prodmee to see it.'],
         'coproduction_invited' => ['subject' => ':company invited you to co-produce a project', 'line' => ':actor of :company invited your company to co-produce a project. Your owners and admins can accept or decline it in Prodmee.'],
         'coproduction_accepted' => ['subject' => ':company accepted your co-production invitation', 'line' => ':actor of :company accepted the invitation to co-produce your project.'],

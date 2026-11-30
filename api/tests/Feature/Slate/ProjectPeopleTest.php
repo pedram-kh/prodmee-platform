@@ -49,7 +49,7 @@ test('an owner and an admin add an active member; it is recorded and the person 
     $project = makeProject($company);
 
     postJson("/api/v1/projects/{$project->id}/people", ['membershipId' => membershipOf($company, $mia)->id], actingInCompany($manager, $company))
-        ->assertOk()->assertJsonPath('data.0', ['id' => $mia->id, 'name' => 'Mia', 'photo' => null, 'external' => false, 'companyId' => $company->id]);
+        ->assertOk()->assertJsonPath('data.0', ['id' => $mia->id, 'name' => 'Mia', 'photo' => null, 'external' => false, 'companyId' => $company->id, 'direct' => true, 'via' => []]);
 
     $row = inCompany($company, fn () => ProjectMember::query()->where('user_id', $mia->id)->sole());
     expect($row->added_by)->toBe($manager->id)

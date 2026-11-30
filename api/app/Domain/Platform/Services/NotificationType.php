@@ -19,6 +19,9 @@ enum NotificationType: string
     case MemberLeft = 'member_left';
     // P2-02 (D13): someone put you on a project; `project` is its id (the title is not stored).
     case AddedToProject = 'added_to_project';
+    // CH-008 (P3 = A): you joined a group that is already on projects; told once, with how many
+    // (`projects`, a count). Adding a group to a project tells its people added_to_project instead.
+    case AddedToGroup = 'added_to_group';
     // P2-02 half 2 (D13, P17 = A, P20 = A): partnerships, both ways. `project` is the owner's project
     // id (no title is stored); the company named is the other side, except a decline (P6: no name).
     // P2-02 half 2 walk G4: `company` is the recipient's own company, where the notification opens.
@@ -37,7 +40,7 @@ enum NotificationType: string
     case GreenlightApproverNamed = 'greenlight_approver_named';
     case GreenlightCommitteeAdded = 'greenlight_committee_added';
 
-    /** @return array<string, list<string>|'uuid'> data key => allowed values, or 'uuid' for an id */
+    /** @return array<string, list<string>|'uuid'|'count'> data key => allowed values, 'uuid' for an id, or 'count' (a whole number 0–100000) */
     public function data(): array
     {
         $roles = ['owner', 'admin', 'member', 'external'];
@@ -45,6 +48,7 @@ enum NotificationType: string
         return match ($this) {
             self::RoleChanged, self::AddedToCompany, self::InvitationAccepted => ['role' => $roles],
             self::AddedToProject => ['project' => 'uuid'],
+            self::AddedToGroup => ['group' => 'uuid', 'projects' => 'count'],
             self::CoproductionAccepted, self::CoproductionDeclined, self::CoproductionLeft,
             self::CoproductionInvited, self::CoproductionRemoved, self::CoproductionArchived, self::CoproductionRestored => ['project' => 'uuid', 'company' => 'uuid'],
             self::GreenlightVoteNeeded => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck', 'quadrant', 'committee']],

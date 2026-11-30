@@ -28,6 +28,7 @@ export const GREENLIGHT_PROJECT_TYPES: readonly string[] = [
 export function leadsSomewhere(n: NotificationResource): boolean {
   return (
     n.type === 'added_to_project' ||
+    n.type === 'added_to_group' ||
     COPRODUCTION_TYPES.includes(n.type) ||
     GREENLIGHT_PROJECT_TYPES.includes(n.type) ||
     n.type === 'greenlight_committee_added'
@@ -74,6 +75,17 @@ async function greenlightTarget(n: NotificationResource): Promise<string> {
  * in leads to the notifications page.
  */
 export async function notificationTarget(n: NotificationResource): Promise<string | null> {
+  // CH-008 (P3 = A): put in a group already on projects: that company's board, filtered by the group
+  // (a company they are no longer in leads to the notifications page).
+  if (n.type === 'added_to_group') {
+    const companyId = n.company?.id
+    const groupId = n.data['group']
+    const company = useCompanyStore()
+    if (typeof companyId !== 'string' || !company.companies.some((c) => c.id === companyId))
+      return '/notifications'
+    if (company.activeId !== companyId) company.select(companyId)
+    return typeof groupId === 'string' ? `/slate?group=${groupId}` : '/slate'
+  }
   if (GREENLIGHT_PROJECT_TYPES.includes(n.type) || n.type === 'greenlight_committee_added')
     return greenlightTarget(n)
   const coproduction = COPRODUCTION_TYPES.includes(n.type)

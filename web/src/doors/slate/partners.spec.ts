@@ -324,6 +324,8 @@ describe('shared cards', () => {
       photo: null,
       external: false,
       companyId: 'acme',
+      direct: true,
+      via: [],
     }))
     const wrapper = mountUi(ProjectCard, {
       props: {

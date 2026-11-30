@@ -23,7 +23,7 @@ final class SendNotificationMail implements ShouldQueue
 
     public int $tries = 3;
 
-    /** @param  array<string, string>  $data */
+    /** @param  array<string, string|int>  $data */
     public function __construct(
         public readonly string $type,
         public readonly string $recipientId,
@@ -46,7 +46,7 @@ final class SendNotificationMail implements ShouldQueue
         $actor = $this->actorId === null ? null : ($people[$this->actorId]->name ?? null);
 
         $sent = Mail::to($recipient->email)->locale($recipient->locale)
-            ->send(new NotificationMail($this->type, $actor, $company, $this->data['role'] ?? null));
+            ->send(new NotificationMail($this->type, $actor, $company, is_string($role = $this->data['role'] ?? null) ? $role : null));
 
         if ($sent !== null && $this->notificationId !== null) {
             Notification::query()->whereKey($this->notificationId)->update(['emailed_at' => now()]);
