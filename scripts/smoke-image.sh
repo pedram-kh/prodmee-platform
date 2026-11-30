@@ -141,14 +141,16 @@ pass "3. GET /api/v1/live -> 200 $body"
 
 headers=$(curl -sS -D - -o /tmp/prodmee-smoke-health.json "http://127.0.0.1:${web_port}/api/v1/health")
 body=$(cat /tmp/prodmee-smoke-health.json)
-status=$(echo "$headers" | head -1 | tr -d '\r')
+# TD-089: here-strings, not `echo … |`: under pipefail a reader that stops early (head -1, grep -q)
+# can leave echo a broken pipe, which failed CI once and, inside `if`, would hide a found header.
+status=$(head -1 <<< "$headers" | tr -d '\r')
 [[ "$status" == *" 200"* ]] || fail "3. /api/v1/health status: $status $body"
 [ "$body" = '{"data":{"status":"ok","checks":{"database":"ok","redis":"ok","storage":"ok"}}}' ] \
     || fail "3. /api/v1/health body: $body"
 pass "3. GET /api/v1/health -> $status $body"
 
-if echo "$headers" | grep -qi '^x-powered-by:'; then fail "3. X-Powered-By header present"; fi
-if echo "$headers" | grep -qi '^server:'; then fail "3. Server header present"; fi
+if grep -qi '^x-powered-by:' <<< "$headers"; then fail "3. X-Powered-By header present"; fi
+if grep -qi '^server:' <<< "$headers"; then fail "3. Server header present"; fi
 pass "3. no X-Powered-By and no Server header"
 
 code=$(curl -sS -o /tmp/prodmee-smoke-me.json -w '%{http_code}' "http://127.0.0.1:${web_port}/api/v1/me")
@@ -181,7 +183,7 @@ code=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${redis_down_po
 pass "4. GET /api/v1/live with Redis down -> 200"
 
 logs=$(docker logs "${prefix}-redis-down" 2>&1)
-log_line=$(echo "$logs" | grep 'Health check failed' | grep '"check":"redis"' | head -1 || true)
+log_line=$(grep 'Health check failed' <<< "$logs" | grep '"check":"redis"' | head -1 || true)
 [ -n "$log_line" ] || fail "4. 'Health check failed' for redis not found in docker logs"
 pass "4. docker logs: $(echo "$log_line" | cut -c1-160)"
 docker rm -f "${prefix}-redis-down" >/dev/null
@@ -241,7 +243,7 @@ body=$(curl -sS -N --max-time 120 -X POST "$base/me/sicala/conversations/$conv/m
     -H 'Content-Type: application/json' -H 'Accept: text/event-stream' -d '{"text":"smoke-long"}' || true)
 took=$(( $(date +%s) - started ))
 rm -rf "$fake_dir"
-echo "$body" | grep -q 'event: message.end' && ! echo "$body" | grep -q 'event: error' || {
+grep -q 'event: message.end' <<< "$body" && ! grep -q 'event: error' <<< "$body" || {
     docker logs "${prefix}-sicala" 2>&1 | tail -20 >&2
     fail "5e. a ${took} s Sícala reply did not end cleanly (PHP's time limit?)"
 }

@@ -20,7 +20,7 @@ use App\Domain\Slate\Models\ProjectMember;
 use App\Domain\Slate\Models\Showcase;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\Membership;
-use App\Domain\Tenancy\Queries\MyCompanies;
+use App\Domain\Tenancy\Services\AdminCompanies;
 use App\Domain\Tenancy\Services\PartnerCodes;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Console\Command;
@@ -39,7 +39,8 @@ use RuntimeException;
  * - `--dry-run` prints what would be created and writes nothing.
  * - Running it again creates nothing new: each item is looked up first, never by a name a person can
  *   change in the app (CH-007 deploy, ruling B: "Lumen Pictures" was renamed on staging). A seed
- *   company is the one its seed owner actively owns (allowlist row X10), whatever it is called now;
+ *   company is the one its seed owner actively owns (allowlist row X7b: any company status, so a
+ *   suspended one counts), whatever it is called now;
  *   projects are created only into a company that has none yet, and the showcase only when the company
  *   has none; a seed project no longer found by its title (renamed) is left alone and reported. People
  *   are found by email, which the app does not let anyone change.
@@ -207,8 +208,10 @@ final class StagingSeedCommand extends Command
     }
 
     /**
-     * The one company this seed owner actively owns (their own memberships, allowlist row X10), or null
-     * when they own none. More than one: refused, as no single seed company can be told apart.
+     * The one company this seed owner actively owns (allowlist row X7b, the console's read of a person's
+     * memberships), or null when they own none. Any company status: a seed company a platform admin
+     * suspended is still the seed company, never a reason to create a second one. More than one:
+     * refused, as no single seed company can be told apart.
      */
     private function ownedBy(string $email): ?Company
     {
@@ -216,12 +219,15 @@ final class StagingSeedCommand extends Command
         if ($user === null) {
             return null;
         }
-        $owned = array_values(array_filter(app(MyCompanies::class)->for($user->id), fn (array $c): bool => $c['role'] === 'owner'));
+        $owned = array_values(array_filter(
+            app(AdminCompanies::class)->membershipsOf($user->id),
+            fn (array $m): bool => $m['role'] === 'owner' && $m['status'] === 'active',
+        ));
         if (count($owned) > 1) {
             throw new RuntimeException("{$email} owns ".count($owned).' companies; the seed needs one per seed owner. Nothing more was changed.');
         }
 
-        return $owned === [] ? null : Company::query()->findOrFail($owned[0]['id']);
+        return $owned === [] ? null : Company::query()->findOrFail($owned[0]['companyId']);
     }
 
     private function lumen(Company $lumen, ?Company $northlight, CurrentCompany $current): void

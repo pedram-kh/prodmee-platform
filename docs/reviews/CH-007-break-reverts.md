@@ -249,3 +249,31 @@ BR9c, only the showcase found by its title again:
 ```
 
 Restored: `Tests:    8 passed (64 assertions)`; the Platform folder `167 passed (803 assertions)`.
+
+## BR10 (ruling B fix a: a suspended seed company is still the seed company)
+
+Broken: the seed's owner lookup also requires the company to be active (`&& $m['companyStatus'] === 'active'`),
+as `MyCompanies` (X10) did. Restored from a copy.
+
+```
+$ cd api && PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php vendor/bin/pest tests/Feature/Platform/StagingSeedTest.php   # broken
+  ⨯ a seed company suspended by a platform admin is still the seed comp… 2.41s  
+   FAILED  Tests\Feature\Platform\StagingSeedTest > a seed company suspended…   
+  Expecting 'Created:+------------------…---+' not to match '/\|\s*[1-9]\d*\s*\|$/m'.
+  Tests:    1 failed, 8 passed (67 assertions)
+
+$ # restored
+  Tests:    9 passed (69 assertions)
+```
+
+## TD-089 (the smoke scripts' broken-pipe race): the old and new forms side by side
+
+```
+$ bash td089.sh   # a 200,000-line header block, set -uo pipefail
+old form, a header present: exit 141
+old form inside if: NOT FOUND (the header would pass unnoticed)
+new form, a header present: exit 0
+new form inside if: FOUND
+old status line: exit 141 [x-powered-by: php]
+new status line: exit 0 [x-powered-by: php]
+```

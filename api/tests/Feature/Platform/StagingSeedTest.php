@@ -7,6 +7,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectCompany;
 use App\Domain\Slate\Models\Showcase;
+use App\Domain\Tenancy\Enums\CompanyStatus;
 use App\Domain\Tenancy\Models\Company;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Support\Facades\Artisan;
@@ -145,4 +146,16 @@ test('a seed owner who owns two companies is refused before anything is added to
     expect(fn () => Artisan::call('staging:seed'))->toThrow(RuntimeException::class, 'olivia@example.test owns 2 companies');
     expect(Company::query()->count())->toBe(2)
         ->and(Project::query()->withoutGlobalScopes()->count())->toBe(0);
+});
+
+test('a seed company suspended by a platform admin is still the seed company: a re-run creates no second one', function () {
+    asStaging();
+    expect(Artisan::call('staging:seed'))->toBe(0);
+    $lumen = Company::query()->where('name', 'Lumen Pictures')->firstOrFail();
+    $lumen->update(['status' => CompanyStatus::Suspended]);
+
+    expect(Artisan::call('staging:seed'))->toBe(0);
+    expect(Artisan::output())->not->toMatch('/\|\s*[1-9]\d*\s*\|$/m');
+    expect(seedCounts())->toBe(['users' => 8, 'companies' => 2])
+        ->and($lumen->refresh()->status)->toBe(CompanyStatus::Suspended);
 });

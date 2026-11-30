@@ -223,3 +223,15 @@ call nothing), `StagingSeedTest` (a re-run after renaming both companies, three 
 showcase creates nothing and changes no name; an owner of two companies is refused). Break-reverts
 BR8 and BR9a–c, all caught. Gate board 19 of 19 at `038e65d`: `CH-007-deploy-fix-gate-board.txt`
 (API 1385 passed, web 434, e2e and e2e:dev 61 passed each). The seed was not run on staging.
+
+### Ruling B, two fixes before the close (Pedram, 2026-11-30)
+
+- **a. A suspended seed company.** The seed's lookup now reads its owners' memberships through
+  `AdminCompanies::membershipsOf` (allowlist row X7b, any company status; the row's wording in
+  `tenancy.md` names `staging:seed` now) instead of `MyCompanies` (X10, active companies only): a seed
+  company a platform admin suspended is still the seed company, and a re-run creates no second one.
+  Test in `StagingSeedTest`; BR10 caught.
+- **b. TD-089 closed.** Every `echo` into an early-exiting reader (`head -1`, `grep -q`) in
+  `smoke-image.sh` (L144, L150, L151, L184, L244) and `smoke-web.sh` (L86) is a here-string. L150–151
+  were worse than a flake: inside `if`, a broken pipe makes the condition false, so a present
+  `X-Powered-By` or `Server` header could pass. The side-by-side proof is in the break-reverts.

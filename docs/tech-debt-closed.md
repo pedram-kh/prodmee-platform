@@ -2,6 +2,27 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-089 — A broken-pipe race in the image smoke test
+- Where: `scripts/smoke-image.sh` (L144, and the same pattern at L150, L151, L184, L244), `scripts/smoke-web.sh` (L86)
+- What we accepted: 2026-11-30, CH-007 deploy fix. `echo "$x" | head -1` (or `| grep -q`) under
+  `pipefail`: the reader can stop before `echo` has written everything; `echo` then dies with a
+  broken pipe (exit 141). Seen once in CI (run 46406114343, the image job, a docs-only commit).
+- Risk: a check failing at random; and worse, inside `if` a broken pipe makes the condition false,
+  so `if echo "$headers" | grep -qi '^x-powered-by:'` could miss a header that is there.
+- **Closed 2026-11-30 (CH-007, Pedram's ruling: fix it before the close).** Every `echo` into an
+  early-exiting reader in the smoke scripts is a here-string now (`head -1 <<< "$headers"`,
+  `grep -qi … <<< "$headers"`); the readers that consume all their input (`tr`, `cut`, `grep -o`,
+  `tail`) were left as they were. Proof, with a 200,000-line header block:
+  ```
+  old form, a header present: exit 141
+  old form inside if: NOT FOUND (the header would pass unnoticed)
+  new form, a header present: exit 0
+  new form inside if: FOUND
+  old status line: exit 141 [x-powered-by: php]
+  new status line: exit 0 [x-powered-by: php]
+  ```
+  The image and web smoke tests pass on the gate board at the closing commit and in CI.
+
 ### TD-010 — Trusted proxies / forwarded headers not configured
 - Where: `api/bootstrap/app.php` (middleware), the Staging phase (A14)'s load balancer
 - What we accepted: 2026-11-12, P0-03, condition C3. With no load balancer, the app trusts no proxy.

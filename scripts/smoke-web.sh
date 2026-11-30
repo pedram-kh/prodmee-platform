@@ -83,7 +83,7 @@ page=$(curl -fsS "$base/") || fail "GET / did not answer: $(cat /tmp/prodmee-smo
 [[ "$page" == *'<div id="app">'* ]] || fail "GET / does not contain the app root"
 pass "GET / -> 200, contains <div id=\"app\">"
 
-asset=$(echo "$page" | grep -oE '/assets/[^"]+\.js' | head -1)
+asset=$(grep -oE '/assets/[^"]+\.js' <<< "$page" | head -1) # TD-089: no echo into an early-exiting reader
 [ -n "$asset" ] || fail "no hashed script asset referenced from index.html"
 code=$(curl -sS -o /dev/null -w '%{http_code}' "$base$asset")
 [ "$code" = 200 ] || fail "GET $asset -> $code"
