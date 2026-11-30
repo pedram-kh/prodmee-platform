@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v2.3 · 2026-11-27 (P3: the greenlight tables) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards; chat files, extracted and transcribed text as built) · v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v2.4 · 2026-11-30 (CH-008: groups; CH-009: production_type reviewed, not personal) · v2.3 · 2026-11-27 (P3: the greenlight tables) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards; chat files, extracted and transcribed text as built) · v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -60,6 +60,11 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | company_ai_tool_runs.arguments, summary, result, decided_by | What Sícala proposed or ran (for an invitation: the invitee's email and name; P2-06: a project's field values, a person's name on a card) and who decided; `summary` is the card as shown (P2-06) | Yes (own) | Deleted with the conversation | 1 |
 | user_ai_tool_runs.* | What Sícala proposed or ran in a person's own conversations | Yes | Deleted with the conversation | 1 |
 | projects.created_by | Who created a project (id; P2-01) | No (the company's record) | Set null when the account is deleted | 2 |
+| projects.production_type | CH-009: proprietary, coproduction or service. Reviewed: a company's classification of its project, not personal data | — | — | — |
+| groups.name | CH-008: a group's name ("Mexico", "Service"), chosen by the company. Reviewed: company content; may name a place or a team, not a person by design | Company export | Company decides | 2 |
+| groups.created_by | CH-008: who made a group (id) | No (the company's record) | Set null when the account is deleted | 2 |
+| group_members.user_id, added_by | CH-008: who is in a group, and who put them there (ids) | Yes (own: the groups one is in, P5) | A person's rows go when they leave the company (cascade through company_user); added_by set null when an account is deleted | 2 |
+| project_groups.added_by | CH-008: who put a group on a project (id) | No (the company's record) | Set null when the account is deleted | 2 |
 | projects.participants, notes, packaging, concept, why_now, references_text, logline, tagline, title, language, episodes, territory | A project's one-pager text: company content that may name third parties (cast, crew, partners) (P2-01) | Company export | Company decides (not erased with a user) | 2 |
 | project_checklist_items.done_by, done_at | Who ticked a checklist item, and when (P2-01, D7) | No (the company's record) | `done_by` set null when the account is deleted | 2 |
 | project_comments.author_id, author_name, body, deleted_by | Internal comments: the author (id; a name only for imported comments whose author is gone), the text, who deleted it (P2-01, P8 = A) | Yes (own) | Author shown as "Deleted user" (`author_id` set null); body kept (company record) | 2 |
@@ -162,6 +167,9 @@ must be added to one of the two tables.
 | company_project_genres.id, company_id, name, hidden_at, created_at, updated_at | A company's own genre: its name and visibility (C7) |
 | project_members.id, company_id, project_id, created_at, updated_at | Identifier, company, project, row timestamps (P2-02) |
 | partner_project_members.id, company_id, partnership_id, created_at, updated_at | Identifier, partner company, partnership, row timestamps (P2-02 half 2) |
+| groups.id, company_id, created_at, updated_at, deleted_at | Identifier, company, row timestamps, removal time (CH-008) |
+| group_members.id, company_id, group_id, created_at, updated_at | Identifier, company, group, row timestamps (CH-008) |
+| project_groups.id, company_id, project_id, group_id, created_at, updated_at | Identifier, company, project, group, row timestamps (CH-008) |
 | project_companies.id, company_id, project_id, partner_company_id, access, status, ended_by, decided_at, ended_at, created_at, updated_at | A partnership between two companies on a project: who, access, state and when; no person (P2-02 half 2) |
 | company_partner_codes.id, company_id, code_hmac, code_encrypted, created_at, updated_at | The company's partner code: an HMAC and an encrypted copy, a credential of the company, not of a person (P2-02 half 2) |
 | buyers.id, company_id, created_at, updated_at, deleted_at | Identifiers and row timestamps (P2-04) |

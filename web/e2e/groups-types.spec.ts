@@ -172,6 +172,8 @@ test('groups: make one, put the member in it, add it to a project, filter by it,
   await page.getByTestId(`group-${group}`).getByTestId('group-remove').click()
   await page.getByTestId('confirm-ok').click()
   await expect(page.getByTestId(`group-${group}`)).toHaveCount(0)
+  // And the project archived: later specs pick from the company's live projects.
+  expect((await api(page, 'POST', `/projects/${id}/archive`)).status).toBe(200)
   await checks.assertClean()
 })
 
@@ -236,5 +238,7 @@ test('the greenlight pill and the production type: card, project page, Details, 
   await expectAccessible(page)
   await shot(page, info, 'ch9-project-page')
   await shotOf(details, info, 'ch9-details')
+  // Leave the run as found: the project archived (later specs pick from the live projects).
+  expect((await api(page, 'POST', `/projects/${id}/archive`)).status).toBe(200)
   await checks.assertClean()
 })
