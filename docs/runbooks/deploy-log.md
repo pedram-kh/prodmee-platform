@@ -25,20 +25,46 @@ Fields nobody checked are written `not read`.
 
 ---
 
-### staging — 2026-11-30 — PENDING (CH-007, after ruling B)
+### staging — 2026-11-30 — PENDING (CH-008 groups, CH-009 production type)
 1. Status: PENDING
-2. Range: `d55cd7a` → `main` after ruling B's close (filled when deployed)
-3. Changes carried: CH-007 (F1–F9, TD-013's parity check) and ruling B (`staging:smoke-auth` and
-   `staging:seed` find their company by its owner, never by name)
-4. Migrations: none
-5. Pre-deploy reads: caller identity, to be read with `--profile prodmee-staging`
-6. Snapshot: RDS automated backups (7 days); no data change by the deploy
+2. Range: `4b97d59` → `main` after their close (filled when deployed)
+3. Changes carried: CH-008 (groups), CH-009 (the greenlight pill, the production type)
+4. Migrations: `2026_11_30_100001_create_groups_table`, `…100002_create_group_members_table`,
+   `…100003_create_project_groups_table`, `2026_11_30_200001_add_production_type_to_projects`
+   (all additive: new tables and one column with a default; none drops, renames or deletes)
+5. Pre-deploy reads: caller identity; the RDS automated backups' latest restore time
+6. Snapshot: RDS automated backups (7 days)
 7. Infra: none
-8. Commands: none (the seed is not run, ruling B3)
-9. Post-deploy verification: every smoke check, the signed-in one included
+8. Commands: `projects:production-type --dry-run` (counts shown), then the real run, then again
+   (must change nothing); one-off tasks of the migrate task definition
+9. Post-deploy verification: every smoke check
 10. Flags changed: none
-11. Operator: Claude Code, on Pedram's "go" (ruling B)
+11. Operator: Claude Code, on Pedram's "go" (the CH-008/CH-009 prompt)
 12. Anything unexpected: not read
+
+### staging — 2026-11-30 — DEPLOYED (CH-007 with ruling B)
+1. Status: DEPLOYED
+2. Range: `d55cd7a` → `4b97d59` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46473098925
+3. Changes carried: CH-007 (F1–F9, TD-013's parity check, TD-010 closed) and ruling B
+   (`staging:smoke-auth` and `staging:seed` find their company by its owner, never by name; the seed
+   sees a suspended seed company; TD-089 closed: here-strings in the smoke scripts)
+4. Migrations: none ("Nothing to migrate")
+5. Pre-deploy reads: caller identity `049681810267`
+6. Snapshot: RDS automated backups (7 days); no data change by the deploy
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/46477718884: image
+   scanned (0 failing; 106 HIGH and CRITICAL reported, not failing), pushed; task definitions
+   revision 6; api, worker and scheduler on revision 6, rollouts COMPLETED; web uploaded
+8. Commands: none (the seed not run, ruling B3; Pedram's data on staging untouched)
+9. Post-deploy verification: all 12 smoke checks passed: live 200; health ok (database, redis,
+   storage); the staging marker; the CSP header with frame-ancestors 'none'; **the CSP header and the
+   meta tag match (10 directives)**; HSTS; X-Robots-Tag on the web and the API; robots.txt;
+   `files:check-worker`; `scheduler:heartbeat --show=5`; **`staging:smoke-auth`**: `/api/v1/me` 200
+   twice, `/api/v1/projects` 200 twice (X-Company: the company Olivia owns, "Itaca Films"), every
+   answer "Miss from cloudfront"
+10. Flags changed: none (`sicala.show_costs` exists, off)
+11. Operator: Claude Code, on Pedram's "go" (ruling B)
+12. Anything unexpected: none in this run. Before it: run 46406114343's image job failed on TD-089's
+    race and its rerun never started (GitHub Actions blocked by the account's billing; fixed by Pedram)
 
 ### staging — 2026-11-30 — FAILED SMOKE CHECK (CH-007, run 46370338644)
 1. Status: not DEPLOYED: the services moved, the last smoke check failed; stopped, not retried

@@ -4,6 +4,37 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-009 — The greenlight pill names itself (F10); production type (F11) — Landed
+- Why: Pedram's rulings 2026-11-30.
+- What: "Greenlight · <status>" with the gavel outside the pipeline page. A project's production type
+  (Proprietary, Co-production, Service): Details, forms, "Prod type" filter (replaces co-production;
+  old links mapped), the card tag, the invite's offer (ticked by default; never silent), Sícala;
+  never for an external or a public page; `projects:production-type` for the projects shared today.
+- Touched: Slate (model, request, resources, query, partnerships, Sícala tools, a command), web
+  (pill, Details, forms, filter, card, invite) · Migration: `add_production_type_to_projects`
+  (additive, default; no row written) · Flag: none
+- PROD-DATA RISK: LOW (one column with a default; the command run on staging after its dry run)
+- Deploy obligation: staging, PENDING (deploy-log), with CH-008
+- Commits: `f7c9b7c` (feature), `bc379c8`, `0938ecf` (docs read by tests; e2e hygiene; docs), then
+  the docs and close commits · break-reverts CH-009 BR1–BR4 · Gate board 19 of 19 at `0938ecf`
+- Review: docs/reviews/CH-009-review.md
+
+### CH-008 — Groups — Landed
+- Why: Pedram's rulings G1–G4 (2026-11-30); plan cleared with P1–P8 = A and conditions C1–C4.
+- What: owners and admins make groups of owners, admins and members and add them to projects; a
+  group gives the same access as being on the project; leaving ends it. "On the project" defined
+  once (`OnProject`, an arch test); removed groups, disabled people and externals get nothing through
+  a group; indexes led by company_id with query plans; Team page Groups, the People tab's groups and
+  "via", the Group filter; notifications and activity.
+- Touched: Tenancy (groups, policy, action, role change), Slate (OnProject, access, people,
+  partnerships' people, Greenlight recipients), Platform (notification `count`), web · Migrations:
+  `create_groups_table`, `create_group_members_table`, `create_project_groups_table` · Flag: none
+- PROD-DATA RISK: NONE (new tables; no existing row written)
+- Deploy obligation: staging, PENDING (deploy-log), with CH-009
+- Commits: `8007baa` (plan), `b6e36b1` (feature), then the shared ones above · break-reverts
+  CH-008 BR1–BR6 · tenancy.md rows before the code
+- Review: docs/reviews/CH-008-review.md
+
 ### CH-007 — Pedram's feedback round (F1–F9), TD-010 and TD-013 — Landed
 - Why: Pedram's look at staging (rulings 2026-11-30): nine changes, and how TD-010 and TD-013 close.
 - What: F1 the prototype's blue-tinted dark surfaces (tokens; four text tones lifted for AA). F2 the
@@ -20,9 +51,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   Sícala, Team, admin), `deploy-staging`, `scripts/check-csp-parity.sh`, docs · Migration: none ·
   Flag: `sicala.show_costs` (new, off)
 - PROD-DATA RISK: NONE (no migration, no row written; staging seed data only)
-- Deploy obligation: staging, PENDING (deploy-log). The first run (46370338644, `060d856`) failed its
-  signed-in smoke check after a rename on staging; ruling B fixed the check and the seed (`038e65d`),
-  then deployed again
+- Deploy obligation: done: deployed `4b97d59` (run 46477718884), all 12 smoke checks passed, the
+  signed-in one included. The first run (46370338644, `060d856`) had failed it after a rename on
+  staging; ruling B fixed the check and the seed
 - Tech debt: TD-010, TD-013 closed; TD-087 (the console cannot set a company's cap), TD-088 (a past
   month's usage percent)
 - Commits: `a0ab4a4` (feature), `6de5199` (e2e fixes), `1860a82` (spec and client), `211cf5d` (F6 on
