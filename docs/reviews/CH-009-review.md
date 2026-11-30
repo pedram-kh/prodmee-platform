@@ -96,8 +96,10 @@ English, phone Spanish). The ones the prompt named:
 
 ## CI, main, deploy, F11a on staging
 
-Filled by the close commit and the deploy record: CI at the docs commit and the close, `main`, the
-deploy run and its smoke checks, and `projects:production-type` on staging (dry run, run, again).
+- CI green at `c57c974` (the docs commit; api, web, contract, e2e, image, terraform):
+  https://github.com/pedram-kh/prodmee-platform/actions/runs/46491771100
+- Then "CH-008, CH-009: CI green and close", CI again, `main`, the deploy and
+  `projects:production-type` on staging: recorded in `deploy-log.md` and below.
 
 ## The staging walk: everything open, in one list
 
