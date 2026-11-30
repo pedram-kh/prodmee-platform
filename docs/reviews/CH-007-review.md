@@ -235,3 +235,8 @@ BR8 and BR9a–c, all caught. Gate board 19 of 19 at `038e65d`: `CH-007-deploy-f
   `smoke-image.sh` (L144, L150, L151, L184, L244) and `smoke-web.sh` (L86) is a here-string. L150–151
   were worse than a flake: inside `if`, a broken pipe makes the condition false, so a present
   `X-Powered-By` or `Server` header could pass. The side-by-side proof is in the break-reverts.
+
+Gate board at `0a63032` (ruling B with both fixes): **19 of 19** (`CH-007-ruling-b-gate-board.txt`):
+API 1386 passed, web 434, e2e and e2e:dev 61 passed each, web and image smoke tests (with the
+here-strings), actionlint. Docker Desktop was found stopped once more before this run and was
+started again (the trap is in the resumption notes).
