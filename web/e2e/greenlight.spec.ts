@@ -147,11 +147,20 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   const expectButtonStatus = async (word: string): Promise<void> => {
     await page.goto(`/projects/${id}`)
     const pill = page.getByTestId('project-greenlight')
-    await expect(pill.getByTestId('project-greenlight-status')).toHaveText(word)
+    // Desktop: the status pill; phones: the gavel icon, the status in its name.
+    if (info.project.name === 'phone')
+      await expect(pill).toHaveAccessibleName(new RegExp(`: ${word}\\.`))
+    else await expect(pill.getByTestId('project-greenlight-status')).toHaveText(word)
     await expect(pill).toHaveAttribute('href', `/greenlight/${id}`)
     await pill.click()
     await expect(page).toHaveURL(new RegExp(`/greenlight/${id}$`))
     await expect(page.getByTestId('gl-pipeline')).toBeVisible()
+    await expect(page.getByTestId('gl-page-open-project')).toBeVisible()
+    // The pipeline page never scrolls sideways, its header included (phone: icons only).
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+      'the pipeline page does not scroll sideways',
+    ).toBe(true)
   }
   // CH-007 F6: no Greenlight tab; "Start greenlight" in the project page's header tools. Nothing
   // starts until it is pressed; then the pipeline opens on its own page.
@@ -159,7 +168,8 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   await expect(page.getByTestId('tab-overview')).toBeVisible()
   await expect(page.getByTestId('tab-greenlight')).toHaveCount(0)
   const start = page.getByTestId('project-greenlight-start')
-  await expect(start).toHaveText(L('Start greenlight', 'Iniciar luz verde'))
+  // On phones the button is its icon, with its name for screen readers (as Edit and Archive).
+  await expect(start).toHaveAccessibleName(L('Start greenlight', 'Iniciar luz verde'))
   expect(
     ((await api(page, 'GET', `/projects/${id}/greenlight`)).data as { data: { pipeline: unknown } })
       .data.pipeline,
@@ -169,6 +179,11 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   await start.click()
   await expect(page).toHaveURL(new RegExp(`/greenlight/${id}$`))
   await expect(page.getByTestId('gl-step-submission')).toHaveAttribute('data-state', 'current')
+  // The pipeline page never scrolls sideways (the phone's dialogs are laid out from its width).
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+    'the pipeline page does not scroll sideways',
+  ).toBe(true)
   await expectButtonStatus(L('In progress', 'En curso'))
 
   // The intake form: the six required fields (the production company is offered from the company).

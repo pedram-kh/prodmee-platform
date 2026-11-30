@@ -3,7 +3,7 @@
 // restore; a stage conflict between two browser contexts (C2); a project of another company and a
 // company switch on a project page (C3); the company's own formats in Settings (C7). Desktop in
 // English, phone in Spanish. Every overlay opened is checked with expectOverlay.
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import {
   expect,
@@ -28,6 +28,18 @@ async function chooseAcme(page: Page, es: boolean): Promise<void> {
 
 /** The board's column for a stage. */
 const column = (page: Page, stage: string) => page.getByTestId(`column-${stage}`)
+/**
+ * CH-007 F2: a native HTML5 drag between columns that are not on screen together (the board must
+ * scroll between them, which a mouse drag in the test browser does not survive): the browser's own
+ * drag events with a real DataTransfer, dispatched on the card and then on the column.
+ */
+async function html5Drag(page: Page, source: Locator, target: Locator): Promise<void> {
+  const data = await page.evaluateHandle(() => new DataTransfer())
+  await source.dispatchEvent('dragstart', { dataTransfer: data })
+  await target.dispatchEvent('dragover', { dataTransfer: data })
+  await target.dispatchEvent('drop', { dataTransfer: data })
+  await source.dispatchEvent('dragend', { dataTransfer: data }).catch(() => undefined)
+}
 const cardIn = (page: Page, stage: string, title: string) =>
   column(page, stage).locator('[data-project]', { hasText: title })
 
@@ -207,9 +219,11 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
   await page.goto('/slate')
   await expect(cardIn(page, 'packaging', title)).toBeVisible()
   if (!phone) {
-    await cardIn(page, 'packaging', title)
-      .getByTestId('card-link')
-      .dragTo(page.getByTestId('column-archived'))
+    await html5Drag(
+      page,
+      cardIn(page, 'packaging', title).getByTestId('card-link'),
+      page.getByTestId('column-archived'),
+    )
   } else {
     await expect(page.getByTestId('strip-archived')).toBeVisible()
     await cardIn(page, 'packaging', title).getByTestId('card-move').click()
@@ -232,7 +246,7 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
   await expectAccessible(page)
   await shot(page, info, 'ch7-board-archived-expanded')
   if (!phone) {
-    await archivedCard.getByTestId('card-link').dragTo(column(page, 'development'))
+    await html5Drag(page, archivedCard.getByTestId('card-link'), column(page, 'development'))
   } else {
     await archivedCard.getByTestId('card-move').click()
     await page.getByTestId('menu-development').click()

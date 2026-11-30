@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 
 import { v1GreenlightStart } from '@/api/generated/prodmee'
 import { PmBadge, PmButton, useToast } from '@/shared/design-system'
+import { useIsPhone } from '@/shared/layout/useIsPhone'
 import { apiMessage, type PipelineAnswer } from './types'
 
 /*
@@ -25,6 +26,9 @@ const { t } = useI18n()
 const router = useRouter()
 const toast = useToast()
 const busy = ref(false)
+// On phones "Start greenlight" shows its icon only, as Edit and Archive do (TD-073), so the header's
+// tools fit beside the bell; its name stays for screen readers and as its tooltip.
+const isPhone = useIsPhone()
 
 const status = computed(() => props.answer?.pipeline?.status ?? null)
 const statusWord = computed(() => (status.value ? t(`greenlight.statuses.${status.value}`) : ''))
@@ -46,8 +50,18 @@ async function start(): Promise<void> {
 </script>
 
 <template>
+  <!-- Phones: the gavel as an icon button, its status in its name and tooltip (the pill does not
+       fit beside the bell; as Edit and Archive, TD-073). -->
+  <PmButton
+    v-if="status && isPhone"
+    :icon="Gavel"
+    icon-only
+    :label="t('greenlight.button.open', { status: statusWord })"
+    :to="{ name: 'greenlight-pipeline', params: { projectId } }"
+    data-test="project-greenlight"
+  />
   <RouterLink
-    v-if="status"
+    v-else-if="status"
     class="gl-button"
     :to="{ name: 'greenlight-pipeline', params: { projectId } }"
     :aria-label="t('greenlight.button.open', { status: statusWord })"
@@ -61,9 +75,11 @@ async function start(): Promise<void> {
     :icon="Gavel"
     variant="soft"
     :loading="busy"
+    :icon-only="isPhone"
+    :label="isPhone ? t('greenlight.button.start') : undefined"
     data-test="project-greenlight-start"
     @click="start"
-    >{{ t('greenlight.button.start') }}</PmButton
+    >{{ isPhone ? '' : t('greenlight.button.start') }}</PmButton
   >
 </template>
 

@@ -40,23 +40,36 @@ test('invite, accept in a second browser, change a role, disable', async ({
   await expectAccessible(page)
   await shot(page, info, '04-team')
 
-  // CH-007 F8: an owner adds themself to the greenlight committee and removes themself again.
+  // CH-007 F8: an owner adds themself to the greenlight committee and removes themself; the run
+  // may already have seated them (the greenlight e2e), so the test starts from either state and
+  // leaves it as it found it.
   const addMe = page.getByTestId('committee-add').filter({
     hasText: es ? 'Añadirme al comité' : 'Add me to the committee',
   })
-  await expect(addMe).toHaveCount(1)
-  await addMe.click()
-  await expect(page.getByTestId('toast').last()).toContainText(
-    es ? 'Estás en el comité de luz verde.' : 'You are on the greenlight committee.',
-  )
   const removeMe = page.getByTestId('committee-remove').filter({
     hasText: es ? 'Quitarme del comité' : 'Remove me from the committee',
   })
-  await expect(removeMe).toHaveCount(1)
+  await expect(addMe.or(removeMe)).toHaveCount(1)
+  const seatedAtFirst = (await removeMe.count()) === 1
+  const toggle = async (on: boolean) => {
+    await (on ? addMe : removeMe).click()
+    await expect(page.getByTestId('toast').last()).toContainText(
+      on
+        ? es
+          ? 'Estás en el comité de luz verde.'
+          : 'You are on the greenlight committee.'
+        : es
+          ? 'Ya no estás en el comité de luz verde.'
+          : 'You are no longer on the greenlight committee.',
+    )
+    await expect(on ? removeMe : addMe).toHaveCount(1)
+  }
+  await toggle(!seatedAtFirst)
   await expectAccessible(page)
   await shot(page, info, 'ch7-team-committee-me')
-  await removeMe.click()
-  await expect(addMe).toHaveCount(1)
+  await toggle(seatedAtFirst)
+  // Let the two toasts go before the steps that read the next one.
+  await expect(page.getByTestId('toast')).toHaveCount(0, { timeout: 15_000 })
 
   // Invite as Member from the dialog.
   const since = Date.now()
@@ -143,10 +156,13 @@ test('invite, accept in a second browser, change a role, disable', async ({
   await expect(page.getByTestId('confirm-cancel')).toBeFocused()
   await page.getByTestId('confirm-ok').click()
   await expect(row.getByTestId('enable')).toBeVisible()
-  // F3: your own row's actions cell is empty, so no "Actions" label is shown for it.
+  // F3: no role or disable control on your own row. CH-007 F8: an owner's own row has the
+  // committee button only.
   const own = page.getByTestId(`member-${run.owners[project]!.email}`)
-  await expect(own.locator('td[data-empty="true"]')).toHaveCount(1)
-  if (project === 'phone') await expect(own.locator('td[data-empty="true"]')).toBeHidden()
+  await expect(own.getByTestId('disable')).toHaveCount(0)
+  await expect(
+    own.getByTestId('committee-add').or(own.getByTestId('committee-remove')),
+  ).toHaveCount(1)
   await shot(page, info, '10-disabled')
 
   await theirs.goto('/')

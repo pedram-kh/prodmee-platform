@@ -100,5 +100,8 @@ test('withTotal counts what the filters match: the board\'s Archived count, with
         ->and(getJson('/api/v1/projects?filter[archived]=only&withTotal=1&filter[q]=Gone 2', actingInCompany($owner, $company))->json('meta.total'))->toBe(1)
         // A member counts only the archived projects they are on.
         ->and(getJson('/api/v1/projects?filter[archived]=only&limit=1&withTotal=1', actingInCompany($member, $company))->json('meta.total'))->toBe(1)
-        ->and(getJson('/api/v1/projects', actingInCompany($owner, $company))->json('meta'))->not->toHaveKey('total');
+        ->and(getJson('/api/v1/projects', actingInCompany($owner, $company))->json('meta'))->not->toHaveKey('total')
+        // As the generated web client sends it (found by the e2e: "true" was refused by `boolean`).
+        ->and(getJson('/api/v1/projects?filter[archived]=only&limit=1&withTotal=true', actingInCompany($owner, $company))->assertOk()->json('meta.total'))->toBe(3)
+        ->and(getJson('/api/v1/projects?withTotal=false', actingInCompany($owner, $company))->assertOk()->json('meta'))->not->toHaveKey('total');
 });

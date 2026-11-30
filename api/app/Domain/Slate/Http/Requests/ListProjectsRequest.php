@@ -42,7 +42,9 @@ final class ListProjectsRequest extends FormRequest
             'limit' => ['sometimes', 'integer', 'min:1', 'max:100'],
             // CH-007 F2: the number of projects the filters match, for the board's collapsed
             // Archived column (its count only, before its cards are loaded).
-            'withTotal' => ['sometimes', 'boolean'],
+            // The generated client sends a boolean query value as "true" / "false" (Laravel's `boolean`
+            // rule refuses those strings): both spellings are accepted, read with boolean().
+            'withTotal' => ['sometimes', 'string', 'in:true,false,1,0'],
         ];
     }
 

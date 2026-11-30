@@ -54,6 +54,24 @@ const SECTIONS: Record<string, string[]> = {
   distribution: ['distribution'],
 }
 
+/** How far the project page's tab row overflows (scrollWidth minus clientWidth), in pixels. */
+async function rowOverflow(page: Page): Promise<number> {
+  return page
+    .locator('[role="tablist"]')
+    .first()
+    .evaluate((el) => el.scrollWidth - el.clientWidth)
+}
+
+/** The widest tab of the project page's tab row, in pixels. */
+async function widestTab(page: Page): Promise<number> {
+  return page
+    .locator('[role="tablist"]')
+    .first()
+    .evaluate((el) =>
+      Math.max(...[...el.querySelectorAll<HTMLElement>('[role="tab"]')].map((t) => t.offsetWidth)),
+    )
+}
+
 async function intoAcme(page: Page, es: boolean): Promise<void> {
   await page.goto('/')
   await openSidebar(page)
@@ -413,9 +431,14 @@ test("Pedram's look: the page fills the width, the tab row, the checklist accord
         expect(cuts[last], `${width}: the last tab (${last}) leaves the row at its end`).toBe(
           'start',
         )
-        expect(Object.values(cuts), `${width}: some tab leaves the row cut at both ends`).toContain(
-          'both',
-        )
+        // CH-007 F6 took the Greenlight tab out: at 1280 the ten tabs overflow the row by less than
+        // a tab, so no open tab leaves it cut at both ends (with eleven, one did). The check stands
+        // wherever the row overflows by more than its widest tab.
+        if ((await rowOverflow(page)) > (await widestTab(page)))
+          expect(
+            Object.values(cuts),
+            `${width}: some tab leaves the row cut at both ends`,
+          ).toContain('both')
         await openTab(page, 'overview')
       } else expect(row.cut, `${width}: nothing cut`).toBe('none')
       for (const tab of ALL) {
