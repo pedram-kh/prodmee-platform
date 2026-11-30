@@ -25,22 +25,33 @@ Fields nobody checked are written `not read`.
 
 ---
 
-### staging — 2026-11-30 — PENDING (CH-008 groups, CH-009 production type)
-1. Status: PENDING
-2. Range: `4b97d59` → `main` after their close (filled when deployed)
+### staging — 2026-11-30 — DEPLOYED (CH-008 groups, CH-009 production type)
+1. Status: DEPLOYED
+2. Range: `4b97d59` → `e1c4451` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46496479781
 3. Changes carried: CH-008 (groups), CH-009 (the greenlight pill, the production type)
-4. Migrations: `2026_11_30_100001_create_groups_table`, `…100002_create_group_members_table`,
-   `…100003_create_project_groups_table`, `2026_11_30_200001_add_production_type_to_projects`
-   (all additive: new tables and one column with a default; none drops, renames or deletes)
-5. Pre-deploy reads: caller identity; the RDS automated backups' latest restore time
-6. Snapshot: RDS automated backups (7 days)
-7. Infra: none
-8. Commands: `projects:production-type --dry-run` (counts shown), then the real run, then again
-   (must change nothing); one-off tasks of the migrate task definition
-9. Post-deploy verification: every smoke check
+4. Migrations: `2026_11_30_100001_create_groups_table` (35.40 ms), `…100002_create_group_members_table`
+   (38.95 ms), `…100003_create_project_groups_table` (30.17 ms),
+   `2026_11_30_200001_add_production_type_to_projects` (7.15 ms): all DONE; new tables and one column
+   with a default; none drops, renames or deletes; Pedram's data on staging untouched
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` automated backups, 7 days,
+   latest restorable 2026-11-30 19:04:24 UTC
+6. Snapshot: RDS automated backups (above)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/46501887365: image
+   scanned (0 failing; 105 HIGH and CRITICAL reported, not failing), pushed; task definitions
+   revision 7; api, worker and scheduler on revision 7, rollouts COMPLETED; web uploaded
+8. Commands (one-off tasks of `prodmee-staging-migrate:7`):
+   - `projects:production-type --dry-run` (20:21 UTC): "would set Co-production on 1 project(s) in
+     1 company(ies); nothing changed." (found 1)
+   - `projects:production-type` (20:22 UTC): "set Co-production on 1 project(s) in 1 company(ies)."
+   - `projects:production-type` again (20:23 UTC): "set Co-production on 0 project(s) in 0
+     company(ies)." (idempotent)
+   All exit 0.
+9. Post-deploy verification: all 12 smoke checks passed (live, health, the staging marker, the CSP
+   header, CSP header and meta tag equal (10 directives), HSTS, X-Robots-Tag web and API,
+   robots.txt, `files:check-worker`, `scheduler:heartbeat`, `staging:smoke-auth`)
 10. Flags changed: none
 11. Operator: Claude Code, on Pedram's "go" (the CH-008/CH-009 prompt)
-12. Anything unexpected: not read
+12. Anything unexpected: none observed
 
 ### staging — 2026-11-30 — DEPLOYED (CH-007 with ruling B)
 1. Status: DEPLOYED

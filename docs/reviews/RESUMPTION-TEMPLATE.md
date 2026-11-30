@@ -32,7 +32,9 @@ to `resumption-history.md`._
     CH-007, CH-008, CH-009; desktop English as Olivia, phone Spanish as María; "Itaca Films").
   - TD-087 (the console cannot set a company's cap), TD-088 (a past month's usage percent).
     Deferred by R7: TD-084, TD-085, TD-086. Waiting (Q7): TD-019, 023, 028, 060, 063, 064. TD-035 open.
-- Owed deploy steps: the CH-008/CH-009 deploy and its record, if not yet DEPLOYED in the deploy log.
+- `main` = `e1c4451` (CH-008, CH-009), deployed (run 46501887365, revision 7, 12 of 12 smoke checks);
+  `projects:production-type` on staging set 1 project, then 0.
+- Owed deploy steps: none.
 - Traps learned:
   - **Docs are code when a test reads them** (`pii-map.md`, `tenancy.md`, `feature-flags.md`):
     never stash them for a board.

@@ -14,7 +14,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   (pill, Details, forms, filter, card, invite) · Migration: `add_production_type_to_projects`
   (additive, default; no row written) · Flag: none
 - PROD-DATA RISK: LOW (one column with a default; the command run on staging after its dry run)
-- Deploy obligation: staging, PENDING (deploy-log), with CH-008
+- Deploy obligation: done: deployed `e1c4451` (run 46501887365), 12 of 12 smoke checks;
+  `projects:production-type` on staging: 1 project set, then 0
 - Commits: `f7c9b7c` (feature), `bc379c8`, `0938ecf` (docs read by tests; e2e hygiene; docs), then
   the docs and close commits · break-reverts CH-009 BR1–BR4 · Gate board 19 of 19 at `0938ecf`
 - Review: docs/reviews/CH-009-review.md
@@ -30,7 +31,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   partnerships' people, Greenlight recipients), Platform (notification `count`), web · Migrations:
   `create_groups_table`, `create_group_members_table`, `create_project_groups_table` · Flag: none
 - PROD-DATA RISK: NONE (new tables; no existing row written)
-- Deploy obligation: staging, PENDING (deploy-log), with CH-009
+- Deploy obligation: done: deployed `e1c4451` with CH-009 (run 46501887365)
 - Commits: `8007baa` (plan), `b6e36b1` (feature), then the shared ones above · break-reverts
   CH-008 BR1–BR6 · tenancy.md rows before the code
 - Review: docs/reviews/CH-008-review.md

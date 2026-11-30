@@ -98,8 +98,14 @@ English, phone Spanish). The ones the prompt named:
 
 - CI green at `c57c974` (the docs commit; api, web, contract, e2e, image, terraform):
   https://github.com/pedram-kh/prodmee-platform/actions/runs/46491771100
-- Then "CH-008, CH-009: CI green and close", CI again, `main`, the deploy and
-  `projects:production-type` on staging: recorded in `deploy-log.md` and below.
+- CI green at `e1c4451` ("CI green and close"): https://github.com/pedram-kh/prodmee-platform/actions/runs/46496479781
+- `main` fast-forwarded to `e1c4451` (`main...origin/main` 0 0).
+- `deploy-staging` for `e1c4451`: https://github.com/pedram-kh/prodmee-platform/actions/runs/46501887365.
+  The four migrations ran (DONE); services on revision 7; all 12 smoke checks passed, the signed-in
+  one included.
+- `projects:production-type` on staging: dry run "would set Co-production on 1 project(s) in 1
+  company(ies)"; the run "set Co-production on 1 project(s)"; again "0 project(s) in 0
+  company(ies)". (The one project is the seed's co-production with Northlight.)
 
 ## The staging walk: everything open, in one list
 

@@ -19,8 +19,8 @@ Plan: `docs/reviews/STAGING-plan.md`, ruled (Q1–Q12, R4–R8).
   database restore rehearsal (TD-085; the phase's exit "a restore done once and logged" waits with it),
   proving the alarms and confirming their email (TD-086).
 - **CH-007** (F1–F9, TD-010 and TD-013 closed) with ruling B: on `main` = `4b97d59` and deployed
-  (run 46477718884). **CH-008** (groups) and **CH-009** (greenlight pill, production type): built on
-  `chunk/ch-008-groups`, board 19 of 19; to `main` and staging after CI (the prompt is the "go").
+  (run 46477718884). **CH-008** (groups) and **CH-009** (greenlight pill, production type): on `main` =
+  `e1c4451` and deployed (run 46501887365). Open: Pedram's look on staging (the walk in `CH-009-review.md`).
 - **Open:** Pedram's look at CH-007 on staging, then the staging walk (`docs/reviews/STAGING-walk.md`, W1–W10). Then the phase closes.
 
 CH-005 (the staging fixed sign-in code, R4) landed 2026-11-27: CI green at `12398d2`
