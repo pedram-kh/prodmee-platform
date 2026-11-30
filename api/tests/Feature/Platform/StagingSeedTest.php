@@ -98,3 +98,51 @@ test('only @example.test addresses, no platform admin, no second-factor enrolmen
         ->and(User::query()->where('platform_role', '!=', PlatformRole::None->value)->count())->toBe(0)
         ->and(SecondFactor::query()->count())->toBe(0);
 });
+
+test('a re-run after renames in the app creates nothing and changes no name (CH-007 deploy, ruling B)', function () {
+    asStaging();
+    expect(Artisan::call('staging:seed'))->toBe(0);
+
+    // What Pedram did on staging, and more: both companies, a project, the co-production's and the
+    // pipeline's projects, and the showcase renamed in the app.
+    $lumen = Company::query()->where('name', 'Lumen Pictures')->firstOrFail();
+    $lumen->update(['name' => 'Itaca Films']);
+    Company::query()->where('name', 'Northlight Studio')->firstOrFail()->update(['name' => 'Faro Norte']);
+    inCompany($lumen, function (): void {
+        Project::query()->where('title', 'Paper Moons')->firstOrFail()->update(['title' => 'Lunas de papel']);
+        Project::query()->where('title', 'Night Ferry')->firstOrFail()->update(['title' => 'Ferry nocturno']);
+        Project::query()->where('title', 'Copper Sky')->firstOrFail()->update(['title' => 'Cielo de cobre']);
+        Showcase::query()->sole()->update(['title' => 'Itaca 2027']);
+    });
+
+    expect(Artisan::call('staging:seed'))->toBe(0);
+    $output = Artisan::output();
+    expect($output)->not->toMatch('/\|\s*[1-9]\d*\s*\|$/m')
+        ->and($output)->toContain('Left alone: the project "Paper Moons"')
+        ->and($output)->toContain('Left alone: the project "Night Ferry"')
+        ->and($output)->toContain('Left alone: the project "Copper Sky"');
+    expect(Artisan::call('staging:seed', ['--dry-run' => true]))->toBe(0);
+    expect(Artisan::output())->not->toMatch('/\|\s*[1-9]\d*\s*\|$/m');
+
+    expect(seedCounts())->toBe(['users' => 8, 'companies' => 2])
+        ->and(Company::query()->orderBy('name')->pluck('name')->all())->toBe(['Faro Norte', 'Itaca Films']);
+    inCompany($lumen, function (): void {
+        expect(Project::query()->count())->toBe(10)
+            ->and(Project::query()->where('title', 'Lunas de papel')->exists())->toBeTrue()
+            ->and(Showcase::query()->count())->toBe(1)
+            ->and(Showcase::query()->sole()->title)->toBe('Itaca 2027')
+            ->and(Greenlight::query()->count())->toBe(1)
+            ->and(ProjectCompany::query()->count())->toBe(1);
+    });
+});
+
+test('a seed owner who owns two companies is refused before anything is added to either', function () {
+    asStaging();
+    $olivia = User::factory()->create(['email' => 'olivia@example.test']);
+    addMember(makeCompany(['name' => 'One']), $olivia, 'owner');
+    addMember(makeCompany(['name' => 'Two']), $olivia, 'owner');
+
+    expect(fn () => Artisan::call('staging:seed'))->toThrow(RuntimeException::class, 'olivia@example.test owns 2 companies');
+    expect(Company::query()->count())->toBe(2)
+        ->and(Project::query()->withoutGlobalScopes()->count())->toBe(0);
+});

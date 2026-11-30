@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\Identity\Models\User;
-use App\Domain\Tenancy\Models\Company;
+use App\Domain\Tenancy\Queries\MyCompanies;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
@@ -17,6 +17,11 @@ use Illuminate\Support\Facades\Http;
  * deletes the token. Prints status codes and the X-Cache header only, never the token.
  *
  * Refuses unless APP_ENV=staging. Before the seed exists it reports SKIP and exits 0 (the first deploy).
+ *
+ * The company for X-Company is the one the account actively owns (its own memberships, allowlist row
+ * X10), never one found by name: a company renamed in the app must not fail a deploy (CH-007 deploy,
+ * ruling B; "Lumen Pictures" was renamed on staging). Owning none, or more than one, fails with a
+ * message naming the account, before any call.
  */
 final class StagingSmokeAuthCommand extends Command
 {
@@ -45,8 +50,20 @@ final class StagingSmokeAuthCommand extends Command
 
             return self::SUCCESS;
         }
-        $companyId = Company::query()->where('name', 'Lumen Pictures')->value('id');
-        $companyId = is_string($companyId) ? $companyId : '';
+        $owned = array_values(array_filter(
+            app(MyCompanies::class)->for($user->id),
+            fn (array $company): bool => $company['role'] === 'owner',
+        ));
+        if (count($owned) !== 1) {
+            $this->error(sprintf(
+                'FAIL %s actively owns %d companies; the check needs exactly one (staging:seed makes it the owner of one).',
+                $user->email,
+                count($owned),
+            ));
+
+            return self::FAILURE;
+        }
+        $companyId = $owned[0]['id'];
 
         $token = $user->createToken('staging-smoke', ['*'], now()->addMinutes(5));
         $failed = false;

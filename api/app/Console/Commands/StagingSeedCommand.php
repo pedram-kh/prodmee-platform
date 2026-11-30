@@ -20,6 +20,7 @@ use App\Domain\Slate\Models\ProjectMember;
 use App\Domain\Slate\Models\Showcase;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\Membership;
+use App\Domain\Tenancy\Queries\MyCompanies;
 use App\Domain\Tenancy\Services\PartnerCodes;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Console\Command;
@@ -36,7 +37,12 @@ use RuntimeException;
  *
  * - Refuses unless APP_ENV=staging.
  * - `--dry-run` prints what would be created and writes nothing.
- * - Running it again creates nothing new: each item is looked up first.
+ * - Running it again creates nothing new: each item is looked up first, never by a name a person can
+ *   change in the app (CH-007 deploy, ruling B: "Lumen Pictures" was renamed on staging). A seed
+ *   company is the one its seed owner actively owns (allowlist row X10), whatever it is called now;
+ *   projects are created only into a company that has none yet, and the showcase only when the company
+ *   has none; a seed project no longer found by its title (renamed) is left alone and reported. People
+ *   are found by email, which the app does not let anyone change.
  * - It creates no platform admin and opens no second-factor enrolment (R6d).
  *
  * Covers take the real upload path (a presigned POST, then confirm); the worker makes them ready.
@@ -51,6 +57,9 @@ final class StagingSeedCommand extends Command
     private array $created = [];
 
     private bool $dry = false;
+
+    /** @var list<string> What the seed found changed in the app and left as it is. */
+    private array $skipped = [];
 
     private const PEOPLE = [
         // email => [name, locale]
@@ -114,6 +123,7 @@ final class StagingSeedCommand extends Command
         }
         $this->dry = (bool) $this->option('dry-run');
         $this->created = [];
+        $this->skipped = [];
 
         $this->people();
         $lumen = $this->company('Lumen Pictures', $current);
@@ -139,6 +149,9 @@ final class StagingSeedCommand extends Command
             $rows[] = [$kind, $this->created[$kind] ?? 0];
         }
         $this->table(['item', $this->dry ? 'would create' : 'created'], $rows);
+        foreach ($this->skipped as $note) {
+            $this->line('Left alone: '.$note);
+        }
 
         return self::SUCCESS;
     }
@@ -159,7 +172,7 @@ final class StagingSeedCommand extends Command
     private function company(string $name, CurrentCompany $current): ?Company
     {
         [$owner, $members] = self::COMPANIES[$name];
-        $company = Company::query()->where('name', $name)->first();
+        $company = $this->ownedBy($owner);
         if ($company === null) {
             $this->count('companies');
             if ($this->dry) {
@@ -170,7 +183,7 @@ final class StagingSeedCommand extends Command
             // The owner's membership comes with the company; the others are counted as they are added.
             $this->count('memberships');
             $this->artisan('company:create', ['--name' => $name, '--owner-email' => $owner]);
-            $company = Company::query()->where('name', $name)->firstOrFail();
+            $company = $this->ownedBy($owner) ?? throw new RuntimeException("company:create made no company owned by {$owner}.");
         }
         foreach ($members as $email => $role) {
             $user = User::query()->where('email', $email)->first();
@@ -193,9 +206,30 @@ final class StagingSeedCommand extends Command
         return $company;
     }
 
+    /**
+     * The one company this seed owner actively owns (their own memberships, allowlist row X10), or null
+     * when they own none. More than one: refused, as no single seed company can be told apart.
+     */
+    private function ownedBy(string $email): ?Company
+    {
+        $user = User::query()->where('email', $email)->first();
+        if ($user === null) {
+            return null;
+        }
+        $owned = array_values(array_filter(app(MyCompanies::class)->for($user->id), fn (array $c): bool => $c['role'] === 'owner'));
+        if (count($owned) > 1) {
+            throw new RuntimeException("{$email} owns ".count($owned).' companies; the seed needs one per seed owner. Nothing more was changed.');
+        }
+
+        return $owned === [] ? null : Company::query()->findOrFail($owned[0]['id']);
+    }
+
     private function lumen(Company $lumen, ?Company $northlight, CurrentCompany $current): void
     {
         $owner = $this->userId('olivia@example.test');
+        // Projects are created only into a company that has none yet (a fresh seed): a title is a
+        // name a person can change, so a missing title in a seeded company is a rename, not a gap.
+        $fresh = ! Project::query()->withTrashed()->exists(); // archived ones count
 
         foreach (self::COMMITTEE as $email) {
             $id = $this->userId($email);
@@ -211,6 +245,11 @@ final class StagingSeedCommand extends Command
         $projects = [];
         foreach (self::PROJECTS as $title => [$stage, $format, $genre, $logline, $people]) {
             $project = Project::query()->where('title', $title)->first();
+            if ($project === null && ! $fresh) {
+                $this->skipped[] = "the project \"{$title}\" (not found by its title: renamed or removed in the app)";
+
+                continue;
+            }
             if ($project === null) {
                 $this->count('projects');
                 if ($this->dry) {
@@ -254,24 +293,26 @@ final class StagingSeedCommand extends Command
             }
             $projects[$title] = $project;
         }
-        if ($this->dry && count($projects) < count(self::PROJECTS)) {
+        if ($this->dry && $fresh) {
             // Projects still to be created: their co-production, pipeline and showcase come with them.
             $this->count('co-productions', ProjectCompany::query()->exists() ? 0 : 1);
             $this->count('greenlight pipelines', Greenlight::query()->exists() ? 0 : 1);
-            $this->count('showcases', Showcase::query()->where('title', self::SHOWCASE)->exists() ? 0 : 1);
+            $this->count('showcases', Showcase::query()->withTrashed()->exists() ? 0 : 1);
 
             return;
         }
 
         $coproduction = $projects[self::COPRODUCTION] ?? null;
         $pipeline = $projects[self::GREENLIGHT] ?? null;
-        if ($coproduction === null || $pipeline === null) {
-            throw new RuntimeException('The co-production and pipeline projects must exist by now.');
+        if ($coproduction !== null) {
+            $this->coproduction($coproduction, $northlight, $owner, $current);
         }
-        $this->coproduction($coproduction, $northlight, $owner, $current);
-        $this->greenlight($pipeline, $owner);
+        if ($pipeline !== null) {
+            $this->greenlight($pipeline, $owner);
+        }
 
-        if (! Showcase::query()->where('title', self::SHOWCASE)->exists()) {
+        // The showcase only when the company has none: its title is a name a person can change.
+        if (! Showcase::query()->withTrashed()->exists()) {
             $this->count('showcases');
             if (! $this->dry) {
                 app(ManageShowcases::class)->create(
