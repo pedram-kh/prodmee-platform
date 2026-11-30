@@ -35,6 +35,8 @@ to `resumption-history.md`._
     (a past month's usage percent is this month's).
   - TD-010 and TD-013 closed (`tech-debt-closed.md`). Deferred by R7 until before production: TD-084,
     TD-085, TD-086. Waiting (Q7): TD-019, 023, 028, 060, 063, 064. TD-035 open.
+- The first CH-007 deploy (run 46370338644) failed its signed-in smoke check after a rename on
+  staging; ruling B (`038e65d`) fixed the check and the seed; deployed again (`deploy-log.md`).
 - Owed deploy steps: none once the CH-007 deploy is recorded DEPLOYED.
 - Traps learned:
   - **The local Docker services can stop under a running board** (all four exited 0 mid-e2e, not by
@@ -44,6 +46,9 @@ to `resumption-history.md`._
     one letter with every gate green. Look at the phone screenshots of every header that changed.
   - **A changed request parameter needs `composer openapi` and `npm run api:generate`**, or four gates
     fail together (API `OpenApiTest`, contract, e2e, web smoke).
+  - **A check or a seed must not find its data by a name a user can change** (ruling B): "Lumen
+    Pictures" renamed in the app failed the deploy's signed-in smoke check. Find by owner, id or email.
+  - **Docker Desktop can quit under a running board** (twice on 2026-11-30): `docker info` first.
 
 ### Previous close — 2026-11-29 (Staging S-01 to S-03 and CH-006 on `main` and deployed; the walk open)
 - `main` = `origin/main` = `494c107` before the docs catch-up. Staging (eu-west-1,

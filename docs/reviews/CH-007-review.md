@@ -136,8 +136,9 @@ of the sales pages), taken by the final board's e2e at `211cf5d`. The ones the p
 ## CI, main, deploy
 
 - CI green at `ab2cf54` (the docs commit; jobs api, web, contract, e2e, image, terraform): https://github.com/pedram-kh/prodmee-platform/actions/runs/46364100322
-- "CH-007: CI green and close" next; `main` fast-forwarded to it once CI is green at it (TD-008);
-  then `deploy-staging` for `main`'s commit. Both recorded in `deploy-log.md` and the change log.
+- CI green at `060d856` ("CH-007: CI green and close", run 46367468583); `main` fast-forwarded to it.
+- `deploy-staging` for `060d856`, run https://github.com/pedram-kh/prodmee-platform/actions/runs/46370338644:
+  **failed at the last smoke check** (below); the services had moved (revision 5). Stopped, not retried.
 
 ## Staging walk (Pedram's look; LOOK ruled: on staging, not locally)
 
@@ -180,3 +181,45 @@ Not walked: what the tests already prove (the API never sends amounts while the 
 else can archive or restore, the old addresses open the right tab, C2), and the console. I don't sign
 in as the platform admin, so Pedram may want to check the console's "(shown as …)" names and the
 flag's name there.
+
+## The failed deploy and ruling B (2026-11-30)
+
+Run 46370338644 for `060d856`: the image built, scanned and pushed; migrate "Nothing to migrate";
+the services moved to revision 5 (rollout COMPLETED); the web uploaded. Smoke checks: live, health,
+the staging marker, the CSP header, **the CSP parity check (TD-013, 10 directives)**, HSTS, both
+noindex headers, robots.txt, `files:check-worker` and `scheduler:heartbeat` passed;
+`staging:smoke-auth` failed: `/api/v1/me` 200 twice, `/api/v1/projects` 403 twice ("Error from
+cloudfront"). The API logged `company.access.denied {"reason":"missing"}`: the check found its
+company by the name "Lumen Pictures", found none, and sent an empty X-Company.
+
+Cause (confirmed by Pedram's screenshots): "Lumen Pictures" was renamed "Itaca Films" through the
+app. CloudFront unchanged since 2026-11-27; CH-007 changed neither the check nor the middleware.
+
+**Ruling B** (Pedram, 2026-11-30), built in `038e65d`:
+
+- `staging:smoke-auth` uses the one company its account (Olivia) actively owns, read through
+  `MyCompanies` (allowlist row X10, the person's own memberships; no new cross-tenant read, no
+  tenancy row changed). None or more than one: `FAIL olivia@example.test actively owns n companies`,
+  before any call. The checks themselves are unchanged.
+- `staging:seed` finds by name, and what changed:
+
+| What the seed finds | By | A person can change it in the app? | Now |
+|---|---|---|---|
+| The eight people | email | No (`UpdateMeRequest` prohibits `email`) | Unchanged |
+| The two companies | name ("Lumen Pictures", "Northlight Studio") | Yes | **By the seed owner** (olivia@, nora@): the one company they actively own, its name left alone; created only when they own none; more than one refused |
+| The ten projects | title | Yes | **Created only into a company with no project** (archived ones count); a title not found in a seeded company is a rename or a removal: left alone and listed as "Left alone: …" |
+| The showcase | title ("Lumen slate 2026") | Yes | **Created only when the company has no showcase** (archived ones count) |
+| Committee seats, people on projects, the co-production, the pipeline | account id, project id, partner company id | No (ids) | Unchanged; the co-production and the pipeline are skipped (not an error) when their project's title is not found |
+
+What I left, and why: on a seed project still found by its title, a re-run still moves it back to
+its seed stage, re-adds a seed person removed from it, adds a missing cover, and re-seats a removed
+committee member. None of these duplicates anything (the ruling's question); they undo edits, and
+the seed is not run on staging in this change (ruling B3). Also: a seed company suspended by a
+platform admin is not among its owner's active companies (X10), so a re-run would create a second
+one. Both are written here rather than built unasked.
+
+Tests: `StagingSmokeAuthTest` (a rename passes; the company sent is hers; none or two owned fail and
+call nothing), `StagingSeedTest` (a re-run after renaming both companies, three projects and the
+showcase creates nothing and changes no name; an owner of two companies is refused). Break-reverts
+BR8 and BR9a–c, all caught. Gate board 19 of 19 at `038e65d`: `CH-007-deploy-fix-gate-board.txt`
+(API 1385 passed, web 434, e2e and e2e:dev 61 passed each). The seed was not run on staging.

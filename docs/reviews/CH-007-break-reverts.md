@@ -168,3 +168,84 @@ AssertionError: expected null not to be null
 $ cd web && npx vitest run src/doors/greenlight/projectTab.spec.ts   # restored
       Tests  7 passed (7)
 ```
+
+## BR8 (ruling B: `staging:smoke-auth` finds its company by its owner, `038e65d`)
+
+Broken: `StagingSmokeAuthCommand.php` put back as at `060d856` (the company by the name "Lumen
+Pictures"). Restored from a copy; the file passes again.
+
+```
+$ cd api && PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php vendor/bin/pest tests/Feature/Platform/StagingSmokeAuthTest.php   # broken
+  ✓ it refuses unless APP_ENV is staging                                 0.87s  
+  ✓ before the seed exists it says SKIP and passes                       0.02s  
+  ⨯ a 200 that is not a cache hit passes; the token goes in Authorizati… 0.05s  
+  ✓ a cache hit, or an answer other than 200, fails with (200, 'Hit fro… 0.03s  
+  ✓ a cache hit, or an answer other than 200, fails with (401, 'Miss fr… 0.03s  
+  ✓ a cache hit, or an answer other than 200, fails with (403, 'Error f… 0.02s  
+  ✓ --origin must be an https address                                    0.01s  
+  ⨯ the company is the one the account owns, never found by name: a ren… 0.03s  
+  ⨯ an account that owns no company, or more than one, fails with a mes… 0.02s  
+  ⨯ an account that owns no company, or more than one, fails with a mes… 0.03s  
+   FAILED  Tests\Feature\Platform\StagingSmokeAuthTest > a 200 that is not a…   
+Failed asserting that false is true.
+   FAILED  Tests\Feature\Platform\StagingSmokeAuthTest > the company is the…    
+Failed asserting that false is true.
+   FAILED  Tests\Feature\Platform\StagingSmokeAuthTest > an account that own…   
+  Failed asserting that 0 is identical to 1.
+   FAILED  Tests\Feature\Platform\StagingSmokeAuthTest > an account that own…   
+  Failed asserting that 0 is identical to 1.
+  Tests:    4 failed, 6 passed (23 assertions)
+
+$ # restored
+  Tests:    10 passed (35 assertions)
+```
+
+## BR9 (ruling B: `staging:seed` never finds by a name a person can change, `038e65d`)
+
+BR9a, the whole command put back as at `060d856`:
+
+```
+$ cd api && PRODMEE_ENVIRONMENT_FILE=tests/environment.empty php vendor/bin/pest tests/Feature/Platform/StagingSeedTest.php   # broken
+  ✓ it refuses unless APP_ENV is staging, and writes nothing with ('tes… 0.90s  
+  ✓ it refuses unless APP_ENV is staging, and writes nothing with ('loc… 0.02s  
+  ✓ it refuses unless APP_ENV is staging, and writes nothing with ('pro… 0.02s  
+  ✓ --dry-run prints what would be created and writes nothing            0.03s  
+  ✓ it seeds two companies, eight people, ten projects over the eight s… 1.41s  
+  ✓ only @example.test addresses, no platform admin, no second-factor e… 1.22s  
+  ⨯ a re-run after renames in the app creates nothing and changes no na… 2.39s  
+  ⨯ a seed owner who owns two companies is refused before anything is a… 1.20s  
+   FAILED  Tests\Feature\Platform\StagingSeedTest > a re-run after renames i…   
+   FAILED  Tests\Feature\Platform\StagingSeedTest > a seed owner who owns tw…   
+  Tests:    2 failed, 6 passed (48 assertions)
+   FAILED  Tests\Feature\Platform\StagingSeedTest > a re-run after renames i…   
+  Expecting 'Created:+------------------…---+' not to match '/\|\s*[1-9]\d*\s*\|$/m'.
+  at tests/Feature/Platform/StagingSeedTest.php:120
+    116▕     });
+    117▕ 
+    118▕     expect(Artisan::call('staging:seed'))->toBe(0);
+   FAILED  Tests\Feature\Platform\StagingSeedTest > a seed owner who owns tw…   
+  Exception "RuntimeException" not thrown.
+  at tests/Feature/Platform/StagingSeedTest.php:145
+    141▕     $olivia = User::factory()->create(['email' => 'olivia@example.test']);
+    142▕     addMember(makeCompany(['name' => 'One']), $olivia, 'owner');
+    143▕     addMember(makeCompany(['name' => 'Two']), $olivia, 'owner');
+```
+
+BR9b, only the project rule broken (a title not found in a seeded company is created again):
+
+```
+  ⨯ a re-run after renames in the app creates nothing and changes no na… 1.66s  
+   FAILED  Tests\Feature\Platform\StagingSeedTest > a re-run after renames i…   
+  Tests:    1 failed, 7 passed (51 assertions)
+```
+
+BR9c, only the showcase found by its title again:
+
+```
+  ⨯ a re-run after renames in the app creates nothing and changes no na… 1.27s  
+   FAILED  Tests\Feature\Platform\StagingSeedTest > a re-run after renames i…   
+  Expecting 'Created:+------------------…app)' not to match '/\|\s*[1-9]\d*\s*\|$/m'.
+  Tests:    1 failed, 7 passed (51 assertions)
+```
+
+Restored: `Tests:    8 passed (64 assertions)`; the Platform folder `167 passed (803 assertions)`.
