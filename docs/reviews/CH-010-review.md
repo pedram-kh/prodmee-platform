@@ -104,4 +104,9 @@ This file grows with each part.
 - CI run [46579730037](https://github.com/pedram-kh/prodmee-platform/actions/runs/46579730037) at
   `a675f65`: **green**, all six jobs (e2e 25 min 6 s). Part A closed by the next commit; CI again at
   it before `main` moves.
-- `main` and the deploy: below when run.
+- CI run [46582815940](https://github.com/pedram-kh/prodmee-platform/actions/runs/46582815940) at
+  `7e324da` (the close): green, all six jobs.
+- `main` fast-forwarded to `7e324da` (`git push origin 7e324da…:refs/heads/main`, then
+  `git fetch origin main:main`: `0 0`; the main checkout stays on its branch).
+- Deployed to staging: run [46586260347](https://github.com/pedram-kh/prodmee-platform/actions/runs/46586260347),
+  the three migrations DONE, revision 8, **12 of 12 smoke checks** (deploy log).

@@ -20,9 +20,10 @@ to `resumption-history.md`._
 
 ### Close — 2026-12-01 (CH-010 Part A, tasks, built; B and C to come)
 - CH-010 cleared (P1–P15 = A, K1–K6). Branch `chunk/ch-010-tasks-calendar` (worktree
-  `prodmee-ch008`), on `main` `0dc4fb2`. Part A: `55f1cf9` (tenancy, pii), `a8ae355` (API), the web
-  commit and the docs commit. Break-reverts BR1–BR9 caught. Then: board, push, CI, close, CI, `main`,
-  deploy (deploy-log PENDING CH-010 Part A). Then Part B (calendar), Part C (subscribe link), one walk.
+  `prodmee-ch008`). **Part A landed:** `main` = `7e324da`, deployed (run 46586260347, revision 8,
+  12 of 12 smoke checks). Board 19 of 19 at `79259cb` (the first at `c68b118` failed slate-tabs,
+  which still described the tabs before Tasks); the e2e job's CI limit 30 → 40 minutes. Then Part B
+  (calendar), Part C (subscribe link), one walk.
 - Open threads: the walk list (W1–W10, CH-007, groups, production type) merged with CH-010's after C.
 - Traps learned:
   - **A visually hidden element inside a sideways scroller needs a positioned ancestor**, or it

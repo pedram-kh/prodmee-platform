@@ -25,20 +25,26 @@ Fields nobody checked are written `not read`.
 
 ---
 
-### staging — 2026-12-01 — PENDING (CH-010 Part A, tasks)
-1. Status: PENDING
-2. Range: `0dc4fb2` → (Part A's close on `main`)
-3. Changes carried: CH-010 Part A (tasks; the time zone)
-4. Migrations: `2026_12_01_100001_create_tasks_table`, `…100002_create_task_comments_table`,
-   `…100003_add_time_zone_to_users` (structure only, additive; no row written)
-5. Pre-deploy reads: not read
-6. Snapshot: not read
-7. Infra: the scheduler gains `tasks:due-tomorrow` (hourly); no new service, secret or setting
-8. Commands: none (never the seed on staging)
-9. Post-deploy verification: the deploy's smoke checks
+### staging — 2026-12-01 — DEPLOYED (CH-010 Part A, tasks)
+1. Status: DEPLOYED
+2. Range: `0dc4fb2` → `7e324da` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46582815940
+3. Changes carried: CH-010 Part A (tasks; the time zone; the e2e job's CI limit 30 → 40 minutes)
+4. Migrations: `2026_12_01_100001_create_tasks_table` (114.64 ms), `…100002_create_task_comments_table`
+   (21.98 ms), `…100003_add_time_zone_to_users` (3.83 ms): all DONE; new tables and one nullable
+   column; none drops, renames or deletes; Pedram's data on staging untouched
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` automated backups, 7 days,
+   latest restorable 2026-12-01 05:49:26 UTC, instance available
+6. Snapshot: RDS automated backups (above)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/46586260347: image
+   scanned (not failing), pushed; task definitions revision 8; api, worker and scheduler moved to
+   revision 8; web uploaded. The scheduler now runs `tasks:due-tomorrow` hourly
+8. Commands: none (the seed is never run on staging)
+9. Post-deploy verification: all 12 smoke checks passed (live, health, the staging marker, the CSP
+   header, CSP header and meta tag equal (10 directives), HSTS, X-Robots-Tag web and API,
+   robots.txt, `files:check-worker`, `scheduler:heartbeat`, `staging:smoke-auth`)
 10. Flags changed: none
 11. Operator: Claude Code, on Pedram's "go" (the CH-010 clearance prompt)
-12. Anything unexpected: not read
+12. Anything unexpected: none observed (a Trivy cache "unable to reserve" note in a post step only)
 
 ### staging — 2026-11-30 — DEPLOYED (CH-008 groups, CH-009 production type)
 1. Status: DEPLOYED
