@@ -264,7 +264,10 @@ This file grows with each part.
 - Gate board at `762e6a4`: **19 of 19** (`CH-010-gate-board-c.txt`): API 1511 passed, web 484, e2e
   71 passed (production build) and 71 (dev server), contract, image smoke, actionlint. Its e2e run
   took the chunk's screenshots: every file in `CH-010-screenshots/` is from this commit.
-- CI, `main` and the deploy: below when run.
+- CI run [46624259809](https://github.com/pedram-kh/prodmee-platform/actions/runs/46624259809) at
+  `d530a74`: **green**, all six jobs (e2e 24 min 57 s). Part C closed by the next commit; CI again
+  before `main` moves.
+- `main` and the deploy: below when run.
 
 ---
 
