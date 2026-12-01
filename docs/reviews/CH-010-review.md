@@ -161,6 +161,11 @@ This file grows with each part.
 - `noticesOf()` moved from the tasks notice test to the shared helpers (the calendar tests use it).
 - The tasks layer uses the existing task resource (the dashed chip opens the task on the Tasks page).
 - The tool registry test and the shell's menu list gain the new tool names and "Calendar".
+- **The first Part B board (at `c89810a`) failed one API test**, kept in
+  `CH-010-gate-board-c89810a-api-failed.txt`: `TranslationsTest` (the locales must have the same keys)
+  — the four Spanish rule messages added for the event fields (`after_or_equal`, `before`,
+  `required_if_accepted`, `required_if_declined`) had no English twins. Added; the other 18 gates had
+  passed. The board again.
 
 ### Tests
 
