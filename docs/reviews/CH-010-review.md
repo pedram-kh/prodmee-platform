@@ -100,5 +100,8 @@ This file grows with each part.
 - CI run [46575999005](https://github.com/pedram-kh/prodmee-platform/actions/runs/46575999005) at
   `70cb50b`: api, web, contract, image, terraform green; **e2e cancelled at its 30-minute limit**
   after Playwright had printed "67 passed (27.3m)" (the previous runs took 24 to 29 min). The e2e
-  job's limit is raised to 40 minutes (`ci.yml`, commented); no test or retry changed. Then CI again.
+  job's limit is raised to 40 minutes (`ci.yml`, commented); no test or retry changed.
+- CI run [46579730037](https://github.com/pedram-kh/prodmee-platform/actions/runs/46579730037) at
+  `a675f65`: **green**, all six jobs (e2e 25 min 6 s). Part A closed by the next commit; CI again at
+  it before `main` moves.
 - `main` and the deploy: below when run.
