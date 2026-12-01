@@ -22,6 +22,8 @@ final class PublicRoutesTest extends TestCase
         'GET api/v1/public/share/{token}',
         'GET api/v1/public/showcase/{token}',
         'GET api/v1/public/showcase/{token}/projects/{projectId}',
+        // CH-010 T6: a person's calendar subscribe link (tenancy.md X12, setter S9).
+        'GET api/v1/public/calendar/{token}.ics',
         'POST api/v1/public/{kind}/{token}/documents/{document}/url',
     ];
 

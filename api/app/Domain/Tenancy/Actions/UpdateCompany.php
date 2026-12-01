@@ -20,7 +20,7 @@ final class UpdateCompany
 {
     public function __construct(private readonly Activity $activity, private readonly Flags $flags) {}
 
-    /** @param  array{name?: string, default_locale?: string, default_currency?: string, ai_model?: string|null, ai_monthly_cap_micros?: int|null, sicala_enabled?: bool}  $changes */
+    /** @param  array{name?: string, default_locale?: string, default_currency?: string, ai_model?: string|null, ai_monthly_cap_micros?: int|null, sicala_enabled?: bool, calendar_feeds_allowed?: bool}  $changes */
     public function __invoke(Company $company, array $changes, string $actorId): Company
     {
         DB::transaction(function () use ($company, $changes, $actorId): void {
@@ -46,6 +46,10 @@ final class UpdateCompany
             if (array_key_exists('ai_monthly_cap_micros', $changes) && $changes['ai_monthly_cap_micros'] !== $settings->ai_monthly_cap_micros) {
                 $settings->ai_monthly_cap_micros = $changes['ai_monthly_cap_micros'];
                 $changed[] = 'ai_monthly_cap';
+            }
+            if (array_key_exists('calendar_feeds_allowed', $changes) && $changes['calendar_feeds_allowed'] !== (bool) $settings->calendar_feeds_allowed) {
+                $settings->calendar_feeds_allowed = $changes['calendar_feeds_allowed'];
+                $changed[] = 'calendar_feeds_allowed';
             }
             $settings->save();
             // Sícala on or off for this company (P1-06, D11): a company flag, recorded as flag.changed.

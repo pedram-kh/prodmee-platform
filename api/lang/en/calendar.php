@@ -10,5 +10,7 @@ return [
         'range_too_long' => 'Ask for at most 62 days at a time.',
         'bad_span' => 'The event must end after it starts.',
     ],
+    // Part C: the subscribe link's calendar name and a task's due date in it.
+    'feed' => ['name' => 'Prodmee · :company', 'task' => 'Task due: :title'],
     'types' => ['meeting' => 'Meeting', 'shoot' => 'Shoot', 'deadline' => 'Deadline', 'delivery' => 'Delivery', 'callback' => 'Callback', 'other' => 'Other'],
 ];

@@ -24,6 +24,8 @@ final class UpdateCompanyRequest extends FormRequest
             // CH-007 F7: refused while the company's Sícala costs are hidden (an amount it cannot see).
             'aiMonthlyCapUsd' => ['sometimes', Rule::prohibitedIf(fn (): bool => ! app(Flags::class)->active('sicala.show_costs', app(CurrentCompany::class)->id())), 'nullable', 'integer', 'min:0', 'max:100000'],
             'sicalaEnabled' => ['sometimes', 'boolean'],
+            // CH-010 P8: calendar subscribe links (owners and admins, as every field here).
+            'calendarFeedsAllowed' => ['sometimes', 'boolean'],
         ];
     }
 

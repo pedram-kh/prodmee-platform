@@ -13,7 +13,7 @@ use LogicException;
  * It is written only by the setters listed in docs/security/tenancy.md (an arch test enforces it):
  * enterAsMember() by the SetCurrentCompany middleware, runAs() by WithCompany, console commands and
  * allowlisted cross-tenant actions, asPartner() by PartnerWrite (S7, P2-02 half 2), asPublicReader()
- * by PublicPages (S8, P2-04).
+ * by PublicPages (S8, P2-04), asFeedReader() by CalendarFeeds (S9, CH-010).
  */
 final class CurrentCompany
 {
@@ -33,6 +33,9 @@ final class CurrentCompany
 
     /** Inside setter S8 only: a public page's read; every write is refused (P2-04, DA-T4). */
     private bool $publicRead = false;
+
+    /** Inside setter S9 only: a calendar feed's read as its person; every write is refused (CH-010). */
+    private bool $feedRead = false;
 
     /** The role inside setter S7: no internal check accepts it (C1). */
     public const PARTNER = 'partner';
@@ -81,10 +84,10 @@ final class CurrentCompany
         return $this->partnerRole;
     }
 
-    /** Inside setter S8: writes are refused (CompanyBuilder). */
+    /** Inside setters S8 and S9: writes are refused (CompanyBuilder). */
     public function readOnly(): bool
     {
-        return $this->publicRead;
+        return $this->publicRead || $this->feedRead;
     }
 
     /** Setter S1 (SetCurrentCompany only): the membership has already been checked. */
@@ -112,6 +115,9 @@ final class CurrentCompany
         }
         if ($this->publicRead) {
             throw new LogicException('runAs is refused inside asPublicReader (setter S8).');
+        }
+        if ($this->feedRead) {
+            throw new LogicException('runAs is refused inside asFeedReader (setter S9).');
         }
         $previous = [$this->companyId, $this->membershipId, $this->role, $this->userId];
         $this->companyId = $companyId === null ? null : self::uuid($companyId);
@@ -142,8 +148,8 @@ final class CurrentCompany
         if ($this->partnerGrant !== null) {
             throw new LogicException('asPartner cannot be nested (setter S7).');
         }
-        if ($this->publicRead) {
-            throw new LogicException('asPartner is refused inside asPublicReader (setter S8).');
+        if ($this->publicRead || $this->feedRead) {
+            throw new LogicException('asPartner is refused inside asPublicReader (setter S8) and asFeedReader (setter S9).');
         }
         if ($this->companyId !== $grant->partnerCompanyId || $this->role === null || $this->userId === null) {
             throw new CompanyMismatch('asPartner must start in the partner company of the grant, for a signed-in member.');
@@ -175,8 +181,8 @@ final class CurrentCompany
      */
     public function asPublicReader(string $companyId, Closure $callback): mixed
     {
-        if ($this->publicRead || $this->partnerGrant !== null) {
-            throw new LogicException('asPublicReader cannot be nested or entered inside asPartner (setter S8).');
+        if ($this->publicRead || $this->feedRead || $this->partnerGrant !== null) {
+            throw new LogicException('asPublicReader cannot be nested or entered inside asPartner or asFeedReader (setter S8).');
         }
         $previous = [$this->companyId, $this->membershipId, $this->role, $this->userId];
         $this->companyId = self::uuid($companyId);
@@ -193,9 +199,44 @@ final class CurrentCompany
         }
     }
 
+    /**
+     * Setter S9 (CalendarFeeds only, CH-010 T6): one calendar feed read in the company and as the
+     * person that X12 found for the token, with the role their active membership has now (owner,
+     * admin or member; anything else is refused). The app's own visibility rules apply unchanged.
+     * Every write is refused while it is set. Refused inside S7, S8 and itself; nothing nests in it.
+     *
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
+     */
+    public function asFeedReader(string $companyId, string $userId, string $role, Closure $callback): mixed
+    {
+        if ($this->feedRead || $this->publicRead || $this->partnerGrant !== null) {
+            throw new LogicException('asFeedReader cannot be nested or entered inside asPartner or asPublicReader (setter S9).');
+        }
+        if (! in_array($role, ['owner', 'admin', 'member'], true) || ! Str::isUuid($userId)) {
+            throw new CompanyMismatch('asFeedReader is for an owner, admin or member only.');
+        }
+        $previous = [$this->companyId, $this->membershipId, $this->role, $this->userId];
+        $this->companyId = self::uuid($companyId);
+        $this->membershipId = null;
+        $this->role = $role;
+        $this->userId = strtolower($userId);
+        $this->feedRead = true;
+
+        try {
+            return $callback();
+        } finally {
+            [$this->companyId, $this->membershipId, $this->role, $this->userId] = $previous;
+            $this->feedRead = false;
+        }
+    }
+
     public function clear(): void
     {
         $this->publicRead = false;
+        $this->feedRead = false;
         $this->partnerGrant = null;
         $this->partnerRole = null;
         $this->companyId = null;

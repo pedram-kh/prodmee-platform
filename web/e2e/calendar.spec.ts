@@ -235,3 +235,75 @@ test('calendar: a project event from a day, a move, week and day, the tasks laye
   expect((await api(page, 'POST', `/projects/${projectId}/archive`)).status).toBe(200)
   await checks.assertClean()
 })
+
+test('subscribe: make the link, read it as a calendar app would, replace it, the company switch (CH-010 C)', async ({
+  page,
+}, info) => {
+  test.setTimeout(180_000)
+  const run = readRun()
+  const project = info.project.name
+  const es = String(info.project.metadata.locale) === 'es'
+  const L = (en: string, sp: string) => (es ? sp : en)
+  const checks = guard(page)
+  await intoAcme(page, es)
+  if (project === 'phone') await page.keyboard.press('Escape')
+
+  // A personal event of mine, in the window (today), so the feed has something of its own.
+  const today = new Date().toISOString().slice(0, 10)
+  const mine = `Feed ${project} ${run.id}`
+  expect(
+    (await api(page, 'POST', '/events', { title: mine, allDay: true, startsOn: today })).status,
+  ).toBe(201)
+
+  await page.goto('/calendar')
+  await page.getByTestId('calendar-subscribe').click()
+  const dialog = page.getByTestId('subscribe-dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByTestId('feed-risk')).toBeVisible()
+  await expect(dialog.getByTestId('feed-google-note')).toBeVisible()
+  await page.getByTestId('feed-make').click()
+  await expect(page.getByTestId('toast').last()).toContainText(
+    L('Your link is ready', 'Tu enlace está listo'),
+  )
+  const url = await dialog.getByTestId('feed-url').inputValue()
+  expect(url).toMatch(/\/api\/v1\/public\/calendar\/cal_[A-Za-z0-9_-]{43}\.ics$/)
+  await expectAccessible(page)
+  await shot(page, info, 'ch10-subscribe-dialog')
+
+  // A calendar app: no session, no company.
+  const path = new URL(url).pathname
+  const first = await page.request.get(path, { headers: { Authorization: '' } })
+  expect(first.status()).toBe(200)
+  expect(first.headers()['content-type']).toContain('text/calendar')
+  expect(first.headers()['cache-control']).toContain('no-store')
+  expect(await first.text()).toContain(`SUMMARY:${mine}`)
+
+  // Replace: the old address stops at once.
+  await page.getByTestId('feed-replace').click()
+  await page.getByTestId('confirm-ok').click()
+  await expect(page.getByTestId('toast').last()).toContainText(
+    L('Link replaced', 'Enlace cambiado'),
+  )
+  const replaced = await dialog.getByTestId('feed-url').inputValue()
+  expect(replaced).not.toBe(url)
+  expect((await page.request.get(path)).status()).toBe(404)
+  const newPath = new URL(replaced).pathname
+  expect((await page.request.get(newPath)).status()).toBe(200)
+
+  // The company switch (P8): off, the link is not available; on again, it works again.
+  expect((await api(page, 'PATCH', '/company', { calendarFeedsAllowed: false })).status).toBe(200)
+  expect((await page.request.get(newPath)).status()).toBe(404)
+  await page.goto('/company/settings')
+  const toggle = page.getByTestId('settings-calendar-feeds-allowed').locator('input')
+  await expect(toggle).not.toBeChecked()
+  await toggle.check()
+  await expect(page.getByTestId('toast').last()).toContainText(
+    L('Settings saved', 'Ajustes guardados'),
+  )
+  expect((await page.request.get(newPath)).status()).toBe(200)
+
+  // Tidy: the link off.
+  expect((await api(page, 'DELETE', '/me/calendar-feed')).status).toBe(204)
+  expect((await page.request.get(newPath)).status()).toBe(404)
+  await checks.assertClean()
+})

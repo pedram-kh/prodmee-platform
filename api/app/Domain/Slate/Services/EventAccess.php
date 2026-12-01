@@ -7,6 +7,7 @@ use App\Domain\Slate\Models\EventInvitee;
 use App\Domain\Slate\Models\Project;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 /**
  * Who sees and who changes an event (CH-010 T4, T5; plan P2 = A; K1). The one rule, used by the
@@ -58,6 +59,25 @@ final class EventAccess
                 $q->orWhereIn('events.project_id', $this->projects->visible(Project::query()->withTrashed())->select('projects.id'));
             }
         });
+    }
+
+    /**
+     * Limit an event query to the days `from` to `to` (both included) of a time zone (P3): all-day
+     * events by their dates, timed ones by their instants.
+     *
+     * @param  Builder<Event>  $query
+     * @return Builder<Event>
+     */
+    public static function inDays(Builder $query, string $from, string $to, string $zone): Builder
+    {
+        $start = Carbon::parse($from, $zone)->startOfDay()->utc();
+        $end = Carbon::parse($to, $zone)->addDay()->startOfDay()->utc();
+
+        return $query->where(fn (Builder $q) => $q
+            ->where(fn (Builder $d) => $d->where('events.all_day', true)->where('events.starts_on', '<=', $to)
+                ->whereRaw('coalesce(events.ends_on, events.starts_on) >= ?', [$from]))
+            ->orWhere(fn (Builder $t) => $t->where('events.all_day', false)->where('events.starts_at', '<', $end)
+                ->where('events.ends_at', '>', $start)));
     }
 
     public function sees(Event $event): bool

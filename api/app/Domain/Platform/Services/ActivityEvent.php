@@ -207,7 +207,7 @@ enum ActivityEvent: string
             self::SecondFactorFailed => ['method' => 'enum:code,recovery'],
             self::SecondFactorEnrolmentOpened => ['expiry' => 'enum:hours,none'],
             self::DeviceSignedOut => ['scope' => 'enum:one,others', 'count' => 'int'],
-            self::CompanySettingsChanged => ['fields' => 'list:name,default_locale,default_currency,ai_model,ai_monthly_cap'],
+            self::CompanySettingsChanged => ['fields' => 'list:name,default_locale,default_currency,ai_model,ai_monthly_cap,calendar_feeds_allowed'],
             self::CompanyLogoChanged => ['change' => 'enum:set,removed'],
             self::InvitationCreated, self::InvitationResent, self::InvitationRevoked, self::InvitationAccepted, self::MemberAdded => ['role' => self::ROLES],
             self::MemberRoleChanged => ['from' => self::ROLES, 'to' => self::ROLES],

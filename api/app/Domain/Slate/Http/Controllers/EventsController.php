@@ -49,15 +49,8 @@ final class EventsController extends SlateController
         $zone = self::zone($request) ?? 'UTC';
         $from = $request->string('from')->toString();
         $to = $request->string('to')->toString();
-        $start = Carbon::parse($from, $zone)->startOfDay()->utc();
-        $end = Carbon::parse($to, $zone)->addDay()->startOfDay()->utc();
 
-        $query = $this->access->visible(Event::query()->with('project'))
-            ->where(fn (Builder $q) => $q
-                ->where(fn (Builder $d) => $d->where('events.all_day', true)->where('events.starts_on', '<=', $to)
-                    ->whereRaw('coalesce(events.ends_on, events.starts_on) >= ?', [$from]))
-                ->orWhere(fn (Builder $t) => $t->where('events.all_day', false)->where('events.starts_at', '<', $end)
-                    ->where('events.ends_at', '>', $start)));
+        $query = EventAccess::inDays($this->access->visible(Event::query()->with('project')), $from, $to, $zone);
         if ($request->flag('mine')) {
             $query->where(fn (Builder $q) => $q->where('events.created_by', $me)
                 ->orWhereIn('events.id', EventInvitee::query()->select('event_id')->where('user_id', $me)));

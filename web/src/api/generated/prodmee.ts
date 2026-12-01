@@ -283,6 +283,23 @@ export interface BuyerResource {
   can: BuyerResourceCan
 }
 
+/**
+ * Make or replace (POST), or change (PATCH), the person's subscribe link (CH-010 T6d).
+ */
+export interface CalendarFeedRequest {
+  includeTasks?: boolean
+}
+
+export interface CalendarFeedResource {
+  enabled: boolean
+  /** @nullable */
+  url: string | null
+  includeTasks: boolean
+  /** @nullable */
+  lastUsedAt: string | null
+  allowed: boolean
+}
+
 export interface CannotDisableSelf {
   errorCode: string
   status: number
@@ -534,6 +551,8 @@ export interface CompanyResource {
    */
   aiMonthlyCapUsd?: number | null
   sicalaEnabled: boolean
+  /** CH-010 P8: calendar subscribe links allowed (on by default). */
+  calendarFeedsAllowed: boolean
 }
 
 export type ConversationDetailResourceStatus =
@@ -3195,6 +3214,8 @@ export interface UpdateCompanyRequest {
    */
   aiMonthlyCapUsd?: number | null
   sicalaEnabled?: boolean
+  /** CH-010 P8: calendar subscribe links (owners and admins, as every field here). */
+  calendarFeedsAllowed?: boolean
 }
 
 export type UpdateMeRequestLocale =
@@ -4129,6 +4150,27 @@ export type ModelNotFoundExceptionResponse = {
   error: ModelNotFoundExceptionResponseError
 }
 
+/**
+ * Stable machine-readable error code.
+ */
+export type LinkUnavailableResponseErrorCode =
+  (typeof LinkUnavailableResponseErrorCode)[keyof typeof LinkUnavailableResponseErrorCode]
+
+export const LinkUnavailableResponseErrorCode = {
+  link_unavailable: 'link_unavailable',
+} as const
+
+export type LinkUnavailableResponseError = {
+  /** Stable machine-readable error code. */
+  code: LinkUnavailableResponseErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type LinkUnavailableResponse = {
+  error: LinkUnavailableResponseError
+}
+
 export type V1InvitationsLookup200DataCompany = {
   id: string
   name: string
@@ -4839,6 +4881,167 @@ export type V1BuyersDestroy409Error = {
 
 export type V1BuyersDestroy409 = {
   error: V1BuyersDestroy409Error
+}
+
+export type V1PublicCalendarFeed200 = string | { [key: string]: unknown }
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicCalendarFeed404ErrorCode =
+  (typeof V1PublicCalendarFeed404ErrorCode)[keyof typeof V1PublicCalendarFeed404ErrorCode]
+
+export const V1PublicCalendarFeed404ErrorCode = {
+  link_unavailable: 'link_unavailable',
+} as const
+
+export type V1PublicCalendarFeed404Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicCalendarFeed404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicCalendarFeed404 = {
+  error: V1PublicCalendarFeed404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1PublicCalendarFeed429ErrorCode =
+  (typeof V1PublicCalendarFeed429ErrorCode)[keyof typeof V1PublicCalendarFeed429ErrorCode]
+
+export const V1PublicCalendarFeed429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1PublicCalendarFeed429Error = {
+  /** Stable machine-readable error code. */
+  code: V1PublicCalendarFeed429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1PublicCalendarFeed429 = {
+  error: V1PublicCalendarFeed429Error
+}
+
+export type V1MeCalendarFeedShow200 = {
+  data: CalendarFeedResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeCalendarFeedShow403ErrorCode =
+  (typeof V1MeCalendarFeedShow403ErrorCode)[keyof typeof V1MeCalendarFeedShow403ErrorCode]
+
+export const V1MeCalendarFeedShow403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1MeCalendarFeedShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeCalendarFeedShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeCalendarFeedShow403 = {
+  error: V1MeCalendarFeedShow403Error
+}
+
+export type V1MeCalendarFeedStore201 = {
+  data: CalendarFeedResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeCalendarFeedStore403ErrorCode =
+  (typeof V1MeCalendarFeedStore403ErrorCode)[keyof typeof V1MeCalendarFeedStore403ErrorCode]
+
+export const V1MeCalendarFeedStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1MeCalendarFeedStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeCalendarFeedStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeCalendarFeedStore403 = {
+  error: V1MeCalendarFeedStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeCalendarFeedStore409ErrorCode =
+  (typeof V1MeCalendarFeedStore409ErrorCode)[keyof typeof V1MeCalendarFeedStore409ErrorCode]
+
+export const V1MeCalendarFeedStore409ErrorCode = {
+  calendar_feeds_off: 'calendar_feeds_off',
+} as const
+
+export type V1MeCalendarFeedStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeCalendarFeedStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeCalendarFeedStore409 = {
+  error: V1MeCalendarFeedStore409Error
+}
+
+export type V1MeCalendarFeedUpdate200 = {
+  data: CalendarFeedResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeCalendarFeedUpdate403ErrorCode =
+  (typeof V1MeCalendarFeedUpdate403ErrorCode)[keyof typeof V1MeCalendarFeedUpdate403ErrorCode]
+
+export const V1MeCalendarFeedUpdate403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1MeCalendarFeedUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeCalendarFeedUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeCalendarFeedUpdate403 = {
+  error: V1MeCalendarFeedUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeCalendarFeedDestroy403ErrorCode =
+  (typeof V1MeCalendarFeedDestroy403ErrorCode)[keyof typeof V1MeCalendarFeedDestroy403ErrorCode]
+
+export const V1MeCalendarFeedDestroy403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1MeCalendarFeedDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeCalendarFeedDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeCalendarFeedDestroy403 = {
+  error: V1MeCalendarFeedDestroy403Error
 }
 
 export type V1CompanySicalaFilesIndex200 = {
@@ -15483,6 +15686,292 @@ export const v1BuyersDestroy = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1BuyersDestroyResponse> => {
   return apiFetch<v1BuyersDestroyResponse>(getV1BuyersDestroyUrl(buyer), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1PublicCalendarFeedResponse200 = {
+  data: V1PublicCalendarFeed200
+  status: 200
+}
+
+export type v1PublicCalendarFeedResponse404 = {
+  data: V1PublicCalendarFeed404
+  status: 404
+}
+
+export type v1PublicCalendarFeedResponse429 = {
+  data: V1PublicCalendarFeed429
+  status: 429
+}
+
+export type v1PublicCalendarFeedResponseSuccess = v1PublicCalendarFeedResponse200 & {
+  headers: Headers
+}
+export type v1PublicCalendarFeedResponseError = (
+  v1PublicCalendarFeedResponse404 | v1PublicCalendarFeedResponse429
+) & {
+  headers: Headers
+}
+
+export type v1PublicCalendarFeedResponse =
+  v1PublicCalendarFeedResponseSuccess | v1PublicCalendarFeedResponseError
+
+export const getV1PublicCalendarFeedUrl = (token: string) => {
+  return `/api/v1/public/calendar/${token}.ics`
+}
+
+/**
+ * @summary The feed itself (X12, S9): text/calendar, or the same 404 for every unavailable case
+ */
+export const v1PublicCalendarFeed = async (
+  token: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1PublicCalendarFeedResponse> => {
+  return apiFetch<v1PublicCalendarFeedResponse>(getV1PublicCalendarFeedUrl(token), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeCalendarFeedShowResponse200 = {
+  data: V1MeCalendarFeedShow200
+  status: 200
+}
+
+export type v1MeCalendarFeedShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeCalendarFeedShowResponse403 = {
+  data: V1MeCalendarFeedShow403
+  status: 403
+}
+
+export type v1MeCalendarFeedShowResponseSuccess = v1MeCalendarFeedShowResponse200 & {
+  headers: Headers
+}
+export type v1MeCalendarFeedShowResponseError = (
+  v1MeCalendarFeedShowResponse401 | v1MeCalendarFeedShowResponse403
+) & {
+  headers: Headers
+}
+
+export type v1MeCalendarFeedShowResponse =
+  v1MeCalendarFeedShowResponseSuccess | v1MeCalendarFeedShowResponseError
+
+export const getV1MeCalendarFeedShowUrl = () => {
+  return `/api/v1/me/calendar-feed`
+}
+
+/**
+ * @summary The person's link: whether they have one, its address, what it includes; the company's switch
+ */
+export const v1MeCalendarFeedShow = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeCalendarFeedShowResponse> => {
+  return apiFetch<v1MeCalendarFeedShowResponse>(getV1MeCalendarFeedShowUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeCalendarFeedStoreResponse201 = {
+  data: V1MeCalendarFeedStore201
+  status: 201
+}
+
+export type v1MeCalendarFeedStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeCalendarFeedStoreResponse403 = {
+  data: V1MeCalendarFeedStore403
+  status: 403
+}
+
+export type v1MeCalendarFeedStoreResponse409 = {
+  data: V1MeCalendarFeedStore409
+  status: 409
+}
+
+export type v1MeCalendarFeedStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeCalendarFeedStoreResponseSuccess = v1MeCalendarFeedStoreResponse201 & {
+  headers: Headers
+}
+export type v1MeCalendarFeedStoreResponseError = (
+  | v1MeCalendarFeedStoreResponse401
+  | v1MeCalendarFeedStoreResponse403
+  | v1MeCalendarFeedStoreResponse409
+  | v1MeCalendarFeedStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeCalendarFeedStoreResponse =
+  v1MeCalendarFeedStoreResponseSuccess | v1MeCalendarFeedStoreResponseError
+
+export const getV1MeCalendarFeedStoreUrl = () => {
+  return `/api/v1/me/calendar-feed`
+}
+
+/**
+ * @summary Make the link, or replace it (the old address stops at once)
+ */
+export const v1MeCalendarFeedStore = async (
+  calendarFeedRequest?: CalendarFeedRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeCalendarFeedStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeCalendarFeedStoreResponse>(getV1MeCalendarFeedStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(calendarFeedRequest),
+  })
+}
+
+export type v1MeCalendarFeedUpdateResponse200 = {
+  data: V1MeCalendarFeedUpdate200
+  status: 200
+}
+
+export type v1MeCalendarFeedUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeCalendarFeedUpdateResponse403 = {
+  data: V1MeCalendarFeedUpdate403
+  status: 403
+}
+
+export type v1MeCalendarFeedUpdateResponse404 = {
+  data: LinkUnavailableResponse
+  status: 404
+}
+
+export type v1MeCalendarFeedUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeCalendarFeedUpdateResponseSuccess = v1MeCalendarFeedUpdateResponse200 & {
+  headers: Headers
+}
+export type v1MeCalendarFeedUpdateResponseError = (
+  | v1MeCalendarFeedUpdateResponse401
+  | v1MeCalendarFeedUpdateResponse403
+  | v1MeCalendarFeedUpdateResponse404
+  | v1MeCalendarFeedUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeCalendarFeedUpdateResponse =
+  v1MeCalendarFeedUpdateResponseSuccess | v1MeCalendarFeedUpdateResponseError
+
+export const getV1MeCalendarFeedUpdateUrl = () => {
+  return `/api/v1/me/calendar-feed`
+}
+
+/**
+ * @summary Choose what the link includes: events only, or events and my task due dates (T6d)
+ */
+export const v1MeCalendarFeedUpdate = async (
+  calendarFeedRequest?: CalendarFeedRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeCalendarFeedUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeCalendarFeedUpdateResponse>(getV1MeCalendarFeedUpdateUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(calendarFeedRequest),
+  })
+}
+
+export type v1MeCalendarFeedDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1MeCalendarFeedDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeCalendarFeedDestroyResponse403 = {
+  data: V1MeCalendarFeedDestroy403
+  status: 403
+}
+
+export type v1MeCalendarFeedDestroyResponseSuccess = v1MeCalendarFeedDestroyResponse204 & {
+  headers: Headers
+}
+export type v1MeCalendarFeedDestroyResponseError = (
+  v1MeCalendarFeedDestroyResponse401 | v1MeCalendarFeedDestroyResponse403
+) & {
+  headers: Headers
+}
+
+export type v1MeCalendarFeedDestroyResponse =
+  v1MeCalendarFeedDestroyResponseSuccess | v1MeCalendarFeedDestroyResponseError
+
+export const getV1MeCalendarFeedDestroyUrl = () => {
+  return `/api/v1/me/calendar-feed`
+}
+
+/**
+ * @summary Turn the link off (it stops at once)
+ */
+export const v1MeCalendarFeedDestroy = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeCalendarFeedDestroyResponse> => {
+  return apiFetch<v1MeCalendarFeedDestroyResponse>(getV1MeCalendarFeedDestroyUrl(), {
     ...options,
     method: 'DELETE',
   })

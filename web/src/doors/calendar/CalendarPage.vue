@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { ChevronLeft, ChevronRight, Plus } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, Plus, Rss } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -43,6 +43,7 @@ import {
 } from './dates'
 import EventDialog from './EventDialog.vue'
 import MonthView from './MonthView.vue'
+import SubscribeDialog from './SubscribeDialog.vue'
 import TimeGrid from './TimeGrid.vue'
 
 /*
@@ -215,6 +216,8 @@ function deleted(id: string): void {
 // Drag to move (T5b): an all-day event by whole days; a timed one to the slot dropped on (keeping
 // its length), or to the same time on another day (the month).
 const message = ref('')
+// CH-010 T6, P8: the subscribe link, in a dialog.
+const subscribing = ref(false)
 async function move(id: string, day: Day, minutes: number | null): Promise<void> {
   const e = events.value.find((x) => x.id === id)
   if (!e || !e.can.update) return
@@ -251,6 +254,14 @@ async function move(id: string, day: Day, minutes: number | null): Promise<void>
   <div class="cal">
     <PmPageHeader :title="t('calendar.title')">
       <template #actions>
+        <PmButton
+          :icon="Rss"
+          :icon-only="isPhone"
+          :label="t('calendar.subscribe')"
+          data-test="calendar-subscribe"
+          @click="subscribing = true"
+          >{{ t('calendar.subscribe') }}</PmButton
+        >
         <PmButton
           variant="primary"
           :icon="Plus"
@@ -353,6 +364,7 @@ async function move(id: string, day: Day, minutes: number | null): Promise<void>
       @move="move"
     />
     <PmLiveRegion :message="message" />
+    <SubscribeDialog v-model:open="subscribing" />
     <EventDialog
       :event-id="draft ? null : openEvent"
       :draft="draft"

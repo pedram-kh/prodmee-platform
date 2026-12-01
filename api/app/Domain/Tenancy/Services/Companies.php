@@ -95,6 +95,17 @@ final class Companies
         return is_string($currency) ? $currency : 'EUR';
     }
 
+    /**
+     * CH-010 P8: whether the current company allows calendar subscribe links (on by default). Read
+     * inside the current company (the company scope applies; inside S9, the feed's company).
+     */
+    public function calendarFeedsAllowed(): bool
+    {
+        $allowed = CompanySettings::query()->value('calendar_feeds_allowed');
+
+        return $allowed === null ? true : (bool) $allowed;
+    }
+
     /** Whether a company is active (a platform table; P2-04 X6a: a suspended company's links stop). */
     public function isActive(string $id): bool
     {

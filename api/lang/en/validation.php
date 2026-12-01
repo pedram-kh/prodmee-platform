@@ -263,6 +263,8 @@ return [
         'invitees.*' => 'invitee',
         'filter.mine' => 'mine filter',
         'withTasks' => 'with tasks',
+        'includeTasks' => 'include tasks',
+        'calendarFeedsAllowed' => 'calendar subscribe links',
         // CH-008, CH-009.
         'groupId' => 'group',
         'setCoproduction' => 'set co-production',

@@ -39,7 +39,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 
+use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
+use function Pest\Laravel\postJson;
 
 /**
  * @template T
@@ -654,4 +656,46 @@ function noticesOf(string $userId): array
 {
     /** @var list<string> */
     return Notification::query()->where('user_id', $userId)->orderBy('created_at')->pluck('type')->all();
+}
+
+/** CH-010 part C: a subscribe link for this person; its token. */
+function feedFor(User $user, Company $company, bool $tasks = false): string
+{
+    app('auth')->forgetGuards();
+    $url = jsonString(postJson('/api/v1/me/calendar-feed', ['includeTasks' => $tasks], actingInCompany($user, $company))->assertCreated(), 'data.url');
+    $base = config('app.web_url');
+    expect($url)->toStartWith((is_string($base) ? rtrim($base, '/') : '').'/api/v1/public/calendar/cal_')->toEndWith('.ics');
+
+    return (string) preg_replace('/^.*\/calendar\/(cal_[A-Za-z0-9_-]+)\.ics$/', '$1', $url);
+}
+
+/** @return TestResponse<Response> */
+function fetchFeed(string $token): TestResponse
+{
+    app('auth')->forgetGuards();
+
+    return get("/api/v1/public/calendar/{$token}.ics");
+}
+
+/**
+ * The unavailable answer, as one comparable string (status, body, the headers that matter).
+ *
+ * @param  TestResponse<Response>  $r
+ */
+function answerOf(TestResponse $r): string
+{
+    $headers = [];
+    foreach (['content-type', 'cache-control', 'x-robots-tag', 'referrer-policy'] as $h) {
+        $headers[] = $h.'='.$r->headers->get($h);
+    }
+
+    return $r->status().'|'.$r->getContent().'|'.implode(';', $headers);
+}
+
+/** CH-010 part C: the feed's body for this token (an empty string when there is none). */
+function feedText(string $token): string
+{
+    $body = fetchFeed($token)->getContent();
+
+    return is_string($body) ? $body : '';
 }

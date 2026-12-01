@@ -58,6 +58,9 @@ final class CompanyController extends Controller
         if ($request->has('sicalaEnabled')) {
             $changes['sicala_enabled'] = $request->boolean('sicalaEnabled');
         }
+        if ($request->has('calendarFeedsAllowed')) {
+            $changes['calendar_feeds_allowed'] = $request->boolean('calendarFeedsAllowed');
+        }
         $actorId = $request->user()?->getAuthIdentifier();
         assert(is_string($actorId));
 

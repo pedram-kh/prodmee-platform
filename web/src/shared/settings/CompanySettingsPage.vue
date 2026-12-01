@@ -18,6 +18,7 @@ import { useCompanyStore } from '@/shared/company/companyStore'
 import {
   PmButton,
   PmCard,
+  PmCheckbox,
   PmEmptyState,
   PmField,
   PmImageUpload,
@@ -114,6 +115,24 @@ async function save(): Promise<void> {
   }
 }
 
+// CH-010 P8: calendar subscribe links for the whole company (on by default), saved at once. Off:
+// every link stops at once and none can be made; on again, they work again.
+const feedsSaving = ref(false)
+async function setFeeds(allowed: boolean): Promise<void> {
+  feedsSaving.value = true
+  try {
+    const response = await v1CompanyUpdate({
+      calendarFeedsAllowed: allowed,
+    } as UpdateCompanyRequest)
+    if (response.status === 200) {
+      current.value = response.data.data
+      toast.show(t('companySettings.saved'), 'ok')
+    } else toast.show(t('errors.generic'), 'error')
+  } finally {
+    feedsSaving.value = false
+  }
+}
+
 async function chooseLogo(file: File): Promise<void> {
   const image = await upload.upload(file)
   if (image && current.value) {
@@ -188,11 +207,30 @@ async function removeLogo(): Promise<void> {
       <PartnerCodeSettings v-if="manages" />
       <!-- P2-05 (D-B6, C5): storage used against the quota, and what deleted files will free. -->
       <StorageSettings v-if="manages" />
+      <!-- CH-010 P8: calendar subscribe links. -->
+      <PmCard data-test="settings-calendar-feeds">
+        <template #header>
+          <h2 class="settings__section">{{ t('calendar.title') }}</h2>
+        </template>
+        <PmCheckbox
+          :model-value="current.calendarFeedsAllowed"
+          :label="t('companySettings.calendarFeeds')"
+          :disabled="feedsSaving"
+          data-test="settings-calendar-feeds-allowed"
+          @update:model-value="setFeeds"
+        />
+        <p class="settings__hint">{{ t('companySettings.calendarFeedsHint') }}</p>
+      </PmCard>
     </template>
   </div>
 </template>
 
 <style scoped>
+.settings__hint {
+  margin: var(--sp-2) 0 0;
+  color: var(--text2);
+  font-size: var(--fs-xs);
+}
 .settings {
   display: grid;
   gap: var(--sp-5);

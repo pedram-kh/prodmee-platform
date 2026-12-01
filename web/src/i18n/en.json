@@ -165,7 +165,8 @@
     "optionInUse": "Projects use this option, so it cannot be deleted. Hide it instead.",
     "buyer_has_pitches": "This buyer has pitches. Move or delete them first.",
     "buyer_exists": "A buyer with this name already exists.",
-    "task_status_conflict": "Someone moved this task meanwhile. It is now where they put it."
+    "task_status_conflict": "Someone moved this task meanwhile. It is now where they put it.",
+    "calendar_feeds_off": "Your company has turned calendar subscribe links off."
   },
   "ui": {
     "close": "Close",
@@ -332,7 +333,9 @@
     "currency": "Default currency",
     "logo": "Logo",
     "save": "Save settings",
-    "saved": "Settings saved"
+    "saved": "Settings saved",
+    "calendarFeeds": "Allow calendar subscribe links",
+    "calendarFeedsHint": "People can add their Prodmee events to Google, Outlook or Apple Calendar with a private link. Turned off, every link stops at once; turned on again, they work again."
   },
   "logo": {
     "upload": "Upload logo",
@@ -464,7 +467,8 @@
       "description": "description",
       "due_on": "due date",
       "priority": "priority",
-      "project": "project"
+      "project": "project",
+      "calendar_feeds_allowed": "calendar subscribe links"
     },
     "logo": {
       "set": "set a new logo",
@@ -2848,6 +2852,32 @@
       "deleteTitle": "Delete this event?",
       "deleteConfirm": "\"{title}\" will be removed from everyone's calendar.",
       "deleted": "Event deleted"
+    },
+    "subscribe": "Subscribe",
+    "feed": {
+      "title": "Subscribe to your calendar",
+      "what": "A private, read-only link that shows your Prodmee events in Google, Outlook or Apple Calendar. Only what you can see in Prodmee at that moment.",
+      "includes": "The link includes",
+      "eventsOnly": "Events only",
+      "withTasks": "Events and my task due dates",
+      "address": "Your subscribe link",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy. Select the link and copy it.",
+      "make": "Make my link",
+      "made": "Your link is ready",
+      "replace": "Replace link",
+      "replaceTitle": "Replace your link?",
+      "replaceConfirm": "The current link stops working at once. Add the new one to your calendar app.",
+      "replaced": "Link replaced; the old one no longer works",
+      "off": "Turn off",
+      "offTitle": "Turn off your link?",
+      "offConfirm": "Calendar apps that use it stop getting your events.",
+      "turnedOff": "Link turned off",
+      "howTo": "In your calendar app, choose \"Add calendar\" → \"From URL\" (Google: \"Other calendars\" → \"From URL\") and paste the link.",
+      "googleSlow": "Google Calendar refreshes subscribed calendars only every few hours, so changes can take a while to show there.",
+      "risk": "Anyone with this link can read the event titles and project names in it. Keep it private; replace it if it leaks.",
+      "notAllowed": "Your company has turned calendar subscribe links off."
     }
   }
 }

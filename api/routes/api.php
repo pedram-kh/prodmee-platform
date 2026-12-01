@@ -26,6 +26,7 @@ use App\Domain\Sicala\Http\Controllers\StatusController;
 use App\Domain\Sicala\Http\Controllers\UsageController;
 use App\Domain\Slate\Http\Controllers\BudgetController;
 use App\Domain\Slate\Http\Controllers\BuyersController;
+use App\Domain\Slate\Http\Controllers\CalendarFeedController;
 use App\Domain\Slate\Http\Controllers\DistributionController;
 use App\Domain\Slate\Http\Controllers\EventsController;
 use App\Domain\Slate\Http\Controllers\PartnerInvitationsController;
@@ -94,6 +95,9 @@ Route::middleware([PublicPageHeaders::class, 'throttle:public-share'])->prefix('
     Route::get('/showcase/{token}', [PublicShareController::class, 'showcase'])->name('showcase.show');
     Route::get('/showcase/{token}/projects/{projectId}', [PublicShareController::class, 'showcaseProject'])->name('showcase.project');
     Route::post('/{kind}/{token}/documents/{document}/url', [PublicShareController::class, 'documentUrl'])->whereIn('kind', ['share', 'showcase'])->name('documents.url');
+    // CH-010 T6: a person's calendar subscribe link (X12, S9); the same limits as the pages above,
+    // and at most 60 fetches an hour per link (CalendarFeeds).
+    Route::get('/calendar/{token}.ics', [CalendarFeedController::class, 'feed'])->name('calendar.feed');
 });
 
 // --- Signed in --------------------------------------------------------------------------------
@@ -258,6 +262,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/events/{event}', [EventsController::class, 'update'])->whereUuid('event')->name('events.update');
         Route::delete('/events/{event}', [EventsController::class, 'destroy'])->whereUuid('event')->name('events.destroy');
         Route::put('/events/{event}/invitees', [EventsController::class, 'invitees'])->whereUuid('event')->name('events.invitees.update');
+        // CH-010 part C: the person's calendar subscribe link in this company (T6; one per person).
+        Route::get('/me/calendar-feed', [CalendarFeedController::class, 'show'])->name('me.calendar_feed.show');
+        Route::post('/me/calendar-feed', [CalendarFeedController::class, 'store'])->name('me.calendar_feed.store');
+        Route::patch('/me/calendar-feed', [CalendarFeedController::class, 'update'])->name('me.calendar_feed.update');
+        Route::delete('/me/calendar-feed', [CalendarFeedController::class, 'destroy'])->name('me.calendar_feed.destroy');
         Route::get('/projects/{project}', [ProjectsController::class, 'show'])->whereUuid('project')->name('projects.show');
         Route::patch('/projects/{project}', [ProjectsController::class, 'update'])->whereUuid('project')->name('projects.update');
         Route::post('/projects/{project}/stage', [ProjectsController::class, 'move'])->whereUuid('project')->name('projects.stage');

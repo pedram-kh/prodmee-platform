@@ -262,6 +262,8 @@ return [
         'invitees.*' => 'invitado',
         'filter.mine' => 'filtro de míos',
         'withTasks' => 'con tareas',
+        'includeTasks' => 'incluir tareas',
+        'calendarFeedsAllowed' => 'enlaces de suscripción al calendario',
         // CH-008, CH-009.
         'groupId' => 'grupo',
         'setCoproduction' => 'poner coproducción',

@@ -165,7 +165,8 @@
     "optionInUse": "Hay proyectos que usan esta opción, así que no se puede eliminar. Ocúltala en su lugar.",
     "buyer_has_pitches": "Este comprador tiene pitches. Muévelos o elimínalos primero.",
     "buyer_exists": "Ya existe un comprador con este nombre.",
-    "task_status_conflict": "Alguien movió esta tarea mientras tanto. Ahora está donde la dejó."
+    "task_status_conflict": "Alguien movió esta tarea mientras tanto. Ahora está donde la dejó.",
+    "calendar_feeds_off": "Tu empresa ha desactivado los enlaces de suscripción al calendario."
   },
   "ui": {
     "close": "Cerrar",
@@ -332,7 +333,9 @@
     "currency": "Moneda predeterminada",
     "logo": "Logo",
     "save": "Guardar ajustes",
-    "saved": "Ajustes guardados"
+    "saved": "Ajustes guardados",
+    "calendarFeeds": "Permitir enlaces de suscripción al calendario",
+    "calendarFeedsHint": "Cada persona puede añadir sus eventos de Prodmee a Google, Outlook o Apple Calendar con un enlace privado. Al desactivarlo, todos los enlaces dejan de funcionar al momento; al activarlo de nuevo, vuelven a funcionar."
   },
   "logo": {
     "upload": "Subir logo",
@@ -464,7 +467,8 @@
       "description": "descripción",
       "due_on": "vencimiento",
       "priority": "prioridad",
-      "project": "proyecto"
+      "project": "proyecto",
+      "calendar_feeds_allowed": "enlaces de suscripción al calendario"
     },
     "logo": {
       "set": "puso un logo nuevo",
@@ -2848,6 +2852,32 @@
       "deleteTitle": "¿Eliminar este evento?",
       "deleteConfirm": "\"{title}\" se quitará del calendario de todos.",
       "deleted": "Evento eliminado"
+    },
+    "subscribe": "Suscribirse",
+    "feed": {
+      "title": "Suscríbete a tu calendario",
+      "what": "Un enlace privado, de solo lectura, que muestra tus eventos de Prodmee en Google, Outlook o Apple Calendar. Solo lo que ves en Prodmee en ese momento.",
+      "includes": "El enlace incluye",
+      "eventsOnly": "Solo eventos",
+      "withTasks": "Eventos y vencimientos de mis tareas",
+      "address": "Tu enlace de suscripción",
+      "copy": "Copiar",
+      "copied": "Enlace copiado",
+      "copyFailed": "No se pudo copiar. Selecciona el enlace y cópialo.",
+      "make": "Crear mi enlace",
+      "made": "Tu enlace está listo",
+      "replace": "Cambiar enlace",
+      "replaceTitle": "¿Cambiar tu enlace?",
+      "replaceConfirm": "El enlace actual deja de funcionar al momento. Añade el nuevo a tu aplicación de calendario.",
+      "replaced": "Enlace cambiado; el anterior ya no funciona",
+      "off": "Desactivar",
+      "offTitle": "¿Desactivar tu enlace?",
+      "offConfirm": "Las aplicaciones de calendario que lo usan dejan de recibir tus eventos.",
+      "turnedOff": "Enlace desactivado",
+      "howTo": "En tu aplicación de calendario, elige \"Añadir calendario\" → \"Desde URL\" (Google: \"Otros calendarios\" → \"Desde URL\") y pega el enlace.",
+      "googleSlow": "Google Calendar actualiza los calendarios suscritos solo cada pocas horas, así que los cambios pueden tardar en verse allí.",
+      "risk": "Cualquiera con este enlace puede leer los títulos de los eventos y los nombres de los proyectos que contiene. Mantenlo en privado; cámbialo si se filtra.",
+      "notAllowed": "Tu empresa ha desactivado los enlaces de suscripción al calendario."
     }
   }
 }

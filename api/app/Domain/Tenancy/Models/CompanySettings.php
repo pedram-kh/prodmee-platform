@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $default_currency
  * @property string|null $ai_model
  * @property int|null $ai_monthly_cap_micros
+ * @property bool $calendar_feeds_allowed
  */
 class CompanySettings extends Model
 {
@@ -24,5 +25,11 @@ class CompanySettings extends Model
 
     protected $fillable = ['company_id', 'default_locale', 'default_currency', 'ai_model', 'ai_monthly_cap_micros'];
 
-    protected $attributes = ['default_locale' => 'en', 'default_currency' => 'EUR'];
+    protected $attributes = ['default_locale' => 'en', 'default_currency' => 'EUR', 'calendar_feeds_allowed' => true];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['calendar_feeds_allowed' => 'boolean'];
+    }
 }

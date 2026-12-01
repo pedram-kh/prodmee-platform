@@ -20,7 +20,7 @@ final class CompanyResource extends JsonResource
         parent::__construct($company);
     }
 
-    /** @return array{id: string, name: string, defaultLocale: string, defaultCurrency: string, myRole: string, logo: array{sm: string, lg: string}|null, aiModel: string|null, aiMonthlyCapUsd: int|null|MissingValue, sicalaEnabled: bool} */
+    /** @return array{id: string, name: string, defaultLocale: string, defaultCurrency: string, myRole: string, logo: array{sm: string, lg: string}|null, aiModel: string|null, aiMonthlyCapUsd: int|null|MissingValue, sicalaEnabled: bool, calendarFeedsAllowed: bool} */
     public function toArray(Request $request): array
     {
         $company = $this->resource;
@@ -41,6 +41,8 @@ final class CompanyResource extends JsonResource
                 ? ($this->settings->ai_monthly_cap_micros === null ? null : intdiv($this->settings->ai_monthly_cap_micros, 1_000_000))
                 : new MissingValue,
             'sicalaEnabled' => (bool) $this->sicalaEnabled,
+            // CH-010 P8: calendar subscribe links allowed (on by default).
+            'calendarFeedsAllowed' => (bool) $this->settings->calendar_feeds_allowed,
         ];
     }
 }

@@ -49,6 +49,7 @@ return [
     'link_unavailable' => 'Este enlace ya no está disponible.',
     'buyer_exists' => 'Ya existe un comprador con este nombre.',
     'project_archived' => 'Este proyecto está archivado. Restáuralo primero.',
+    'calendar_feeds_off' => 'Tu empresa ha desactivado los enlaces de suscripción al calendario.',
     'code_not_recognised' => 'Ninguna empresa tiene este código. Compruébalo con la empresa y vuelve a intentarlo.',
     'partner_already_on' => 'Esa empresa ya está invitada a este proyecto o lo coproduce.',
     'task_status_conflict' => 'Alguien movió esta tarea antes que tú. Se muestra donde está ahora.',

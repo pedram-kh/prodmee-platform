@@ -60,6 +60,8 @@ test('every member can see the company, its settings and their own role', functi
             // (an amount) while the company's Sícala costs are hidden, the default.
             'aiModel' => null,
             'sicalaEnabled' => true,
+            // CH-010 P8: calendar subscribe links allowed, by default.
+            'calendarFeedsAllowed' => true,
         ]]);
 })->with(['owner', 'admin', 'member', 'external']);
 

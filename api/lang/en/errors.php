@@ -49,6 +49,7 @@ return [
     'link_unavailable' => 'This link is no longer available.',
     'buyer_exists' => 'A buyer with this name already exists.',
     'project_archived' => 'This project is archived. Restore it first.',
+    'calendar_feeds_off' => 'Your company has turned calendar subscribe links off.',
     'code_not_recognised' => 'No company has this code. Check it with the company and try again.',
     'partner_already_on' => 'That company is already invited to, or co-producing, this project.',
     'task_status_conflict' => 'Someone moved this task before you. It is shown where it is now.',
