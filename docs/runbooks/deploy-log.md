@@ -25,6 +25,21 @@ Fields nobody checked are written `not read`.
 
 ---
 
+### staging — 2026-12-01 — PENDING (CH-010 Part B, calendar)
+1. Status: PENDING
+2. Range: `7e324da` → (Part B's close on `main`)
+3. Changes carried: CH-010 Part B (calendar)
+4. Migrations: `2026_12_01_100004_create_events_table`, `…100005_create_event_invitees_table`
+   (structure only, additive; no row written)
+5. Pre-deploy reads: not read
+6. Snapshot: not read
+7. Infra: none
+8. Commands: none (never the seed on staging)
+9. Post-deploy verification: the deploy's smoke checks
+10. Flags changed: none
+11. Operator: Claude Code, on Pedram's "go" (the CH-010 clearance prompt)
+12. Anything unexpected: not read
+
 ### staging — 2026-12-01 — DEPLOYED (CH-010 Part A, tasks)
 1. Status: DEPLOYED
 2. Range: `0dc4fb2` → `7e324da` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46582815940

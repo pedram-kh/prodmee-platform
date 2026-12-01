@@ -1,6 +1,6 @@
 # Prodmee design system
 
-Status: v1.5 · 2026-12-01 (CH-010 Part A: the Tasks item and its count badge, the Tasks page, a project's Tasks tab, Home's "Due this week", the time zone on My profile) · v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.6 · 2026-12-01 (CH-010 Part B: the Calendar item; the month grid, the week and day time grid, the agenda, the event chip and the six event-type colours) · v1.5 · 2026-12-01 (CH-010 Part A: the Tasks item and its count badge, the Tasks page, a project's Tasks tab, Home's "Due this week", the time zone on My profile) · v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The look of every Prodmee screen. Adopted by Pedram on 2026-11-24 from the Catalyst design system, with Prodmee's red as the one accent and Prodmee's logo. Tokens are CSS custom properties in `web/src/shared/design-system/tokens.css`; components are the `Pm*` components. The two reference screens are kept in `docs/design/` (`board.png` and `project-page.png`, added by Pedram); they show layout and style only, and the names, numbers and texts in them are sample content.
 
@@ -557,6 +557,36 @@ month's allowance". The platform admin console always shows the real costs.
 - **My profile:** a "Time zone" card: the select of IANA zones, saved at once; while none is set, a
   note says UTC is used. An empty zone is filled from the browser once, on sign-in.
 
+### Calendar (CH-010 Part B)
+
+- **Menu:** "Calendar" after Tasks; the company's own owners, admins and members only.
+- **Page** (`/calendar`): "+ New event" (primary) in the header; Month | Week | Day as link tabs
+  (`?view=`); ‹ Today › and the period's title; "Show" (All I can see, Mine, or a project; `?filter=`)
+  and "Task due dates" (the tasks layer, remembered on this device); the type legend. Everything in
+  the address (`?day=`, `?event=`).
+- **Event types (P10):** six colour tokens built from the status tones: Meeting (info), Shoot
+  (success), Deadline (danger), Delivery (accent), Callback (warning), Other (neutral):
+  `--event-<type>` and `--event-<type>-glow`. No other new colour.
+- **Event chip:** the type's colour as the 3px start border and its tint as the fill; the start time
+  (timed) and the title on one line, ellipsis; its spoken name starts with that visible text and adds
+  the type and project. Draggable when the person may change it.
+- **Month grid:** six weeks, Monday first; the day number is a button that adds an event that day
+  (today in a red pill); at most three chips, then "+ n more" (the day view); days outside the month
+  on the canvas. Drop a chip on a day to move it there.
+- **Week and day:** a column per day; the all-day row on top (with the tasks layer's due dates);
+  24 hours in the person's time zone, each hour a button that adds an event there; timed events by
+  their start and length, side by side when they overlap; a red line at the current time; opens at
+  08:00. Drop a chip in a column to move it to that time (15 minutes), keeping its length.
+- **Task due date (the layer):** a dashed chip with a check mark, in danger when overdue; it opens
+  the task.
+- **Event dialog:** a large dialog (full screen on phones): title, type, project ("Personal (only me
+  and invitees)" by default), All day, the days or the start and end (date and time, the person's
+  zone named under them), invitees as a checklist with whom they can be; Delete (confirmed) in the
+  footer. Those who may not change it read it as facts.
+- **Phone:** no view tabs; the month as an agenda (only days with something, each day's heading,
+  today marked); "+ New event" in the header.
+- Headings that name a day or month capitalise their first letter only (not every word).
+
 ### Production type (CH-009 F11)
 
 - **Details card:** "Production type" under Budget (the company and its partners; never an
@@ -646,6 +676,7 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-11-30 | CH-009 F11d: the card's and the list row's tag no longer means "shared with a partner company": it shows the production type the company chose, "Coprod" (Co-production) or "Service", and nothing for Proprietary. A project shared with a partner but still Proprietary loses its "Coprod" tag until its type is set (the invite offers it; `projects:production-type` sets the ones shared today). The project page header's "Coprod" chip, beside the partners' names, is unchanged |
 | 2026-11-30 | CH-009 F11c: the co-production filter ("Co-prod: all / Co-production / In-house only") is replaced by "Prod type" (Proprietary, Co-production, Service); old links keep working |
 | 2026-11-30 | CH-009 F10: a greenlight status outside the pipeline page reads "Greenlight · <status>" with the gavel (the project page's button, board and list cards); the visually hidden "Greenlight status:" prefix on cards is replaced by the visible text |
+| 2026-12-01 | CH-010 Part B (P7 = A): the menu gains Calendar after Tasks. Nothing existing moved |
 | 2026-12-01 | CH-010 (plan P7 = A): the menu gains Tasks, after Slate, with a count badge; the project page gains a Tasks tab at the end; Home gains "Due this week" under the greeting; My profile gains a Time zone card under the profile. Nothing existing moved |
 | 2026-11-30 | CH-008: the Team page gains a Groups section between the members and the invitations, and group chips on member rows; the People tab gains "via" lines and a Groups block below the people |
 

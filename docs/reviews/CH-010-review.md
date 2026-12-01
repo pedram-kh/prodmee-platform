@@ -110,3 +110,73 @@ This file grows with each part.
   `git fetch origin main:main`: `0 0`; the main checkout stays on its branch).
 - Deployed to staging: run [46586260347](https://github.com/pedram-kh/prodmee-platform/actions/runs/46586260347),
   the three migrations DONE, revision 8, **12 of 12 smoke checks** (deploy log).
+
+---
+
+## Part B — Calendar
+
+### What was built (sub-steps B1–B5)
+
+| Sub-step | What |
+|---|---|
+| B1 | Migrations `create_events_table`, `create_event_invitees_table` (structure only, additive); `EventAccess` (the one rule, K1), `ManageEvents` (activity for project events only, invitation notices), `/events` routes (6: range, add, show, change, delete, invitees); `event_invited`; activity `event.*` (project events only) |
+| B2 | Web: Calendar in the menu; the page (Month, Week, Day; ‹ Today ›; Show: All, Mine, a project; the tasks layer, remembered on this device; the type legend); add from a day or an hour; drag to move; the event dialog (form or facts; invitees; Delete) |
+| B3 | Phone: the month as an agenda; "+ New event" |
+| B4 | Time zones end to end: ranges are the person's own days; times shown and entered in their zone (named in the dialog); DST tests in Madrid, Mexico City and Miami (API and web) |
+| B5 | Sícala `list_events` (read, K1) and `create_event` (a proposal; times without an offset are the person's) |
+
+### Prototype coverage, as built
+
+| Feature | Prototype (vJul23) | As built |
+|---|---|---|
+| Month view | In, L1991 (the producer's month) | Six weeks, Monday first; three chips and "+ n more" |
+| Week, day | Partly: the casting door's Day/Week (L6053@304054) | A time grid in the person's zone; all-day row |
+| Event types and colours | Partly: casting `EVK` | P10: six types, colours from the status tones |
+| Add by a day or slot | Partly: casting "+" per hour | Both views; the filter's project preset |
+| Drag to move | Not in the prototype | Month (by day), week and day (to 15 minutes); the dialog's fields for keyboard and phone |
+| Tasks layer | Not in the prototype | T5c: open tasks due in the range, opens the task |
+| Invitees | Not in the prototype | T5d: told in Prodmee; no accept or decline |
+| Phone agenda | Not in the prototype | T5f |
+| Year view | — | P12 = A: not built |
+
+### Conditions in Part B
+
+- **K1.** A personal event is seen by its creator and its invitees only: not by owners or admins
+  (404), not in the company activity log (no row, and `EventTitles` never names one), not by Sícala
+  for anyone else (`list_events` uses `EventAccess`). Only its creator changes it; an invitee reads it.
+  Tests: `EventAccessTest` (list, show, change, the activity log, Sícala), `SicalaEventToolsTest`;
+  break-reverts BR10 (owners see personal events) and BR11 (a personal event logged); the e2e checks
+  it through the API with a member's event and its invitee.
+
+### Deviations and findings
+
+- Found in the screenshots, fixed before the board: the week's hour labels sat about 13 px above
+  their lines (now placed by the hour, like the events); a one-hour event showed its wrapped time and
+  no title (time and title on one line now); Spanish headings capitalised every word ("Febrero De
+  2028"; now the first letter only); a month cell's chip ran past its cell (a `minmax(0, 1fr)` track).
+- Found by the e2e's axe check, fixed: the chip's spoken name did not start with its visible text
+  (`label-content-name-mismatch`); the visible time and title now come first, the type and project
+  after in visually hidden text.
+- `PmInput` accepts `type="time"` (the native control).
+- `noticesOf()` moved from the tasks notice test to the shared helpers (the calendar tests use it).
+- The tasks layer uses the existing task resource (the dashed chip opens the task on the Tasks page).
+- The tool registry test and the shell's menu list gain the new tool names and "Calendar".
+
+### Tests
+
+- API: `tests/Feature/Calendar/*`: EventAccess (8), EventTime (5), EventWrite (7), EventSchema (3),
+  SicalaEventTools (2).
+- Web: `doors/calendar/dates.spec.ts` (days, months, weeks, wall time and instants across the DST
+  changes), `calendar.spec.ts` (ranges per view, filters, the tasks layer remembered, add from a day
+  with the project preset, the phone agenda, the dialog's instants in Madrid on its DST day, a reader
+  sees facts only), `notificationTarget.spec.ts` (an invitation opens its day in the person's zone).
+- e2e: `e2e/calendar.spec.ts`, desktop EN and phone ES: 6 passed.
+- Break-reverts BR10–BR15 all caught.
+
+### Screenshots (desktop EN, phone ES)
+
+`CH-010-screenshots/`: `desktop-en-ch10-calendar-month`, `-week`, `-day`, `phone-es-ch10-calendar-agenda`.
+
+### Gate board, CI, main, deploy
+
+(Filled when run.)

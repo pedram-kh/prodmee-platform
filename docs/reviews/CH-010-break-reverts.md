@@ -133,3 +133,101 @@ $ # restored
       Tests  6 passed (6)
 ```
 
+
+## Part B — API (BR10–BR13)
+
+### CH-010 B BR10: K1: owners and admins see members' personal events
+
+Broken: `app/Domain/Slate/Services/EventAccess.php`. Test: `tests/Feature/Calendar/EventAccessTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/EventAccessTest.php   # broken
+  ⨯ K1: a personal event is seen by its creator and its invitees only,…  1.12s  
+  ⨯ K1: nobody but its creator changes a personal event; an invitee rea… 0.06s  
+  ⨯ K1: Sícala lists a personal event only for its creator and invitees  0.04s  
+  Failed asserting that two arrays are identical.
+  Expected response status code [404] but received 403.
+Failed asserting that 403 is identical to 404.
+  Failed asserting that two arrays are identical.
+  Tests:    3 failed, 5 passed (40 assertions)
+
+$ # restored
+  Tests:    8 passed (50 assertions)
+```
+
+### CH-010 B BR11: K1: a personal event is written to the company activity log
+
+Broken: `app/Domain/Slate/Actions/ManageEvents.php`. Test: `tests/Feature/Calendar/EventAccessTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/EventAccessTest.php   # broken
+  ⨯ K1: a personal event never reaches the company activity log; a proj… 0.13s  
+  Failed asserting that two arrays are identical.
+  Tests:    1 failed, 7 passed (48 assertions)
+
+$ # restored
+  Tests:    8 passed (50 assertions)
+```
+
+### CH-010 B BR12: P3: the range read in UTC instead of the person's zone
+
+Broken: `app/Domain/Slate/Http/Controllers/EventsController.php`. Test: `tests/Feature/Calendar/EventTimeTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/EventTimeTest.php   # broken
+  ⨯ the range is the person's own days: one instant falls on different…  0.05s  
+  ⨯ across DST: Miami's short day (14 March) and Madrid's (28 March) ho… 0.03s  
+  Failed asserting that two arrays are identical.
+  Failed asserting that two arrays are identical.
+  Tests:    2 failed, 3 passed (37 assertions)
+
+$ # restored
+  Tests:    5 passed (41 assertions)
+```
+
+### CH-010 B BR13: invitees of a project event no longer checked against the project
+
+Broken: `app/Domain/Slate/Actions/ManageEvents.php`. Test: `tests/Feature/Calendar/EventWriteTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/EventWriteTest.php   # broken
+  ⨯ invitees of a project event must see the project (422); of a person… 0.08s  
+  ⨯ moving an event onto a project re-checks its invitees                0.05s  
+  Expected response status code [422] but received 201.
+Failed asserting that 201 is identical to 422.
+  Expected response status code [422] but received 200.
+Failed asserting that 200 is identical to 422.
+  Tests:    2 failed, 5 passed (32 assertions)
+
+$ # restored
+  Tests:    7 passed (40 assertions)
+```
+
+## Part B — web (BR14–BR15)
+
+### CH-010 B BR14: P3: a wall time turned into an instant with the offset of the wrong side of a DST change
+
+Broken: `src/doors/calendar/dates.ts`. Test: `src/doors/calendar/dates.spec.ts`.
+
+```
+$ npx vitest run src/doors/calendar/dates.spec.ts   # broken
+     × round-trips every hour of Madrid's short day 3ms
+      Tests  1 failed | 3 passed (4)
+
+$ # restored
+      Tests  4 passed (4)
+```
+
+### CH-010 B BR15: an invitation opens an event the person no longer sees
+
+Broken: `src/shared/notifications/notificationTarget.ts`. Test: `src/shared/notifications/notificationTarget.spec.ts`.
+
+```
+$ npx vitest run src/shared/notifications/notificationTarget.spec.ts   # broken
+     × leads to the notifications page when the event is gone or out of sight 2ms
+      Tests  1 failed | 11 passed (12)
+
+$ # restored
+      Tests  12 passed (12)
+```
+

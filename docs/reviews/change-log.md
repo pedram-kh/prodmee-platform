@@ -4,6 +4,20 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-010 Part B — Calendar — Landed (part 2 of 3)
+- Why: T4, T5; plan P2, P10, P12 = A; K1.
+- What: events (six types, a project or personal, all-day or timed, invitees); month, week and day;
+  add from a day or an hour; drag to move; the tasks layer; the phone agenda; time zones end to end;
+  `event_invited`; activity for project events only; Sícala's list_events and create_event. K1: a
+  personal event is its creator's and its invitees' only.
+- Touched: Slate (events), Platform (activity, notification type), Tenancy (activity labels), web
+  (calendar door, shell, tokens, PmInput time) · Migrations: `create_events_table`,
+  `create_event_invitees_table` (additive; no row written) · Flag: none
+- PROD-DATA RISK: LOW (new tables only)
+- Deploy obligation: deploy-log PENDING (CH-010 Part B)
+- Commits: the feature commit, this docs commit · break-reverts BR10–BR15
+- Review: docs/reviews/CH-010-review.md (Part B)
+
 ### CH-010 Part A — Tasks — Landed (part 1 of 3)
 - Why: Pedram's kickoff T1–T11; plan cleared 2026-12-01 (P1–P15 = A, K1–K6).
 - What: tasks for the company's own people: board (drag, keyboard, menu; quick add per column), list,
