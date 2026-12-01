@@ -267,7 +267,11 @@ This file grows with each part.
 - CI run [46624259809](https://github.com/pedram-kh/prodmee-platform/actions/runs/46624259809) at
   `d530a74`: **green**, all six jobs (e2e 24 min 57 s). Part C closed by the next commit; CI again
   before `main` moves.
-- `main` and the deploy: below when run.
+- CI run [46628503540](https://github.com/pedram-kh/prodmee-platform/actions/runs/46628503540) at
+  `97d8f4e` (the close): green. `main` fast-forwarded to `97d8f4e` (`0 0`).
+- Deployed to staging: run [46633354197](https://github.com/pedram-kh/prodmee-platform/actions/runs/46633354197),
+  both migrations DONE, revision 10, **12 of 12 smoke checks**; an unknown token answers the generic
+  404 with no-store and noindex on staging (deploy log). **CH-010 is on staging; the walk is next.**
 
 ---
 

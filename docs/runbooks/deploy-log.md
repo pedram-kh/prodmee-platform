@@ -43,6 +43,47 @@ Fields nobody checked are written `not read`.
 11. Operator: Claude Code, on Pedram's "go" (the CH-010 clearance prompt)
 12. Anything unexpected: none observed
 
+### staging — 2026-12-01 — DEPLOYED (CH-010 Part C, the subscribe link)
+1. Status: DEPLOYED
+2. Range: `d1b2e0b` → `97d8f4e` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46628503540
+3. Changes carried: CH-010 Part C (the calendar subscribe link; the company switch); SalesApiTest's
+   tie-break (test only)
+4. Migrations: `2026_12_01_100006_create_calendar_feeds_table` (39.38 ms),
+   `…100007_add_calendar_feeds_allowed_to_company_settings` (4.76 ms): DONE; a new table and one
+   column with a default; no row written; Pedram's data on staging untouched
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` automated backups, 7 days,
+   latest restorable 2026-12-01 11:04:23 UTC, instance available
+6. Snapshot: RDS automated backups (above)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/46633354197: image
+   scanned (not failing), pushed; task definitions revision 10; api, worker and scheduler moved; web
+   uploaded. Feed addresses are built from the existing `WEB_URL` (runbook: they change when staging
+   gets a domain, T6i)
+8. Commands: none (the seed is never run on staging)
+9. Post-deploy verification: all 12 smoke checks passed; and one read-only request: an unknown
+   subscribe token at `/api/v1/public/calendar/cal_…ics` answered 404 with `no-store, private` and
+   `X-Robots-Tag: noindex, nofollow`
+10. Flags changed: none
+11. Operator: Claude Code, on Pedram's "go" (the CH-010 clearance prompt)
+12. Anything unexpected: none observed
+
+### staging — 2026-12-01 — DEPLOYED (CH-010 Part B, calendar)
+1. Status: DEPLOYED
+2. Range: `7e324da` → `d1b2e0b` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46604030439
+3. Changes carried: CH-010 Part B (calendar)
+4. Migrations: `2026_12_01_100004_create_events_table` (48.38 ms), `…100005_create_event_invitees_table`
+   (20.37 ms): DONE; new tables only; Pedram's data on staging untouched
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` automated backups, 7 days,
+   latest restorable 2026-12-01 08:29:26 UTC, instance available
+6. Snapshot: RDS automated backups (above)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/46608160466: image
+   scanned (not failing), pushed; task definitions revision 9; api, worker and scheduler moved; web
+   uploaded
+8. Commands: none (the seed is never run on staging)
+9. Post-deploy verification: all 12 smoke checks passed (as Part A's list)
+10. Flags changed: none
+11. Operator: Claude Code, on Pedram's "go" (the CH-010 clearance prompt)
+12. Anything unexpected: none observed
+
 ### staging — 2026-12-01 — PENDING (CH-010 Part C, the subscribe link)
 1. Status: PENDING
 2. Range: `d1b2e0b` → (Part C's close on `main`)
