@@ -186,4 +186,7 @@ This file grows with each part.
 
 - Gate board at `0ec4690`: **19 of 19** (`CH-010-gate-board-b.txt`): API 1495 passed, web 482, e2e
   69 passed (production build) and 69 (dev server), contract, image smoke, actionlint.
-- CI, `main` and the deploy: below when run.
+- CI run [46599618371](https://github.com/pedram-kh/prodmee-platform/actions/runs/46599618371) at
+  `cef6e2c`: **green**, all six jobs (e2e 31 min 0 s: past the old 30-minute limit, inside the new
+  40). Part B closed by the next commit; CI again before `main` moves.
+- `main` and the deploy: below when run.
