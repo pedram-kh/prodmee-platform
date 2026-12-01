@@ -1,6 +1,6 @@
 # Prodmee design system
 
-Status: v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.5 · 2026-12-01 (CH-010 Part A: the Tasks item and its count badge, the Tasks page, a project's Tasks tab, Home's "Due this week", the time zone on My profile) · v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The look of every Prodmee screen. Adopted by Pedram on 2026-11-24 from the Catalyst design system, with Prodmee's red as the one accent and Prodmee's logo. Tokens are CSS custom properties in `web/src/shared/design-system/tokens.css`; components are the `Pm*` components. The two reference screens are kept in `docs/design/` (`board.png` and `project-page.png`, added by Pedram); they show layout and style only, and the names, numbers and texts in them are sample content.
 
@@ -305,6 +305,8 @@ Small, fully rounded or radius 6, Chip text style, `bg-surface-raised` fill or a
 
 44 high, radius 8, icon plus label. Default: `text-secondary`. Hover: `bg-surface-raised`. **Active:** `accent-subtle` fill, 1px accent border, label and icon in `accent-text`.
 
+**Count badge** (CH-010, new): a nav item may end with a count, a small pill at the row's end: `accent-subtle` fill, `accent-text`, Caption semibold, tabular figures, at least 24 wide; "99+" above 99; hidden at 0. Its accessible name says what it counts ("3 open tasks"). Today only Tasks (my open tasks); it refreshes on the notifications poll, never on a timer of its own.
+
 ### Top bar
 
 Keeps today's content: on phones the menu button that opens the drawer; the page's own header (its title, count and actions); the notification bell with its red count badge on the right. The account menu (with sign-out) stays in the sidebar, as today. No global search: it is a feature, not a restyle (TD-072, when Pedram asks). No theme toggle while only the dark theme is built (TD-071). (Corrected to the app, CH-001.)
@@ -530,6 +532,31 @@ month's allowance". The platform admin console always shows the real costs.
 - **Filters:** "Group" under More filters on the board and the list (owners and admins: every
   group; a member: their own; an external: none).
 
+### Tasks (CH-010)
+
+- **Menu:** "Tasks" after Slate, with my open tasks as a count badge (section "Navigation item"); the
+  company's own owners, admins and members only (never an external).
+- **Tasks page** (`/tasks`): Board | List as link tabs (like the Slate tabs, `?view=`); a filter row
+  (Person: Me by default, Everyone, or a person; Project; Group when the company has one; "Overdue
+  only"); three tiles (Open, Overdue in danger when above 0, Done this week). Everything is in the
+  address, the open task too (`?task=`).
+- **Board:** four fixed columns (To do, In progress, Review, Done), each with its count and a dashed
+  quick-add input at its top. A card: priority dot, title (the button that opens it), ⋯ menu (Move
+  to …), due label (overdue in danger, today in warning), project, assignee avatar and name ("No
+  longer has access" in danger when they lost the project), comment count. Moving: drag on desktop,
+  the keyboard (Space, ← →, Space or Enter, Escape; each step announced), the ⋯ menu (the only way
+  on a phone). On phones one column at a time with a status strip of pills that jumps to a column.
+- **List:** the table (Task, Assignee, Project, Due, Priority, Status pill).
+- **Detail:** a large dialog (a full screen on phones): status buttons, the fields for those who may
+  edit (title, assignee, project, due date, priority, description) or the facts for the others,
+  comments (the project comments pattern), Delete (confirmed) in the footer.
+- **Project page:** a Tasks tab at the end, the project's tasks as the list with a quick add (the
+  project preset, assigned to me, To do); never on a project shared with this company.
+- **Home:** "Due this week" under the greeting: my open tasks due within seven days, overdue first,
+  at most eight, "See all" to Tasks.
+- **My profile:** a "Time zone" card: the select of IANA zones, saved at once; while none is set, a
+  note says UTC is used. An empty zone is filled from the browser once, on sign-in.
+
 ### Production type (CH-009 F11)
 
 - **Details card:** "Production type" under Budget (the company and its partners; never an
@@ -619,6 +646,7 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-11-30 | CH-009 F11d: the card's and the list row's tag no longer means "shared with a partner company": it shows the production type the company chose, "Coprod" (Co-production) or "Service", and nothing for Proprietary. A project shared with a partner but still Proprietary loses its "Coprod" tag until its type is set (the invite offers it; `projects:production-type` sets the ones shared today). The project page header's "Coprod" chip, beside the partners' names, is unchanged |
 | 2026-11-30 | CH-009 F11c: the co-production filter ("Co-prod: all / Co-production / In-house only") is replaced by "Prod type" (Proprietary, Co-production, Service); old links keep working |
 | 2026-11-30 | CH-009 F10: a greenlight status outside the pipeline page reads "Greenlight · <status>" with the gavel (the project page's button, board and list cards); the visually hidden "Greenlight status:" prefix on cards is replaced by the visible text |
+| 2026-12-01 | CH-010 (plan P7 = A): the menu gains Tasks, after Slate, with a count badge; the project page gains a Tasks tab at the end; Home gains "Due this week" under the greeting; My profile gains a Time zone card under the profile. Nothing existing moved |
 | 2026-11-30 | CH-008: the Team page gains a Groups section between the members and the invitations, and group chips on member rows; the People tab gains "via" lines and a Groups block below the people |
 
 ---

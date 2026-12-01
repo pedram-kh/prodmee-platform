@@ -313,7 +313,11 @@ As built (P1-05):
 - **The scheduler** is its own role (`scheduler`, `schedule:work`). Every scheduled command runs on
   one server and without overlap:
   - `files:prune` 03:10, `auth:prune` 03:20, `notifications:prune` 03:30, `jobs:prune-failed` 03:40;
-  - `scheduler:heartbeat` every minute, which proves a command runs once with two schedulers.
+  - `scheduler:heartbeat` every minute, which proves a command runs once with two schedulers;
+  - `sicala:prune` 03:50;
+  - `tasks:due-tomorrow` hourly (CH-010 K5): the "due tomorrow" notice, once per task and due date
+    (`tasks.due_notice_sent_on`), from 08:00 the day before in the assignee's time zone (UTC when
+    they have none); idempotent: a rerun in the same hour or later that day sends nothing again.
 - **Flags:** a worker reads flags fresh for every job (`Queue::before` flushes Pennant's cache).
 
 ## 11. Files

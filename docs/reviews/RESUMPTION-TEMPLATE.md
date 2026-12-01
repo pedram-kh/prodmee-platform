@@ -18,7 +18,19 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-11-30, late (CH-007 deployed with ruling B; CH-008 groups and CH-009 built)
+### Close — 2026-12-01 (CH-010 Part A, tasks, built; B and C to come)
+- CH-010 cleared (P1–P15 = A, K1–K6). Branch `chunk/ch-010-tasks-calendar` (worktree
+  `prodmee-ch008`), on `main` `0dc4fb2`. Part A: `55f1cf9` (tenancy, pii), `a8ae355` (API), the web
+  commit and the docs commit. Break-reverts BR1–BR9 caught. Then: board, push, CI, close, CI, `main`,
+  deploy (deploy-log PENDING CH-010 Part A). Then Part B (calendar), Part C (subscribe link), one walk.
+- Open threads: the walk list (W1–W10, CH-007, groups, production type) merged with CH-010's after C.
+- Traps learned:
+  - **A visually hidden element inside a sideways scroller needs a positioned ancestor**, or it
+    escapes the scroll and widens the phone's page (taps then miss; seen as "footer intercepts").
+  - Work files live in `/Users/pedram/Desktop/PROJECT/Gullio/.ch010-work/` (the scratchpad is cleared).
+  - Docker Desktop quits: `docker info` before tests or the board.
+
+### Previous close — 2026-11-30, late (CH-007 deployed with ruling B; CH-008 groups and CH-009 built)
 - `main` = `origin/main` = `4b97d59` (CH-007 with ruling B), **deployed to staging** (run 46477718884,
   revision 6, all 12 smoke checks, the signed-in one included). The first CH-007 deploy (run
   46370338644) had failed its signed-in check after Pedram renamed Lumen Pictures to "Itaca Films";
@@ -42,36 +54,4 @@ to `resumption-history.md`._
     its Save button): a spec leaves the run as it found it (its projects archived, its groups removed,
     its own people instead of the run's shared ones).
   - **Postgres scans a small table sequentially whatever its indexes**: a plan check needs volume.
-
-### Previous close — 2026-11-30 (CH-007 Pedram's feedback round; TD-010, TD-013 closed; CH-008 planned)
-- `main` = `origin/main` = `2a1d1df` before CH-007. **CH-007** on `chunk/ch-007-feedback`: `a0ab4a4`
-  (F1–F9, TD-013's parity check), `6de5199` (e2e fixes), `1860a82` (spec and client), `211cf5d` (F6 on
-  phones: the Greenlight button in the header card), then the docs commit and the close. Board 19 of 19
-  at `211cf5d`; break-reverts BR1–BR7. LOOK (ruled): Pedram looks on staging, no local walk; push, CI,
-  `main` and the deploy without waiting for a look. Deploy entry in `deploy-log.md`.
-- New: the flag `sicala.show_costs` (company, off; set only by a platform admin); `PersonName`, the
-  one shown name; `POST /projects/{p}/restore` takes a stage; `GET /projects?withTotal=true`;
-  `scripts/check-csp-parity.sh` in `deploy-staging`.
-- Open threads:
-  - Pedram's look on staging: the CH-007 walk list in `CH-007-review.md`, then the staging walk
-    (`STAGING-walk.md`).
-  - **CH-008 groups**: `CH-008-plan.md` on `chunk/ch-008-groups`, plan only; waits for clearance.
-  - TD-087 (the console cannot set a company's Sícala cap; proposal only, not built unasked), TD-088
-    (a past month's usage percent is this month's).
-  - TD-010 and TD-013 closed (`tech-debt-closed.md`). Deferred by R7 until before production: TD-084,
-    TD-085, TD-086. Waiting (Q7): TD-019, 023, 028, 060, 063, 064. TD-035 open.
-- The first CH-007 deploy (run 46370338644) failed its signed-in smoke check after a rename on
-  staging; ruling B (`038e65d`) fixed the check and the seed; deployed again (`deploy-log.md`).
-- Owed deploy steps: none once the CH-007 deploy is recorded DEPLOYED.
-- Traps learned:
-  - **The local Docker services can stop under a running board** (all four exited 0 mid-e2e, not by
-    this session). Every failure was a refused connection to 5440. Read `docker compose ps -a` before
-    reading the failures as code.
-  - **No gate measures what a squeezed element still shows.** A fifth phone tool cut the page title to
-    one letter with every gate green. Look at the phone screenshots of every header that changed.
-  - **A changed request parameter needs `composer openapi` and `npm run api:generate`**, or four gates
-    fail together (API `OpenApiTest`, contract, e2e, web smoke).
-  - **A check or a seed must not find its data by a name a user can change** (ruling B): "Lumen
-    Pictures" renamed in the app failed the deploy's signed-in smoke check. Find by owner, id or email.
-  - **Docker Desktop can quit under a running board** (twice on 2026-11-30): `docker info` first.
 

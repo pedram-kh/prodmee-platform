@@ -1,0 +1,135 @@
+# CH-010 — break-reverts
+
+Each case breaks one piece of code in place, runs the named test file, restores the file, runs it again. Output verbatim (filtered to the failing lines and the totals by the runner, `.ch010-work/br.py` and `br-web.py`).
+
+## Part A — API (BR1–BR4)
+
+### CH-010 A BR1: TaskAccess::visible without the project rule
+
+Broken: `app/Domain/Slate/Services/TaskAccess.php`. Test: `tests/Feature/Tasks/TaskAccessTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Tasks/TaskAccessTest.php   # broken
+  ⨯ a project task is seen by who sees the project; a task without a pr… 0.99s  
+  ⨯ a member off the project gets 404 on the task, its comments and eve… 0.03s  
+  Failed asserting that two arrays are identical.
+  Expected response status code [404] but received 200.
+Failed asserting that 200 is identical to 404.
+  Tests:    2 failed, 3 passed (18 assertions)
+
+$ # restored
+  Tests:    5 passed (22 assertions)
+```
+
+### CH-010 A BR2: the edit rule allowing anyone who sees the task
+
+Broken: `app/Domain/Slate/Services/TaskAccess.php`. Test: `tests/Feature/Tasks/TaskWriteTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Tasks/TaskWriteTest.php   # broken
+  ⨯ edit and reassign: its creator, its assignee, owners and admins; no… 0.12s  
+  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+  Tests:    1 failed, 8 passed (57 assertions)
+
+$ # restored
+  Tests:    9 passed (59 assertions)
+```
+
+### CH-010 A BR3: due tomorrow ignoring the assignee's time zone
+
+Broken: `app/Domain/Slate/Console/TasksDueTomorrowCommand.php`. Test: `tests/Feature/Tasks/TaskNoticesTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Tasks/TaskNoticesTest.php   # broken
+  ⨯ due tomorrow: from 08:00 the day before where the assignee is; once… 0.03s  
+  Failed asserting that two arrays are identical.
+  Tests:    1 failed, 3 passed (13 assertions)
+
+$ # restored
+  Tests:    4 passed (20 assertions)
+```
+
+### CH-010 A BR4: K2: a project task given to someone who does not see the project
+
+Broken: `app/Domain/Slate/Services/TaskAccess.php`. Test: `tests/Feature/Tasks/TaskWriteTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Tasks/TaskWriteTest.php   # broken
+  ⨯ K2: a project task can be given only to someone who sees the projec… 0.08s  
+  Expected response status code [422] but received 201.
+Failed asserting that 201 is identical to 422.
+  Tests:    1 failed, 8 passed (49 assertions)
+
+$ # restored
+  Tests:    9 passed (59 assertions)
+```
+
+## Part A — web (BR5–BR9)
+
+### CH-010 A BR5: K6: the badge loads once and is not refreshed on the notifications poll
+
+Broken: `src/shared/layout/AppShell.vue`. Test: `src/shared/layout/AppShell.spec.ts`.
+
+```
+$ npx vitest run src/shared/layout/AppShell.spec.ts   # broken
+     × shows my open tasks on the Tasks item, refreshed on the notifications poll, never for an external 9ms
+      Tests  1 failed | 12 passed (13)
+
+$ # restored
+      Tests  13 passed (13)
+```
+
+### CH-010 A BR6: T7: the badge's count asked for an external
+
+Broken: `src/shared/layout/AppShell.vue`. Test: `src/shared/layout/AppShell.spec.ts`.
+
+```
+$ npx vitest run src/shared/layout/AppShell.spec.ts   # broken
+     × shows my open tasks on the Tasks item, refreshed on the notifications poll, never for an external 19ms
+      Tests  1 failed | 12 passed (13)
+
+$ # restored
+      Tests  13 passed (13)
+```
+
+### CH-010 A BR7: the keyboard drop moves to the column picked up from
+
+Broken: `src/doors/tasks/TaskBoard.vue`. Test: `src/doors/tasks/tasks.spec.ts`.
+
+```
+$ npx vitest run src/doors/tasks/tasks.spec.ts   # broken
+     × moves a card with the keyboard (Space, arrows, Space), announcing each step 16ms
+     × quick add assigns the task to me; a stale move (409) reloads and says so 18ms
+      Tests  2 failed | 4 passed (6)
+
+$ # restored
+      Tests  6 passed (6)
+```
+
+### CH-010 A BR8: a task notice opens a task the person no longer sees, switching company
+
+Broken: `src/shared/notifications/notificationTarget.ts`. Test: `src/shared/notifications/notificationTarget.spec.ts`.
+
+```
+$ npx vitest run src/shared/notifications/notificationTarget.spec.ts   # broken
+     × lead to the notifications page when the task is gone or out of sight, keeping the company 2ms
+      Tests  1 failed | 9 passed (10)
+
+$ # restored
+      Tests  10 passed (10)
+```
+
+### CH-010 A BR9: Home's block asks for two weeks instead of seven days
+
+Broken: `src/doors/tasks/DueThisWeek.vue`. Test: `src/doors/tasks/tasks.spec.ts`.
+
+```
+$ npx vitest run src/doors/tasks/tasks.spec.ts   # broken
+     × asks for my open tasks due within seven days, at most eight, and refreshes on the poll 4ms
+      Tests  1 failed | 5 passed (6)
+
+$ # restored
+      Tests  6 passed (6)
+```
+

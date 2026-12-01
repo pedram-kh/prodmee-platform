@@ -126,6 +126,7 @@ cd api && php artisan jobs:prune-failed [--dry-run] [--limit=5000]     # failed 
 cd api && php artisan scheduler:heartbeat --show=5   # scheduler runs in the last 5 minutes
 cd api && php artisan sicala:prices [--dry-run]   # Sícala's model price table from config (run once after migrating)
 cd api && php artisan sicala:prune [--dry-run] [--limit=500]   # conversations deleted over 30 days ago
+cd api && php artisan tasks:due-tomorrow [--dry-run]   # CH-010: "due tomorrow" notices (hourly; once per task and due date, 08:00 the assignee's time)
 cd api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai   # the one real Anthropic call (opt-in; never CI)
 cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=es] [--dry-run]   # --platform-admin opens second-factor enrolment for 24 h
 cd api && php artisan user:second-factor --email= --open|--reset [--dry-run]   # a platform admin's enrolment window, or a reset (lost device)

@@ -4,6 +4,22 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-010 Part A — Tasks — Landed (part 1 of 3)
+- Why: Pedram's kickoff T1–T11; plan cleared 2026-12-01 (P1–P15 = A, K1–K6).
+- What: tasks for the company's own people: board (drag, keyboard, menu; quick add per column), list,
+  detail with comments, filters (person, project, group, overdue), tiles; Tasks in the menu with my
+  open count; a project's Tasks tab; Home's "Due this week"; notices (assigned, due tomorrow at 08:00
+  in the person's zone, commented, the assignee lost access, K2); a time zone on My profile; Sícala's
+  search_tasks, create_task, complete_task, delete_task.
+- Touched: Slate (tasks), Identity (time zone), Notifications, Platform (activity), Sícala tools, web
+  (tasks door, shell, Home, profile, project page) · Migrations: `create_tasks_table`,
+  `create_task_comments_table`, `add_time_zone_to_users` (additive; no row written) · Flag: none ·
+  Schedule: `tasks:due-tomorrow` hourly
+- PROD-DATA RISK: LOW (new tables and one nullable column)
+- Deploy obligation: deploy-log PENDING (CH-010 Part A)
+- Commits: `55f1cf9` (A1), `a8ae355` (API), the web commit, this docs commit · break-reverts BR1–BR9
+- Review: docs/reviews/CH-010-review.md (Part A)
+
 ### CH-009 — The greenlight pill names itself (F10); production type (F11) — Landed
 - Why: Pedram's rulings 2026-11-30.
 - What: "Greenlight · <status>" with the gavel outside the pipeline page. A project's production type

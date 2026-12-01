@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v4.7 · 2026-11-30 (CH-007 ruling B: TD-089 closed, the smoke scripts use here-strings) · v4.6 · 2026-11-30 (CH-007 deploy fix: TD-089 a broken-pipe race in the image smoke test) · v4.5 · 2026-11-30 (CH-007: TD-010 closed by the staging probe, its wording amended; TD-013 closed, the meta tag stays with a parity check; TD-087 the console cannot set a company's Sícala cap; TD-088 the usage report's percent of a past month) · v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v4.8 · 2026-12-01 (CH-010 Part A: TD-090 … TD-099, the plan's T9 "not now" list, each with what it would take) · v4.7 · 2026-11-30 (CH-007 ruling B: TD-089 closed, the smoke scripts use here-strings) · v4.6 · 2026-11-30 (CH-007 deploy fix: TD-089 a broken-pipe race in the image smoke test) · v4.5 · 2026-11-30 (CH-007: TD-010 closed by the staging probe, its wording amended; TD-013 closed, the meta tag stays with a parity check; TD-087 the console cannot set a company's Sícala cap; TD-088 the usage report's percent of a past month) · v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -48,6 +48,16 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-075 | A tab that is open when Sícala changes its data shows the change only when opened again | open | User feedback, or the next Sícala chunk |
 | TD-076 | Greenlight announcements (stage cleared, greenlit, not approved, sent to the committee, needs development; prototype L6322–L6439) reach the feed, as company-internal posts, never the prototype's global feed (P3, P1 = A) | open | Phase 5 (the social feed) |
 | TD-077 | A greenlight notification's text does not name the project or the stage (the P2-02 precedent; a click opens it) (P3, P11 = A) | open | User feedback, or the next notifications chunk |
+| TD-099 | Two-way Google or Outlook calendar connection (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-098 | Task dependencies (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-097 | Time tracking on tasks (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-096 | Mentions in comments (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-095 | Reminders (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-094 | Repeating tasks and events (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-093 | Assigning a task to a group (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-092 | Documents on a task (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-091 | Checklists inside a task (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-090 | Custom task columns (CH-010 T9: not now) | open | Pedram asks for it |
 | TD-088 | Settings → Sícala → Usage: a past month's `percent` is this month's (the amounts are the month asked for) | open | The next change to the usage report |
 | TD-087 | The admin console cannot set a company's Sícala monthly cap; while the company's costs are hidden nobody can change it in the app (CH-007 F7) | open | Pedram asks for it (proposal: `PUT /admin/companies/{c}/sicala-cap`, like the storage quota) |
 | TD-086 | The alarms are not proven on staging and their email is not confirmed (R7) | open | Before production |
@@ -78,6 +88,106 @@ Special kinds: **Recorded decision (not debt)** — written only to stop a futur
 a ritual that was skipped, named.
 
 ---
+
+### TD-099 — Two-way Google or Outlook calendar connection (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: the read-only subscribe link (Part C).
+- Triggered by: Pedram asks for it.
+- Resolution: OAuth per person and a sync worker per provider: a new service, secrets and a security review.
+- Owner: Claude Code
+- Status: open
+
+### TD-098 — Task dependencies (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: say it in the description.
+- Triggered by: Pedram asks for it.
+- Resolution: A `task_links` table (blocks / blocked by); the board marks a blocked card; a cycle check.
+- Owner: Claude Code
+- Status: open
+
+### TD-097 — Time tracking on tasks (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: none.
+- Triggered by: Pedram asks for it.
+- Resolution: A `task_time_entries` table and a total on the card; reports later.
+- Owner: Claude Code
+- Status: open
+
+### TD-096 — Mentions in comments (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: comment; the assignee and creator are notified.
+- Triggered by: Pedram asks for it.
+- Resolution: A mention parser over the company's people and a `task_mentioned` notice.
+- Owner: Claude Code
+- Status: open
+
+### TD-095 — Reminders (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: the one "due tomorrow" notice (K5).
+- Triggered by: Pedram asks for it.
+- Resolution: A `reminders` table (who, when, what) and a scheduler command; per-person defaults.
+- Owner: Claude Code
+- Status: open
+
+### TD-094 — Repeating tasks and events (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: create each one.
+- Triggered by: Pedram asks for it.
+- Resolution: An RRULE column; the calendar expands occurrences in a range; the feed writes RRULE; exceptions table.
+- Owner: Claude Code
+- Status: open
+
+### TD-093 — Assigning a task to a group (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: assign a person.
+- Triggered by: Pedram asks for it.
+- Resolution: An `assignee_group_id` (composite FK to groups); "my tasks" includes my groups'; notices fan out to the group's people.
+- Owner: Claude Code
+- Status: open
+
+### TD-092 — Documents on a task (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: link a project document in the description.
+- Triggered by: Pedram asks for it.
+- Resolution: Reuse `company_files` with a `task_files` link table, as project documents; presigned upload and download.
+- Owner: Claude Code
+- Status: open
+
+### TD-091 — Checklists inside a task (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: none.
+- Triggered by: Pedram asks for it.
+- Resolution: A `task_checklist_items` table (task, text, done, order) and a block in the detail; Sícala's complete_task untouched.
+- Owner: Claude Code
+- Status: open
+
+### TD-090 — Custom task columns (CH-010 T9)
+- Where: `api/app/Domain/Slate` (tasks, events), `web/src/doors/tasks` (and the calendar door, Part B).
+- What we accepted: 2026-12-01, CH-010 plan T9 (Pedram's kickoff): not in this chunk.
+- Risk: none; a missing feature.
+- Mitigation today: the four fixed statuses (T2).
+- Triggered by: Pedram asks for it.
+- Resolution: A `task_statuses` table per company (name, order, a done flag); the board reads it; moves and filters by id.
+- Owner: Claude Code
+- Status: open
 
 ### TD-006 — npm advisories in the web packages
 - Where: `web/package-lock.json`. `glob`/`minimatch` via `@vue/test-utils` → `js-beautify` →

@@ -1,0 +1,70 @@
+
+-- badge
+select count(*) as open, count(*) filter (where tasks.due_on < '2026-12-01') as overdue from "tasks" where ("tasks"."project_id" is null or "tasks"."project_id" in (select "projects"."id" from "projects" where (exists (select * from "project_members" where "project_members"."company_id" = "projects"."company_id" and "project_members"."project_id" = "projects"."id" and "project_members"."user_id" = '01a22f69-8bd2-7007-b0eb-b86003b27501') or exists (select * from "group_members" as "gm" inner join "project_groups" as "pg" on "pg"."company_id" = "gm"."company_id" and "pg"."group_id" = "gm"."group_id" inner join "groups" as "g" on "g"."company_id" = "gm"."company_id" and "g"."id" = "gm"."group_id" inner join "company_user" as "cu" on "cu"."company_id" = "gm"."company_id" and "cu"."user_id" = "gm"."user_id" where "gm"."company_id" = "projects"."company_id" and "pg"."project_id" = "projects"."id" and "gm"."user_id" = '01a22f69-8bd2-7007-b0eb-b86003b27501' and "g"."deleted_at" is null and "cu"."status" = 'active' and "cu"."role" in ('owner', 'admin', 'member'))) and "projects"."company_id" = '01a22f69-8bce-73f9-ac21-4c5a87d78c83')) and "tasks"."assignee_id" = '01a22f69-8bd2-7007-b0eb-b86003b27501' and "tasks"."status" != 'done' and "tasks"."company_id" = '01a22f69-8bce-73f9-ac21-4c5a87d78c83' and "tasks"."deleted_at" is null
+
+Aggregate  (cost=16607.66..16607.67 rows=1 width=16) (actual rows=1 loops=1)
+  ->  Index Scan using tasks_company_id_assignee_id_status_due_on_index on tasks  (cost=16443.97..16607.29 rows=50 width=4) (actual rows=47 loops=1)
+        Index Cond: ((company_id = '01a22f69-8bce-73f9-ac21-4c5a87d78c83'::uuid) AND (assignee_id = '01a22f69-8bd2-7007-b0eb-b86003b27501'::uuid))
+        Filter: ((deleted_at IS NULL) AND ((project_id IS NULL) OR (hashed SubPlan 5)) AND ((status)::text <> 'done'::text))
+        Rows Removed by Filter: 53
+        SubPlan 5
+          ->  Seq Scan on projects  (cost=0.00..16442.75 rows=375 width=16) (actual rows=5 loops=1)
+                Filter: ((company_id = '01a22f69-8bce-73f9-ac21-4c5a87d78c83'::uuid) AND ((hashed SubPlan 2) OR (hashed SubPlan 4)))
+                Rows Removed by Filter: 495
+                SubPlan 2
+                  ->  Seq Scan on project_members  (cost=0.00..1.06 rows=5 width=32) (actual rows=5 loops=1)
+                        Filter: (user_id = '01a22f69-8bd2-7007-b0eb-b86003b27501'::uuid)
+                SubPlan 4
+                  ->  Nested Loop  (cost=0.70..17.25 rows=1 width=32) (actual rows=0 loops=1)
+                        ->  Nested Loop  (cost=0.43..16.85 rows=1 width=80) (actual rows=0 loops=1)
+                              ->  Nested Loop  (cost=0.28..16.32 rows=2 width=80) (actual rows=0 loops=1)
+                                    ->  Index Scan using groups_company_name_live_unique on groups g  (cost=0.12..8.14 rows=1 width=32) (actual rows=0 loops=1)
+                                    ->  Index Only Scan using project_groups_company_id_group_id_project_id_index on project_groups pg  (cost=0.15..8.17 rows=1 width=48) (never executed)
+                                          Index Cond: ((company_id = g.company_id) AND (group_id = g.id))
+                                          Heap Fetches: 0
+                              ->  Index Only Scan using group_members_company_id_user_id_group_id_index on group_members gm  (cost=0.15..0.24 rows=1 width=48) (never executed)
+                                    Index Cond: ((company_id = pg.company_id) AND (user_id = '01a22f69-8bd2-7007-b0eb-b86003b27501'::uuid) AND (group_id = pg.group_id))
+                                    Heap Fetches: 0
+                        ->  Index Scan using company_user_company_id_user_id_unique on company_user cu  (cost=0.27..0.34 rows=1 width=32) (never executed)
+                              Index Cond: ((company_id = pg.company_id) AND (user_id = '01a22f69-8bd2-7007-b0eb-b86003b27501'::uuid))
+                              Filter: (((status)::text = 'active'::text) AND ((role)::text = ANY ('{owner,admin,member}'::text[])))
+
+-- home
+select * from "tasks" where ("tasks"."project_id" is null or "tasks"."project_id" in (select "projects"."id" from "projects" where (exists (select * from "project_members" where "project_members"."company_id" = "projects"."company_id" and "project_members"."project_id" = "projects"."id" and "project_members"."user_id" = '01a22f69-8bd2-7007-b0eb-b86003b27501') or exists (select * from "group_members" as "gm" inner join "project_groups" as "pg" on "pg"."company_id" = "gm"."company_id" and "pg"."group_id" = "gm"."group_id" inner join "groups" as "g" on "g"."company_id" = "gm"."company_id" and "g"."id" = "gm"."group_id" inner join "company_user" as "cu" on "cu"."company_id" = "gm"."company_id" and "cu"."user_id" = "gm"."user_id" where "gm"."company_id" = "projects"."company_id" and "pg"."project_id" = "projects"."id" and "gm"."user_id" = '01a22f69-8bd2-7007-b0eb-b86003b27501' and "g"."deleted_at" is null and "cu"."status" = 'active' and "cu"."role" in ('owner', 'admin', 'member'))) and "projects"."company_id" = '01a22f69-8bce-73f9-ac21-4c5a87d78c83')) and "tasks"."assignee_id" = '01a22f69-8bd2-7007-b0eb-b86003b27501' and "tasks"."status" != 'done' and "tasks"."due_on" is not null and "tasks"."due_on" <= '2026-12-08' and "tasks"."company_id" = '01a22f69-8bce-73f9-ac21-4c5a87d78c83' and "tasks"."deleted_at" is null order by tasks.due_on asc nulls last limit 8
+
+Limit  (cost=16566.04..16566.06 rows=8 width=176) (actual rows=8 loops=1)
+  ->  Sort  (cost=16566.04..16566.12 rows=35 width=176) (actual rows=8 loops=1)
+        Sort Key: tasks.due_on
+        Sort Method: top-N heapsort  Memory: 26kB
+        ->  Index Scan using tasks_company_id_assignee_id_status_due_on_index on tasks  (cost=16443.97..16565.34 rows=35 width=176) (actual rows=47 loops=1)
+              Index Cond: ((company_id = '01a22f69-8bce-73f9-ac21-4c5a87d78c83'::uuid) AND (assignee_id = '01a22f69-8bd2-7007-b0eb-b86003b27501'::uuid) AND (due_on IS NOT NULL) AND (due_on <= '2026-12-08'::date))
+              Filter: ((deleted_at IS NULL) AND ((project_id IS NULL) OR (hashed SubPlan 5)) AND ((status)::text <> 'done'::text))
+              Rows Removed by Filter: 53
+              SubPlan 5
+                ->  Seq Scan on projects  (cost=0.00..16442.75 rows=375 width=16) (actual rows=5 loops=1)
+                      Filter: ((company_id = '01a22f69-8bce-73f9-ac21-4c5a87d78c83'::uuid) AND ((hashed SubPlan 2) OR (hashed SubPlan 4)))
+                      Rows Removed by Filter: 495
+                      SubPlan 2
+                        ->  Seq Scan on project_members  (cost=0.00..1.06 rows=5 width=32) (actual rows=5 loops=1)
+                              Filter: (user_id = '01a22f69-8bd2-7007-b0eb-b86003b27501'::uuid)
+                      SubPlan 4
+                        ->  Nested Loop  (cost=0.70..17.25 rows=1 width=32) (actual rows=0 loops=1)
+                              ->  Nested Loop  (cost=0.43..16.85 rows=1 width=80) (actual rows=0 loops=1)
+                                    ->  Nested Loop  (cost=0.28..16.32 rows=2 width=80) (actual rows=0 loops=1)
+                                          ->  Index Scan using groups_company_name_live_unique on groups g  (cost=0.12..8.14 rows=1 width=32) (actual rows=0 loops=1)
+                                          ->  Index Only Scan using project_groups_company_id_group_id_project_id_index on project_groups pg  (cost=0.15..8.17 rows=1 width=48) (never executed)
+                                                Index Cond: ((company_id = g.company_id) AND (group_id = g.id))
+                                                Heap Fetches: 0
+                                    ->  Index Only Scan using group_members_company_id_user_id_group_id_index on group_members gm  (cost=0.15..0.24 rows=1 width=48) (never executed)
+                                          Index Cond: ((company_id = pg.company_id) AND (user_id = '01a22f69-8bd2-7007-b0eb-b86003b27501'::uuid) AND (group_id = pg.group_id))
+                                          Heap Fetches: 0
+                              ->  Index Scan using company_user_company_id_user_id_unique on company_user cu  (cost=0.27..0.34 rows=1 width=32) (never executed)
+                                    Index Cond: ((company_id = pg.company_id) AND (user_id = '01a22f69-8bd2-7007-b0eb-b86003b27501'::uuid))
+                                    Filter: (((status)::text = 'active'::text) AND ((role)::text = ANY ('{owner,admin,member}'::text[])))
+
+   PASS  Tests\Feature\Tasks\TaskQueryPlanTest
+  ✓ K6: the badge and Home's block read tasks through the company-led a… 1.83s  
+
+  Tests:    1 passed (5 assertions)
+  Duration: 1.86s
+

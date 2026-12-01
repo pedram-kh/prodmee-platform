@@ -25,6 +25,21 @@ Fields nobody checked are written `not read`.
 
 ---
 
+### staging — 2026-12-01 — PENDING (CH-010 Part A, tasks)
+1. Status: PENDING
+2. Range: `0dc4fb2` → (Part A's close on `main`)
+3. Changes carried: CH-010 Part A (tasks; the time zone)
+4. Migrations: `2026_12_01_100001_create_tasks_table`, `…100002_create_task_comments_table`,
+   `…100003_add_time_zone_to_users` (structure only, additive; no row written)
+5. Pre-deploy reads: not read
+6. Snapshot: not read
+7. Infra: the scheduler gains `tasks:due-tomorrow` (hourly); no new service, secret or setting
+8. Commands: none (never the seed on staging)
+9. Post-deploy verification: the deploy's smoke checks
+10. Flags changed: none
+11. Operator: Claude Code, on Pedram's "go" (the CH-010 clearance prompt)
+12. Anything unexpected: not read
+
 ### staging — 2026-11-30 — DEPLOYED (CH-008 groups, CH-009 production type)
 1. Status: DEPLOYED
 2. Range: `4b97d59` → `e1c4451` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46496479781
