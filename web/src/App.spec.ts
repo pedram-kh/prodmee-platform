@@ -27,6 +27,7 @@ describe('App', () => {
       accountName: 'Ana',
       locale: 'es',
       platformRole: 'none',
+      timeZone: null,
     }
     await flushPromises()
 

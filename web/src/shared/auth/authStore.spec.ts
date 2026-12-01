@@ -21,6 +21,7 @@ const user = {
   accountName: 'Ana',
   locale: 'en' as const,
   platformRole: 'none' as const,
+  timeZone: null,
 }
 
 function reply<T>(status: number, data: unknown): T {

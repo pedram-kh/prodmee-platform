@@ -80,3 +80,25 @@ describe('activityText: a project person row (P2-02 walk F3)', () => {
     }
   })
 })
+
+describe('activityText: a task row (CH-010)', () => {
+  it('names a status move by the task statuses, in English and Spanish', () => {
+    const row = {
+      id: 'a1',
+      event: 'task.status_changed',
+      createdAt: '2026-12-01T10:00:00Z',
+      actor: { id: 'u1', name: 'Olga' },
+      subject: { type: 'task', id: 't1', label: 'Send the deck' },
+      person: null,
+      properties: { from: 'todo', to: 'in_progress' },
+    } as never
+    const en = createAppI18n('en').global.t
+    const es = createAppI18n('es').global.t
+    expect(activityText(row, en as never)).toBe(
+      'Olga moved the task Send the deck from To do to In progress',
+    )
+    expect(activityText(row, es as never)).toBe(
+      'Olga movió la tarea Send the deck de Por hacer a En curso',
+    )
+  })
+})

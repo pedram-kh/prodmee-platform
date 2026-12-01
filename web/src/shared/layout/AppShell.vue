@@ -14,6 +14,9 @@ import { useProfileStore } from '@/shared/profile/profileStore'
 import SicalaLauncher from '@/shared/sicala/SicalaLauncher.vue'
 import SicalaPanel from '@/shared/sicala/SicalaPanel.vue'
 import { useSicalaStore } from '@/shared/sicala/sicalaStore'
+import { useTaskCountsStore } from '@/doors/tasks/taskCountsStore'
+import { useAuthStore } from '@/shared/auth/authStore'
+import { browserTimeZone } from '@/shared/profile/timeZone'
 import SidebarContent from './SidebarContent.vue'
 import { useIsPhone } from './useIsPhone'
 
@@ -31,6 +34,26 @@ const company = useCompanyStore()
 const profile = useProfileStore()
 const notifications = useNotificationsStore()
 const sicala = useSicalaStore()
+const taskCounts = useTaskCountsStore()
+// CH-010 P3 = A: the person's time zone is filled from the browser the first time it is empty (once
+// per load; a failure leaves it empty, and UTC is used, as My profile says).
+const auth = useAuthStore()
+let zoneFilled = false
+watch(
+  () => auth.user,
+  (user) => {
+    if (zoneFilled || !user || user.timeZone) return
+    const zone = browserTimeZone()
+    if (!zone) return
+    zoneFilled = true
+    void auth.updateMe({ timeZone: zone }).catch(() => undefined)
+  },
+  { immediate: true },
+)
+// CH-010 K6: the Tasks badge refreshes on the notifications poll (no timer of its own), for the
+// company's own owners, admins and members only (externals have no tasks, T7).
+const tasksShown = () => company.active !== null && company.active.role !== 'external'
+let stopTaskPoll: (() => void) | null = null
 const isPhone = useIsPhone()
 const drawerOpen = ref(false)
 const main = ref<HTMLElement | null>(null)
@@ -50,6 +73,8 @@ watch(
   () => {
     sicala.reset()
     void sicala.loadStatus()
+    taskCounts.reset()
+    if (tasksShown()) void taskCounts.refresh()
   },
 )
 
@@ -60,9 +85,15 @@ onMounted(() => {
   void profile.load()
   // The unread count, polled while the tab is visible (P1-05, P8 = A).
   notifications.start()
+  stopTaskPoll = notifications.onPoll(() => {
+    if (tasksShown()) void taskCounts.refresh()
+  })
 })
 
-onUnmounted(() => notifications.stop())
+onUnmounted(() => {
+  stopTaskPoll?.()
+  notifications.stop()
+})
 
 function skipToContent(): void {
   main.value?.focus()

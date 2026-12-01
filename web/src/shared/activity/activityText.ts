@@ -111,6 +111,13 @@ export const COMPANY_EVENTS = [
   'greenlight.note_deleted',
   'greenlight.committee_added',
   'greenlight.committee_removed',
+  // CH-010: tasks.
+  'task.created',
+  'task.updated',
+  'task.status_changed',
+  'task.reassigned',
+  'task.deleted',
+  'task.comment_deleted',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
@@ -120,6 +127,8 @@ export function activityText(e: ActivityEntryResource, t: T): string {
   const stageMove = e.event === 'project.stage_changed'
   // P2-04: a pitch's status move.
   const pitchMove = e.event === 'pitch.status_changed'
+  // CH-010: a task's status move.
+  const taskMove = e.event === 'task.status_changed'
   const role = (code: unknown) =>
     typeof code !== 'string'
       ? ''
@@ -127,7 +136,9 @@ export function activityText(e: ActivityEntryResource, t: T): string {
         ? t(`slate.stage.${code}`)
         : pitchMove
           ? t(`sales.status.${code}`)
-          : t(`roles.${code}`)
+          : taskMove
+            ? t(`tasks.status.${code}`)
+            : t(`roles.${code}`)
   const fields = Array.isArray(p['fields'])
     ? (p['fields'] as string[]).map((f) => t(`activity.fields.${f}`)).join(', ')
     : ''

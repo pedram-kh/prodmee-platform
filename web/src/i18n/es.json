@@ -58,7 +58,12 @@
     "statusLink": "Estado del sistema",
     "membersLink": "Miembros",
     "title": "Inicio",
-    "chooseCompany": "Elige una empresa en la barra lateral para empezar."
+    "chooseCompany": "Elige una empresa en la barra lateral para empezar.",
+    "dueThisWeek": {
+      "title": "Vence esta semana",
+      "seeAll": "Ver todas",
+      "empty": "No tienes nada que venza en los próximos siete días."
+    }
   },
   "roles": {
     "owner": "Propietario",
@@ -159,7 +164,8 @@
     "projectArchived": "Este proyecto está archivado. Restáuralo primero.",
     "optionInUse": "Hay proyectos que usan esta opción, así que no se puede eliminar. Ocúltala en su lugar.",
     "buyer_has_pitches": "Este comprador tiene pitches. Muévelos o elimínalos primero.",
-    "buyer_exists": "Ya existe un comprador con este nombre."
+    "buyer_exists": "Ya existe un comprador con este nombre.",
+    "task_status_conflict": "Alguien movió esta tarea mientras tanto. Ahora está donde la dejó."
   },
   "ui": {
     "close": "Cerrar",
@@ -191,7 +197,9 @@
       "projects": "Proyectos",
       "sales": "Ventas",
       "greenlight": "Luz verde",
-      "slate": "Slate"
+      "slate": "Slate",
+      "tasks": "Tareas",
+      "tasksOpen": "{count} tarea abierta | {count} tareas abiertas"
     },
     "doors": {
       "label": "Puertas",
@@ -287,7 +295,15 @@
     "creditsCount": "{n} crédito | {n} créditos",
     "view": "Ver perfil",
     "notFound": "Este perfil no está disponible.",
-    "cardLabel": "Perfil de {name}"
+    "cardLabel": "Perfil de {name}",
+    "timeZone": {
+      "title": "Zona horaria",
+      "label": "Tu zona horaria",
+      "hint": "Se usa para los vencimientos, los avisos de \"vence mañana\" (enviados a las 08:00 de tu hora) y las horas del calendario.",
+      "none": "Sin definir (UTC)",
+      "saved": "Zona horaria guardada",
+      "utcFallback": "Aún no tienes zona horaria, así que se usa UTC para tus vencimientos y avisos. Elige la tuya arriba."
+    }
   },
   "photo": {
     "upload": "Subir foto",
@@ -360,7 +376,11 @@
       "greenlight_needs_development": "{actor} marcó que un proyecto de la luz verde de {company} necesita desarrollo",
       "greenlight_approver_named": "{actor} te nombró aprobador de luz verde en {company}",
       "greenlight_committee_added": "{actor} te añadió al comité de luz verde de {company}",
-      "added_to_group": "{actor} te añadió a un grupo en {company}"
+      "added_to_group": "{actor} te añadió a un grupo en {company}",
+      "task_assigned": "{actor} te asignó una tarea en {company}",
+      "task_due_tomorrow": "Una tarea tuya en {company} vence mañana",
+      "task_commented": "{actor} comentó una tarea en {company}",
+      "task_assignee_lost_access": "Una tarea que creaste en {company} está asignada a alguien que ya no tiene acceso"
     },
     "unreadLabel": "Notificaciones sin leer:"
   },
@@ -394,7 +414,11 @@
       "greenlight_needs_development": "Un proyecto de luz verde necesita desarrollo",
       "greenlight_approver_named": "Alguien me nombra aprobador de luz verde",
       "greenlight_committee_added": "Alguien me pone en el comité de luz verde",
-      "added_to_group": "Alguien te pone en un grupo"
+      "added_to_group": "Alguien te pone en un grupo",
+      "task_assigned": "Alguien te asigna una tarea",
+      "task_due_tomorrow": "Una tarea tuya vence mañana",
+      "task_commented": "Alguien comenta tu tarea",
+      "task_assignee_lost_access": "El responsable de tu tarea pierde el acceso"
     }
   },
   "activity": {
@@ -433,7 +457,11 @@
       "participants": "reparto y talento",
       "packaging": "empaquetado",
       "notes": "notas internas",
-      "production_type": "tipo de producción"
+      "production_type": "tipo de producción",
+      "description": "descripción",
+      "due_on": "vencimiento",
+      "priority": "prioridad",
+      "project": "proyecto"
     },
     "logo": {
       "set": "puso un logo nuevo",
@@ -569,6 +597,14 @@
         "removed": "{actor} eliminó el grupo {subject}",
         "member_added": "{actor} añadió a {person} a {subject}",
         "member_removed": "{actor} quitó a {person} de {subject}"
+      },
+      "task": {
+        "created": "{actor} creó la tarea {subject}",
+        "updated": "{actor} cambió la tarea {subject} ({fields})",
+        "status_changed": "{actor} movió la tarea {subject} de {from} a {to}",
+        "reassigned": "{actor} asignó la tarea {subject} a {person}",
+        "deleted": "{actor} eliminó la tarea {subject}",
+        "comment_deleted": "{actor} eliminó un comentario de la tarea {subject}"
       }
     },
     "eventNames": {
@@ -701,6 +737,14 @@
         "removed": "Grupo eliminado",
         "member_added": "Persona añadida a un grupo",
         "member_removed": "Persona quitada de un grupo"
+      },
+      "task": {
+        "created": "Tarea creada",
+        "updated": "Tarea cambiada",
+        "status_changed": "Tarea movida",
+        "reassigned": "Tarea reasignada",
+        "deleted": "Tarea eliminada",
+        "comment_deleted": "Comentario de tarea eliminado"
       }
     },
     "tools": {
@@ -743,7 +787,13 @@
       "mark_greenlight_needs_development": "marcar que necesita desarrollo",
       "reopen_greenlight": "reabrir la votación del comité",
       "reconsider_greenlight": "reconsiderar",
-      "add_greenlight_note": "añadir una nota de luz verde"
+      "add_greenlight_note": "añadir una nota de luz verde",
+      "search_tasks": "buscó en las tareas",
+      "create_task": "crear una tarea",
+      "complete_task": "completar una tarea",
+      "delete_task": "eliminar una tarea",
+      "list_events": "consultó el calendario",
+      "create_event": "crear un evento"
     },
     "reasons": {
       "person": "rechazado",
@@ -2601,5 +2651,121 @@
     "addPersonTo": "Añadir una persona a {group}",
     "personAdded": "Añadida al grupo",
     "removePerson": "Quitar a {name} de {group}"
+  },
+  "tasks": {
+    "title": "Tareas",
+    "loadFailed": "No se pudieron cargar las tareas. Inténtalo de nuevo.",
+    "views": {
+      "label": "Vistas de tareas",
+      "board": "Tablero",
+      "list": "Lista"
+    },
+    "status": {
+      "todo": "Por hacer",
+      "in_progress": "En curso",
+      "review": "En revisión",
+      "done": "Hecha"
+    },
+    "priority": {
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Baja"
+    },
+    "filters": {
+      "person": "Persona",
+      "me": "Yo",
+      "everyone": "Todos",
+      "project": "Proyecto",
+      "anyProject": "Cualquier proyecto",
+      "group": "Grupo",
+      "anyGroup": "Cualquier grupo",
+      "overdue": "Solo vencidas"
+    },
+    "tiles": {
+      "open": "Abiertas",
+      "overdue": "Vencidas",
+      "doneWeek": "Hechas esta semana"
+    },
+    "board": {
+      "region": "Tablero de tareas",
+      "strip": "Ir a una columna",
+      "emptyColumn": "Sin tareas",
+      "hint": {
+        "idle": "Espacio para tomarla",
+        "picked": "← → para elegir columna, Espacio para soltar, Escape para cancelar"
+      },
+      "a11y": {
+        "instructions": "Para mover una tarea con el teclado, enfócala y pulsa Espacio, elige una columna con las flechas izquierda y derecha y pulsa Espacio o Intro para soltarla. Escape cancela.",
+        "pickedUp": "{title} tomada, en {status}.",
+        "over": "Sobre {status}.",
+        "cancelled": "{title}: movimiento cancelado."
+      }
+    },
+    "quickAdd": {
+      "label": "Añadir una tarea a {status}",
+      "placeholder": "+ Añadir una tarea"
+    },
+    "card": {
+      "comments": "Comentarios: {n}",
+      "menu": "Acciones de {title}",
+      "moveHeading": "Mover a",
+      "moveTo": "Mover a {status}",
+      "noAccess": "Ya no tiene acceso",
+      "unassigned": "Sin asignar"
+    },
+    "due": {
+      "today": "Vence hoy",
+      "tomorrow": "Vence mañana",
+      "inDays": "Vence en {n} días",
+      "on": "Vence el {date}",
+      "overdue": "Vencida hace {n} d"
+    },
+    "list": {
+      "caption": "Tareas",
+      "task": "Tarea",
+      "assignee": "Responsable",
+      "project": "Proyecto",
+      "due": "Vence",
+      "priority": "Prioridad",
+      "status": "Estado",
+      "empty": "Ninguna tarea coincide con estos filtros.",
+      "emptyMine": "No tienes nada pendiente. Añade una tarea en una columna o pídeselo a Sícala."
+    },
+    "detail": {
+      "title": "Tarea",
+      "titleLabel": "Título",
+      "description": "Descripción",
+      "assignee": "Responsable",
+      "unassigned": "Sin asignar",
+      "project": "Proyecto",
+      "noProject": "Sin proyecto",
+      "archivedProject": "Proyecto archivado",
+      "due": "Fecha de vencimiento",
+      "priority": "Prioridad",
+      "status": "Estado",
+      "save": "Guardar",
+      "saved": "Tarea guardada",
+      "delete": "Eliminar tarea",
+      "deleteTitle": "¿Eliminar esta tarea?",
+      "deleteConfirm": "Se eliminarán \"{title}\" y sus comentarios.",
+      "deleted": "Tarea eliminada",
+      "deletedUser": "Usuario eliminado",
+      "noAccess": "{name} ya no tiene acceso al proyecto de esta tarea.",
+      "comments": "Comentarios",
+      "commentLabel": "Añadir un comentario",
+      "commentPlaceholder": "Escribe un comentario…",
+      "post": "Publicar",
+      "deleteComment": "Eliminar comentario"
+    },
+    "project": {
+      "add": "Añadir",
+      "addLabel": "Añadir una tarea a este proyecto",
+      "addPlaceholder": "Añade una tarea a este proyecto (asignada a ti)",
+      "empty": "Este proyecto aún no tiene tareas."
+    },
+    "toast": {
+      "added": "Tarea añadida",
+      "moved": "{title} movida a {status}"
+    }
   }
 }

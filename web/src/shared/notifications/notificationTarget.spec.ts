@@ -13,6 +13,7 @@ vi.mock('@/api/generated/prodmee', async (original) => ({
   ...(await original<typeof import('@/api/generated/prodmee')>()),
   v1GreenlightShow: vi.fn(),
   v1ProjectsShow: vi.fn(),
+  v1TasksShow: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
@@ -88,5 +89,35 @@ describe('greenlight notification targets', () => {
     expect(await notificationTarget(note('greenlight_committee_added', {}))).toBe('/greenlight')
     expect(api.v1GreenlightShow).not.toHaveBeenCalled()
     expect(useCompanyStore().activeId).toBe(ACME)
+  })
+})
+
+// CH-010: a task notice opens the task on the Tasks page of the notification's company, when the
+// person still sees it (asked there first); otherwise the notifications page.
+describe('task notification targets', () => {
+  const types = [
+    'task_assigned',
+    'task_due_tomorrow',
+    'task_commented',
+    'task_assignee_lost_access',
+  ]
+
+  it("lead to the task, asked in the notification's company, which becomes active", async () => {
+    for (const type of types) {
+      expect(leadsSomewhere(note(type, { task: 't1' }))).toBe(true)
+    }
+    vi.mocked(api.v1TasksShow).mockResolvedValue(reply(200, { data: { id: 't1' } }))
+    expect(await notificationTarget(note('task_assigned', { task: 't1' }))).toBe('/tasks?task=t1')
+    expect(api.v1TasksShow).toHaveBeenCalledWith('t1', { headers: { 'X-Company': ACME } })
+    expect(useCompanyStore().activeId).toBe(ACME)
+  })
+
+  it('lead to the notifications page when the task is gone or out of sight, keeping the company', async () => {
+    vi.mocked(api.v1TasksShow).mockResolvedValue(reply(404, {}))
+    expect(await notificationTarget(note('task_due_tomorrow', { task: 't1' }))).toBe(
+      '/notifications',
+    )
+    expect(await notificationTarget(note('task_commented', {}))).toBe('/notifications')
+    expect(useCompanyStore().activeId).toBe(BETA)
   })
 })

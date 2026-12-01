@@ -36,6 +36,13 @@ export const STATUS = {
     declined: e('danger', 'partners.status.declined'),
     removed: e('neutral', 'partners.status.removed'),
   },
+  // CH-010 T2: a task's four fixed statuses.
+  task: {
+    todo: e('neutral', 'tasks.status.todo'),
+    in_progress: e('info', 'tasks.status.in_progress'),
+    review: e('warning', 'tasks.status.review'),
+    done: e('success', 'tasks.status.done'),
+  },
   member: {
     invited: e('warning', 'admin.userStatus.invited'),
     active: e('success', 'members.status.active'),

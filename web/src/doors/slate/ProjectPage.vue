@@ -26,6 +26,7 @@ import {
 } from '@/shared/design-system'
 import ProjectGreenlightButton from '@/doors/greenlight/ProjectGreenlightButton.vue'
 import { pipelineOf, type PipelineAnswer } from '@/doors/greenlight/types'
+import ProjectTasks from '@/doors/tasks/ProjectTasks.vue'
 import ProjectBudget from './ProjectBudget.vue'
 import ProjectChecklist from './ProjectChecklist.vue'
 import ProjectComments from './ProjectComments.vue'
@@ -111,6 +112,7 @@ type TabKey =
   | 'post'
   | 'delivery'
   | 'distribution'
+  | 'tasks'
 /*
  * CH-007 F6 (Pedram 2026-11-30): Greenlight is no longer a tab. Its button sits in the header tools
  * (ProjectGreenlightButton) for the project's own company only (an internal audience, never a
@@ -125,6 +127,9 @@ async function loadGreenlight(): Promise<void> {
   const response = await v1GreenlightShow(id.value)
   greenlight.value = response.status === 200 ? pipelineOf(response.data) : null
 }
+const showTasks = computed(
+  () => internal.value && !project.value?.sharedBy && company.active?.role !== 'external',
+)
 const showGreenlight = computed(() => internal.value && !project.value?.sharedBy)
 const tabs = computed<Tab[]>(() => {
   const p = project.value
@@ -144,6 +149,8 @@ const tabs = computed<Tab[]>(() => {
   }
   if (p.can.manageDistribution)
     list.push({ value: 'distribution', label: t('slate.project.tabs.distribution') })
+  // CH-010: Tasks, at the end, for the project's own company's owners, admins and members (T7).
+  if (showTasks.value) list.push({ value: 'tasks', label: t('tasks.title') })
   return list
 })
 const tab = computed<string>({
@@ -449,6 +456,11 @@ async function restore(): Promise<void> {
         <template #distribution>
           <ProjectTabPanel v-if="has('distribution')" :signal="refresh.distribution ?? 0">
             <ProjectDistribution :key="`distribution-${project.id}`" :project="project" />
+          </ProjectTabPanel>
+        </template>
+        <template #tasks>
+          <ProjectTabPanel v-if="has('tasks')" :signal="refresh.tasks ?? 0">
+            <ProjectTasks :key="`tasks-${project.id}`" :project="project" />
           </ProjectTabPanel>
         </template>
       </PmTabs>

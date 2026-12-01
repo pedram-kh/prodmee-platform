@@ -58,7 +58,12 @@
     "statusLink": "System status",
     "membersLink": "Members",
     "title": "Home",
-    "chooseCompany": "Choose a company in the sidebar to start."
+    "chooseCompany": "Choose a company in the sidebar to start.",
+    "dueThisWeek": {
+      "title": "Due this week",
+      "seeAll": "See all",
+      "empty": "Nothing of yours is due in the next seven days."
+    }
   },
   "roles": {
     "owner": "Owner",
@@ -159,7 +164,8 @@
     "projectArchived": "This project is archived. Restore it first.",
     "optionInUse": "Projects use this option, so it cannot be deleted. Hide it instead.",
     "buyer_has_pitches": "This buyer has pitches. Move or delete them first.",
-    "buyer_exists": "A buyer with this name already exists."
+    "buyer_exists": "A buyer with this name already exists.",
+    "task_status_conflict": "Someone moved this task meanwhile. It is now where they put it."
   },
   "ui": {
     "close": "Close",
@@ -191,7 +197,9 @@
       "projects": "Projects",
       "sales": "Sales",
       "greenlight": "Greenlight",
-      "slate": "Slate"
+      "slate": "Slate",
+      "tasks": "Tasks",
+      "tasksOpen": "{count} open task | {count} open tasks"
     },
     "doors": {
       "label": "Doors",
@@ -287,7 +295,15 @@
     "creditsCount": "{n} credit | {n} credits",
     "view": "View profile",
     "notFound": "This profile is not available.",
-    "cardLabel": "Profile of {name}"
+    "cardLabel": "Profile of {name}",
+    "timeZone": {
+      "title": "Time zone",
+      "label": "Your time zone",
+      "hint": "Used for due dates, \"due tomorrow\" notices (sent at 08:00 your time) and calendar times.",
+      "none": "Not set (UTC)",
+      "saved": "Time zone saved",
+      "utcFallback": "You have no time zone yet, so UTC is used for your due dates and notices. Choose yours above."
+    }
   },
   "photo": {
     "upload": "Upload photo",
@@ -360,7 +376,11 @@
       "greenlight_needs_development": "{actor} marked a project in {company}'s greenlight as needing development",
       "greenlight_approver_named": "{actor} named you a greenlight approver in {company}",
       "greenlight_committee_added": "{actor} added you to {company}'s greenlight committee",
-      "added_to_group": "{actor} added you to a group in {company}"
+      "added_to_group": "{actor} added you to a group in {company}",
+      "task_assigned": "{actor} gave you a task in {company}",
+      "task_due_tomorrow": "A task of yours in {company} is due tomorrow",
+      "task_commented": "{actor} commented on a task in {company}",
+      "task_assignee_lost_access": "A task you created in {company} is assigned to someone who no longer has access"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -394,7 +414,11 @@
       "greenlight_needs_development": "A greenlight project needs development",
       "greenlight_approver_named": "Someone names me a greenlight approver",
       "greenlight_committee_added": "Someone puts me on the greenlight committee",
-      "added_to_group": "Someone puts you in a group"
+      "added_to_group": "Someone puts you in a group",
+      "task_assigned": "Someone gives you a task",
+      "task_due_tomorrow": "A task of yours is due tomorrow",
+      "task_commented": "Someone comments on your task",
+      "task_assignee_lost_access": "The assignee of your task loses access"
     }
   },
   "activity": {
@@ -433,7 +457,11 @@
       "participants": "cast & talent",
       "packaging": "packaging",
       "notes": "internal notes",
-      "production_type": "production type"
+      "production_type": "production type",
+      "description": "description",
+      "due_on": "due date",
+      "priority": "priority",
+      "project": "project"
     },
     "logo": {
       "set": "set a new logo",
@@ -569,6 +597,14 @@
         "removed": "{actor} removed the group {subject}",
         "member_added": "{actor} added {person} to {subject}",
         "member_removed": "{actor} took {person} out of {subject}"
+      },
+      "task": {
+        "created": "{actor} created the task {subject}",
+        "updated": "{actor} changed the task {subject} ({fields})",
+        "status_changed": "{actor} moved the task {subject} from {from} to {to}",
+        "reassigned": "{actor} assigned the task {subject} to {person}",
+        "deleted": "{actor} deleted the task {subject}",
+        "comment_deleted": "{actor} deleted a comment on the task {subject}"
       }
     },
     "eventNames": {
@@ -701,6 +737,14 @@
         "removed": "Group removed",
         "member_added": "Person added to a group",
         "member_removed": "Person taken out of a group"
+      },
+      "task": {
+        "created": "Task created",
+        "updated": "Task changed",
+        "status_changed": "Task moved",
+        "reassigned": "Task reassigned",
+        "deleted": "Task deleted",
+        "comment_deleted": "Task comment deleted"
       }
     },
     "tools": {
@@ -743,7 +787,13 @@
       "mark_greenlight_needs_development": "mark as needing development",
       "reopen_greenlight": "reopen the committee vote",
       "reconsider_greenlight": "reconsider",
-      "add_greenlight_note": "add a greenlight note"
+      "add_greenlight_note": "add a greenlight note",
+      "search_tasks": "searched the tasks",
+      "create_task": "create a task",
+      "complete_task": "complete a task",
+      "delete_task": "delete a task",
+      "list_events": "looked at the calendar",
+      "create_event": "create an event"
     },
     "reasons": {
       "person": "rejected",
@@ -2601,5 +2651,121 @@
     "addPersonTo": "Add a person to {group}",
     "personAdded": "Added to the group",
     "removePerson": "Take {name} out of {group}"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "loadFailed": "The tasks could not be loaded. Please try again.",
+    "views": {
+      "label": "Tasks views",
+      "board": "Board",
+      "list": "List"
+    },
+    "status": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "review": "Review",
+      "done": "Done"
+    },
+    "priority": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "filters": {
+      "person": "Person",
+      "me": "Me",
+      "everyone": "Everyone",
+      "project": "Project",
+      "anyProject": "Any project",
+      "group": "Group",
+      "anyGroup": "Any group",
+      "overdue": "Overdue only"
+    },
+    "tiles": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "doneWeek": "Done this week"
+    },
+    "board": {
+      "region": "Tasks board",
+      "strip": "Jump to a column",
+      "emptyColumn": "No tasks",
+      "hint": {
+        "idle": "Space to pick up",
+        "picked": "← → to choose a column, Space to drop, Escape to cancel"
+      },
+      "a11y": {
+        "instructions": "To move a task with the keyboard, focus it and press Space, choose a column with the left and right arrows, then press Space or Enter to drop it. Escape cancels.",
+        "pickedUp": "Picked up {title}, in {status}.",
+        "over": "Over {status}.",
+        "cancelled": "{title}: move cancelled."
+      }
+    },
+    "quickAdd": {
+      "label": "Add a task to {status}",
+      "placeholder": "+ Add a task"
+    },
+    "card": {
+      "comments": "Comments: {n}",
+      "menu": "Actions for {title}",
+      "moveHeading": "Move to",
+      "moveTo": "Move to {status}",
+      "noAccess": "No longer has access",
+      "unassigned": "Unassigned"
+    },
+    "due": {
+      "today": "Due today",
+      "tomorrow": "Due tomorrow",
+      "inDays": "Due in {n} days",
+      "on": "Due {date}",
+      "overdue": "Overdue by {n} d"
+    },
+    "list": {
+      "caption": "Tasks",
+      "task": "Task",
+      "assignee": "Assignee",
+      "project": "Project",
+      "due": "Due",
+      "priority": "Priority",
+      "status": "Status",
+      "empty": "No tasks match these filters.",
+      "emptyMine": "Nothing on your plate. Add a task in a column, or ask Sícala."
+    },
+    "detail": {
+      "title": "Task",
+      "titleLabel": "Title",
+      "description": "Description",
+      "assignee": "Assignee",
+      "unassigned": "Unassigned",
+      "project": "Project",
+      "noProject": "No project",
+      "archivedProject": "Archived project",
+      "due": "Due date",
+      "priority": "Priority",
+      "status": "Status",
+      "save": "Save",
+      "saved": "Task saved",
+      "delete": "Delete task",
+      "deleteTitle": "Delete this task?",
+      "deleteConfirm": "\"{title}\" and its comments will be deleted.",
+      "deleted": "Task deleted",
+      "deletedUser": "Deleted user",
+      "noAccess": "{name} no longer has access to this task's project.",
+      "comments": "Comments",
+      "commentLabel": "Add a comment",
+      "commentPlaceholder": "Write a comment…",
+      "post": "Post",
+      "deleteComment": "Delete comment"
+    },
+    "project": {
+      "add": "Add",
+      "addLabel": "Add a task to this project",
+      "addPlaceholder": "Add a task to this project (assigned to you)",
+      "empty": "No tasks on this project yet."
+    },
+    "toast": {
+      "added": "Task added",
+      "moved": "{title} moved to {status}"
+    }
   }
 }

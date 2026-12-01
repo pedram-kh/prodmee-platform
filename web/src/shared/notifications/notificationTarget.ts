@@ -1,6 +1,7 @@
 import {
   v1GreenlightShow,
   v1ProjectsShow,
+  v1TasksShow,
   type NotificationResource,
 } from '@/api/generated/prodmee'
 import { useCompanyStore } from '@/shared/company/companyStore'
@@ -24,6 +25,14 @@ export const GREENLIGHT_PROJECT_TYPES: readonly string[] = [
   'greenlight_approver_named',
 ]
 
+/** CH-010: task notifications (`data.task`), in the notification's company. */
+export const TASK_TYPES: readonly string[] = [
+  'task_assigned',
+  'task_due_tomorrow',
+  'task_commented',
+  'task_assignee_lost_access',
+]
+
 /** Whether opening this notification leads somewhere. */
 export function leadsSomewhere(n: NotificationResource): boolean {
   return (
@@ -31,7 +40,8 @@ export function leadsSomewhere(n: NotificationResource): boolean {
     n.type === 'added_to_group' ||
     COPRODUCTION_TYPES.includes(n.type) ||
     GREENLIGHT_PROJECT_TYPES.includes(n.type) ||
-    n.type === 'greenlight_committee_added'
+    n.type === 'greenlight_committee_added' ||
+    TASK_TYPES.includes(n.type)
   )
 }
 
@@ -85,6 +95,18 @@ export async function notificationTarget(n: NotificationResource): Promise<strin
       return '/notifications'
     if (company.activeId !== companyId) company.select(companyId)
     return typeof groupId === 'string' ? `/slate?group=${groupId}` : '/slate'
+  }
+  // CH-010: a task notice opens the task on the Tasks page, in the notification's company, when the
+  // person still sees it (asked with an explicit X-Company first); otherwise the notifications page.
+  if (TASK_TYPES.includes(n.type)) {
+    const companyId = n.company?.id
+    const taskId = n.data['task']
+    if (typeof companyId !== 'string' || typeof taskId !== 'string') return '/notifications'
+    const response = await v1TasksShow(taskId, { headers: { 'X-Company': companyId } })
+    if (response.status !== 200) return '/notifications'
+    const company = useCompanyStore()
+    if (company.activeId !== companyId) company.select(companyId)
+    return `/tasks?task=${taskId}`
   }
   if (GREENLIGHT_PROJECT_TYPES.includes(n.type) || n.type === 'greenlight_committee_added')
     return greenlightTarget(n)

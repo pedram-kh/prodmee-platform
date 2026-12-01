@@ -5,6 +5,7 @@ import {
   History,
   House,
   KanbanSquare,
+  ListChecks,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -17,6 +18,7 @@ import { useRoute } from 'vue-router'
 import { PmIcon } from '@/shared/design-system'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import { useTaskCountsStore } from '@/doors/tasks/taskCountsStore'
 import { useDoors } from './useDoors'
 
 /*
@@ -36,6 +38,9 @@ const showBoard = computed(() => showSlate.value && company.active?.role !== 'ex
 // external (who has no board, P2-01 P7 = A). A project's page and its edit page belong to it too
 // (walk F4); the routes are flat, so the router's own active class does not cover them.
 const route = useRoute()
+// CH-010 P7 = A: Tasks, after Slate, with my open tasks as a badge (refreshed on the notifications
+// poll by the shell, K6). The company's own owners, admins and members only (T7).
+const taskCounts = useTaskCountsStore()
 const slateHome = computed(() => (showBoard.value ? '/slate' : '/projects'))
 const inSlate = computed(() =>
   ['/slate', '/projects', '/greenlight'].some(
@@ -78,6 +83,24 @@ const showSettings = computed(
         >
           <PmIcon :icon="KanbanSquare" size="sm" />
           <span>{{ t('shell.nav.slate') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showBoard">
+        <RouterLink
+          to="/tasks"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-tasks"
+        >
+          <PmIcon :icon="ListChecks" size="sm" />
+          <span>{{ t('shell.nav.tasks') }}</span>
+          <span
+            v-if="taskCounts.open > 0"
+            class="nav__badge"
+            data-test="nav-tasks-badge"
+            :aria-label="t('shell.nav.tasksOpen', { count: taskCounts.open }, taskCounts.open)"
+            >{{ taskCounts.open > 99 ? '99+' : taskCounts.open }}</span
+          >
         </RouterLink>
       </li>
       <li v-if="showBoard">
@@ -219,6 +242,21 @@ const showSettings = computed(
     transition: none;
     transform: none;
   }
+}
+/* CH-010 (DESIGN-SYSTEM.md §11): a nav item's count, a small pill at the row's end in the accent
+   tint; the number in tabular figures. */
+.nav__badge {
+  min-width: var(--sp-6);
+  margin-left: auto;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--red-glow2);
+  color: var(--red-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-body);
+  text-align: center;
 }
 .nav__item--active,
 .nav__item--active:hover {

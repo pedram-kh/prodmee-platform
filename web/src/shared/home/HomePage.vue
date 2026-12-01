@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Inbox } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
+import DueThisWeek from '@/doors/tasks/DueThisWeek.vue'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { PmCard, PmEmptyState, PmNotice, PmPageHeader } from '@/shared/design-system'
@@ -11,6 +13,8 @@ import { PmCard, PmEmptyState, PmNotice, PmPageHeader } from '@/shared/design-sy
 const { t } = useI18n()
 const auth = useAuthStore()
 const company = useCompanyStore()
+// CH-010 T3d: my tasks due this week, for the company's own owners, admins and members (T7).
+const showTasks = computed(() => company.active !== null && company.active.role !== 'external')
 </script>
 
 <template>
@@ -29,6 +33,8 @@ const company = useCompanyStore()
         {{ company.active.name }} · {{ t(`roles.${company.active.role}`) }}
       </p>
     </PmCard>
+
+    <DueThisWeek v-if="showTasks" />
 
     <PmNotice
       v-if="company.loaded && company.companies.length > 1 && !company.activeId"

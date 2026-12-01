@@ -8,6 +8,7 @@ import * as api from '@/api/generated/prodmee'
 import { setCompany, setToken } from '@/api/session'
 import { createAppI18n } from '@/i18n'
 import { useAuthStore } from '@/shared/auth/authStore'
+import { useNotificationsStore } from '@/shared/notifications/notificationsStore'
 import { useSicalaStore } from '@/shared/sicala/sicalaStore'
 import { PmPageHeader } from '@/shared/design-system'
 import { expectNoA11yViolations } from '@/test/axe'
@@ -28,6 +29,7 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1AuthLogout: vi.fn(),
   v1CompanySicalaConversationsIndex: vi.fn(),
   v1MeSicalaConversationsIndex: vi.fn(),
+  v1TasksCounts: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
@@ -38,6 +40,7 @@ const ana = {
   accountName: 'Ana García',
   locale: 'en' as const,
   platformRole: 'none' as const,
+  timeZone: null,
 }
 
 function reply<T>(status: number, data: unknown): T {
@@ -154,6 +157,8 @@ describe('AppShell', () => {
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
       'Slate',
+      // CH-010 P7 = A: Tasks after Slate (owners, admins and members; never an external, below).
+      'Tasks',
       'Sales',
       'Team',
       'Activity',
@@ -346,5 +351,54 @@ describe('AppShell', () => {
     const main = wrapper.get('[data-test="shell-main"]')
     expect(main.classes()).toEqual(['shell__main'])
     expect((main.element as HTMLElement).style.marginRight).toBe('')
+  })
+
+  // CH-010 K6: the Tasks badge loads with the page and refreshes on the notifications poll only.
+  it('shows my open tasks on the Tasks item, refreshed on the notifications poll, never for an external', async () => {
+    companies([{ id: ACME, name: 'Acme Films', role: 'member' }])
+    vi.mocked(api.v1TasksCounts).mockResolvedValue(reply(200, { data: { open: 3, overdue: 1 } }))
+    const { wrapper } = await mountShell()
+    await flushPromises()
+    expect(api.v1TasksCounts).toHaveBeenCalledTimes(1)
+    const badge = wrapper.get('[data-test="nav-tasks-badge"]')
+    expect(badge.text()).toBe('3')
+    expect(badge.attributes('aria-label')).toBe('3 open tasks')
+    vi.mocked(api.v1TasksCounts).mockResolvedValue(reply(200, { data: { open: 120, overdue: 0 } }))
+    await useNotificationsStore().refresh()
+    await flushPromises()
+    expect(api.v1TasksCounts).toHaveBeenCalledTimes(2)
+    expect(wrapper.get('[data-test="nav-tasks-badge"]').text()).toBe('99+')
+    wrapper.unmount()
+
+    setActivePinia(createPinia())
+    useAuthStore().user = { ...ana }
+    vi.mocked(api.v1TasksCounts).mockClear()
+    companies([{ id: ACME, name: 'Acme Films', role: 'external' }])
+    const external = await mountShell('/')
+    await flushPromises()
+    await useNotificationsStore().refresh()
+    await flushPromises()
+    expect(api.v1TasksCounts).not.toHaveBeenCalled()
+    expect(external.wrapper.find('[data-test="nav-tasks"]').exists()).toBe(false)
+  })
+
+  // CH-010 P3 = A: an empty time zone is filled from the browser, once; a set one is left alone.
+  it('fills an empty time zone from the browser and leaves a chosen one alone', async () => {
+    companies([{ id: ACME, name: 'Acme Films', role: 'member' }])
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    vi.mocked(api.v1MeUpdate).mockResolvedValue(reply(200, { data: { ...ana, timeZone: zone } }))
+    const first = await mountShell()
+    await flushPromises()
+    expect(api.v1MeUpdate).toHaveBeenCalledTimes(1)
+    expect(api.v1MeUpdate).toHaveBeenCalledWith({ timeZone: zone })
+    expect(useAuthStore().user?.timeZone).toBe(zone)
+    first.wrapper.unmount()
+
+    setActivePinia(createPinia())
+    useAuthStore().user = { ...ana, timeZone: 'America/Mexico_City' }
+    vi.mocked(api.v1MeUpdate).mockClear()
+    await mountShell()
+    await flushPromises()
+    expect(api.v1MeUpdate).not.toHaveBeenCalled()
   })
 })

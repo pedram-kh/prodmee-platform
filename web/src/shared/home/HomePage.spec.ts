@@ -19,6 +19,7 @@ const ana = {
   accountName: 'Ana',
   locale: 'en' as const,
   platformRole: 'none' as const,
+  timeZone: null,
 }
 const acme = { id: '0192f0c8-0000-7000-8000-00000000000a', name: 'Acme', role: 'owner' }
 

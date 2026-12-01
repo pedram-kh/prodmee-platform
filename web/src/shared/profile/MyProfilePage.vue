@@ -30,6 +30,7 @@ import { useImageUpload } from '@/shared/files/useImageUpload'
 import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 import { codeOptions } from './displayNames'
 import ProfileView from './ProfileView.vue'
+import TimeZoneCard from './TimeZoneCard.vue'
 import { useProfileStore } from './profileStore'
 
 /*
@@ -467,6 +468,8 @@ async function removePhoto(): Promise<void> {
         </div>
       </PmCard>
     </form>
+    <!-- CH-010 P3, K5: the time zone, an account setting saved on its own. -->
+    <TimeZoneCard />
   </div>
 </template>
 
