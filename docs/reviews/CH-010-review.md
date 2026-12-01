@@ -184,4 +184,6 @@ This file grows with each part.
 
 ### Gate board, CI, main, deploy
 
-(Filled when run.)
+- Gate board at `0ec4690`: **19 of 19** (`CH-010-gate-board-b.txt`): API 1495 passed, web 482, e2e
+  69 passed (production build) and 69 (dev server), contract, image smoke, actionlint.
+- CI, `main` and the deploy: below when run.
