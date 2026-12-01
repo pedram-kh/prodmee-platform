@@ -40,3 +40,6 @@ Kept in the repository only (not uploaded): `docs/tech-debt-closed.md`, `docs/re
 `docs/reviews/change-log-history.md` (the phase 0 and phase 1 change-log entries),
 per-chunk files (`<chunk>-inventory | plan | review | break-reverts | walk.md`) once their chunk is closed.
 Open chunks' plan and review files are uploaded while under review, then removed.
+The prototypes in `docs/reference/` are kept in the repository only: `prodmee-slate-content-crew-ep_vJul23l.html`
+(the reference for phases 1–3) and, since 2026-12-01, `prodmee-6doors_vJul23hh.html` ("One platform · six doors"),
+from which **only Tasks and Calendar** are taken so far (CH-010); its other doors need their own rulings.

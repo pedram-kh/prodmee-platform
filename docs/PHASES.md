@@ -8,6 +8,11 @@ built; the others are reference. Every phase ends with something complete and **
 CI**; once staging exists, each later phase is also shown **on staging**. Production is created in
 phase 8, when the old platform's data is imported and users move over.
 
+Reference prototypes: `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html` and, since 2026-12-01,
+`docs/reference/prodmee-6doors_vJul23hh.html` ("One platform · six doors"). Only its Tasks and Calendar are
+taken so far, into the Slate door (CH-010, before phase 4); the Casting Director, Talent and Managers & Agents
+doors, casting reports and double-approval bookings are not planned and need their own rulings.
+
 Order rule: each phase only depends on phases before it. Inside a phase, work is split into numbered
 chunks (`P<phase>-<nn>`, for example `P1-04`), each following the loop in `PROCESS.md`.
 
