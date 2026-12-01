@@ -65,6 +65,12 @@ This file grows with each part.
   as the card says).
 - Two existing usage tests used "35 / 40 days ago", which fell into this month on 2026-12-01 and
   failed on `main` too; now "mid last month" (`a8ae355`, noted in its message).
+- **The first board (at `c68b118`) failed the e2e gate**, kept verbatim in
+  `CH-010-gate-board-c68b118-e2e-failed.txt`: four `slate-tabs.spec.ts` tests (both builds) still
+  described the project page's tabs before Tasks (the tab list, End landing on Distribution, the
+  last tab's place in the row at 1280). The spec now knows the approved Tasks tab (T3c, design system
+  §12): `ALL` ends with Tasks, End lands on it, a partner and an external have none. The checks
+  themselves are unchanged; `slate-tabs` 10 passed, then the board again.
 - The shell spec's list of menu items gains "Tasks" (the feature, not a test bent to pass); its
   external case still has no Tasks.
 

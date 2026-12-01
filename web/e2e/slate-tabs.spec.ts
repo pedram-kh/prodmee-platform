@@ -38,6 +38,8 @@ const ALL = [
   'delivery',
   'distribution',
   // CH-007 F6: Greenlight is no longer a tab (a button in the header tools, its own page).
+  // CH-010 T3c (DESIGN-SYSTEM §12, 2026-12-01): Tasks, at the end, for the company's own people.
+  'tasks',
 ]
 
 /** Each tab's sections, by today's data-test (plan §1). */
@@ -52,6 +54,7 @@ const SECTIONS: Record<string, string[]> = {
   post: ['media-post'],
   delivery: ['media-delivery'],
   distribution: ['distribution'],
+  tasks: ['project-tasks'],
 }
 
 /** How far the project page's tab row overflows (scrollWidth minus clientWidth), in pixels. */
@@ -195,8 +198,9 @@ test('the project page: the address, the keyboard, every tab with axe, nothing t
   await expect(page.getByTestId('tab-people')).toHaveAttribute('aria-selected', 'true')
   await expect(page).toHaveURL(/[?&]tab=people/)
   await page.keyboard.press('End')
-  await expect(page.getByTestId('tab-distribution')).toBeFocused()
-  await expect(page.getByTestId('tab-distribution')).toHaveAttribute('aria-selected', 'true')
+  // CH-010: Tasks is the last tab.
+  await expect(page.getByTestId('tab-tasks')).toBeFocused()
+  await expect(page.getByTestId('tab-tasks')).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByTestId('tab-greenlight')).toHaveCount(0)
   await page.keyboard.press('Home')
   await expect(overviewTab).toBeFocused()
@@ -431,9 +435,9 @@ test("Pedram's look: the page fills the width, the tab row, the checklist accord
         expect(cuts[last], `${width}: the last tab (${last}) leaves the row at its end`).toBe(
           'start',
         )
-        // CH-007 F6 took the Greenlight tab out: at 1280 the ten tabs overflow the row by less than
-        // a tab, so no open tab leaves it cut at both ends (with eleven, one did). The check stands
-        // wherever the row overflows by more than its widest tab.
+        // CH-007 F6 took the Greenlight tab out (ten tabs overflowed the row at 1280 by less than a
+        // tab, so no open tab left it cut at both ends); CH-010 adds Tasks (eleven again). The check
+        // stands wherever the row overflows by more than its widest tab.
         if ((await rowOverflow(page)) > (await widestTab(page)))
           expect(
             Object.values(cuts),
@@ -722,8 +726,9 @@ test('each audience reaches everything it sees today, behind its tabs (Rule 0, p
       (await api(g.page, 'POST', `/company/partner-invitations/${invitation!.id}/accept`)).status,
     ).toBeLessThan(300)
   }
-  const PARTNER = ALL.filter((t) => t !== 'distribution' && t !== 'greenlight')
-  // The read partner: every tab but Distribution; the shared-project panel on People.
+  // CH-010: no Tasks tab on a project shared with this company (T7).
+  const PARTNER = ALL.filter((t) => t !== 'distribution' && t !== 'greenlight' && t !== 'tasks')
+  // The read partner: every tab but Distribution and Tasks; the shared-project panel on People.
   await g.page.goto(`/projects/${a}`)
   await expectAudience(g.page, PARTNER, 'read partner')
   await openTab(g.page, 'people')
