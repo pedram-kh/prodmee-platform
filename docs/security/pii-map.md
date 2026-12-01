@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v2.4 · 2026-11-30 (CH-008: groups; CH-009: production_type reviewed, not personal) · v2.3 · 2026-11-27 (P3: the greenlight tables) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards; chat files, extracted and transcribed text as built) · v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v2.5 · 2026-12-01 (CH-010: tasks, comments, events, invitees, the subscribe link, users.time_zone) · v2.4 · 2026-11-30 (CH-008: groups; CH-009: production_type reviewed, not personal) · v2.3 · 2026-11-27 (P3: the greenlight tables) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards; chat files, extracted and transcribed text as built) · v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -60,6 +60,13 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | company_ai_tool_runs.arguments, summary, result, decided_by | What Sícala proposed or ran (for an invitation: the invitee's email and name; P2-06: a project's field values, a person's name on a card) and who decided; `summary` is the card as shown (P2-06) | Yes (own) | Deleted with the conversation | 1 |
 | user_ai_tool_runs.* | What Sícala proposed or ran in a person's own conversations | Yes | Deleted with the conversation | 1 |
 | projects.created_by | Who created a project (id; P2-01) | No (the company's record) | Set null when the account is deleted | 2 |
+| tasks.title, description | CH-010: a task's text: company content that may name people (cast, crew, partners) | Company export | Company decides (not erased with a user) | 2 |
+| tasks.assignee_id, created_by | CH-010: who does a task and who made it (ids) | Yes (own: the tasks assigned to or made by the person) | assignee_id set null when the membership goes; created_by set null when the account is deleted | 2 |
+| task_comments.body, author_id, deleted_by | CH-010: a comment on a task and who wrote or removed it | Yes (own comments) | Kept with the company; author set null when the account is deleted | 2 |
+| events.title, created_by | CH-010: an event's title (may name people) and who made it; a personal event is private to its creator and invitees (K1) | Yes (own personal events) | Personal events deleted with the creator's membership; created_by set null when the account is deleted | 2 |
+| event_invitees.user_id, invited_by | CH-010: who is invited to an event, and by whom (ids) | Yes (own invitations) | Rows go with the membership (cascade); invited_by set null when the account is deleted | 2 |
+| calendar_feeds.user_id, token_hash, token_encrypted, last_used_at | CH-010: a person's private subscribe link: a credential (hash and encrypted copy, never logged) and when it was last read (no address, no user agent, K3) | No (a credential is never exported) | Deleted with the membership (cascade), on replace, or on turn off | 2 |
+| users.time_zone | CH-010: a person's IANA time zone (a setting) | Yes (account export) | Erased with the account | 2 |
 | projects.production_type | CH-009: proprietary, coproduction or service. Reviewed: a company's classification of its project, not personal data | — | — | — |
 | groups.name | CH-008: a group's name ("Mexico", "Service"), chosen by the company. Reviewed: company content; may name a place or a team, not a person by design | Company export | Company decides | 2 |
 | groups.created_by | CH-008: who made a group (id) | No (the company's record) | Set null when the account is deleted | 2 |
@@ -170,6 +177,11 @@ must be added to one of the two tables.
 | groups.id, company_id, created_at, updated_at, deleted_at | Identifier, company, row timestamps, removal time (CH-008) |
 | group_members.id, company_id, group_id, created_at, updated_at | Identifier, company, group, row timestamps (CH-008) |
 | project_groups.id, company_id, project_id, group_id, created_at, updated_at | Identifier, company, project, group, row timestamps (CH-008) |
+| tasks.id, company_id, project_id, due_on, priority, status, completed_at, due_notice_sent_on, created_at, updated_at, deleted_at | Identifier, company, project, the task's dates, priority and status (CH-010) |
+| task_comments.id, company_id, task_id, created_at, updated_at, deleted_at | Identifier, company, task, row timestamps (CH-010) |
+| events.id, company_id, project_id, type, all_day, starts_on, ends_on, starts_at, ends_at, updated_at, created_at, deleted_at | Identifier, company, project, the event's type and times (CH-010) |
+| event_invitees.id, company_id, event_id, created_at, updated_at | Identifier, company, event, row timestamps (CH-010) |
+| calendar_feeds.id, company_id, include_tasks, created_at, updated_at | Identifier, company, the person's choice, row timestamps (CH-010) |
 | project_companies.id, company_id, project_id, partner_company_id, access, status, ended_by, decided_at, ended_at, created_at, updated_at | A partnership between two companies on a project: who, access, state and when; no person (P2-02 half 2) |
 | company_partner_codes.id, company_id, code_hmac, code_encrypted, created_at, updated_at | The company's partner code: an HMAC and an encrypted copy, a credential of the company, not of a person (P2-02 half 2) |
 | buyers.id, company_id, created_at, updated_at, deleted_at | Identifiers and row timestamps (P2-04) |
