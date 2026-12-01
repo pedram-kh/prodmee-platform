@@ -99,8 +99,10 @@ test('QA12: a pitch is created, its status moved (dated, logged from → to), it
     patchJson('/api/v1/pitches/'.$id, ['status' => 'negotiation', 'lastContactOn' => '2026-11-17'], $mh)->assertOk()
         ->assertJsonPath('data.status', 'negotiation')->assertJsonPath('data.lastContactOn', '2026-11-17');
 
+    // created_at is whole seconds: three quick requests can share one; the log's own order breaks
+    // the tie by id (time-ordered UUIDs), as ActivityLog does (found by the CH-010 Part C board).
     /** @var list<CompanyActivity> $events */
-    $events = inCompany($s['acme'], fn () => CompanyActivity::query()->where('subject_id', $id)->orderBy('created_at')->get()->all());
+    $events = inCompany($s['acme'], fn () => CompanyActivity::query()->where('subject_id', $id)->orderBy('created_at')->orderBy('id')->get()->all());
     expect(array_map(fn (CompanyActivity $e) => $e->event, $events))->toBe(['pitch.created', 'pitch.status_changed', 'pitch.updated'])
         ->and($events[1]->properties)->toEqual(['from' => 'preparing', 'to' => 'negotiation'])
         ->and(inCompany($s['acme'], fn () => Pitch::query()->findOrFail($id)->status_changed_at))->not->toBeNull();

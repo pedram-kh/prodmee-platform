@@ -249,6 +249,12 @@ This file grows with each part.
 - `PublicRoutesTest`'s allowlist gains the feed route; `CompanyTest`'s exact JSON gains
   `calendarFeedsAllowed`; `TenancyArchTest` now also watches `asFeedReader`.
 
+- **The first Part C board (at `9efe885`) failed one API test outside this chunk**, kept in
+  `CH-010-gate-board-9efe885-api-failed.txt`: `SalesApiTest` (P2-04) read a pitch's three activity
+  rows ordered by `created_at` alone, a whole-second column; three quick requests in one second came
+  back in another order. The app's own log orders by `created_at` then `id` (`ActivityLog`, time-ordered
+  UUIDs); the test now does the same, its expectation unchanged. Then the board again.
+
 ### Screenshots
 
 `CH-010-screenshots/`: `desktop-en-ch10-subscribe-dialog`, `phone-es-ch10-subscribe-dialog`.
