@@ -51,6 +51,25 @@ final class Accounts
     }
 
     /**
+     * CH-010 (K5): people's IANA time zones (null where none is set yet).
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string|null> keyed by id
+     */
+    public function timeZones(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $zones = [];
+        foreach (User::query()->whereIn('id', array_values(array_unique($ids)))->get(['id', 'time_zone']) as $user) {
+            $zones[$user->id] = $user->time_zone;
+        }
+
+        return $zones;
+    }
+
+    /**
      * @param  list<string>  $ids
      * @return array<string, AccountRef> keyed by id
      */

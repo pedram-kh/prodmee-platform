@@ -9,6 +9,7 @@ use App\Domain\Platform\Services\NotificationType;
 use App\Domain\Slate\Exceptions\ProjectArchived;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectMember;
+use App\Domain\Slate\Services\TaskAssignees;
 use App\Domain\Tenancy\Services\Companies;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +61,8 @@ final class ManageProjectPeople
                 throw new NotFoundHttpException;
             }
             $this->activity->company(ActivityEvent::ProjectPersonRemoved, $actorId, 'project', $project->id, ['person' => $userId]);
+            // CH-010 K2.
+            app(TaskAssignees::class)->sweep([$userId], $project->id);
         });
     }
 }

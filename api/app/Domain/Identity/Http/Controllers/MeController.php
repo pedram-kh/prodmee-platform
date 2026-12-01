@@ -22,7 +22,7 @@ final class MeController extends Controller
     }
 
     /**
-     * Update the signed-in user's name or language.
+     * Update the signed-in user's name, language or time zone (CH-010 P3).
      */
     public function update(UpdateMeRequest $request): UserResource
     {
@@ -34,6 +34,10 @@ final class MeController extends Controller
             if ($request->has($field)) {
                 $attributes[$field] = $request->validated($field);
             }
+        }
+        if ($request->has('timeZone')) {
+            $zone = $request->validated('timeZone');
+            $attributes['time_zone'] = is_string($zone) && $zone !== '' ? $zone : null;
         }
         $user->fill($attributes)->save();
 

@@ -6,6 +6,7 @@ use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Platform\Services\Notifications;
 use App\Domain\Platform\Services\NotificationType;
+use App\Domain\Slate\Services\TaskAssignees;
 use App\Domain\Tenancy\Enums\CompanyRole;
 use App\Domain\Tenancy\Models\Membership;
 use Illuminate\Support\Facades\Log;
@@ -32,6 +33,10 @@ final class ChangeMemberRole
         });
         // After commit; never the actor (P1-05, D5).
         $this->notifications->notify(NotificationType::RoleChanged, $updated->user_id, $actorId, $updated->company_id, ['role' => $to->value]);
+        // CH-010 K2: a role change to external takes every project task away from them.
+        if ($to === CompanyRole::External) {
+            app(TaskAssignees::class)->sweep([$updated->user_id]);
+        }
         Log::info('company.member.role_changed', ['company_id' => $updated->company_id, 'membership_id' => $updated->id, 'actor_id' => $actorId] + ['from' => $from?->value, 'to' => $to->value]);
 
         return $updated;

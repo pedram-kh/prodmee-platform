@@ -10,6 +10,7 @@ use App\Domain\Slate\Exceptions\ProjectArchived;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectGroup;
 use App\Domain\Slate\Services\OnProject;
+use App\Domain\Slate\Services\TaskAssignees;
 use App\Domain\Tenancy\Services\Groups;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,8 @@ final class ManageProjectGroups
                 throw new NotFoundHttpException;
             }
             $this->activity->company(ActivityEvent::ProjectGroupRemoved, $actorId, 'project', $project->id, ['group' => $groupId]);
+            // CH-010 K2.
+            app(TaskAssignees::class)->sweep(null, $project->id);
         });
     }
 }

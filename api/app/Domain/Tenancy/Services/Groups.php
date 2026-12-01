@@ -76,6 +76,25 @@ final class Groups
     }
 
     /**
+     * The people of a live group (active owners, admins and members): the tasks filter by group
+     * (CH-010 T3a).
+     *
+     * @return list<string>
+     */
+    public function memberIds(string $groupId): array
+    {
+        $group = $this->live($groupId);
+        if ($group === null) {
+            return [];
+        }
+        $ids = GroupMember::query()->where('group_id', $groupId)->pluck('user_id')->all();
+        /** @var list<string> $active */
+        $active = Membership::query()->whereIn('user_id', $ids)->where('status', 'active')->whereIn('role', ManageGroups::ROLES)->pluck('user_id')->all();
+
+        return $active;
+    }
+
+    /**
      * The live groups this person is in (the board's Group filter for a member, P6 = A).
      *
      * @return list<string>

@@ -27,6 +27,8 @@ test('me returns the signed-in user', function () {
             'accountName' => 'Ana',
             'locale' => 'en',
             'platformRole' => 'none',
+            // CH-010 P3.
+            'timeZone' => null,
         ]]);
 });
 

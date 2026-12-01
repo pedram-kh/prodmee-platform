@@ -2801,6 +2801,182 @@ export interface TalentCandidateUpdateRequest {
 /**
  * @nullable
  */
+export type TaskCommentResourceAuthorPhoto = {
+  sm: string
+  lg: string
+} | null
+
+/**
+ * @nullable
+ */
+export type TaskCommentResourceAuthor = {
+  id: string
+  name: string
+  /** @nullable */
+  photo: TaskCommentResourceAuthorPhoto
+} | null
+
+export interface TaskCommentResource {
+  id: string
+  body: string
+  /** @nullable */
+  author: TaskCommentResourceAuthor
+  createdAt: string
+  canDelete: boolean
+}
+
+export type TaskRequestPriority = (typeof TaskRequestPriority)[keyof typeof TaskRequestPriority]
+
+export const TaskRequestPriority = {
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const
+
+export type TaskRequestStatus = (typeof TaskRequestStatus)[keyof typeof TaskRequestStatus]
+
+export const TaskRequestStatus = {
+  todo: 'todo',
+  in_progress: 'in_progress',
+  review: 'review',
+  done: 'done',
+} as const
+
+/**
+ * Create (POST) or change (PATCH) a task (CH-010 T2). On create the title is required; the status
+ * may be given (quick add in a column, T3b); on change the status is refused (the move does it).
+ * Whether the assignee may see the project, and whether the project is the person's to use, is
+ * ManageTasks' check (422 on assigneeId, projectId).
+ */
+export interface TaskRequest {
+  /**
+   * @maxLength 200
+   * @pattern \S
+   */
+  title: string
+  /**
+   * @maxLength 10000
+   * @nullable
+   */
+  description?: string | null
+  /** @nullable */
+  assigneeId?: string | null
+  /** @nullable */
+  projectId?: string | null
+  /** @nullable */
+  dueOn?: string | null
+  priority?: TaskRequestPriority
+  status?: TaskRequestStatus
+}
+
+/**
+ * @nullable
+ */
+export type TaskResourceProject = {
+  id: string
+  title: string
+  archived: boolean
+} | null
+
+/**
+ * @nullable
+ */
+export type TaskResourceAssigneePhoto = {
+  sm: string
+  lg: string
+} | null
+
+/**
+ * @nullable
+ */
+export type TaskResourceAssignee = {
+  id: string
+  name: string
+  /** @nullable */
+  photo: TaskResourceAssigneePhoto
+} | null
+
+/**
+ * @nullable
+ */
+export type TaskResourceCreatedByPhoto = {
+  sm: string
+  lg: string
+} | null
+
+/**
+ * @nullable
+ */
+export type TaskResourceCreatedBy = {
+  id: string
+  name: string
+  /** @nullable */
+  photo: TaskResourceCreatedByPhoto
+} | null
+
+export type TaskResourceCan = {
+  update: boolean
+  move: boolean
+  comment: boolean
+  delete: boolean
+}
+
+export interface TaskResource {
+  id: string
+  title: string
+  /** @nullable */
+  description: string | null
+  status: string
+  priority: string
+  /** @nullable */
+  dueOn: string | null
+  overdue: boolean
+  /** @nullable */
+  project: TaskResourceProject
+  /** @nullable */
+  assignee: TaskResourceAssignee
+  /** @nullable */
+  assigneeHasAccess: boolean | null
+  /** @nullable */
+  createdBy: TaskResourceCreatedBy
+  commentCount: number
+  /** @nullable */
+  completedAt: string | null
+  createdAt: string
+  updatedAt: string
+  can: TaskResourceCan
+}
+
+export type TaskStatusRequestFrom =
+  (typeof TaskStatusRequestFrom)[keyof typeof TaskStatusRequestFrom]
+
+export const TaskStatusRequestFrom = {
+  todo: 'todo',
+  in_progress: 'in_progress',
+  review: 'review',
+  done: 'done',
+} as const
+
+export type TaskStatusRequestTo = (typeof TaskStatusRequestTo)[keyof typeof TaskStatusRequestTo]
+
+export const TaskStatusRequestTo = {
+  todo: 'todo',
+  in_progress: 'in_progress',
+  review: 'review',
+  done: 'done',
+} as const
+
+/**
+ * Move a task from one status to another (compare-and-set on `from`, CH-010).
+ */
+export interface TaskStatusRequest {
+  from: TaskStatusRequestFrom
+  to: TaskStatusRequestTo
+}
+
+/**
+ * @nullable
+ */
 export type TranscriptionResourceReason =
   (typeof TranscriptionResourceReason)[keyof typeof TranscriptionResourceReason] | null
 
@@ -2916,6 +3092,11 @@ export interface UpdateMeRequest {
    */
   name?: string
   locale?: UpdateMeRequestLocale
+  /**
+   * CH-010 P3: an IANA time zone (PHP's list); null clears it (the server then uses UTC).
+   * @nullable
+   */
+  timeZone?: string | null
   /** Not changeable here: identity and access are managed elsewhere. */
   email?: string
   status?: string
@@ -2952,6 +3133,10 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   member_left: 'member_left',
   added_to_project: 'added_to_project',
   added_to_group: 'added_to_group',
+  task_assigned: 'task_assigned',
+  task_due_tomorrow: 'task_due_tomorrow',
+  task_commented: 'task_commented',
+  task_assignee_lost_access: 'task_assignee_lost_access',
   coproduction_invited: 'coproduction_invited',
   coproduction_accepted: 'coproduction_accepted',
   coproduction_declined: 'coproduction_declined',
@@ -3603,6 +3788,8 @@ export interface UserResource {
   name: string
   accountName: string
   locale: UserResourceLocale
+  /** @nullable */
+  timeZone: string | null
   platformRole: UserResourcePlatformRole
 }
 
@@ -5116,6 +5303,12 @@ export const V1CompanyActivityEvent = {
   groupmember_removed: 'group.member_removed',
   projectgroup_added: 'project.group_added',
   projectgroup_removed: 'project.group_removed',
+  taskcreated: 'task.created',
+  taskupdated: 'task.updated',
+  taskstatus_changed: 'task.status_changed',
+  taskreassigned: 'task.reassigned',
+  taskdeleted: 'task.deleted',
+  taskcomment_deleted: 'task.comment_deleted',
   projectpartner_invited: 'project.partner_invited',
   projectpartner_access_changed: 'project.partner_access_changed',
   projectpartner_removed: 'project.partner_removed',
@@ -13096,6 +13289,378 @@ export type V1CompanyStorage403 = {
   error: V1CompanyStorage403Error
 }
 
+export type V1TasksIndexParams = {
+  'filter[assignee]'?: string
+  'filter[project]'?: string
+  'filter[group]'?: string
+  'filter[overdue]'?: V1TasksIndexFilterOverdue
+  'filter[open]'?: V1TasksIndexFilterOpen
+  'filter[status]'?: V1TasksIndexFilterStatus
+  /**
+   * @minimum 0
+   * @maximum 60
+   */
+  'filter[dueWithin]'?: number
+  /**
+   * @minimum 0
+   * @maximum 3650
+   */
+  doneWithin?: number
+  /**
+   * @minimum 1
+   * @maximum 300
+   */
+  limit?: number
+}
+
+export type V1TasksIndexFilterOverdue =
+  (typeof V1TasksIndexFilterOverdue)[keyof typeof V1TasksIndexFilterOverdue]
+
+export const V1TasksIndexFilterOverdue = {
+  true: 'true',
+  false: 'false',
+  NUMBER_1: '1',
+  NUMBER_0: '0',
+} as const
+
+export type V1TasksIndexFilterOpen =
+  (typeof V1TasksIndexFilterOpen)[keyof typeof V1TasksIndexFilterOpen]
+
+export const V1TasksIndexFilterOpen = {
+  true: 'true',
+  false: 'false',
+  NUMBER_1: '1',
+  NUMBER_0: '0',
+} as const
+
+export type V1TasksIndexFilterStatus =
+  (typeof V1TasksIndexFilterStatus)[keyof typeof V1TasksIndexFilterStatus]
+
+export const V1TasksIndexFilterStatus = {
+  todo: 'todo',
+  in_progress: 'in_progress',
+  review: 'review',
+  done: 'done',
+} as const
+
+export type V1TasksIndex200Meta = {
+  more: boolean
+}
+
+export type V1TasksIndex200 = {
+  data: TaskResource[]
+  meta: V1TasksIndex200Meta
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksIndex403ErrorCode =
+  (typeof V1TasksIndex403ErrorCode)[keyof typeof V1TasksIndex403ErrorCode]
+
+export const V1TasksIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksIndex403 = {
+  error: V1TasksIndex403Error
+}
+
+export type V1TasksStore201 = {
+  data: TaskResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksStore403ErrorCode =
+  (typeof V1TasksStore403ErrorCode)[keyof typeof V1TasksStore403ErrorCode]
+
+export const V1TasksStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksStore403 = {
+  error: V1TasksStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksStore409ErrorCode =
+  (typeof V1TasksStore409ErrorCode)[keyof typeof V1TasksStore409ErrorCode]
+
+export const V1TasksStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1TasksStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksStore409 = {
+  error: V1TasksStore409Error
+}
+
+export type V1TasksCounts200Data = {
+  open: number
+  overdue: number
+}
+
+export type V1TasksCounts200 = {
+  data: V1TasksCounts200Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksCounts403ErrorCode =
+  (typeof V1TasksCounts403ErrorCode)[keyof typeof V1TasksCounts403ErrorCode]
+
+export const V1TasksCounts403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksCounts403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksCounts403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksCounts403 = {
+  error: V1TasksCounts403Error
+}
+
+export type V1TasksShow200 = {
+  data: TaskResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksShow403ErrorCode =
+  (typeof V1TasksShow403ErrorCode)[keyof typeof V1TasksShow403ErrorCode]
+
+export const V1TasksShow403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksShow403 = {
+  error: V1TasksShow403Error
+}
+
+export type V1TasksUpdate200 = {
+  data: TaskResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksUpdate403ErrorCode =
+  (typeof V1TasksUpdate403ErrorCode)[keyof typeof V1TasksUpdate403ErrorCode]
+
+export const V1TasksUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksUpdate403 = {
+  error: V1TasksUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksUpdate409ErrorCode =
+  (typeof V1TasksUpdate409ErrorCode)[keyof typeof V1TasksUpdate409ErrorCode]
+
+export const V1TasksUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1TasksUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksUpdate409 = {
+  error: V1TasksUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksDestroy403ErrorCode =
+  (typeof V1TasksDestroy403ErrorCode)[keyof typeof V1TasksDestroy403ErrorCode]
+
+export const V1TasksDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksDestroy403 = {
+  error: V1TasksDestroy403Error
+}
+
+export type V1TasksStatus200 = {
+  data: TaskResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksStatus403ErrorCode =
+  (typeof V1TasksStatus403ErrorCode)[keyof typeof V1TasksStatus403ErrorCode]
+
+export const V1TasksStatus403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksStatus403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksStatus403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksStatus403 = {
+  error: V1TasksStatus403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksStatus409ErrorCode =
+  (typeof V1TasksStatus409ErrorCode)[keyof typeof V1TasksStatus409ErrorCode]
+
+export const V1TasksStatus409ErrorCode = {
+  task_status_conflict: 'task_status_conflict',
+} as const
+
+export type V1TasksStatus409Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksStatus409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksStatus409 = {
+  error: V1TasksStatus409Error
+}
+
+export type V1TasksCommentsIndex200 = {
+  data: TaskCommentResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksCommentsIndex403ErrorCode =
+  (typeof V1TasksCommentsIndex403ErrorCode)[keyof typeof V1TasksCommentsIndex403ErrorCode]
+
+export const V1TasksCommentsIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksCommentsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksCommentsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksCommentsIndex403 = {
+  error: V1TasksCommentsIndex403Error
+}
+
+export type V1TasksCommentsStore201 = {
+  data: TaskCommentResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksCommentsStore403ErrorCode =
+  (typeof V1TasksCommentsStore403ErrorCode)[keyof typeof V1TasksCommentsStore403ErrorCode]
+
+export const V1TasksCommentsStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksCommentsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksCommentsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksCommentsStore403 = {
+  error: V1TasksCommentsStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1TasksCommentsDestroy403ErrorCode =
+  (typeof V1TasksCommentsDestroy403ErrorCode)[keyof typeof V1TasksCommentsDestroy403ErrorCode]
+
+export const V1TasksCommentsDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1TasksCommentsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1TasksCommentsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1TasksCommentsDestroy403 = {
+  error: V1TasksCommentsDestroy403Error
+}
+
 export type V1MeSicalaUsageParams = {
   /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
   month?: string
@@ -18472,7 +19037,7 @@ export const getV1MeUpdateUrl = () => {
 }
 
 /**
- * @summary Update the signed-in user's name or language
+ * @summary Update the signed-in user's name, language or time zone (CH-010 P3)
  */
 export const v1MeUpdate = async (
   updateMeRequest?: UpdateMeRequest,
@@ -27424,6 +27989,591 @@ export const v1CompanyStorage = async (
   return apiFetch<v1CompanyStorageResponse>(getV1CompanyStorageUrl(), {
     ...options,
     method: 'GET',
+  })
+}
+
+export type v1TasksIndexResponse200 = {
+  data: V1TasksIndex200
+  status: 200
+}
+
+export type v1TasksIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksIndexResponse403 = {
+  data: V1TasksIndex403
+  status: 403
+}
+
+export type v1TasksIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1TasksIndexResponseSuccess = v1TasksIndexResponse200 & {
+  headers: Headers
+}
+export type v1TasksIndexResponseError = (
+  v1TasksIndexResponse401 | v1TasksIndexResponse403 | v1TasksIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1TasksIndexResponse = v1TasksIndexResponseSuccess | v1TasksIndexResponseError
+
+export const getV1TasksIndexUrl = (params?: V1TasksIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0 ? `/api/v1/tasks?${stringifiedParams}` : `/api/v1/tasks`
+}
+
+/**
+ * @summary The tasks the person sees, filtered (T3a): not done first, then by due date, priority and title.
+Done tasks are those completed within `doneWithin` days (30 by default). At most `limit` (100;
+300 at most); `meta.more` says whether there were more
+ */
+export const v1TasksIndex = async (
+  params?: V1TasksIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksIndexResponse> => {
+  return apiFetch<v1TasksIndexResponse>(getV1TasksIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1TasksStoreResponse201 = {
+  data: V1TasksStore201
+  status: 201
+}
+
+export type v1TasksStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksStoreResponse403 = {
+  data: V1TasksStore403
+  status: 403
+}
+
+export type v1TasksStoreResponse409 = {
+  data: V1TasksStore409
+  status: 409
+}
+
+export type v1TasksStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1TasksStoreResponseSuccess = v1TasksStoreResponse201 & {
+  headers: Headers
+}
+export type v1TasksStoreResponseError = (
+  | v1TasksStoreResponse401
+  | v1TasksStoreResponse403
+  | v1TasksStoreResponse409
+  | v1TasksStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1TasksStoreResponse = v1TasksStoreResponseSuccess | v1TasksStoreResponseError
+
+export const getV1TasksStoreUrl = () => {
+  return `/api/v1/tasks`
+}
+
+/**
+ * @summary Create a task (quick add: a title and, optionally, the column's status and the filter's person
+or project, T3b). The assignee must see the project (K2); they are told
+ */
+export const v1TasksStore = async (
+  taskRequest: TaskRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1TasksStoreResponse>(getV1TasksStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(taskRequest),
+  })
+}
+
+export type v1TasksCountsResponse200 = {
+  data: V1TasksCounts200
+  status: 200
+}
+
+export type v1TasksCountsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksCountsResponse403 = {
+  data: V1TasksCounts403
+  status: 403
+}
+
+export type v1TasksCountsResponseSuccess = v1TasksCountsResponse200 & {
+  headers: Headers
+}
+export type v1TasksCountsResponseError = (v1TasksCountsResponse401 | v1TasksCountsResponse403) & {
+  headers: Headers
+}
+
+export type v1TasksCountsResponse = v1TasksCountsResponseSuccess | v1TasksCountsResponseError
+
+export const getV1TasksCountsUrl = () => {
+  return `/api/v1/tasks/counts`
+}
+
+/**
+ * @summary The signed-in person's own open tasks and how many are overdue (the menu's badge, K6): one
+indexed query, loaded with the page and refreshed on the notifications poll (no new polling)
+ */
+export const v1TasksCounts = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksCountsResponse> => {
+  return apiFetch<v1TasksCountsResponse>(getV1TasksCountsUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1TasksShowResponse200 = {
+  data: V1TasksShow200
+  status: 200
+}
+
+export type v1TasksShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksShowResponse403 = {
+  data: V1TasksShow403
+  status: 403
+}
+
+export type v1TasksShowResponseSuccess = v1TasksShowResponse200 & {
+  headers: Headers
+}
+export type v1TasksShowResponseError = (v1TasksShowResponse401 | v1TasksShowResponse403) & {
+  headers: Headers
+}
+
+export type v1TasksShowResponse = v1TasksShowResponseSuccess | v1TasksShowResponseError
+
+export const getV1TasksShowUrl = (task: string) => {
+  return `/api/v1/tasks/${task}`
+}
+
+export const v1TasksShow = async (
+  task: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksShowResponse> => {
+  return apiFetch<v1TasksShowResponse>(getV1TasksShowUrl(task), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1TasksUpdateResponse200 = {
+  data: V1TasksUpdate200
+  status: 200
+}
+
+export type v1TasksUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksUpdateResponse403 = {
+  data: V1TasksUpdate403
+  status: 403
+}
+
+export type v1TasksUpdateResponse409 = {
+  data: V1TasksUpdate409
+  status: 409
+}
+
+export type v1TasksUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1TasksUpdateResponseSuccess = v1TasksUpdateResponse200 & {
+  headers: Headers
+}
+export type v1TasksUpdateResponseError = (
+  | v1TasksUpdateResponse401
+  | v1TasksUpdateResponse403
+  | v1TasksUpdateResponse409
+  | v1TasksUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1TasksUpdateResponse = v1TasksUpdateResponseSuccess | v1TasksUpdateResponseError
+
+export const getV1TasksUpdateUrl = (task: string) => {
+  return `/api/v1/tasks/${task}`
+}
+
+/**
+ * @summary Change a task's fields (its creator, its assignee, owners and admins)
+ */
+export const v1TasksUpdate = async (
+  task: string,
+  taskRequest: TaskRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1TasksUpdateResponse>(getV1TasksUpdateUrl(task), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(taskRequest),
+  })
+}
+
+export type v1TasksDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1TasksDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksDestroyResponse403 = {
+  data: V1TasksDestroy403
+  status: 403
+}
+
+export type v1TasksDestroyResponseSuccess = v1TasksDestroyResponse204 & {
+  headers: Headers
+}
+export type v1TasksDestroyResponseError = (
+  v1TasksDestroyResponse401 | v1TasksDestroyResponse403
+) & {
+  headers: Headers
+}
+
+export type v1TasksDestroyResponse = v1TasksDestroyResponseSuccess | v1TasksDestroyResponseError
+
+export const getV1TasksDestroyUrl = (task: string) => {
+  return `/api/v1/tasks/${task}`
+}
+
+/**
+ * @summary Delete a task (its creator, owners and admins)
+ */
+export const v1TasksDestroy = async (
+  task: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksDestroyResponse> => {
+  return apiFetch<v1TasksDestroyResponse>(getV1TasksDestroyUrl(task), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1TasksStatusResponse200 = {
+  data: V1TasksStatus200
+  status: 200
+}
+
+export type v1TasksStatusResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksStatusResponse403 = {
+  data: V1TasksStatus403
+  status: 403
+}
+
+export type v1TasksStatusResponse409 = {
+  data: V1TasksStatus409
+  status: 409
+}
+
+export type v1TasksStatusResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1TasksStatusResponseSuccess = v1TasksStatusResponse200 & {
+  headers: Headers
+}
+export type v1TasksStatusResponseError = (
+  | v1TasksStatusResponse401
+  | v1TasksStatusResponse403
+  | v1TasksStatusResponse409
+  | v1TasksStatusResponse422
+) & {
+  headers: Headers
+}
+
+export type v1TasksStatusResponse = v1TasksStatusResponseSuccess | v1TasksStatusResponseError
+
+export const getV1TasksStatusUrl = (task: string) => {
+  return `/api/v1/tasks/${task}/status`
+}
+
+/**
+ * @summary Move a task to another status (anyone who sees it); 409 when it moved meanwhile
+ */
+export const v1TasksStatus = async (
+  task: string,
+  taskStatusRequest: TaskStatusRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksStatusResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1TasksStatusResponse>(getV1TasksStatusUrl(task), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(taskStatusRequest),
+  })
+}
+
+export type v1TasksCommentsIndexResponse200 = {
+  data: V1TasksCommentsIndex200
+  status: 200
+}
+
+export type v1TasksCommentsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksCommentsIndexResponse403 = {
+  data: V1TasksCommentsIndex403
+  status: 403
+}
+
+export type v1TasksCommentsIndexResponseSuccess = v1TasksCommentsIndexResponse200 & {
+  headers: Headers
+}
+export type v1TasksCommentsIndexResponseError = (
+  v1TasksCommentsIndexResponse401 | v1TasksCommentsIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1TasksCommentsIndexResponse =
+  v1TasksCommentsIndexResponseSuccess | v1TasksCommentsIndexResponseError
+
+export const getV1TasksCommentsIndexUrl = (task: string) => {
+  return `/api/v1/tasks/${task}/comments`
+}
+
+/**
+ * @summary A task's comments, oldest first
+ */
+export const v1TasksCommentsIndex = async (
+  task: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksCommentsIndexResponse> => {
+  return apiFetch<v1TasksCommentsIndexResponse>(getV1TasksCommentsIndexUrl(task), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1TasksCommentsStoreResponse201 = {
+  data: V1TasksCommentsStore201
+  status: 201
+}
+
+export type v1TasksCommentsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksCommentsStoreResponse403 = {
+  data: V1TasksCommentsStore403
+  status: 403
+}
+
+export type v1TasksCommentsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1TasksCommentsStoreResponseSuccess = v1TasksCommentsStoreResponse201 & {
+  headers: Headers
+}
+export type v1TasksCommentsStoreResponseError = (
+  | v1TasksCommentsStoreResponse401
+  | v1TasksCommentsStoreResponse403
+  | v1TasksCommentsStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1TasksCommentsStoreResponse =
+  v1TasksCommentsStoreResponseSuccess | v1TasksCommentsStoreResponseError
+
+export const getV1TasksCommentsStoreUrl = (task: string) => {
+  return `/api/v1/tasks/${task}/comments`
+}
+
+/**
+ * @summary Comment on a task (anyone who sees it); its assignee and creator are told (P4 = A)
+ */
+export const v1TasksCommentsStore = async (
+  task: string,
+  commentRequest: CommentRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksCommentsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1TasksCommentsStoreResponse>(getV1TasksCommentsStoreUrl(task), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(commentRequest),
+  })
+}
+
+export type v1TasksCommentsDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1TasksCommentsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1TasksCommentsDestroyResponse403 = {
+  data: V1TasksCommentsDestroy403
+  status: 403
+}
+
+export type v1TasksCommentsDestroyResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1TasksCommentsDestroyResponseSuccess = v1TasksCommentsDestroyResponse204 & {
+  headers: Headers
+}
+export type v1TasksCommentsDestroyResponseError = (
+  | v1TasksCommentsDestroyResponse401
+  | v1TasksCommentsDestroyResponse403
+  | v1TasksCommentsDestroyResponse404
+) & {
+  headers: Headers
+}
+
+export type v1TasksCommentsDestroyResponse =
+  v1TasksCommentsDestroyResponseSuccess | v1TasksCommentsDestroyResponseError
+
+export const getV1TasksCommentsDestroyUrl = (task: string, comment: string) => {
+  return `/api/v1/tasks/${task}/comments/${comment}`
+}
+
+/**
+ * @summary Delete a comment (its author, an owner or an admin). It is kept, hidden
+ */
+export const v1TasksCommentsDestroy = async (
+  task: string,
+  comment: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1TasksCommentsDestroyResponse> => {
+  return apiFetch<v1TasksCommentsDestroyResponse>(getV1TasksCommentsDestroyUrl(task, comment), {
+    ...options,
+    method: 'DELETE',
   })
 }
 

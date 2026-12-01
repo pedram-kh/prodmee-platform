@@ -22,6 +22,13 @@ enum NotificationType: string
     // CH-008 (P3 = A): you joined a group that is already on projects; told once, with how many
     // (`projects`, a count). Adding a group to a project tells its people added_to_project instead.
     case AddedToGroup = 'added_to_group';
+    // CH-010 (T3e, P4 = A): a task assigned to you; due tomorrow (once per task and due date, in your
+    // time zone, K5); a comment on a task you are assigned or made; the person you gave a task to no
+    // longer sees it (K2, once).
+    case TaskAssigned = 'task_assigned';
+    case TaskDueTomorrow = 'task_due_tomorrow';
+    case TaskCommented = 'task_commented';
+    case TaskAssigneeLostAccess = 'task_assignee_lost_access';
     // P2-02 half 2 (D13, P17 = A, P20 = A): partnerships, both ways. `project` is the owner's project
     // id (no title is stored); the company named is the other side, except a decline (P6: no name).
     // P2-02 half 2 walk G4: `company` is the recipient's own company, where the notification opens.
@@ -49,6 +56,7 @@ enum NotificationType: string
             self::RoleChanged, self::AddedToCompany, self::InvitationAccepted => ['role' => $roles],
             self::AddedToProject => ['project' => 'uuid'],
             self::AddedToGroup => ['group' => 'uuid', 'projects' => 'count'],
+            self::TaskAssigned, self::TaskDueTomorrow, self::TaskCommented, self::TaskAssigneeLostAccess => ['task' => 'uuid'],
             self::CoproductionAccepted, self::CoproductionDeclined, self::CoproductionLeft,
             self::CoproductionInvited, self::CoproductionRemoved, self::CoproductionArchived, self::CoproductionRestored => ['project' => 'uuid', 'company' => 'uuid'],
             self::GreenlightVoteNeeded => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck', 'quadrant', 'committee']],

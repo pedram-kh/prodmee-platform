@@ -23,6 +23,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property PlatformRole $platform_role
  * @property UserStatus $status
  * @property Locale $locale
+ * @property string|null $time_zone CH-010 P3: IANA; null = UTC on the server
  * @property Carbon|null $last_login_at
  * @property Carbon|null $email_verified_at
  */
@@ -31,7 +32,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasUuids, Notifiable;
 
-    protected $fillable = ['email', 'name', 'platform_role', 'status', 'locale'];
+    protected $fillable = ['email', 'name', 'platform_role', 'status', 'locale', 'time_zone'];
 
     protected $attributes = [
         'platform_role' => 'none',

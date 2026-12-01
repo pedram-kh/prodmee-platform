@@ -5,6 +5,7 @@ namespace App\Domain\Slate;
 use App\Domain\Platform\Services\Files;
 use App\Domain\Slate\Actions\ProjectCover;
 use App\Domain\Slate\Console\ProductionTypeCommand;
+use App\Domain\Slate\Console\TasksDueTomorrowCommand;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectDocument;
 use App\Domain\Slate\Models\ProjectOption;
@@ -20,14 +21,18 @@ use App\Domain\Slate\Sicala\Tools\AddProjectCommentTool;
 use App\Domain\Slate\Sicala\Tools\AddProjectLinkTool;
 use App\Domain\Slate\Sicala\Tools\AddProjectPeopleTool;
 use App\Domain\Slate\Sicala\Tools\AddTalentCandidateTool;
+use App\Domain\Slate\Sicala\Tools\CompleteTaskTool;
 use App\Domain\Slate\Sicala\Tools\CreatePitchTool;
 use App\Domain\Slate\Sicala\Tools\CreateProjectTool;
+use App\Domain\Slate\Sicala\Tools\CreateTaskTool;
+use App\Domain\Slate\Sicala\Tools\DeleteTaskTool;
 use App\Domain\Slate\Sicala\Tools\GetProject;
 use App\Domain\Slate\Sicala\Tools\MoveProjectStageTool;
 use App\Domain\Slate\Sicala\Tools\OpenPageTool;
 use App\Domain\Slate\Sicala\Tools\PlaceFileTool;
 use App\Domain\Slate\Sicala\Tools\RemoveProjectPersonTool;
 use App\Domain\Slate\Sicala\Tools\SearchProjects;
+use App\Domain\Slate\Sicala\Tools\SearchTasks;
 use App\Domain\Slate\Sicala\Tools\SetChecklistItemTool;
 use App\Domain\Slate\Sicala\Tools\SetProjectCoverTool;
 use App\Domain\Slate\Sicala\Tools\SetTalentStatusTool;
@@ -56,6 +61,8 @@ class SlateServiceProvider extends ServiceProvider
             AddProjectCommentTool::class, AddProjectLinkTool::class, AddProjectPeopleTool::class, RemoveProjectPersonTool::class,
             PlaceFileTool::class, SetProjectCoverTool::class,
             AddBuyerTool::class, CreatePitchTool::class, UpdatePitchStatusTool::class, AddBudgetLineTool::class, AddTalentCandidateTool::class, SetTalentStatusTool::class, AddDistributionContactTool::class, OpenPageTool::class,
+            // CH-010 T8: tasks.
+            SearchTasks::class, CreateTaskTool::class, CompleteTaskTool::class, DeleteTaskTool::class,
         ], 'sicala.tools');
     }
 
@@ -63,7 +70,7 @@ class SlateServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             // CH-009 F11a: the one-off production type command (dry run first).
-            $this->commands([ProductionTypeCommand::class]);
+            $this->commands([ProductionTypeCommand::class, TasksDueTomorrowCommand::class]);
         }
         Gate::policy(Project::class, ProjectPolicy::class);
 

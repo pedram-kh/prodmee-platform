@@ -76,10 +76,12 @@ test('the usage summary by month, person, feature and model matches the usage ro
     $row($owner, 'sicala_title', 20, 'platform', 'claude-haiku-5-5');
     $row($member, 'sicala', 5_000);
     $row($member, 'sicala', 7_000, 'company');
-    // Last month: not in this month's report.
-    travel(-35)->days();
+    // Last month, mid-month: not in this month's report (not "35 days ago": from the 1st to the 4th
+    // that is two months back; found failing on 2026-12-01, CH-010).
+    $back = now()->diffInDays(now()->subMonthNoOverflow()->startOfMonth()->addDays(14));
+    travel((int) $back)->days();
     $row($member, 'sicala', 999_999);
-    travel(35)->days();
+    travel((int) -$back)->days();
 
     $report = getJson('/api/v1/company/sicala/usage', actingInCompany($owner, $company))->assertOk();
     expect($report->json('data.totals'))->toBe(['calls' => 4, 'inputTokens' => 400, 'outputTokens' => 40, 'cacheReadTokens' => 4000, 'cacheWriteTokens' => 200, 'costMicros' => 15_020])

@@ -51,6 +51,7 @@ return [
     'project_archived' => 'Este proyecto está archivado. Restáuralo primero.',
     'code_not_recognised' => 'Ninguna empresa tiene este código. Compruébalo con la empresa y vuelve a intentarlo.',
     'partner_already_on' => 'Esa empresa ya está invitada a este proyecto o lo coproduce.',
+    'task_status_conflict' => 'Alguien movió esta tarea antes que tú. Se muestra donde está ahora.',
     'stage_conflict' => 'Alguien movió este proyecto antes que tú. Se muestra donde está ahora.',
     'option_in_use' => 'Hay proyectos que usan esta opción, así que no se puede eliminar. Ocúltala en su lugar.',
     // P3: the greenlight committee.

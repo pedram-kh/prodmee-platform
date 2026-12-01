@@ -45,6 +45,7 @@ return [
     'after' => 'The :attribute field must be a date after :date.',
     'boolean' => 'The :attribute field must be true or false.',
     'date' => 'The :attribute field must be a valid date.',
+    'timezone' => 'The :attribute field must be a valid time zone.',
     'uuid' => 'The :attribute field must be a valid UUID.',
     'different' => 'The :attribute field and :other must be different.',
 
@@ -234,6 +235,19 @@ return [
         'cursor' => 'cursor',
         'limit' => 'limit',
         'withTotal' => 'with total',
+        // CH-010.
+        'description' => 'description',
+        'priority' => 'priority',
+        'assigneeId' => 'assignee',
+        'dueOn' => 'due date',
+        'timeZone' => 'time zone',
+        'filter.assignee' => 'person filter',
+        'filter.project' => 'project filter',
+        'filter.overdue' => 'overdue filter',
+        'filter.open' => 'open filter',
+        'filter.status' => 'status filter',
+        'filter.dueWithin' => 'due within filter',
+        'doneWithin' => 'done within',
         // CH-008, CH-009.
         'groupId' => 'group',
         'setCoproduction' => 'set co-production',

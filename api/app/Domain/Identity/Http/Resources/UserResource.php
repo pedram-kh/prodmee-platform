@@ -16,7 +16,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class UserResource extends JsonResource
 {
-    /** @return array{id: string, email: string, name: string, accountName: string, locale: string, platformRole: string} */
+    /** @return array{id: string, email: string, name: string, accountName: string, locale: string, timeZone: string|null, platformRole: string} */
     public function toArray(Request $request): array
     {
         $user = $this->resource;
@@ -29,6 +29,7 @@ final class UserResource extends JsonResource
             'name' => PersonName::pick(is_string($display) ? $display : null, $user->name),
             'accountName' => $user->name,
             'locale' => $user->locale->value,
+            'timeZone' => $user->time_zone,
             'platformRole' => $user->platform_role->value,
         ];
     }

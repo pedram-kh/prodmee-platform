@@ -17,6 +17,11 @@ return [
         'member_left' => ['in_app' => true, 'email' => false],
         'added_to_project' => ['in_app' => true, 'email' => true],
         'added_to_group' => ['in_app' => true, 'email' => true],
+        // CH-010 (P4 = A): in-app on; email on but sent only while mail.outbound is on.
+        'task_assigned' => ['in_app' => true, 'email' => true],
+        'task_due_tomorrow' => ['in_app' => true, 'email' => true],
+        'task_commented' => ['in_app' => true, 'email' => true],
+        'task_assignee_lost_access' => ['in_app' => true, 'email' => false],
         'coproduction_invited' => ['in_app' => true, 'email' => true],
         'coproduction_accepted' => ['in_app' => true, 'email' => true],
         'coproduction_declined' => ['in_app' => true, 'email' => false],

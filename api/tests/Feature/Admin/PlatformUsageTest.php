@@ -28,9 +28,12 @@ test('usage per company and model for a month matches the rows; own-key spend is
     usageRow($acme, 'claude-sonnet-5-5', 2_000, 'company');
     usageRow($acme, 'claude-haiku-5-5', 50);
     usageRow($nj, 'claude-opus-5-5', 9_000);
-    travel(-40)->days();
+    // Last month, mid-month (not "40 days ago": from the 1st to the 9th that is two months back;
+    // found failing on 2026-12-01, CH-010).
+    $back = now()->diffInDays(now()->subMonthNoOverflow()->startOfMonth()->addDays(14));
+    travel((int) $back)->days();
     usageRow($nj, 'claude-opus-5-5', 999_999);
-    travel(40)->days();
+    travel((int) -$back)->days();
     [$headers] = adminHeaders($admin);
 
     $usage = getJson('/api/v1/admin/usage', $headers)->assertOk();

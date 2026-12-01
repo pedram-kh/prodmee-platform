@@ -51,6 +51,7 @@ return [
     'project_archived' => 'This project is archived. Restore it first.',
     'code_not_recognised' => 'No company has this code. Check it with the company and try again.',
     'partner_already_on' => 'That company is already invited to, or co-producing, this project.',
+    'task_status_conflict' => 'Someone moved this task before you. It is shown where it is now.',
     'stage_conflict' => 'Someone moved this project before you. It is shown where it is now.',
     'option_in_use' => 'Projects use this option, so it cannot be deleted. Hide it instead.',
     // P3: the greenlight committee.

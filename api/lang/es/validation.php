@@ -44,6 +44,7 @@ return [
     'after' => 'El campo :attribute debe ser una fecha posterior a :date.',
     'boolean' => 'El campo :attribute debe ser verdadero o falso.',
     'date' => 'El campo :attribute debe ser una fecha válida.',
+    'timezone' => 'El campo :attribute debe ser una zona horaria válida.',
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
     'different' => 'El campo :attribute debe ser distinto de :other.',
 
@@ -233,6 +234,19 @@ return [
         'cursor' => 'cursor',
         'limit' => 'límite',
         'withTotal' => 'con total',
+        // CH-010.
+        'description' => 'descripción',
+        'priority' => 'prioridad',
+        'assigneeId' => 'persona asignada',
+        'dueOn' => 'fecha de entrega',
+        'timeZone' => 'zona horaria',
+        'filter.assignee' => 'filtro de persona',
+        'filter.project' => 'filtro de proyecto',
+        'filter.overdue' => 'filtro de vencidas',
+        'filter.open' => 'filtro de abiertas',
+        'filter.status' => 'filtro de estado',
+        'filter.dueWithin' => 'filtro de plazo',
+        'doneWithin' => 'hechas en',
         // CH-008, CH-009.
         'groupId' => 'grupo',
         'setCoproduction' => 'poner coproducción',

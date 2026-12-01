@@ -20,6 +20,7 @@ use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectCompany;
 use App\Domain\Slate\Models\ProjectGroup;
 use App\Domain\Slate\Models\ProjectMember;
+use App\Domain\Slate\Models\Task;
 use App\Domain\Tenancy\Mail\InvitationMail;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
@@ -33,6 +34,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
+
+use function Pest\Laravel\getJson;
 
 /**
  * @template T
@@ -539,4 +542,49 @@ function makeGroup(Company $company, string $name = 'Mexico', User ...$people): 
 function groupOnProject(Project $project, Group $group): void
 {
     inCompany($project->company_id, fn () => ProjectGroup::query()->create(['project_id' => $project->id, 'group_id' => $group->id]));
+}
+
+/**
+ * CH-010: a task of the company, written as ManageTasks would leave it (without the activity row
+ * or the notice). `project`, `assignee`, `creator`: models.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function makeTask(Company $company, array $attributes = []): Task
+{
+    return inCompany($company, function () use ($attributes): Task {
+        $project = $attributes['project'] ?? null;
+        $assignee = $attributes['assignee'] ?? null;
+        $creator = $attributes['creator'] ?? null;
+        $task = new Task(array_intersect_key($attributes, array_flip(['title', 'description', 'due_on', 'priority', 'status'])) + ['title' => 'A task']);
+        $task->project_id = $project instanceof Project ? $project->id : null;
+        $task->assignee_id = $assignee instanceof User ? $assignee->id : null;
+        $task->created_by = $creator instanceof User ? $creator->id : null;
+        if (($attributes['status'] ?? null) === 'done') {
+            $task->completed_at = now();
+        }
+        $task->save();
+
+        return $task;
+    });
+}
+
+/**
+ * CH-010: the titles of the tasks this person sees, A–Z.
+ *
+ * @return list<string>
+ */
+function taskTitles(User $user, Company $company, string $query = ''): array
+{
+    app('auth')->forgetGuards();
+    $titles = [];
+    $rows = getJson('/api/v1/tasks'.$query, actingInCompany($user, $company))->assertOk()->json('data');
+    foreach (is_array($rows) ? $rows : [] as $row) {
+        if (is_array($row) && is_string($row['title'] ?? null)) {
+            $titles[] = $row['title'];
+        }
+    }
+    sort($titles);
+
+    return $titles;
 }

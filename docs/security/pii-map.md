@@ -177,7 +177,7 @@ must be added to one of the two tables.
 | groups.id, company_id, created_at, updated_at, deleted_at | Identifier, company, row timestamps, removal time (CH-008) |
 | group_members.id, company_id, group_id, created_at, updated_at | Identifier, company, group, row timestamps (CH-008) |
 | project_groups.id, company_id, project_id, group_id, created_at, updated_at | Identifier, company, project, group, row timestamps (CH-008) |
-| tasks.id, company_id, project_id, due_on, priority, status, completed_at, due_notice_sent_on, created_at, updated_at, deleted_at | Identifier, company, project, the task's dates, priority and status (CH-010) |
+| tasks.id, company_id, project_id, due_on, priority, status, completed_at, due_notice_sent_on, assignee_access_lost_notified_on, created_at, updated_at, deleted_at | Identifier, company, project, the task's dates, priority and status (CH-010) |
 | task_comments.id, company_id, task_id, created_at, updated_at, deleted_at | Identifier, company, task, row timestamps (CH-010) |
 | events.id, company_id, project_id, type, all_day, starts_on, ends_on, starts_at, ends_at, updated_at, created_at, deleted_at | Identifier, company, project, the event's type and times (CH-010) |
 | event_invitees.id, company_id, event_id, created_at, updated_at | Identifier, company, event, row timestamps (CH-010) |

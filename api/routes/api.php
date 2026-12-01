@@ -47,6 +47,7 @@ use App\Domain\Slate\Http\Controllers\PublicShareController;
 use App\Domain\Slate\Http\Controllers\ShortlistController;
 use App\Domain\Slate\Http\Controllers\ShowcasesController;
 use App\Domain\Slate\Http\Controllers\SlateMetaController;
+use App\Domain\Slate\Http\Controllers\TasksController;
 use App\Domain\Slate\Http\Middleware\PublicPageHeaders;
 use App\Domain\Tenancy\Http\Controllers\AcceptInvitationController;
 use App\Domain\Tenancy\Http\Controllers\CompanyActivityController;
@@ -238,6 +239,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/projects', [ProjectsController::class, 'index'])->name('projects.index');
         Route::get('/projects/people', [ProjectsController::class, 'people'])->name('projects.people');
         Route::post('/projects', [ProjectsController::class, 'store'])->name('projects.store');
+        // CH-010 part A: tasks (the company's owners, admins and members; TaskAccess).
+        Route::get('/tasks', [TasksController::class, 'index'])->name('tasks.index');
+        Route::get('/tasks/counts', [TasksController::class, 'counts'])->name('tasks.counts');
+        Route::post('/tasks', [TasksController::class, 'store'])->name('tasks.store');
+        Route::get('/tasks/{task}', [TasksController::class, 'show'])->whereUuid('task')->name('tasks.show');
+        Route::patch('/tasks/{task}', [TasksController::class, 'update'])->whereUuid('task')->name('tasks.update');
+        Route::post('/tasks/{task}/status', [TasksController::class, 'status'])->whereUuid('task')->name('tasks.status');
+        Route::delete('/tasks/{task}', [TasksController::class, 'destroy'])->whereUuid('task')->name('tasks.destroy');
+        Route::get('/tasks/{task}/comments', [TasksController::class, 'comments'])->whereUuid('task')->name('tasks.comments.index');
+        Route::post('/tasks/{task}/comments', [TasksController::class, 'comment'])->whereUuid('task')->name('tasks.comments.store');
+        Route::delete('/tasks/{task}/comments/{comment}', [TasksController::class, 'deleteComment'])->whereUuid(['task', 'comment'])->name('tasks.comments.destroy');
         Route::get('/projects/{project}', [ProjectsController::class, 'show'])->whereUuid('project')->name('projects.show');
         Route::patch('/projects/{project}', [ProjectsController::class, 'update'])->whereUuid('project')->name('projects.update');
         Route::post('/projects/{project}/stage', [ProjectsController::class, 'move'])->whereUuid('project')->name('projects.stage');

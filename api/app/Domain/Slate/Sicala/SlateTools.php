@@ -76,6 +76,12 @@ final class SlateTools
         return $this->accounts->findById($context->userId)->locale ?? 'en';
     }
 
+    /** CH-010 P3: the person's time zone (null = UTC on the server). */
+    public function timeZone(ToolContext $context): ?string
+    {
+        return $this->accounts->timeZones([$context->userId])[$context->userId] ?? null;
+    }
+
     /** The person's name (a card names people, never by id; C6). */
     public function personName(string $userId): string
     {

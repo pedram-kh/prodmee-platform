@@ -6,6 +6,7 @@ use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Platform\Services\Notifications;
 use App\Domain\Platform\Services\NotificationType;
+use App\Domain\Slate\Services\TaskAssignees;
 use App\Domain\Tenancy\Enums\MembershipStatus;
 use App\Domain\Tenancy\Models\Membership;
 use Illuminate\Support\Facades\Log;
@@ -26,6 +27,8 @@ final class DisableMember
         });
         // After commit; never the actor (P1-05, D5).
         $this->notifications->notify(NotificationType::MembershipDisabled, $updated->user_id, $actorId, $updated->company_id);
+        // CH-010 K2: their tasks' creators are told once that the assignee no longer has access.
+        app(TaskAssignees::class)->sweep([$updated->user_id]);
         Log::info('company.member.disabled', ['company_id' => $updated->company_id, 'membership_id' => $updated->id, 'actor_id' => $actorId]);
 
         return $updated;

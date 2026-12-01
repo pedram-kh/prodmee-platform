@@ -60,7 +60,9 @@ test('forty tools: identity and companies are context, not tools (C6); each is o
     $people = ['add_project_people', 'remove_project_person'];
     // P3 Part B: the greenlight's two reads and fourteen proposals, for owners, admins and members.
     $greenlight = ['add_greenlight_note', 'cast_greenlight_vote', 'close_greenlight_vote', 'get_greenlight', 'list_greenlights', 'mark_greenlight_needs_development', 'name_greenlight_approver', 'reconsider_greenlight', 'reopen_greenlight', 'score_greenlight_quadrant', 'send_greenlight_to_committee', 'set_greenlight_checklist_item', 'set_greenlight_intake', 'set_greenlight_manager', 'start_greenlight', 'submit_greenlight'];
-    $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people, ...$greenlight];
+    // CH-010 T8: the tasks (a read and three proposals) for owners, admins and members, never an external.
+    $tasks = ['complete_task', 'create_task', 'delete_task', 'search_tasks'];
+    $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people, ...$greenlight, ...$tasks];
     sort($all);
     $offered = function (array $names): array {
         sort($names);
@@ -72,7 +74,7 @@ test('forty tools: identity and companies are context, not tools (C6); each is o
     expect(offeredTo($owner, $company))->toBe($all)
         ->and(offeredTo($admin, $company))->toBe($all)
         // A member may not invite, nor manage a project's people (D4).
-        ->and(offeredTo($member, $company))->toBe($offered(['get_my_profile', 'get_project', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$greenlight]))
+        ->and(offeredTo($member, $company))->toBe($offered(['get_my_profile', 'get_project', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$greenlight, ...$tasks]))
         // An external may not see the team (the member-list rule) and is offered no write (D-C1).
         ->and(offeredTo($external, $company))->toBe(['get_my_profile', 'get_project', 'open_page', 'search_projects', 'update_my_profile'])
         // No company, so no company tools.

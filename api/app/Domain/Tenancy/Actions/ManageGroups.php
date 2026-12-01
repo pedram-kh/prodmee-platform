@@ -7,6 +7,7 @@ use App\Domain\Platform\Services\ActivityEvent;
 use App\Domain\Platform\Services\Notifications;
 use App\Domain\Platform\Services\NotificationType;
 use App\Domain\Slate\Services\OnProject;
+use App\Domain\Slate\Services\TaskAssignees;
 use App\Domain\Tenancy\Models\Group;
 use App\Domain\Tenancy\Models\GroupMember;
 use App\Domain\Tenancy\Models\Membership;
@@ -55,8 +56,12 @@ final class ManageGroups
     public function remove(Group $group, string $actorId): void
     {
         DB::transaction(function () use ($group, $actorId): void {
+            /** @var list<string> $people */
+            $people = GroupMember::query()->where('group_id', $group->id)->pluck('user_id')->all();
             $group->delete();
             $this->activity->company(ActivityEvent::GroupRemoved, $actorId, 'group', $group->id);
+            // CH-010 K2.
+            app(TaskAssignees::class)->sweep($people);
         });
     }
 
@@ -96,6 +101,8 @@ final class ManageGroups
                 throw new NotFoundHttpException;
             }
             $this->activity->company(ActivityEvent::GroupMemberRemoved, $actorId, 'group', $group->id, ['person' => $userId]);
+            // CH-010 K2.
+            app(TaskAssignees::class)->sweep([$userId]);
         });
     }
 

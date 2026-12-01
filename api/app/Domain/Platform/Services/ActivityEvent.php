@@ -78,6 +78,13 @@ enum ActivityEvent: string
     case GroupMemberRemoved = 'group.member_removed';
     case ProjectGroupAdded = 'project.group_added';
     case ProjectGroupRemoved = 'project.group_removed';
+    // CH-010 (P5 = A): tasks (subject the task).
+    case TaskCreated = 'task.created';
+    case TaskUpdated = 'task.updated';
+    case TaskStatusChanged = 'task.status_changed';
+    case TaskReassigned = 'task.reassigned';
+    case TaskDeleted = 'task.deleted';
+    case TaskCommentDeleted = 'task.comment_deleted';
     // P2-02 half 2 (D7, D8): partnerships. In the owner's log the subject is the project; in the
     // partner's log the partnership (the partner cannot read the owner's project title there).
     case ProjectPartnerInvited = 'project.partner_invited';
@@ -159,7 +166,7 @@ enum ActivityEvent: string
     /** A project document's collection (P2-03; P2-05 the depth collections). */
     private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts,dailies,shooting_plans,post,delivery,greenlight';
 
-    private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project,create_project,update_project,move_project_stage,set_checklist_item,add_project_comment,add_project_link,add_project_people,remove_project_person,place_file,set_project_cover,add_buyer,create_pitch,update_pitch_status,add_budget_line,add_talent_candidate,set_talent_status,add_distribution_contact,open_page,get_greenlight,list_greenlights,start_greenlight,set_greenlight_intake,set_greenlight_manager,name_greenlight_approver,submit_greenlight,cast_greenlight_vote,close_greenlight_vote,score_greenlight_quadrant,set_greenlight_checklist_item,send_greenlight_to_committee,mark_greenlight_needs_development,reopen_greenlight,reconsider_greenlight,add_greenlight_note';
+    private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project,create_project,update_project,move_project_stage,set_checklist_item,add_project_comment,add_project_link,add_project_people,remove_project_person,place_file,set_project_cover,add_buyer,create_pitch,update_pitch_status,add_budget_line,add_talent_candidate,set_talent_status,add_distribution_contact,open_page,get_greenlight,list_greenlights,start_greenlight,set_greenlight_intake,set_greenlight_manager,name_greenlight_approver,submit_greenlight,cast_greenlight_vote,close_greenlight_vote,score_greenlight_quadrant,set_greenlight_checklist_item,send_greenlight_to_committee,mark_greenlight_needs_development,reopen_greenlight,reconsider_greenlight,add_greenlight_note,search_tasks,create_task,complete_task,delete_task,list_events,create_event';
 
     /** The fields of a project a person edits, by their activity names (P2-01). */
     private const PROJECT_FIELDS = 'list:title,format,genre,origin,budget_tier,language,episodes,territory,logline,tagline,concept,why_now,references,participants,packaging,notes,production_type';
@@ -209,6 +216,9 @@ enum ActivityEvent: string
             self::ProjectPersonAdded, self::ProjectPersonRemoved => ['person' => 'uuid'],
             self::GroupMemberAdded, self::GroupMemberRemoved => ['person' => 'uuid'],
             self::ProjectGroupAdded, self::ProjectGroupRemoved => ['group' => 'uuid'],
+            self::TaskUpdated => ['fields' => 'list:title,description,due_on,priority,project'],
+            self::TaskStatusChanged => ['from' => 'enum:todo,in_progress,review,done', 'to' => 'enum:todo,in_progress,review,done'],
+            self::TaskReassigned => ['person' => 'uuid'],
             self::ProjectPartnerInvited => ['partnership' => 'uuid', 'access' => 'enum:read,edit'],
             self::ProjectPartnerAccessChanged => ['partnership' => 'uuid', 'from' => 'enum:read,edit', 'to' => 'enum:read,edit'],
             self::ProjectPartnerRemoved, self::ProjectPartnerAccepted, self::ProjectPartnerDeclined, self::ProjectPartnerLeft => ['partnership' => 'uuid'],
