@@ -3649,6 +3649,10 @@
                                 "task.reassigned",
                                 "task.deleted",
                                 "task.comment_deleted",
+                                "event.created",
+                                "event.updated",
+                                "event.deleted",
+                                "event.invited",
                                 "project.partner_invited",
                                 "project.partner_access_changed",
                                 "project.partner_removed",
@@ -7380,6 +7384,640 @@
                                                     "type": "string",
                                                     "description": "Stable machine-readable error code.",
                                                     "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/events": {
+            "get": {
+                "operationId": "v1.events.index",
+                "summary": "The events of a range (T5a; at most 500), the all-day ones first, then by start. With\n`withTasks`, `tasks`: the open tasks the person sees that are due in the range (T5c; at most\n300), as on the Tasks page",
+                "tags": [
+                    "Events"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filter[mine]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "true",
+                                "false",
+                                "1",
+                                "0"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[project]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "withTasks",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "true",
+                                "false",
+                                "1",
+                                "0"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `EventResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/EventResource"
+                                            }
+                                        },
+                                        "tasks": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TaskResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "tasks"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "v1.events.store",
+                "summary": "Add an event (a personal one, or on a project the person may update and not archived, P2, P6)",
+                "tags": [
+                    "Events"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EventRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`EventResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/EventResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "409": {
+                        "description": "The project is archived; restore it first",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "project_archived"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/events/{event}": {
+            "get": {
+                "operationId": "v1.events.show",
+                "tags": [
+                    "Events"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`EventResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/EventResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "patch": {
+                "operationId": "v1.events.update",
+                "summary": "Change or move an event (a personal one: its creator; a project one: also owners and admins)",
+                "tags": [
+                    "Events"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EventRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`EventResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/EventResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "409": {
+                        "description": "The project is archived; restore it first",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "project_archived"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "v1.events.destroy",
+                "tags": [
+                    "Events"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            }
+        },
+        "/events/{event}/invitees": {
+            "put": {
+                "operationId": "v1.events.invitees.update",
+                "summary": "Replace an event's invitees (T5d); the newly added are told (`event_invited`)",
+                "tags": [
+                    "Events"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EventInviteesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`EventResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/EventResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
                                                         "company_access_denied"
                                                     ]
                                                 },
@@ -29929,6 +30567,282 @@
                 ],
                 "title": "DocumentUploadRequest"
             },
+            "EventInviteesRequest": {
+                "type": "object",
+                "description": "Replace an event's invitees (CH-010 T5d): at most 50 of the company's people.",
+                "properties": {
+                    "invitees": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 50,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "invitees"
+                ],
+                "title": "EventInviteesRequest"
+            },
+            "EventRequest": {
+                "type": "object",
+                "description": "Create (POST) or change (PATCH) an event (CH-010 T4, T5). All-day: `startsOn` (and `endsOn` for\nseveral days), dates. Timed: `startsAt` and `endsAt`, instants with an offset (ISO 8601), stored\nin UTC. On change, sending `allDay` switches the kind and needs the other kind's fields. Invitees\non create only (PUT /events/{event}/invitees changes them). Whether the project is the person's\nto use and whether each invitee sees it: ManageEvents (422 on projectId, invitees.n).",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 200
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "meeting",
+                            "shoot",
+                            "deadline",
+                            "delivery",
+                            "callback",
+                            "other"
+                        ]
+                    },
+                    "projectId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "allDay": {
+                        "type": "boolean"
+                    },
+                    "startsOn": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "endsOn": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "startsAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "endsAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "invitees": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 50,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "title",
+                    "allDay"
+                ],
+                "title": "EventRequest"
+            },
+            "EventResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "personal": {
+                        "type": "boolean"
+                    },
+                    "project": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "archived": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "title",
+                            "archived"
+                        ]
+                    },
+                    "allDay": {
+                        "type": "boolean"
+                    },
+                    "startsOn": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "endsOn": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "startsAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "endsAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "invitees": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "photo": {
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "properties": {
+                                        "sm": {
+                                            "type": "string"
+                                        },
+                                        "lg": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "sm",
+                                        "lg"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "photo"
+                            ]
+                        }
+                    },
+                    "createdBy": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "photo": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "sm": {
+                                        "type": "string"
+                                    },
+                                    "lg": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "sm",
+                                    "lg"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "photo"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": "string"
+                    },
+                    "can": {
+                        "type": "object",
+                        "properties": {
+                            "update": {
+                                "type": "boolean"
+                            },
+                            "delete": {
+                                "type": "boolean"
+                            },
+                            "invite": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "update",
+                            "delete",
+                            "invite"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "type",
+                    "personal",
+                    "project",
+                    "allDay",
+                    "startsOn",
+                    "endsOn",
+                    "startsAt",
+                    "endsAt",
+                    "invitees",
+                    "createdBy",
+                    "createdAt",
+                    "updatedAt",
+                    "can"
+                ],
+                "title": "EventResource"
+            },
             "GreenlightRowResource": {
                 "type": "object",
                 "properties": {
@@ -34273,6 +35187,7 @@
                                         "task_due_tomorrow",
                                         "task_commented",
                                         "task_assignee_lost_access",
+                                        "event_invited",
                                         "coproduction_invited",
                                         "coproduction_accepted",
                                         "coproduction_declined",

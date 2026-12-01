@@ -118,6 +118,11 @@ export const COMPANY_EVENTS = [
   'task.reassigned',
   'task.deleted',
   'task.comment_deleted',
+  // CH-010 part B: a project's events (a personal event is never logged, K1).
+  'event.created',
+  'event.updated',
+  'event.deleted',
+  'event.invited',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */

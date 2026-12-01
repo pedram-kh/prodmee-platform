@@ -124,6 +124,13 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             component: () => import('@/doors/tasks/TasksPage.vue'),
             meta: { fill: true },
           },
+          // CH-010 T5: the calendar (month, week, day; the agenda on phones; ?event= opens one).
+          {
+            path: 'calendar',
+            name: 'calendar',
+            component: () => import('@/doors/calendar/CalendarPage.vue'),
+            meta: { fill: true },
+          },
           // P2-04: sales, the pipeline and the buyers (the company's own people). Walk F2: it fills
           // the viewport as the Board does; the buyers and showcases tabs scroll inside.
           {

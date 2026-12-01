@@ -22,6 +22,7 @@ return [
         'task_due_tomorrow' => ['in_app' => true, 'email' => true],
         'task_commented' => ['in_app' => true, 'email' => true],
         'task_assignee_lost_access' => ['in_app' => true, 'email' => false],
+        'event_invited' => ['in_app' => true, 'email' => true],
         'coproduction_invited' => ['in_app' => true, 'email' => true],
         'coproduction_accepted' => ['in_app' => true, 'email' => true],
         'coproduction_declined' => ['in_app' => true, 'email' => false],

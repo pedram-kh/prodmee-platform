@@ -199,7 +199,8 @@
       "greenlight": "Luz verde",
       "slate": "Slate",
       "tasks": "Tareas",
-      "tasksOpen": "{count} tarea abierta | {count} tareas abiertas"
+      "tasksOpen": "{count} tarea abierta | {count} tareas abiertas",
+      "calendar": "Calendario"
     },
     "doors": {
       "label": "Puertas",
@@ -380,7 +381,8 @@
       "task_assigned": "{actor} te asignó una tarea en {company}",
       "task_due_tomorrow": "Una tarea tuya en {company} vence mañana",
       "task_commented": "{actor} comentó una tarea en {company}",
-      "task_assignee_lost_access": "Una tarea que creaste en {company} está asignada a alguien que ya no tiene acceso"
+      "task_assignee_lost_access": "Una tarea que creaste en {company} está asignada a alguien que ya no tiene acceso",
+      "event_invited": "{actor} te invitó a un evento en {company}"
     },
     "unreadLabel": "Notificaciones sin leer:"
   },
@@ -418,7 +420,8 @@
       "task_assigned": "Alguien te asigna una tarea",
       "task_due_tomorrow": "Una tarea tuya vence mañana",
       "task_commented": "Alguien comenta tu tarea",
-      "task_assignee_lost_access": "El responsable de tu tarea pierde el acceso"
+      "task_assignee_lost_access": "El responsable de tu tarea pierde el acceso",
+      "event_invited": "Alguien te invita a un evento"
     }
   },
   "activity": {
@@ -605,6 +608,12 @@
         "reassigned": "{actor} asignó la tarea {subject} a {person}",
         "deleted": "{actor} eliminó la tarea {subject}",
         "comment_deleted": "{actor} eliminó un comentario de la tarea {subject}"
+      },
+      "event": {
+        "created": "{actor} añadió el evento {subject}",
+        "updated": "{actor} cambió el evento {subject}",
+        "deleted": "{actor} eliminó el evento {subject}",
+        "invited": "{actor} cambió los invitados de {subject}"
       }
     },
     "eventNames": {
@@ -745,6 +754,12 @@
         "reassigned": "Tarea reasignada",
         "deleted": "Tarea eliminada",
         "comment_deleted": "Comentario de tarea eliminado"
+      },
+      "event": {
+        "created": "Evento añadido",
+        "updated": "Evento cambiado",
+        "deleted": "Evento eliminado",
+        "invited": "Invitados del evento cambiados"
       }
     },
     "tools": {
@@ -2766,6 +2781,73 @@
     "toast": {
       "added": "Tarea añadida",
       "moved": "{title} movida a {status}"
+    }
+  },
+  "calendar": {
+    "title": "Calendario",
+    "new": "Nuevo evento",
+    "loadFailed": "No se pudo cargar el calendario. Inténtalo de nuevo.",
+    "views": {
+      "label": "Vistas del calendario",
+      "month": "Mes",
+      "week": "Semana",
+      "day": "Día"
+    },
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "today": "Hoy",
+    "filters": {
+      "label": "Mostrar",
+      "all": "Todo lo que veo",
+      "mine": "Míos (creados por mí o con invitación)"
+    },
+    "tasksLayer": "Vencimientos de tareas",
+    "legend": "Tipos de evento",
+    "allDay": "Todo el día",
+    "more": "+ {n} más",
+    "addOn": "Añadir un evento el {day}",
+    "addAt": "Añadir un evento el {day} a las {time}",
+    "taskDue": "Vence la tarea: {title}",
+    "moved": "{title} movido al {day}",
+    "agenda": {
+      "empty": "Nada este mes."
+    },
+    "types": {
+      "meeting": "Reunión",
+      "shoot": "Rodaje",
+      "deadline": "Fecha límite",
+      "delivery": "Entrega",
+      "callback": "Callback",
+      "other": "Otro"
+    },
+    "event": {
+      "new": "Nuevo evento",
+      "title": "Título",
+      "type": "Tipo",
+      "project": "Proyecto",
+      "personal": "Personal (solo yo y los invitados)",
+      "personalHint": "Solo tú y las personas que invites lo veis.",
+      "allDay": "Todo el día",
+      "startsOn": "Primer día",
+      "endsOn": "Último día (opcional)",
+      "starts": "Empieza",
+      "startTime": "Hora de inicio",
+      "ends": "Termina",
+      "endTime": "Hora de fin",
+      "zone": "Horas en tu zona horaria: {zone}",
+      "invitees": "Invitados",
+      "inviteesProject": "Personas que ven el proyecto. Se les avisa en Prodmee.",
+      "inviteesPersonal": "Cualquiera de la empresa. Se le avisa en Prodmee y ve este evento.",
+      "when": "Cuándo",
+      "createdBy": "Creado por",
+      "archivedProject": "El proyecto de este evento está archivado.",
+      "save": "Guardar",
+      "saved": "Evento guardado",
+      "added": "Evento añadido",
+      "delete": "Eliminar evento",
+      "deleteTitle": "¿Eliminar este evento?",
+      "deleteConfirm": "\"{title}\" se quitará del calendario de todos.",
+      "deleted": "Evento eliminado"
     }
   }
 }

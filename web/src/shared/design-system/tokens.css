@@ -78,6 +78,19 @@
   --ai-glow: rgb(139 108 255 / 15%);
   --status-neutral: #a6abb6;
   --status-neutral-glow: rgb(166 171 182 / 15%);
+  /* CH-010 P10 = A: the six event types, from the status tones (the only new colour tokens). */
+  --event-meeting: var(--info);
+  --event-meeting-glow: var(--info-glow);
+  --event-shoot: var(--ok);
+  --event-shoot-glow: var(--ok-glow);
+  --event-deadline: var(--danger);
+  --event-deadline-glow: var(--danger-glow);
+  --event-delivery: var(--red);
+  --event-delivery-glow: var(--red-glow2);
+  --event-callback: var(--warn);
+  --event-callback-glow: var(--warn-glow);
+  --event-other: var(--status-neutral);
+  --event-other-glow: var(--status-neutral-glow);
 
   /* Type */
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;

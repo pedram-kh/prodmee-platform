@@ -16,6 +16,7 @@ return [
         'task_due_tomorrow' => ['subject' => 'A task of yours in :company is due tomorrow', 'line' => 'A task of yours in :company is due tomorrow. Open Prodmee to see it.'],
         'task_commented' => ['subject' => ':actor commented on a task in :company', 'line' => ':actor commented on a task in :company. Open Prodmee to read it.'],
         'task_assignee_lost_access' => ['subject' => 'A task you made in :company: its assignee no longer has access', 'line' => 'The person a task of yours in :company is assigned to no longer sees its project. Open Prodmee to reassign it.'],
+        'event_invited' => ['subject' => ':actor invited you to an event in :company', 'line' => ':actor invited you to an event in :company. Open Prodmee to see it.'],
         'added_to_group' => ['subject' => ':actor added you to a group in :company', 'line' => ':actor added you to a group in :company, which gives you its projects. Open Prodmee to see them.'],
         'added_to_project' => ['subject' => ':actor added you to a project in :company', 'line' => ':actor added you to a project in :company. Open Prodmee to see it.'],
         'coproduction_invited' => ['subject' => ':company invited you to co-produce a project', 'line' => ':actor of :company invited your company to co-produce a project. Your owners and admins can accept or decline it in Prodmee.'],

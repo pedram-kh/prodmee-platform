@@ -10,11 +10,14 @@ use App\Domain\Identity\Models\PersonalAccessToken;
 use App\Domain\Identity\Models\SecondFactor;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\Totp;
+use App\Domain\Platform\Models\Notification;
 use App\Domain\Platform\Services\Flags;
 use App\Domain\Platform\Storage\ObjectStore;
 use App\Domain\Sicala\Models\Message;
 use App\Domain\Sicala\Provider\FakeProvider;
 use App\Domain\Sicala\Services\ToolContext;
+use App\Domain\Slate\Models\Event;
+use App\Domain\Slate\Models\EventInvitee;
 use App\Domain\Slate\Models\PartnerProjectMember;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectCompany;
@@ -29,6 +32,7 @@ use App\Domain\Tenancy\Models\GroupMember;
 use App\Domain\Tenancy\Models\Membership;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -587,4 +591,67 @@ function taskTitles(User $user, Company $company, string $query = ''): array
     sort($titles);
 
     return $titles;
+}
+
+/**
+ * CH-010 part B: an event in this company. All-day on `starts_on` (default 2027-03-10) unless
+ * `starts_at` is given (then timed, an hour by default). `invitees`: users.
+ *
+ * @param  array{title?: string, type?: string, project?: Project, creator?: User, starts_on?: string, ends_on?: string, starts_at?: string, ends_at?: string, invitees?: list<User>}  $attributes
+ */
+function makeEvent(Company $company, array $attributes = []): Event
+{
+    return inCompany($company, function () use ($attributes): Event {
+        $project = $attributes['project'] ?? null;
+        $creator = $attributes['creator'] ?? null;
+        $event = new Event(['title' => $attributes['title'] ?? 'An event', 'type' => $attributes['type'] ?? 'other']);
+        $event->project_id = $project instanceof Project ? $project->id : null;
+        $event->created_by = $creator instanceof User ? $creator->id : null;
+        if (isset($attributes['starts_at'])) {
+            $event->all_day = false;
+            $event->starts_at = Carbon::parse($attributes['starts_at'])->utc();
+            $event->ends_at = isset($attributes['ends_at']) ? Carbon::parse($attributes['ends_at'])->utc() : $event->starts_at->copy()->addHour();
+        } else {
+            $event->all_day = true;
+            $event->starts_on = Carbon::parse($attributes['starts_on'] ?? '2027-03-10');
+            $event->ends_on = isset($attributes['ends_on']) ? Carbon::parse($attributes['ends_on']) : null;
+        }
+        $event->save();
+        foreach ($attributes['invitees'] ?? [] as $user) {
+            EventInvitee::query()->create(['event_id' => $event->id, 'user_id' => $user->id, 'invited_by' => $event->created_by]);
+        }
+
+        return $event;
+    });
+}
+
+/**
+ * CH-010 part B: the titles of the events this person sees in a range (their days), A–Z.
+ *
+ * @return list<string>
+ */
+function eventTitles(User $user, Company $company, string $from = '2027-03-01', string $to = '2027-03-31', string $query = ''): array
+{
+    app('auth')->forgetGuards();
+    $titles = [];
+    $rows = getJson("/api/v1/events?from={$from}&to={$to}".$query, actingInCompany($user, $company))->assertOk()->json('data');
+    foreach (is_array($rows) ? $rows : [] as $row) {
+        if (is_array($row) && is_string($row['title'] ?? null)) {
+            $titles[] = $row['title'];
+        }
+    }
+    sort($titles);
+
+    return $titles;
+}
+
+/**
+ * CH-010: the notification types one person has, oldest first.
+ *
+ * @return list<string>
+ */
+function noticesOf(string $userId): array
+{
+    /** @var list<string> */
+    return Notification::query()->where('user_id', $userId)->orderBy('created_at')->pluck('type')->all();
 }

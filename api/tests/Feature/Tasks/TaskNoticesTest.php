@@ -1,6 +1,5 @@
 <?php
 
-use App\Domain\Platform\Models\Notification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 
@@ -12,13 +11,6 @@ use function Pest\Laravel\postJson;
 | comment (the assignee and the creator, never the commenter), due tomorrow (from 08:00 the day before
 | in the assignee's time zone, UTC without one; once per task and due date; idempotent).
 */
-
-/** @return list<string> notification types this person got, oldest first */
-function noticesOf(string $userId): array
-{
-    /** @var list<string> */
-    return Notification::query()->where('user_id', $userId)->orderBy('created_at')->pluck('type')->all();
-}
 
 test('assigned: the assignee is told, never the person assigning themself; reassigned: the new one', function () {
     $company = makeCompany();

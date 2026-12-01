@@ -6,6 +6,7 @@ import {
   House,
   KanbanSquare,
   ListChecks,
+  CalendarDays,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -38,7 +39,7 @@ const showBoard = computed(() => showSlate.value && company.active?.role !== 'ex
 // external (who has no board, P2-01 P7 = A). A project's page and its edit page belong to it too
 // (walk F4); the routes are flat, so the router's own active class does not cover them.
 const route = useRoute()
-// CH-010 P7 = A: Tasks, after Slate, with my open tasks as a badge (refreshed on the notifications
+// CH-010 P7 = A: Tasks and Calendar, after Slate; Tasks with my open tasks as a badge (refreshed on the notifications
 // poll by the shell, K6). The company's own owners, admins and members only (T7).
 const taskCounts = useTaskCountsStore()
 const slateHome = computed(() => (showBoard.value ? '/slate' : '/projects'))
@@ -101,6 +102,17 @@ const showSettings = computed(
             :aria-label="t('shell.nav.tasksOpen', { count: taskCounts.open }, taskCounts.open)"
             >{{ taskCounts.open > 99 ? '99+' : taskCounts.open }}</span
           >
+        </RouterLink>
+      </li>
+      <li v-if="showBoard">
+        <RouterLink
+          to="/calendar"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-calendar"
+        >
+          <PmIcon :icon="CalendarDays" size="sm" />
+          <span>{{ t('shell.nav.calendar') }}</span>
         </RouterLink>
       </li>
       <li v-if="showBoard">

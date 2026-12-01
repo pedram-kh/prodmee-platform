@@ -29,6 +29,8 @@ enum NotificationType: string
     case TaskDueTomorrow = 'task_due_tomorrow';
     case TaskCommented = 'task_commented';
     case TaskAssigneeLostAccess = 'task_assignee_lost_access';
+    // CH-010 (T5d, P4 = A): you were invited to an event (`event`, its id; the title is not stored).
+    case EventInvited = 'event_invited';
     // P2-02 half 2 (D13, P17 = A, P20 = A): partnerships, both ways. `project` is the owner's project
     // id (no title is stored); the company named is the other side, except a decline (P6: no name).
     // P2-02 half 2 walk G4: `company` is the recipient's own company, where the notification opens.
@@ -57,6 +59,7 @@ enum NotificationType: string
             self::AddedToProject => ['project' => 'uuid'],
             self::AddedToGroup => ['group' => 'uuid', 'projects' => 'count'],
             self::TaskAssigned, self::TaskDueTomorrow, self::TaskCommented, self::TaskAssigneeLostAccess => ['task' => 'uuid'],
+            self::EventInvited => ['event' => 'uuid'],
             self::CoproductionAccepted, self::CoproductionDeclined, self::CoproductionLeft,
             self::CoproductionInvited, self::CoproductionRemoved, self::CoproductionArchived, self::CoproductionRestored => ['project' => 'uuid', 'company' => 'uuid'],
             self::GreenlightVoteNeeded => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck', 'quadrant', 'committee']],

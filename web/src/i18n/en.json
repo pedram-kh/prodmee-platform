@@ -199,7 +199,8 @@
       "greenlight": "Greenlight",
       "slate": "Slate",
       "tasks": "Tasks",
-      "tasksOpen": "{count} open task | {count} open tasks"
+      "tasksOpen": "{count} open task | {count} open tasks",
+      "calendar": "Calendar"
     },
     "doors": {
       "label": "Doors",
@@ -380,7 +381,8 @@
       "task_assigned": "{actor} gave you a task in {company}",
       "task_due_tomorrow": "A task of yours in {company} is due tomorrow",
       "task_commented": "{actor} commented on a task in {company}",
-      "task_assignee_lost_access": "A task you created in {company} is assigned to someone who no longer has access"
+      "task_assignee_lost_access": "A task you created in {company} is assigned to someone who no longer has access",
+      "event_invited": "{actor} invited you to an event in {company}"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -418,7 +420,8 @@
       "task_assigned": "Someone gives you a task",
       "task_due_tomorrow": "A task of yours is due tomorrow",
       "task_commented": "Someone comments on your task",
-      "task_assignee_lost_access": "The assignee of your task loses access"
+      "task_assignee_lost_access": "The assignee of your task loses access",
+      "event_invited": "Someone invites you to an event"
     }
   },
   "activity": {
@@ -605,6 +608,12 @@
         "reassigned": "{actor} assigned the task {subject} to {person}",
         "deleted": "{actor} deleted the task {subject}",
         "comment_deleted": "{actor} deleted a comment on the task {subject}"
+      },
+      "event": {
+        "created": "{actor} added the event {subject}",
+        "updated": "{actor} changed the event {subject}",
+        "deleted": "{actor} deleted the event {subject}",
+        "invited": "{actor} changed who is invited to {subject}"
       }
     },
     "eventNames": {
@@ -745,6 +754,12 @@
         "reassigned": "Task reassigned",
         "deleted": "Task deleted",
         "comment_deleted": "Task comment deleted"
+      },
+      "event": {
+        "created": "Event added",
+        "updated": "Event changed",
+        "deleted": "Event deleted",
+        "invited": "Event invitees changed"
       }
     },
     "tools": {
@@ -2766,6 +2781,73 @@
     "toast": {
       "added": "Task added",
       "moved": "{title} moved to {status}"
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "new": "New event",
+    "loadFailed": "The calendar could not be loaded. Please try again.",
+    "views": {
+      "label": "Calendar views",
+      "month": "Month",
+      "week": "Week",
+      "day": "Day"
+    },
+    "previous": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "filters": {
+      "label": "Show",
+      "all": "All I can see",
+      "mine": "Mine (made by me or invited)"
+    },
+    "tasksLayer": "Task due dates",
+    "legend": "Event types",
+    "allDay": "All day",
+    "more": "+ {n} more",
+    "addOn": "Add an event on {day}",
+    "addAt": "Add an event on {day} at {time}",
+    "taskDue": "Task due: {title}",
+    "moved": "{title} moved to {day}",
+    "agenda": {
+      "empty": "Nothing this month."
+    },
+    "types": {
+      "meeting": "Meeting",
+      "shoot": "Shoot",
+      "deadline": "Deadline",
+      "delivery": "Delivery",
+      "callback": "Callback",
+      "other": "Other"
+    },
+    "event": {
+      "new": "New event",
+      "title": "Title",
+      "type": "Type",
+      "project": "Project",
+      "personal": "Personal (only me and invitees)",
+      "personalHint": "Only you and the people you invite see it.",
+      "allDay": "All day",
+      "startsOn": "First day",
+      "endsOn": "Last day (optional)",
+      "starts": "Starts",
+      "startTime": "Start time",
+      "ends": "Ends",
+      "endTime": "End time",
+      "zone": "Times in your time zone: {zone}",
+      "invitees": "Invitees",
+      "inviteesProject": "People who see the project. They are told in Prodmee.",
+      "inviteesPersonal": "Anyone in the company. They are told in Prodmee and see this event.",
+      "when": "When",
+      "createdBy": "Created by",
+      "archivedProject": "This event's project is archived.",
+      "save": "Save",
+      "saved": "Event saved",
+      "added": "Event added",
+      "delete": "Delete event",
+      "deleteTitle": "Delete this event?",
+      "deleteConfirm": "\"{title}\" will be removed from everyone's calendar.",
+      "deleted": "Event deleted"
     }
   }
 }

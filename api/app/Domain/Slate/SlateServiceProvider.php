@@ -22,11 +22,13 @@ use App\Domain\Slate\Sicala\Tools\AddProjectLinkTool;
 use App\Domain\Slate\Sicala\Tools\AddProjectPeopleTool;
 use App\Domain\Slate\Sicala\Tools\AddTalentCandidateTool;
 use App\Domain\Slate\Sicala\Tools\CompleteTaskTool;
+use App\Domain\Slate\Sicala\Tools\CreateEventTool;
 use App\Domain\Slate\Sicala\Tools\CreatePitchTool;
 use App\Domain\Slate\Sicala\Tools\CreateProjectTool;
 use App\Domain\Slate\Sicala\Tools\CreateTaskTool;
 use App\Domain\Slate\Sicala\Tools\DeleteTaskTool;
 use App\Domain\Slate\Sicala\Tools\GetProject;
+use App\Domain\Slate\Sicala\Tools\ListEventsTool;
 use App\Domain\Slate\Sicala\Tools\MoveProjectStageTool;
 use App\Domain\Slate\Sicala\Tools\OpenPageTool;
 use App\Domain\Slate\Sicala\Tools\PlaceFileTool;
@@ -63,6 +65,7 @@ class SlateServiceProvider extends ServiceProvider
             AddBuyerTool::class, CreatePitchTool::class, UpdatePitchStatusTool::class, AddBudgetLineTool::class, AddTalentCandidateTool::class, SetTalentStatusTool::class, AddDistributionContactTool::class, OpenPageTool::class,
             // CH-010 T8: tasks.
             SearchTasks::class, CreateTaskTool::class, CompleteTaskTool::class, DeleteTaskTool::class,
+            ListEventsTool::class, CreateEventTool::class,
         ], 'sicala.tools');
     }
 

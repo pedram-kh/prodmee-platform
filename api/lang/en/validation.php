@@ -248,6 +248,17 @@ return [
         'filter.status' => 'status filter',
         'filter.dueWithin' => 'due within filter',
         'doneWithin' => 'done within',
+        // CH-010 part B: the calendar.
+        'type' => 'type',
+        'allDay' => 'all day',
+        'startsOn' => 'first day',
+        'endsOn' => 'last day',
+        'startsAt' => 'start',
+        'endsAt' => 'end',
+        'invitees' => 'invitees',
+        'invitees.*' => 'invitee',
+        'filter.mine' => 'mine filter',
+        'withTasks' => 'with tasks',
         // CH-008, CH-009.
         'groupId' => 'group',
         'setCoproduction' => 'set co-production',

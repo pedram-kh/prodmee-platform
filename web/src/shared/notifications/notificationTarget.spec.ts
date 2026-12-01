@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import * as api from '@/api/generated/prodmee'
 import type { NotificationResource } from '@/api/generated/prodmee'
 import { setCompany, setToken } from '@/api/session'
+import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { leadsSomewhere, notificationTarget } from './notificationTarget'
 
@@ -14,6 +15,7 @@ vi.mock('@/api/generated/prodmee', async (original) => ({
   v1GreenlightShow: vi.fn(),
   v1ProjectsShow: vi.fn(),
   v1TasksShow: vi.fn(),
+  v1EventsShow: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
@@ -118,6 +120,29 @@ describe('task notification targets', () => {
       '/notifications',
     )
     expect(await notificationTarget(note('task_commented', {}))).toBe('/notifications')
+    expect(useCompanyStore().activeId).toBe(BETA)
+  })
+})
+
+// CH-010 part B: an invitation opens the event on the calendar at its day (in the person's zone),
+// in the notification's company, when the person still sees it.
+describe('event invitation target', () => {
+  it("leads to the event at its day, asked in the notification's company", async () => {
+    useAuthStore().user = { id: 'u1', name: 'Ana', timeZone: 'America/Mexico_City' } as never
+    expect(leadsSomewhere(note('event_invited', { event: 'e1' }))).toBe(true)
+    vi.mocked(api.v1EventsShow).mockResolvedValue(
+      reply(200, { data: { id: 'e1', allDay: false, startsAt: '2027-03-11T05:30:00Z' } }),
+    )
+    expect(await notificationTarget(note('event_invited', { event: 'e1' }))).toBe(
+      '/calendar?event=e1&day=2027-03-10',
+    )
+    expect(api.v1EventsShow).toHaveBeenCalledWith('e1', { headers: { 'X-Company': ACME } })
+    expect(useCompanyStore().activeId).toBe(ACME)
+  })
+
+  it('leads to the notifications page when the event is gone or out of sight', async () => {
+    vi.mocked(api.v1EventsShow).mockResolvedValue(reply(404, {}))
+    expect(await notificationTarget(note('event_invited', { event: 'e1' }))).toBe('/notifications')
     expect(useCompanyStore().activeId).toBe(BETA)
   })
 })

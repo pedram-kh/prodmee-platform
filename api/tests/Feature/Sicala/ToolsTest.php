@@ -62,6 +62,8 @@ test('forty tools: identity and companies are context, not tools (C6); each is o
     $greenlight = ['add_greenlight_note', 'cast_greenlight_vote', 'close_greenlight_vote', 'get_greenlight', 'list_greenlights', 'mark_greenlight_needs_development', 'name_greenlight_approver', 'reconsider_greenlight', 'reopen_greenlight', 'score_greenlight_quadrant', 'send_greenlight_to_committee', 'set_greenlight_checklist_item', 'set_greenlight_intake', 'set_greenlight_manager', 'start_greenlight', 'submit_greenlight'];
     // CH-010 T8: the tasks (a read and three proposals) for owners, admins and members, never an external.
     $tasks = ['complete_task', 'create_task', 'delete_task', 'search_tasks'];
+    // CH-010 T8 part B: the calendar (a read and a proposal), the same people.
+    $tasks = [...$tasks, 'create_event', 'list_events'];
     $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people, ...$greenlight, ...$tasks];
     sort($all);
     $offered = function (array $names): array {

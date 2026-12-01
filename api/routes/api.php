@@ -27,6 +27,7 @@ use App\Domain\Sicala\Http\Controllers\UsageController;
 use App\Domain\Slate\Http\Controllers\BudgetController;
 use App\Domain\Slate\Http\Controllers\BuyersController;
 use App\Domain\Slate\Http\Controllers\DistributionController;
+use App\Domain\Slate\Http\Controllers\EventsController;
 use App\Domain\Slate\Http\Controllers\PartnerInvitationsController;
 use App\Domain\Slate\Http\Controllers\PartnerPeopleController;
 use App\Domain\Slate\Http\Controllers\PitchesController;
@@ -250,6 +251,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/tasks/{task}/comments', [TasksController::class, 'comments'])->whereUuid('task')->name('tasks.comments.index');
         Route::post('/tasks/{task}/comments', [TasksController::class, 'comment'])->whereUuid('task')->name('tasks.comments.store');
         Route::delete('/tasks/{task}/comments/{comment}', [TasksController::class, 'deleteComment'])->whereUuid(['task', 'comment'])->name('tasks.comments.destroy');
+        // CH-010 part B: the calendar (the company's owners, admins and members; EventAccess, K1).
+        Route::get('/events', [EventsController::class, 'index'])->name('events.index');
+        Route::post('/events', [EventsController::class, 'store'])->name('events.store');
+        Route::get('/events/{event}', [EventsController::class, 'show'])->whereUuid('event')->name('events.show');
+        Route::patch('/events/{event}', [EventsController::class, 'update'])->whereUuid('event')->name('events.update');
+        Route::delete('/events/{event}', [EventsController::class, 'destroy'])->whereUuid('event')->name('events.destroy');
+        Route::put('/events/{event}/invitees', [EventsController::class, 'invitees'])->whereUuid('event')->name('events.invitees.update');
         Route::get('/projects/{project}', [ProjectsController::class, 'show'])->whereUuid('project')->name('projects.show');
         Route::patch('/projects/{project}', [ProjectsController::class, 'update'])->whereUuid('project')->name('projects.update');
         Route::post('/projects/{project}/stage', [ProjectsController::class, 'move'])->whereUuid('project')->name('projects.stage');

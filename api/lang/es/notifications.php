@@ -16,6 +16,7 @@ return [
         'task_due_tomorrow' => ['subject' => 'Una tarea tuya en :company vence mañana', 'line' => 'Una tarea tuya en :company vence mañana. Abre Prodmee para verla.'],
         'task_commented' => ['subject' => ':actor comentó una tarea en :company', 'line' => ':actor comentó una tarea en :company. Abre Prodmee para leerlo.'],
         'task_assignee_lost_access' => ['subject' => 'Una tarea que creaste en :company: la persona asignada ya no tiene acceso', 'line' => 'La persona asignada a una tarea tuya en :company ya no ve su proyecto. Abre Prodmee para reasignarla.'],
+        'event_invited' => ['subject' => ':actor te invitó a un evento en :company', 'line' => ':actor te invitó a un evento en :company. Abre Prodmee para verlo.'],
         'added_to_group' => ['subject' => ':actor te añadió a un grupo en :company', 'line' => ':actor te añadió a un grupo en :company, que te da acceso a sus proyectos. Abre Prodmee para verlos.'],
         'added_to_project' => ['subject' => ':actor te añadió a un proyecto en :company', 'line' => ':actor te añadió a un proyecto en :company. Abre Prodmee para verlo.'],
         'coproduction_invited' => ['subject' => ':company invitó a tu empresa a coproducir un proyecto', 'line' => ':actor de :company invitó a tu empresa a coproducir un proyecto. Sus propietarios y administradores pueden aceptarlo o rechazarlo en Prodmee.'],

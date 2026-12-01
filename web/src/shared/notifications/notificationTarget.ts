@@ -1,9 +1,12 @@
 import {
   v1GreenlightShow,
   v1ProjectsShow,
+  v1EventsShow,
   v1TasksShow,
   type NotificationResource,
 } from '@/api/generated/prodmee'
+import { useZone } from '@/doors/calendar/calendar'
+import { local } from '@/doors/calendar/dates'
 import { useCompanyStore } from '@/shared/company/companyStore'
 
 /** Partnership notifications (P2-02 half 2); `data.company` is the recipient's own company (walk G4). */
@@ -41,7 +44,8 @@ export function leadsSomewhere(n: NotificationResource): boolean {
     COPRODUCTION_TYPES.includes(n.type) ||
     GREENLIGHT_PROJECT_TYPES.includes(n.type) ||
     n.type === 'greenlight_committee_added' ||
-    TASK_TYPES.includes(n.type)
+    TASK_TYPES.includes(n.type) ||
+    n.type === 'event_invited'
   )
 }
 
@@ -107,6 +111,20 @@ export async function notificationTarget(n: NotificationResource): Promise<strin
     const company = useCompanyStore()
     if (company.activeId !== companyId) company.select(companyId)
     return `/tasks?task=${taskId}`
+  }
+  // CH-010 part B: an invitation opens the event on the calendar, at its day, in the notification's
+  // company, when the person still sees it (asked there first); otherwise the notifications page.
+  if (n.type === 'event_invited') {
+    const companyId = n.company?.id
+    const eventId = n.data['event']
+    if (typeof companyId !== 'string' || typeof eventId !== 'string') return '/notifications'
+    const response = await v1EventsShow(eventId, { headers: { 'X-Company': companyId } })
+    if (response.status !== 200) return '/notifications'
+    const company = useCompanyStore()
+    if (company.activeId !== companyId) company.select(companyId)
+    const e = response.data.data
+    const day = e.allDay ? e.startsOn : e.startsAt ? local(e.startsAt, useZone().value).day : null
+    return `/calendar?event=${eventId}${day ? `&day=${day}` : ''}`
   }
   if (GREENLIGHT_PROJECT_TYPES.includes(n.type) || n.type === 'greenlight_committee_added')
     return greenlightTarget(n)

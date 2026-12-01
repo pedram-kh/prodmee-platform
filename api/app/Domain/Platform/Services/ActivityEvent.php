@@ -85,6 +85,12 @@ enum ActivityEvent: string
     case TaskReassigned = 'task.reassigned';
     case TaskDeleted = 'task.deleted';
     case TaskCommentDeleted = 'task.comment_deleted';
+    // CH-010 (P5 = A, K1): a project's events only (subject the event); a personal event is never
+    // in the company log.
+    case EventCreated = 'event.created';
+    case EventUpdated = 'event.updated';
+    case EventDeleted = 'event.deleted';
+    case EventInvited = 'event.invited';
     // P2-02 half 2 (D7, D8): partnerships. In the owner's log the subject is the project; in the
     // partner's log the partnership (the partner cannot read the owner's project title there).
     case ProjectPartnerInvited = 'project.partner_invited';
@@ -219,6 +225,7 @@ enum ActivityEvent: string
             self::TaskUpdated => ['fields' => 'list:title,description,due_on,priority,project'],
             self::TaskStatusChanged => ['from' => 'enum:todo,in_progress,review,done', 'to' => 'enum:todo,in_progress,review,done'],
             self::TaskReassigned => ['person' => 'uuid'],
+            self::EventInvited => ['count' => 'int'],
             self::ProjectPartnerInvited => ['partnership' => 'uuid', 'access' => 'enum:read,edit'],
             self::ProjectPartnerAccessChanged => ['partnership' => 'uuid', 'from' => 'enum:read,edit', 'to' => 'enum:read,edit'],
             self::ProjectPartnerRemoved, self::ProjectPartnerAccepted, self::ProjectPartnerDeclined, self::ProjectPartnerLeft => ['partnership' => 'uuid'],

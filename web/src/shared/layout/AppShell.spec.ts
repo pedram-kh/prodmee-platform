@@ -157,8 +157,10 @@ describe('AppShell', () => {
     expect(wrapper.findAll('nav[aria-label="Main navigation"] a').map((a) => a.text())).toEqual([
       'Home',
       'Slate',
-      // CH-010 P7 = A: Tasks after Slate (owners, admins and members; never an external, below).
+      // CH-010 P7 = A: Tasks and Calendar after Slate (owners, admins and members; never an
+      // external, below).
       'Tasks',
+      'Calendar',
       'Sales',
       'Team',
       'Activity',

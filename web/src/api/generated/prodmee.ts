@@ -948,6 +948,126 @@ export interface DocumentUploadRequest {
 }
 
 /**
+ * Replace an event's invitees (CH-010 T5d): at most 50 of the company's people.
+ */
+export interface EventInviteesRequest {
+  /** @maxItems 50 */
+  invitees: string[]
+}
+
+export type EventRequestType = (typeof EventRequestType)[keyof typeof EventRequestType]
+
+export const EventRequestType = {
+  meeting: 'meeting',
+  shoot: 'shoot',
+  deadline: 'deadline',
+  delivery: 'delivery',
+  callback: 'callback',
+  other: 'other',
+} as const
+
+/**
+ * Create (POST) or change (PATCH) an event (CH-010 T4, T5). All-day: `startsOn` (and `endsOn` for
+ * several days), dates. Timed: `startsAt` and `endsAt`, instants with an offset (ISO 8601), stored
+ * in UTC. On change, sending `allDay` switches the kind and needs the other kind's fields. Invitees
+ * on create only (PUT /events/{event}/invitees changes them). Whether the project is the person's
+ * to use and whether each invitee sees it: ManageEvents (422 on projectId, invitees.n).
+ */
+export interface EventRequest {
+  /**
+   * @maxLength 200
+   * @pattern \S
+   */
+  title: string
+  type?: EventRequestType
+  /** @nullable */
+  projectId?: string | null
+  allDay: boolean
+  /** @nullable */
+  startsOn?: string | null
+  /** @nullable */
+  endsOn?: string | null
+  /** @nullable */
+  startsAt?: string | null
+  /** @nullable */
+  endsAt?: string | null
+  /** @maxItems 50 */
+  invitees?: string[]
+}
+
+/**
+ * @nullable
+ */
+export type EventResourceProject = {
+  id: string
+  title: string
+  archived: boolean
+} | null
+
+/**
+ * @nullable
+ */
+export type EventResourceInviteesItemPhoto = {
+  sm: string
+  lg: string
+} | null
+
+export type EventResourceInviteesItem = {
+  id: string
+  name: string
+  /** @nullable */
+  photo: EventResourceInviteesItemPhoto
+}
+
+/**
+ * @nullable
+ */
+export type EventResourceCreatedByPhoto = {
+  sm: string
+  lg: string
+} | null
+
+/**
+ * @nullable
+ */
+export type EventResourceCreatedBy = {
+  id: string
+  name: string
+  /** @nullable */
+  photo: EventResourceCreatedByPhoto
+} | null
+
+export type EventResourceCan = {
+  update: boolean
+  delete: boolean
+  invite: boolean
+}
+
+export interface EventResource {
+  id: string
+  title: string
+  type: string
+  personal: boolean
+  /** @nullable */
+  project: EventResourceProject
+  allDay: boolean
+  /** @nullable */
+  startsOn: string | null
+  /** @nullable */
+  endsOn: string | null
+  /** @nullable */
+  startsAt: string | null
+  /** @nullable */
+  endsAt: string | null
+  invitees: EventResourceInviteesItem[]
+  /** @nullable */
+  createdBy: EventResourceCreatedBy
+  createdAt: string
+  updatedAt: string
+  can: EventResourceCan
+}
+
+/**
  * @nullable
  */
 export type GreenlightRowResourceFormat = {
@@ -3137,6 +3257,7 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   task_due_tomorrow: 'task_due_tomorrow',
   task_commented: 'task_commented',
   task_assignee_lost_access: 'task_assignee_lost_access',
+  event_invited: 'event_invited',
   coproduction_invited: 'coproduction_invited',
   coproduction_accepted: 'coproduction_accepted',
   coproduction_declined: 'coproduction_declined',
@@ -5309,6 +5430,10 @@ export const V1CompanyActivityEvent = {
   taskreassigned: 'task.reassigned',
   taskdeleted: 'task.deleted',
   taskcomment_deleted: 'task.comment_deleted',
+  eventcreated: 'event.created',
+  eventupdated: 'event.updated',
+  eventdeleted: 'event.deleted',
+  eventinvited: 'event.invited',
   projectpartner_invited: 'project.partner_invited',
   projectpartner_access_changed: 'project.partner_access_changed',
   projectpartner_removed: 'project.partner_removed',
@@ -6820,6 +6945,226 @@ export type V1ProjectsDistributionDestroy409Error = {
 
 export type V1ProjectsDistributionDestroy409 = {
   error: V1ProjectsDistributionDestroy409Error
+}
+
+export type V1EventsIndexParams = {
+  from: string
+  to: string
+  'filter[mine]'?: V1EventsIndexFilterMine
+  'filter[project]'?: string
+  withTasks?: V1EventsIndexWithTasks
+}
+
+export type V1EventsIndexFilterMine =
+  (typeof V1EventsIndexFilterMine)[keyof typeof V1EventsIndexFilterMine]
+
+export const V1EventsIndexFilterMine = {
+  true: 'true',
+  false: 'false',
+  NUMBER_1: '1',
+  NUMBER_0: '0',
+} as const
+
+export type V1EventsIndexWithTasks =
+  (typeof V1EventsIndexWithTasks)[keyof typeof V1EventsIndexWithTasks]
+
+export const V1EventsIndexWithTasks = {
+  true: 'true',
+  false: 'false',
+  NUMBER_1: '1',
+  NUMBER_0: '0',
+} as const
+
+export type V1EventsIndex200 = {
+  data: EventResource[]
+  tasks: TaskResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1EventsIndex403ErrorCode =
+  (typeof V1EventsIndex403ErrorCode)[keyof typeof V1EventsIndex403ErrorCode]
+
+export const V1EventsIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1EventsIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1EventsIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1EventsIndex403 = {
+  error: V1EventsIndex403Error
+}
+
+export type V1EventsStore201 = {
+  data: EventResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1EventsStore403ErrorCode =
+  (typeof V1EventsStore403ErrorCode)[keyof typeof V1EventsStore403ErrorCode]
+
+export const V1EventsStore403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1EventsStore403Error = {
+  /** Stable machine-readable error code. */
+  code: V1EventsStore403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1EventsStore403 = {
+  error: V1EventsStore403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1EventsStore409ErrorCode =
+  (typeof V1EventsStore409ErrorCode)[keyof typeof V1EventsStore409ErrorCode]
+
+export const V1EventsStore409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1EventsStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1EventsStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1EventsStore409 = {
+  error: V1EventsStore409Error
+}
+
+export type V1EventsShow200 = {
+  data: EventResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1EventsShow403ErrorCode =
+  (typeof V1EventsShow403ErrorCode)[keyof typeof V1EventsShow403ErrorCode]
+
+export const V1EventsShow403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1EventsShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1EventsShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1EventsShow403 = {
+  error: V1EventsShow403Error
+}
+
+export type V1EventsUpdate200 = {
+  data: EventResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1EventsUpdate403ErrorCode =
+  (typeof V1EventsUpdate403ErrorCode)[keyof typeof V1EventsUpdate403ErrorCode]
+
+export const V1EventsUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1EventsUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1EventsUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1EventsUpdate403 = {
+  error: V1EventsUpdate403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1EventsUpdate409ErrorCode =
+  (typeof V1EventsUpdate409ErrorCode)[keyof typeof V1EventsUpdate409ErrorCode]
+
+export const V1EventsUpdate409ErrorCode = {
+  project_archived: 'project_archived',
+} as const
+
+export type V1EventsUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1EventsUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1EventsUpdate409 = {
+  error: V1EventsUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1EventsDestroy403ErrorCode =
+  (typeof V1EventsDestroy403ErrorCode)[keyof typeof V1EventsDestroy403ErrorCode]
+
+export const V1EventsDestroy403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1EventsDestroy403Error = {
+  /** Stable machine-readable error code. */
+  code: V1EventsDestroy403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1EventsDestroy403 = {
+  error: V1EventsDestroy403Error
+}
+
+export type V1EventsInviteesUpdate200 = {
+  data: EventResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1EventsInviteesUpdate403ErrorCode =
+  (typeof V1EventsInviteesUpdate403ErrorCode)[keyof typeof V1EventsInviteesUpdate403ErrorCode]
+
+export const V1EventsInviteesUpdate403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1EventsInviteesUpdate403Error = {
+  /** Stable machine-readable error code. */
+  code: V1EventsInviteesUpdate403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1EventsInviteesUpdate403 = {
+  error: V1EventsInviteesUpdate403Error
 }
 
 export type V1AdminFlagsIndex200DataItemOverridesItem = {
@@ -17987,6 +18332,372 @@ export const v1ProjectsDistributionDestroy = async (
       method: 'DELETE',
     },
   )
+}
+
+export type v1EventsIndexResponse200 = {
+  data: V1EventsIndex200
+  status: 200
+}
+
+export type v1EventsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1EventsIndexResponse403 = {
+  data: V1EventsIndex403
+  status: 403
+}
+
+export type v1EventsIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1EventsIndexResponseSuccess = v1EventsIndexResponse200 & {
+  headers: Headers
+}
+export type v1EventsIndexResponseError = (
+  v1EventsIndexResponse401 | v1EventsIndexResponse403 | v1EventsIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1EventsIndexResponse = v1EventsIndexResponseSuccess | v1EventsIndexResponseError
+
+export const getV1EventsIndexUrl = (params: V1EventsIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0 ? `/api/v1/events?${stringifiedParams}` : `/api/v1/events`
+}
+
+/**
+ * @summary The events of a range (T5a; at most 500), the all-day ones first, then by start. With
+`withTasks`, `tasks`: the open tasks the person sees that are due in the range (T5c; at most
+300), as on the Tasks page
+ */
+export const v1EventsIndex = async (
+  params: V1EventsIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1EventsIndexResponse> => {
+  return apiFetch<v1EventsIndexResponse>(getV1EventsIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1EventsStoreResponse201 = {
+  data: V1EventsStore201
+  status: 201
+}
+
+export type v1EventsStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1EventsStoreResponse403 = {
+  data: V1EventsStore403
+  status: 403
+}
+
+export type v1EventsStoreResponse409 = {
+  data: V1EventsStore409
+  status: 409
+}
+
+export type v1EventsStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1EventsStoreResponseSuccess = v1EventsStoreResponse201 & {
+  headers: Headers
+}
+export type v1EventsStoreResponseError = (
+  | v1EventsStoreResponse401
+  | v1EventsStoreResponse403
+  | v1EventsStoreResponse409
+  | v1EventsStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1EventsStoreResponse = v1EventsStoreResponseSuccess | v1EventsStoreResponseError
+
+export const getV1EventsStoreUrl = () => {
+  return `/api/v1/events`
+}
+
+/**
+ * @summary Add an event (a personal one, or on a project the person may update and not archived, P2, P6)
+ */
+export const v1EventsStore = async (
+  eventRequest: EventRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1EventsStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1EventsStoreResponse>(getV1EventsStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(eventRequest),
+  })
+}
+
+export type v1EventsShowResponse200 = {
+  data: V1EventsShow200
+  status: 200
+}
+
+export type v1EventsShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1EventsShowResponse403 = {
+  data: V1EventsShow403
+  status: 403
+}
+
+export type v1EventsShowResponseSuccess = v1EventsShowResponse200 & {
+  headers: Headers
+}
+export type v1EventsShowResponseError = (v1EventsShowResponse401 | v1EventsShowResponse403) & {
+  headers: Headers
+}
+
+export type v1EventsShowResponse = v1EventsShowResponseSuccess | v1EventsShowResponseError
+
+export const getV1EventsShowUrl = (event: string) => {
+  return `/api/v1/events/${event}`
+}
+
+export const v1EventsShow = async (
+  event: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1EventsShowResponse> => {
+  return apiFetch<v1EventsShowResponse>(getV1EventsShowUrl(event), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1EventsUpdateResponse200 = {
+  data: V1EventsUpdate200
+  status: 200
+}
+
+export type v1EventsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1EventsUpdateResponse403 = {
+  data: V1EventsUpdate403
+  status: 403
+}
+
+export type v1EventsUpdateResponse409 = {
+  data: V1EventsUpdate409
+  status: 409
+}
+
+export type v1EventsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1EventsUpdateResponseSuccess = v1EventsUpdateResponse200 & {
+  headers: Headers
+}
+export type v1EventsUpdateResponseError = (
+  | v1EventsUpdateResponse401
+  | v1EventsUpdateResponse403
+  | v1EventsUpdateResponse409
+  | v1EventsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1EventsUpdateResponse = v1EventsUpdateResponseSuccess | v1EventsUpdateResponseError
+
+export const getV1EventsUpdateUrl = (event: string) => {
+  return `/api/v1/events/${event}`
+}
+
+/**
+ * @summary Change or move an event (a personal one: its creator; a project one: also owners and admins)
+ */
+export const v1EventsUpdate = async (
+  event: string,
+  eventRequest: EventRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1EventsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1EventsUpdateResponse>(getV1EventsUpdateUrl(event), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(eventRequest),
+  })
+}
+
+export type v1EventsDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1EventsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1EventsDestroyResponse403 = {
+  data: V1EventsDestroy403
+  status: 403
+}
+
+export type v1EventsDestroyResponseSuccess = v1EventsDestroyResponse204 & {
+  headers: Headers
+}
+export type v1EventsDestroyResponseError = (
+  v1EventsDestroyResponse401 | v1EventsDestroyResponse403
+) & {
+  headers: Headers
+}
+
+export type v1EventsDestroyResponse = v1EventsDestroyResponseSuccess | v1EventsDestroyResponseError
+
+export const getV1EventsDestroyUrl = (event: string) => {
+  return `/api/v1/events/${event}`
+}
+
+export const v1EventsDestroy = async (
+  event: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1EventsDestroyResponse> => {
+  return apiFetch<v1EventsDestroyResponse>(getV1EventsDestroyUrl(event), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export type v1EventsInviteesUpdateResponse200 = {
+  data: V1EventsInviteesUpdate200
+  status: 200
+}
+
+export type v1EventsInviteesUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1EventsInviteesUpdateResponse403 = {
+  data: V1EventsInviteesUpdate403
+  status: 403
+}
+
+export type v1EventsInviteesUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1EventsInviteesUpdateResponseSuccess = v1EventsInviteesUpdateResponse200 & {
+  headers: Headers
+}
+export type v1EventsInviteesUpdateResponseError = (
+  | v1EventsInviteesUpdateResponse401
+  | v1EventsInviteesUpdateResponse403
+  | v1EventsInviteesUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1EventsInviteesUpdateResponse =
+  v1EventsInviteesUpdateResponseSuccess | v1EventsInviteesUpdateResponseError
+
+export const getV1EventsInviteesUpdateUrl = (event: string) => {
+  return `/api/v1/events/${event}/invitees`
+}
+
+/**
+ * @summary Replace an event's invitees (T5d); the newly added are told (`event_invited`)
+ */
+export const v1EventsInviteesUpdate = async (
+  event: string,
+  eventInviteesRequest: EventInviteesRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1EventsInviteesUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1EventsInviteesUpdateResponse>(getV1EventsInviteesUpdateUrl(event), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(eventInviteesRequest),
+  })
 }
 
 export type v1AdminFlagsIndexResponse200 = {

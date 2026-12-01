@@ -4,7 +4,9 @@ import { useField } from './field'
 // Text input; inside a PmField it takes the field's id and aria wiring.
 const model = defineModel<string>({ default: '' })
 withDefaults(
-  defineProps<{ type?: 'text' | 'email' | 'search' | 'number' | 'tel' | 'url' | 'date' }>(),
+  defineProps<{
+    type?: 'text' | 'email' | 'search' | 'number' | 'tel' | 'url' | 'date' | 'time'
+  }>(),
   {
     type: 'text',
   },

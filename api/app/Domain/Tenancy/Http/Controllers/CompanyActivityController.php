@@ -5,6 +5,7 @@ namespace App\Domain\Tenancy\Http\Controllers;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Platform\Services\ActivityEntry;
 use App\Domain\Platform\Services\ActivityLog;
+use App\Domain\Slate\Services\EventTitles;
 use App\Domain\Slate\Services\PartnerAccess;
 use App\Domain\Slate\Services\Projects;
 use App\Domain\Slate\Services\Sales;
@@ -52,6 +53,7 @@ final class CompanyActivityController extends Controller
         $groups = Group::query()->withTrashed()->whereIn('id', $ids('group'))->pluck('name', 'id')->all();
         // CH-010: a task by its title (deleted ones too, read now), through Slate's service.
         $tasks = app(TaskTitles::class)->of($ids('task'));
+        $events = app(EventTitles::class)->of($ids('event'));
         // P2-02 walk F3: the person a project row is about (`properties.person`), named by their
         // account, so someone no longer in the company is still named.
         $persons = array_map(fn (ActivityEntry $e) => $e->properties['person'] ?? null, $entries);
@@ -62,7 +64,7 @@ final class CompanyActivityController extends Controller
             ...$persons,
         ], 'is_string'))));
 
-        $views = array_map(function (ActivityEntry $e) use ($memberships, $emails, $people, $company, $titles, $optionNames, $shared, $sales, $groups, $tasks): ActivityEntryView {
+        $views = array_map(function (ActivityEntry $e) use ($memberships, $emails, $people, $company, $titles, $optionNames, $shared, $sales, $groups, $tasks, $events): ActivityEntryView {
             $label = match ($e->subjectType) {
                 'membership' => is_string($uid = $memberships[$e->subjectId] ?? null) ? ($people[$uid]->name ?? null) : null,
                 'user' => $people[(string) $e->subjectId]->name ?? null,
@@ -76,6 +78,7 @@ final class CompanyActivityController extends Controller
                 'showcase' => $sales['showcases'][(string) $e->subjectId] ?? null,
                 'group' => is_string($groupName = $groups[(string) $e->subjectId] ?? null) ? $groupName : null,
                 'task' => $tasks[(string) $e->subjectId] ?? null,
+                'event' => $events[(string) $e->subjectId] ?? null,
                 default => null,
             };
 
