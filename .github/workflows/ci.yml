@@ -385,7 +385,9 @@ jobs:
     name: e2e
     runs-on: ubuntu-24.04
     # P2-05 walk R3: the suite ran 11 min 40 s of a 15-minute limit at baf1a18.
-    timeout-minutes: 30
+    # CH-010 Part A: 24 to 29 min on 2026-11-30; at 70cb50b the suite passed (67, 27.3 min) and the
+    # job was cut at 30 min before its report (run 46575999005). Raised to 40; no test removed.
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash

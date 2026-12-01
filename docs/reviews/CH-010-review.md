@@ -97,4 +97,8 @@ This file grows with each part.
 - Gate board at `79259cb`: **19 of 19** (`CH-010-gate-board-a.txt`): API 1468 passed, analyse and
   format clean, audit clean, web typecheck, lint, format, i18n, 469 unit tests, contract, e2e 67
   passed (production build) and 67 passed (dev server), image smoke, actionlint.
-- CI, `main` and the deploy: below when run.
+- CI run [46575999005](https://github.com/pedram-kh/prodmee-platform/actions/runs/46575999005) at
+  `70cb50b`: api, web, contract, image, terraform green; **e2e cancelled at its 30-minute limit**
+  after Playwright had printed "67 passed (27.3m)" (the previous runs took 24 to 29 min). The e2e
+  job's limit is raised to 40 minutes (`ci.yml`, commented); no test or retry changed. Then CI again.
+- `main` and the deploy: below when run.
