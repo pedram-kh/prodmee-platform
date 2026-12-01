@@ -152,6 +152,14 @@ that enrolment closed (`user:second-factor`'s status). Never open enrolment on s
 See `STAGING-plan.md` "Rollback". `terraform destroy` with its own "go", after checking that every
 resource in the plan carries `Project=prodmee`.
 
+## Calendar subscribe links on staging (CH-010 T6i)
+
+A person's calendar subscribe link is built from `WEB_URL` (today the CloudFront address,
+`https://dzcir7kfa8py8.cloudfront.net`). **Staging has no domain of its own yet**: when one arrives
+and `WEB_URL` changes, every link made before stops matching. People then make their link again
+(the dialog's "Replace link") and add the new one to their calendar app. Nothing on the server needs
+changing; the old tokens can be left (they keep working at the old address only while it serves).
+
 ## Where things are
 
 - Region: (Q1). Address: (Q2). Logs: CloudWatch `/prodmee-staging/*`. Secrets: Secrets Manager

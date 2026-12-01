@@ -1,6 +1,6 @@
 # Prodmee design system
 
-Status: v1.6 · 2026-12-01 (CH-010 Part B: the Calendar item; the month grid, the week and day time grid, the agenda, the event chip and the six event-type colours) · v1.5 · 2026-12-01 (CH-010 Part A: the Tasks item and its count badge, the Tasks page, a project's Tasks tab, Home's "Due this week", the time zone on My profile) · v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.7 · 2026-12-01 (CH-010 Part C: Subscribe on the Calendar page, its dialog; the company's switch in Settings) · v1.6 · 2026-12-01 (CH-010 Part B: the Calendar item; the month grid, the week and day time grid, the agenda, the event chip and the six event-type colours) · v1.5 · 2026-12-01 (CH-010 Part A: the Tasks item and its count badge, the Tasks page, a project's Tasks tab, Home's "Due this week", the time zone on My profile) · v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The look of every Prodmee screen. Adopted by Pedram on 2026-11-24 from the Catalyst design system, with Prodmee's red as the one accent and Prodmee's logo. Tokens are CSS custom properties in `web/src/shared/design-system/tokens.css`; components are the `Pm*` components. The two reference screens are kept in `docs/design/` (`board.png` and `project-page.png`, added by Pedram); they show layout and style only, and the names, numbers and texts in them are sample content.
 
@@ -586,6 +586,14 @@ month's allowance". The platform admin console always shows the real costs.
 - **Phone:** no view tabs; the month as an agenda (only days with something, each day's heading,
   today marked); "+ New event" in the header.
 - Headings that name a day or month capitalise their first letter only (not every word).
+- **Subscribe** (Part C): a secondary button before "+ New event" (its icon only on a phone, named for
+  screen readers). Its dialog: what it is; "The link includes" (Events only / Events and my task due
+  dates, radio buttons); once made, the address in a read-only field with Copy; the notes (how to add
+  it, Google's slow refresh, the risk line in the warning tone); footer: Turn off (danger), Replace
+  link (confirmed), or "Make my link" (primary) before there is one. While the company has links off,
+  a notice instead and nothing to make.
+- **Settings → Company:** a "Calendar" card with "Allow calendar subscribe links" (a checkbox, saved
+  at once) and its hint.
 
 ### Production type (CH-009 F11)
 
@@ -676,6 +684,7 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-11-30 | CH-009 F11d: the card's and the list row's tag no longer means "shared with a partner company": it shows the production type the company chose, "Coprod" (Co-production) or "Service", and nothing for Proprietary. A project shared with a partner but still Proprietary loses its "Coprod" tag until its type is set (the invite offers it; `projects:production-type` sets the ones shared today). The project page header's "Coprod" chip, beside the partners' names, is unchanged |
 | 2026-11-30 | CH-009 F11c: the co-production filter ("Co-prod: all / Co-production / In-house only") is replaced by "Prod type" (Proprietary, Co-production, Service); old links keep working |
 | 2026-11-30 | CH-009 F10: a greenlight status outside the pipeline page reads "Greenlight · <status>" with the gavel (the project page's button, board and list cards); the visually hidden "Greenlight status:" prefix on cards is replaced by the visible text |
+| 2026-12-01 | CH-010 Part C (P8 = A): the Calendar page's header gains Subscribe; Settings → Company gains a Calendar card at its end. Nothing existing moved |
 | 2026-12-01 | CH-010 Part B (P7 = A): the menu gains Calendar after Tasks. Nothing existing moved |
 | 2026-12-01 | CH-010 (plan P7 = A): the menu gains Tasks, after Slate, with a count badge; the project page gains a Tasks tab at the end; Home gains "Due this week" under the greeting; My profile gains a Time zone card under the profile. Nothing existing moved |
 | 2026-11-30 | CH-008: the Team page gains a Groups section between the members and the invitations, and group chips on member rows; the People tab gains "via" lines and a Groups block below the people |

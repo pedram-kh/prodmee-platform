@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v2.6 · 2026-11-30 (CH-008: groups widen access only through rows owners and admins create, "on the project" defined once; CH-009: the production type never public, a partner cannot change it) · v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v2.7 · 2026-12-01 (CH-010: personal events private; the calendar subscribe link, a public token-addressed read, its risk stated) · v2.6 · 2026-11-30 (CH-008: groups widen access only through rows owners and admins create, "on the project" defined once; CH-009: the production type never public, a partner cannot change it) · v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -410,3 +410,29 @@ No external penetration test yet; no SOC 2; restore rehearsed on staging only un
   with edit may not change it (422, like origin). Inviting a partner changes it only when the form's
   box says so; removing a partner never does.
 
+## CH-010 notes (2026-12-01)
+
+- **Tasks and events stay inside the company's own people.** Never an external, never a partner
+  company's people, never a public page (T7). A task or event on a project is seen by whoever sees
+  that project (`OnProject`, groups included); an assignee or invitee must see it (K2). **A personal
+  event** (no project) is seen only by its creator and its invitees: not by owners or admins, not in
+  the company activity log, not by Sícala for anyone else (K1; `EventAccess`, break-reverts BR10,
+  BR11).
+- **The calendar subscribe link is a public, token-addressed read** (T6; `tenancy.md` X12 and the
+  read-only setter S9). **Anyone who holds the link can read the event titles and project names in
+  it**, for as long as the link works, from any computer: it carries no sign-in. That is the risk a
+  person takes when they make one, and the dialog says it in those words. What limits it:
+  - It is off until the person makes it, and it holds only what that person may see in Prodmee at
+    the moment of each fetch (access checked on every fetch, never baked into the link), in a window
+    of 30 days back to 365 ahead; the person's own task due dates only if they chose them.
+  - Titles and project names only: no description, notes, comments, email addresses or invitee
+    list (K4).
+  - The token is 32 random bytes, stored as its SHA-256 and an encrypted copy, never logged, never
+    in activity rows or errors. Replacing it stops the old address at once; so does turning it off,
+    leaving the company, being disabled or made external, the company being suspended, or the
+    company turning links off (P8, Settings → Company). Every one of those answers the same
+    "not available", with no hint why.
+  - Rate limited per address (60 a minute) with unknown tokens limited as share links are (20 per
+    10 minutes); a known link answers at most 60 times an hour. Every answer is no-store and noindex.
+  - The only thing written when it is read is the time it was last read (no address, no user
+    agent), after the read has ended (K3).

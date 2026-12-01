@@ -231,3 +231,105 @@ $ # restored
       Tests  12 passed (12)
 ```
 
+
+## Part C — API (BR16–BR21)
+
+### CH-010 C BR16: T6a, K1: the feed lists every event of the company, not what its person sees
+
+Broken: `app/Domain/Slate/Services/CalendarFeeds.php`. Test: `tests/Feature/Calendar/CalendarFeedTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/CalendarFeedTest.php   # broken
+  ⨯ T6a: the feed holds what the person sees now: their events, a proje… 0.98s  
+  Expecting 'BEGIN:VCALENDAR\rVERSION:2….AR\r' not to contain 'Hidden'.
+  Tests:    1 failed, 6 passed (153 assertions)
+
+$ # restored
+  Tests:    7 passed (156 assertions)
+```
+
+### CH-010 C BR17: T6c: a disabled account gets a different answer (403) from an unknown link
+
+Broken: `app/Domain/Slate/Services/CalendarFeeds.php`. Test: `tests/Feature/Calendar/CalendarFeedTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/CalendarFeedTest.php   # broken
+  ⨯ T6c: unknown, malformed, replaced, turned off, a disabled account,…  0.10s  
+  Failed asserting that two strings are identical.
+  Tests:    1 failed, 6 passed (151 assertions)
+
+$ # restored
+  Tests:    7 passed (156 assertions)
+```
+
+### CH-010 C BR18: P8: a link still answers while the company has links off
+
+Broken: `app/Domain/Slate/Services/CalendarFeeds.php`. Test: `tests/Feature/Calendar/CalendarFeedTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/CalendarFeedTest.php   # broken
+  ⨯ T6c: unknown, malformed, replaced, turned off, a disabled account,…  0.07s  
+  Failed asserting that two strings are identical.
+  Tests:    1 failed, 6 passed (144 assertions)
+
+$ # restored
+  Tests:    7 passed (156 assertions)
+```
+
+### CH-010 C BR19: K4: a hostile title not escaped
+
+Broken: `app/Domain/Slate/Services/IcsWriter.php`. Test: `tests/Feature/Calendar/IcsWriterTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/IcsWriterTest.php   # broken
+  ⨯ K4: a hostile title is escaped and cannot add a line, a property or… 0.92s  
+  Expected: BEGIN:VCALENDAR\r\n
+  Tests:    1 failed, 4 passed (102 assertions)
+
+$ # restored
+  Tests:    5 passed (140 assertions)
+```
+
+### CH-010 C BR20: S9: writes allowed inside the feed reader
+
+Broken: `app/Support/Tenancy/CurrentCompany.php`. Test: `tests/Feature/Calendar/FeedSetterTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/FeedSetterTest.php   # broken
+  ⨯ S9 enters the company as the person, read-only, and restores the pr… 0.91s  
+  ⨯ every write is refused inside S9                                     0.02s  
+  Failed asserting that two arrays are identical.
+  Tests:    2 failed, 1 passed (7 assertions)
+
+$ # restored
+  Tests:    3 passed (11 assertions)
+```
+
+### CH-010 C BR21: K3: last_used_at written for a fetch that answers 'not available' (and before the read)
+
+Broken: `app/Domain/Slate/Services/CalendarFeeds.php`. Test: `tests/Feature/Calendar/CalendarFeedTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/CalendarFeedTest.php   # broken
+  Tests:    7 passed (156 assertions)
+
+$ # restored
+  Tests:    7 passed (156 assertions)
+```
+
+BR21 was **not caught** on its first run (above): no test checked that a fetch answering "not available" leaves `last_used_at` untouched. The K3 test now turns the company's links off, fetches (404) and checks `last_used_at` is still empty; BR21 again:
+
+### CH-010 C BR21: K3: last_used_at written for a fetch that answers 'not available' (and before the read)
+
+Broken: `app/Domain/Slate/Services/CalendarFeeds.php`. Test: `tests/Feature/Calendar/CalendarFeedTest.php`.
+
+```
+$ php vendor/bin/pest tests/Feature/Calendar/CalendarFeedTest.php   # broken
+  ⨯ T6b, K3: the token is never stored plain, never in activity; last_u… 0.04s  
+  Failed asserting that Illuminate\Support\Carbon Object #3708 (
+  Tests:    1 failed, 6 passed (153 assertions)
+
+$ # restored
+  Tests:    7 passed (158 assertions)
+```
+

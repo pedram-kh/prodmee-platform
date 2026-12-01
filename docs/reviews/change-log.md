@@ -4,6 +4,20 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-010 Part C — The subscribe link — Landed (part 3 of 3)
+- Why: T6 (Pedram's ruling, conditions a–i); P8, P13, P14; K3, K4.
+- What: a private, read-only iCalendar link per person per company, read as that person on every
+  fetch (X12, the read-only setter S9); make, choose, copy, replace, turn off; a company switch;
+  one "not available" answer for every case; limits; safe RFC 5545 text; 05-SECURITY's risk line.
+- Touched: Slate (feeds, the writer, the controller), Support (S9 in CurrentCompany), Tenancy
+  (company settings), web (the dialog, Settings) · Migrations: `create_calendar_feeds_table`,
+  `add_calendar_feeds_allowed_to_company_settings` (structure only; a default; no row written) ·
+  Flag: none
+- PROD-DATA RISK: LOW (a new table; one column with a default)
+- Deploy obligation: deploy-log PENDING (CH-010 Part C)
+- Commits: the feature commit, the docs commit · break-reverts BR16–BR21
+- Review: docs/reviews/CH-010-review.md (Part C)
+
 ### CH-010 Part B — Calendar — Landed (part 2 of 3)
 - Why: T4, T5; plan P2, P10, P12 = A; K1.
 - What: events (six types, a project or personal, all-day or timed, invitees); month, week and day;

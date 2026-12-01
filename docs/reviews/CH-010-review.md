@@ -189,4 +189,70 @@ This file grows with each part.
 - CI run [46599618371](https://github.com/pedram-kh/prodmee-platform/actions/runs/46599618371) at
   `cef6e2c`: **green**, all six jobs (e2e 31 min 0 s: past the old 30-minute limit, inside the new
   40). Part B closed by the next commit; CI again before `main` moves.
-- `main` and the deploy: below when run.
+- CI run [46604030439](https://github.com/pedram-kh/prodmee-platform/actions/runs/46604030439) at
+  `d1b2e0b` (the close): green. `main` fast-forwarded to `d1b2e0b` (`0 0`).
+- Deployed to staging: run [46608160466](https://github.com/pedram-kh/prodmee-platform/actions/runs/46608160466),
+  both migrations DONE, revision 9, **12 of 12 smoke checks** (deploy log).
+
+---
+
+## Part C — The subscribe link
+
+### What was built (sub-steps C1–C3)
+
+| Sub-step | What |
+|---|---|
+| C1 | Migration `create_calendar_feeds_table` (one link per person per company; hash and encrypted copy; `last_used_at`; cascade with the membership); `add_calendar_feeds_allowed_to_company_settings` (P8, on by default; a column default, no row written). `CalendarFeeds` (X12 lookup, the read in S9, K3 after it), `CurrentCompany::asFeedReader` (S9, read-only), `IcsWriter` (RFC 5545, K4), `GET /public/calendar/{token}.ics`, `/me/calendar-feed` (show, make or replace, choose, turn off), the company switch (`calendarFeedsAllowed`) |
+| C2 | Web: Subscribe on the Calendar page (icon only on a phone), its dialog (T6d, T6f, T6h), the switch in Settings → Company; 05-SECURITY states the risk (T6f); the staging runbook says a link changes when a domain arrives (T6i) |
+| C3 | Tests: `CalendarFeedTest` (8), `IcsWriterTest` (5), `FeedSetterTest` (3); web `SubscribeDialog.spec.ts`; e2e subscribe (desktop EN, phone ES); break-reverts BR16–BR21 |
+
+### Prototype coverage, as built
+
+| Feature | Prototype (vJul23) | As built |
+|---|---|---|
+| Subscribe link (iCalendar) | Not in the prototype | T6: Pedram's ruling with conditions a–i |
+| The company's switch | Not in the prototype | P8 = A |
+
+### Conditions in Part C
+
+- **T6a** one link per person per company (a unique key); the read runs as the person inside S9 on
+  every fetch: a project left between two fetches drops its events (test); BR16.
+- **T6b** `cal_` + 32 random bytes; SHA-256 and an encrypted copy only; hidden from serialisation;
+  never in activity (test).
+- **T6c** unknown, malformed, a share token, replaced, turned off, links off, external, disabled
+  membership, disabled account, suspended company: one identical answer (status, body and headers
+  compared); BR17.
+- **T6d** off until made; events only or with my own open task due dates; the address shown again.
+- **T6e** the public limiter (60 a minute per address) and the misses counter (20 per 10 minutes per
+  address), shared with share links; a known link at most 60 times an hour (P13); every answer
+  no-store and noindex (test).
+- **T6f** the tenancy rows came first (A1, `55f1cf9`); 05-SECURITY states the risk in plain words.
+- **T6g** one meeting at 10:00 in Madrid, Mexico City and Miami either side of their 2027 changes:
+  the right UTC instants; all-day events with an exclusive end (tests).
+- **T6h** the dialog says Google refreshes slowly; **T6i** the runbook says so for staging's address.
+- **K3** `last_used_at` written after S9 has ended, only for a fetch that answered (BR21: first not
+  caught, a check added, then caught); no address, no user agent (the columns are asserted).
+- **K4** a hostile title (commas, semicolons, a backslash, CRLF with `END:VEVENT`/`BEGIN:VEVENT`,
+  a control character) stays one escaped line; lines fold at 75 octets without splitting a UTF-8
+  character; a stable UID per item; no description, attendee, organizer, comment or email; BR19.
+- **P14** 30 days back to 365 ahead (test).
+
+### Deviations and findings
+
+- **A migration the plan's list did not name**: `add_calendar_feeds_allowed_to_company_settings`.
+  P8 = A chose a company setting; it needs a column (structure only, a default, no row written).
+- `EventAccess::inDays` is now the one definition of "these days in this zone", used by the range
+  route, Sícala's `list_events` and the feed.
+- The misses counter is the share links' own (P13 "as public share links"): misses on either count
+  together per address.
+- The feed's address is built from `WEB_URL` (the web origin proxies `/api`).
+- `PublicRoutesTest`'s allowlist gains the feed route; `CompanyTest`'s exact JSON gains
+  `calendarFeedsAllowed`; `TenancyArchTest` now also watches `asFeedReader`.
+
+### Screenshots
+
+`CH-010-screenshots/`: `desktop-en-ch10-subscribe-dialog`, `phone-es-ch10-subscribe-dialog`.
+
+### Gate board, CI, main, deploy
+
+(Filled when run.)
