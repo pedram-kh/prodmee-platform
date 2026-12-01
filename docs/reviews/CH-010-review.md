@@ -87,7 +87,7 @@ This file grows with each part.
 - e2e: `e2e/tasks.spec.ts`, desktop EN and phone ES: 6 passed (run `2026-12-01T03-05-46-593Z`).
 - Break-reverts BR1–BR9 all caught: `CH-010-break-reverts.md`.
 
-### Screenshots (desktop EN, phone ES)
+### Screenshots (desktop EN, phone ES; refreshed at `762e6a4`)
 
 `CH-010-screenshots/`: `*-ch10-tasks-board`, `*-ch10-tasks-list`, `*-ch10-task-detail`,
 `*-ch10-project-tasks`, `*-ch10-home-due`.
@@ -261,4 +261,89 @@ This file grows with each part.
 
 ### Gate board, CI, main, deploy
 
-(Filled when run.)
+- Gate board at `762e6a4`: **19 of 19** (`CH-010-gate-board-c.txt`): API 1511 passed, web 484, e2e
+  71 passed (production build) and 71 (dev server), contract, image smoke, actionlint. Its e2e run
+  took the chunk's screenshots: every file in `CH-010-screenshots/` is from this commit.
+- CI, `main` and the deploy: below when run.
+
+---
+
+## The staging walk: everything open, in one list (CH-010 merged with W1–W10, CH-007, CH-008, CH-009)
+
+https://dzcir7kfa8py8.cloudfront.net · seed accounts in `docs/runbooks/staging.md` (the fixed sign-in
+code is yours). The seed company is "Itaca Films" on staging (your rename). Only what a test cannot
+judge is here: how it looks, reads and feels, and the outside world (a real calendar app, a real
+phone). Your own data on staging was not touched; nothing was seeded.
+
+### CH-010: tasks and calendar
+
+**Desktop, English, as Olivia Reyes (owner, Itaca Films):**
+
+| # | Step | Look at |
+|---|---|---|
+| T1 | The menu: Tasks (with a count once you have open tasks) and Calendar after Slate | The count pill reads well beside Tasks |
+| T2 | Tasks: add two tasks in To do by typing at the top of the column; open one; give it a due date tomorrow, High, a project; comment | The card shows "Due tomorrow", the project, the comment count; the dialog reads clearly |
+| T3 | Move a card by drag, then with the keyboard (Space, →, Space), then with its ⋯ menu | Each move feels right; the screen reader line (if you use one) |
+| T4 | List view; filters Person (Me, Everyone, Maria), Project, Overdue only | The table and the tiles |
+| T5 | A project page: the last tab "Tasks"; add one there | It lands on that project, assigned to you |
+| T6 | Home | "Due this week" shows the task due tomorrow; "See all" opens Tasks |
+| T7 | My profile: Time zone | Filled from your browser; try another and back |
+| T8 | Give Maria a task on a project she is not on | Refused ("does not see the project"); put her on it, give it, take her off: the card says "No longer has access", and you get one notice (K2) |
+| K1 | Calendar: Month; a day's number adds an event; make a Shoot on a project and a personal event inviting Leo | The type colours and legend; "Personal (only me and invitees)" |
+| K2 | Drag the shoot to another day; Week and Day; an hour adds a timed event | Times in your zone, named in the dialog; the red now line |
+| K3 | "Task due dates" on | The dashed due chips; they open the task |
+| K4 | As Maria (another member), and as you the owner | Leo's and Maria's personal events are never visible to you; Leo sees the one he was invited to |
+| S1 | Calendar → Subscribe: events only; Make my link; Copy | The notes (Google is slow; the risk line in amber) |
+| S2 | Add the link in Google Calendar (Other calendars → From URL) and in Apple Calendar | Your events appear (Google can take hours); times right in your zone; personal events show; nothing but titles and project names |
+| S3 | Switch to "Events and my task due dates" | Due dates appear in the calendar app after its next refresh |
+| S4 | Replace link; the old one in the calendar app | It stops (the app shows an error or keeps its last copy); the new one works |
+| S5 | Settings → Company → Calendar: turn links off, then on | Off: the link stops and the dialog says links are off; on: it works again |
+
+**Phone, Spanish, as María Soto (member):**
+
+| # | Step | Look at |
+|---|---|---|
+| TM1 | Tareas: the column strip; move a card with ⋯ | One column at a time; nothing scrolls the page sideways |
+| TM2 | A task's detail | The full-screen sheet; Guardar reachable |
+| TM3 | Calendario | The agenda for the month; "Nuevo evento"; the subscribe icon |
+| TM4 | Headings in Spanish | "Febrero de 2028", "Jueves, 10 de febrero" (only the first letter capital) |
+
+### Carried over (open since CH-007 to CH-009, unchanged)
+
+**Desktop, English, as Olivia Reyes (owner, Itaca Films), unless named:**
+
+| # | Step | Look at |
+|---|---|---|
+| W1 | Open the address signed out; switch to Spanish and back | The "Staging" notice above the sign-in form, both languages |
+| W2 | Sign in with the fixed code | The board with its projects and covers |
+| W3 | Sign out; ask for a code; type a wrong one | "That code didn't work" |
+| W4–W5 | As the platform admin: set up the authenticator; next time, the fixed code is refused where it asks for the authenticator's | The console opens only on the app's code |
+| W6 | In the console, suspend Northlight Studio; on the phone (Spanish) as Nora try the board and Sícala; restore it | Nora cannot work while suspended; can after. In the console, the companies' owners read "Account (shown as Display)" (CH-007 F5) |
+| W7 | Create a project; upload a cover and a PDF; open the PDF; upload a short video and play it | Uploads straight to storage; the cover on the card; the video plays |
+| W8 | Ask Sícala about your projects, then something long (a 2,000-word synopsis) | A real answer; the long one passes 30 s and ends cleanly. Sícala floats over the board, which keeps its width (CH-007 F9) |
+| W9 | Copper Sky's greenlight: score the quadrants as a committee member (leo@), move it to the vote, vote (adam@, olivia@) | The stages, votes and the log. On the board card and the project page, the pill reads "Greenlight · In progress", then "Greenlight · Greenlit", with the gavel (CH-009 F10) |
+| W10 | Open your showcase (it was "Lumen slate 2026"), copy its client link, open it privately | It opens without signing in; no sideways scroll on the phone; no production type anywhere on it |
+| C1 | Any page | The blue-tinted dark surfaces read as the prototype's; borders quiet but visible (CH-007 F1) |
+| C2 | The sidebar's one "Slate"; Board, List and Greenlight as tabs | Slate lit under all three and on a project (F4) |
+| C3 | The board's ninth column "Archived" (count only); Show; drag a card in (say no, then yes); drag it back to Development, on a board scrolled sideways | The drag feels right (F2) |
+| C4 | A project with no pipeline: "Start greenlight" after Back; press it | The pipeline page opens (F6) |
+| C5 | Team, project people, Activity | Everyone's name is their profile's display name where set (F5) |
+| C6 | Team: your own row's "Add me to the committee" / "Remove me…" | Try both; leave it as it was (F8) |
+| C7 | Sícala's page; ask "what did that cost?" | Percentages only, no budget field; Sícala answers in percent or says it cannot (F7) |
+| G1 | Team: New group "Mexico"; put Maria and Leo in it; rename it; look at their rows | The Groups section reads clearly; the chips on their rows (CH-008) |
+| G2 | A project neither is on: People tab, "Add a group", Mexico | Both listed once, "via Mexico"; no remove × on them; the Groups block below |
+| G3 | Board: More filters, Group: Mexico | Only the projects Mexico is on |
+| G4 | As Maria (phone, Spanish) | She sees that project; after you take Mexico off it (People tab), she no longer does |
+| P1 | Edit a project: "Production type", Service; open it | Details shows "Production type: Service" under Budget; the card's tag reads "Service" (CH-009 F11) |
+| P2 | Invite Northlight to a Proprietary project with its code | The box "Also set production type to Co-production" is ticked; after inviting, the card says "Coprod" |
+| P3 | Board: More filters, "Prod type" | The three types; "Coprod" cards match Co-production |
+
+**Phone, Spanish, as María Soto (member, Itaca Films):**
+
+| # | Step | Look at |
+|---|---|---|
+| M1 | The menu's one "Slate"; Tablero, Lista, Luz verde | The tabs fit, fading at a cut edge (F4) |
+| M2 | The board's stage bar ends "Archivados · n"; a member's Archived is read-only | (F2) |
+| M3 | Copper Sky: the top bar shows the title, the icons and the bell; the pill "Luz verde · En curso" beside the stage in the header card; press it | The pipeline page opens (CH-007 F6, CH-009 F10) |
+| M4 | Sícala | Unchanged: a full-screen sheet (F9) |
+| M5 | Team: your row shows "Mexico" (after G1); More filters has "Grupo" with Mexico only | (CH-008 P5, P6) |
