@@ -31,6 +31,9 @@ to `resumption-history.md`._
 - Traps learned:
   - **A visually hidden element inside a sideways scroller needs a positioned ancestor**, or it
     widens the phone's page (taps then miss).
+  - **A secret that rotates needs a consumer that re-reads it; test the rotation before trusting it.**
+    (2026-12-04: RDS rotated staging's database password after 7 days; ECS had read it once at task
+    start; the app was locked out until the services restarted. Rotation now yearly; TD-100–102.)
   - **`created_at` is whole seconds**: tests that order activity must break ties by `id`, as the log does.
   - **A new public route goes on `PublicRoutesTest`'s allowlist** and in tenancy.md first.
   - Work files: `/Users/pedram/Desktop/PROJECT/Gullio/.ch010-work/` (the scratchpad is cleared).

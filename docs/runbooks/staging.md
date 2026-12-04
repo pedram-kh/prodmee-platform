@@ -160,6 +160,25 @@ and `WEB_URL` changes, every link made before stops matching. People then make t
 (the dialog's "Replace link") and add the new one to their calendar app. Nothing on the server needs
 changing; the old tokens can be left (they keep working at the old address only while it serves).
 
+## The database password, and the app cannot reach the database (2026-12-04)
+
+The app signs in as the database's master user; RDS manages its password in Secrets Manager and
+rotates it **once a year** on staging (since 2026-12-04; next 2027-12-04 23:59 UTC). ECS reads the
+password when a task starts, so after any rotation (scheduled, or by hand after a leak) the running
+services keep the old one and every new connection fails.
+
+If `/status` shows Database "Failing", or the logs show `password authentication failed for user`:
+1. Read, do not change: `aws rds describe-events --source-type db-instance --source-identifier
+   prodmee-staging --duration 2880` (look for "Reset master credentials") and the instance's status.
+2. If the password was reset (or rotated): force a new deployment of the three services, same image:
+   `aws ecs update-service --cluster prodmee-staging --service <api|worker|scheduler>
+   --force-new-deployment`, then `aws ecs wait services-stable --cluster prodmee-staging --services
+   api worker scheduler`. Never read the secret's value.
+3. Check `/api/v1/health` (database ok) and the deploy's three task checks (`files:check-worker`,
+   `scheduler:heartbeat --show=5`, `staging:smoke-auth --origin=…`) as one-off tasks of the migrate
+   definition.
+4. If the database itself is not `available`, stop and report; do not restart anything.
+
 ## Where things are
 
 - Region: (Q1). Address: (Q2). Logs: CloudWatch `/prodmee-staging/*`. Secrets: Secrets Manager

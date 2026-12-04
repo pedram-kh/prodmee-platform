@@ -43,6 +43,45 @@ Fields nobody checked are written `not read`.
 11. Operator: Claude Code, on Pedram's "go" (the CH-010 clearance prompt)
 12. Anything unexpected: none observed
 
+### staging — 2026-12-04 — INCIDENT: the database password rotated; the app was locked out
+1. Status: RESOLVED (2026-12-04 18:22 UTC)
+2. Cause: RDS manages the master user's password and rotated it automatically 7 days after it was
+   made (`Reset master credentials`, 16:08:36 UTC; the secret's last rotation the same second). The
+   app signs in as that user with `DB_PASSWORD`, which ECS reads from the secret once, when a task
+   starts; the api, worker and scheduler had started on 2026-12-01 11:15 UTC (the CH-010 Part C
+   deploy). Every new database connection after the rotation was refused:
+   `SQLSTATE[08006] [7] … FATAL: password authentication failed for user "prodmee"`
+   (`Illuminate\Database\QueryException`, `PDOException`).
+3. Timeline (UTC): 16:08:36 rotated · 17:00 the hourly `tasks:due-tomorrow` failed (16:00 had
+   succeeded) · 17:01 alarm `app-errors` and 17:05 `api-5xx` fired, to a topic with no subscriber ·
+   17:02:53 the first web request needing the database failed; 17:03 a sign-in code mail failed ·
+   18:00 `tasks:due-tomorrow` failed again · about 18:02 Pedram saw Database "Failing" on /status ·
+   18:17:31 new deployments forced (option A, same image, revision 10) · 18:18 new tasks started ·
+   18:22:11 services stable; `/api/v1/health` database ok.
+4. Impact: about 80 minutes (17:02–18:18 UTC) of refused requests that needed the database
+   (sign-in, pages, Sícala); 105 errors in the API, 9 in the worker (3 sign-in code mails, retried
+   and failed), two failed `tasks:due-tomorrow` runs. No data lost or changed: the database stayed
+   available, backups continued, nothing was written while refused.
+5. Missed for good: none expected. A "due tomorrow" notice is sent at any hourly run from 08:00 to
+   midnight the person's time on the day before; every run before 16:08 succeeded, and nobody's
+   16-hour window fits inside the outage; people whose 08:00 fell at 17:00 or 18:00 UTC are told at
+   the 19:00 run. **The 19:00 UTC run succeeded** (`Running ['artisan' tasks:due-tomorrow] … DONE`,
+   19:00:02). The three sign-in codes were not delivered (the person asks again).
+6. Fix (Pedram's ruling, 2026-12-04): A) `aws ecs update-service --force-new-deployment` for api,
+   worker, scheduler (no secret value read). B1) the managed secret's rotation set to 365 days with
+   `aws secretsmanager rotate-secret … --rotation-rules AutomaticallyAfterDays=365
+   --no-rotate-immediately` (still managed by RDS; nothing rotated now); **next rotation
+   2027-12-04 23:59:59 UTC**; `terraform plan`: "No changes" (the schedule is not in Terraform).
+   TD-086: Pedram's work address subscribed to `prodmee-staging-alarms` (pending his confirmation).
+7. Verification: `/api/v1/health` → database ok, redis ok, storage ok; `files:check-worker`,
+   `scheduler:heartbeat --show=5`, `staging:smoke-auth` (signed in, `/api/v1/me` and
+   `/api/v1/projects` 200 through CloudFront): all exit 0 (18:22–18:25 UTC).
+8. Why nothing caught it: the deploy's smoke checks run only at deploy time; the load balancer's
+   check is `/api/v1/live` (no database, by design); the alarms fired to nobody (TD-086). Follow-ups:
+   TD-100 (the app's own database user, B4), TD-101 (a health check with its own alarm), TD-102 (a
+   rotation test per environment).
+9. Operator: Claude Code, on Pedram's ruling (2026-12-04).
+
 ### staging — 2026-12-01 — DEPLOYED (CH-010 Part C, the subscribe link)
 1. Status: DEPLOYED
 2. Range: `d1b2e0b` → `97d8f4e` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46628503540

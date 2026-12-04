@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v4.8 · 2026-12-01 (CH-010 Part A: TD-090 … TD-099, the plan's T9 "not now" list, each with what it would take) · v4.7 · 2026-11-30 (CH-007 ruling B: TD-089 closed, the smoke scripts use here-strings) · v4.6 · 2026-11-30 (CH-007 deploy fix: TD-089 a broken-pipe race in the image smoke test) · v4.5 · 2026-11-30 (CH-007: TD-010 closed by the staging probe, its wording amended; TD-013 closed, the meta tag stays with a parity check; TD-087 the console cannot set a company's Sícala cap; TD-088 the usage report's percent of a past month) · v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v4.9 · 2026-12-04 (staging incident, the database password rotation: TD-100 the app signs in as the master user with a password read once, TD-101 a health check with its own alarm, TD-102 a rotation test per environment; TD-086 subscription made, awaiting confirmation and a test alarm) · v4.8 · 2026-12-01 (CH-010 Part A: TD-090 … TD-099, the plan's T9 "not now" list, each with what it would take) · v4.7 · 2026-11-30 (CH-007 ruling B: TD-089 closed, the smoke scripts use here-strings) · v4.6 · 2026-11-30 (CH-007 deploy fix: TD-089 a broken-pipe race in the image smoke test) · v4.5 · 2026-11-30 (CH-007: TD-010 closed by the staging probe, its wording amended; TD-013 closed, the meta tag stays with a parity check; TD-087 the console cannot set a company's Sícala cap; TD-088 the usage report's percent of a past month) · v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -57,10 +57,13 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-093 | Assigning a task to a group (CH-010 T9: not now) | open | Pedram asks for it |
 | TD-092 | Documents on a task (CH-010 T9: not now) | open | Pedram asks for it |
 | TD-091 | Checklists inside a task (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-102 | No deliberate rotation test before an environment carries real users (2026-12-04 incident) | open | Before production |
+| TD-101 | Nothing checks `/api/v1/health` every few minutes with its own alarm (2026-12-04 incident) | open | Before production |
+| TD-100 | The app signs in as the database master user with a password read once at start; a rotation locks it out (2026-12-04 incident; see TD-019) | open | Before production |
 | TD-090 | Custom task columns (CH-010 T9: not now) | open | Pedram asks for it |
 | TD-088 | Settings → Sícala → Usage: a past month's `percent` is this month's (the amounts are the month asked for) | open | The next change to the usage report |
 | TD-087 | The admin console cannot set a company's Sícala monthly cap; while the company's costs are hidden nobody can change it in the app (CH-007 F7) | open | Pedram asks for it (proposal: `PUT /admin/companies/{c}/sicala-cap`, like the storage quota) |
-| TD-086 | The alarms are not proven on staging and their email is not confirmed (R7) | open | Before production |
+| TD-086 | The alarms are not proven on staging and their email is not confirmed (R7; subscribed 2026-12-04, awaiting confirmation and a test alarm) | open | Pedram confirms; one alarm triggered on purpose |
 | TD-085 | No database restore rehearsed on staging (R7; the Staging phase's exit, deferred) | open | Before production |
 | TD-084 | `prodmee-staging-deployer` keeps AdministratorAccess on the shared account (R7) | open | Before production |
 | TD-083 | The GitHub `staging` environment has no required reviewer (G1): a deploy runs on the click that starts it | open | A live environment exists beside staging |
@@ -186,6 +189,47 @@ a ritual that was skipped, named.
 - Mitigation today: the four fixed statuses (T2).
 - Triggered by: Pedram asks for it.
 - Resolution: A `task_statuses` table per company (name, order, a done flag); the board reads it; moves and filters by id.
+- Owner: Claude Code
+- Status: open
+
+### TD-100 — The app signs in as the database master user with a password read once at start
+- Where: `infra/terraform/staging/compute.tf` (`DB_PASSWORD` from the RDS-managed master secret,
+  `DB_USERNAME` the master user); every ECS service.
+- What we accepted: 2026-11-27, Staging S-01 (one user, RDS manages its password). The incident of
+  2026-12-04 showed the cost: RDS rotated the password after 7 days; ECS gives a task its secrets
+  only when it starts, so every new connection was refused until the services were restarted.
+- Risk: any rotation locks the app out until a restart; the app holds the master user's rights.
+- Mitigation today: on staging the managed rotation is once a year (next 2027-12-04, Pedram's ruling
+  B1); a deploy restarts the services; 05-SECURITY and the runbook say what to do.
+- Triggered by: before production.
+- Resolution: option B4: a separate application user with only the rights the app needs, its secret
+  rotated with Secrets Manager's alternating-users rotation (the credential a running task holds stays
+  valid through the next rotation); the master user only for migrations. TD-019's direction (the
+  database roles RLS needs).
+- Owner: Claude Code
+- Status: open
+
+### TD-101 — Nothing checks `/api/v1/health` every few minutes with its own alarm
+- Where: CloudWatch (alarms), the load balancer's health check (`/api/v1/live`).
+- What we accepted: the load balancer checks `/api/v1/live`, which does not touch the database, by
+  design (a database blip must not restart the app). So nothing outside a deploy reads the database
+  check; on 2026-12-04 the database was refused for about 80 minutes before anyone looked.
+- Risk: a lost database, Redis or storage connection is seen only through user errors.
+- Mitigation today: the `app-errors` and `api-5xx` alarms (they fire on use, not on idle); TD-086.
+- Triggered by: before production.
+- Resolution: a scheduled check (a CloudWatch Synthetics canary or a scheduled task) on
+  `/api/v1/health` every few minutes, with its own alarm to the alarm topic.
+- Owner: Claude Code
+- Status: open
+
+### TD-102 — No deliberate rotation test before an environment carries real users
+- Where: every environment's secrets (database password, app key, API keys).
+- What we accepted: 2026-12-04 incident: the rotation was never tried, so the first one broke staging.
+- Risk: a rotation (scheduled or forced by a leak) breaks the app when it matters most.
+- Mitigation today: staging's database rotation is once a year; the runbook's recovery steps.
+- Triggered by: before production (and before any environment carries real users).
+- Resolution: rotate each secret on purpose in the environment, with the app running; it keeps
+  working (or the documented step brings it back); record it.
 - Owner: Claude Code
 - Status: open
 
@@ -341,6 +385,8 @@ a ritual that was skipped, named.
   role, a migration role, grants), and in any case before the phase-8 import brings real data.
 - Resolution: `ENABLE` and `FORCE ROW LEVEL SECURITY` with a `company_id = current_setting(...)`
   policy, set per transaction; tests run as the non-owner role; allowlist rows get SQL bypasses.
+- 2026-12-04: TD-100 (the app's own database user, from the rotation incident) is the first step of
+  this direction: the non-owner application role.
 - Widened 2026-11-13, P1-05 ruling C4 (inventory I2): the activity tables' append-only triggers
   can be bypassed by a database superuser (`SET session_replication_role = replica`) or by the
   table owner (`ALTER TABLE … DISABLE TRIGGER`, `DROP TRIGGER`). Locally the `prodmee` role is
@@ -957,5 +1003,9 @@ a ritual that was skipped, named.
 - Mitigation today: the deploy's smoke checks; `/api/v1/health`.
 - Triggered by: before production.
 - Resolution: subscribe Pedram's address (he confirms), trigger one alarm on purpose, record it.
+- 2026-12-04 (the rotation incident): the alarms **did fire** (`app-errors`, `api-5xx`) and told
+  nobody: the topic had no subscription. Pedram's ruling: his work address subscribed the same day
+  (state "pending confirmation"). Left to close it: the subscription shows confirmed; one alarm
+  triggered on purpose; its email arrives; recorded here.
 - Owner: Claude Code
 - Status: open
