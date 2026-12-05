@@ -19,7 +19,8 @@ _Updated at every close by the docs commit. Keep this close and the previous one
 to `resumption-history.md`._
 
 ### Close — 2026-12-01, late (CH-010 tasks, calendar and the subscribe link: all three parts on staging)
-- `main` = `origin/main` = `97d8f4e`, **deployed** (run 46633354197, revision 10, 12 of 12 smoke
+- 2026-12-05: `main` = `10a57ff` (security updates, through the guard), **deployed** (run
+  47574763292, revision 11, 12 of 12). Before that, CH-010: `main` = `97d8f4e`, **deployed** (run 46633354197, revision 10, 12 of 12 smoke
   checks). Parts: A tasks (`7e324da`, run 46586260347, rev 8), B calendar (`d1b2e0b`, run
   46608160466, rev 9), C subscribe link (`97d8f4e`, rev 10). Boards 19 of 19 at `79259cb`, `0ec4690`,
   `762e6a4` (each first board failed once, kept and explained in the review). Break-reverts BR1–BR21.
@@ -31,6 +32,8 @@ to `resumption-history.md`._
 - Traps learned:
   - **A visually hidden element inside a sideways scroller needs a positioned ancestor**, or it
     widens the phone's page (taps then miss).
+  - **A cached image layer can hide a security fix**: CI's `apt-get upgrade` layer is refreshed daily
+    (`APT_REFRESH`); a security update moves the smallest set of packages (STANDARDS §5.7).
   - **Never move `main` by hand: `scripts/fast-forward-main.sh <full SHA>` only.** It checks the newest
     CI run at that exact commit (2026-12-04: `main` went onto red `a2aff0e`; `97d8f4e`'s main-branch
     run had failed too, unseen). Never chain a push onto reading a result without checking it.

@@ -43,6 +43,26 @@ Fields nobody checked are written `not read`.
 11. Operator: Claude Code, on Pedram's "go" (the CH-010 clearance prompt)
 12. Anything unexpected: none observed
 
+### staging — 2026-12-05 — DEPLOYED (security updates: Laravel, vue-i18n, OpenSSL)
+1. Status: DEPLOYED
+2. Range: `97d8f4e` (running) → `10a57ff` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/47572344844
+3. Changes carried: `laravel/framework` 13.42.0 → 13.45.0 alone; `vue-i18n` 11.4.18 → 11.4.22 with its
+   four `@intlify` packages; the rebuilt image (Debian OpenSSL 3.5.10); `sicalaModels()` rename; CI:
+   audit retry (R3), daily package refresh, the guard on main (also the 2026-12-04 incident docs)
+4. Migrations: none ("Nothing to migrate")
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` automated backups, 7 days,
+   latest restorable 2026-12-05 21:59:20 UTC, instance available
+6. Snapshot: RDS automated backups (above)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/47574763292: image
+   scanned (Debian: 0 fixable HIGH/CRITICAL), pushed; task definitions revision 11; api, worker and
+   scheduler moved; web uploaded
+8. Commands: none (the seed is never run on staging)
+9. Post-deploy verification: all 12 smoke checks passed; `/api/v1/health` database ok afterwards
+10. Flags changed: none
+11. Operator: Claude Code, on Pedram's "go" (the SEC 2026-12-05 rulings); `main` moved through
+    `scripts/fast-forward-main.sh` ("CI run 47572344844 at 10a57ff…: success. Fast-forwarding main.")
+12. Anything unexpected: none observed
+
 ### main — 2026-12-04 — PROCESS SLIP: main moved onto a red commit (ruled 2026-12-05)
 1. What happened: the incident's docs commit `a2aff0e` was fast-forwarded to `main` although its CI
    run (47403732777) had **failed**: the command read the run's result and pushed in one chain

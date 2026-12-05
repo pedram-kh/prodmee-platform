@@ -132,4 +132,8 @@ Packagist answered HTTP 502 to the advisory download). Re-running it today would
   OpenSSL 3.5.10; Trivy v0.76.2 (fixable HIGH/CRITICAL): 0 in Debian, 0 in the PHP packages.
 - Final board at `722f6fb`: **19 of 19** (`SEC-2026-12-05-gate-board.txt`; the one at `1ce5089` was
   also 19 of 19): both audits clean; API 1511; web 486; e2e 71 and 71; image smoke; actionlint.
-- CI, the guard's output, `main` and the deploy: below when run.
+- CI at `10a57ff` (run [47572344844](https://github.com/pedram-kh/prodmee-platform/actions/runs/47572344844)): **green**, all six jobs, the image scan included.
+- `main` moved through the guard: `CI run 47572344844 at 10a57ff4ec8d3fab8b2edde87c3d488b8feb0a24:
+  success. Fast-forwarding main.` → `a2aff0e..10a57ff`; `0 0`.
+- Deployed to staging: run [47574763292](https://github.com/pedram-kh/prodmee-platform/actions/runs/47574763292),
+  nothing to migrate, revision 11, the deploy's image scan 0 in Debian, **12 of 12 smoke checks**.
