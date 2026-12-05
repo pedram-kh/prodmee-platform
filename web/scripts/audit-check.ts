@@ -3,6 +3,9 @@
 //   - any advisory is not listed in audit-exceptions.json (by advisory id and package);
 //   - a listed exception is past its reviewBy date (UTC);
 //   - the audit cannot be read.
+// When npm could not DOWNLOAD the advisories (a network error or an HTTP 5xx from the registry), it
+// says so and exits 75 instead: CI's scripts/retry-audit.sh retries only that (ruling R3,
+// 2026-12-05). A finding is never a download failure: it exits 1 and is never retried.
 // It prints each exception it applies, and any listed one no longer needed.
 //   node scripts/audit-check.ts [--exceptions <file>] [--today YYYY-MM-DD]   (the options are for dry runs)
 // It replaces a plain `npm audit --omit=dev` in the gate board and in CI; it is not a way to turn
@@ -52,6 +55,20 @@ export function advisories(report: AuditReport): Advisory[] {
     }
   }
   return [...found.values()]
+}
+
+/** EX_TEMPFAIL: the advisories could not be downloaded; try again (never a finding). */
+export const DOWNLOAD_FAILED = 75
+
+/**
+ * Whether npm could not download the advisories: an `error` in the report with a network code
+ * (ENOTFOUND, ECONNRESET, ETIMEDOUT, EAI_AGAIN, ECONNREFUSED) or an HTTP 5xx (E500…E599), and no
+ * vulnerabilities read. Anything else (a 4xx, a finding, an unreadable report) is not.
+ */
+export function downloadFailed(report: AuditReport): boolean {
+  if (report.error === undefined || report.vulnerabilities !== undefined) return false
+  const code = String((report.error as { code?: unknown } | null)?.code ?? '')
+  return /^(E5\d\d|ENOTFOUND|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ECONNREFUSED)$/.test(code)
 }
 
 export interface AuditResult {
@@ -118,6 +135,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     report = JSON.parse(raw) as AuditReport
   } catch {
     report = { error: 'not JSON' }
+  }
+  if (downloadFailed(report)) {
+    const code = String((report.error as { code?: unknown }).code)
+    console.error(
+      `audit:check DOWNLOAD FAILED: npm could not download the advisories (${code}); not a finding`,
+    )
+    process.exit(DOWNLOAD_FAILED)
   }
   const today = option('--today') ?? new Date().toISOString().slice(0, 10)
   const { problems, applied, unused } = checkAudit(report, listed.exceptions, today)

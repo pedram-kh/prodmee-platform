@@ -104,8 +104,13 @@ jobs:
       - name: Formatting (Pint)
         run: composer format:check
 
+      # Ruling R3 (2026-12-05): retried only when the advisories could not be DOWNLOADED (exit 100
+      # with a network message or HTTP 5xx), up to three times; a finding fails at once.
+      - name: Self-test the audit retry (download failures only)
+        run: ../scripts/retry-audit.test.sh
+
       - name: Audit production PHP packages (fails on any advisory)
-        run: composer audit --no-dev --abandoned=report
+        run: ../scripts/retry-audit.sh composer audit --no-dev --abandoned=report
 
       - name: Audit all PHP packages (report only)
         continue-on-error: true
@@ -150,8 +155,9 @@ jobs:
 
       # P2-03 (TD-006): fails on any advisory not listed in audit-exceptions.json, or listed past its
       # reviewBy date; prints each exception it applies.
+      # Ruling R3 (2026-12-05): retried only when npm could not download the advisories (exit 75).
       - name: Audit production npm packages (fails on any advisory not an accepted exception)
-        run: npm run audit:check
+        run: ../scripts/retry-audit.sh node scripts/audit-check.ts
 
       - name: Audit all npm packages (report only)
         continue-on-error: true

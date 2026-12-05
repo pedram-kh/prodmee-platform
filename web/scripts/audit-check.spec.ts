@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { checkAudit, type AuditException } from './audit-check'
+import { checkAudit, downloadFailed, type AuditException } from './audit-check'
 
 // The three behaviours the ruling asks for (P2-03, 2026-11-17), on npm audit's own report shape.
 const picomatch = {
@@ -79,5 +79,30 @@ describe('audit:check', () => {
       applied: [],
       unused: ['exception no longer needed: GHSA-fc5q-39xc-vjpf in picomatch; remove it'],
     })
+  })
+})
+
+// Ruling R3 (2026-12-05): only a failed DOWNLOAD may be retried; a finding never is.
+describe('downloadFailed', () => {
+  it('is true for a network error or an HTTP 5xx from the registry', () => {
+    for (const code of [
+      'E502',
+      'E503',
+      'ENOTFOUND',
+      'ECONNRESET',
+      'ETIMEDOUT',
+      'EAI_AGAIN',
+      'ECONNREFUSED',
+    ]) {
+      expect(downloadFailed({ error: { code } }), code).toBe(true)
+    }
+  })
+  it('is false for a finding, a 4xx, or a report that is not an error', () => {
+    expect(downloadFailed(report)).toBe(false)
+    expect(downloadFailed({ error: { code: 'E404' } })).toBe(false)
+    expect(downloadFailed({ error: { code: 'E401' } })).toBe(false)
+    expect(downloadFailed({ error: 'not JSON' })).toBe(false)
+    expect(downloadFailed({ vulnerabilities: {} })).toBe(false)
+    expect(downloadFailed({ error: { code: 'E502' }, vulnerabilities: {} })).toBe(false)
   })
 })
