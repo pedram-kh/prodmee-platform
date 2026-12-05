@@ -125,4 +125,11 @@ Packagist answered HTTP 502 to the advisory download). Re-running it today would
 - Final board at `1ce5089`: **19 of 19** (`SEC-2026-12-05-gate-board.txt`): `composer audit` no
   advisories; `npm run audit:check` 0 advisories; API 1511 passed; web 486; e2e 71 and 71; contract;
   image smoke; actionlint.
+- CI at `64084ab` (run 47564345441): **failed the image scan** (6 HIGH, Debian's OpenSSL 3.5.9):
+  the CI build reused a cached `apt-get upgrade` layer (`#22 CACHED`, `cache-from: type=gha`), so the
+  upgrade never ran; a fresh build's candidate was 3.5.10. Stopped; Pedram's ruling: refresh daily.
+  `722f6fb`: `ARG APT_REFRESH` before the upgrade, CI passes the date. Locally the image has
+  OpenSSL 3.5.10; Trivy v0.76.2 (fixable HIGH/CRITICAL): 0 in Debian, 0 in the PHP packages.
+- Final board at `722f6fb`: **19 of 19** (`SEC-2026-12-05-gate-board.txt`; the one at `1ce5089` was
+  also 19 of 19): both audits clean; API 1511; web 486; e2e 71 and 71; image smoke; actionlint.
 - CI, the guard's output, `main` and the deploy: below when run.
