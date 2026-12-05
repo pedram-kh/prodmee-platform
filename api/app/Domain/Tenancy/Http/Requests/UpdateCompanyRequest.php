@@ -20,7 +20,7 @@ final class UpdateCompanyRequest extends FormRequest
             'defaultCurrency' => ['sometimes', 'string', 'in:'.implode(',', Currency::values())],
             // Sícala (P1-06, D9-D11): the model (null = the platform default), the monthly cap in
             // whole US dollars (null = the default $50; 0 turns paid use off), and the on/off switch.
-            'aiModel' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', array_keys(self::models()))],
+            'aiModel' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', array_keys(self::sicalaModels()))],
             // CH-007 F7: refused while the company's Sícala costs are hidden (an amount it cannot see).
             'aiMonthlyCapUsd' => ['sometimes', Rule::prohibitedIf(fn (): bool => ! app(Flags::class)->active('sicala.show_costs', app(CurrentCompany::class)->id())), 'nullable', 'integer', 'min:0', 'max:100000'],
             'sicalaEnabled' => ['sometimes', 'boolean'],
@@ -30,7 +30,7 @@ final class UpdateCompanyRequest extends FormRequest
     }
 
     /** @return array<array-key, mixed> */
-    private static function models(): array
+    private static function sicalaModels(): array
     {
         $models = config('prodmee.sicala.models');
 
