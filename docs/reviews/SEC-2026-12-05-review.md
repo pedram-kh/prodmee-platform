@@ -122,4 +122,7 @@ Packagist answered HTTP 502 to the advisory download). Re-running it today would
 
 - An earlier board at `6c4af83` (the wide update): 18 of 19, the web audit failed (vue-i18n); kept as
   `SEC-2026-12-05-gate-board-6c4af83-web-audit-failed.txt`.
-- The final board, CI, the guard's output, `main` and the deploy: below when run.
+- Final board at `1ce5089`: **19 of 19** (`SEC-2026-12-05-gate-board.txt`): `composer audit` no
+  advisories; `npm run audit:check` 0 advisories; API 1511 passed; web 486; e2e 71 and 71; contract;
+  image smoke; actionlint.
+- CI, the guard's output, `main` and the deploy: below when run.
