@@ -58,7 +58,12 @@ ENV APP_ENV=production \
 # rebuild of the same commit can differ); TD-082 moves to a newer pinned base image when one has them.
 # P2-06 C-S3 (D-C4, DC-1, clearance item 11): poppler-utils (GPL), called by the worker as a separate
 # process (pdfinfo, pdftotext, pdftoppm; never linked), its Debian trixie version pinned.
-RUN apt-get update \
+# 2026-12-05 (Pedram's ruling): APT_REFRESH changes this layer's cache key. CI passes the day's date,
+# so a cached build re-runs the upgrade once a day and takes Debian's fixes (a cached layer had kept
+# OpenSSL 3.5.9 after 3.5.10 shipped). A build without a cache (the deploy) always runs it anyway.
+ARG APT_REFRESH=none
+RUN echo "packages refreshed: ${APT_REFRESH}" \
+    && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends poppler-utils=25.03.0-5+deb13u4 \
     && apt-get clean \
