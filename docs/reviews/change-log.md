@@ -4,12 +4,13 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### SEC 2026-12-05 — laravel/framework security update; the guard on main — In progress
-- Why: 14 Laravel advisories failed CI at `a2aff0e`, which was fast-forwarded to `main` anyway.
-- What: `laravel/framework` 13.42.0 → 13.45.0 (36 others moved with `--with-dependencies`; not
-  required: see the review); `sicalaModels()` rename; `scripts/fast-forward-main.sh` (STANDARDS
-  §4.9); STANDARDS §5.7 (a security update moves the smallest set).
-- Open: the web audit (vue-i18n advisories) needs its own go; then board, CI, `main`, one deploy.
+### SEC 2026-12-05 — laravel/framework and vue-i18n security updates; the guard on main; audit retry — In progress
+- Why: new advisories failed CI at `a2aff0e`, which was fast-forwarded to `main` anyway.
+- What: `laravel/framework` 13.42.0 → 13.45.0 alone (R2; the earlier wide update undone);
+  `vue-i18n` 11.4.18 → 11.4.22 with its four pinned `@intlify` packages (R1); `sicalaModels()`
+  rename; `scripts/fast-forward-main.sh` (STANDARDS §4.9); STANDARDS §5.7 (the smallest set);
+  `scripts/retry-audit.sh` (R3: retry only a failed download).
+- Then: board, CI, `main` through the guard, one deploy.
 - Review: docs/reviews/SEC-2026-12-05-review.md
 
 ### CH-010 Part C — The subscribe link — Landed (part 3 of 3)

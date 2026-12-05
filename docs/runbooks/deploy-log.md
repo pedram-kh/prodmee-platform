@@ -59,7 +59,12 @@ Fields nobody checked are written `not read`.
    `scripts/fast-forward-main.sh` (STANDARDS §4.9, CLAUDE.md §7) asks for the **newest** CI run at
    the exact commit and refuses anything but `success`, and anything not a fast-forward. Proved by
    refusing `a2aff0e` (failure), `97d8f4e` (failure), a commit with no run, and a short SHA.
-6. Fix: the Laravel security update (`6c4af83`, then `main` through the guard).
+6. Fix: the security updates (Laravel alone, vue-i18n alone; R1, R2), then `main` through the guard.
+7. R4 (2026-12-05): main's own run at `97d8f4e` (46633335856) failed because the package server
+   answered HTTP 502 to the advisory download: the same commit's PHP audit step had succeeded on the
+   branch run (46628503540) 29 minutes earlier. Not re-run (today it would fail on the new Laravel
+   advisories, a real finding). CI's audits now retry a failed download only (R3,
+   `scripts/retry-audit.sh`).
 
 ### staging — 2026-12-04 — INCIDENT: the database password rotated; the app was locked out
 1. Status: RESOLVED (2026-12-04 18:22 UTC)

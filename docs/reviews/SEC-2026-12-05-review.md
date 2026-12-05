@@ -1,18 +1,29 @@
-# Security update 2026-12-05: laravel/framework 13.42.0 → 13.45.0 — review
+# Security updates 2026-12-05: laravel/framework and vue-i18n — review
 
-Why: 14 advisories against `laravel/framework` (1 high, 12 medium, 1 low; published 2026-12-03/04;
-all fixed in 13.44.1) failed CI's `composer audit` at `a2aff0e`. Pedram's go: 2026-12-05.
-Commit `6c4af83`. PROD-DATA RISK: none.
+Why: on 2026-12-04 CI at `a2aff0e` failed on 14 new advisories against `laravel/framework` 13.42.0
+(1 high, 12 medium, 1 low; published 2026-12-03/04; fixed in 13.44.1); the board for the update then
+found new advisories in `vue-i18n` 11.4.18 (GHSA-9qc3-h48f-7h96 high, fixed in 11.4.19;
+GHSA-786j-gfwp-vhm5 moderate, fixed in 11.4.22). Pedram's rulings R1–R4 (2026-12-05).
+PROD-DATA RISK: none (dependencies, one private method rename, CI scripts; no data, no migration).
 
-## What changed
+## Laravel, the smallest change (R2): commit `e800bd6`
 
-- `api/composer.lock` only; **`composer.json` is unchanged** (`git diff 6c4af83~1 6c4af83 --
-  api/composer.json` is empty).
-- One code change: Laravel 13.45 gives `FormRequest` its own `models()`; `UpdateCompanyRequest`'s
-  private static helper of that name is now `sicalaModels()` (a rename; same rules).
-- The image rebuild takes Debian's OpenSSL 3.5.10 (the image scan's 5 HIGH; TD-082).
+From the lock at `a2aff0e`, `composer update laravel/framework` alone (no `--with-dependencies`):
 
-## Every package that moved (Claude's review point 1)
+| Package | From | To | prod/dev | Inside composer.json's range |
+|---|---|---|---|---|
+| laravel/framework | v13.42.0 | v13.45.0 | prod | `^13.17`: yes |
+
+One package moved, nothing else. `composer.json` unchanged. `composer audit --no-dev`: **no
+advisories** (no widening needed). Laravel 13.45's `FormRequest` has its own `models()`, so
+`UpdateCompanyRequest`'s private static helper of that name is now `sicalaModels()` (a rename; same
+rules). The image rebuild at deploy takes Debian's OpenSSL 3.5.10 (the image scan's 5 HIGH; TD-082).
+
+### What happened first, and why it was undone
+
+The first update (`6c4af83`, never pushed; kept on the branch `sec-2026-12-05-wide-backup`) used
+`--with-dependencies` and moved 37 packages: 35 updates, `symfony/polyfill-deepclone` installed,
+`symfony/polyfill-uuid` removed:
 
 | Package | From | To | prod/dev | Forced by laravel/framework 13.45.0? | Inside composer.json's range |
 |---|---|---|---|---|---|
@@ -56,31 +67,59 @@ Commit `6c4af83`. PROD-DATA RISK: none.
 
 37 packages changed.
 
-**Was any of the 36 others forced by laravel/framework 13.45.0? No.** A dry run of
-`composer update laravel/framework` **without** `--with-dependencies`, from the old lock in a
-throwaway copy, resolves with **1 update** (`laravel/framework` v13.42.0 → v13.45.0) and nothing else.
-The other 36 moved because the command I ran was `--with-dependencies`, which updates every
-dependency of the named package within its constraints; that was wider than needed. Every new
-version is inside the ranges Composer enforces: `laravel/framework` inside `composer.json`'s
-`^13.17`; the others, which `composer.json` does not name, inside the ranges of the packages that
-require them (the resolver refuses otherwise).
 
-Pedram's ruling (point 2): accepted this once; the lock at `6c4af83` stands if the full board and CI
-are green; the update is not re-run. Standing rule from now on: STANDARDS §5.7 (the smallest set).
+None of the 36 others was required: a dry run of `composer update laravel/framework` without
+`--with-dependencies`, from the same old lock, resolved with one update. Claude's review point 1
+asked; Pedram's ruling R2 had it redone as the smallest change, since the full board had to run again
+anyway. Standing rule since: STANDARDS §5.7.
 
-## Checks
+## vue-i18n, the smallest change (R1): commit `ec1f304`
 
-- `composer audit --no-dev`: no advisories. API 1511 passed; Larastan, Pint clean; contract unchanged.
-- Gate board at `6c4af83`: **18 of 19**: every gate green but the **web** audit
-  (`npm run audit:check`): new advisories in `vue-i18n` 11.4.18 and `@intlify/*` (GHSA-9qc3-h48f-7h96
-  high, GHSA-786j-gfwp-vhm5 moderate), fixed in 11.4.19 and 11.4.22. Kept as
-  `SEC-2026-12-05-gate-board-6c4af83-web-audit-failed.txt`. Not covered by the Laravel go: asked.
-  The app does not use vue-i18n's HTML translation or `escapeParameter` (its only `v-html` is
-  Sícala's reply, formatted by `formatReply.ts`), so the flaw is not reached; the gate stands.
+`npm install vue-i18n@11.4.22` (the smallest version clearing both advisories), then `package.json`
+restored to `^11.4.18` and the lock re-synced (`npm install --package-lock-only`): only
+`package-lock.json` changed. Every package that moved:
 
-## The guard on main (Claude's review point 4)
+| Package | From | To | Why it moved |
+|---|---|---|---|
+| vue-i18n | 11.4.18 | 11.4.22 | the advisories |
+| @intlify/core-base | 11.4.18 | 11.4.22 | vue-i18n 11.4.22 pins it exactly (and it carries the advisories) |
+| @intlify/shared | 11.4.18 | 11.4.22 | pinned exactly (carries the advisories) |
+| @intlify/message-compiler | 11.4.18 | 11.4.22 | pinned exactly |
+| @intlify/devtools-types | 11.4.18 | 11.4.22 | pinned exactly |
 
-`scripts/fast-forward-main.sh <full SHA>` (STANDARDS §4.9, CLAUDE.md §7): the newest CI run at the
-exact commit must be completed with `success`, and the commit must fast-forward `origin/main`; then it
-pushes. Proved: refused `a2aff0e` (run 47409234063, failure), `97d8f4e` (run 46633335856, failure:
-Packagist HTTP 502, found by this check), a commit with no run, a short SHA. Deploy log: the slip.
+`npm run audit:check`: **passed, 0 advisories**. The app did not reach the flaws (no vue-i18n HTML
+translation, no `escapeParameter`; its only `v-html` is Sícala's reply via `formatReply.ts`).
+
+## The audits retry only on a failed download (R3): commit `2480f7d`
+
+- `scripts/retry-audit.sh <command>` wraps CI's two blocking audits. It retries, up to three times
+  with a 30 s pause, only a **download** failure: `composer audit` exit 100 with a network message or
+  an HTTP 5xx ("could not be downloaded (HTTP/… 5xx)", curl errors, unresolved host, time-outs), or
+  exit 75 from `web/scripts/audit-check.ts`, which now names npm's network errors and E5xx as
+  "DOWNLOAD FAILED" instead of "could not be read". Exit 1 (a finding), a 4xx, or anything else
+  returns at once: **a finding never retries and never passes**.
+- Tests: `scripts/retry-audit.test.sh` (a CI step in the `api` job): a 502 twice then success passes
+  after 3 runs; npm's exit 75 the same; a failure every time fails after 4 runs; a finding, exit 100
+  without a network message, and a 404 each run once and fail. `audit-check.spec.ts`:
+  `downloadFailed` is true for network codes and E5xx, false for 4xx, findings, unreadable reports.
+- Break-reverts (all caught, verbatim in `SEC-2026-12-05-break-reverts.md`): SEC BR1 every failure
+  retried (a finding too); SEC BR2 a download failure never retried; SEC BR3 npm's 4xx counted as a
+  download failure.
+
+## The guard on main (R4, accepted): `scripts/fast-forward-main.sh`
+
+STANDARDS §4.9, CLAUDE.md §7: the **newest** CI run at the exact commit must be completed with
+`success`, and the commit must fast-forward `origin/main`; then it pushes. Proved: refused `a2aff0e`
+(run 47409234063, failure), `97d8f4e` (run 46633335856, failure), a commit with no run, a short SHA.
+
+**R4 evidence, `97d8f4e`:** the same commit's "Audit production PHP packages" step succeeded at
+10:37 UTC on 2026-12-01 (branch run 46628503540) and failed at 11:07 UTC (main's run 46633335856:
+Packagist answered HTTP 502 to the advisory download). Re-running it today would fail on the
+2026-12-03 Laravel advisories (a real finding), so it would prove nothing about the 502; not re-run.
+`main` is not moved backwards.
+
+## Gate board, CI, main, deploy
+
+- An earlier board at `6c4af83` (the wide update): 18 of 19, the web audit failed (vue-i18n); kept as
+  `SEC-2026-12-05-gate-board-6c4af83-web-audit-failed.txt`.
+- The final board, CI, the guard's output, `main` and the deploy: below when run.
