@@ -143,6 +143,7 @@ cd web && npm run api:generate          # regenerate web/src/api/generated/ (Orv
 cd web && npm run dev                   # web on 5180, proxies /api to 8010
 cd web && npm run build && npx vite preview --port 5180   # production build (with its CSP), same proxy
 scripts/check-contract.sh               # spec + client regenerated and unchanged (CI job `contract`)
+scripts/fast-forward-main.sh <SHA>      # move main to a commit whose newest CI run succeeded; refuses anything else (§4.9)
 scripts/gate-board.sh > docs/reviews/<chunk>-gate-board.txt   # every gate; full logs in .gate-board/<time>/
 docker build -t prodmee-api:local api/  # the production API image (P0-03)
 scripts/smoke-image.sh prodmee-api:local [--keep]   # image smoke test (CI job `image`); --keep: web on 8011
@@ -155,7 +156,8 @@ cd web && node scripts/make-sample-video.mjs   # P2-05: record e2e/fixtures/scre
 
 CI (`.github/workflows/ci.yml`) runs the jobs `api`, `web`, `contract`, `image` and `e2e` on every push and
 on pull requests to `main`. The image runs as `web` (default), `worker` (Horizon), `scheduler` (`schedule:work`), `migrate` or `artisan …`;
-migrations are always an explicit step, never on boot. `main` moves only by fast-forward after a green run at that exact commit
+migrations are always an explicit step, never on boot. `main` moves only by fast-forward after a green run at that exact commit, and only through
+`scripts/fast-forward-main.sh <full SHA>` (it refuses a commit whose newest CI run did not conclude success; STANDARDS §4.9)
 (`docs/tech-debt.md` TD-008). Test runners never read `api/.env` (`PRODMEE_ENVIRONMENT_FILE`, 07-TESTING).
 
 ## 8. Never

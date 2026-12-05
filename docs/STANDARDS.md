@@ -1,6 +1,6 @@
 # Standards
 
-Status: v1 · 2026-11-11 · Owner: Claude (CTO)
+Status: v1.1 · 2026-12-05 (§4.9 main moves only through the guard; §5.7 a security update moves the smallest set) · v1 · 2026-11-11 · Owner: Claude (CTO)
 
 Numbered, binding rules. A rule is binding when it is listed here, cited in a merged review, and
 enforced by a test, a CI gate or a code pattern. New rules are added with their origin. Rules seeded
@@ -87,6 +87,11 @@ from Catalyst say so.
   translation. (Catalyst)
 - **§4.8 AI calls are faked in tests** behind an interface; one opt-in smoke test hits the real API.
   (Prodmee)
+- **§4.9 `main` moves only through `scripts/fast-forward-main.sh <full SHA>`.** It asks GitHub for the
+  newest CI run at that exact commit and refuses anything but a completed run that concluded
+  `success` (failure, cancelled, running or no run: refused), and anything that is not a fast-forward
+  of `origin/main`. Never `git push origin <sha>:refs/heads/main` by hand. (Prodmee, 2026-12-05: on
+  2026-12-04 `main` was moved onto `a2aff0e` whose CI run had failed.)
 
 ## §5 Code and repository
 
@@ -100,3 +105,8 @@ from Catalyst say so.
 - **§5.5 Personal data registered.** A new column holding personal data is added to
   `docs/security/pii-map.md`; a test fails on unregistered user-linked columns. (Catalyst)
 - **§5.6 File-size caps for docs:** no doc over 100 KB; split or archive older content. (Catalyst lesson)
+- **§5.7 A security update moves the smallest set of packages that fixes the advisory.** Try the named
+  package alone first (`composer update vendor/package`, `npm update package`); widen
+  (`--with-dependencies`, a parent package) only when the resolver requires it, and say why in the
+  review, with the from → to table of every package that moved. (Pedram, 2026-12-05; CH-004's ruling
+  was the smallest change.)

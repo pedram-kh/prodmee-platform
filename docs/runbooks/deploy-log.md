@@ -43,6 +43,24 @@ Fields nobody checked are written `not read`.
 11. Operator: Claude Code, on Pedram's "go" (the CH-010 clearance prompt)
 12. Anything unexpected: none observed
 
+### main — 2026-12-04 — PROCESS SLIP: main moved onto a red commit (ruled 2026-12-05)
+1. What happened: the incident's docs commit `a2aff0e` was fast-forwarded to `main` although its CI
+   run (47403732777) had **failed**: the command read the run's result and pushed in one chain
+   without checking it (TD-008: main moves only after a green run at that exact commit).
+2. Why it failed: two gates, not the commit (docs only): `composer audit` found 14 new advisories in
+   `laravel/framework` 13.42.0 (published 2026-12-03/04), and the image scan found 6 HIGH (Debian's
+   OpenSSL 3.5.9 and the same Laravel package).
+3. Found while checking: the main-branch CI run of the CH-010 Part C close, `97d8f4e` (46633335856,
+   2026-12-01), had also failed (Packagist answered HTTP 502 to the advisory download); the branch
+   run at that commit was green, and only that one was looked at.
+4. Impact: none on staging (still `97d8f4e`; the deploy refuses a commit with no green CI run).
+   `main` was left as it was (no force push).
+5. Ruling (Pedram, 2026-12-05): recorded here and as a resumption trap; the guard added:
+   `scripts/fast-forward-main.sh` (STANDARDS §4.9, CLAUDE.md §7) asks for the **newest** CI run at
+   the exact commit and refuses anything but `success`, and anything not a fast-forward. Proved by
+   refusing `a2aff0e` (failure), `97d8f4e` (failure), a commit with no run, and a short SHA.
+6. Fix: the Laravel security update (`6c4af83`, then `main` through the guard).
+
 ### staging — 2026-12-04 — INCIDENT: the database password rotated; the app was locked out
 1. Status: RESOLVED (2026-12-04 18:22 UTC)
 2. Cause: RDS manages the master user's password and rotated it automatically 7 days after it was

@@ -31,6 +31,9 @@ to `resumption-history.md`._
 - Traps learned:
   - **A visually hidden element inside a sideways scroller needs a positioned ancestor**, or it
     widens the phone's page (taps then miss).
+  - **Never move `main` by hand: `scripts/fast-forward-main.sh <full SHA>` only.** It checks the newest
+    CI run at that exact commit (2026-12-04: `main` went onto red `a2aff0e`; `97d8f4e`'s main-branch
+    run had failed too, unseen). Never chain a push onto reading a result without checking it.
   - **A secret that rotates needs a consumer that re-reads it; test the rotation before trusting it.**
     (2026-12-04: RDS rotated staging's database password after 7 days; ECS had read it once at task
     start; the app was locked out until the services restarted. Rotation now yearly; TD-100–102.)
