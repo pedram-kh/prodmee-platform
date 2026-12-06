@@ -2408,6 +2408,11 @@ export type ProjectResourceGreenlight = {
   stage: string
 } | null
 
+export type ProjectResourcePartnersItem = {
+  id: string
+  name: string
+}
+
 export interface ProjectResource {
   id: string
   title: string
@@ -2453,6 +2458,11 @@ export interface ProjectResource {
    * @nullable
    */
   greenlight: ProjectResourceGreenlight
+  /**
+   * CH-011 X9: the active partner companies' names (the card's partner icon), for the
+   * project's own company only.
+   */
+  partners: ProjectResourcePartnersItem[]
 }
 
 export interface PublicDocumentResource {
@@ -5673,6 +5683,7 @@ export const V1CompanyActivityEvent = {
   slateoption_shown: 'slate.option_shown',
   slateoption_deleted: 'slate.option_deleted',
   greenlightstarted: 'greenlight.started',
+  greenlightcancelled: 'greenlight.cancelled',
   greenlightintake_changed: 'greenlight.intake_changed',
   greenlightmanager_set: 'greenlight.manager_set',
   greenlightapprover_added: 'greenlight.approver_added',
@@ -8647,6 +8658,54 @@ export type V1GreenlightStart409Error = {
 
 export type V1GreenlightStart409 = {
   error: V1GreenlightStart409Error
+}
+
+export type V1GreenlightCancel200 = {
+  data: PipelineResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightCancel403ErrorCode =
+  (typeof V1GreenlightCancel403ErrorCode)[keyof typeof V1GreenlightCancel403ErrorCode]
+
+export const V1GreenlightCancel403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1GreenlightCancel403Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightCancel403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightCancel403 = {
+  error: V1GreenlightCancel403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1GreenlightCancel409ErrorCode =
+  (typeof V1GreenlightCancel409ErrorCode)[keyof typeof V1GreenlightCancel409ErrorCode]
+
+export const V1GreenlightCancel409ErrorCode = {
+  project_archived: 'project_archived',
+  greenlight_not_cancellable: 'greenlight_not_cancellable',
+} as const
+
+export type V1GreenlightCancel409Error = {
+  /** Stable machine-readable error code. */
+  code: V1GreenlightCancel409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1GreenlightCancel409 = {
+  error: V1GreenlightCancel409Error
 }
 
 export type V1GreenlightIntake200 = {
@@ -21473,6 +21532,57 @@ export const v1GreenlightStart = async (
   return apiFetch<v1GreenlightStartResponse>(getV1GreenlightStartUrl(glProject), {
     ...options,
     method: 'POST',
+  })
+}
+
+export type v1GreenlightCancelResponse200 = {
+  data: V1GreenlightCancel200
+  status: 200
+}
+
+export type v1GreenlightCancelResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1GreenlightCancelResponse403 = {
+  data: V1GreenlightCancel403
+  status: 403
+}
+
+export type v1GreenlightCancelResponse409 = {
+  data: V1GreenlightCancel409
+  status: 409
+}
+
+export type v1GreenlightCancelResponseSuccess = v1GreenlightCancelResponse200 & {
+  headers: Headers
+}
+export type v1GreenlightCancelResponseError = (
+  v1GreenlightCancelResponse401 | v1GreenlightCancelResponse403 | v1GreenlightCancelResponse409
+) & {
+  headers: Headers
+}
+
+export type v1GreenlightCancelResponse =
+  v1GreenlightCancelResponseSuccess | v1GreenlightCancelResponseError
+
+export const getV1GreenlightCancelUrl = (glProject: string) => {
+  return `/api/v1/projects/${glProject}/greenlight`
+}
+
+/**
+ * @summary CH-011 X8b: cancel a pipeline started by mistake: owners and admins (403 otherwise), only at
+Submission with nothing entered (409 greenlight_not_cancellable). Answers the project with no
+pipeline
+ */
+export const v1GreenlightCancel = async (
+  glProject: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1GreenlightCancelResponse> => {
+  return apiFetch<v1GreenlightCancelResponse>(getV1GreenlightCancelUrl(glProject), {
+    ...options,
+    method: 'DELETE',
   })
 }
 

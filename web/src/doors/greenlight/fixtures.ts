@@ -13,6 +13,7 @@ export function can(over: Partial<PipelineCan> = {}): PipelineCan {
     decide: false,
     vote: false,
     score: true,
+    cancel: false,
     openProject: true,
     ...over,
   }

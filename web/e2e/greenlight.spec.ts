@@ -167,6 +167,7 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
     )
     await expect(pill).toHaveAccessibleName(new RegExp(`: ${word}\\.`))
     await expectGreenlightPlaced(pill)
+    await expectEditHeight(pill)
     await expect(pill).toHaveAttribute('href', `/greenlight/${id}`)
     await pill.click()
     await expect(page).toHaveURL(new RegExp(`/greenlight/${id}$`))
@@ -192,7 +193,43 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   ).toBeNull()
   await expectAccessible(page)
   await shot(page, info, 'ch7-project-greenlight-start')
+  // CH-011 X6: the button is as tall as Edit (desktop: in the top bar; phone: in the header card).
+  const expectEditHeight = async (button: Locator): Promise<void> => {
+    const own = (await button.boundingBox())!
+    const edit = (await page.getByTestId('project-edit').boundingBox())!
+    expect(
+      Math.abs(own.height - edit.height),
+      'the greenlight button is as tall as Edit',
+    ).toBeLessThanOrEqual(1)
+  }
+  await expectEditHeight(start)
+  const pipelineOf = async (): Promise<unknown> =>
+    ((await api(page, 'GET', `/projects/${id}/greenlight`)).data as { data: { pipeline: unknown } })
+      .data.pipeline
+  // CH-011 X8a: "Start greenlight" asks first; Cancel creates nothing.
   await start.click()
+  const asked = page.getByRole('alertdialog').or(page.getByRole('dialog'))
+  await expect(asked).toContainText(
+    L('Start the greenlight process for', 'Iniciar el proceso de luz verde para'),
+  )
+  await shot(page, info, 'ch11-greenlight-confirm')
+  await page.getByTestId('confirm-cancel').click()
+  await expect(page).toHaveURL(new RegExp(`/projects/${id}$`))
+  expect(await pipelineOf()).toBeNull()
+  await start.click()
+  await page.getByTestId('confirm-ok').click()
+  await expect(page).toHaveURL(new RegExp(`/greenlight/${id}$`))
+  await expect(page.getByTestId('gl-step-submission')).toHaveAttribute('data-state', 'current')
+  // CH-011 X8b: an owner may cancel it while nothing is entered; it is removed, and can start again.
+  const cancel = page.getByTestId('gl-cancel')
+  await expect(cancel).toBeVisible()
+  await shot(page, info, 'ch11-greenlight-cancel')
+  await cancel.click()
+  await page.getByTestId('confirm-ok').click()
+  await expect(page).toHaveURL(new RegExp(`/projects/${id}$`))
+  expect(await pipelineOf()).toBeNull()
+  await start.click()
+  await page.getByTestId('confirm-ok').click()
   await expect(page).toHaveURL(new RegExp(`/greenlight/${id}$`))
   await expect(page.getByTestId('gl-step-submission')).toHaveAttribute('data-state', 'current')
   // The pipeline page never scrolls sideways (the phone's dialogs are laid out from its width).

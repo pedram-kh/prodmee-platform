@@ -596,7 +596,8 @@
         "note_edited": "{actor} edited a greenlight note on {subject}",
         "note_deleted": "{actor} removed a greenlight note on {subject}",
         "committee_added": "{actor} added {subject} to the greenlight committee",
-        "committee_removed": "{actor} removed {subject} from the greenlight committee"
+        "committee_removed": "{actor} removed {subject} from the greenlight committee",
+        "cancelled": "{actor} cancelled the greenlight pipeline of {subject}"
       },
       "group": {
         "created": "{actor} created the group {subject}",
@@ -742,7 +743,8 @@
         "note_edited": "Greenlight note edited",
         "note_deleted": "Greenlight note removed",
         "committee_added": "Added to the committee",
-        "committee_removed": "Removed from the committee"
+        "committee_removed": "Removed from the committee",
+        "cancelled": "Greenlight cancelled"
       },
       "group": {
         "created": "Group created",
@@ -1681,7 +1683,8 @@
       "service": "Service"
     },
     "card": {
-      "service": "Service"
+      "service": "Service",
+      "partners": "Co-produced with {names}"
     },
     "partners": {
       "setCoproduction": "Also set production type to Co-production"
@@ -2640,11 +2643,23 @@
     "button": {
       "start": "Start greenlight",
       "open": "Greenlight: {status}. Open the pipeline",
-      "startFailed": "The greenlight could not be started."
+      "startFailed": "The greenlight could not be started.",
+      "confirmTitle": "Start the greenlight process?",
+      "confirm": "Start the greenlight process for {project}?",
+      "confirmLabel": "Start"
     },
     "pill": {
       "prefix": "Greenlight",
       "label": "Greenlight · {status}"
+    },
+    "cancel": {
+      "button": "Cancel greenlight",
+      "title": "Cancel this greenlight?",
+      "confirm": "The greenlight process for {project} is removed. Nothing was entered yet. You can start it again later.",
+      "confirmLabel": "Cancel greenlight",
+      "keep": "Keep it",
+      "done": "Greenlight cancelled",
+      "hint": "Started by mistake? An owner or admin can cancel it while nothing has been entered."
     }
   },
   "groups": {

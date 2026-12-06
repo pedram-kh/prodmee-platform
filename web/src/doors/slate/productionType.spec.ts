@@ -107,6 +107,28 @@ describe('the production type (CH-009 F11)', () => {
     expect(wrapper.find('[data-test="card-coprod"]').exists()).toBe(false)
   })
 
+  it('CH-011 X9: a partner company actively on it adds a partner icon, named by the partners, beside the type tag', () => {
+    const wrapper = cardOf({
+      productionType: 'service',
+      coprod: true,
+      partners: [
+        { id: 'c2', name: 'Beta Studio' },
+        { id: 'c3', name: 'Gamma Films' },
+      ],
+    })
+    const mark = wrapper.get('[data-test="partners-mark"]')
+    expect(wrapper.get('[data-test="card-coprod"]').text()).toBe('Service')
+    expect(mark.attributes('title')).toBe('Co-produced with Beta Studio, Gamma Films')
+    expect(mark.attributes('aria-label')).toBe('Co-produced with Beta Studio, Gamma Films')
+    expect(mark.attributes('role')).toBe('img')
+  })
+
+  it('CH-011 X9: no partner on it, no icon (the type tag alone)', () => {
+    const wrapper = cardOf({ productionType: 'coproduction', partners: [] })
+    expect(wrapper.find('[data-test="partners-mark"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="card-coprod"]').text()).toBe('Coprod')
+  })
+
   it('e: inviting to a Proprietary project offers Co-production, ticked; unticked sends false', async () => {
     vi.mocked(api.v1ProjectsPartnersIndex).mockResolvedValue(reply(200, { data: [] }))
     vi.mocked(api.v1ProjectsPartnersStore).mockResolvedValue(reply(201, { data: [] }))

@@ -13,13 +13,14 @@ use Illuminate\Support\Facades\Gate;
  * `checklist.done` counts ticked items; `archivedAt` is set for an archived project. For an
  * external (`audience: external`, P2-02 D5) `origin` and `budgetTier` are null. `people`: the
  * first four people on the project and `peopleCount` all of them (P8). `cover` (P2-03): the card's
- * strip and the hero image, short-lived URLs, or null.
+ * strip and the hero image, short-lived URLs, or null. `partners` (CH-011 X9): the active partner
+ * companies of the company's own project, for its internal people; empty otherwise.
  *
  * @property-read ProjectCard $resource
  */
 final class ProjectResource extends JsonResource
 {
-    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, productionType: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, cover: array{card: string, hero: string}|null, createdAt: string, updatedAt: string, archivedAt: string|null, canArchive: bool, greenlight: array{status: string, stage: string}|null} */
+    /** @return array{id: string, title: string, format: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, genre: array{code: string|null, optionId: string|null, name: string|null, hidden: bool}|null, stage: string, stageChangedAt: string, audience: 'internal'|'external'|'partner_read'|'partner_edit', sharedBy: array{id: string, name: string}|null, coprod: bool, origin: string|null, budgetTier: string|null, productionType: string|null, logline: string|null, tagline: string|null, checklist: array{done: int, total: int}, people: AnonymousResourceCollection, peopleCount: int, cover: array{card: string, hero: string}|null, createdAt: string, updatedAt: string, archivedAt: string|null, canArchive: bool, greenlight: array{status: string, stage: string}|null, partners: list<array{id: string, name: string}>} */
     public function toArray(Request $request): array
     {
         $card = $this->resource;
@@ -57,6 +58,9 @@ final class ProjectResource extends JsonResource
             // P3 walk F7: the greenlight status pill, for the project's own company only (an
             // external, a partner and a client page never get it).
             'greenlight' => $audience === ProjectAccess::INTERNAL ? $card->greenlight : null,
+            // CH-011 X9: the active partner companies' names (the card's partner icon), for the
+            // project's own company only.
+            'partners' => $audience === ProjectAccess::INTERNAL ? $card->partners : [],
         ];
     }
 }

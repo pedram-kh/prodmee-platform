@@ -8,6 +8,7 @@ import * as api from '@/api/generated/prodmee'
 import type { GreenlightRowResource } from '@/api/generated/prodmee'
 import { setCompany, setToken } from '@/api/session'
 import { createAppI18n } from '@/i18n'
+import { PmConfirm } from '@/shared/design-system'
 import { expectNoA11yViolations } from '@/test/axe'
 import { mountUi } from '@/test/mount'
 import GreenlightListPage from './GreenlightListPage.vue'
@@ -20,6 +21,7 @@ vi.mock('@/api/generated/prodmee', async (original) => ({
   ...(await original<typeof import('@/api/generated/prodmee')>()),
   v1GreenlightIndex: vi.fn(),
   v1GreenlightShow: vi.fn(),
+  v1GreenlightCancel: vi.fn(),
 }))
 
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel)
@@ -160,6 +162,40 @@ describe('GreenlightPipelinePage', () => {
     // Nothing else of the project: no tabs, no budget, no documents.
     expect($('[role="tablist"]')).toBeNull()
     await expectNoA11yViolations(wrapper.element as HTMLElement)
+  })
+
+  it('X8b: "Cancel greenlight" only when the API offers it; confirmed, it is removed and the project opens', async () => {
+    vi.mocked(api.v1GreenlightShow).mockResolvedValue(ok(answer(pipeline())))
+    const r = router()
+    await r.push(`/greenlight/${PROJECT_ID}`)
+    mountUi(
+      { render: () => h('div', [h(RouterView), h(PmConfirm)]) },
+      { global: { plugins: [createAppI18n('en'), r] } },
+    )
+    await flushPromises()
+    expect($('[data-test="gl-cancel"]')).toBeNull()
+
+    vi.mocked(api.v1GreenlightShow).mockResolvedValue(
+      ok(answer(pipeline({ stage: 'submission' }), { cancel: true })),
+    )
+    await r.push('/greenlight')
+    await r.push(`/greenlight/${PROJECT_ID}`)
+    await flushPromises()
+    $('[data-test="gl-cancel"]')!.click()
+    await flushPromises()
+    expect(document.body.textContent).toContain(
+      'The greenlight process for Costa Norte is removed.',
+    )
+    $('[data-test="confirm-cancel"]')!.click()
+    await flushPromises()
+    expect(api.v1GreenlightCancel).not.toHaveBeenCalled()
+    vi.mocked(api.v1GreenlightCancel).mockResolvedValue(reply(200, { data: answer(null) }))
+    $('[data-test="gl-cancel"]')!.click()
+    await flushPromises()
+    $('[data-test="confirm-ok"]')!.click()
+    await flushPromises()
+    expect(api.v1GreenlightCancel).toHaveBeenCalledWith(PROJECT_ID)
+    expect(r.currentRoute.value.name).toBe('project')
   })
 
   it('links to the project for someone who may open it', async () => {

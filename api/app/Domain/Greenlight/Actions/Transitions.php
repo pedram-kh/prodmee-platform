@@ -37,6 +37,16 @@ final class Transitions
         return $this->where($greenlight, $from)->update($to + ['updated_at' => now()]) === 1;
     }
 
+    /**
+     * CH-011 X8b: the one delete of a pipeline, only from this state (its child rows go with it).
+     *
+     * @param  array<string, string|int|null>  $state
+     */
+    public function remove(Greenlight $greenlight, array $state): bool
+    {
+        return $this->where($greenlight, $state)->delete() === 1;
+    }
+
     /** One more development loop, only at an open Ready stage (T6). */
     public function loop(Greenlight $greenlight): bool
     {

@@ -20,6 +20,9 @@ final class ManageNotes
     public function add(Greenlight $greenlight, string $body, string $actorId): GreenlightNote
     {
         return DB::transaction(function () use ($greenlight, $body, $actorId): GreenlightNote {
+            // CH-011 X8b: the pipeline's row, shared: a cancel in flight finishes first (then there is
+            // no pipeline: 404), and a cancel that comes after waits for this note and sees it.
+            Greenlight::query()->whereKey($greenlight->id)->sharedLock()->firstOrFail();
             $note = GreenlightNote::query()->create(['greenlight_id' => $greenlight->id, 'author_id' => $actorId, 'body' => trim($body)]);
             $this->activity->company(ActivityEvent::GreenlightNoteAdded, $actorId, 'project', $greenlight->project_id);
 

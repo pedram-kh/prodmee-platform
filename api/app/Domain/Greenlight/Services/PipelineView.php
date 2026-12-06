@@ -50,6 +50,7 @@ final class PipelineView
             'decide' => GreenlightAccess::canDecide($p),
             'score' => GreenlightAccess::canScore($p),
             'vote' => false,
+            'cancel' => false,
             'openProject' => $p->insider,
         ];
         if ($gl === null) {
@@ -59,6 +60,8 @@ final class PipelineView
         $committee = $this->pools->committee();
         $approvers = ['initial' => $this->pools->approvers($gl, 'initial'), 'gutcheck' => $this->pools->approvers($gl, 'gutcheck')];
         $pool = Pools::isVotingStage($gl->stage) ? ($approvers[$gl->stage] ?? $committee) : [];
+        // CH-011 X8b: an owner or admin may cancel it while it is untouched at Submission.
+        $can['cancel'] = $can['run'] && $p->manager && Untouched::check($gl);
         $can['vote'] = $can['run'] || $p->participant ? ($gl->status === 'open' && in_array($p->userId, $pool, true) && ! $p->project->archived) : false;
 
         /** @var list<string> $seated */

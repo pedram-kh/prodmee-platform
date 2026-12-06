@@ -10,7 +10,9 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Sicala\Conversations\ToolExecutor;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Tenancy\Models\Company;
+use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -139,4 +141,24 @@ function glConfirm(User $user, Company $company, string $tool, array $input): ar
 
         return $check['ok'] ? $executor->run($check['tool'], $check['arguments'], $context) : $check;
     });
+}
+
+/** P3 "Concurrency" (and CH-011 X8b): a second process runs one greenlight action (tests/Fixtures/greenlight-worker.php). */
+function startGreenlightWorker(string $companyId, string $greenlightId, string $action, string $stage, int $round, string $actorId, string $value = 'yes'): InvokedProcess
+{
+    return Process::path(base_path())
+        ->env(['PRODMEE_ENVIRONMENT_FILE' => 'tests/environment.empty', 'APP_ENV' => 'testing'])
+        ->timeout(30)
+        ->start(['php', 'tests/Fixtures/greenlight-worker.php', $companyId, $greenlightId, $action, $stage, (string) $round, $actorId, $value]);
+}
+
+/** The worker's outcome, once it has finished (exit 0). */
+function greenlightWorkerResult(InvokedProcess $process): string
+{
+    $result = $process->wait();
+    expect($result->exitCode())->toBe(0, $result->errorOutput());
+    /** @var array{outcome: string} $decoded */
+    $decoded = json_decode($result->output(), true);
+
+    return $decoded['outcome'];
 }

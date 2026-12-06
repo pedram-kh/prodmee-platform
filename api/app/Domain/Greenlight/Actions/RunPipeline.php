@@ -8,6 +8,7 @@ use App\Domain\Greenlight\Exceptions\DocumentLimit;
 use App\Domain\Greenlight\Exceptions\GreenlightExists;
 use App\Domain\Greenlight\Exceptions\IntakeIncomplete;
 use App\Domain\Greenlight\Exceptions\NoCommittee;
+use App\Domain\Greenlight\Exceptions\NotCancellable;
 use App\Domain\Greenlight\Exceptions\PoolEmpty;
 use App\Domain\Greenlight\Exceptions\StageConflict;
 use App\Domain\Greenlight\Exceptions\StageDecided;
@@ -22,6 +23,7 @@ use App\Domain\Greenlight\Services\Intake;
 use App\Domain\Greenlight\Services\Pools;
 use App\Domain\Greenlight\Services\Recipients;
 use App\Domain\Greenlight\Services\Rules;
+use App\Domain\Greenlight\Services\Untouched;
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -57,6 +59,30 @@ final class RunPipeline
         } catch (UniqueConstraintViolationException) {
             throw new GreenlightExists;
         }
+    }
+
+    /**
+     * CH-011 X8b (Pedram 2026-12-06): an owner or admin cancels a pipeline started by mistake, while it
+     * is still at Submission with nothing entered (Untouched). It is removed, with its empty intake,
+     * and the company's activity log records it. Concurrency: the pipeline's row is taken FOR UPDATE
+     * first (an approver or a note being added holds a key-share lock on it, so this waits for it and
+     * then sees it; one added after waits for this and finds no pipeline), then the intake's row (an
+     * intake write holds it: this waits, then sees the answer). Then one conditional delete. Either the
+     * cancel or the other write wins, never both.
+     */
+    public function cancel(Greenlight $greenlight, string $actorId): void
+    {
+        DB::transaction(function () use ($greenlight, $actorId): void {
+            $current = Greenlight::query()->whereKey($greenlight->id)->where('stage', 'submission')->where('status', 'open')->lockForUpdate()->first();
+            if (! $current instanceof Greenlight) {
+                throw new NotCancellable;
+            }
+            GreenlightIntake::query()->where('greenlight_id', $greenlight->id)->lockForUpdate()->first();
+            if (! Untouched::check($current) || ! $this->transitions->remove($current, ['stage' => 'submission', 'status' => 'open'])) {
+                throw new NotCancellable;
+            }
+            $this->activity->company(ActivityEvent::GreenlightCancelled, $actorId, 'project', $current->project_id);
+        });
     }
 
     /**

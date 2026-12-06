@@ -596,7 +596,8 @@
         "note_edited": "{actor} editó una nota de luz verde en {subject}",
         "note_deleted": "{actor} quitó una nota de luz verde en {subject}",
         "committee_added": "{actor} añadió a {subject} al comité de luz verde",
-        "committee_removed": "{actor} quitó a {subject} del comité de luz verde"
+        "committee_removed": "{actor} quitó a {subject} del comité de luz verde",
+        "cancelled": "{actor} canceló el proceso de luz verde de {subject}"
       },
       "group": {
         "created": "{actor} creó el grupo {subject}",
@@ -742,7 +743,8 @@
         "note_edited": "Nota de luz verde editada",
         "note_deleted": "Nota de luz verde quitada",
         "committee_added": "Añadido al comité",
-        "committee_removed": "Quitado del comité"
+        "committee_removed": "Quitado del comité",
+        "cancelled": "Luz verde cancelada"
       },
       "group": {
         "created": "Grupo creado",
@@ -1681,7 +1683,8 @@
       "service": "Servicio"
     },
     "card": {
-      "service": "Servicio"
+      "service": "Servicio",
+      "partners": "Coproducido con {names}"
     },
     "partners": {
       "setCoproduction": "Poner también el tipo de producción en Coproducción"
@@ -2640,11 +2643,23 @@
     "button": {
       "start": "Iniciar luz verde",
       "open": "Luz verde: {status}. Abrir el proceso",
-      "startFailed": "No se ha podido iniciar la luz verde."
+      "startFailed": "No se ha podido iniciar la luz verde.",
+      "confirmTitle": "¿Iniciar el proceso de luz verde?",
+      "confirm": "¿Iniciar el proceso de luz verde para {project}?",
+      "confirmLabel": "Iniciar"
     },
     "pill": {
       "prefix": "Luz verde",
       "label": "Luz verde · {status}"
+    },
+    "cancel": {
+      "button": "Cancelar luz verde",
+      "title": "¿Cancelar esta luz verde?",
+      "confirm": "Se elimina el proceso de luz verde de {project}. Aún no se había introducido nada. Puedes iniciarlo de nuevo más adelante.",
+      "confirmLabel": "Cancelar luz verde",
+      "keep": "Mantenerlo",
+      "done": "Luz verde cancelada",
+      "hint": "¿Se inició por error? Un propietario o administrador puede cancelarlo mientras no se haya introducido nada."
     }
   },
   "groups": {

@@ -11,6 +11,7 @@ use App\Domain\Greenlight\Exceptions\DocumentLimit;
 use App\Domain\Greenlight\Exceptions\GreenlightExists;
 use App\Domain\Greenlight\Exceptions\IntakeIncomplete;
 use App\Domain\Greenlight\Exceptions\NoCommittee;
+use App\Domain\Greenlight\Exceptions\NotCancellable;
 use App\Domain\Greenlight\Exceptions\NoVotes;
 use App\Domain\Greenlight\Exceptions\PoolEmpty;
 use App\Domain\Greenlight\Exceptions\ProjectArchived;
@@ -91,6 +92,24 @@ final class PipelineController extends GreenlightController
         $this->run->start($p->project->id, self::actorId($request));
 
         return $this->answer($p)->response()->setStatusCode(201);
+    }
+
+    /**
+     * CH-011 X8b: cancel a pipeline started by mistake: owners and admins (403 otherwise), only at
+     * Submission with nothing entered (409 greenlight_not_cancellable). Answers the project with no
+     * pipeline.
+     */
+    #[ApiErrors(ProjectArchived::class, NotCancellable::class)]
+    public function cancel(Request $request, string $glProject): PipelineResource
+    {
+        $p = $this->find($glProject);
+        $gl = $this->runnable($p);
+        if (! $p->manager) {
+            throw new AuthorizationException;
+        }
+        $this->run->cancel($gl, self::actorId($request));
+
+        return $this->answer($p);
     }
 
     #[ApiErrors(ProjectArchived::class)]

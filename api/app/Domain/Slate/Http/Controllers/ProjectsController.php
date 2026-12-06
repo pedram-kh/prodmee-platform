@@ -64,19 +64,22 @@ final class ProjectsController extends SlateController
         $partners->attach($items);
         $onCards = $people->forProjects($items);
         $owners = $companies->names(array_values(array_unique(array_map(fn (Project $p) => $p->company_id, array_filter($items, fn (Project $p) => $p->partnerGrant !== null)))));
-        $marked = $partners->coproduced(array_values(array_map(fn (Project $p) => $p->id, array_filter($items, fn (Project $p) => $p->partnerGrant === null))));
         // P3 walk F7: the greenlight status of the company's own projects, for internal people.
         $internal = array_values(array_map(fn (Project $p) => $p->id, array_filter($items, fn (Project $p) => $access->audience($p) === ProjectAccess::INTERNAL)));
         $greenlights = $greenlightStatuses->of($internal);
+        // CH-011 X9: the partners' names, for internal people; the "Coprod" mark for the rest.
+        $partnersOf = $partners->partnersOf($internal);
+        $marked = $partners->coproduced(array_values(array_map(fn (Project $p) => $p->id, array_filter($items, fn (Project $p) => $p->partnerGrant === null && ! in_array($p->id, $internal, true)))));
         $cards = array_map(fn (Project $p) => new ProjectCard(
             $p,
             array_slice($onCards[$p->id] ?? [], 0, 4),
             count($onCards[$p->id] ?? []),
             $access->audience($p),
             $p->partnerGrant === null ? null : ['id' => $p->company_id, 'name' => $owners[$p->company_id] ?? ''],
-            $p->partnerGrant !== null || isset($marked[$p->id]),
+            $p->partnerGrant !== null || isset($marked[$p->id]) || isset($partnersOf[$p->id]),
             $covers->urls($p),
             $greenlights[$p->id] ?? null,
+            $partnersOf[$p->id] ?? [],
         ), $items);
 
         $meta = ['nextCursor' => $page->nextCursor()?->encode()];

@@ -5,9 +5,7 @@ use App\Domain\Greenlight\Models\GreenlightEvent;
 use App\Domain\Greenlight\Models\GreenlightVote;
 use App\Domain\Identity\Models\User;
 use App\Domain\Tenancy\Models\Company;
-use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 
 use function Pest\Laravel\artisan;
@@ -36,14 +34,6 @@ afterEach(function () {
     artisan('migrate:fresh', ['--force' => true]);
 });
 
-function startGreenlightWorker(string $companyId, string $greenlightId, string $action, string $stage, int $round, string $actorId, string $value = 'yes'): InvokedProcess
-{
-    return Process::path(base_path())
-        ->env(['PRODMEE_ENVIRONMENT_FILE' => 'tests/environment.empty', 'APP_ENV' => 'testing'])
-        ->timeout(30)
-        ->start(['php', 'tests/Fixtures/greenlight-worker.php', $companyId, $greenlightId, $action, $stage, (string) $round, $actorId, $value]);
-}
-
 /** Waits until the worker's first UPDATE is blocked on the pipeline's row lock (at most 10 s). */
 function waitUntilPipelineBlocked(): void
 {
@@ -56,16 +46,6 @@ function waitUntilPipelineBlocked(): void
         usleep(50_000);
     }
     throw new RuntimeException('The worker never waited on the row lock.');
-}
-
-function greenlightWorkerResult(InvokedProcess $process): string
-{
-    $result = $process->wait();
-    expect($result->exitCode())->toBe(0, $result->errorOutput());
-    /** @var array{outcome: string} $decoded */
-    $decoded = json_decode($result->output(), true);
-
-    return $decoded['outcome'];
 }
 
 /**

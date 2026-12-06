@@ -57,7 +57,8 @@ test('C1: an approver not on the project sees the pipeline with the allowlisted 
     expect(array_keys($shown))->toBe(['id', 'title', 'format', 'genre', 'archived'])
         ->and($r->json('data.project.title'))->toBe('Tidewater')
         ->and($r->json('data.pipeline.intake.prefill'))->toBeNull()
-        ->and($r->json('data.can'))->toBe(['start' => false, 'run' => false, 'decide' => false, 'score' => false, 'vote' => false, 'openProject' => false])
+        // CH-011 X8b adds `cancel` (an owner's or admin's, on an untouched pipeline): false here too.
+        ->and($r->json('data.can'))->toBe(['start' => false, 'run' => false, 'decide' => false, 'score' => false, 'vote' => false, 'cancel' => false, 'openProject' => false])
         ->and(json_encode($r->json()))->not->toContain('Secret logline')
         ->and(json_encode($r->json()))->not->toContain('Secret notes');
 });

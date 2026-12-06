@@ -1,21 +1,24 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ArrowUpRight, ChevronLeft } from '@lucide/vue'
+import { ArrowUpRight, ChevronLeft, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useSlateLabels } from '@/doors/slate/labels'
 import { useCompanyStore } from '@/shared/company/companyStore'
-import { PmButton, PmPageHeader } from '@/shared/design-system'
+import { v1GreenlightCancel } from '@/api/generated/prodmee'
+import { PmButton, PmPageHeader, useConfirm, useToast } from '@/shared/design-system'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
 import GreenlightPipeline from './GreenlightPipeline.vue'
-import type { PipelineAnswer } from './types'
+import { apiMessage, type PipelineAnswer } from './types'
 
 /*
  * P3 (P4 = A, C1): a project's pipeline on its own page. CH-007 F6: the one pipeline page, for
  * everyone who may view it (the project page's Greenlight button opens it; approvers and committee
  * members not on the project come here too: its project page is a 404 for them). The header shows the project's
  * title, format and genre, nothing else of it. Those who may open the project get a link to it.
+ * CH-011 X8b: "Cancel greenlight" for an owner or admin while the pipeline is untouched at Submission
+ * (the API's `can.cancel`); confirmed, it is removed and the project page opens.
  */
 const route = useRoute()
 const router = useRouter()
@@ -32,6 +35,30 @@ const facts = computed(() => {
   return [labels.format(p.format), labels.genre(p.genre)].filter(Boolean).join(' · ')
 })
 watch(projectId, () => (answer.value = null))
+
+const confirm = useConfirm()
+const toast = useToast()
+const cancelling = ref(false)
+async function cancel(): Promise<void> {
+  const ok = await confirm({
+    title: t('greenlight.cancel.title'),
+    message: t('greenlight.cancel.confirm', { project: answer.value?.project.title ?? '' }),
+    confirmLabel: t('greenlight.cancel.confirmLabel'),
+    cancelLabel: t('greenlight.cancel.keep'),
+    danger: true,
+  })
+  if (!ok) return
+  cancelling.value = true
+  try {
+    const response = await v1GreenlightCancel(projectId.value)
+    if (response.status === 200) {
+      toast.show(t('greenlight.cancel.done'), 'ok')
+      await router.push({ name: 'project', params: { projectId: projectId.value } })
+    } else toast.show(apiMessage(response.data) ?? t('errors.generic'), 'error')
+  } finally {
+    cancelling.value = false
+  }
+}
 watch(
   () => company.activeId,
   (next, previous) => {
@@ -62,6 +89,18 @@ watch(
           :label="isPhone ? t('greenlight.page.openProject') : undefined"
           data-test="gl-page-open-project"
           >{{ isPhone ? '' : t('greenlight.page.openProject') }}</PmButton
+        >
+        <PmButton
+          v-if="answer?.can.cancel"
+          :icon="X"
+          variant="danger"
+          :loading="cancelling"
+          :icon-only="isPhone"
+          :label="isPhone ? t('greenlight.cancel.button') : undefined"
+          :title="t('greenlight.cancel.hint')"
+          data-test="gl-cancel"
+          @click="cancel"
+          >{{ isPhone ? '' : t('greenlight.cancel.button') }}</PmButton
         >
       </template>
     </PmPageHeader>

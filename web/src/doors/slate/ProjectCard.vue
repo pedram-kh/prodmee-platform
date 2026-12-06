@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import type { ProjectResource } from '@/api/generated/prodmee'
 import { PmButton, PmMenu, type MenuItem } from '@/shared/design-system'
 import GreenlightCardPill from '@/doors/greenlight/GreenlightCardPill.vue'
+import PartnersMark from './PartnersMark.vue'
 import PeopleStack from './PeopleStack.vue'
 import { useSlateLabels } from './labels'
 
@@ -60,6 +61,8 @@ const kind = computed(() =>
 // CH-009 F11d (DESIGN-SYSTEM §12): the tag that said "Coprod" (shared with a partner) now says the
 // chosen production type: "Coprod" or "Service", nothing for Proprietary.
 const productionTag = computed(() => labels.productionTag(props.project.productionType))
+// CH-011 X9: a second mark, the partner icon, when a partner company is actively on the project.
+const partnered = computed(() => props.project.partners.length > 0)
 const hook = computed(() => props.project.tagline ?? props.project.logline ?? '')
 const progress = computed(() =>
   Math.round((props.project.checklist.done / props.project.checklist.total) * 100),
@@ -108,15 +111,16 @@ const items = computed<MenuItem[]>(() =>
         data-test="card-cover"
       />
       <span
-        v-if="kind || productionTag || project.sharedBy || project.greenlight"
+        v-if="kind || productionTag || partnered || project.sharedBy || project.greenlight"
         class="card__head"
       >
-        <span v-if="kind || productionTag" class="card__top">
+        <span v-if="kind || productionTag || partnered" class="card__top">
           <span v-if="kind" class="card__dot" aria-hidden="true" />
           <span v-if="kind" class="card__kind" data-test="card-kind">{{ kind }}</span>
           <span v-if="productionTag" class="card__coprod" data-test="card-coprod">{{
             productionTag
           }}</span>
+          <PartnersMark v-if="partnered" :partners="project.partners" />
         </span>
         <span v-if="project.sharedBy" class="card__owner" data-test="card-owner">{{
           project.sharedBy.name

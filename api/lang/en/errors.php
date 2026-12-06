@@ -67,6 +67,7 @@ return [
     'greenlight_no_committee' => 'The company has no greenlight committee yet. Owners and admins add members on the Team page.',
     'greenlight_pool_empty' => 'This is the last person who can vote on an open stage, so they cannot be removed.',
     'greenlight_stage_conflict' => 'Someone moved this pipeline before you. It is shown as it is now.',
+    'greenlight_not_cancellable' => 'This pipeline has moved on or has something entered, so it can no longer be cancelled.',
     'greenlight_stage_decided' => 'That stage has already been decided.',
     'greenlight_document_limit' => 'A quadrant holds at most 20 documents.',
 ];

@@ -162,6 +162,29 @@ final class PartnerAccess
     }
 
     /**
+     * CH-011 X9: the active partner companies of the current company's own projects, by project id,
+     * with their names (the card's partner icon). Only rows of the company's own grants are read.
+     *
+     * @param  list<string>  $projectIds
+     * @return array<string, list<array{id: string, name: string}>>
+     */
+    public function partnersOf(array $projectIds): array
+    {
+        if ($projectIds === []) {
+            return [];
+        }
+        $rows = ProjectCompany::query()->whereIn('project_id', $projectIds)->where('status', 'active')
+            ->orderBy('created_at')->get(['project_id', 'partner_company_id']);
+        $names = $this->companies->names(array_values(array_filter($rows->pluck('partner_company_id')->all(), 'is_string')));
+        $out = [];
+        foreach ($rows as $row) {
+            $out[$row->project_id][] = ['id' => $row->partner_company_id, 'name' => $names[$row->partner_company_id] ?? ''];
+        }
+
+        return $out;
+    }
+
+    /**
      * Put the grant on each shared project of a page (rows of the board query).
      *
      * @param  iterable<Project>  $projects

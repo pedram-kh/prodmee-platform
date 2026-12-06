@@ -111,6 +111,8 @@ test('co-production: a partner with no Acme membership is invited by code, accep
   const card = cardIn(theirs, shared)
   await expect(card.getByTestId('card-coprod')).toBeVisible()
   await expect(card.getByTestId('card-owner')).toHaveText('Acme Films')
+  // CH-011 X9: the partner icon is the owner company's view only; the partner sees the owner's name.
+  await expect(card.getByTestId('partners-mark')).toHaveCount(0)
   await expect(cardIn(theirs, hidden)).toHaveCount(0)
   await expectCardFits(theirs, shared, `${project} partner`)
   await shot(theirs, info, '53-partner-board')
@@ -154,6 +156,22 @@ test('co-production: a partner with no Acme membership is invited by code, accep
   const chip = (await coprod.boundingBox())!
   const header = (await page.getByTestId('project-header').boundingBox())!
   expect(chip.width).toBeLessThan(header.width * 0.4)
+  // CH-011 X9: on Acme's board and list the card and the row carry the partner icon, named by the
+  // partner; the production-type tag stays the type ("Coprod" after the invitation set it).
+  const named = es ? 'Coproducido con Gamma Pictures' : 'Co-produced with Gamma Pictures'
+  await page.goto('/slate')
+  const ours = cardIn(page, shared)
+  await expect(ours.getByTestId('partners-mark')).toHaveAttribute('title', named)
+  await expect(ours.getByRole('img', { name: named })).toBeVisible()
+  await expect(ours.getByTestId('card-coprod')).toBeVisible()
+  await expectCardFits(page, shared, `${project} owner with partner`)
+  await shot(page, info, 'ch11-card-partners')
+  await page.goto('/projects')
+  const row = page.locator('tr', { hasText: shared })
+  await expect(row.getByTestId('partners-mark')).toHaveAttribute('aria-label', named)
+  await expectAccessible(page)
+  await shot(page, info, 'ch11-list-partners')
+  await page.goto(sharedUrl)
 
   // Gamma can no longer edit; it leaves (confirmed first) and the project leaves its board.
   await theirs.goto(sharedUrl)

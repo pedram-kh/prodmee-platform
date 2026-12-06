@@ -18,6 +18,7 @@ import {
 import GreenlightCardPill from '@/doors/greenlight/GreenlightCardPill.vue'
 import { shortDate } from '@/shared/time'
 import NewProjectDialog from './NewProjectDialog.vue'
+import PartnersMark from './PartnersMark.vue'
 import PeopleStack from './PeopleStack.vue'
 import ProjectFilterBar from './ProjectFilterBar.vue'
 import { useSlateLabels } from './labels'
@@ -145,6 +146,7 @@ const productionTag = (p: ProjectResource) => labels.productionTag(p.productionT
           <PmBadge v-if="productionTag(project(row))" tone="info" data-test="row-coprod">{{
             productionTag(project(row))
           }}</PmBadge>
+          <PartnersMark v-if="project(row).partners.length > 0" :partners="project(row).partners" />
           <GreenlightCardPill
             v-if="project(row).greenlight"
             :greenlight="project(row).greenlight"

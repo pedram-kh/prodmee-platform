@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { v1GreenlightStart } from '@/api/generated/prodmee'
-import { PmButton, useToast } from '@/shared/design-system'
+import { PmButton, useConfirm, useToast } from '@/shared/design-system'
 import GreenlightPill from './GreenlightPill.vue'
 import { apiMessage, type PipelineAnswer } from './types'
 
@@ -24,6 +24,13 @@ import { apiMessage, type PipelineAnswer } from './types'
  * Where: on desktop in the header tools after Back; on phones in the header card beside the stage
  * pill (`size="sm"`), whole, because the phone's top bar holds only the four icon tools beside the
  * page title (TD-073): a fifth squeezed the title to nothing (CH-007, found in its screenshots).
+ *
+ * CH-011 X6 (Pedram 2026-12-06): on the project page the status pill-button is as tall as Edit and
+ * Archive (the control height), on desktop and phone; on cards and the list it stays a pill
+ * (GreenlightCardPill). On phones the top bar's icon tools are the small control height (32px,
+ * PmPageHeader), so there the pill-button and the start button take `size="sm"` too.
+ * CH-011 X8a: "Start greenlight" asks first ("Start the greenlight process for <project>?", Start or
+ * Cancel); nothing is created on Cancel.
  */
 const props = withDefaults(
   defineProps<{ projectId: string; answer: PipelineAnswer | null; size?: 'md' | 'sm' }>(),
@@ -33,11 +40,18 @@ const { t } = useI18n()
 const router = useRouter()
 const toast = useToast()
 const busy = ref(false)
+const confirm = useConfirm()
 
 const status = computed(() => props.answer?.pipeline?.status ?? null)
 const statusWord = computed(() => (status.value ? t(`greenlight.statuses.${status.value}`) : ''))
 
 async function start(): Promise<void> {
+  const ok = await confirm({
+    title: t('greenlight.button.confirmTitle'),
+    message: t('greenlight.button.confirm', { project: props.answer?.project.title ?? '' }),
+    confirmLabel: t('greenlight.button.confirmLabel'),
+  })
+  if (!ok) return
   busy.value = true
   try {
     const response = await v1GreenlightStart(props.projectId)
@@ -57,12 +71,17 @@ async function start(): Promise<void> {
   <RouterLink
     v-if="status"
     class="gl-button"
+    :class="{ 'gl-button--sm': size === 'sm' }"
     :to="{ name: 'greenlight-pipeline', params: { projectId } }"
     :aria-label="t('greenlight.button.open', { status: statusWord })"
     :title="t('greenlight.button.open', { status: statusWord })"
     data-test="project-greenlight"
   >
-    <GreenlightPill :status="status" data-test="project-greenlight-status" />
+    <GreenlightPill
+      :status="status"
+      class="gl-button__pill"
+      data-test="project-greenlight-status"
+    />
   </RouterLink>
   <PmButton
     v-else-if="answer?.can.start"
@@ -80,10 +99,17 @@ async function start(): Promise<void> {
 /* The status pill as a button: the pill's own look, a pointer, the system's focus ring. */
 .gl-button {
   display: inline-flex;
-  align-items: center;
+  align-items: stretch;
+  min-height: var(--control-h);
   border-radius: var(--r-pill);
   text-decoration: none;
   cursor: pointer;
+}
+.gl-button--sm {
+  min-height: var(--control-h-sm);
+}
+.gl-button__pill {
+  padding-inline: var(--sp-4);
 }
 .gl-button:focus-visible {
   outline: none;

@@ -27,6 +27,7 @@ export function card(overrides: Partial<ProjectResource> = {}): ProjectResource 
     archivedAt: null,
     canArchive: true,
     greenlight: null,
+    partners: [],
     ...overrides,
   }
 }

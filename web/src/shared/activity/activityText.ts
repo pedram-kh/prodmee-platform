@@ -91,6 +91,7 @@ export const COMPANY_EVENTS = [
   'project.notify_opened',
   // P3: the greenlight committee.
   'greenlight.started',
+  'greenlight.cancelled',
   'greenlight.intake_changed',
   'greenlight.manager_set',
   'greenlight.approver_added',

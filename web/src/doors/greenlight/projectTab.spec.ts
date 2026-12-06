@@ -10,6 +10,7 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import * as api from '@/api/generated/prodmee'
 import { setCompany, setToken } from '@/api/session'
 import { createAppI18n } from '@/i18n'
+import { PmConfirm } from '@/shared/design-system'
 import { mountUi } from '@/test/mount'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import ProjectPage from '@/doors/slate/ProjectPage.vue'
@@ -63,7 +64,10 @@ async function openProject(project: ReturnType<typeof detail>, tab?: string) {
     ],
   })
   await router.push({ path: `/projects/${project.id}`, query: tab ? { tab } : {} })
-  mountUi({ render: () => h(RouterView) }, { global: { plugins: [createAppI18n('en'), router] } })
+  mountUi(
+    { render: () => h('div', [h(RouterView), h(PmConfirm)]) },
+    { global: { plugins: [createAppI18n('en'), router] } },
+  )
   await flushPromises()
   return router
 }
@@ -131,7 +135,7 @@ describe('the Greenlight button on the project page (CH-007 F6)', () => {
     }
   })
 
-  it('offers "Start greenlight" when none exists; it starts only on a click, then opens the page', async () => {
+  it('offers "Start greenlight" when none exists; it asks first (X8a), starts only on Start, then opens the page', async () => {
     vi.mocked(api.v1GreenlightShow).mockResolvedValue(ok(answer(null, { start: true })))
     const router = await openProject(detail())
     expect(api.v1GreenlightStart).not.toHaveBeenCalled()
@@ -140,7 +144,19 @@ describe('the Greenlight button on the project page (CH-007 F6)', () => {
     // "Share with client" stays the page's one primary.
     expect(start.className).toContain('pm-button--soft')
     vi.mocked(api.v1GreenlightStart).mockResolvedValue(reply(201, { data: {} }))
+    // CH-011 X8a: the question names the project; Cancel creates nothing.
     start.click()
+    await flushPromises()
+    expect(document.body.textContent).toContain(
+      `Start the greenlight process for ${answer(null).project.title}?`,
+    )
+    document.querySelector<HTMLElement>('[data-test="confirm-cancel"]')!.click()
+    await flushPromises()
+    expect(api.v1GreenlightStart).not.toHaveBeenCalled()
+    start.click()
+    await flushPromises()
+    expect(document.querySelector('[data-test="confirm-ok"]')!.textContent?.trim()).toBe('Start')
+    document.querySelector<HTMLElement>('[data-test="confirm-ok"]')!.click()
     await flushPromises()
     expect(api.v1GreenlightStart).toHaveBeenCalledWith(detail().id)
     expect(router.currentRoute.value.name).toBe('greenlight-pipeline')

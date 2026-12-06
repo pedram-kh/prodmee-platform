@@ -143,6 +143,8 @@ enum ActivityEvent: string
     // P3: the greenlight committee (subject the project; the committee's rows: the person). Codes,
     // counts and ids only; never an intake answer, a note or a vote's reason.
     case GreenlightStarted = 'greenlight.started';
+    // CH-011 X8b: a pipeline started by mistake, cancelled while still empty at Submission.
+    case GreenlightCancelled = 'greenlight.cancelled';
     case GreenlightIntakeChanged = 'greenlight.intake_changed';
     case GreenlightManagerSet = 'greenlight.manager_set';
     case GreenlightApproverAdded = 'greenlight.approver_added';

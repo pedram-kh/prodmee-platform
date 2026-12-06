@@ -371,6 +371,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('company')->name('v1.greenlight.')->group(function () {
         Route::get('/projects/{glProject}/greenlight', [PipelineController::class, 'show'])->whereUuid('glProject')->name('show');
         Route::post('/projects/{glProject}/greenlight', [PipelineController::class, 'start'])->whereUuid('glProject')->name('start');
+        Route::delete('/projects/{glProject}/greenlight', [PipelineController::class, 'cancel'])->whereUuid('glProject')->name('cancel');
         Route::patch('/projects/{glProject}/greenlight/intake', [PipelineController::class, 'intake'])->whereUuid('glProject')->name('intake');
         Route::put('/projects/{glProject}/greenlight/manager', [PipelineController::class, 'manager'])->whereUuid('glProject')->name('manager');
         Route::post('/projects/{glProject}/greenlight/approvers/{stage}', [PipelineController::class, 'addApprover'])->whereIn('stage', ['initial', 'gutcheck'])->whereUuid('glProject')->name('approvers.store');

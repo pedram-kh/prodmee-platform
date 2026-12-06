@@ -71,6 +71,27 @@ test('the partner sees a shared project on its board with the owner\'s name and 
         ->and(data_get($ownerCards, 'Acme only.coprod'))->toBeFalse();
 });
 
+test('CH-011 X9: the owner\'s internal people get the active partners\' names; a partner, an external, an invited or removed partner get none', function () {
+    $s = sharedBorder();
+    $gamma = makeCompany(['name' => 'Gamma Films']);
+    makePartnership($s['project'], $gamma, 'read', 'invited');
+    $member = memberOf($s['acme'], 'member');
+    $external = memberOf($s['acme'], 'external');
+    onProject($s['project'], $member, $external);
+
+    $cards = fn (User $user, Company $company) => tap(getJson('/api/v1/projects', actingInCompany($user, $company))->assertOk()->collect('data')->keyBy('title'), fn () => app('auth')->forgetGuards());
+
+    expect(data_get($cards($s['ana'], $s['acme']), 'The Border.partners'))->toBe([['id' => $s['beta']->id, 'name' => 'Beta Studio']])
+        ->and(data_get($cards($member, $s['acme']), 'The Border.partners'))->toBe([['id' => $s['beta']->id, 'name' => 'Beta Studio']])
+        ->and(data_get($cards($s['ana'], $s['acme']), 'Acme only.partners'))->toBe([])
+        ->and(data_get($cards($external, $s['acme']), 'The Border.partners'))->toBe([])
+        ->and(data_get($cards($s['bea'], $s['beta']), 'The Border.partners'))->toBe([]);
+
+    inCompany($s['acme'], fn () => ProjectCompany::query()->findOrFail($s['row']->id)->update(['status' => 'removed']));
+    expect(data_get($cards($s['ana'], $s['acme']), 'The Border.partners'))->toBe([])
+        ->and(data_get($cards($s['ana'], $s['acme']), 'The Border.coprod'))->toBeFalse();
+});
+
 test('partner_read: creative fields, links, checklist, budget, people; never notes, origin, comments or emails', function () {
     $s = sharedBorder('read');
     $headers = actingInCompany($s['bea'], $s['beta']);

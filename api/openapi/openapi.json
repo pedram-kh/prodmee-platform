@@ -4139,6 +4139,7 @@
                                 "slate.option_shown",
                                 "slate.option_deleted",
                                 "greenlight.started",
+                                "greenlight.cancelled",
                                 "greenlight.intake_changed",
                                 "greenlight.manager_set",
                                 "greenlight.approver_added",
@@ -12233,6 +12234,124 @@
                                                     "enum": [
                                                         "greenlight_exists",
                                                         "project_archived"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden by a policy; or X-Company is missing, malformed, or does not name an active membership in an active company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "forbidden",
+                                                        "company_access_denied"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "http": [],
+                        "company": []
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "v1.greenlight.cancel",
+                "summary": "CH-011 X8b: cancel a pipeline started by mistake: owners and admins (403 otherwise), only at\nSubmission with nothing entered (409 greenlight_not_cancellable). Answers the project with no\npipeline",
+                "tags": [
+                    "Pipeline"
+                ],
+                "parameters": [
+                    {
+                        "name": "glProject",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PipelineResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PipelineResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "409": {
+                        "description": "The project is archived; restore it first; or The pipeline has moved on or has something entered: it can no longer be cancelled",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "project_archived",
+                                                        "greenlight_not_cancellable"
                                                     ]
                                                 },
                                                 "message": {
@@ -34060,6 +34179,25 @@
                             "status",
                             "stage"
                         ]
+                    },
+                    "partners": {
+                        "type": "array",
+                        "description": "CH-011 X9: the active partner companies' names (the card's partner icon), for the\nproject's own company only.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name"
+                            ]
+                        }
                     }
                 },
                 "required": [
@@ -34085,7 +34223,8 @@
                     "updatedAt",
                     "archivedAt",
                     "canArchive",
-                    "greenlight"
+                    "greenlight",
+                    "partners"
                 ],
                 "title": "ProjectResource"
             },

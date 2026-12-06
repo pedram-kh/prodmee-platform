@@ -67,6 +67,7 @@ return [
     'greenlight_no_committee' => 'La empresa aún no tiene comité de luz verde. Los propietarios y administradores añaden miembros en la página Equipo.',
     'greenlight_pool_empty' => 'Es la última persona que puede votar en una etapa abierta, así que no se puede quitar.',
     'greenlight_stage_conflict' => 'Alguien movió este proceso antes que tú. Se muestra como está ahora.',
+    'greenlight_not_cancellable' => 'Este proceso ya avanzó o tiene algo introducido, así que ya no se puede cancelar.',
     'greenlight_stage_decided' => 'Esa etapa ya está decidida.',
     'greenlight_document_limit' => 'Un cuadrante admite como máximo 20 documentos.',
 ];

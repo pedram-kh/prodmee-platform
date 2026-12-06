@@ -224,6 +224,8 @@ export interface PipelineCan {
   vote: boolean
   /** Score the quadrants (their own score and note): insiders and committee members. */
   score: boolean
+  /** CH-011 X8b: an owner or admin, the pipeline untouched at Submission. */
+  cancel: boolean
   openProject: boolean
 }
 
