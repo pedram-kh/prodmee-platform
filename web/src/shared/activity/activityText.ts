@@ -124,10 +124,24 @@ export const COMPANY_EVENTS = [
   'event.updated',
   'event.deleted',
   'event.invited',
+  // P4 run 2: access requests and deals on content (the producer's acts, the writer's answers
+  // echoed into the company's log, Prodmee's pause and return of an offer).
+  'content.access_requested',
+  'content.access_granted',
+  'content.access_declined',
+  'content.access_revoked',
+  'content.offer_made',
+  'content.offer_revised',
+  'content.offer_withdrawn',
+  'content.offer_countered',
+  'content.offer_accepted',
+  'content.offer_declined',
+  'content.offer_frozen',
+  'content.offer_resumed',
 ] as const
 
 /**
- * P4 (content, run 1): the events of a writer's own account log (sign-up, the persona, stories and
+ * P4 (content, runs 1 and 2): the events of a writer's own account log (sign-up, the persona, stories and
  * their materials) and a platform admin's unpublish and republish (also on the platform). Each has
  * a name in `activity.eventNames` (EN and ES).
  */
@@ -144,6 +158,13 @@ export const CONTENT_EVENTS = [
   'story.document_removed',
   'story.unpublished',
   'story.republished',
+  // P4 run 2: the writer's answers to access requests and offers (also in the company's log).
+  'content.access_granted',
+  'content.access_declined',
+  'content.access_revoked',
+  'content.offer_countered',
+  'content.offer_accepted',
+  'content.offer_declined',
 ] as const
 
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
@@ -223,5 +244,12 @@ export function activityText(e: ActivityEntryResource, t: T): string {
     number: typeof p['item'] === 'number' ? p['item'] : 0,
     yes: typeof p['yes'] === 'number' ? p['yes'] : 0,
     no: typeof p['no'] === 'number' ? p['no'] : 0,
+    // P4 run 2: an offer's deal type, and why Prodmee paused it (ids and codes only are stored).
+    dealType:
+      typeof p['deal_type'] === 'string' ? t(`content.dealTypes.${p['deal_type']}.label`) : '',
+    offerReason:
+      typeof p['reason'] === 'string' && e.event.startsWith('content.')
+        ? t(`content.deals.frozenReasons.${p['reason']}`)
+        : '',
   })
 }

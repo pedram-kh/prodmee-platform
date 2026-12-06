@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
 import { ShieldCheck } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
@@ -11,14 +10,15 @@ import StepUpDialog from './StepUpDialog.vue'
 import { useAdminStore } from './adminStore'
 
 /*
- * Every admin page sits inside this gate (P1-07, D2, D5). It shows the admin area's tabs and, until
- * this device has passed the second factor, the setup or the code instead of the page. A person who
- * is not a platform admin sees "not found": the API answers 404 for them.
+ * Every admin page sits inside this gate (P1-07, D2, D5): until this device has passed the second
+ * factor, it shows the setup or the code instead of the page, however the page was reached (its
+ * address typed, a link, the menu). A person who is not a platform admin sees "not found": the API
+ * answers 404 for them. P4 run 2 W3: the sections are items in the left menu under "Admin"
+ * (NavMenu.vue); the tab row that was here is gone.
  */
 defineProps<{ title: string }>()
 const { t } = useI18n()
 const admin = useAdminStore()
-const route = useRoute()
 const settingUp = ref(false)
 
 onMounted(async () => {
@@ -27,23 +27,6 @@ onMounted(async () => {
   settingUp.value = admin.status?.enrolled === false && admin.status.enrolmentOpen
 })
 
-const tabs = computed(() => [
-  { to: '/admin/companies', label: t('admin.nav.companies'), test: 'admin-tab-companies' },
-  { to: '/admin/users', label: t('admin.nav.users'), test: 'admin-tab-users' },
-  { to: '/admin/usage', label: t('admin.nav.usage'), test: 'admin-tab-usage' },
-  { to: '/admin/flags', label: t('admin.nav.flags'), test: 'admin-tab-flags' },
-  { to: '/admin/activity', label: t('admin.nav.activity'), test: 'admin-tab-activity' },
-  // P4 (P10 = A): stories, for moderation.
-  { to: '/admin/stories', label: t('admin.nav.stories'), test: 'admin-tab-stories' },
-])
-/**
- * The tab of the section the page belongs to, whatever link led there (walk F6): a company's page
- * is under Companies, a user's under Users, even when opened from Usage. The routes are flat, so
- * the router's own active class does not cover the detail pages.
- */
-function isCurrent(to: string): boolean {
-  return route.path === to || route.path.startsWith(`${to}/`)
-}
 const state = computed(() => {
   if (admin.access === 'unknown') return 'loading'
   if (admin.access === 'none' || admin.status === null) return 'none'
@@ -77,24 +60,10 @@ const state = computed(() => {
       <p>{{ t('secondFactor.verifyText') }}</p>
       <CodeForm />
     </PmCard>
-    <template v-else>
-      <nav class="admin__tabs" :aria-label="t('admin.nav.label')">
-        <RouterLink
-          v-for="tab in tabs"
-          :key="tab.to"
-          :to="tab.to"
-          class="admin__tab"
-          :class="{ 'admin__tab--active': isCurrent(tab.to) }"
-          active-class=""
-          exact-active-class=""
-          :aria-current="isCurrent(tab.to) ? 'page' : undefined"
-          :data-test="tab.test"
-          >{{ tab.label }}</RouterLink
-        >
-      </nav>
+    <div v-else class="admin__open" data-test="admin-open">
       <slot />
       <StepUpDialog />
-    </template>
+    </div>
   </div>
 </template>
 
@@ -107,22 +76,7 @@ const state = computed(() => {
   margin: 0 0 var(--sp-2);
   font-size: var(--fs-lg);
 }
-.admin__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-}
-.admin__tab {
-  padding: var(--sp-2) var(--sp-4);
-  border: var(--hairline) solid var(--border2);
-  border-radius: var(--r);
-  color: var(--text2);
-  font-weight: var(--fw-semibold);
-  text-decoration: none;
-}
-.admin__tab--active {
-  border-color: var(--red);
-  background: var(--red);
-  color: var(--on-red);
+.admin__open {
+  display: contents;
 }
 </style>

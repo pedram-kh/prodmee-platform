@@ -113,9 +113,30 @@ export const STATUS = {
     public: e('success', 'content.visibility.public'),
     gated: e('warning', 'content.visibility.gated'),
     unlocked: e('success', 'content.visibility.unlocked'),
+    // P4 run 2: a gated material the company asked for, not yet granted.
+    requested: e('warning', 'content.visibility.requested'),
     processing: e('neutral', 'content.materials.processing'),
     rejected: e('danger', 'content.materials.rejected'),
     missing: e('danger', 'content.materials.missing'),
+  },
+  // P4 run 2: an offer's pill, as its company sees it (the first six) and as the writer sees it.
+  offer: {
+    awaitingWriter: e('info', 'content.deals.pills.awaitingWriter'),
+    counterReceived: e('warning', 'content.deals.pills.counterReceived'),
+    active: e('success', 'content.deals.pills.active'),
+    withdrawn: e('neutral', 'content.deals.pills.withdrawn'),
+    declined: e('neutral', 'content.deals.pills.declined'),
+    paused: e('warning', 'content.deals.pills.paused'),
+    needsReply: e('warning', 'content.deals.pills.needsReply'),
+    awaitingProducer: e('info', 'content.deals.pills.awaitingProducer'),
+    accepted: e('success', 'content.deals.pills.accepted'),
+  },
+  // P4 run 2: an access request on a story, as its writer sees it.
+  access: {
+    pending: e('warning', 'content.access.statuses.pending'),
+    granted: e('success', 'content.access.statuses.granted'),
+    declined: e('neutral', 'content.access.statuses.declined'),
+    revoked: e('neutral', 'content.access.statuses.revoked'),
   },
   // P3: the greenlight pipeline. `passed` is always shown as "Not approved" (Pedram, 2026-11-27).
   greenlight: {

@@ -74,7 +74,7 @@ describe('the admin gate (P1-07, D2, D5)', () => {
     expect(wrapper.find('[data-test="admin-not-found"]').exists()).toBe(true)
     // TD-052: a page asks for its data only once the console is open on this device.
     expect(api.v1AdminFlagsIndex).not.toHaveBeenCalled()
-    expect(wrapper.find('[data-test="admin-tab-companies"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="admin-open"]').exists()).toBe(false)
   })
 
   it('says enrolment is closed when no operator has opened it', async () => {
@@ -121,7 +121,7 @@ describe('the admin gate (P1-07, D2, D5)', () => {
 
     await wrapper.get('[data-test="recovery-saved"]').trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-test="admin-tab-flags"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="admin-open"]').exists()).toBe(true)
   })
 
   it('asks for a code on this device; a wrong one shows why; a right one opens the area', async () => {
@@ -133,7 +133,7 @@ describe('the admin gate (P1-07, D2, D5)', () => {
       .mockResolvedValueOnce(reply(200, status()))
     const wrapper = mountUi(AdminFlagsPage)
     await flushPromises()
-    expect(wrapper.find('[data-test="admin-tab-flags"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="admin-open"]').exists()).toBe(false)
 
     await wrapper.get('[data-test="second-factor-code"]').setValue('000000')
     await wrapper.get('[data-test="second-factor-form"]').trigger('submit')
@@ -144,7 +144,7 @@ describe('the admin gate (P1-07, D2, D5)', () => {
     await wrapper.get('[data-test="second-factor-form"]').trigger('submit')
     await flushPromises()
     expect(api.v1AdminSecondFactorVerify).toHaveBeenLastCalledWith({ code: '123456' })
-    expect(wrapper.find('[data-test="admin-tab-flags"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="admin-open"]').exists()).toBe(true)
   })
 
   it('a recovery code can be used instead', async () => {
@@ -279,19 +279,28 @@ describe('sensitive actions (P3: a code from the last 15 minutes)', () => {
     )
   })
 
-  it("highlights the section's tab on a detail page, whatever link led there (walk F6)", async () => {
+  it('has no tab row any more: the sections are in the left menu (P4 run 2 W3)', async () => {
     vi.mocked(api.v1AdminSecondFactorShow).mockResolvedValue(reply(200, status()))
+    const wrapper = mountUi(AdminFlagsPage)
+    await flushPromises()
+    expect(wrapper.find('[data-test="admin-open"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test^="admin-tab-"]').exists()).toBe(false)
+    expect(wrapper.find('nav').exists()).toBe(false)
+  })
+
+  it("a section's address opened directly still asks for the second factor (P4 run 2 W3)", async () => {
+    vi.mocked(api.v1AdminSecondFactorShow).mockResolvedValue(
+      reply(200, status({ verifiedUntil: null })),
+    )
     const router = testRouter()
-    await router.push('/admin/companies/c1')
+    await router.push('/admin/flags')
     await router.isReady()
-    const wrapper = mountUi(AdminCompanyPage, {
+    const wrapper = mountUi(AdminFlagsPage, {
       global: { plugins: [createAppI18n('en'), router] },
     })
     await flushPromises()
-    const current = wrapper.findAll('[aria-current="page"]')
-    expect(current.map((a) => a.attributes('data-test'))).toEqual(['admin-tab-companies'])
-    expect(wrapper.get('[data-test="admin-tab-usage"]').classes()).not.toContain(
-      'admin__tab--active',
-    )
+    expect(wrapper.find('[data-test="second-factor-form"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="admin-open"]').exists()).toBe(false)
+    expect(api.v1AdminFlagsIndex).not.toHaveBeenCalled()
   })
 })

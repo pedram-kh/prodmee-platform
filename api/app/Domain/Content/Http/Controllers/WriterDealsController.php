@@ -53,7 +53,11 @@ final class WriterDealsController extends ContentController
         return OfferResource::collection($this->views->list($sorted, 'writer'));
     }
 
-    /** One offer with its thread (the offer room). */
+    /**
+     * One offer with its thread (the offer room).
+     *
+     * @throws NotFoundHttpException not an offer on one of your stories
+     */
     public function show(Request $request, string $offer): OfferResource
     {
         return $this->room($request, $offer);
@@ -86,7 +90,11 @@ final class WriterDealsController extends ContentController
         return $this->room($request, $offer);
     }
 
-    /** The access requests on one of your stories: pending first. */
+    /**
+     * The access requests on one of your stories: pending first.
+     *
+     * @throws NotFoundHttpException not one of your stories
+     */
     public function requests(Request $request, string $story): AnonymousResourceCollection
     {
         $found = self::ownStory($request, $story);
@@ -109,7 +117,11 @@ final class WriterDealsController extends ContentController
         return AccessRequestResource::collection($views);
     }
 
-    /** Grant, decline (a pending request) or revoke (a granted one). */
+    /**
+     * Grant, decline (a pending request) or revoke (a granted one).
+     *
+     * @throws NotFoundHttpException not a request on one of your stories
+     */
     #[ApiErrors(RequestNotOpen::class)]
     public function answerRequest(Request $request, string $accessRequest, string $answer): AccessRequestResource
     {

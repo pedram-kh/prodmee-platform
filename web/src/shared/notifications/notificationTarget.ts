@@ -36,6 +36,47 @@ export const TASK_TYPES: readonly string[] = [
   'task_assignee_lost_access',
 ]
 
+/** P4 run 2: an offer's notices (`data.story`, `data.offer`). */
+export const CONTENT_OFFER_TYPES: readonly string[] = [
+  'content_offer_received',
+  'content_offer_countered',
+  'content_offer_revised',
+  'content_offer_accepted',
+  'content_offer_declined',
+  'content_offer_withdrawn',
+  'content_offer_frozen',
+]
+
+/** P4 run 2: an access request's notices (`data.story`). */
+export const CONTENT_ACCESS_TYPES: readonly string[] = [
+  'content_access_requested',
+  'content_access_granted',
+  'content_access_declined',
+]
+
+/**
+ * P4 run 2: a deal or access notice. A writer's (no company) opens the Content door: the offer's
+ * room, or the story's page for a request. A producer's (the company it is about) opens that
+ * company's deal room, or the producer's story page for an answer to its request, once the company
+ * is made active; a company the person is no longer in leads to the notifications page.
+ */
+function contentTarget(n: NotificationResource): string {
+  const storyId = n.data['story']
+  const offerId = n.data['offer']
+  const offer = CONTENT_OFFER_TYPES.includes(n.type)
+  const companyId = n.company?.id
+  if (typeof companyId !== 'string') {
+    if (offer) return typeof offerId === 'string' ? `/write/offers/${offerId}` : '/write/offers'
+    return typeof storyId === 'string' ? `/write/stories/${storyId}` : '/write'
+  }
+  const company = useCompanyStore()
+  if (!company.companies.some((c) => c.id === companyId)) return '/notifications'
+  if (company.activeId !== companyId) company.select(companyId)
+  if (offer)
+    return typeof offerId === 'string' ? `/content/offers/${offerId}` : '/content?tab=offers'
+  return typeof storyId === 'string' ? `/content/stories/${storyId}` : '/content'
+}
+
 /** Whether opening this notification leads somewhere. */
 export function leadsSomewhere(n: NotificationResource): boolean {
   return (
@@ -46,7 +87,9 @@ export function leadsSomewhere(n: NotificationResource): boolean {
     n.type === 'greenlight_committee_added' ||
     TASK_TYPES.includes(n.type) ||
     n.type === 'event_invited' ||
-    n.type === 'content_story_unpublished'
+    n.type === 'content_story_unpublished' ||
+    CONTENT_OFFER_TYPES.includes(n.type) ||
+    CONTENT_ACCESS_TYPES.includes(n.type)
   )
 }
 
@@ -96,6 +139,8 @@ export async function notificationTarget(n: NotificationResource): Promise<strin
     const storyId = n.data['story']
     return typeof storyId === 'string' ? `/write/stories/${storyId}` : '/write'
   }
+  if (CONTENT_OFFER_TYPES.includes(n.type) || CONTENT_ACCESS_TYPES.includes(n.type))
+    return contentTarget(n)
   // CH-008 (P3 = A): put in a group already on projects: that company's board, filtered by the group
   // (a company they are no longer in leads to the notifications page).
   if (n.type === 'added_to_group') {

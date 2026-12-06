@@ -23,22 +23,19 @@ final class OfferResource extends JsonResource
         $v = $this->resource;
         $o = $v->offer;
         $turn = $v->side === 'writer' ? OfferStatus::AwaitingWriter : OfferStatus::AwaitingProducer;
-        $thread = null;
-        if ($v->thread !== null) {
-            $thread = [];
-            foreach ($v->thread as $t) {
-                $m = $t['message'];
-                $thread[] = [
-                    'id' => (string) $m->id,
-                    'side' => (string) $m->side,
-                    'kind' => (string) $m->kind,
-                    'author' => $t['author'],
-                    'terms' => $m->terms,
-                    'note' => $m->note,
-                    'reason' => $m->reason,
-                    'createdAt' => $m->created_at->toIso8601ZuluString(),
-                ];
-            }
+        $thread = [];
+        foreach ($v->thread ?? [] as $t) {
+            $i = OfferThreadItemView::of($t['message'], $t['author']);
+            $thread[] = [
+                'id' => $i->id,
+                'side' => $i->side,
+                'kind' => $i->kind,
+                'author' => $i->author,
+                'terms' => $i->terms,
+                'note' => $i->note,
+                'reason' => $i->reason,
+                'createdAt' => $i->createdAt,
+            ];
         }
 
         return [
@@ -61,7 +58,7 @@ final class OfferResource extends JsonResource
             'projectId' => $v->side === 'producer' ? $o->project_id : null,
             'createdAt' => $o->created_at?->toIso8601ZuluString(),
             'updatedAt' => $o->updated_at?->toIso8601ZuluString(),
-            'thread' => $thread,
+            'thread' => $v->thread !== null ? $thread : null,
         ];
     }
 }

@@ -213,6 +213,19 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             component: () => import('@/doors/content/StoryEditorPage.vue'),
             meta: { door: 'content', form: true },
           },
+          // P4 run 2: the offers on the writer's stories and an offer's room.
+          {
+            path: 'write/offers',
+            name: 'write-offers',
+            component: () => import('@/doors/content/WriterOffersPage.vue'),
+            meta: { door: 'content' },
+          },
+          {
+            path: 'write/offers/:offerId',
+            name: 'write-offer',
+            component: () => import('@/doors/content/OfferRoomPage.vue'),
+            meta: { door: 'content' },
+          },
           {
             path: 'write/profile',
             name: 'write-profile',
@@ -229,6 +242,12 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             path: 'content/stories/:storyId',
             name: 'content-story',
             component: () => import('@/doors/content/ProducerStoryPage.vue'),
+          },
+          // P4 run 2: an offer's deal room (the company's side).
+          {
+            path: 'content/offers/:offerId',
+            name: 'content-offer',
+            component: () => import('@/doors/content/DealRoomPage.vue'),
           },
           // The platform admin console (P1-07, D2): the API answers 404 for anyone else.
           { path: 'admin', redirect: '/admin/companies' },

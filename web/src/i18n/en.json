@@ -224,7 +224,9 @@
       "tasksOpen": "{count} open task | {count} open tasks",
       "calendar": "Calendar",
       "content": "Content",
-      "myContent": "My content"
+      "myContent": "My content",
+      "offers": "Offers",
+      "offersWaiting": "{count} offer waiting for an answer | {count} offers waiting for an answer"
     },
     "doors": {
       "label": "Doors",
@@ -411,7 +413,17 @@
       "task_commented": "{actor} commented on a task in {company}",
       "task_assignee_lost_access": "A task you created in {company} is assigned to someone who no longer has access",
       "event_invited": "{actor} invited you to an event in {company}",
-      "content_story_unpublished": "Prodmee unpublished one of your stories"
+      "content_story_unpublished": "Prodmee unpublished one of your stories",
+      "content_offer_received": "You received an offer on one of your stories",
+      "content_offer_countered": "A writer countered the offer of {company}",
+      "content_offer_revised": "A producer revised their offer on one of your stories",
+      "content_offer_accepted": "A writer accepted the offer of {company}",
+      "content_offer_declined": "A writer declined the offer of {company}",
+      "content_offer_withdrawn": "A producer withdrew their offer on one of your stories",
+      "content_offer_frozen": "An offer of {company} is paused",
+      "content_access_requested": "A company asked for the gated materials of one of your stories",
+      "content_access_granted": "A writer granted {company} access to their gated materials",
+      "content_access_declined": "A writer declined the access request of {company}"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -451,7 +463,17 @@
       "task_commented": "Someone comments on your task",
       "task_assignee_lost_access": "The assignee of your task loses access",
       "event_invited": "Someone invites you to an event",
-      "content_story_unpublished": "Prodmee unpublishes one of my stories"
+      "content_story_unpublished": "Prodmee unpublishes one of my stories",
+      "content_offer_received": "I receive an offer on one of my stories",
+      "content_offer_countered": "A writer counters our offer",
+      "content_offer_revised": "A producer revises their offer on my story",
+      "content_offer_accepted": "A writer accepts our offer",
+      "content_offer_declined": "A writer declines our offer",
+      "content_offer_withdrawn": "A producer withdraws their offer on my story",
+      "content_offer_frozen": "One of our offers is paused",
+      "content_access_requested": "A company asks for my gated materials",
+      "content_access_granted": "A writer grants us access to their materials",
+      "content_access_declined": "A writer declines our access request"
     }
   },
   "activity": {
@@ -646,6 +668,20 @@
         "updated": "{actor} changed the event {subject}",
         "deleted": "{actor} deleted the event {subject}",
         "invited": "{actor} changed who is invited to {subject}"
+      },
+      "content": {
+        "access_requested": "{actor} asked for the gated materials of a story",
+        "access_granted": "{actor} granted access to the gated materials of a story",
+        "access_declined": "{actor} declined a request for the gated materials of a story",
+        "access_revoked": "{actor} revoked access to the gated materials of a story",
+        "offer_made": "{actor} made an offer on a story ({dealType})",
+        "offer_revised": "{actor} revised an offer on a story",
+        "offer_withdrawn": "{actor} withdrew an offer on a story",
+        "offer_countered": "{actor} countered an offer on a story",
+        "offer_accepted": "{actor} accepted an offer on a story: it is now a project",
+        "offer_declined": "{actor} declined an offer on a story",
+        "offer_frozen": "An offer on a story was paused: {offerReason}",
+        "offer_resumed": "An offer on a story is open again"
       }
     },
     "eventNames": {
@@ -811,6 +847,20 @@
         "document_removed": "Material removed",
         "unpublished": "Story unpublished by Prodmee",
         "republished": "Story republished by Prodmee"
+      },
+      "content": {
+        "access_requested": "Access requested",
+        "access_granted": "Access granted",
+        "access_declined": "Access declined",
+        "access_revoked": "Access revoked",
+        "offer_made": "Offer made",
+        "offer_revised": "Offer revised",
+        "offer_withdrawn": "Offer withdrawn",
+        "offer_countered": "Offer countered",
+        "offer_accepted": "Offer accepted",
+        "offer_declined": "Offer declined",
+        "offer_frozen": "Offer paused",
+        "offer_resumed": "Offer open again"
       }
     },
     "tools": {
@@ -2997,6 +3047,13 @@
       "save": "Save",
       "saved": "Profile saved.",
       "loadFailed": "Your profile could not be loaded. Try again."
+    },
+    "offers": {
+      "title": "Offers",
+      "emptyTitle": "No offers yet",
+      "emptyText": "When a producer makes an offer on your content, it lands here.",
+      "from": "From {company}",
+      "loadFailed": "Your offers could not be loaded. Try again."
     }
   },
   "content": {
@@ -3011,7 +3068,8 @@
     "visibility": {
       "public": "Public",
       "gated": "Gated",
-      "unlocked": "Unlocked"
+      "unlocked": "Unlocked",
+      "requested": "Requested"
     },
     "stages": {
       "concept": "Concept",
@@ -3124,7 +3182,7 @@
       "missing": "File missing",
       "gatedLocked": "Gated: the writer shares it on request",
       "noteWriter": "Public items (one-pager, deck, teaser) are the hook every producer can see. Gated items stay locked until you share them. Every submission keeps a timestamped record in your name.",
-      "noteProducer": "Public materials are open to every producer. Gated materials unlock when the writer shares them with your company.",
+      "noteProducer": "Public materials are open to every producer. Gated materials unlock when the writer grants your request or a deal goes active.",
       "errors": {
         "type": "This kind of file can't be a material.",
         "size": "This file is too large (50 MB for a document, 20 MB for an image, 5 GB for a video).",
@@ -3166,7 +3224,235 @@
       "story_not_withdrawn": "The writer withdrew this story themself: only they can publish it again.",
       "material_locked": "This material is gated: the writer shares it on request.",
       "too_many_materials": "A story can have at most 20 materials.",
-      "storage_full": "Your storage is full (2 GB). Remove materials to make room."
+      "storage_full": "Your storage is full (2 GB). Remove materials to make room.",
+      "access_exists": "Your company has already asked for access to this story.",
+      "own_story": "This is your own story.",
+      "offer_exists": "Your company already has an open offer on this story.",
+      "story_not_available": "This story is under option with another producer.",
+      "offer_not_open": "This offer is no longer open.",
+      "request_not_open": "This request was already answered.",
+      "not_owner_or_admin": "Only owners and admins make and answer offers."
+    },
+    "dealTypes": {
+      "option": {
+        "label": "Option",
+        "description": "Pay a fee to hold exclusive rights for a window, with a set purchase price."
+      },
+      "buyout": {
+        "label": "Buyout",
+        "description": "Buy the rights outright, one payment."
+      },
+      "shopping": {
+        "label": "Shopping deal",
+        "description": "Take it to buyers for a window; payment only if it sells."
+      },
+      "development": {
+        "label": "Development",
+        "description": "Fund development with the writer attached."
+      },
+      "writing_fee": {
+        "label": "Writing fee",
+        "description": "Commission the writer for paid work on the material."
+      },
+      "profit_share": {
+        "label": "Profit-share",
+        "description": "Partner with the writer on a revenue split."
+      }
+    },
+    "access": {
+      "request": "Request access",
+      "requestNamed": "Request access to {name}",
+      "dialogTitle": "Request access to the gated materials",
+      "dialogText": "The writer decides. If they grant it, everyone in {company} can open the gated materials of {title}.",
+      "acknowledge": "I will keep these materials confidential and use them only to evaluate this story.",
+      "send": "Send request",
+      "cancel": "Cancel",
+      "sent": "Access requested: the writer decides.",
+      "ownStory": "This is your own story: you can’t request access or make an offer on it.",
+      "statuses": {
+        "pending": "Pending",
+        "granted": "Granted",
+        "declined": "Declined",
+        "revoked": "Revoked"
+      },
+      "title": "Access requests",
+      "empty": "No company has asked for your gated materials yet.",
+      "requestedBy": "Asked by {name} · {when}",
+      "requestedAt": "Asked {when}",
+      "acknowledged": "Agreed to keep the materials confidential and use them only to evaluate this story.",
+      "grant": "Grant",
+      "decline": "Decline",
+      "revoke": "Revoke",
+      "grantNamed": "Grant access to {company}",
+      "declineNamed": "Decline the request of {company}",
+      "revokeNamed": "Revoke the access of {company}",
+      "grantTitle": "Grant access to {company}?",
+      "grantText": "Everyone in {company} can open the gated materials of {title} until you revoke it.",
+      "declineTitle": "Decline the request of {company}?",
+      "declineText": "{company} won’t see the gated materials. They can ask again later.",
+      "revokeTitle": "Revoke the access of {company}?",
+      "revokeText": "{company} can no longer open the gated materials. A link already opened expires within a minute.",
+      "granted": "Access granted to {company}.",
+      "declined": "Request of {company} declined.",
+      "revoked": "Access of {company} revoked.",
+      "loadFailed": "The access requests could not be loaded.",
+      "interest": "{count} company interested | {count} companies interested"
+    },
+    "deals": {
+      "tabs": {
+        "label": "Content",
+        "discover": "Discover",
+        "offers": "My offers"
+      },
+      "makeOffer": "Make an offer",
+      "viewOffer": "View your offer",
+      "openDeal": "Open deal",
+      "membersHint": "Owners and admins of {company} make offers.",
+      "underOption": "This content is currently under option with another producer. It reopens if the option lapses.",
+      "mine": {
+        "emptyTitle": "No offers yet",
+        "emptyText": "Discover content and make your first offer: the deals you open live here.",
+        "writer": "Writer: {name}",
+        "loadFailed": "Your offers could not be loaded. Try again.",
+        "toAnswer": "{count} counter to answer | {count} counters to answer"
+      },
+      "pills": {
+        "awaitingWriter": "Awaiting writer",
+        "counterReceived": "Counter received",
+        "active": "Deal active",
+        "withdrawn": "Withdrawn",
+        "declined": "Declined",
+        "paused": "Paused",
+        "needsReply": "Needs your reply",
+        "awaitingProducer": "Awaiting producer",
+        "accepted": "Accepted"
+      },
+      "make": {
+        "title": "Make an offer: {title}",
+        "description": "An offer in the name of {company}.",
+        "dealType": "Deal type",
+        "exclusive": "Exclusive",
+        "exclusiveYes": "Yes: locks the content to you",
+        "exclusiveNo": "No",
+        "months": "Window (months)",
+        "monthsHint": "From 1 to 36.",
+        "message": "Message to the writer",
+        "messagePlaceholder": "Why you, why this content",
+        "banner": "The offer opens a deal room with the writer. If they accept, the content moves into your slate. Signature and payment happen outside Prodmee.",
+        "send": "Send offer",
+        "cancel": "Cancel",
+        "sent": "Offer sent to {name}.",
+        "monthsRange": "The window is 1 to 36 months."
+      },
+      "terms": {
+        "title": "Terms",
+        "label": "Term",
+        "value": "Value",
+        "labelNamed": "Term {n}",
+        "valueNamed": "Value of term {n}",
+        "labelPlaceholder": "e.g. Option fee",
+        "valuePlaceholder": "e.g. $6,000 / 12 mo",
+        "add": "Add term",
+        "remove": "Remove term {n}",
+        "needOne": "Add at least one term with its value.",
+        "incomplete": "Each term needs a name and a value.",
+        "needTermsOrNote": "Add a term or a message.",
+        "max": "Ten terms at most."
+      },
+      "room": {
+        "title": "Deal room",
+        "backToOffers": "Back to My offers",
+        "backToWriterOffers": "Back to Offers",
+        "conversation": "Conversation",
+        "writer": "Writer",
+        "company": "Company",
+        "dealType": "Deal type",
+        "window": "Window",
+        "months": "{count} month | {count} months",
+        "exclusive": "Exclusive",
+        "notExclusive": "Not exclusive",
+        "exclusiveProducer": "This is an exclusive offer: if the writer accepts, the content locks to {company} for {months}.",
+        "exclusiveWriter": "This is an exclusive offer. If you accept, your content is locked to {company} for {months} and other offers pause.",
+        "acceptBanner": "Accepting agrees the terms and starts the deal: it moves the project into the producer’s slate. Signature and any payment happen outside Prodmee.",
+        "acceptedProducer": "Deal active: {title} is in your slate as a project.",
+        "acceptedWriter": "You accepted this offer: the deal with {company} is active.",
+        "openProject": "Open project",
+        "pausedProducer": {
+          "optioned": "Paused: the story is under option elsewhere. You can withdraw this offer.",
+          "unpublished": "Paused: the story was unpublished by Prodmee. You can withdraw this offer.",
+          "withdrawn": "Paused: the story was withdrawn by its writer. You can withdraw this offer."
+        },
+        "pausedWriter": {
+          "optioned": "Paused: the story is under option with another producer.",
+          "unpublished": "Paused: Prodmee unpublished the story.",
+          "withdrawn": "Paused: you withdrew the story."
+        },
+        "withdrawnProducer": "You withdrew this offer.",
+        "withdrawnWriter": "{company} withdrew this offer.",
+        "declinedProducer": "The writer declined this offer.",
+        "declinedWriter": "You declined this offer.",
+        "membersRead": "You can read this deal. Owners and admins answer it.",
+        "withdraw": "Withdraw offer",
+        "withdrawTitle": "Withdraw this offer?",
+        "withdrawText": "The writer is told and the offer closes. You can make a new one later.",
+        "withdrawn": "Offer withdrawn.",
+        "respond": "Respond to counter",
+        "revisedTitle": "Your revised offer",
+        "useTerms": "Use these terms",
+        "message": "Message",
+        "revisePlaceholder": "Answer the counter",
+        "sendRevised": "Send revised offer",
+        "revisedSent": "Revised offer sent to the writer.",
+        "cancel": "Cancel",
+        "decline": "Decline",
+        "counter": "Counter",
+        "accept": "Accept",
+        "counterTitle": "Your counter",
+        "counterPlaceholder": "What would you change? For example: raise the option fee, add an extension",
+        "sendCounter": "Send counter",
+        "counterSent": "Counter sent to {company}.",
+        "acceptTitle": "Accept this offer?",
+        "acceptText": "You agree the terms with {company} and the deal starts: {title} moves into their slate.",
+        "acceptExclusive": "It is exclusive: your story is then under option for {months} and other offers pause.",
+        "accepted": "Deal accepted: {title} is now with {company}.",
+        "declineTitle": "Decline this offer?",
+        "declineText": "{company} is told and the offer closes.",
+        "declineNote": "A note to the producer (optional)",
+        "declined": "Offer declined.",
+        "loadFailed": "The offer could not be loaded. Try again.",
+        "notFound": "This offer was not found."
+      },
+      "thread": {
+        "kinds": {
+          "offer": "Offer",
+          "counter": "Counter",
+          "revised": "Revised offer",
+          "accept": "Accepted",
+          "decline": "Declined",
+          "withdraw": "Withdrawn",
+          "freeze": "Paused",
+          "resume": "Open again"
+        },
+        "prodmee": "Prodmee",
+        "producer": "Producer",
+        "writer": "Writer",
+        "freezeNote": "Prodmee paused this offer: {reason}.",
+        "resumeNote": "Prodmee opened this offer again.",
+        "empty": "No messages yet.",
+        "quoted": "“{note}”"
+      },
+      "frozenReasons": {
+        "optioned": "the story is under option elsewhere",
+        "unpublished": "the story was unpublished by Prodmee",
+        "withdrawn": "the story was withdrawn by its writer"
+      },
+      "storyOffers": {
+        "title": "Offers on this story",
+        "waiting": "You have {count} offer waiting on this story. | You have {count} offers waiting on this story.",
+        "review": "Review in Offers",
+        "from": "From {company}",
+        "loadFailed": "The offers could not be loaded."
+      }
     }
   }
 }

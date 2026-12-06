@@ -37,8 +37,10 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
   await signInByCode(adminPage, admin.email, admin.locale)
   await expect(adminPage.getByTestId('greeting')).toBeVisible()
 
-  // Enrolment: the QR and the key; the first code; the recovery codes, once.
-  await adminPage.getByTestId('nav-admin').click()
+  // Enrolment: the QR and the key; the first code; the recovery codes, once. P4 run 2 W3: the
+  // console's sections are items under "Admin" in the left menu (no tab row).
+  await expect(adminPage.getByTestId('nav-admin')).toBeVisible()
+  await adminPage.getByTestId('nav-admin-companies').click()
   const key = (await adminPage.getByTestId('second-factor-key').textContent())!.trim()
   expect(key).toMatch(/^[A-Z2-7]{32}$/)
   await expect(adminPage.locator('[data-test="second-factor-setup"] img')).toBeVisible()
@@ -49,6 +51,9 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
   await expect(adminPage.getByTestId('recovery-codes').locator('li')).toHaveCount(10)
   await adminPage.getByTestId('recovery-saved').click()
   await expect(adminPage.getByTestId('admin-companies')).toBeVisible()
+  await expect(adminPage.getByTestId('nav-admin-items').getByRole('link')).toHaveCount(6)
+  await expect(adminPage.locator('[data-test^="admin-tab-"]')).toHaveCount(0)
+  await shot(adminPage, info, 'p4r2-admin-menu')
 
   // Create a company for the owner (an existing account).
   const name = `E2E ${run.id}`
@@ -113,7 +118,7 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
   // On again from the Flags tab, where every company has its own switch (walk F7); the company's
   // page then shows the same state, and the owner has Sícala back.
   const companyUrl = adminPage.url()
-  await adminPage.getByTestId('admin-tab-flags').click()
+  await adminPage.getByTestId('nav-admin-flags').click()
   const listed = adminPage
     .getByTestId('admin-flag-companies-sicala.enabled')
     .getByRole('switch', { name, exact: true })
@@ -124,7 +129,7 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
   await shot(adminPage, info, '33-admin-flags')
   await adminPage.goto(companyUrl)
   await expect(flag).toHaveAttribute('aria-checked', 'true')
-  await expect(adminPage.getByTestId('admin-tab-companies')).toHaveAttribute('aria-current', 'page')
+  await expect(adminPage.getByTestId('nav-admin-companies')).toHaveAttribute('aria-current', 'page')
   await page.reload()
   await expect(page.getByTestId('sicala-launcher')).toBeVisible()
   await expectAccessible(adminPage)
@@ -151,8 +156,8 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
 
   // The owner's page in the console: the companies that block disabling the account are marked
   // (walk F4), the column is "Membership" (F5), a table with rows shows no empty message (F3), and
-  // the Users tab is highlighted (F6).
-  await adminPage.getByTestId('admin-tab-users').click()
+  // the Users item is highlighted (F6; the menu item since P4 run 2 W3).
+  await adminPage.getByTestId('nav-admin-users').click()
   await adminPage.getByTestId('admin-users-search').fill(owner.email)
   await adminPage.getByTestId('admin-users-search').press('Enter')
   await adminPage.getByTestId(`admin-user-${owner.email}`).getByTestId('admin-user-open').click()
@@ -164,7 +169,7 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
     es ? 'Membresía' : 'Membership',
   )
   await expect(adminPage.getByTestId('table-empty')).toHaveCount(0)
-  await expect(adminPage.getByTestId('admin-tab-users')).toHaveAttribute('aria-current', 'page')
+  await expect(adminPage.getByTestId('nav-admin-users')).toHaveAttribute('aria-current', 'page')
   await expectAccessible(adminPage)
   await shot(adminPage, info, '34-admin-user')
 

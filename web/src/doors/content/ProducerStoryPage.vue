@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { Download, ExternalLink, FileText, Lock, Play } from '@lucide/vue'
+import { ChevronLeft, Download, ExternalLink, FileText, Handshake, Lock, Play } from '@lucide/vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
@@ -23,38 +23,53 @@ import {
   useToast,
 } from '@/shared/design-system'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import { useIsPhone } from '@/shared/layout/useIsPhone'
+import LockNote from './LockNote.vue'
+import MakeOfferDialog from './MakeOfferDialog.vue'
+import RequestAccessDialog from './RequestAccessDialog.vue'
 import StageMeter from './StageMeter.vue'
 import StoryFields from './StoryFields.vue'
-import { fileSize, openLink, storyStatusKey, useContentLabels } from './content'
+import { discoverQuery, fileSize, openLink, storyStatusKey, useContentLabels } from './content'
 
 /*
  * P4: a published story as a producer's internal person sees it (prototype openCtStory,
  * N4921–4943): the fields, the meter, the writer's pen name and representation, and the materials:
  * an unlocked one opens in a new tab through a 60-second link (a video plays from its link) or
- * downloads; a gated one shows its lock ("the writer shares it on request"; asking is run 2).
+ * downloads. Run 2: a gated one shows Unlocked (granted, or under the company's accepted deal),
+ * Requested, or Request access (the confidentiality note to tick; again after a decline or a
+ * revoke); the "under option" lock; Make an offer (owners and admins, `canOffer`), View your offer
+ * or Open deal; the writer's own story says so and offers neither. W1: "Back to Content" returns to
+ * Discover with the search and filters the person had (carried in the address).
  */
 const route = useRoute()
 const { t, locale } = useI18n()
 const toast = useToast()
 const company = useCompanyStore()
 const labels = useContentLabels()
+const isPhone = useIsPhone()
 
 const story = ref<StoryDetailResource | null>(null)
 const state = ref<'loading' | 'ready' | 'missing' | 'refused' | 'error'>('loading')
 const id = computed(() => String(route.params.storyId ?? ''))
+const requesting = ref(false)
+const offering = ref(false)
 
 async function load(): Promise<void> {
-  state.value = 'loading'
+  if (story.value === null) state.value = 'loading'
   const response = await v1ContentStoriesShow(id.value)
   if (response.status === 200) {
     story.value = response.data.data
     state.value = 'ready'
     return
   }
+  story.value = null
   state.value = response.status === 404 ? 'missing' : response.status === 403 ? 'refused' : 'error'
 }
 onMounted(load)
-watch(id, load)
+watch(id, () => {
+  story.value = null
+  void load()
+})
 watch(
   () => company.activeId,
   (next, previous) => {
@@ -62,8 +77,47 @@ watch(
   },
 )
 
-/** The API sends a boolean; the generated type says string. */
-const unlocked = (m: StoryDetailResourceMaterialsItem) => m.unlocked
+const back = computed(() => ({
+  label: t('content.story.backToDiscover'),
+  to: { name: 'content', query: discoverQuery(route.query) },
+}))
+
+/** Under option with another producer: the story is optioned and the deal is not ours. */
+const lockedByOther = computed(
+  () => story.value?.status === 'optioned' && story.value.offerStatus !== 'accepted',
+)
+const LIVE = ['awaiting_writer', 'awaiting_producer', 'frozen']
+/** The company's own offer on the story: its room ("View your offer"), or the deal ("Open deal"). */
+const ourOffer = computed(() => {
+  const s = story.value
+  if (!s?.offerId || !s.offerStatus) return null
+  if (s.offerStatus === 'accepted') return { id: s.offerId, label: t('content.deals.openDeal') }
+  if (LIVE.includes(s.offerStatus)) return { id: s.offerId, label: t('content.deals.viewOffer') }
+  return null
+})
+const canOffer = computed(() => story.value?.canOffer === true && ourOffer.value === null)
+/** A member sees why there is no Make an offer (owners and admins make them, P7). */
+const memberHint = computed(
+  () =>
+    story.value !== null &&
+    !story.value.ownStory &&
+    !lockedByOther.value &&
+    ourOffer.value === null &&
+    company.active?.role === 'member',
+)
+
+/** A gated material's state for the company. */
+function access(m: StoryDetailResourceMaterialsItem): 'open' | 'requested' | 'request' | 'locked' {
+  if (m.unlocked) return 'open'
+  if (story.value?.access === 'pending') return 'requested'
+  if (story.value?.canRequest) return 'request'
+  return 'locked'
+}
+
+function onRequested(): void {
+  toast.show(t('content.access.sent'), 'ok')
+  void load()
+}
 
 async function open(m: StoryDetailResourceMaterialsItem, download: boolean): Promise<void> {
   if (!story.value) return
@@ -102,6 +156,16 @@ function meta(m: StoryDetailResourceMaterialsItem): string {
       <template v-if="story" #badge>
         <PmBadge :status="storyStatusKey(story)" data-test="story-status" />
       </template>
+      <template #actions>
+        <PmButton
+          :icon="ChevronLeft"
+          :to="back.to"
+          :icon-only="isPhone"
+          :label="isPhone ? back.label : undefined"
+          data-test="story-back"
+          >{{ isPhone ? '' : back.label }}</PmButton
+        >
+      </template>
     </PmPageHeader>
     <PmSkeleton v-if="state === 'loading'" :lines="6" />
     <PmEmptyState
@@ -110,7 +174,7 @@ function meta(m: StoryDetailResourceMaterialsItem): string {
       :text="t('content.story.notFoundProducer')"
       data-test="story-missing"
     >
-      <PmButton :to="{ name: 'content' }">{{ t('content.story.backToDiscover') }}</PmButton>
+      <PmButton :to="back.to">{{ t('content.story.backToDiscover') }}</PmButton>
     </PmEmptyState>
     <PmEmptyState
       v-else-if="state === 'refused'"
@@ -121,6 +185,15 @@ function meta(m: StoryDetailResourceMaterialsItem): string {
       t('content.story.loadFailed')
     }}</PmNotice>
     <template v-else-if="story">
+      <PmNotice v-if="story.ownStory" data-test="story-own">{{
+        t('content.access.ownStory')
+      }}</PmNotice>
+      <LockNote v-else-if="lockedByOther" data-test="story-locked">{{
+        t('content.deals.underOption')
+      }}</LockNote>
+      <PmNotice v-else-if="memberHint" data-test="story-members-hint">{{
+        t('content.deals.membersHint', { company: company.active?.name ?? '' })
+      }}</PmNotice>
       <PmCard>
         <p class="pstory__line">{{ labels.line(story) }}</p>
         <div class="pstory__writer">
@@ -153,14 +226,14 @@ function meta(m: StoryDetailResourceMaterialsItem): string {
               :data-material="m.id"
             >
               <PmIcon
-                :icon="unlocked(m) ? (m.kind === 'video' ? Play : FileText) : Lock"
+                :icon="access(m) === 'open' ? (m.kind === 'video' ? Play : FileText) : Lock"
                 class="pmats__icon"
               />
               <div class="pmats__body">
                 <span class="pmats__name" data-test="material-name">{{ m.name }}</span>
                 <span class="pmats__meta">{{ meta(m) }}</span>
               </div>
-              <template v-if="unlocked(m)">
+              <template v-if="access(m) === 'open'">
                 <PmBadge
                   :status="m.visibility === 'public' ? 'material.public' : 'material.unlocked'"
                   data-test="material-visibility-badge"
@@ -183,6 +256,20 @@ function meta(m: StoryDetailResourceMaterialsItem): string {
                   @click="open(m, true)"
                 />
               </template>
+              <PmBadge
+                v-else-if="access(m) === 'requested'"
+                status="material.requested"
+                data-test="material-requested"
+              />
+              <PmButton
+                v-else-if="access(m) === 'request'"
+                size="sm"
+                :icon="Lock"
+                :aria-label="t('content.access.requestNamed', { name: m.name })"
+                data-test="material-request"
+                @click="requesting = true"
+                >{{ t('content.access.request') }}</PmButton
+              >
               <span v-else class="pmats__locked" data-test="material-locked">{{
                 t('content.materials.gatedLocked')
               }}</span>
@@ -194,6 +281,38 @@ function meta(m: StoryDetailResourceMaterialsItem): string {
           </p>
         </section>
       </PmCard>
+      <div v-if="ourOffer || (canOffer && !lockedByOther)" class="pstory__actions">
+        <PmButton
+          v-if="ourOffer"
+          variant="primary"
+          :icon="Handshake"
+          :to="{ name: 'content-offer', params: { offerId: ourOffer.id } }"
+          data-test="story-our-offer"
+          >{{ ourOffer.label }}</PmButton
+        >
+        <PmButton
+          v-else
+          variant="primary"
+          :icon="Handshake"
+          data-test="story-make-offer"
+          @click="offering = true"
+          >{{ t('content.deals.makeOffer') }}</PmButton
+        >
+      </div>
+      <RequestAccessDialog
+        v-model:open="requesting"
+        :story-id="story.id"
+        :title="story.title"
+        :company="company.active?.name ?? ''"
+        @sent="onRequested"
+      />
+      <MakeOfferDialog
+        v-model:open="offering"
+        :story-id="story.id"
+        :title="story.title"
+        :pen-name="story.penName"
+        :company="company.active?.name ?? ''"
+      />
     </template>
   </div>
 </template>
@@ -202,6 +321,10 @@ function meta(m: StoryDetailResourceMaterialsItem): string {
 .pstory {
   display: grid;
   gap: var(--sp-5);
+}
+.pstory__actions {
+  display: flex;
+  justify-content: flex-end;
 }
 .pstory__line {
   margin: 0 0 var(--sp-4);

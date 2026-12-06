@@ -6,7 +6,12 @@ import type { NotificationResource } from '@/api/generated/prodmee'
 import { setCompany, setToken } from '@/api/session'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
-import { leadsSomewhere, notificationTarget } from './notificationTarget'
+import {
+  CONTENT_ACCESS_TYPES,
+  CONTENT_OFFER_TYPES,
+  leadsSomewhere,
+  notificationTarget,
+} from './notificationTarget'
 
 /* P3 A8: the five greenlight notifications lead to the pipeline (or the Greenlight page). */
 
@@ -160,5 +165,62 @@ describe('content_story_unpublished (P4)', () => {
 
   it('without a story id: My content', async () => {
     expect(await notificationTarget(note('content_story_unpublished', {}))).toBe('/write')
+  })
+})
+
+describe('deal and access notices (P4 run 2)', () => {
+  const writers = (type: string, data: Record<string, unknown>) =>
+    ({ ...note(type, data), company: null }) as never
+
+  it("a writer's offer notice opens the offer room; a request opens the story page", async () => {
+    for (const type of CONTENT_OFFER_TYPES) {
+      const n = writers(type, { story: 's1', offer: 'o1' })
+      expect(leadsSomewhere(n), type).toBe(true)
+      expect(await notificationTarget(n), type).toBe('/write/offers/o1')
+    }
+    expect(await notificationTarget(writers('content_access_requested', { story: 's1' }))).toBe(
+      '/write/stories/s1',
+    )
+    // The writer's routes need no company: the active one is left alone.
+    expect(useCompanyStore().activeId).toBe(BETA)
+  })
+
+  it("a producer's notice opens its company's deal room or story page, in that company", async () => {
+    for (const type of CONTENT_OFFER_TYPES) {
+      useCompanyStore().select(BETA)
+      expect(await notificationTarget(note(type, { story: 's1', offer: 'o1' })), type).toBe(
+        '/content/offers/o1',
+      )
+      expect(useCompanyStore().activeId).toBe(ACME)
+    }
+    for (const type of CONTENT_ACCESS_TYPES) {
+      expect(leadsSomewhere(note(type, { story: 's1' })), type).toBe(true)
+      expect(await notificationTarget(note(type, { story: 's1' })), type).toBe(
+        '/content/stories/s1',
+      )
+    }
+  })
+
+  it('a company the person is no longer in leads to the notifications page', async () => {
+    const n = {
+      ...note('content_offer_accepted', { story: 's1', offer: 'o1' }),
+      company: { id: '0192f0c8-0000-7000-8000-0000000000ff', name: 'Gone' },
+    }
+    expect(await notificationTarget(n as never)).toBe('/notifications')
+    expect(useCompanyStore().activeId).toBe(BETA)
+  })
+
+  it('every new type has its text and its settings label, in English and Spanish', async () => {
+    const { default: en } = await import('@/i18n/en.json')
+    const { default: es } = await import('@/i18n/es.json')
+    for (const type of [...CONTENT_OFFER_TYPES, ...CONTENT_ACCESS_TYPES]) {
+      for (const tree of [en, es] as unknown as Record<
+        string,
+        Record<string, Record<string, unknown>>
+      >[]) {
+        expect(typeof tree['notifications']!['types']![type], type).toBe('string')
+        expect(typeof tree['preferences']!['types']![type], type).toBe('string')
+      }
+    }
   })
 })

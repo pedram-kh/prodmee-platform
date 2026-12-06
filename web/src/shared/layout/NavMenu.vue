@@ -2,6 +2,11 @@
 import { computed } from 'vue'
 import {
   BookOpen,
+  Building2,
+  ChartColumn,
+  FileStack,
+  Flag,
+  Inbox,
   Handshake,
   LayoutGrid,
   History,
@@ -14,6 +19,7 @@ import {
   Sparkles,
   UserRound,
   Users,
+  UsersRound,
 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -22,6 +28,7 @@ import { PmIcon } from '@/shared/design-system'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { useTaskCountsStore } from '@/doors/tasks/taskCountsStore'
+import { useContentCountsStore } from '@/doors/content/contentCountsStore'
 import { useCurrentDoor, useDoors } from './useDoors'
 
 /*
@@ -53,17 +60,36 @@ const inSlate = computed(() =>
 // P4: Content (Discover and a story's page) after Sales, for the company's own owners, admins and
 // members (never an external: the item is hidden and the API refuses, Clearance Q5).
 const inContent = computed(() => route.path === '/content' || route.path.startsWith('/content/'))
+// P4 run 2: Content's badge counts the company's offers waiting for its answer; the Content door's
+// Offers item counts the writer's (both refreshed on the notifications poll by the shell).
+const contentCounts = useContentCountsStore()
+const badge = (n: number) => (n > 99 ? '99+' : String(n))
 // P4: the Content door (the writer's) has its own nav: My content (its stories, the editor) and
 // My profile (prototype renderWriterSidebar, N5082–5104; Offers, Feed and Messages come later).
 const door = useCurrentDoor()
+const inOffers = computed(
+  () => route.path === '/write/offers' || route.path.startsWith('/write/offers/'),
+)
 const inMyContent = computed(
   () =>
     route.path === '/write' ||
-    (route.path.startsWith('/write/') && route.path !== '/write/profile'),
+    (route.path.startsWith('/write/') && route.path !== '/write/profile' && !inOffers.value),
 )
 // The platform admin console (P1-07, D2): only for platform admins; the API is 404 for others.
 const auth = useAuthStore()
 const showAdmin = computed(() => auth.user?.platformRole === 'admin')
+// P4 run 2 W3 (Pedram's run 1 walk): the console's six sections are items under an "Admin" heading
+// (its tab row is gone). A section's item stays highlighted on its detail pages (P1-07 walk F6:
+// a company's page is under Companies, a user's under Users, whatever link led there).
+const adminItems = computed(() => [
+  { to: '/admin/companies', label: t('admin.nav.companies'), icon: Building2, test: 'companies' },
+  { to: '/admin/users', label: t('admin.nav.users'), icon: UsersRound, test: 'users' },
+  { to: '/admin/usage', label: t('admin.nav.usage'), icon: ChartColumn, test: 'usage' },
+  { to: '/admin/flags', label: t('admin.nav.flags'), icon: Flag, test: 'flags' },
+  { to: '/admin/activity', label: t('admin.nav.activity'), icon: History, test: 'activity' },
+  { to: '/admin/stories', label: t('admin.nav.stories'), icon: FileStack, test: 'stories' },
+])
+const inAdmin = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
 // Company settings: owners and admins of the active company (P1-04, P15 = A).
 const showSettings = computed(
   () => company.active?.role === 'owner' || company.active?.role === 'admin',
@@ -86,6 +112,29 @@ const showSettings = computed(
         >
           <PmIcon :icon="LayoutGrid" size="sm" />
           <span>{{ t('shell.nav.myContent') }}</span>
+        </RouterLink>
+      </li>
+      <li>
+        <RouterLink
+          to="/write/offers"
+          class="nav__item"
+          :class="{ 'nav__item--active': inOffers }"
+          active-class=""
+          exact-active-class=""
+          :aria-current="inOffers ? 'page' : undefined"
+          data-test="nav-offers"
+        >
+          <PmIcon :icon="Inbox" size="sm" />
+          <span>{{ t('shell.nav.offers') }}</span>
+          <span
+            v-if="contentCounts.writer > 0"
+            class="nav__badge"
+            data-test="nav-offers-badge"
+            :aria-label="
+              t('shell.nav.offersWaiting', { count: contentCounts.writer }, contentCounts.writer)
+            "
+            >{{ badge(contentCounts.writer) }}</span
+          >
         </RouterLink>
       </li>
       <li>
@@ -181,6 +230,15 @@ const showSettings = computed(
         >
           <PmIcon :icon="BookOpen" size="sm" />
           <span>{{ t('shell.nav.content') }}</span>
+          <span
+            v-if="contentCounts.company > 0"
+            class="nav__badge"
+            data-test="nav-content-badge"
+            :aria-label="
+              t('shell.nav.offersWaiting', { count: contentCounts.company }, contentCounts.company)
+            "
+            >{{ badge(contentCounts.company) }}</span
+          >
         </RouterLink>
       </li>
       <li v-if="showTeam">
@@ -227,17 +285,6 @@ const showSettings = computed(
           <span>{{ t('shell.nav.myProfile') }}</span>
         </RouterLink>
       </li>
-      <li v-if="showAdmin">
-        <RouterLink
-          to="/admin/companies"
-          class="nav__item"
-          active-class="nav__item--active"
-          data-test="nav-admin"
-        >
-          <PmIcon :icon="ShieldCheck" size="sm" />
-          <span>{{ t('shell.nav.admin') }}</span>
-        </RouterLink>
-      </li>
       <li v-if="showSettings">
         <RouterLink
           to="/company/settings"
@@ -250,6 +297,28 @@ const showSettings = computed(
         </RouterLink>
       </li>
     </ul>
+    <template v-if="showAdmin">
+      <p id="nav-admin-heading" class="nav__section nav__section--admin" data-test="nav-admin">
+        <PmIcon :icon="ShieldCheck" size="sm" />
+        <span>{{ t('shell.nav.admin') }}</span>
+      </p>
+      <ul class="nav__list" aria-labelledby="nav-admin-heading" data-test="nav-admin-items">
+        <li v-for="item in adminItems" :key="item.to">
+          <RouterLink
+            :to="item.to"
+            class="nav__item"
+            :class="{ 'nav__item--active': inAdmin(item.to) }"
+            active-class=""
+            exact-active-class=""
+            :aria-current="inAdmin(item.to) ? 'page' : undefined"
+            :data-test="`nav-admin-${item.test}`"
+          >
+            <PmIcon :icon="item.icon" size="sm" />
+            <span>{{ item.label }}</span>
+          </RouterLink>
+        </li>
+      </ul>
+    </template>
   </nav>
 </template>
 
@@ -261,6 +330,13 @@ const showSettings = computed(
   font-weight: var(--fw-bold);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
+}
+/* P4 run 2 W3: the Admin heading, with the shield the single Admin item had. */
+.nav__section--admin {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
 }
 .nav__list {
   display: grid;

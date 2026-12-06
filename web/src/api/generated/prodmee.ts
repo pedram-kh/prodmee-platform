@@ -6,6 +6,49 @@
  * OpenAPI spec version: 0.1.0
  */
 import { apiFetch } from '../http'
+export type AccessRequestRequestAcknowledged =
+  (typeof AccessRequestRequestAcknowledged)[keyof typeof AccessRequestRequestAcknowledged]
+
+export const AccessRequestRequestAcknowledged = {
+  yes: 'yes',
+  on: 'on',
+  STRING_1: '1',
+  NUMBER_1: 1,
+  STRING_true: 'true',
+  BOOLEAN_true: true,
+} as const
+
+/**
+ * P4 run 2 (P4 = A): asking for a story's gated materials needs the confidentiality note ticked.
+ */
+export interface AccessRequestRequest {
+  acknowledged?: AccessRequestRequestAcknowledged
+}
+
+export type AccessRequestResourceStatus =
+  (typeof AccessRequestResourceStatus)[keyof typeof AccessRequestResourceStatus]
+
+export const AccessRequestResourceStatus = {
+  pending: 'pending',
+  granted: 'granted',
+  declined: 'declined',
+  revoked: 'revoked',
+} as const
+
+export interface AccessRequestResource {
+  id: string
+  storyId: string
+  status: AccessRequestResourceStatus
+  companyName: string
+  /** @nullable */
+  requesterName: string | null
+  acknowledgedAt: string
+  /** @nullable */
+  decidedAt: string | null
+  /** @nullable */
+  createdAt: string | null
+}
+
 /**
  * @nullable
  */
@@ -616,6 +659,11 @@ export interface CompanyResource {
   sicalaEnabled: boolean
   /** CH-010 P8: calendar subscribe links allowed (on by default). */
   calendarFeedsAllowed: boolean
+}
+
+export interface ContentCountsResource {
+  offers: number
+  requests: number
 }
 
 export type ConversationDetailResourceStatus =
@@ -1532,6 +1580,48 @@ export interface LoginRequest {
   code: string
 }
 
+export type MakeOfferRequestDealType =
+  (typeof MakeOfferRequestDealType)[keyof typeof MakeOfferRequestDealType]
+
+export const MakeOfferRequestDealType = {
+  option: 'option',
+  buyout: 'buyout',
+  shopping: 'shopping',
+  development: 'development',
+  writing_fee: 'writing_fee',
+  profit_share: 'profit_share',
+} as const
+
+export type MakeOfferRequestTermsItem = {
+  /** @maxLength 60 */
+  label: string
+  /** @maxLength 120 */
+  value: string
+}
+
+/**
+ * P4 run 2: an offer (P6 = A): a deal type, exclusive or not, a window of 1–36 months, 1–10 terms.
+ */
+export interface MakeOfferRequest {
+  dealType: MakeOfferRequestDealType
+  exclusive: boolean
+  /**
+   * @minimum 1
+   * @maximum 36
+   */
+  termMonths: number
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  terms: MakeOfferRequestTermsItem[]
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  note?: string | null
+}
+
 /**
  * Who manages the pipeline (P5 = A): an active owner, admin or member, or nobody.
  */
@@ -1809,6 +1899,120 @@ export interface NotifyDraftResource {
   addresses: string[]
   total: number
   capped: boolean
+}
+
+export type OfferAnswerRequestTermsItem = {
+  /** @maxLength 60 */
+  label: string
+  /** @maxLength 120 */
+  value: string
+}
+
+/**
+ * P4 run 2: a counter (the writer) or a revision (the producer): up to 10 terms and a note; at
+ * least one of the two. Also an accept's or a decline's optional note (no terms).
+ */
+export interface OfferAnswerRequest {
+  /**
+   * @minItems 0
+   * @maxItems 10
+   */
+  terms?: OfferAnswerRequestTermsItem[]
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  note?: string | null
+}
+
+export type OfferResourceDealType =
+  (typeof OfferResourceDealType)[keyof typeof OfferResourceDealType]
+
+export const OfferResourceDealType = {
+  option: 'option',
+  buyout: 'buyout',
+  shopping: 'shopping',
+  development: 'development',
+  writing_fee: 'writing_fee',
+  profit_share: 'profit_share',
+} as const
+
+export type OfferResourceTermsItem = {
+  label: string
+  value: string
+}
+
+export type OfferResourceStatus = (typeof OfferResourceStatus)[keyof typeof OfferResourceStatus]
+
+export const OfferResourceStatus = {
+  awaiting_writer: 'awaiting_writer',
+  awaiting_producer: 'awaiting_producer',
+  accepted: 'accepted',
+  declined: 'declined',
+  withdrawn: 'withdrawn',
+  frozen: 'frozen',
+} as const
+
+/**
+ * @nullable
+ */
+export type OfferResourceFrozenReason =
+  (typeof OfferResourceFrozenReason)[keyof typeof OfferResourceFrozenReason] | null
+
+export const OfferResourceFrozenReason = {
+  optioned: 'optioned',
+  unpublished: 'unpublished',
+  withdrawn: 'withdrawn',
+} as const
+
+export type OfferResourceThreadItemTermsItem = {
+  label: string
+  value: string
+}
+
+export type OfferResourceThreadItem = {
+  id: string
+  side: string
+  kind: string
+  /** @nullable */
+  author: string | null
+  /** @nullable */
+  terms: OfferResourceThreadItemTermsItem[] | null
+  /** @nullable */
+  note: string | null
+  /** @nullable */
+  reason: string | null
+  createdAt: string
+}
+
+export interface OfferResource {
+  id: string
+  storyId: string
+  storyTitle: string
+  storyFormat: string
+  /** @nullable */
+  storyGenre: string | null
+  storyStatus: string
+  penName: string
+  companyName: string
+  dealType: OfferResourceDealType
+  exclusive: boolean
+  termMonths: number
+  terms: OfferResourceTermsItem[]
+  status: OfferResourceStatus
+  /** @nullable */
+  frozenReason: OfferResourceFrozenReason
+  yourTurn: boolean
+  /** @nullable */
+  acceptedAt: string | null
+  /** @nullable */
+  projectId: string | null
+  /** @nullable */
+  createdAt: string | null
+  /** @nullable */
+  updatedAt: string | null
+  /** @nullable */
+  thread: OfferResourceThreadItem[] | null
 }
 
 export type PagesResourcePagesItem = {
@@ -3194,6 +3398,15 @@ export interface StoryDetailResource {
   /** @nullable */
   publishedAt: string | null
   materials: StoryDetailResourceMaterialsItem[]
+  /** @nullable */
+  access: string | null
+  /** @nullable */
+  offerId: string | null
+  /** @nullable */
+  offerStatus: string | null
+  ownStory: boolean
+  canRequest: boolean
+  canOffer: boolean
 }
 
 export interface StoryDocumentResource {
@@ -3561,6 +3774,7 @@ export interface StoryResource {
   /** @nullable */
   withdrawReason: string | null
   editable: boolean
+  interest: number
   /** @nullable */
   createdAt: string | null
   /** @nullable */
@@ -4054,6 +4268,16 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   greenlight_approver_named: 'greenlight_approver_named',
   greenlight_committee_added: 'greenlight_committee_added',
   content_story_unpublished: 'content_story_unpublished',
+  content_offer_received: 'content_offer_received',
+  content_offer_countered: 'content_offer_countered',
+  content_offer_revised: 'content_offer_revised',
+  content_offer_accepted: 'content_offer_accepted',
+  content_offer_declined: 'content_offer_declined',
+  content_offer_withdrawn: 'content_offer_withdrawn',
+  content_offer_frozen: 'content_offer_frozen',
+  content_access_requested: 'content_access_requested',
+  content_access_granted: 'content_access_granted',
+  content_access_declined: 'content_access_declined',
 } as const
 
 export type UpdateNotificationPreferencesRequestPreferencesItem = {
@@ -6656,6 +6880,18 @@ export const V1CompanyActivityEvent = {
   greenlightnote_deleted: 'greenlight.note_deleted',
   greenlightcommittee_added: 'greenlight.committee_added',
   greenlightcommittee_removed: 'greenlight.committee_removed',
+  contentaccess_requested: 'content.access_requested',
+  contentaccess_granted: 'content.access_granted',
+  contentaccess_declined: 'content.access_declined',
+  contentaccess_revoked: 'content.access_revoked',
+  contentoffer_made: 'content.offer_made',
+  contentoffer_revised: 'content.offer_revised',
+  contentoffer_withdrawn: 'content.offer_withdrawn',
+  contentoffer_countered: 'content.offer_countered',
+  contentoffer_accepted: 'content.offer_accepted',
+  contentoffer_declined: 'content.offer_declined',
+  contentoffer_frozen: 'content.offer_frozen',
+  contentoffer_resumed: 'content.offer_resumed',
 } as const
 
 export type V1CompanyActivity200Meta = {
@@ -11928,6 +12164,347 @@ export type V1ProjectsPreproDestroy409 = {
   error: V1ProjectsPreproDestroy409Error
 }
 
+export type V1ContentStoriesRequests201DataStatus =
+  (typeof V1ContentStoriesRequests201DataStatus)[keyof typeof V1ContentStoriesRequests201DataStatus]
+
+export const V1ContentStoriesRequests201DataStatus = {
+  pending: 'pending',
+  granted: 'granted',
+  declined: 'declined',
+  revoked: 'revoked',
+} as const
+
+export type V1ContentStoriesRequests201Data = {
+  id: string
+  status: V1ContentStoriesRequests201DataStatus
+}
+
+export type V1ContentStoriesRequests201 = {
+  data: V1ContentStoriesRequests201Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentStoriesRequests403ErrorCode =
+  (typeof V1ContentStoriesRequests403ErrorCode)[keyof typeof V1ContentStoriesRequests403ErrorCode]
+
+export const V1ContentStoriesRequests403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentStoriesRequests403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentStoriesRequests403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentStoriesRequests403 = {
+  error: V1ContentStoriesRequests403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentStoriesRequests409ErrorCode =
+  (typeof V1ContentStoriesRequests409ErrorCode)[keyof typeof V1ContentStoriesRequests409ErrorCode]
+
+export const V1ContentStoriesRequests409ErrorCode = {
+  access_exists: 'access_exists',
+  story_not_available: 'story_not_available',
+} as const
+
+export type V1ContentStoriesRequests409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentStoriesRequests409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentStoriesRequests409 = {
+  error: V1ContentStoriesRequests409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentStoriesRequests429ErrorCode =
+  (typeof V1ContentStoriesRequests429ErrorCode)[keyof typeof V1ContentStoriesRequests429ErrorCode]
+
+export const V1ContentStoriesRequests429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1ContentStoriesRequests429Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentStoriesRequests429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentStoriesRequests429 = {
+  error: V1ContentStoriesRequests429Error
+}
+
+export type V1ContentStoriesOffers201 = {
+  data: OfferResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentStoriesOffers403ErrorCode =
+  (typeof V1ContentStoriesOffers403ErrorCode)[keyof typeof V1ContentStoriesOffers403ErrorCode]
+
+export const V1ContentStoriesOffers403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentStoriesOffers403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentStoriesOffers403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentStoriesOffers403 = {
+  error: V1ContentStoriesOffers403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentStoriesOffers409ErrorCode =
+  (typeof V1ContentStoriesOffers409ErrorCode)[keyof typeof V1ContentStoriesOffers409ErrorCode]
+
+export const V1ContentStoriesOffers409ErrorCode = {
+  offer_exists: 'offer_exists',
+  story_not_available: 'story_not_available',
+} as const
+
+export type V1ContentStoriesOffers409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentStoriesOffers409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentStoriesOffers409 = {
+  error: V1ContentStoriesOffers409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentStoriesOffers429ErrorCode =
+  (typeof V1ContentStoriesOffers429ErrorCode)[keyof typeof V1ContentStoriesOffers429ErrorCode]
+
+export const V1ContentStoriesOffers429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1ContentStoriesOffers429Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentStoriesOffers429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentStoriesOffers429 = {
+  error: V1ContentStoriesOffers429Error
+}
+
+export type V1ContentOffersIndex200 = {
+  data: OfferResource[]
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentOffersIndex403ErrorCode =
+  (typeof V1ContentOffersIndex403ErrorCode)[keyof typeof V1ContentOffersIndex403ErrorCode]
+
+export const V1ContentOffersIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentOffersIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentOffersIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentOffersIndex403 = {
+  error: V1ContentOffersIndex403Error
+}
+
+export type V1ContentOffersShow200 = {
+  data: OfferResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentOffersShow403ErrorCode =
+  (typeof V1ContentOffersShow403ErrorCode)[keyof typeof V1ContentOffersShow403ErrorCode]
+
+export const V1ContentOffersShow403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentOffersShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentOffersShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentOffersShow403 = {
+  error: V1ContentOffersShow403Error
+}
+
+export type V1ContentOffersRevise200 = {
+  data: OfferResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentOffersRevise403ErrorCode =
+  (typeof V1ContentOffersRevise403ErrorCode)[keyof typeof V1ContentOffersRevise403ErrorCode]
+
+export const V1ContentOffersRevise403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentOffersRevise403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentOffersRevise403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentOffersRevise403 = {
+  error: V1ContentOffersRevise403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentOffersRevise409ErrorCode =
+  (typeof V1ContentOffersRevise409ErrorCode)[keyof typeof V1ContentOffersRevise409ErrorCode]
+
+export const V1ContentOffersRevise409ErrorCode = {
+  offer_not_open: 'offer_not_open',
+} as const
+
+export type V1ContentOffersRevise409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentOffersRevise409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentOffersRevise409 = {
+  error: V1ContentOffersRevise409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentOffersRevise429ErrorCode =
+  (typeof V1ContentOffersRevise429ErrorCode)[keyof typeof V1ContentOffersRevise429ErrorCode]
+
+export const V1ContentOffersRevise429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1ContentOffersRevise429Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentOffersRevise429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentOffersRevise429 = {
+  error: V1ContentOffersRevise429Error
+}
+
+export type V1ContentOffersWithdraw200 = {
+  data: OfferResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentOffersWithdraw403ErrorCode =
+  (typeof V1ContentOffersWithdraw403ErrorCode)[keyof typeof V1ContentOffersWithdraw403ErrorCode]
+
+export const V1ContentOffersWithdraw403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentOffersWithdraw403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentOffersWithdraw403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentOffersWithdraw403 = {
+  error: V1ContentOffersWithdraw403Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentOffersWithdraw409ErrorCode =
+  (typeof V1ContentOffersWithdraw409ErrorCode)[keyof typeof V1ContentOffersWithdraw409ErrorCode]
+
+export const V1ContentOffersWithdraw409ErrorCode = {
+  offer_not_open: 'offer_not_open',
+} as const
+
+export type V1ContentOffersWithdraw409Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentOffersWithdraw409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentOffersWithdraw409 = {
+  error: V1ContentOffersWithdraw409Error
+}
+
+export type V1ContentCounts200 = {
+  data: ContentCountsResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentCounts403ErrorCode =
+  (typeof V1ContentCounts403ErrorCode)[keyof typeof V1ContentCounts403ErrorCode]
+
+export const V1ContentCounts403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentCounts403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentCounts403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentCounts403 = {
+  error: V1ContentCounts403Error
+}
+
 export type V1MeProfileShow200 = {
   data: ProfileResource
 }
@@ -16741,6 +17318,150 @@ export type V1MeWriterUpdate200 = {
   data: WriterResource
 }
 
+export type V1MeStoriesRequests200 = {
+  data: AccessRequestResource[]
+}
+
+export type V1MeRequestsAnswer200 = {
+  data: AccessRequestResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeRequestsAnswer409ErrorCode =
+  (typeof V1MeRequestsAnswer409ErrorCode)[keyof typeof V1MeRequestsAnswer409ErrorCode]
+
+export const V1MeRequestsAnswer409ErrorCode = {
+  request_not_open: 'request_not_open',
+} as const
+
+export type V1MeRequestsAnswer409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeRequestsAnswer409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeRequestsAnswer409 = {
+  error: V1MeRequestsAnswer409Error
+}
+
+export type V1MeOffersIndexParams = {
+  story?: string
+}
+
+export type V1MeOffersIndex200 = {
+  data: OfferResource[]
+}
+
+export type V1MeOffersShow200 = {
+  data: OfferResource
+}
+
+export type V1MeOffersCounter200 = {
+  data: OfferResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeOffersCounter409ErrorCode =
+  (typeof V1MeOffersCounter409ErrorCode)[keyof typeof V1MeOffersCounter409ErrorCode]
+
+export const V1MeOffersCounter409ErrorCode = {
+  offer_not_open: 'offer_not_open',
+  story_not_available: 'story_not_available',
+} as const
+
+export type V1MeOffersCounter409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeOffersCounter409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeOffersCounter409 = {
+  error: V1MeOffersCounter409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeOffersCounter429ErrorCode =
+  (typeof V1MeOffersCounter429ErrorCode)[keyof typeof V1MeOffersCounter429ErrorCode]
+
+export const V1MeOffersCounter429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1MeOffersCounter429Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeOffersCounter429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeOffersCounter429 = {
+  error: V1MeOffersCounter429Error
+}
+
+export type V1MeOffersAccept200 = {
+  data: OfferResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeOffersAccept409ErrorCode =
+  (typeof V1MeOffersAccept409ErrorCode)[keyof typeof V1MeOffersAccept409ErrorCode]
+
+export const V1MeOffersAccept409ErrorCode = {
+  offer_not_open: 'offer_not_open',
+  story_not_available: 'story_not_available',
+} as const
+
+export type V1MeOffersAccept409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeOffersAccept409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeOffersAccept409 = {
+  error: V1MeOffersAccept409Error
+}
+
+export type V1MeOffersDecline200 = {
+  data: OfferResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeOffersDecline409ErrorCode =
+  (typeof V1MeOffersDecline409ErrorCode)[keyof typeof V1MeOffersDecline409ErrorCode]
+
+export const V1MeOffersDecline409ErrorCode = {
+  offer_not_open: 'offer_not_open',
+  story_not_available: 'story_not_available',
+} as const
+
+export type V1MeOffersDecline409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeOffersDecline409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeOffersDecline409 = {
+  error: V1MeOffersDecline409Error
+}
+
+export type V1MeContentCounts200 = {
+  data: ContentCountsResource
+}
+
 export type v1InvitationsLookupResponse200 = {
   data: V1InvitationsLookup200
   status: 200
@@ -20877,7 +21598,8 @@ export const getV1ContentStoriesShowUrl = (story: string) => {
 }
 
 /**
- * @summary A published story: its fields, the writer's pen name and its materials with their lock
+ * @summary A published story: its fields, the writer's pen name and its materials with their lock; the
+company's own request and offer on it, and whether you may ask for access or make an offer
  */
 export const v1ContentStoriesShow = async (
   story: string,
@@ -27053,6 +27775,470 @@ export const v1ProjectsPreproDestroy = async (
   return apiFetch<v1ProjectsPreproDestroyResponse>(getV1ProjectsPreproDestroyUrl(project, item), {
     ...options,
     method: 'DELETE',
+  })
+}
+
+export type v1ContentStoriesRequestsResponse201 = {
+  data: V1ContentStoriesRequests201
+  status: 201
+}
+
+export type v1ContentStoriesRequestsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentStoriesRequestsResponse403 = {
+  data: V1ContentStoriesRequests403
+  status: 403
+}
+
+export type v1ContentStoriesRequestsResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ContentStoriesRequestsResponse409 = {
+  data: V1ContentStoriesRequests409
+  status: 409
+}
+
+export type v1ContentStoriesRequestsResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ContentStoriesRequestsResponse429 = {
+  data: V1ContentStoriesRequests429
+  status: 429
+}
+
+export type v1ContentStoriesRequestsResponseSuccess = v1ContentStoriesRequestsResponse201 & {
+  headers: Headers
+}
+export type v1ContentStoriesRequestsResponseError = (
+  | v1ContentStoriesRequestsResponse401
+  | v1ContentStoriesRequestsResponse403
+  | v1ContentStoriesRequestsResponse404
+  | v1ContentStoriesRequestsResponse409
+  | v1ContentStoriesRequestsResponse422
+  | v1ContentStoriesRequestsResponse429
+) & {
+  headers: Headers
+}
+
+export type v1ContentStoriesRequestsResponse =
+  v1ContentStoriesRequestsResponseSuccess | v1ContentStoriesRequestsResponseError
+
+export const getV1ContentStoriesRequestsUrl = (story: string) => {
+  return `/api/v1/content/stories/${story}/requests`
+}
+
+/**
+ * @summary Ask the writer for the story's gated materials (the confidentiality note ticked)
+ */
+export const v1ContentStoriesRequests = async (
+  story: string,
+  accessRequestRequest?: AccessRequestRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentStoriesRequestsResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ContentStoriesRequestsResponse>(getV1ContentStoriesRequestsUrl(story), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(accessRequestRequest),
+  })
+}
+
+export type v1ContentStoriesOffersResponse201 = {
+  data: V1ContentStoriesOffers201
+  status: 201
+}
+
+export type v1ContentStoriesOffersResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentStoriesOffersResponse403 = {
+  data: V1ContentStoriesOffers403
+  status: 403
+}
+
+export type v1ContentStoriesOffersResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ContentStoriesOffersResponse409 = {
+  data: V1ContentStoriesOffers409
+  status: 409
+}
+
+export type v1ContentStoriesOffersResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ContentStoriesOffersResponse429 = {
+  data: V1ContentStoriesOffers429
+  status: 429
+}
+
+export type v1ContentStoriesOffersResponseSuccess = v1ContentStoriesOffersResponse201 & {
+  headers: Headers
+}
+export type v1ContentStoriesOffersResponseError = (
+  | v1ContentStoriesOffersResponse401
+  | v1ContentStoriesOffersResponse403
+  | v1ContentStoriesOffersResponse404
+  | v1ContentStoriesOffersResponse409
+  | v1ContentStoriesOffersResponse422
+  | v1ContentStoriesOffersResponse429
+) & {
+  headers: Headers
+}
+
+export type v1ContentStoriesOffersResponse =
+  v1ContentStoriesOffersResponseSuccess | v1ContentStoriesOffersResponseError
+
+export const getV1ContentStoriesOffersUrl = (story: string) => {
+  return `/api/v1/content/stories/${story}/offers`
+}
+
+/**
+ * @summary Make an offer on a story (owners and admins)
+ */
+export const v1ContentStoriesOffers = async (
+  story: string,
+  makeOfferRequest: MakeOfferRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentStoriesOffersResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ContentStoriesOffersResponse>(getV1ContentStoriesOffersUrl(story), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(makeOfferRequest),
+  })
+}
+
+export type v1ContentOffersIndexResponse200 = {
+  data: V1ContentOffersIndex200
+  status: 200
+}
+
+export type v1ContentOffersIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentOffersIndexResponse403 = {
+  data: V1ContentOffersIndex403
+  status: 403
+}
+
+export type v1ContentOffersIndexResponseSuccess = v1ContentOffersIndexResponse200 & {
+  headers: Headers
+}
+export type v1ContentOffersIndexResponseError = (
+  v1ContentOffersIndexResponse401 | v1ContentOffersIndexResponse403
+) & {
+  headers: Headers
+}
+
+export type v1ContentOffersIndexResponse =
+  v1ContentOffersIndexResponseSuccess | v1ContentOffersIndexResponseError
+
+export const getV1ContentOffersIndexUrl = () => {
+  return `/api/v1/content/offers`
+}
+
+/**
+ * @summary The company's offers: those waiting for you first, then the newest
+ */
+export const v1ContentOffersIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentOffersIndexResponse> => {
+  return apiFetch<v1ContentOffersIndexResponse>(getV1ContentOffersIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ContentOffersShowResponse200 = {
+  data: V1ContentOffersShow200
+  status: 200
+}
+
+export type v1ContentOffersShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentOffersShowResponse403 = {
+  data: V1ContentOffersShow403
+  status: 403
+}
+
+export type v1ContentOffersShowResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ContentOffersShowResponseSuccess = v1ContentOffersShowResponse200 & {
+  headers: Headers
+}
+export type v1ContentOffersShowResponseError = (
+  v1ContentOffersShowResponse401 | v1ContentOffersShowResponse403 | v1ContentOffersShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ContentOffersShowResponse =
+  v1ContentOffersShowResponseSuccess | v1ContentOffersShowResponseError
+
+export const getV1ContentOffersShowUrl = (offer: string) => {
+  return `/api/v1/content/offers/${offer}`
+}
+
+/**
+ * @summary One of the company's offers, with its thread (the deal room)
+ */
+export const v1ContentOffersShow = async (
+  offer: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentOffersShowResponse> => {
+  return apiFetch<v1ContentOffersShowResponse>(getV1ContentOffersShowUrl(offer), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ContentOffersReviseResponse200 = {
+  data: V1ContentOffersRevise200
+  status: 200
+}
+
+export type v1ContentOffersReviseResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentOffersReviseResponse403 = {
+  data: V1ContentOffersRevise403
+  status: 403
+}
+
+export type v1ContentOffersReviseResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ContentOffersReviseResponse409 = {
+  data: V1ContentOffersRevise409
+  status: 409
+}
+
+export type v1ContentOffersReviseResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ContentOffersReviseResponse429 = {
+  data: V1ContentOffersRevise429
+  status: 429
+}
+
+export type v1ContentOffersReviseResponseSuccess = v1ContentOffersReviseResponse200 & {
+  headers: Headers
+}
+export type v1ContentOffersReviseResponseError = (
+  | v1ContentOffersReviseResponse401
+  | v1ContentOffersReviseResponse403
+  | v1ContentOffersReviseResponse404
+  | v1ContentOffersReviseResponse409
+  | v1ContentOffersReviseResponse422
+  | v1ContentOffersReviseResponse429
+) & {
+  headers: Headers
+}
+
+export type v1ContentOffersReviseResponse =
+  v1ContentOffersReviseResponseSuccess | v1ContentOffersReviseResponseError
+
+export const getV1ContentOffersReviseUrl = (offer: string) => {
+  return `/api/v1/content/offers/${offer}/revise`
+}
+
+/**
+ * @summary Answer the writer's counter with revised terms (owners and admins)
+ */
+export const v1ContentOffersRevise = async (
+  offer: string,
+  offerAnswerRequest?: OfferAnswerRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentOffersReviseResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1ContentOffersReviseResponse>(getV1ContentOffersReviseUrl(offer), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(offerAnswerRequest),
+  })
+}
+
+export type v1ContentOffersWithdrawResponse200 = {
+  data: V1ContentOffersWithdraw200
+  status: 200
+}
+
+export type v1ContentOffersWithdrawResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentOffersWithdrawResponse403 = {
+  data: V1ContentOffersWithdraw403
+  status: 403
+}
+
+export type v1ContentOffersWithdrawResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ContentOffersWithdrawResponse409 = {
+  data: V1ContentOffersWithdraw409
+  status: 409
+}
+
+export type v1ContentOffersWithdrawResponseSuccess = v1ContentOffersWithdrawResponse200 & {
+  headers: Headers
+}
+export type v1ContentOffersWithdrawResponseError = (
+  | v1ContentOffersWithdrawResponse401
+  | v1ContentOffersWithdrawResponse403
+  | v1ContentOffersWithdrawResponse404
+  | v1ContentOffersWithdrawResponse409
+) & {
+  headers: Headers
+}
+
+export type v1ContentOffersWithdrawResponse =
+  v1ContentOffersWithdrawResponseSuccess | v1ContentOffersWithdrawResponseError
+
+export const getV1ContentOffersWithdrawUrl = (offer: string) => {
+  return `/api/v1/content/offers/${offer}/withdraw`
+}
+
+/**
+ * @summary Withdraw an open or paused offer (owners and admins)
+ */
+export const v1ContentOffersWithdraw = async (
+  offer: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentOffersWithdrawResponse> => {
+  return apiFetch<v1ContentOffersWithdrawResponse>(getV1ContentOffersWithdrawUrl(offer), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1ContentCountsResponse200 = {
+  data: V1ContentCounts200
+  status: 200
+}
+
+export type v1ContentCountsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentCountsResponse403 = {
+  data: V1ContentCounts403
+  status: 403
+}
+
+export type v1ContentCountsResponseSuccess = v1ContentCountsResponse200 & {
+  headers: Headers
+}
+export type v1ContentCountsResponseError = (
+  v1ContentCountsResponse401 | v1ContentCountsResponse403
+) & {
+  headers: Headers
+}
+
+export type v1ContentCountsResponse = v1ContentCountsResponseSuccess | v1ContentCountsResponseError
+
+export const getV1ContentCountsUrl = () => {
+  return `/api/v1/content/counts`
+}
+
+/**
+ * @summary The Content badge: offers waiting for the company's answer
+ */
+export const v1ContentCounts = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentCountsResponse> => {
+  return apiFetch<v1ContentCountsResponse>(getV1ContentCountsUrl(), {
+    ...options,
+    method: 'GET',
   })
 }
 
@@ -34169,5 +35355,447 @@ export const v1MeWriterUpdate = async (
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(writerRequest),
+  })
+}
+
+export type v1MeStoriesRequestsResponse200 = {
+  data: V1MeStoriesRequests200
+  status: 200
+}
+
+export type v1MeStoriesRequestsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesRequestsResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1MeStoriesRequestsResponseSuccess = v1MeStoriesRequestsResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesRequestsResponseError = (
+  v1MeStoriesRequestsResponse401 | v1MeStoriesRequestsResponse404
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesRequestsResponse =
+  v1MeStoriesRequestsResponseSuccess | v1MeStoriesRequestsResponseError
+
+export const getV1MeStoriesRequestsUrl = (story: string) => {
+  return `/api/v1/me/stories/${story}/requests`
+}
+
+/**
+ * @summary The access requests on one of your stories: pending first
+ */
+export const v1MeStoriesRequests = async (
+  story: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesRequestsResponse> => {
+  return apiFetch<v1MeStoriesRequestsResponse>(getV1MeStoriesRequestsUrl(story), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeRequestsAnswerResponse200 = {
+  data: V1MeRequestsAnswer200
+  status: 200
+}
+
+export type v1MeRequestsAnswerResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeRequestsAnswerResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1MeRequestsAnswerResponse409 = {
+  data: V1MeRequestsAnswer409
+  status: 409
+}
+
+export type v1MeRequestsAnswerResponseSuccess = v1MeRequestsAnswerResponse200 & {
+  headers: Headers
+}
+export type v1MeRequestsAnswerResponseError = (
+  v1MeRequestsAnswerResponse401 | v1MeRequestsAnswerResponse404 | v1MeRequestsAnswerResponse409
+) & {
+  headers: Headers
+}
+
+export type v1MeRequestsAnswerResponse =
+  v1MeRequestsAnswerResponseSuccess | v1MeRequestsAnswerResponseError
+
+export const getV1MeRequestsAnswerUrl = (accessRequest: string, answer: string) => {
+  return `/api/v1/me/requests/${accessRequest}/${answer}`
+}
+
+/**
+ * @summary Grant, decline (a pending request) or revoke (a granted one)
+ */
+export const v1MeRequestsAnswer = async (
+  accessRequest: string,
+  answer: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeRequestsAnswerResponse> => {
+  return apiFetch<v1MeRequestsAnswerResponse>(getV1MeRequestsAnswerUrl(accessRequest, answer), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1MeOffersIndexResponse200 = {
+  data: V1MeOffersIndex200
+  status: 200
+}
+
+export type v1MeOffersIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeOffersIndexResponseSuccess = v1MeOffersIndexResponse200 & {
+  headers: Headers
+}
+export type v1MeOffersIndexResponseError = v1MeOffersIndexResponse401 & {
+  headers: Headers
+}
+
+export type v1MeOffersIndexResponse = v1MeOffersIndexResponseSuccess | v1MeOffersIndexResponseError
+
+export const getV1MeOffersIndexUrl = (params?: V1MeOffersIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/me/offers?${stringifiedParams}`
+    : `/api/v1/me/offers`
+}
+
+/**
+ * @summary Offers on your stories (optionally one story's): those waiting for you first, then the newest
+ */
+export const v1MeOffersIndex = async (
+  params?: V1MeOffersIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeOffersIndexResponse> => {
+  return apiFetch<v1MeOffersIndexResponse>(getV1MeOffersIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeOffersShowResponse200 = {
+  data: V1MeOffersShow200
+  status: 200
+}
+
+export type v1MeOffersShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeOffersShowResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1MeOffersShowResponseSuccess = v1MeOffersShowResponse200 & {
+  headers: Headers
+}
+export type v1MeOffersShowResponseError = (
+  v1MeOffersShowResponse401 | v1MeOffersShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1MeOffersShowResponse = v1MeOffersShowResponseSuccess | v1MeOffersShowResponseError
+
+export const getV1MeOffersShowUrl = (offer: string) => {
+  return `/api/v1/me/offers/${offer}`
+}
+
+/**
+ * @summary One offer with its thread (the offer room)
+ */
+export const v1MeOffersShow = async (
+  offer: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeOffersShowResponse> => {
+  return apiFetch<v1MeOffersShowResponse>(getV1MeOffersShowUrl(offer), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeOffersCounterResponse200 = {
+  data: V1MeOffersCounter200
+  status: 200
+}
+
+export type v1MeOffersCounterResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeOffersCounterResponse409 = {
+  data: V1MeOffersCounter409
+  status: 409
+}
+
+export type v1MeOffersCounterResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeOffersCounterResponse429 = {
+  data: V1MeOffersCounter429
+  status: 429
+}
+
+export type v1MeOffersCounterResponseSuccess = v1MeOffersCounterResponse200 & {
+  headers: Headers
+}
+export type v1MeOffersCounterResponseError = (
+  | v1MeOffersCounterResponse401
+  | v1MeOffersCounterResponse409
+  | v1MeOffersCounterResponse422
+  | v1MeOffersCounterResponse429
+) & {
+  headers: Headers
+}
+
+export type v1MeOffersCounterResponse =
+  v1MeOffersCounterResponseSuccess | v1MeOffersCounterResponseError
+
+export const getV1MeOffersCounterUrl = (offer: string) => {
+  return `/api/v1/me/offers/${offer}/counter`
+}
+
+/**
+ * @summary Counter the offer: your terms and a note (it goes back to the producer)
+ */
+export const v1MeOffersCounter = async (
+  offer: string,
+  offerAnswerRequest?: OfferAnswerRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeOffersCounterResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeOffersCounterResponse>(getV1MeOffersCounterUrl(offer), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(offerAnswerRequest),
+  })
+}
+
+export type v1MeOffersAcceptResponse200 = {
+  data: V1MeOffersAccept200
+  status: 200
+}
+
+export type v1MeOffersAcceptResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeOffersAcceptResponse409 = {
+  data: V1MeOffersAccept409
+  status: 409
+}
+
+export type v1MeOffersAcceptResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeOffersAcceptResponseSuccess = v1MeOffersAcceptResponse200 & {
+  headers: Headers
+}
+export type v1MeOffersAcceptResponseError = (
+  v1MeOffersAcceptResponse401 | v1MeOffersAcceptResponse409 | v1MeOffersAcceptResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeOffersAcceptResponse =
+  v1MeOffersAcceptResponseSuccess | v1MeOffersAcceptResponseError
+
+export const getV1MeOffersAcceptUrl = (offer: string) => {
+  return `/api/v1/me/offers/${offer}/accept`
+}
+
+/**
+ * @summary Accept the offer: the deal is recorded and the story becomes a project in the producer's slate
+ */
+export const v1MeOffersAccept = async (
+  offer: string,
+  offerAnswerRequest?: OfferAnswerRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeOffersAcceptResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeOffersAcceptResponse>(getV1MeOffersAcceptUrl(offer), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(offerAnswerRequest),
+  })
+}
+
+export type v1MeOffersDeclineResponse200 = {
+  data: V1MeOffersDecline200
+  status: 200
+}
+
+export type v1MeOffersDeclineResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeOffersDeclineResponse409 = {
+  data: V1MeOffersDecline409
+  status: 409
+}
+
+export type v1MeOffersDeclineResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeOffersDeclineResponseSuccess = v1MeOffersDeclineResponse200 & {
+  headers: Headers
+}
+export type v1MeOffersDeclineResponseError = (
+  v1MeOffersDeclineResponse401 | v1MeOffersDeclineResponse409 | v1MeOffersDeclineResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeOffersDeclineResponse =
+  v1MeOffersDeclineResponseSuccess | v1MeOffersDeclineResponseError
+
+export const getV1MeOffersDeclineUrl = (offer: string) => {
+  return `/api/v1/me/offers/${offer}/decline`
+}
+
+/**
+ * @summary Decline the offer
+ */
+export const v1MeOffersDecline = async (
+  offer: string,
+  offerAnswerRequest?: OfferAnswerRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeOffersDeclineResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeOffersDeclineResponse>(getV1MeOffersDeclineUrl(offer), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(offerAnswerRequest),
+  })
+}
+
+export type v1MeContentCountsResponse200 = {
+  data: V1MeContentCounts200
+  status: 200
+}
+
+export type v1MeContentCountsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeContentCountsResponseSuccess = v1MeContentCountsResponse200 & {
+  headers: Headers
+}
+export type v1MeContentCountsResponseError = v1MeContentCountsResponse401 & {
+  headers: Headers
+}
+
+export type v1MeContentCountsResponse =
+  v1MeContentCountsResponseSuccess | v1MeContentCountsResponseError
+
+export const getV1MeContentCountsUrl = () => {
+  return `/api/v1/me/content/counts`
+}
+
+/**
+ * @summary Your badges: offers waiting for your answer and pending access requests
+ */
+export const v1MeContentCounts = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeContentCountsResponse> => {
+  return apiFetch<v1MeContentCountsResponse>(getV1MeContentCountsUrl(), {
+    ...options,
+    method: 'GET',
   })
 }

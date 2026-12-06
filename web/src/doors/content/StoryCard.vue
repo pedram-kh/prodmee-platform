@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 
 import { PmBadge, type StatusKey } from '@/shared/design-system'
 import StageMeter from './StageMeter.vue'
@@ -9,7 +10,7 @@ import { useContentLabels } from './content'
  * P4: a story's card in My content and on Discover (prototype .st-card, N5145–5153, N4874–4884):
  * the status pill, format and genre, the title, the pen name (Discover), the logline and the
  * meter. The whole card is one link. The project card's look (DESIGN-SYSTEM §11): the card, its
- * 2px accent line on top.
+ * 2px accent line on top. Run 2: in My content, the number of companies interested (N5150).
  */
 defineProps<{
   story: {
@@ -24,8 +25,10 @@ defineProps<{
   status: StatusKey
   to: RouteLocationRaw
   penName?: string
+  interest?: number
 }>()
 const labels = useContentLabels()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -41,6 +44,9 @@ const labels = useContentLabels()
       <span v-if="penName" class="story__writer" data-test="story-pen-name">{{ penName }}</span>
       <span v-if="story.logline" class="story__logline">{{ story.logline }}</span>
       <StageMeter :stage="story.productionStage" :percent="story.stagePercent" compact />
+      <span v-if="interest !== undefined" class="story__interest" data-test="story-interest">{{
+        t('content.access.interest', { count: interest }, interest)
+      }}</span>
     </RouterLink>
   </article>
 </template>
@@ -92,6 +98,10 @@ const labels = useContentLabels()
 .story__writer {
   color: var(--text2);
   font-size: var(--fs-sm);
+}
+.story__interest {
+  color: var(--text3);
+  font-size: var(--fs-xs);
 }
 .story__logline {
   display: -webkit-box;

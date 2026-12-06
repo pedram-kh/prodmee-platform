@@ -58,6 +58,7 @@ onMounted(async () => {
         <StoryCard
           :story="s"
           :status="storyStatusKey(s)"
+          :interest="s.interest"
           :to="{ name: 'write-story', params: { storyId: s.id } }"
         />
       </li>

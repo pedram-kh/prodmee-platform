@@ -224,7 +224,9 @@
       "tasksOpen": "{count} tarea abierta | {count} tareas abiertas",
       "calendar": "Calendario",
       "content": "Contenido",
-      "myContent": "Mi contenido"
+      "myContent": "Mi contenido",
+      "offers": "Ofertas",
+      "offersWaiting": "{count} oferta espera respuesta | {count} ofertas esperan respuesta"
     },
     "doors": {
       "label": "Puertas",
@@ -411,7 +413,17 @@
       "task_commented": "{actor} comentó una tarea en {company}",
       "task_assignee_lost_access": "Una tarea que creaste en {company} está asignada a alguien que ya no tiene acceso",
       "event_invited": "{actor} te invitó a un evento en {company}",
-      "content_story_unpublished": "Prodmee ha retirado una de tus historias"
+      "content_story_unpublished": "Prodmee ha retirado una de tus historias",
+      "content_offer_received": "Has recibido una oferta por una de tus historias",
+      "content_offer_countered": "Un guionista ha respondido con una contraoferta a la oferta de {company}",
+      "content_offer_revised": "Un productor ha revisado su oferta por una de tus historias",
+      "content_offer_accepted": "Un guionista ha aceptado la oferta de {company}",
+      "content_offer_declined": "Un guionista ha rechazado la oferta de {company}",
+      "content_offer_withdrawn": "Un productor ha retirado su oferta por una de tus historias",
+      "content_offer_frozen": "Una oferta de {company} está en pausa",
+      "content_access_requested": "Una empresa ha pedido los materiales restringidos de una de tus historias",
+      "content_access_granted": "Un guionista ha dado acceso a {company} a sus materiales restringidos",
+      "content_access_declined": "Un guionista ha rechazado la solicitud de acceso de {company}"
     },
     "unreadLabel": "Notificaciones sin leer:"
   },
@@ -451,7 +463,17 @@
       "task_commented": "Alguien comenta tu tarea",
       "task_assignee_lost_access": "El responsable de tu tarea pierde el acceso",
       "event_invited": "Alguien te invita a un evento",
-      "content_story_unpublished": "Prodmee retira una de mis historias"
+      "content_story_unpublished": "Prodmee retira una de mis historias",
+      "content_offer_received": "Recibo una oferta por una de mis historias",
+      "content_offer_countered": "Un guionista responde con una contraoferta a nuestra oferta",
+      "content_offer_revised": "Un productor revisa su oferta por mi historia",
+      "content_offer_accepted": "Un guionista acepta nuestra oferta",
+      "content_offer_declined": "Un guionista rechaza nuestra oferta",
+      "content_offer_withdrawn": "Un productor retira su oferta por mi historia",
+      "content_offer_frozen": "Una de nuestras ofertas se pausa",
+      "content_access_requested": "Una empresa pide mis materiales restringidos",
+      "content_access_granted": "Un guionista nos da acceso a sus materiales",
+      "content_access_declined": "Un guionista rechaza nuestra solicitud de acceso"
     }
   },
   "activity": {
@@ -646,6 +668,20 @@
         "updated": "{actor} cambió el evento {subject}",
         "deleted": "{actor} eliminó el evento {subject}",
         "invited": "{actor} cambió los invitados de {subject}"
+      },
+      "content": {
+        "access_requested": "{actor} pidió los materiales restringidos de una historia",
+        "access_granted": "{actor} concedió acceso a los materiales restringidos de una historia",
+        "access_declined": "{actor} rechazó una solicitud de los materiales restringidos de una historia",
+        "access_revoked": "{actor} retiró el acceso a los materiales restringidos de una historia",
+        "offer_made": "{actor} hizo una oferta por una historia ({dealType})",
+        "offer_revised": "{actor} revisó una oferta por una historia",
+        "offer_withdrawn": "{actor} retiró una oferta por una historia",
+        "offer_countered": "{actor} respondió con una contraoferta a una oferta por una historia",
+        "offer_accepted": "{actor} aceptó una oferta por una historia: ahora es un proyecto",
+        "offer_declined": "{actor} rechazó una oferta por una historia",
+        "offer_frozen": "Una oferta por una historia se pausó: {offerReason}",
+        "offer_resumed": "Una oferta por una historia vuelve a estar abierta"
       }
     },
     "eventNames": {
@@ -811,6 +847,20 @@
         "document_removed": "Material quitado",
         "unpublished": "Historia retirada por Prodmee",
         "republished": "Historia publicada de nuevo por Prodmee"
+      },
+      "content": {
+        "access_requested": "Acceso solicitado",
+        "access_granted": "Acceso concedido",
+        "access_declined": "Acceso rechazado",
+        "access_revoked": "Acceso retirado",
+        "offer_made": "Oferta hecha",
+        "offer_revised": "Oferta revisada",
+        "offer_withdrawn": "Oferta retirada",
+        "offer_countered": "Contraoferta",
+        "offer_accepted": "Oferta aceptada",
+        "offer_declined": "Oferta rechazada",
+        "offer_frozen": "Oferta pausada",
+        "offer_resumed": "Oferta reabierta"
       }
     },
     "tools": {
@@ -2997,6 +3047,13 @@
       "save": "Guardar",
       "saved": "Perfil guardado.",
       "loadFailed": "No se ha podido cargar tu perfil. Inténtalo de nuevo."
+    },
+    "offers": {
+      "title": "Ofertas",
+      "emptyTitle": "Aún no hay ofertas",
+      "emptyText": "Cuando un productor haga una oferta por tu contenido, llegará aquí.",
+      "from": "De {company}",
+      "loadFailed": "No se han podido cargar tus ofertas. Inténtalo de nuevo."
     }
   },
   "content": {
@@ -3011,7 +3068,8 @@
     "visibility": {
       "public": "Público",
       "gated": "Restringido",
-      "unlocked": "Desbloqueado"
+      "unlocked": "Desbloqueado",
+      "requested": "Solicitado"
     },
     "stages": {
       "concept": "Concepto",
@@ -3124,7 +3182,7 @@
       "missing": "Falta el archivo",
       "gatedLocked": "Restringido: el guionista lo comparte si se lo pides",
       "noteWriter": "Los materiales públicos (one-pager, dossier, teaser) son el gancho que ve cualquier productor. Los restringidos siguen cerrados hasta que los compartas. Cada envío guarda un registro con fecha a tu nombre.",
-      "noteProducer": "Los materiales públicos están abiertos a cualquier productor. Los restringidos se desbloquean cuando el guionista los comparte con tu empresa.",
+      "noteProducer": "Los materiales públicos están abiertos a cualquier productor. Los restringidos se desbloquean cuando el guionista acepta tu solicitud o se activa un acuerdo.",
       "errors": {
         "type": "Este tipo de archivo no puede ser un material.",
         "size": "Este archivo es demasiado grande (50 MB un documento, 20 MB una imagen, 5 GB un vídeo).",
@@ -3166,7 +3224,235 @@
       "story_not_withdrawn": "El guionista retiró esta historia: solo él puede volver a publicarla.",
       "material_locked": "Este material está restringido: el guionista lo comparte si se lo pides.",
       "too_many_materials": "Una historia puede tener como mucho 20 materiales.",
-      "storage_full": "Tu almacenamiento está lleno (2 GB). Quita materiales para hacer sitio."
+      "storage_full": "Tu almacenamiento está lleno (2 GB). Quita materiales para hacer sitio.",
+      "access_exists": "Tu empresa ya ha pedido acceso a esta historia.",
+      "own_story": "Es tu propia historia.",
+      "offer_exists": "Tu empresa ya tiene una oferta abierta por esta historia.",
+      "story_not_available": "Esta historia está en opción con otro productor.",
+      "offer_not_open": "Esta oferta ya no está abierta.",
+      "request_not_open": "Esta solicitud ya tiene respuesta.",
+      "not_owner_or_admin": "Solo los propietarios y administradores hacen y responden ofertas."
+    },
+    "dealTypes": {
+      "option": {
+        "label": "Opción",
+        "description": "Pagas una cantidad por tener los derechos en exclusiva durante un plazo, con un precio de compra fijado."
+      },
+      "buyout": {
+        "label": "Compra",
+        "description": "Compras los derechos en un único pago."
+      },
+      "shopping": {
+        "label": "Acuerdo de shopping",
+        "description": "Lo presentas a compradores durante un plazo; solo se paga si se vende."
+      },
+      "development": {
+        "label": "Desarrollo",
+        "description": "Financias el desarrollo con el guionista dentro."
+      },
+      "writing_fee": {
+        "label": "Encargo de escritura",
+        "description": "Encargas al guionista un trabajo pagado sobre el material."
+      },
+      "profit_share": {
+        "label": "Reparto de beneficios",
+        "description": "Te asocias con el guionista con un reparto de ingresos."
+      }
+    },
+    "access": {
+      "request": "Solicitar acceso",
+      "requestNamed": "Solicitar acceso a {name}",
+      "dialogTitle": "Solicitar acceso a los materiales restringidos",
+      "dialogText": "Decide el guionista. Si lo concede, todo {company} podrá abrir los materiales restringidos de {title}.",
+      "acknowledge": "Mantendré estos materiales en confidencialidad y solo los usaré para valorar esta historia.",
+      "send": "Enviar solicitud",
+      "cancel": "Cancelar",
+      "sent": "Acceso solicitado: decide el guionista.",
+      "ownStory": "Es tu propia historia: no puedes solicitar acceso ni hacer una oferta.",
+      "statuses": {
+        "pending": "Pendiente",
+        "granted": "Concedido",
+        "declined": "Rechazado",
+        "revoked": "Retirado"
+      },
+      "title": "Solicitudes de acceso",
+      "empty": "Ninguna empresa ha pedido aún tus materiales restringidos.",
+      "requestedBy": "Lo pidió {name} · {when}",
+      "requestedAt": "Pedido el {when}",
+      "acknowledged": "Aceptó mantener los materiales en confidencialidad y usarlos solo para valorar esta historia.",
+      "grant": "Conceder",
+      "decline": "Rechazar",
+      "revoke": "Retirar el acceso",
+      "grantNamed": "Conceder acceso a {company}",
+      "declineNamed": "Rechazar la solicitud de {company}",
+      "revokeNamed": "Retirar el acceso de {company}",
+      "grantTitle": "¿Conceder acceso a {company}?",
+      "grantText": "Todo {company} podrá abrir los materiales restringidos de {title} hasta que retires el acceso.",
+      "declineTitle": "¿Rechazar la solicitud de {company}?",
+      "declineText": "{company} no verá los materiales restringidos. Puede volver a pedirlo más adelante.",
+      "revokeTitle": "¿Retirar el acceso de {company}?",
+      "revokeText": "{company} ya no podrá abrir los materiales restringidos. Un enlace ya abierto caduca en menos de un minuto.",
+      "granted": "Acceso concedido a {company}.",
+      "declined": "Solicitud de {company} rechazada.",
+      "revoked": "Acceso de {company} retirado.",
+      "loadFailed": "No se han podido cargar las solicitudes de acceso.",
+      "interest": "{count} empresa interesada | {count} empresas interesadas"
+    },
+    "deals": {
+      "tabs": {
+        "label": "Contenido",
+        "discover": "Descubrir",
+        "offers": "Mis ofertas"
+      },
+      "makeOffer": "Hacer una oferta",
+      "viewOffer": "Ver tu oferta",
+      "openDeal": "Abrir el acuerdo",
+      "membersHint": "Las ofertas las hacen los propietarios y administradores de {company}.",
+      "underOption": "Este contenido está ahora en opción con otro productor. Se reabre si la opción caduca.",
+      "mine": {
+        "emptyTitle": "Aún no hay ofertas",
+        "emptyText": "Descubre contenido y haz tu primera oferta: aquí estarán los acuerdos que abras.",
+        "writer": "Guionista: {name}",
+        "loadFailed": "No se han podido cargar tus ofertas. Inténtalo de nuevo.",
+        "toAnswer": "{count} contraoferta por responder | {count} contraofertas por responder"
+      },
+      "pills": {
+        "awaitingWriter": "Esperando al guionista",
+        "counterReceived": "Contraoferta recibida",
+        "active": "Acuerdo activo",
+        "withdrawn": "Retirada",
+        "declined": "Rechazada",
+        "paused": "En pausa",
+        "needsReply": "Espera tu respuesta",
+        "awaitingProducer": "Esperando al productor",
+        "accepted": "Aceptada"
+      },
+      "make": {
+        "title": "Hacer una oferta: {title}",
+        "description": "Una oferta en nombre de {company}.",
+        "dealType": "Tipo de acuerdo",
+        "exclusive": "Exclusiva",
+        "exclusiveYes": "Sí: el contenido queda reservado para ti",
+        "exclusiveNo": "No",
+        "months": "Plazo (meses)",
+        "monthsHint": "De 1 a 36.",
+        "message": "Mensaje al guionista",
+        "messagePlaceholder": "Por qué tú, por qué este contenido",
+        "banner": "La oferta abre una sala de acuerdo con el guionista. Si la acepta, el contenido pasa a tu slate. La firma y el pago se hacen fuera de Prodmee.",
+        "send": "Enviar oferta",
+        "cancel": "Cancelar",
+        "sent": "Oferta enviada a {name}.",
+        "monthsRange": "El plazo es de 1 a 36 meses."
+      },
+      "terms": {
+        "title": "Condiciones",
+        "label": "Condición",
+        "value": "Valor",
+        "labelNamed": "Condición {n}",
+        "valueNamed": "Valor de la condición {n}",
+        "labelPlaceholder": "p. ej. Precio de la opción",
+        "valuePlaceholder": "p. ej. 6.000 $ / 12 meses",
+        "add": "Añadir condición",
+        "remove": "Quitar la condición {n}",
+        "needOne": "Añade al menos una condición con su valor.",
+        "incomplete": "Cada condición necesita un nombre y un valor.",
+        "needTermsOrNote": "Añade una condición o un mensaje.",
+        "max": "Diez condiciones como máximo."
+      },
+      "room": {
+        "title": "Sala del acuerdo",
+        "backToOffers": "Volver a Mis ofertas",
+        "backToWriterOffers": "Volver a Ofertas",
+        "conversation": "Conversación",
+        "writer": "Guionista",
+        "company": "Empresa",
+        "dealType": "Tipo de acuerdo",
+        "window": "Plazo",
+        "months": "{count} mes | {count} meses",
+        "exclusive": "Exclusiva",
+        "notExclusive": "Sin exclusiva",
+        "exclusiveProducer": "Es una oferta en exclusiva: si el guionista la acepta, el contenido queda reservado para {company} durante {months}.",
+        "exclusiveWriter": "Es una oferta en exclusiva. Si la aceptas, tu contenido queda reservado para {company} durante {months} y las demás ofertas se pausan.",
+        "acceptBanner": "Aceptar cierra las condiciones y pone en marcha el acuerdo: el proyecto pasa al slate del productor. La firma y cualquier pago se hacen fuera de Prodmee.",
+        "acceptedProducer": "Acuerdo activo: {title} está en tu slate como proyecto.",
+        "acceptedWriter": "Aceptaste esta oferta: el acuerdo con {company} está activo.",
+        "openProject": "Abrir el proyecto",
+        "pausedProducer": {
+          "optioned": "En pausa: la historia está en opción con otro productor. Puedes retirar esta oferta.",
+          "unpublished": "En pausa: Prodmee ha retirado la historia. Puedes retirar esta oferta.",
+          "withdrawn": "En pausa: su guionista ha retirado la historia. Puedes retirar esta oferta."
+        },
+        "pausedWriter": {
+          "optioned": "En pausa: la historia está en opción con otro productor.",
+          "unpublished": "En pausa: Prodmee ha retirado la historia.",
+          "withdrawn": "En pausa: has retirado la historia."
+        },
+        "withdrawnProducer": "Retiraste esta oferta.",
+        "withdrawnWriter": "{company} retiró esta oferta.",
+        "declinedProducer": "El guionista rechazó esta oferta.",
+        "declinedWriter": "Rechazaste esta oferta.",
+        "membersRead": "Puedes leer este acuerdo. Lo responden los propietarios y administradores.",
+        "withdraw": "Retirar la oferta",
+        "withdrawTitle": "¿Retirar esta oferta?",
+        "withdrawText": "Se avisa al guionista y la oferta se cierra. Puedes hacer otra más adelante.",
+        "withdrawn": "Oferta retirada.",
+        "respond": "Responder a la contraoferta",
+        "revisedTitle": "Tu oferta revisada",
+        "useTerms": "Usar estas condiciones",
+        "message": "Mensaje",
+        "revisePlaceholder": "Responde a la contraoferta",
+        "sendRevised": "Enviar la oferta revisada",
+        "revisedSent": "Oferta revisada enviada al guionista.",
+        "cancel": "Cancelar",
+        "decline": "Rechazar",
+        "counter": "Contraoferta",
+        "accept": "Aceptar",
+        "counterTitle": "Tu contraoferta",
+        "counterPlaceholder": "¿Qué cambiarías? Por ejemplo: subir el precio de la opción, añadir una prórroga",
+        "sendCounter": "Enviar la contraoferta",
+        "counterSent": "Contraoferta enviada a {company}.",
+        "acceptTitle": "¿Aceptar esta oferta?",
+        "acceptText": "Aceptas las condiciones con {company} y empieza el acuerdo: {title} pasa a su slate.",
+        "acceptExclusive": "Es en exclusiva: tu historia queda en opción durante {months} y las demás ofertas se pausan.",
+        "accepted": "Acuerdo aceptado: {title} está ahora con {company}.",
+        "declineTitle": "¿Rechazar esta oferta?",
+        "declineText": "Se avisa a {company} y la oferta se cierra.",
+        "declineNote": "Una nota para el productor (opcional)",
+        "declined": "Oferta rechazada.",
+        "loadFailed": "No se ha podido cargar la oferta. Inténtalo de nuevo.",
+        "notFound": "No se ha encontrado esta oferta."
+      },
+      "thread": {
+        "kinds": {
+          "offer": "Oferta",
+          "counter": "Contraoferta",
+          "revised": "Oferta revisada",
+          "accept": "Aceptada",
+          "decline": "Rechazada",
+          "withdraw": "Retirada",
+          "freeze": "En pausa",
+          "resume": "Reabierta"
+        },
+        "prodmee": "Prodmee",
+        "producer": "Productor",
+        "writer": "Guionista",
+        "freezeNote": "Prodmee ha pausado esta oferta: {reason}.",
+        "resumeNote": "Prodmee ha vuelto a abrir esta oferta.",
+        "empty": "Aún no hay mensajes.",
+        "quoted": "«{note}»"
+      },
+      "frozenReasons": {
+        "optioned": "la historia está en opción con otro productor",
+        "unpublished": "Prodmee ha retirado la historia",
+        "withdrawn": "su guionista ha retirado la historia"
+      },
+      "storyOffers": {
+        "title": "Ofertas por esta historia",
+        "waiting": "Tienes {count} oferta esperando por esta historia. | Tienes {count} ofertas esperando por esta historia.",
+        "review": "Revisar en Ofertas",
+        "from": "De {company}",
+        "loadFailed": "No se han podido cargar las ofertas."
+      }
     }
   }
 }

@@ -30,6 +30,8 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1CompanySicalaConversationsIndex: vi.fn(),
   v1MeSicalaConversationsIndex: vi.fn(),
   v1TasksCounts: vi.fn(),
+  v1ContentCounts: vi.fn(),
+  v1MeContentCounts: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
@@ -88,6 +90,8 @@ async function mountShell(path = '/members') {
         children: [
           { path: '', name: 'home', component: Page },
           { path: 'members', name: 'members', component: Page },
+          { path: 'admin/:rest(.*)*', component: Page },
+          { path: 'write/:rest(.*)*', component: Page, meta: { door: 'content' } },
         ],
       },
       { path: '/login', name: 'login', component: { render: () => h('p', 'login') } },
@@ -185,15 +189,65 @@ describe('AppShell', () => {
     await expectNoA11yViolations(document.body)
   })
 
-  it('shows Admin only to a platform admin (P1-07, D2)', async () => {
+  it('shows the Admin items only to a platform admin (P1-07, D2; P4 run 2 W3)', async () => {
     companies([{ id: ACME, name: 'Acme Films', role: 'member' }])
     const { wrapper } = await mountShell()
     expect(wrapper.find('[data-test="nav-admin"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test^="nav-admin-"]').exists()).toBe(false)
     wrapper.unmount()
 
     useAuthStore().user = { ...ana, platformRole: 'admin' }
     const admin = await mountShell()
-    expect(admin.wrapper.get('[data-test="nav-admin"]').attributes('href')).toBe('/admin/companies')
+    // The six sections, under an "Admin" heading, each at its own address.
+    expect(admin.wrapper.get('[data-test="nav-admin"]').text()).toBe('Admin')
+    const items = admin.wrapper.get('[data-test="nav-admin-items"]').findAll('a')
+    expect(items.map((a) => [a.text(), a.attributes('href')])).toEqual([
+      ['Companies', '/admin/companies'],
+      ['Users', '/admin/users'],
+      ['Usage', '/admin/usage'],
+      ['Flags', '/admin/flags'],
+      ['Activity', '/admin/activity'],
+      ['Stories', '/admin/stories'],
+    ])
+    expect(admin.wrapper.get('[data-test="nav-admin-items"]').attributes('aria-labelledby')).toBe(
+      'nav-admin-heading',
+    )
+    await expectNoA11yViolations(document.body)
+  })
+
+  it("highlights an admin section's item on its detail pages, whatever link led there", async () => {
+    companies([{ id: ACME, name: 'Acme Films', role: 'member' }])
+    useAuthStore().user = { ...ana, platformRole: 'admin' }
+    const { wrapper, router } = await mountShell()
+    await router.push('/admin/companies/c1')
+    await flushPromises()
+    const current = wrapper.findAll('[data-test^="nav-admin-"][aria-current="page"]')
+    expect(current.map((a) => a.attributes('data-test'))).toEqual(['nav-admin-companies'])
+    expect(wrapper.get('[data-test="nav-admin-usage"]').classes()).not.toContain(
+      'nav__item--active',
+    )
+  })
+
+  it('the phone drawer carries the same Admin items (P4 run 2 W3)', async () => {
+    phone(true)
+    companies([{ id: ACME, name: 'Acme Films', role: 'member' }])
+    useAuthStore().user = { ...ana, platformRole: 'admin' }
+    const { wrapper } = await mountShell()
+    await wrapper.get('[data-test="menu-button"]').trigger('click')
+    await flushPromises()
+    const drawer = document.querySelector('[data-test="drawer"]')!
+    expect(
+      [...drawer.querySelectorAll('[data-test="nav-admin-items"] a')].map((a) =>
+        a.getAttribute('href'),
+      ),
+    ).toEqual([
+      '/admin/companies',
+      '/admin/users',
+      '/admin/usage',
+      '/admin/flags',
+      '/admin/activity',
+      '/admin/stories',
+    ])
   })
 
   it('hides Team from an external, and shows no company switcher without a company', async () => {
@@ -386,6 +440,59 @@ describe('AppShell', () => {
     await flushPromises()
     expect(api.v1TasksCounts).not.toHaveBeenCalled()
     expect(external.wrapper.find('[data-test="nav-tasks"]').exists()).toBe(false)
+  })
+
+  // P4 run 2: the Content badges, refreshed the same way as the Tasks one.
+  it("shows the company's offers waiting for it on Content, never for an external", async () => {
+    companies([{ id: ACME, name: 'Acme Films', role: 'owner' }])
+    vi.mocked(api.v1ContentCounts).mockResolvedValue(
+      reply(200, { data: { offers: 2, requests: 0 } }),
+    )
+    const { wrapper } = await mountShell()
+    await flushPromises()
+    const badge = wrapper.get('[data-test="nav-content-badge"]')
+    expect(badge.text()).toBe('2')
+    expect(badge.attributes('aria-label')).toBe('2 offers waiting for an answer')
+    vi.mocked(api.v1ContentCounts).mockResolvedValue(
+      reply(200, { data: { offers: 0, requests: 0 } }),
+    )
+    await useNotificationsStore().refresh()
+    await flushPromises()
+    expect(wrapper.find('[data-test="nav-content-badge"]').exists()).toBe(false)
+    // No writer persona: the writer's counts are never asked.
+    expect(api.v1MeContentCounts).not.toHaveBeenCalled()
+    wrapper.unmount()
+
+    setActivePinia(createPinia())
+    useAuthStore().user = { ...ana }
+    vi.mocked(api.v1ContentCounts).mockClear()
+    companies([{ id: ACME, name: 'Acme Films', role: 'external' }])
+    await mountShell('/')
+    await useNotificationsStore().refresh()
+    await flushPromises()
+    expect(api.v1ContentCounts).not.toHaveBeenCalled()
+  })
+
+  it("a writer's Offers item, between My content and My profile, with its badge", async () => {
+    companies([])
+    useAuthStore().user = {
+      ...ana,
+      writer: { id: 'w1', penName: 'R. Vega', status: 'active' },
+    } as never
+    vi.mocked(api.v1MeContentCounts).mockResolvedValue(
+      reply(200, { data: { offers: 1, requests: 3 } }),
+    )
+    const { wrapper } = await mountShell('/write/offers')
+    await flushPromises()
+    const items = wrapper.findAll('nav[aria-label="Main navigation"] a')
+    expect(items.map((a) => a.attributes('data-test'))).toEqual([
+      'nav-my-content',
+      'nav-offers',
+      'nav-writer-profile',
+    ])
+    expect(wrapper.get('[data-test="nav-offers"]').attributes('aria-current')).toBe('page')
+    expect(wrapper.get('[data-test="nav-my-content"]').attributes('aria-current')).toBeUndefined()
+    expect(wrapper.get('[data-test="nav-offers-badge"]').text()).toBe('1')
   })
 
   // CH-010 P3 = A: an empty time zone is filled from the browser, once; a set one is left alone.

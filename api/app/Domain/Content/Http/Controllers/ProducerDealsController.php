@@ -77,7 +77,11 @@ final class ProducerDealsController extends ContentController
         return OfferResource::collection($this->views->list($list, 'producer'));
     }
 
-    /** One of the company's offers, with its thread (the deal room). */
+    /**
+     * One of the company's offers, with its thread (the deal room).
+     *
+     * @throws NotFoundHttpException not one of the company's offers
+     */
     public function show(string $offer): OfferResource
     {
         $this->internal();

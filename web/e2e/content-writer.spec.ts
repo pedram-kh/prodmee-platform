@@ -159,7 +159,8 @@ test('content: a writer signs up, publishes a story with materials; a producer d
     await expectAccessible(page)
     await shot(page, info, 'p4-discover')
     await page.getByTestId('story-card').getByRole('link').click()
-    await expect(page).toHaveURL(/\/content\/stories\/[0-9a-f-]{36}$/)
+    // P4 run 2 W1: the story's address carries Discover's search (for "Back to Content").
+    await expect(page).toHaveURL(/\/content\/stories\/[0-9a-f-]{36}\?q=/)
     await expect(page.getByTestId('story-representation')).toContainText('Agencia Sur')
     const rows = page.getByTestId('producer-material')
     await expect(rows).toHaveCount(2)
@@ -169,7 +170,8 @@ test('content: a writer signs up, publishes a story with materials; a producer d
     const gatedRow = rows.filter({
       has: page.getByTestId('material-name').filter({ hasText: 'pilot-script' }),
     })
-    await expect(gatedRow.getByTestId('material-locked')).toBeVisible()
+    // P4 run 2: a gated material offers Request access (asking is content-deal.spec.ts).
+    await expect(gatedRow.getByTestId('material-request')).toBeVisible()
     await expect(gatedRow.getByTestId('material-open')).toHaveCount(0)
     // Opened as slate-documents.spec.ts does: a 60-second inline link, in a new tab.
     const linkAnswer = page.waitForResponse((r) =>

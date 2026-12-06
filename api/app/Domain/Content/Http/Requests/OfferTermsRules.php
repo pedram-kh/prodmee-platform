@@ -12,7 +12,7 @@ trait OfferTermsRules
     protected static function termRules(int $min): array
     {
         return [
-            'terms' => [$min > 0 ? 'required' : 'present', 'array', 'min:'.$min, 'max:10'],
+            'terms' => [$min > 0 ? 'required' : 'sometimes', 'array', 'min:'.$min, 'max:10'],
             'terms.*' => ['array:label,value'],
             'terms.*.label' => ['required', 'string', 'max:60'],
             'terms.*.value' => ['required', 'string', 'max:120'],

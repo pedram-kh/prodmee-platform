@@ -25,10 +25,14 @@ vi.mock('@/api/generated/prodmee', async (original) => {
     DocumentKind: actual.DocumentKind,
     MaterialUploadRequestContentType: actual.MaterialUploadRequestContentType,
     VideoStartRequestContentType: actual.VideoStartRequestContentType,
+    MakeOfferRequestDealType: actual.MakeOfferRequestDealType,
     v1ContentStoriesIndex: vi.fn(),
     v1ContentStoriesShow: vi.fn(),
     v1ContentStoriesDocumentsLink: vi.fn(),
     v1MeCompanies: vi.fn(),
+    v1ContentStoriesRequests: vi.fn(),
+    v1ContentStoriesOffers: vi.fn(),
+    v1ContentOffersIndex: vi.fn(),
   }
 })
 
@@ -72,13 +76,20 @@ async function mountAt(component: object, path: string) {
     routes: [
       { path: '/content', name: 'content', component: DiscoverPage },
       { path: '/content/stories/:storyId', name: 'content-story', component: ProducerStoryPage },
+      {
+        path: '/content/offers/:offerId',
+        name: 'content-offer',
+        component: { render: () => null },
+      },
     ],
   })
   await router.push(path)
   const wrapper = mountUi(component, { global: { plugins: [createAppI18n('en'), router] } })
   await flushPromises()
+  lastRouter = router
   return wrapper
 }
+let lastRouter: ReturnType<typeof createRouter>
 
 beforeEach(() => {
   vi.useRealTimers()
@@ -197,6 +208,12 @@ describe("a story's page (producer)", () => {
         pages: null,
       },
     ],
+    access: null,
+    offerId: null,
+    offerStatus: null,
+    ownStory: false,
+    canRequest: false,
+    canOffer: false,
   }
 
   it('an unlocked material opens through a fresh link; a gated one shows its lock', async () => {
@@ -231,5 +248,94 @@ describe("a story's page (producer)", () => {
     )
     const wrapper = await mountAt(ProducerStoryPage, '/content/stories/s1')
     expect(wrapper.find('[data-test="story-missing"]').exists()).toBe(true)
+  })
+})
+
+describe('W1 and W2 (Pedram’s run 1 walk): the address keeps the filters; Clear and N shown', () => {
+  it('opens with the search and filters in the address, and the card carries them', async () => {
+    as('member')
+    vi.mocked(api.v1ContentStoriesIndex).mockResolvedValue(page([card()]))
+    const wrapper = await mountAt(DiscoverPage, '/content?q=front&format=series&genre=drama')
+    expect(api.v1ContentStoriesIndex).toHaveBeenLastCalledWith({
+      q: 'front',
+      format: 'series',
+      genre: 'drama',
+    })
+    expect((wrapper.get('[data-test="discover-search"]').element as HTMLInputElement).value).toBe(
+      'front',
+    )
+    expect(wrapper.get('[data-test="story-card"] a').attributes('href')).toBe(
+      '/content/stories/s1?q=front&format=series&genre=drama',
+    )
+  })
+
+  it('a filter set here goes into the address', async () => {
+    as('member')
+    vi.mocked(api.v1ContentStoriesIndex).mockResolvedValue(page([card()]))
+    await mountAt(DiscoverPage, '/content')
+    expect(lastRouter.currentRoute.value.fullPath).toBe('/content')
+    const wrapper = document.body
+    ;(wrapper.querySelector('[data-test="discover-stage"]') as HTMLSelectElement).value = 'pilot'
+    wrapper
+      .querySelector('[data-test="discover-stage"]')!
+      .dispatchEvent(new Event('change', { bubbles: true }))
+    await flushPromises()
+    expect(lastRouter.currentRoute.value.query).toEqual({ stage: 'pilot' })
+  })
+
+  it('Clear resets the search and every filter; "N shown" counts the cards', async () => {
+    as('owner')
+    vi.mocked(api.v1ContentStoriesIndex).mockResolvedValue(
+      page([card(), card({ id: 's2', title: 'Marea' })]),
+    )
+    const wrapper = await mountAt(
+      DiscoverPage,
+      '/content?q=x&format=film&genre=thriller&status=optioned&stage=pilot&language=es',
+    )
+    expect(wrapper.get('[data-test="discover-filters-shown"]').text()).toBe('2 shown')
+    vi.mocked(api.v1ContentStoriesIndex).mockResolvedValue(page([card()]))
+    await wrapper.get('[data-test="discover-filters-clear"]').trigger('click')
+    await flushPromises()
+    expect(api.v1ContentStoriesIndex).toHaveBeenLastCalledWith({})
+    for (const key of ['format', 'genre', 'status', 'stage', 'language'])
+      expect(
+        (wrapper.get(`[data-test="discover-${key}"]`).element as HTMLSelectElement).value,
+        key,
+      ).toBe('')
+    expect((wrapper.get('[data-test="discover-search"]').element as HTMLInputElement).value).toBe(
+      '',
+    )
+    expect(lastRouter.currentRoute.value.fullPath).toBe('/content')
+    expect(wrapper.get('[data-test="discover-filters-shown"]').text()).toBe('1 shown')
+    await expectNoA11yViolations(document.body)
+  })
+
+  it("the story page's Back to Content returns to Discover with the same search and filters", async () => {
+    as('member')
+    vi.mocked(api.v1ContentStoriesShow).mockResolvedValue(
+      reply(200, {
+        data: {
+          ...card(),
+          concept: null,
+          whyNow: null,
+          references: null,
+          representation: null,
+          materials: [],
+          access: null,
+          offerId: null,
+          offerStatus: null,
+          ownStory: false,
+          canRequest: true,
+          canOffer: false,
+        },
+      }),
+    )
+    const wrapper = await mountAt(
+      ProducerStoryPage,
+      '/content/stories/s1?q=front&genre=drama&tab=offers&other=1',
+    )
+    const back = wrapper.get('[data-test="story-back"]')
+    expect(back.text()).toBe('Back to Content')
+    expect(back.attributes('href')).toBe('/content?q=front&genre=drama')
   })
 })

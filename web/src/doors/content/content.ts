@@ -44,6 +44,23 @@ export const PUBLISHED = ['available', 'negotiating', 'optioned']
 
 export { writerOf, type WriterSummary } from './writer'
 
+/**
+ * P4 run 2 W1: Discover keeps its search and filters in the address, and a story's page carries
+ * them back ("Back to Content"). Only these keys, and only when set.
+ */
+export const DISCOVER_KEYS = ['q', 'format', 'genre', 'status', 'stage', 'language'] as const
+export type DiscoverKey = (typeof DISCOVER_KEYS)[number]
+export function discoverQuery(
+  query: Record<string, unknown>,
+): Partial<Record<DiscoverKey, string>> {
+  const out: Partial<Record<DiscoverKey, string>> = {}
+  for (const key of DISCOVER_KEYS) {
+    const value = query[key]
+    if (typeof value === 'string' && value !== '') out[key] = value
+  }
+  return out
+}
+
 /** A story's status pill: Prodmee's own withdrawal reads "Withdrawn by Prodmee". */
 export function storyStatusKey(story: { status: string; withdrawnByProdmee?: boolean }): StatusKey {
   if (story.status === 'withdrawn' && story.withdrawnByProdmee) return 'story.withdrawnByProdmee'

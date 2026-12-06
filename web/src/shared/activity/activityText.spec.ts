@@ -104,8 +104,8 @@ describe('activityText: a task row (CH-010)', () => {
 })
 
 describe('content events (P4)', () => {
-  it('each of the twelve has an EN and ES name', () => {
-    expect(CONTENT_EVENTS).toHaveLength(12)
+  it('each of the eighteen has an EN and ES name (run 1: twelve; run 2: the writer’s six answers)', () => {
+    expect(CONTENT_EVENTS).toHaveLength(18)
     for (const code of CONTENT_EVENTS) {
       for (const tree of [en, es] as Tree[]) {
         expect(typeof at(tree, `activity.eventNames.${code}`), code).toBe('string')
@@ -115,5 +115,61 @@ describe('content events (P4)', () => {
     expect(i18n.global.t('activity.eventNames.story.unpublished')).not.toBe(
       'activity.eventNames.story.unpublished',
     )
+  })
+})
+
+describe('deal events (P4 run 2)', () => {
+  const row = (event: string, properties: Record<string, unknown>, actor = true) =>
+    ({
+      id: 'a1',
+      event,
+      createdAt: '2026-12-07T10:00:00Z',
+      actor: actor ? { id: 'u1', name: 'Olga' } : null,
+      subject: { type: 'offer', id: 'o1', label: null },
+      person: null,
+      properties,
+    }) as never
+  const en = createAppI18n('en').global.t as (k: string, v?: Record<string, unknown>) => string
+  const es = createAppI18n('es').global.t as (k: string, v?: Record<string, unknown>) => string
+
+  it('each of the twelve reads as a plain sentence in both languages', () => {
+    const codes = COMPANY_EVENTS.filter((c) => c.startsWith('content.'))
+    expect(codes).toHaveLength(12)
+    for (const code of codes) {
+      for (const t of [en, es]) {
+        const text = activityText(row(code, { story: 's1', offer: 'o1' }), t)
+        expect(text, code).not.toContain('activity.events')
+        expect(text, code).not.toMatch(/[{}]/)
+      }
+    }
+  })
+
+  it("names an offer's deal type and why Prodmee paused one", () => {
+    expect(
+      activityText(
+        row('content.offer_made', {
+          story: 's1',
+          offer: 'o1',
+          deal_type: 'option',
+          exclusive: true,
+        }),
+        en,
+      ),
+    ).toBe('Olga made an offer on a story (Option)')
+    expect(
+      activityText(
+        row('content.offer_made', { story: 's1', offer: 'o1', deal_type: 'writing_fee' }),
+        es,
+      ),
+    ).toBe('Olga hizo una oferta por una historia (Encargo de escritura)')
+    expect(
+      activityText(
+        row('content.offer_frozen', { story: 's1', offer: 'o1', reason: 'optioned' }, false),
+        en,
+      ),
+    ).toBe('An offer on a story was paused: the story is under option elsewhere')
+    expect(
+      activityText(row('content.offer_accepted', { story: 's1', offer: 'o1', project: 'p1' }), en),
+    ).toBe('Olga accepted an offer on a story: it is now a project')
   })
 })

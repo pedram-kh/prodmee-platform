@@ -15,6 +15,8 @@ import SicalaLauncher from '@/shared/sicala/SicalaLauncher.vue'
 import SicalaPanel from '@/shared/sicala/SicalaPanel.vue'
 import { useSicalaStore } from '@/shared/sicala/sicalaStore'
 import { useTaskCountsStore } from '@/doors/tasks/taskCountsStore'
+import { useContentCountsStore } from '@/doors/content/contentCountsStore'
+import { writerOf } from '@/doors/content/writer'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { browserTimeZone } from '@/shared/profile/timeZone'
 import SidebarContent from './SidebarContent.vue'
@@ -36,6 +38,7 @@ const profile = useProfileStore()
 const notifications = useNotificationsStore()
 const sicala = useSicalaStore()
 const taskCounts = useTaskCountsStore()
+const contentCounts = useContentCountsStore()
 // CH-010 P3 = A: the person's time zone is filled from the browser the first time it is empty (once
 // per load; a failure leaves it empty, and UTC is used, as My profile says).
 const auth = useAuthStore()
@@ -54,6 +57,13 @@ watch(
 // CH-010 K6: the Tasks badge refreshes on the notifications poll (no timer of its own), for the
 // company's own owners, admins and members only (externals have no tasks, T7).
 const tasksShown = () => company.active !== null && company.active.role !== 'external'
+// P4 run 2: the Content badges, refreshed the same way: the company's (its own people only, as the
+// item) and the writer's (anyone with the persona).
+const writerShown = () => writerOf(auth.user) !== null
+function refreshContent(): void {
+  if (tasksShown()) void contentCounts.refreshCompany()
+  if (writerShown()) void contentCounts.refreshWriter()
+}
 let stopTaskPoll: (() => void) | null = null
 const isPhone = useIsPhone()
 // P4: the company's Sícala stays in the Slate door; the writer's own Sícala is run 3 (P12).
@@ -78,6 +88,14 @@ watch(
     void sicala.loadStatus()
     taskCounts.reset()
     if (tasksShown()) void taskCounts.refresh()
+    contentCounts.reset()
+    if (tasksShown()) void contentCounts.refreshCompany()
+  },
+)
+watch(
+  () => writerShown(),
+  (shown) => {
+    if (shown) void contentCounts.refreshWriter()
   },
 )
 
@@ -90,6 +108,7 @@ onMounted(() => {
   notifications.start()
   stopTaskPoll = notifications.onPoll(() => {
     if (tasksShown()) void taskCounts.refresh()
+    refreshContent()
   })
 })
 

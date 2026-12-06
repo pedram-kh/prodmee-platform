@@ -68,7 +68,7 @@ describe('admin stories', () => {
     const wrapper = await mountPage()
     expect(api.v1AdminStoriesIndex).toHaveBeenCalledWith({})
     expect(wrapper.get('[data-test="admin-story-s1"]').text()).toContain('R. Vega')
-    expect(wrapper.find('[data-test="admin-tab-stories"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="admin-open"]').exists()).toBe(true)
     await expectNoA11yViolations(document.body)
 
     await wrapper.get('[data-test="admin-stories-status"]').setValue('withdrawn')

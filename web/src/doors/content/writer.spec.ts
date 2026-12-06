@@ -31,6 +31,7 @@ vi.mock('@/api/generated/prodmee', async (original) => {
     DocumentKind: actual.DocumentKind,
     MaterialUploadRequestContentType: actual.MaterialUploadRequestContentType,
     VideoStartRequestContentType: actual.VideoStartRequestContentType,
+    MakeOfferRequestDealType: actual.MakeOfferRequestDealType,
     v1MeStoriesIndex: vi.fn(),
     v1MeStoriesShow: vi.fn(),
     v1MeStoriesStore: vi.fn(),
@@ -49,6 +50,9 @@ vi.mock('@/api/generated/prodmee', async (original) => {
     v1MeStoriesVideosParts: vi.fn(),
     v1MeStoriesVideosComplete: vi.fn(),
     v1MeCompanies: vi.fn(),
+    // P4 run 2: the story page's access requests and offers.
+    v1MeStoriesRequests: vi.fn(),
+    v1MeOffersIndex: vi.fn(),
   }
 })
 
@@ -75,6 +79,7 @@ function story(over: Partial<StoryResource> = {}): StoryResource {
     withdrawnByProdmee: false,
     withdrawReason: null,
     editable: true,
+    interest: 0,
     createdAt: '2026-12-06T10:00:00Z',
     updatedAt: '2026-12-06T10:00:00Z',
     ...over,
@@ -135,6 +140,8 @@ beforeEach(() => {
   confirmState.pending = null
   toastState.toasts = []
   vi.mocked(api.v1MeStoriesDocumentsIndex).mockResolvedValue(reply(200, { data: [] }))
+  vi.mocked(api.v1MeStoriesRequests).mockResolvedValue(reply(200, { data: [] }))
+  vi.mocked(api.v1MeOffersIndex).mockResolvedValue(reply(200, { data: [] }))
 })
 
 describe('the writer persona and the story status', () => {
