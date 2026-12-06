@@ -7,7 +7,7 @@ import { useCompanyStore } from '@/shared/company/companyStore'
 import DoorSwitcher from './DoorSwitcher.vue'
 import NavMenu from './NavMenu.vue'
 import UserMenu from './UserMenu.vue'
-import { useDoors } from './useDoors'
+import { useCurrentDoor, useDoors } from './useDoors'
 
 // Sidebar contents (prototype lines 27-74): logo, company, user, nav, doors, footer.
 // The head (P1-07, P14 = A; prototype 1534-1538): with a company, its logo (or its name); with
@@ -16,12 +16,18 @@ import { useDoors } from './useDoors'
 const { t } = useI18n()
 const company = useCompanyStore()
 const doors = useDoors()
+// P4: in the Content door (the writer's) the head is Prodmee's own logo: no company cobrand, no
+// company switcher, no "Powered by" (prototype renderWriterSidebar, N5082–5104).
+const door = useCurrentDoor()
+const cobrand = () => door.value === 'slate' && company.active !== null
+// The door you are in always counts (Become a writer is in the Content door before the persona).
+const shown = () => [...new Set([...doors.value, door.value])]
 </script>
 
 <template>
   <div class="sb">
-    <div class="sb__head" :class="{ 'sb__head--co': company.active }">
-      <div v-if="company.active" class="sb__cobrand" data-test="sidebar-cobrand">
+    <div class="sb__head" :class="{ 'sb__head--co': cobrand() }">
+      <div v-if="cobrand() && company.active" class="sb__cobrand" data-test="sidebar-cobrand">
         <img
           v-if="company.active.logo"
           :src="company.active.logo.sm"
@@ -32,13 +38,13 @@ const doors = useDoors()
       </div>
       <img v-else :src="logo" :alt="t('shell.logo')" class="sb__logo" />
     </div>
-    <CompanySwitcher v-if="company.companies.length > 0" />
+    <CompanySwitcher v-if="door === 'slate' && company.companies.length > 0" />
     <UserMenu />
     <NavMenu />
     <span class="sb__fill" />
-    <DoorSwitcher :doors="doors" current="slate" />
+    <DoorSwitcher :doors="shown()" :current="door" />
     <footer class="sb__bottom">
-      <span v-if="company.active" class="sb__powered mono" data-test="powered-by"
+      <span v-if="cobrand()" class="sb__powered mono" data-test="powered-by"
         >{{ t('shell.poweredBy') }} <img :src="logo" :alt="t('shell.logo')" class="sb__pwr-mark"
       /></span>
       <RouterLink to="/status" class="sb__status mono">{{ t('shell.footer.status') }}</RouterLink>

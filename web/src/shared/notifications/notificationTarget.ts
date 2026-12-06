@@ -45,7 +45,8 @@ export function leadsSomewhere(n: NotificationResource): boolean {
     GREENLIGHT_PROJECT_TYPES.includes(n.type) ||
     n.type === 'greenlight_committee_added' ||
     TASK_TYPES.includes(n.type) ||
-    n.type === 'event_invited'
+    n.type === 'event_invited' ||
+    n.type === 'content_story_unpublished'
   )
 }
 
@@ -89,6 +90,12 @@ async function greenlightTarget(n: NotificationResource): Promise<string> {
  * in leads to the notifications page.
  */
 export async function notificationTarget(n: NotificationResource): Promise<string | null> {
+  // P4 (P10 = A): Prodmee unpublished one of your stories: its page in the Content door, which
+  // shows the reason (no company: the writer's routes ignore X-Company).
+  if (n.type === 'content_story_unpublished') {
+    const storyId = n.data['story']
+    return typeof storyId === 'string' ? `/write/stories/${storyId}` : '/write'
+  }
   // CH-008 (P3 = A): put in a group already on projects: that company's board, filtered by the group
   // (a company they are no longer in leads to the notifications page).
   if (n.type === 'added_to_group') {

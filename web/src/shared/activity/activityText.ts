@@ -126,6 +126,26 @@ export const COMPANY_EVENTS = [
   'event.invited',
 ] as const
 
+/**
+ * P4 (content, run 1): the events of a writer's own account log (sign-up, the persona, stories and
+ * their materials) and a platform admin's unpublish and republish (also on the platform). Each has
+ * a name in `activity.eventNames` (EN and ES).
+ */
+export const CONTENT_EVENTS = [
+  'auth.signed_up',
+  'writer.created',
+  'writer.updated',
+  'story.created',
+  'story.updated',
+  'story.published',
+  'story.withdrawn',
+  'story.document_added',
+  'story.document_changed',
+  'story.document_removed',
+  'story.unpublished',
+  'story.republished',
+] as const
+
 /** The sentence for an activity row, in the current language; names were resolved by the API. */
 export function activityText(e: ActivityEntryResource, t: T): string {
   const p = e.properties as Record<string, unknown>

@@ -21,11 +21,14 @@ const busy = ref(false)
 const codeInput = ref<InstanceType<typeof PmInput> | null>(null)
 // CH-005 (R4g): staging accepts a fixed code in place of the emailed one; the page says so.
 const staging = ref(false)
+// P4: "New writer? Create an account" only while sign-up is open (`signup.open`).
+const signupOpen = ref(false)
 
 onMounted(async () => {
   try {
     const response = await v1AuthOptions()
     staging.value = response.status === 200 && response.data.data.fixedCode
+    signupOpen.value = response.status === 200 && response.data.data.signup === true
   } catch {
     staging.value = false
   }
@@ -143,6 +146,9 @@ function changeEmail(): void {
     <PmNotice v-if="error" tone="error" data-test="error">
       {{ t(`auth.login.errors.${error}`) }}
     </PmNotice>
+    <p v-if="signupOpen" class="login__signup">
+      <RouterLink to="/signup" data-test="signup-link">{{ t('auth.login.signupLink') }}</RouterLink>
+    </p>
   </CenteredPage>
 </template>
 
@@ -156,6 +162,10 @@ function changeEmail(): void {
 }
 .login__code {
   letter-spacing: var(--ls-wide);
+}
+.login__signup {
+  margin: 0;
+  text-align: center;
 }
 .login__links {
   display: flex;

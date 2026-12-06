@@ -20,6 +20,8 @@ const ana = {
   locale: 'en' as const,
   platformRole: 'none' as const,
   timeZone: null,
+  // P4: no writer persona (the API sends null; the generated client types the field as a string).
+  writer: null,
 }
 const acme = { id: '0192f0c8-0000-7000-8000-00000000000a', name: 'Acme', role: 'owner' }
 

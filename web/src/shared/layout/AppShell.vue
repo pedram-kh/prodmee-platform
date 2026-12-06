@@ -19,6 +19,7 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import { browserTimeZone } from '@/shared/profile/timeZone'
 import SidebarContent from './SidebarContent.vue'
 import { useIsPhone } from './useIsPhone'
+import { useCurrentDoor } from './useDoors'
 
 /*
  * The app shell (P1-03, D5; prototype body 1304-1311): a 248px sidebar and the main column, whose
@@ -55,6 +56,8 @@ watch(
 const tasksShown = () => company.active !== null && company.active.role !== 'external'
 let stopTaskPoll: (() => void) | null = null
 const isPhone = useIsPhone()
+// P4: the company's Sícala stays in the Slate door; the writer's own Sícala is run 3 (P12).
+const door = useCurrentDoor()
 const drawerOpen = ref(false)
 const main = ref<HTMLElement | null>(null)
 
@@ -157,14 +160,14 @@ function skipToContent(): void {
         id="content"
         ref="main"
         class="shell__content"
-        :class="{ 'shell__content--orb': sicala.available }"
+        :class="{ 'shell__content--orb': sicala.available && door === 'slate' }"
         tabindex="-1"
       >
         <RouterView />
       </main>
     </div>
     <!-- Sícala (P1-06, D11): only where it is on. -->
-    <template v-if="sicala.available">
+    <template v-if="sicala.available && door === 'slate'">
       <SicalaLauncher />
       <SicalaPanel />
     </template>

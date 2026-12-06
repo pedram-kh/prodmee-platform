@@ -4,7 +4,7 @@ import { V1CompanyActivityEvent } from '@/api/generated/prodmee'
 import en from '@/i18n/en.json'
 import es from '@/i18n/es.json'
 import { createAppI18n } from '@/i18n'
-import { activityText, COMPANY_EVENTS } from './activityText'
+import { activityText, COMPANY_EVENTS, CONTENT_EVENTS } from './activityText'
 
 type Tree = Record<string, unknown>
 const at = (tree: Tree, path: string): unknown =>
@@ -99,6 +99,21 @@ describe('activityText: a task row (CH-010)', () => {
     )
     expect(activityText(row, es as never)).toBe(
       'Olga movió la tarea Send the deck de Por hacer a En curso',
+    )
+  })
+})
+
+describe('content events (P4)', () => {
+  it('each of the twelve has an EN and ES name', () => {
+    expect(CONTENT_EVENTS).toHaveLength(12)
+    for (const code of CONTENT_EVENTS) {
+      for (const tree of [en, es] as Tree[]) {
+        expect(typeof at(tree, `activity.eventNames.${code}`), code).toBe('string')
+      }
+    }
+    const i18n = createAppI18n('es')
+    expect(i18n.global.t('activity.eventNames.story.unpublished')).not.toBe(
+      'activity.eventNames.story.unpublished',
     )
   })
 })

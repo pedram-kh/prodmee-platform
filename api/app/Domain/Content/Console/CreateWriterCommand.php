@@ -41,7 +41,7 @@ final class CreateWriterCommand extends Command
 
             return self::FAILURE;
         }
-        if ($writers->summary($account->id) !== null) {
+        if (Writers::summary($account->id) !== null) {
             $this->error('That account is already a writer. Nothing was changed.');
 
             return self::FAILURE;

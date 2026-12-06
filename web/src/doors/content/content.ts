@@ -1,0 +1,94 @@
+import { useI18n } from 'vue-i18n'
+
+import {
+  DocumentKind,
+  MaterialUploadRequestContentType,
+  ProductionStage,
+  StoryRequestFormat,
+  StoryRequestGenre,
+  StoryRequestLanguage,
+  VideoStartRequestContentType,
+} from '@/api/generated/prodmee'
+import type { StatusKey } from '@/shared/design-system'
+import { displayName } from '@/shared/profile/displayNames'
+
+/*
+ * P4 (content, run 1): what the writer's and the producer's screens share. Formats and genres are
+ * the Slate's fixed lists (P3 = A) with the Slate's own labels; the seven production stages and
+ * their percentages are the prototype's (PROD_STAGES, N4691–4697).
+ */
+export const FORMATS = Object.values(StoryRequestFormat)
+export const GENRES = Object.values(StoryRequestGenre).filter((g): g is NonNullable<typeof g> =>
+  Boolean(g),
+)
+export const STAGES = Object.values(ProductionStage)
+export type Stage = (typeof STAGES)[number]
+export const STAGE_PERCENT: Record<Stage, number> = {
+  concept: 12,
+  script: 26,
+  packaged: 44,
+  proof: 58,
+  pilot: 72,
+  partial: 85,
+  completed: 100,
+}
+export const KINDS = Object.values(DocumentKind)
+export const LANGUAGE_CODES: readonly string[] = Object.values(StoryRequestLanguage)
+/** The file types a material may be: the Slate's document types and video (MP4, MOV). */
+export const MATERIAL_TYPES: readonly string[] = [
+  ...Object.values(MaterialUploadRequestContentType),
+  ...Object.values(VideoStartRequestContentType),
+]
+/** Published statuses: on Discover, and what a writer may withdraw. */
+export const PUBLISHED = ['available', 'negotiating', 'optioned']
+
+export { writerOf, type WriterSummary } from './writer'
+
+/** A story's status pill: Prodmee's own withdrawal reads "Withdrawn by Prodmee". */
+export function storyStatusKey(story: { status: string; withdrawnByProdmee?: boolean }): StatusKey {
+  if (story.status === 'withdrawn' && story.withdrawnByProdmee) return 'story.withdrawnByProdmee'
+  return `story.${story.status}` as StatusKey
+}
+
+/** Labels for a story's codes in the current language. */
+export function useContentLabels() {
+  const { t, locale } = useI18n()
+  const format = (code: string | null | undefined) => (code ? t(`slate.format.${code}`) : '')
+  const genre = (code: string | null | undefined) => (code ? t(`slate.genre.${code}`) : '')
+  const language = (code: string | null | undefined) =>
+    code ? displayName('language', code, locale.value) : ''
+  return {
+    format,
+    genre,
+    language,
+    stage: (code: string) => t(`content.stages.${code}`),
+    kind: (code: string) => t(`content.kinds.${code}`),
+    /** "Series · Drama · Spanish": the parts a story has. */
+    line: (story: { format: string; genre: string | null; language?: string | null }) =>
+      [format(story.format), genre(story.genre), language(story.language)]
+        .filter(Boolean)
+        .join(' · '),
+  }
+}
+
+/** A file size as MB or KB in the current language. */
+export function fileSize(bytes: number | string | null | undefined, locale: string): string {
+  const n = Number(bytes)
+  if (bytes === null || bytes === undefined || !Number.isFinite(n)) return ''
+  const mb = n / (1024 * 1024)
+  return mb >= 1
+    ? `${mb.toLocaleString(locale, { maximumFractionDigits: 1 })} MB`
+    : `${Math.max(1, Math.round(n / 1024)).toLocaleString(locale)} KB`
+}
+
+/** Opens a short-lived link in a new tab, or downloads it. */
+export function openLink(url: string, download: boolean): void {
+  if (download) {
+    const a = document.createElement('a')
+    a.href = url
+    a.rel = 'noopener'
+    a.click()
+  } else {
+    window.open(url, '_blank', 'noopener')
+  }
+}

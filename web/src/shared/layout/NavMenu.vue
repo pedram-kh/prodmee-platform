@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
+  BookOpen,
   Handshake,
+  LayoutGrid,
   History,
   House,
   KanbanSquare,
@@ -20,7 +22,7 @@ import { PmIcon } from '@/shared/design-system'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { useTaskCountsStore } from '@/doors/tasks/taskCountsStore'
-import { useDoors } from './useDoors'
+import { useCurrentDoor, useDoors } from './useDoors'
 
 /*
  * Main navigation: only features that exist (D5). Team is for owners, admins and members of the
@@ -48,6 +50,17 @@ const inSlate = computed(() =>
     (base) => route.path === base || route.path.startsWith(`${base}/`),
   ),
 )
+// P4: Content (Discover and a story's page) after Sales, for the company's own owners, admins and
+// members (never an external: the item is hidden and the API refuses, Clearance Q5).
+const inContent = computed(() => route.path === '/content' || route.path.startsWith('/content/'))
+// P4: the Content door (the writer's) has its own nav: My content (its stories, the editor) and
+// My profile (prototype renderWriterSidebar, N5082–5104; Offers, Feed and Messages come later).
+const door = useCurrentDoor()
+const inMyContent = computed(
+  () =>
+    route.path === '/write' ||
+    (route.path.startsWith('/write/') && route.path !== '/write/profile'),
+)
 // The platform admin console (P1-07, D2): only for platform admins; the API is 404 for others.
 const auth = useAuthStore()
 const showAdmin = computed(() => auth.user?.platformRole === 'admin')
@@ -58,7 +71,37 @@ const showSettings = computed(
 </script>
 
 <template>
-  <nav class="nav" :aria-label="t('shell.nav.label')">
+  <nav v-if="door === 'content'" class="nav" :aria-label="t('shell.nav.label')">
+    <p class="nav__section" aria-hidden="true">{{ t('shell.nav.section') }}</p>
+    <ul class="nav__list">
+      <li>
+        <RouterLink
+          to="/write"
+          class="nav__item"
+          :class="{ 'nav__item--active': inMyContent }"
+          active-class=""
+          exact-active-class=""
+          :aria-current="inMyContent ? 'page' : undefined"
+          data-test="nav-my-content"
+        >
+          <PmIcon :icon="LayoutGrid" size="sm" />
+          <span>{{ t('shell.nav.myContent') }}</span>
+        </RouterLink>
+      </li>
+      <li>
+        <RouterLink
+          to="/write/profile"
+          class="nav__item"
+          active-class="nav__item--active"
+          data-test="nav-writer-profile"
+        >
+          <PmIcon :icon="UserRound" size="sm" />
+          <span>{{ t('shell.nav.myProfile') }}</span>
+        </RouterLink>
+      </li>
+    </ul>
+  </nav>
+  <nav v-else class="nav" :aria-label="t('shell.nav.label')">
     <p class="nav__section" aria-hidden="true">{{ t('shell.nav.section') }}</p>
     <ul class="nav__list">
       <li>
@@ -124,6 +167,20 @@ const showSettings = computed(
         >
           <PmIcon :icon="Handshake" size="sm" />
           <span>{{ t('shell.nav.sales') }}</span>
+        </RouterLink>
+      </li>
+      <li v-if="showBoard">
+        <RouterLink
+          to="/content"
+          class="nav__item"
+          :class="{ 'nav__item--active': inContent }"
+          active-class=""
+          exact-active-class=""
+          :aria-current="inContent ? 'page' : undefined"
+          data-test="nav-content"
+        >
+          <PmIcon :icon="BookOpen" size="sm" />
+          <span>{{ t('shell.nav.content') }}</span>
         </RouterLink>
       </li>
       <li v-if="showTeam">

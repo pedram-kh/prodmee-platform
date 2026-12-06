@@ -161,13 +161,6 @@ export interface AppDomainSlateHttpRequestsVideoCompleteRequest {
   parts: AppDomainSlateHttpRequestsVideoCompleteRequestPartsItem[]
 }
 
-export interface AppDomainSlateHttpResourcesLinkResource {
-  id: string
-  /** @nullable */
-  label: string | null
-  url: string
-}
-
 /**
  * An approver of Initial review or Gut-check (P3).
  */
@@ -1526,9 +1519,10 @@ export interface LinkRequest {
 }
 
 export interface LinkResource {
+  id: string
+  /** @nullable */
+  label: string | null
   url: string
-  expiresAt: string
-  video: boolean
 }
 
 export interface LoginRequest {
@@ -2303,7 +2297,7 @@ export interface ProjectDetailResource {
   /** @nullable */
   createdBy: ProjectDetailResourceCreatedBy
   checklist: ProjectDetailResourceChecklist
-  links: AppDomainSlateHttpResourcesLinkResource[]
+  links: LinkResource[]
   commentCount: number
   createdAt: string
   updatedAt: string
@@ -3166,13 +3160,13 @@ export type StoryDetailResourceMaterialsItem = {
   name: string
   kind: string
   visibility: string
-  unlocked: string
+  unlocked: boolean
   /** @nullable */
   type: string | null
   /** @nullable */
-  sizeBytes: string | null
+  sizeBytes: number | null
   /** @nullable */
-  pages: string | null
+  pages: number | null
 }
 
 export interface StoryDetailResource {
@@ -3219,6 +3213,12 @@ export interface StoryDocumentResource {
   pages: string | null
   /** @nullable */
   fileName: string | null
+}
+
+export interface StoryLinkResource {
+  url: string
+  expiresAt: string
+  video: boolean
 }
 
 export type StoryRequestFormat = (typeof StoryRequestFormat)[keyof typeof StoryRequestFormat]
@@ -4687,6 +4687,23 @@ export const UserResourcePlatformRole = {
   admin: 'admin',
 } as const
 
+export type UserResourceWriterStatus =
+  (typeof UserResourceWriterStatus)[keyof typeof UserResourceWriterStatus]
+
+export const UserResourceWriterStatus = {
+  active: 'active',
+  paused: 'paused',
+} as const
+
+/**
+ * @nullable
+ */
+export type UserResourceWriter = {
+  id: string
+  penName: string
+  status: UserResourceWriterStatus
+} | null
+
 export interface UserResource {
   id: string
   email: string
@@ -4696,7 +4713,8 @@ export interface UserResource {
   /** @nullable */
   timeZone: string | null
   platformRole: UserResourcePlatformRole
-  writer: string
+  /** @nullable */
+  writer: UserResourceWriter
 }
 
 export type VideoCompleteRequestPartsItem = {
@@ -8249,7 +8267,7 @@ export type V1ContentStoriesDocumentsLinkParams = {
 }
 
 export type V1ContentStoriesDocumentsLink200 = {
-  data: LinkResource
+  data: StoryLinkResource
 }
 
 /**
@@ -10067,7 +10085,7 @@ export type V1MeStoriesDocumentsLinkParams = {
 }
 
 export type V1MeStoriesDocumentsLink200 = {
-  data: LinkResource
+  data: StoryLinkResource
 }
 
 export type V1MeStoriesIndex200 = {
@@ -13367,7 +13385,7 @@ export const V1ProjectsMediaLinksIndexCollection = {
 } as const
 
 export type V1ProjectsMediaLinksIndex200 = {
-  data: AppDomainSlateHttpResourcesLinkResource[]
+  data: LinkResource[]
 }
 
 /**
@@ -13392,7 +13410,7 @@ export type V1ProjectsMediaLinksIndex403 = {
 }
 
 export type V1ProjectsMediaLinksStore200 = {
-  data: AppDomainSlateHttpResourcesLinkResource[]
+  data: LinkResource[]
 }
 
 /**
@@ -13438,7 +13456,7 @@ export type V1ProjectsMediaLinksStore409 = {
 }
 
 export type V1ProjectsMediaLinksDestroy200 = {
-  data: AppDomainSlateHttpResourcesLinkResource[]
+  data: LinkResource[]
 }
 
 /**

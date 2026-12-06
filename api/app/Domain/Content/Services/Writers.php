@@ -45,7 +45,7 @@ final class Writers
     }
 
     /** @return array{id: string, penName: string, status: string}|null */
-    public function summary(string $userId): ?array
+    public static function summary(string $userId): ?array
     {
         $writer = WriterProfile::query()->where('user_id', $userId)->first();
 

@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @property-read LinkView $resource
  */
-final class LinkResource extends JsonResource
+final class StoryLinkResource extends JsonResource
 {
     /** @return array{url: string, expiresAt: string, video: bool} */
     public function toArray(Request $request): array

@@ -33,6 +33,8 @@ const tabs = computed(() => [
   { to: '/admin/usage', label: t('admin.nav.usage'), test: 'admin-tab-usage' },
   { to: '/admin/flags', label: t('admin.nav.flags'), test: 'admin-tab-flags' },
   { to: '/admin/activity', label: t('admin.nav.activity'), test: 'admin-tab-activity' },
+  // P4 (P10 = A): stories, for moderation.
+  { to: '/admin/stories', label: t('admin.nav.stories'), test: 'admin-tab-stories' },
 ])
 /**
  * The tab of the section the page belongs to, whatever link led there (walk F6): a company's page

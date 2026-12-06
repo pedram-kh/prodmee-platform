@@ -41,6 +41,8 @@ const ana = {
   locale: 'en' as const,
   platformRole: 'none' as const,
   timeZone: null,
+  // P4: no writer persona (the API sends null; the generated client types the field as a string).
+  writer: null,
 }
 
 function reply<T>(status: number, data: unknown): T {
@@ -162,6 +164,8 @@ describe('AppShell', () => {
       'Tasks',
       'Calendar',
       'Sales',
+      // P4: Content after Sales (owners, admins and members; never an external, below).
+      'Content',
       'Team',
       'Activity',
       'Sícala',

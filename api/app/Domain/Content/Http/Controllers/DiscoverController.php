@@ -4,11 +4,11 @@ namespace App\Domain\Content\Http\Controllers;
 
 use App\Domain\Content\Exceptions\MaterialLocked;
 use App\Domain\Content\Http\Requests\DiscoverRequest;
-use App\Domain\Content\Http\Resources\LinkResource;
 use App\Domain\Content\Http\Resources\LinkView;
 use App\Domain\Content\Http\Resources\StoryCardResource;
 use App\Domain\Content\Http\Resources\StoryDetailResource;
 use App\Domain\Content\Http\Resources\StoryDetailView;
+use App\Domain\Content\Http\Resources\StoryLinkResource;
 use App\Domain\Content\Services\Discover;
 use App\Domain\Content\Services\StoryMaterials;
 use App\Support\Api\Attributes\ApiErrors;
@@ -52,12 +52,12 @@ final class DiscoverController extends ContentController
 
     /** A link to a material you may open: 60 seconds (a video's playback 15 minutes). A gated one: 403. */
     #[ApiErrors(MaterialLocked::class)]
-    public function link(Request $request, string $story, string $document): LinkResource
+    public function link(Request $request, string $story, string $document): StoryLinkResource
     {
         $this->internal();
         $found = $this->discover->find($story) ?? throw new NotFoundHttpException;
 
-        return new LinkResource(LinkView::of($this->materials->link($found, $document, $this->current->require(), $request->boolean('download'))));
+        return new StoryLinkResource(LinkView::of($this->materials->link($found, $document, $this->current->require(), $request->boolean('download'))));
     }
 
     private function internal(): void

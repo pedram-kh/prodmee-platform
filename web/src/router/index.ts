@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw, type Router } from
 
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
+import { writerOf } from '@/doors/content/writer'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -16,6 +17,11 @@ declare module 'vue-router' {
      * width (CH-001 Pedram's look W1, DESIGN-SYSTEM.md §5).
      */
     form?: boolean
+    /**
+     * P4: the door the page belongs to (architecture §7). `content` for every /write… page (the
+     * writer's door: Prodmee's logo, the writer's nav); every other page is the Slate's.
+     */
+    door?: 'slate' | 'content'
   }
 }
 
@@ -175,6 +181,55 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             component: () => import('@/shared/sicala/SicalaSettingsPage.vue'),
             meta: { form: true },
           },
+          // P4 (content, run 1): the writer's door. Become a writer (no persona yet), My content,
+          // a story's editor and page, and the writer's profile.
+          {
+            path: 'write',
+            name: 'write',
+            component: () => import('@/doors/content/MyContentPage.vue'),
+            meta: { door: 'content' },
+          },
+          {
+            path: 'write/start',
+            name: 'write-start',
+            component: () => import('@/doors/content/BecomeWriterPage.vue'),
+            meta: { door: 'content', form: true },
+          },
+          {
+            path: 'write/new',
+            name: 'write-new',
+            component: () => import('@/doors/content/StoryEditorPage.vue'),
+            meta: { door: 'content', form: true },
+          },
+          {
+            path: 'write/stories/:storyId',
+            name: 'write-story',
+            component: () => import('@/doors/content/WriterStoryPage.vue'),
+            meta: { door: 'content' },
+          },
+          {
+            path: 'write/stories/:storyId/edit',
+            name: 'write-story-edit',
+            component: () => import('@/doors/content/StoryEditorPage.vue'),
+            meta: { door: 'content', form: true },
+          },
+          {
+            path: 'write/profile',
+            name: 'write-profile',
+            component: () => import('@/doors/content/WriterProfilePage.vue'),
+            meta: { door: 'content', form: true },
+          },
+          // P4: the producer's Content (Discover and a story's page), in the Slate door.
+          {
+            path: 'content',
+            name: 'content',
+            component: () => import('@/doors/content/DiscoverPage.vue'),
+          },
+          {
+            path: 'content/stories/:storyId',
+            name: 'content-story',
+            component: () => import('@/doors/content/ProducerStoryPage.vue'),
+          },
           // The platform admin console (P1-07, D2): the API answers 404 for anyone else.
           { path: 'admin', redirect: '/admin/companies' },
           {
@@ -212,12 +267,25 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             name: 'admin-activity',
             component: () => import('@/shared/admin/AdminActivityPage.vue'),
           },
+          // P4 (P10 = A): stories, for moderation.
+          {
+            path: 'admin/stories',
+            name: 'admin-stories',
+            component: () => import('@/shared/admin/AdminStoriesPage.vue'),
+          },
         ],
       },
       {
         path: '/login',
         name: 'login',
         component: () => import('@/shared/auth/LoginPage.vue'),
+        meta: { public: true, guestOnly: true },
+      },
+      {
+        // P4 (P1 = A): a writer creates an account, while `signup.open` is on.
+        path: '/signup',
+        name: 'signup',
+        component: () => import('@/shared/auth/SignupPage.vue'),
         meta: { public: true, guestOnly: true },
       },
       {
@@ -278,6 +346,14 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
     if (signedIn && !to.meta.public) {
       const company = useCompanyStore()
       if (!company.loaded) await company.load()
+      // P4: the writer's door. A writer with no company starts there; the /write pages need the
+      // persona (except Become a writer, which a writer no longer needs).
+      const user = auth.user
+      const writer = writerOf(user)
+      const writing = to.path === '/write' || to.path.startsWith('/write/')
+      if (to.name === 'home' && writer && company.companies.length === 0) return { name: 'write' }
+      if (user && writing && !writer && to.name !== 'write-start') return { name: 'write-start' }
+      if (writer && to.name === 'write-start') return { name: 'write' }
     }
     return true
   })

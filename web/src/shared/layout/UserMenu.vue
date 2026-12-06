@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Bell, ChevronRight, KeyRound, Languages, LogOut, ShieldCheck } from '@lucide/vue'
+import { Bell, ChevronRight, KeyRound, Languages, LogOut, PenLine, ShieldCheck } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -9,6 +9,8 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { useProfileStore } from '@/shared/profile/profileStore'
 import { SUPPORTED_LOCALES, type AppLocale } from '@/i18n'
+import { writerOf } from '@/doors/content/writer'
+import { useCurrentDoor } from './useDoors'
 
 /*
  * The user row (prototype .sb-user-row, lines 39-41) opens the account menu: email, language,
@@ -21,6 +23,15 @@ const profile = useProfileStore()
 const router = useRouter()
 
 const name = computed(() => auth.user?.name ?? '')
+// P4: in the Content door the row says "Writer" (prototype N5090), not the company role.
+const door = useCurrentDoor()
+const role = computed(() =>
+  door.value === 'content'
+    ? t('shell.doors.writerRole')
+    : company.active
+      ? t(`roles.${company.active.role}`)
+      : '',
+)
 const items = computed<MenuItem[]>(() => [
   ...SUPPORTED_LOCALES.map((code, i) => ({
     key: `locale:${code}`,
@@ -38,6 +49,10 @@ const items = computed<MenuItem[]>(() => [
   { key: 'signins', label: t('userMenu.signIns'), icon: KeyRound },
   // P1-07 (D6): your devices and your companies.
   { key: 'security', label: t('userMenu.security'), icon: ShieldCheck },
+  // P4 (P1 = A): a person without the writer persona can add it.
+  ...(writerOf(auth.user)
+    ? []
+    : [{ key: 'writer', label: t('userMenu.becomeWriter'), icon: PenLine }]),
   { key: 'signout', label: t('userMenu.signOut'), icon: LogOut, separatorBefore: true },
 ])
 
@@ -60,6 +75,10 @@ async function onSelect(key: string): Promise<void> {
     await router.push({ name: 'security' })
     return
   }
+  if (key === 'writer') {
+    await router.push({ name: 'write-start' })
+    return
+  }
   if (key === 'signout') {
     await auth.logout()
     company.reset()
@@ -78,9 +97,7 @@ async function onSelect(key: string): Promise<void> {
         <PmAvatar :name="name" :src="profile.photo?.sm" size="sm" />
         <span class="user__text">
           <span class="user__name">{{ name }}</span>
-          <span v-if="company.active" class="user__role">{{
-            t(`roles.${company.active.role}`)
-          }}</span>
+          <span v-if="role" class="user__role">{{ role }}</span>
         </span>
         <PmIcon :icon="ChevronRight" size="sm" class="user__chevron" />
       </button>

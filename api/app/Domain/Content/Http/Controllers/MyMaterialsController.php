@@ -11,9 +11,9 @@ use App\Domain\Content\Http\Requests\MaterialUploadRequest;
 use App\Domain\Content\Http\Requests\VideoCompleteRequest;
 use App\Domain\Content\Http\Requests\VideoPartUrlsRequest;
 use App\Domain\Content\Http\Requests\VideoStartRequest;
-use App\Domain\Content\Http\Resources\LinkResource;
 use App\Domain\Content\Http\Resources\LinkView;
 use App\Domain\Content\Http\Resources\StoryDocumentResource;
+use App\Domain\Content\Http\Resources\StoryLinkResource;
 use App\Domain\Content\Http\Resources\StoryVideoPartsResource;
 use App\Domain\Content\Http\Resources\StoryVideoPartsView;
 use App\Domain\Content\Http\Resources\StoryVideoTicketResource;
@@ -141,7 +141,7 @@ final class MyMaterialsController extends ContentController
     }
 
     /** A link to open (or download) your own material: 60 seconds; a video's playback 15 minutes. */
-    public function link(Request $request, string $story, string $document): LinkResource
+    public function link(Request $request, string $story, string $document): StoryLinkResource
     {
         $found = self::ownStory($request, $story);
         $d = $this->document($found->id, $document);
@@ -150,7 +150,7 @@ final class MyMaterialsController extends ContentController
             throw new NotFoundHttpException;
         }
 
-        return new LinkResource(LinkView::of(StoryMaterials::linkFor($this->files, $file, $request->boolean('download'))));
+        return new StoryLinkResource(LinkView::of(StoryMaterials::linkFor($this->files, $file, $request->boolean('download'))));
     }
 
     private function document(string $storyId, string $id): StoryDocument

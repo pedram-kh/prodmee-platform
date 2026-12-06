@@ -146,3 +146,19 @@ describe('event invitation target', () => {
     expect(useCompanyStore().activeId).toBe(BETA)
   })
 })
+
+describe('content_story_unpublished (P4)', () => {
+  it("leads to the writer's story page, whatever the active company", async () => {
+    const n = {
+      ...note('content_story_unpublished', { story: 's1', title: 'La frontera' }),
+      company: null,
+    }
+    expect(leadsSomewhere(n as never)).toBe(true)
+    expect(await notificationTarget(n as never)).toBe('/write/stories/s1')
+    expect(useCompanyStore().activeId).toBe(BETA)
+  })
+
+  it('without a story id: My content', async () => {
+    expect(await notificationTarget(note('content_story_unpublished', {}))).toBe('/write')
+  })
+})

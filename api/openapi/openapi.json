@@ -8173,14 +8173,14 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "`LinkResource`",
+                        "description": "`StoryLinkResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/LinkResource"
+                                            "$ref": "#/components/schemas/StoryLinkResource"
                                         }
                                     },
                                     "required": [
@@ -13239,14 +13239,14 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "`LinkResource`",
+                        "description": "`StoryLinkResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/LinkResource"
+                                            "$ref": "#/components/schemas/StoryLinkResource"
                                         }
                                     },
                                     "required": [
@@ -22681,7 +22681,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Array of `App.Domain.Slate.Http.Resources.LinkResource`",
+                        "description": "Array of `LinkResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -22690,7 +22690,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/components/schemas/App.Domain.Slate.Http.Resources.LinkResource"
+                                                "$ref": "#/components/schemas/LinkResource"
                                             }
                                         }
                                     },
@@ -22782,7 +22782,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Array of `App.Domain.Slate.Http.Resources.LinkResource`",
+                        "description": "Array of `LinkResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -22791,7 +22791,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/components/schemas/App.Domain.Slate.Http.Resources.LinkResource"
+                                                "$ref": "#/components/schemas/LinkResource"
                                             }
                                         }
                                     },
@@ -22918,7 +22918,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Array of `App.Domain.Slate.Http.Resources.LinkResource`",
+                        "description": "Array of `LinkResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -22927,7 +22927,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/components/schemas/App.Domain.Slate.Http.Resources.LinkResource"
+                                                "$ref": "#/components/schemas/LinkResource"
                                             }
                                         }
                                     },
@@ -32879,29 +32879,6 @@
                 ],
                 "title": "App.Domain.Slate.Http.Requests.VideoCompleteRequest"
             },
-            "App.Domain.Slate.Http.Resources.LinkResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "label": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "url": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "id",
-                    "label",
-                    "url"
-                ],
-                "title": "App.Domain.Slate.Http.Resources.LinkResource"
-            },
             "ApproverRequest": {
                 "type": "object",
                 "description": "An approver of Initial review or Gut-check (P3).",
@@ -35324,20 +35301,23 @@
             "LinkResource": {
                 "type": "object",
                 "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "url": {
                         "type": "string"
-                    },
-                    "expiresAt": {
-                        "type": "string"
-                    },
-                    "video": {
-                        "type": "boolean"
                     }
                 },
                 "required": [
-                    "url",
-                    "expiresAt",
-                    "video"
+                    "id",
+                    "label",
+                    "url"
                 ],
                 "title": "LinkResource"
             },
@@ -36847,7 +36827,7 @@
                     "links": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/App.Domain.Slate.Http.Resources.LinkResource"
+                            "$ref": "#/components/schemas/LinkResource"
                         }
                     },
                     "commentCount": {
@@ -38610,7 +38590,7 @@
                                     "type": "string"
                                 },
                                 "unlocked": {
-                                    "type": "string"
+                                    "type": "boolean"
                                 },
                                 "type": {
                                     "type": [
@@ -38620,13 +38600,13 @@
                                 },
                                 "sizeBytes": {
                                     "type": [
-                                        "string",
+                                        "integer",
                                         "null"
                                     ]
                                 },
                                 "pages": {
                                     "type": [
-                                        "string",
+                                        "integer",
                                         "null"
                                     ]
                                 }
@@ -38741,6 +38721,26 @@
                     "fileName"
                 ],
                 "title": "StoryDocumentResource"
+            },
+            "StoryLinkResource": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "expiresAt": {
+                        "type": "string"
+                    },
+                    "video": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "url",
+                    "expiresAt",
+                    "video"
+                ],
+                "title": "StoryLinkResource"
             },
             "StoryRequest": {
                 "type": "object",
@@ -40868,7 +40868,30 @@
                         ]
                     },
                     "writer": {
-                        "type": "string"
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "penName": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "active",
+                                    "paused"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "penName",
+                            "status"
+                        ]
                     }
                 },
                 "required": [

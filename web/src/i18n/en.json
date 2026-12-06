@@ -48,6 +48,27 @@
         "invalidCode": "That code didn't work. Check it or request a new one.",
         "rateLimited": "Too many attempts. Please wait a few minutes.",
         "invalidEmail": "Enter a valid email address.",
+        "generic": "Something went wrong. Please try again.",
+        "invalidFields": "Check the fields and try again.",
+        "closed": "Sign-up is closed right now."
+      },
+      "signupLink": "New writer? Create an account"
+    },
+    "signup": {
+      "title": "Create a writer account",
+      "intro": "Submit your stories to producers on Prodmee and decide which materials they see. We'll email you a code to confirm your address.",
+      "closed": "Sign-up is closed right now. If you already have an account, sign in.",
+      "signIn": "Sign in",
+      "haveAccount": "Already have an account? Sign in",
+      "codeHint": "If {email} can be used, we've sent it a code. It expires in 10 minutes.",
+      "name": "Your name",
+      "create": "Create my account",
+      "errors": {
+        "invalidCode": "That code didn't work. Check it or request a new one.",
+        "rateLimited": "Too many attempts. Please wait a few minutes.",
+        "invalidEmail": "Enter a valid email address.",
+        "invalidFields": "Check your name and pen name and try again.",
+        "closed": "Sign-up is closed right now.",
         "generic": "Something went wrong. Please try again."
       }
     }
@@ -201,14 +222,17 @@
       "slate": "Slate",
       "tasks": "Tasks",
       "tasksOpen": "{count} open task | {count} open tasks",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "content": "Content",
+      "myContent": "My content"
     },
     "doors": {
       "label": "Doors",
       "switchTo": "Switch to {door}",
       "slate": "Slate",
       "content": "Content",
-      "crew": "Crew"
+      "crew": "Crew",
+      "writerRole": "Writer"
     },
     "footer": {
       "status": "System status"
@@ -222,7 +246,8 @@
     "signOut": "Sign out",
     "notificationSettings": "Notification settings",
     "signIns": "Sign-in history",
-    "security": "Security"
+    "security": "Security",
+    "becomeWriter": "Become a writer"
   },
   "login": {
     "tagline": "One platform · three doors"
@@ -385,7 +410,8 @@
       "task_due_tomorrow": "A task of yours in {company} is due tomorrow",
       "task_commented": "{actor} commented on a task in {company}",
       "task_assignee_lost_access": "A task you created in {company} is assigned to someone who no longer has access",
-      "event_invited": "{actor} invited you to an event in {company}"
+      "event_invited": "{actor} invited you to an event in {company}",
+      "content_story_unpublished": "Prodmee unpublished one of your stories"
     },
     "unreadLabel": "Notifications, unread:"
   },
@@ -424,7 +450,8 @@
       "task_due_tomorrow": "A task of yours is due tomorrow",
       "task_commented": "Someone comments on your task",
       "task_assignee_lost_access": "The assignee of your task loses access",
-      "event_invited": "Someone invites you to an event"
+      "event_invited": "Someone invites you to an event",
+      "content_story_unpublished": "Prodmee unpublishes one of my stories"
     }
   },
   "activity": {
@@ -766,6 +793,24 @@
         "updated": "Event changed",
         "deleted": "Event deleted",
         "invited": "Event invitees changed"
+      },
+      "auth": {
+        "signed_up": "Signed up"
+      },
+      "writer": {
+        "created": "Became a writer",
+        "updated": "Writer profile changed"
+      },
+      "story": {
+        "created": "Story created",
+        "updated": "Story changed",
+        "published": "Story published",
+        "withdrawn": "Story withdrawn",
+        "document_added": "Material added",
+        "document_changed": "Material changed",
+        "document_removed": "Material removed",
+        "unpublished": "Story unpublished by Prodmee",
+        "republished": "Story republished by Prodmee"
       }
     },
     "tools": {
@@ -1159,7 +1204,8 @@
       "users": "Users",
       "usage": "Usage",
       "flags": "Flags",
-      "activity": "Activity"
+      "activity": "Activity",
+      "stories": "Stories"
     },
     "companies": {
       "title": "Companies",
@@ -1284,9 +1330,34 @@
       "second_factor": {
         "enrolment_opened": "{actor} opened second-factor setup for {subject}",
         "reset": "{actor} reset the second factor of {subject}"
+      },
+      "story": {
+        "unpublished": "{actor} unpublished {subject}",
+        "republished": "{actor} republished {subject}"
       }
     },
-    "shownAs": "{account} (shown as {shown})"
+    "shownAs": "{account} (shown as {shown})",
+    "stories": {
+      "title": "Stories",
+      "search": "Title or pen name",
+      "anyStatus": "Any status",
+      "storyTitle": "Story",
+      "writer": "Writer",
+      "published": "Published",
+      "actions": "Actions",
+      "empty": "No stories match.",
+      "unpublish": "Unpublish",
+      "unpublishTitle": "Unpublish {title}?",
+      "unpublishText": "The story leaves Discover and its writer is told, with your reason. Open offers pause.",
+      "reasonLabel": "Reason",
+      "reasonHint": "3 to 500 characters. The writer sees it.",
+      "reason": "Reason: {reason}",
+      "unpublished": "{title} is unpublished.",
+      "republish": "Republish",
+      "republishTitle": "Publish this story again?",
+      "republishText": "{title} returns to Discover as it was before you unpublished it.",
+      "republished": "{title} is published again."
+    }
   },
   "secondFactor": {
     "code": "Code from your authenticator app",
@@ -2899,5 +2970,203 @@
     "expand": "Expand",
     "collapseNamed": "Collapse {name}",
     "expandNamed": "Expand {name}"
+  },
+  "writer": {
+    "fields": {
+      "penName": "Pen name",
+      "penNameHint": "The name producers see on your stories.",
+      "representation": "Representation (optional)",
+      "representationHint": "Your agent or manager, if you have one."
+    },
+    "start": {
+      "title": "Become a writer",
+      "intro": "Add the writer door to your account: submit your content (stories, docs, realities, formats), control which materials are public or gated, and answer producers' offers.",
+      "submit": "Become a writer"
+    },
+    "myContent": {
+      "title": "My content",
+      "submit": "Submit content",
+      "emptyTitle": "No content yet",
+      "emptyText": "Submit your first piece of content to start getting discovered.",
+      "loadFailed": "Your content could not be loaded. Try again."
+    },
+    "profile": {
+      "title": "My profile",
+      "pause": "Pause my stories",
+      "pauseHint": "While paused, your stories are hidden from Discover: producers can't find or open them until you switch this off.",
+      "save": "Save",
+      "saved": "Profile saved.",
+      "loadFailed": "Your profile could not be loaded. Try again."
+    }
+  },
+  "content": {
+    "status": {
+      "draft": "Draft",
+      "available": "Available",
+      "negotiating": "In negotiation",
+      "optioned": "Optioned",
+      "withdrawn": "Withdrawn",
+      "withdrawnByProdmee": "Withdrawn by Prodmee"
+    },
+    "visibility": {
+      "public": "Public",
+      "gated": "Gated",
+      "unlocked": "Unlocked"
+    },
+    "stages": {
+      "concept": "Concept",
+      "script": "Script ready",
+      "packaged": "Packaged",
+      "proof": "Proof of concept",
+      "pilot": "Pilot shot",
+      "partial": "Partially shot",
+      "completed": "Completed"
+    },
+    "meter": "{stage} · {percent}% complete",
+    "kinds": {
+      "one_pager": "One-pager",
+      "deck": "Pitch deck",
+      "bible": "Series bible",
+      "script": "Script",
+      "treatment": "Treatment",
+      "sample": "Sample",
+      "video": "Video",
+      "other": "Other"
+    },
+    "fields": {
+      "title": "Title",
+      "format": "Format",
+      "genre": "Genre",
+      "language": "Language",
+      "logline": "Logline",
+      "tagline": "Tagline (optional)",
+      "concept": "Concept",
+      "whyNow": "Why now",
+      "references": "References",
+      "productionStage": "Production status"
+    },
+    "placeholders": {
+      "title": "Your content title",
+      "logline": "One or two sentences that sell the whole project",
+      "tagline": "A punchy line for the top of the one-pager",
+      "concept": "A short paragraph: who, what, the engine of the project",
+      "whyNow": "Why this, why now",
+      "references": "For example: Ozark, Fleabag"
+    },
+    "editor": {
+      "newTitle": "Submit content",
+      "editTitle": "Edit {title}",
+      "theContent": "The content",
+      "intro": "Publishing lists your content to producers on the Slate door. They see your public materials; gated ones stay locked until you allow them. You keep a timestamped record of everything you submit.",
+      "loglineHint": "Needed to publish.",
+      "saveDraft": "Save draft",
+      "saveChanges": "Save changes",
+      "publish": "Publish content",
+      "cancel": "Cancel",
+      "saved": "Draft saved.",
+      "savedChanges": "Changes saved.",
+      "published": "{title} is published. Producers can now discover it in the Slate.",
+      "needsTitleLogline": "A story needs a title and a logline before it can be published.",
+      "publishLimit": "You have published 20 times today. Try again tomorrow.",
+      "materialsAfterSave": "Save the draft first, then add its materials.",
+      "backToStory": "Back to the story"
+    },
+    "story": {
+      "title": "Story",
+      "productionStatus": "Production status",
+      "writer": "Writer",
+      "representedBy": "Represented by {representation}",
+      "edit": "Edit",
+      "publish": "Publish",
+      "withdraw": "Withdraw",
+      "withdrawTitle": "Withdraw this story?",
+      "withdrawText": "{title} leaves Discover: producers can no longer find or open it. You can publish it again later.",
+      "withdrawn": "{title} is withdrawn.",
+      "byProdmeeTitle": "Prodmee unpublished this story.",
+      "byProdmeeReason": "Reason: {reason}.",
+      "byProdmeeNoEdit": "It can't be edited or published again. Contact Prodmee if you think this is a mistake.",
+      "notFound": "This story was not found.",
+      "notFoundProducer": "It may have been withdrawn by its writer.",
+      "loadFailed": "The story could not be loaded. Try again.",
+      "backToMine": "Back to My content",
+      "backToDiscover": "Back to Content"
+    },
+    "materials": {
+      "title": "Materials",
+      "writerTitle": "Materials · you control visibility",
+      "upload": "Add material",
+      "uploading": "Uploading… {percent}%",
+      "checking": "Checking the file…",
+      "uploaded": "{name} added.",
+      "empty": "No materials yet. Add a one-pager, a deck, a script or a video.",
+      "noneProducer": "The writer has not added materials yet.",
+      "loadFailed": "The materials could not be loaded.",
+      "name": "Material name",
+      "kindOf": "Kind of {name}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "open": "Open",
+      "openNamed": "Open {name}",
+      "downloadNamed": "Download {name}",
+      "renameNamed": "Rename {name}",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "removeTitle": "Remove this material?",
+      "removeConfirm": "{name} will be removed from the story.",
+      "removed": "{name} removed.",
+      "nowPublic": "{name} is now public.",
+      "nowGated": "{name} is now gated.",
+      "openFailed": "This material could not be opened.",
+      "processing": "Checking",
+      "rejected": "Refused",
+      "missing": "File missing",
+      "gatedLocked": "Gated: the writer shares it on request",
+      "noteWriter": "Public items (one-pager, deck, teaser) are the hook every producer can see. Gated items stay locked until you share them. Every submission keeps a timestamped record in your name.",
+      "noteProducer": "Public materials are open to every producer. Gated materials unlock when the writer shares them with your company.",
+      "errors": {
+        "type": "This kind of file can't be a material.",
+        "size": "This file is too large (50 MB for a document, 20 MB for an image, 5 GB for a video).",
+        "limit": "A story can have at most 20 materials.",
+        "storageFull": "Your storage is full (2 GB). Remove materials to make room.",
+        "notEditable": "This story can no longer be edited.",
+        "rejected": "The file was refused.",
+        "failed": "The upload did not go through. Try again.",
+        "timeout": "The file is taking long to check. Refresh the page in a minute.",
+        "rateLimited": "Too many uploads in the last hour. Try again later.",
+        "notVideo": "This file is not an MP4 or MOV video."
+      }
+    },
+    "discover": {
+      "title": "Content",
+      "search": "Search",
+      "searchPlaceholder": "Search title, logline, format…",
+      "status": "Status",
+      "allFormats": "All formats",
+      "allGenres": "All genres",
+      "anyStatus": "Any status",
+      "anyStage": "Any stage",
+      "anyLanguage": "Any language",
+      "loadMore": "Load more",
+      "clear": "Clear the filters",
+      "emptyTitle": "No content yet",
+      "emptyText": "When writers publish their stories, they appear here.",
+      "noResultsTitle": "No content matches",
+      "noResultsText": "Try widening the filters or clearing the search.",
+      "loadFailed": "Content could not be loaded. Try again.",
+      "refused": "Content is for your company's owners, admins and members."
+    },
+    "errors": {
+      "not_a_writer": "You need the writer persona for this. Become a writer first.",
+      "writer_exists": "You are already a writer.",
+      "story_not_editable": "This story can no longer be edited.",
+      "story_not_publishable": "A story needs a title and a logline before it can be published.",
+      "story_not_published": "This story is not published.",
+      "story_not_withdrawn": "The writer withdrew this story themself: only they can publish it again.",
+      "material_locked": "This material is gated: the writer shares it on request.",
+      "too_many_materials": "A story can have at most 20 materials.",
+      "storage_full": "Your storage is full (2 GB). Remove materials to make room."
+    }
   }
 }

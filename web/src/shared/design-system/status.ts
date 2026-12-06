@@ -100,6 +100,23 @@ export const STATUS = {
     ok: e('success', 'health.status.ok'),
     failing: e('danger', 'health.status.failing'),
   },
+  // P4: a story's status (the writer's and the producer's pills) and a material's state.
+  story: {
+    draft: e('neutral', 'content.status.draft'),
+    available: e('success', 'content.status.available'),
+    negotiating: e('warning', 'content.status.negotiating'),
+    optioned: e('info', 'content.status.optioned'),
+    withdrawn: e('neutral', 'content.status.withdrawn'),
+    withdrawnByProdmee: e('danger', 'content.status.withdrawnByProdmee'),
+  },
+  material: {
+    public: e('success', 'content.visibility.public'),
+    gated: e('warning', 'content.visibility.gated'),
+    unlocked: e('success', 'content.visibility.unlocked'),
+    processing: e('neutral', 'content.materials.processing'),
+    rejected: e('danger', 'content.materials.rejected'),
+    missing: e('danger', 'content.materials.missing'),
+  },
   // P3: the greenlight pipeline. `passed` is always shown as "Not approved" (Pedram, 2026-11-27).
   greenlight: {
     open: e('info', 'greenlight.statuses.open'),

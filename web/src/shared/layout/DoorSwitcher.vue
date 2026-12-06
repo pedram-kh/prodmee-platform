@@ -2,8 +2,10 @@
 import { ArrowLeftRight } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
+import { useRouter } from 'vue-router'
+
 import { PmIcon } from '@/shared/design-system'
-import type { Door } from './useDoors'
+import { DOOR_HOME, type Door } from './useDoors'
 
 /*
  * Door switch (prototype .sb-doorswitch, line 896). Shows only doors the user has, and nothing
@@ -11,6 +13,11 @@ import type { Door } from './useDoors'
  */
 const props = defineProps<{ doors: Door[]; current: Door }>()
 const { t } = useI18n()
+// P4: a door opens its home (Content: My content; Slate: Home).
+const router = useRouter()
+function go(door: Door): void {
+  void router.push(DOOR_HOME[door])
+}
 </script>
 
 <template>
@@ -25,6 +32,8 @@ const { t } = useI18n()
       :key="door"
       type="button"
       class="doors__item"
+      :data-test="`door-${door}`"
+      @click="go(door)"
     >
       <PmIcon :icon="ArrowLeftRight" size="sm" />
       {{ t('shell.doors.switchTo', { door: t(`shell.doors.${door}`) }) }}

@@ -32,7 +32,7 @@ final class UserResource extends JsonResource
             'locale' => $user->locale->value,
             'timeZone' => $user->time_zone,
             'platformRole' => $user->platform_role->value,
-            'writer' => app(Writers::class)->summary($user->id),
+            'writer' => Writers::summary($user->id),
         ];
     }
 }

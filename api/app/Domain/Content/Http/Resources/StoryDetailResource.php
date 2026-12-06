@@ -21,15 +21,16 @@ final class StoryDetailResource extends JsonResource
         $s = $this->resource->story;
         $materials = [];
         foreach ($this->resource->materials as $m) {
+            $file = $m['file'];
             $materials[] = [
                 'id' => $m['document']->id,
                 'name' => $m['document']->name,
                 'kind' => $m['document']->kind->value,
                 'visibility' => $m['document']->visibility->value,
-                'unlocked' => $m['unlocked'],
-                'type' => $m['file']?->mimeType,
-                'sizeBytes' => $m['file']?->sizeBytes,
-                'pages' => $m['file']?->pages,
+                'unlocked' => $m['unlocked'] === true,
+                'type' => $file === null ? null : (string) $file->mimeType,
+                'sizeBytes' => $file === null ? null : (int) $file->sizeBytes,
+                'pages' => $file === null || $file->pages === null ? null : (int) $file->pages,
             ];
         }
 
