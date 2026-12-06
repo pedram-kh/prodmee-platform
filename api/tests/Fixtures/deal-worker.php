@@ -38,6 +38,9 @@ try {
     $outcome = 'offer_not_open';
 } catch (StoryNotAvailable) {
     $outcome = 'story_not_available';
+} catch (Throwable $e) {
+    // Anything else is reported, never hidden: the test expects only the outcomes above.
+    $outcome = 'error: '.$e::class.': '.$e->getMessage();
 }
 
 echo json_encode(['outcome' => $outcome]);

@@ -78,6 +78,12 @@ test('an offer paused by an exclusive deal stays paused through a withdraw and a
     expect(offerStatus($lost, $north))->toBe('frozen')
         ->and(offerStatus($win, $acme))->toBe('accepted');
 
+    // The story is open again, but the paused offer still takes no answer from the writer.
+    foreach (['accept', 'counter', 'decline'] as $answer) {
+        asCall('POST', "/me/offers/{$lost}/{$answer}", $wh, ['note' => 'Yes'])->assertStatus(409)->assertJsonPath('error.code', 'offer_not_open');
+    }
+    expect(offerStatus($lost, $north))->toBe('frozen');
+
     // Its company withdraws the paused offer and makes a new one.
     asCall('POST', "/content/offers/{$lost}/withdraw", $nh)->assertOk();
     makeOfferVia($story, $nh);
