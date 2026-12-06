@@ -27,6 +27,9 @@ test('only the recorder and the read service use the activity models', function 
         'Domain/Platform/Models/PlatformActivity.php',
         'Domain/Platform/Services/Activity.php',
         'Domain/Platform/Services/ActivityLog.php',
+        // P4 run 2: names company_activity in setter S10's list of tables it lets a write reach
+        // (a guard; it neither reads nor writes the table). The recorder still writes the row.
+        'Support/Tenancy/CurrentCompany.php',
     ];
     $offenders = [];
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));

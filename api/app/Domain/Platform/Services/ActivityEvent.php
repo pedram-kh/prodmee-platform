@@ -181,6 +181,22 @@ enum ActivityEvent: string
     case StoryUnpublished = 'story.unpublished';
     case StoryRepublished = 'story.republished';
 
+    // P4 run 2: access and deals. A producer's acts in its company log; the writer's answers in the
+    // offer's or request's company log (inside setter S10) and in the writer's account log; Prodmee's
+    // pause and return of an offer in the company log. Ids only (story, offer, request, company).
+    case AccessRequested = 'content.access_requested';
+    case AccessGranted = 'content.access_granted';
+    case AccessDeclined = 'content.access_declined';
+    case AccessRevoked = 'content.access_revoked';
+    case OfferMade = 'content.offer_made';
+    case OfferRevised = 'content.offer_revised';
+    case OfferWithdrawn = 'content.offer_withdrawn';
+    case OfferCountered = 'content.offer_countered';
+    case OfferAccepted = 'content.offer_accepted';
+    case OfferDeclined = 'content.offer_declined';
+    case OfferFrozen = 'content.offer_frozen';
+    case OfferResumed = 'content.offer_resumed';
+
     private const ROLES = 'enum:owner,admin,member,external';
 
     /** The greenlight's voting stages (P3). */
@@ -205,6 +221,8 @@ enum ActivityEvent: string
             self::StoryPublished, self::StoryWithdrawn, self::StoryDocumentAdded, self::StoryDocumentChanged,
             self::StoryDocumentRemoved => ['account'],
             self::StoryUnpublished, self::StoryRepublished => ['account', 'platform'],
+            self::AccessRequested, self::OfferMade, self::OfferRevised, self::OfferWithdrawn, self::OfferFrozen, self::OfferResumed => ['company'],
+            self::AccessGranted, self::AccessDeclined, self::AccessRevoked, self::OfferCountered, self::OfferAccepted, self::OfferDeclined => ['company', 'account'],
             // Done by a platform admin, also recorded on the platform (P1-07, D4).
             self::AccountDisabled, self::AccountEnabled, self::SecondFactorReset, self::SecondFactorEnrolmentOpened => ['account', 'platform'],
             self::CompanyCreated, self::CompanySuspended, self::CompanyReactivated => ['company', 'platform'],
@@ -232,6 +250,11 @@ enum ActivityEvent: string
             self::StoryUpdated => ['story' => 'uuid', 'fields' => 'list:title,format,genre,language,logline,tagline,concept,why_now,references,production_stage'],
             self::StoryDocumentAdded, self::StoryDocumentRemoved => ['story' => 'uuid', 'kind' => 'enum:one_pager,deck,bible,script,treatment,sample,video,other'],
             self::StoryDocumentChanged => ['story' => 'uuid', 'fields' => 'list:name,kind,visibility,position'],
+            self::AccessRequested, self::AccessGranted, self::AccessDeclined, self::AccessRevoked => ['story' => 'uuid', 'request' => 'uuid', 'company' => 'uuid'],
+            self::OfferMade => ['story' => 'uuid', 'offer' => 'uuid', 'deal_type' => 'enum:option,buyout,shopping,development,writing_fee,profit_share', 'exclusive' => 'bool'],
+            self::OfferRevised, self::OfferWithdrawn, self::OfferCountered, self::OfferDeclined => ['story' => 'uuid', 'offer' => 'uuid', 'company' => 'uuid'],
+            self::OfferAccepted => ['story' => 'uuid', 'offer' => 'uuid', 'company' => 'uuid', 'project' => 'uuid'],
+            self::OfferFrozen, self::OfferResumed => ['story' => 'uuid', 'offer' => 'uuid', 'reason' => 'enum:optioned,unpublished,withdrawn'],
             self::AccountDisabled => ['tokens_revoked' => 'int'],
             self::SecondFactorFailed => ['method' => 'enum:code,recovery'],
             self::SecondFactorEnrolmentOpened => ['expiry' => 'enum:hours,none'],

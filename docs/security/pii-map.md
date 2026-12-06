@@ -117,10 +117,11 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | stories.withdrawn_by, withdraw_reason | Who withdrew a story (the writer or a platform admin, id) and the admin's reason | Yes (own) | Set null when the admin's account is deleted; the reason kept | 4 |
 | story_documents.name | A material's label (P4) | Yes | Rows deleted with their files | 4 |
 | user_files.original_name | The uploaded file's own name (P4; user files) | Yes | Row deleted with the file | 4 |
-| story_access_requests.requested_by, acknowledged_at | Who asked a writer for the gated materials (company membership id) and when they accepted the confidentiality note (P4, run 2) | Company export | Set null when the membership goes | 4 |
+| story_access_requests.requested_by, acknowledged_at | Who asked a writer for the gated materials (account id; shown to the writer by name with the company) and when they accepted the confidentiality note (P4, run 2) | Company export | Set null when the account is deleted | 4 |
 | story_interest.user_id | Who first showed the company's interest (id; the writer sees only a count) (P4, run 2) | No | Set null when the account is deleted | 4 |
-| offers.created_by | Who made an offer (company membership id) (P4, run 2) | Company export | Set null when the membership goes | 4 |
-| offer_messages.author_id, note, terms | Who wrote each step of a negotiation, its note and its terms (P4, run 2) | Yes (own); company export | Kept as the deal record; the author shown as "Deleted user" | 4 |
+| offers.created_by | Who made an offer (account id) (P4, run 2) | Company export | Set null when the account is deleted | 4 |
+| offers.terms | The current terms (free text labels and values; may name a person) (P4, run 2) | Yes (the writer's own deals); company export | Kept as the deal record | 4 |
+| offer_messages.author_id, note, terms | Who wrote each step of a negotiation (account id), its note and its terms (P4, run 2) | Yes (own); company export | Kept as the deal record; the author set null when the account is deleted and shown as "Deleted user" | 4 |
 | login_codes.email (sign-up) | A sign-up code is kept by email before any account exists (P4, Q3); only its HMAC, 10 minutes | No | Pruned by `auth:prune` | 4 |
 | posts, post_comments | User content | Yes | Deleted | 5 |
 | messages.body | Messages | Yes | Replaced with "Message deleted" | 5 |
@@ -172,6 +173,11 @@ must be added to one of the two tables.
 | company_ai_conversations.id, company_id, door, title_source, status, last_message_at, created_at, updated_at, deleted_at | Identifier, company, door, how the title was set, state, times |
 | company_ai_messages.id, company_id, conversation_id, role, model, stop_reason, created_at | Identifier, company, conversation, message kind, model, stop reason, time |
 | company_ai_tool_runs.id, company_id, conversation_id, message_id, tool_use_id, tool, risk, status, reason, error_code, decided_at, executed_at, created_at, updated_at | Identifier, company, conversation and message, the model's call id, tool name, risk, state and reason, error code, times |
+| story_access_requests.id, company_id, story_id, status, decided_at, created_at, updated_at | A request's identifier, the asking company, the story, its state and times (P4, run 2) |
+| story_interest.id, company_id, story_id, created_at | Which company showed interest in which story, and when (P4, run 2; the writer sees a count) |
+| offers.id, company_id, story_id, deal_type, exclusive, term_months, status, frozen_from, frozen_reason, frozen_by_offer_id, accepted_at, project_id, created_at, updated_at | A deal's identifier, company, story, its codes, state, the freeze and the project it became, times (P4, run 2) |
+| offer_messages.id, company_id, offer_id, side, kind, reason, created_at | A negotiation step's identifier, company, offer, its codes and time (P4, run 2) |
+| projects.story_id | The story a deal project came from (P4, run 2) |
 | company_api_keys.id, company_id, provider, key_encrypted, last4, created_at, updated_at | A company's provider key: a secret of the company, encrypted, never returned (last four only); not personal data |
 | company_files.id, company_id, collection, checksum, status, rejection_reason, declared_type, declared_bytes, s3_key, mime_type, size_bytes, meta, processed_at, purged_at, deleted_at, created_at, updated_at | A company's file (its logo, a project's cover or document): identifier, company, kind, processing state, sizes, server-built storage key, image dimensions, row timestamps |
 | project_documents.id, company_id, project_id, file_id, collection, label, position, added_as_company_id, pinned_at, deleted_at, created_at, updated_at | A document's place on a project: which project, file and collection, its label and order, the partner company that added it (P2-03) |

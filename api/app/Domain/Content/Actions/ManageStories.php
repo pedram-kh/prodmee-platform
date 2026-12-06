@@ -2,12 +2,15 @@
 
 namespace App\Domain\Content\Actions;
 
+use App\Domain\Content\Enums\FreezeReason;
+use App\Domain\Content\Enums\OfferStatus;
 use App\Domain\Content\Enums\StoryStatus;
 use App\Domain\Content\Exceptions\StoryNotEditable;
 use App\Domain\Content\Exceptions\StoryNotPublishable;
 use App\Domain\Content\Exceptions\StoryNotPublished;
 use App\Domain\Content\Models\Story;
 use App\Domain\Content\Models\WriterProfile;
+use App\Domain\Content\Services\WriterOffers;
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
 use App\Support\Api\RateLimited;
@@ -23,6 +26,9 @@ use Illuminate\Support\Facades\RateLimiter;
  * - Publishing needs a title, a logline, a format and a language; 20 a day per person (plan limits).
  *   A draft publishes; so does a story the writer withdrew themselves (published again).
  * - Withdrawing takes a published story off Discover; Prodmee's unpublish is ModerateStories.
+ * - P4 run 2 (Clearance Q2): withdrawing pauses every open offer on the story (`frozen`, reason
+ *   `withdrawn`), each in its own company inside setter S10; publishing it again returns those
+ *   offers to the state they had. Offers paused by an exclusive accept stay paused (TD: the lapse).
  */
 final class ManageStories
 {
@@ -35,7 +41,12 @@ final class ManageStories
 
     public const PUBLISH_PER_DAY = 20;
 
-    public function __construct(private readonly Activity $activity) {}
+    public function __construct(
+        private readonly Activity $activity,
+        private readonly WriterOffers $offers,
+        private readonly WriterWrite $writerWrite,
+        private readonly PauseOffers $pause,
+    ) {}
 
     /** @param  array<string, string|null>  $fields  request keys */
     public function create(WriterProfile $writer, array $fields): Story
@@ -92,6 +103,13 @@ final class ManageStories
                 'withdrawn_by' => null,
                 'withdraw_reason' => null,
             ])->save();
+            if ($own) {
+                foreach ($this->offers->lockOthers($writer, $locked->id, [OfferStatus::Frozen->value]) as $o) {
+                    $this->writerWrite->run($o['companyId'], $writer, $locked->id,
+                        fn () => $this->pause->resume($o['id'], $locked->id, FreezeReason::Withdrawn, $writer->user_id));
+                }
+                SettleStory::settle($locked);
+            }
             $this->activity->account(ActivityEvent::StoryPublished, $writer->user_id, $writer->user_id, ['story' => $locked->id]);
 
             return $locked;
@@ -109,6 +127,10 @@ final class ManageStories
                 throw new StoryNotPublished;
             }
             $locked->forceFill(['status' => StoryStatus::Withdrawn, 'withdrawn_at' => now(), 'withdrawn_by' => $writer->user_id, 'withdraw_reason' => null])->save();
+            foreach ($this->offers->lockOthers($writer, $locked->id, OfferStatus::open()) as $o) {
+                $this->writerWrite->run($o['companyId'], $writer, $locked->id,
+                    fn () => $this->pause->freeze($o['id'], $locked->id, FreezeReason::Withdrawn, null, $writer->user_id));
+            }
             $this->activity->account(ActivityEvent::StoryWithdrawn, $writer->user_id, $writer->user_id, ['story' => $locked->id]);
 
             return $locked;

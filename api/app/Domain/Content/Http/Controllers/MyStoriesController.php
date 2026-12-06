@@ -9,6 +9,7 @@ use App\Domain\Content\Exceptions\StoryNotPublished;
 use App\Domain\Content\Http\Requests\StoryRequest;
 use App\Domain\Content\Http\Resources\StoryResource;
 use App\Domain\Content\Models\Story;
+use App\Domain\Content\Services\WriterRequests;
 use App\Support\Api\Attributes\ApiErrors;
 use App\Support\Api\RateLimited;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +22,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 final class MyStoriesController extends ContentController
 {
-    public function __construct(private readonly ManageStories $stories) {}
+    public function __construct(private readonly ManageStories $stories, private readonly WriterRequests $requests) {}
 
     /** Your stories, newest first. */
     public function index(Request $request): AnonymousResourceCollection
@@ -29,6 +30,10 @@ final class MyStoriesController extends ContentController
         $writer = self::writer($request);
         $list = Story::query()->where('writer_id', $writer->id)->orderByDesc('created_at')->limit(200)->get();
         $list->each(fn (Story $s) => $s->setRelation('writer', $writer));
+        $interest = $this->requests->interest($writer, array_values($list->map(fn (Story $s) => $s->id)->all()));
+        $list->each(function (Story $s) use ($interest): void {
+            $s->interestCount = $interest[$s->id] ?? 0;
+        });
 
         return StoryResource::collection($list);
     }
@@ -45,7 +50,10 @@ final class MyStoriesController extends ContentController
     /** One of your stories. */
     public function show(Request $request, string $story): StoryResource
     {
-        return new StoryResource(self::ownStory($request, $story));
+        $found = self::ownStory($request, $story);
+        $found->interestCount = $this->requests->interest(self::writer($request), [$found->id])[$found->id] ?? 0;
+
+        return new StoryResource($found);
     }
 
     /** Change a story's fields (not while it is under option or withdrawn by Prodmee). */

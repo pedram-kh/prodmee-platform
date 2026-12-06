@@ -175,6 +175,14 @@ final class Companies
         return $roles;
     }
 
+    /** The current company's longest-standing active owner (P4 run 2, P8: a deal's project's person). */
+    public function firstActiveOwner(): ?string
+    {
+        $id = Membership::query()->where('role', 'owner')->where('status', 'active')->orderBy('created_at')->orderBy('id')->value('user_id');
+
+        return is_string($id) ? $id : null;
+    }
+
     /**
      * Active roles of people in **another** company (P2-02 half 2, tenancy.md X5b, X5c): the owner's
      * people on a shared project, seen by the partner, and the partner's people, seen by the owner.

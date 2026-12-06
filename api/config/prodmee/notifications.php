@@ -37,6 +37,16 @@ return [
         'greenlight_approver_named' => ['in_app' => true, 'email' => true],
         'greenlight_committee_added' => ['in_app' => true, 'email' => true],
         'content_story_unpublished' => ['in_app' => true, 'email' => true],
+        'content_offer_received' => ['in_app' => true, 'email' => true],
+        'content_offer_countered' => ['in_app' => true, 'email' => true],
+        'content_offer_revised' => ['in_app' => true, 'email' => true],
+        'content_offer_accepted' => ['in_app' => true, 'email' => true],
+        'content_offer_declined' => ['in_app' => true, 'email' => true],
+        'content_offer_withdrawn' => ['in_app' => true, 'email' => false],
+        'content_offer_frozen' => ['in_app' => true, 'email' => true],
+        'content_access_requested' => ['in_app' => true, 'email' => true],
+        'content_access_granted' => ['in_app' => true, 'email' => true],
+        'content_access_declined' => ['in_app' => true, 'email' => false],
     ],
 
     'retention' => [

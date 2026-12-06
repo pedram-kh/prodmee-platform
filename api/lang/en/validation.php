@@ -7,6 +7,7 @@
 */
 
 return [
+    'accepted' => 'The :attribute field must be accepted.',
     'email' => 'The :attribute field must be a valid email address.',
     'required_with' => 'The :attribute field is required when :values is present.',
     'in' => 'The selected :attribute is invalid.',
@@ -280,5 +281,14 @@ return [
         'filter.prodType' => 'production type filter',
         'filter.group' => 'group filter',
         'productionType' => 'production type',
+        // P4 run 2: access requests and offers.
+        'acknowledged' => 'confidentiality note',
+        'dealType' => 'deal type',
+        'exclusive' => 'exclusive',
+        'termMonths' => 'window (months)',
+        'terms' => 'terms',
+        'terms.*' => 'term',
+        'terms.*.label' => 'term name',
+        'terms.*.value' => 'term value',
     ],
 ];

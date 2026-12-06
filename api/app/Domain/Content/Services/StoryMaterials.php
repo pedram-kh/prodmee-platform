@@ -3,12 +3,17 @@
 namespace App\Domain\Content\Services;
 
 use App\Domain\Content\Actions\ManageStoryDocuments;
+use App\Domain\Content\Enums\AccessStatus;
 use App\Domain\Content\Enums\MaterialVisibility;
+use App\Domain\Content\Enums\OfferStatus;
 use App\Domain\Content\Exceptions\MaterialLocked;
+use App\Domain\Content\Models\Offer;
 use App\Domain\Content\Models\Story;
+use App\Domain\Content\Models\StoryAccessRequest;
 use App\Domain\Content\Models\StoryDocument;
 use App\Domain\Platform\Services\DocumentFacts;
 use App\Domain\Platform\Services\Files;
+use App\Support\Tenancy\CurrentCompany;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -16,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * story of the route (already found published by Discover). Every material is listed by its name,
  * kind and lock; a file row of the writer's (`user_files`) is read **only** for a material that may
  * be opened: public (run 1), or (run 2) granted to the current company, or under its accepted deal,
- * checked on **every** request. A link lives 60 seconds (a video's playback 15 minutes, asked again).
+ * checked on **every** request (companyAccess). A link lives 60 seconds (a video's playback 15 minutes, asked again).
  */
 final class StoryMaterials
 {
@@ -29,9 +34,10 @@ final class StoryMaterials
     public function forProducer(Story $story, string $companyId): array
     {
         $documents = StoryDocument::query()->where('story_id', $story->id)->orderBy('position')->orderBy('created_at')->get();
+        $access = self::companyAccess($story, $companyId);
         $unlocked = [];
         foreach ($documents as $d) {
-            if ($this->mayOpen($story, $d, $companyId)) {
+            if ($access || $d->visibility === MaterialVisibility::Public) {
                 $unlocked[] = $d->file_id;
             }
         }
@@ -60,7 +66,7 @@ final class StoryMaterials
     {
         $document = StoryDocument::query()->where('story_id', $story->id)->whereKey($documentId)->first()
             ?? throw new NotFoundHttpException;
-        if (! $this->mayOpen($story, $document, $companyId)) {
+        if ($document->visibility !== MaterialVisibility::Public && ! self::companyAccess($story, $companyId)) {
             throw new MaterialLocked;
         }
         $file = $this->files->userDocuments($story->writer->user_id, ManageStoryDocuments::FILES, [$document->file_id])[$document->file_id] ?? null;
@@ -86,10 +92,17 @@ final class StoryMaterials
     }
 
     /**
-     * Public, or (run 2) the company's grant or accepted deal. Run 1 has no grants: gated stays shut.
+     * Run 2 (Clearance Q4): the current company may open the gated materials while the writer has
+     * granted its request or it holds an accepted offer on the story. Read in the current company
+     * (scope C) on every call: a revoke or a decline closes them at once.
      */
-    private function mayOpen(Story $story, StoryDocument $document, string $companyId): bool
+    public static function companyAccess(Story $story, string $companyId): bool
     {
-        return $document->visibility === MaterialVisibility::Public;
+        if (app(CurrentCompany::class)->require() !== $companyId) {
+            return false;
+        }
+
+        return StoryAccessRequest::query()->where('story_id', $story->id)->where('status', AccessStatus::Granted->value)->exists()
+            || Offer::query()->where('story_id', $story->id)->where('status', OfferStatus::Accepted->value)->exists();
     }
 }

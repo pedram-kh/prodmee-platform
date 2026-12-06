@@ -40,6 +40,9 @@ class Story extends Model
 {
     use HasUuids;
 
+    /** P4 run 2: set by the writer's routes from X2 (companies interested; never stored). */
+    public ?int $interestCount = null;
+
     protected $fillable = ['writer_id', 'title', 'format', 'genre', 'language', 'logline', 'tagline', 'concept', 'why_now', 'references_text', 'production_stage'];
 
     protected $attributes = ['status' => 'draft', 'production_stage' => 'concept'];

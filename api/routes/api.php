@@ -10,7 +10,9 @@ use App\Domain\Content\Http\Controllers\AdminStoriesController;
 use App\Domain\Content\Http\Controllers\DiscoverController;
 use App\Domain\Content\Http\Controllers\MyMaterialsController;
 use App\Domain\Content\Http\Controllers\MyStoriesController;
+use App\Domain\Content\Http\Controllers\ProducerDealsController;
 use App\Domain\Content\Http\Controllers\WriterController;
+use App\Domain\Content\Http\Controllers\WriterDealsController;
 use App\Domain\Greenlight\Http\Controllers\CommitteeController;
 use App\Domain\Greenlight\Http\Controllers\GreenlightListController;
 use App\Domain\Greenlight\Http\Controllers\PipelineController;
@@ -160,6 +162,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/stories/{story}/documents/{document}', [MyMaterialsController::class, 'update'])->whereUuid(['story', 'document'])->name('stories.documents.update');
         Route::delete('/stories/{story}/documents/{document}', [MyMaterialsController::class, 'destroy'])->whereUuid(['story', 'document'])->name('stories.documents.destroy');
         Route::get('/stories/{story}/documents/{document}/link', [MyMaterialsController::class, 'link'])->whereUuid(['story', 'document'])->name('stories.documents.link');
+        // P4 run 2: the offers and access requests on the writer's stories (X1, X2) and the answers (S10).
+        Route::get('/stories/{story}/requests', [WriterDealsController::class, 'requests'])->whereUuid('story')->name('stories.requests');
+        Route::post('/requests/{accessRequest}/{answer}', [WriterDealsController::class, 'answerRequest'])->whereUuid('accessRequest')->whereIn('answer', ['grant', 'decline', 'revoke'])->name('requests.answer');
+        Route::get('/offers', [WriterDealsController::class, 'index'])->name('offers.index');
+        Route::get('/offers/{offer}', [WriterDealsController::class, 'show'])->whereUuid('offer')->name('offers.show');
+        Route::post('/offers/{offer}/counter', [WriterDealsController::class, 'counter'])->whereUuid('offer')->name('offers.counter');
+        Route::post('/offers/{offer}/accept', [WriterDealsController::class, 'accept'])->whereUuid('offer')->name('offers.accept');
+        Route::post('/offers/{offer}/decline', [WriterDealsController::class, 'decline'])->whereUuid('offer')->name('offers.decline');
+        Route::get('/content/counts', [WriterDealsController::class, 'counts'])->name('content.counts');
     });
 
     // Sícala, personal conversations (P1-06, D7): no company.
@@ -283,6 +294,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/content/stories', [DiscoverController::class, 'index'])->name('content.stories.index');
         Route::get('/content/stories/{story}', [DiscoverController::class, 'show'])->whereUuid('story')->name('content.stories.show');
         Route::get('/content/stories/{story}/documents/{document}/link', [DiscoverController::class, 'link'])->whereUuid(['story', 'document'])->name('content.stories.documents.link');
+        // P4 run 2: access requests (internal people) and offers (owners and admins make, revise, withdraw).
+        Route::post('/content/stories/{story}/requests', [ProducerDealsController::class, 'requestAccess'])->whereUuid('story')->name('content.stories.requests');
+        Route::post('/content/stories/{story}/offers', [ProducerDealsController::class, 'store'])->whereUuid('story')->name('content.stories.offers');
+        Route::get('/content/offers', [ProducerDealsController::class, 'index'])->name('content.offers.index');
+        Route::get('/content/offers/{offer}', [ProducerDealsController::class, 'show'])->whereUuid('offer')->name('content.offers.show');
+        Route::post('/content/offers/{offer}/revise', [ProducerDealsController::class, 'revise'])->whereUuid('offer')->name('content.offers.revise');
+        Route::post('/content/offers/{offer}/withdraw', [ProducerDealsController::class, 'withdraw'])->whereUuid('offer')->name('content.offers.withdraw');
+        Route::get('/content/counts', [ProducerDealsController::class, 'counts'])->name('content.counts');
 
         Route::get('/projects', [ProjectsController::class, 'index'])->name('projects.index');
         Route::get('/projects/people', [ProjectsController::class, 'people'])->name('projects.people');

@@ -51,6 +51,19 @@ enum NotificationType: string
     // P4 (P10 = A): Prodmee unpublished one of your stories (`story`, its id; the title and the
     // reason are not stored: the writer's story page shows them).
     case ContentStoryUnpublished = 'content_story_unpublished';
+    // P4 run 2 (P11 = A): the other side of a deal or a request is told. Ids only (`story`, `offer`);
+    // the titles and terms are read when the notice is shown. A writer's notice opens the Content
+    // door (no company); a producer's opens the company's Content.
+    case ContentOfferReceived = 'content_offer_received';
+    case ContentOfferCountered = 'content_offer_countered';
+    case ContentOfferRevised = 'content_offer_revised';
+    case ContentOfferAccepted = 'content_offer_accepted';
+    case ContentOfferDeclined = 'content_offer_declined';
+    case ContentOfferWithdrawn = 'content_offer_withdrawn';
+    case ContentOfferFrozen = 'content_offer_frozen';
+    case ContentAccessRequested = 'content_access_requested';
+    case ContentAccessGranted = 'content_access_granted';
+    case ContentAccessDeclined = 'content_access_declined';
 
     /** @return array<string, list<string>|'uuid'|'count'> data key => allowed values, 'uuid' for an id, or 'count' (a whole number 0–100000) */
     public function data(): array
@@ -69,7 +82,10 @@ enum NotificationType: string
             self::GreenlightDecided => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck', 'quadrant', 'committee'], 'outcome' => ['greenlit', 'passed']],
             self::GreenlightNeedsDevelopment => ['project' => 'uuid'],
             self::GreenlightApproverNamed => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck']],
-            self::ContentStoryUnpublished => ['story' => 'uuid'],
+            self::ContentStoryUnpublished, self::ContentAccessRequested, self::ContentAccessGranted, self::ContentAccessDeclined => ['story' => 'uuid'],
+            self::ContentOfferReceived, self::ContentOfferCountered, self::ContentOfferRevised, self::ContentOfferAccepted,
+            self::ContentOfferDeclined, self::ContentOfferWithdrawn => ['story' => 'uuid', 'offer' => 'uuid'],
+            self::ContentOfferFrozen => ['story' => 'uuid', 'offer' => 'uuid', 'reason' => ['optioned', 'unpublished', 'withdrawn']],
             default => [],
         };
     }

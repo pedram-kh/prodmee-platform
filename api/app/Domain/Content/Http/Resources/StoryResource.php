@@ -16,7 +16,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 final class StoryResource extends JsonResource
 {
     /**
-     * @return array{id: string, title: string, format: string, genre: string|null, language: string, logline: string, tagline: string|null, concept: string|null, whyNow: string|null, references: string|null, productionStage: string, stagePercent: int, status: string, publishedAt: string|null, withdrawnAt: string|null, withdrawnByProdmee: bool, withdrawReason: string|null, editable: bool, createdAt: string|null, updatedAt: string|null}
+     * @return array{id: string, title: string, format: string, genre: string|null, language: string, logline: string, tagline: string|null, concept: string|null, whyNow: string|null, references: string|null, productionStage: string, stagePercent: int, status: string, publishedAt: string|null, withdrawnAt: string|null, withdrawnByProdmee: bool, withdrawReason: string|null, editable: bool, interest: int, createdAt: string|null, updatedAt: string|null}
      */
     public function toArray(Request $request): array
     {
@@ -42,6 +42,7 @@ final class StoryResource extends JsonResource
             'withdrawnByProdmee' => $byProdmee,
             'withdrawReason' => $byProdmee ? $s->withdraw_reason : null,
             'editable' => ManageStories::editable($s),
+            'interest' => (int) ($s->interestCount ?? 0),
             'createdAt' => $s->created_at?->toIso8601ZuluString(),
             'updatedAt' => $s->updated_at?->toIso8601ZuluString(),
         ];

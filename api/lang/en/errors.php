@@ -77,6 +77,12 @@ return [
     'story_not_publishable' => 'Add a title, a logline and the format before publishing.',
     'story_not_published' => 'This story is not published.',
     'story_not_withdrawn' => 'Only a story Prodmee unpublished can be republished here.',
+    'offer_not_open' => 'The offer is no longer open to this answer.',
+    'story_not_available' => 'The story is not open to offers or requests now.',
+    'offer_exists' => 'Your company already has an offer on this story.',
+    'access_exists' => 'Your company already asked for or has access to this story.',
+    'own_story' => 'You cannot request access to or make an offer on a story you wrote.',
+    'request_not_open' => 'The request is no longer open to this answer.',
     'material_locked' => 'This material is gated. Ask the writer for access.',
     'too_many_materials' => 'A story can have at most 20 materials.',
 ];

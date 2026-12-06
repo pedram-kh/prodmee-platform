@@ -77,6 +77,12 @@ return [
     'story_not_publishable' => 'Añade un título, una logline y el formato antes de publicar.',
     'story_not_published' => 'Esta historia no está publicada.',
     'story_not_withdrawn' => 'Aquí solo se puede volver a publicar una historia que Prodmee retiró.',
+    'offer_not_open' => 'La oferta ya no admite esta respuesta.',
+    'story_not_available' => 'La historia no admite ofertas ni peticiones ahora.',
+    'offer_exists' => 'Tu empresa ya tiene una oferta por esta historia.',
+    'access_exists' => 'Tu empresa ya pidió o tiene acceso a esta historia.',
+    'own_story' => 'No puedes pedir acceso ni hacer una oferta por una historia tuya.',
+    'request_not_open' => 'La petición ya no admite esta respuesta.',
     'material_locked' => 'Este material es privado. Pide acceso al guionista.',
     'too_many_materials' => 'Una historia puede tener como máximo 20 materiales.',
 ];

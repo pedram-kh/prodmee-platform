@@ -118,7 +118,7 @@ class CompanyBuilder extends Builder
     /** @param  array<string, mixed>  $values */
     public function update(array $values): int
     {
-        self::refuseInPublicRead();
+        $this->refuseInPublicRead();
         self::refuseCompanyColumn($values);
 
         return parent::update($values);
@@ -131,7 +131,7 @@ class CompanyBuilder extends Builder
      */
     public function increment($column, $amount = 1, array $extra = []): int
     {
-        self::refuseInPublicRead();
+        $this->refuseInPublicRead();
         self::refuseCompanyColumn([is_string($column) ? $column : '' => null] + $extra);
 
         return parent::increment($column, $amount, $extra);
@@ -144,7 +144,7 @@ class CompanyBuilder extends Builder
      */
     public function decrement($column, $amount = 1, array $extra = []): int
     {
-        self::refuseInPublicRead();
+        $this->refuseInPublicRead();
         self::refuseCompanyColumn([is_string($column) ? $column : '' => null] + $extra);
 
         return parent::decrement($column, $amount, $extra);
@@ -156,7 +156,7 @@ class CompanyBuilder extends Builder
      */
     public function incrementEach(array $columns, array $extra = []): int
     {
-        self::refuseInPublicRead();
+        $this->refuseInPublicRead();
         self::refuseCompanyColumn($columns + $extra);
 
         return parent::incrementEach($columns, $extra);
@@ -168,7 +168,7 @@ class CompanyBuilder extends Builder
      */
     public function decrementEach(array $columns, array $extra = []): int
     {
-        self::refuseInPublicRead();
+        $this->refuseInPublicRead();
         self::refuseCompanyColumn($columns + $extra);
 
         return parent::decrementEach($columns, $extra);
@@ -177,7 +177,7 @@ class CompanyBuilder extends Builder
     /** Refused inside setter S8, like every write. */
     public function delete(): mixed
     {
-        self::refuseInPublicRead();
+        $this->refuseInPublicRead();
 
         return parent::delete();
     }
@@ -185,17 +185,23 @@ class CompanyBuilder extends Builder
     /** Refused inside setter S8, like every write. */
     public function forceDelete(): mixed
     {
-        self::refuseInPublicRead();
+        $this->refuseInPublicRead();
 
         return parent::forceDelete();
     }
 
-    /** Setter S8 is a public page's read: nothing may be written while it is set (P2-04, DA-T4). */
-    private static function refuseInPublicRead(): void
+    /**
+     * Setter S8 is a public page's read: nothing may be written while it is set (P2-04, DA-T4).
+     * Inside setter S10 (a writer's write, P4 run 2) only the setter's tables may be written; the
+     * row's story is checked on the model write (BelongsToCompany).
+     */
+    private function refuseInPublicRead(): void
     {
-        if (app(CurrentCompany::class)->readOnly()) {
+        $current = app(CurrentCompany::class);
+        if ($current->readOnly()) {
             throw new CompanyMismatch('No write is allowed inside a public page read (setter S8).');
         }
+        $current->guardWriterWrite($this->getModel()->getTable(), null);
     }
 
     /**
@@ -206,7 +212,7 @@ class CompanyBuilder extends Builder
      */
     private function guardRows(array $values): array
     {
-        self::refuseInPublicRead();
+        $this->refuseInPublicRead();
         $current = app(CurrentCompany::class)->require();
         if ($values === []) {
             return $values;

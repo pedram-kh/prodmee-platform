@@ -41,6 +41,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $notes
  * @property string|null $created_by
  * @property string|null $cover_file_id
+ * @property string|null $story_id P4 run 2: the story a deal made it from
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at

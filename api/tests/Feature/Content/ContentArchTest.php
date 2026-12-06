@@ -1,7 +1,11 @@
 <?php
 
+use App\Domain\Content\Models\Offer;
+use App\Domain\Content\Models\OfferMessage;
 use App\Domain\Content\Models\Story;
+use App\Domain\Content\Models\StoryAccessRequest;
 use App\Domain\Content\Models\StoryDocument;
+use App\Domain\Content\Models\StoryInterest;
 use App\Domain\Content\Models\WriterProfile;
 use App\Domain\Tenancy\Http\Middleware\SetCurrentCompany;
 use App\Support\Tenancy\BelongsToCompany;
@@ -13,6 +17,12 @@ use Illuminate\Support\Facades\Route;
 | side (DiscoverController, StoryMaterials: X13) reads the current company; the writer's routes and
 | the console never do. A story's status and its withdrawal are not mass-assignable. Discover is
 | reached only inside the company group (SetCurrentCompany: membership, a suspended company refused).
+|
+| P4 run 2 (contract change, tenancy v3.4): the four deal tables are company-owned (scope C, below);
+| the producer's deals controller and StoryMaterials' grant check read the current company; the
+| writer's writes into a company go through WriterWrite (setter S10) and Prodmee's pause of offers
+| through ModerateStories (S6, X14). The producer has ten routes now; the writer's offers, requests
+| and badge routes stay outside the company group.
 */
 
 test('no Content model is company-owned', function () {
@@ -21,7 +31,13 @@ test('no Content model is company-owned', function () {
     }
 });
 
-test('only DiscoverController reads the current company in the Content domain (it hands the id to StoryMaterials, X13)', function () {
+test('the deal tables are company-owned (scope C)', function () {
+    foreach ([StoryAccessRequest::class, StoryInterest::class, Offer::class, OfferMessage::class] as $model) {
+        expect(class_uses_recursive($model))->toHaveKey(BelongsToCompany::class);
+    }
+});
+
+test('only the named Content files read the current company', function () {
     $readers = [];
     foreach (appSources() as $path => $source) {
         if (str_contains($path, '/Domain/Content/') && str_contains($source, 'CurrentCompany')) {
@@ -30,7 +46,13 @@ test('only DiscoverController reads the current company in the Content domain (i
     }
     sort($readers);
 
-    expect($readers)->toBe(['Http/Controllers/DiscoverController.php']);
+    expect($readers)->toBe([
+        'Actions/ModerateStories.php',
+        'Actions/WriterWrite.php',
+        'Http/Controllers/DiscoverController.php',
+        'Http/Controllers/ProducerDealsController.php',
+        'Services/StoryMaterials.php',
+    ]);
 });
 
 test('a story\'s status, publication and withdrawal are not mass-assignable', function () {
@@ -48,12 +70,12 @@ test('the producer routes sit in the company group; the writer routes and the co
         if (str_starts_with($uri, 'api/v1/content/')) {
             $company[$uri] = $inCompany;
         }
-        if (str_starts_with($uri, 'api/v1/me/stories') || str_starts_with($uri, 'api/v1/me/writer') || str_starts_with($uri, 'api/v1/admin/stories')) {
+        if (preg_match('#^api/v1/(me/(stories|writer|offers|requests|content)|admin/stories)#', $uri) === 1) {
             $other[$uri] = $inCompany;
         }
     }
 
-    expect(count($company))->toBe(3)
+    expect(count($company))->toBe(10)
         ->and(array_unique(array_values($company)))->toBe([true])
         ->and(count($other))->toBeGreaterThan(10)
         ->and(array_unique(array_values($other)))->toBe([false]);

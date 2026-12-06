@@ -32,4 +32,27 @@ final class CreateProject
             return $project;
         });
     }
+
+    /**
+     * P4 run 2 (P8 = A, Clearance Q1): the project a writer's accepted deal becomes, in the offer's
+     * company, created inside setter S10. The story's fields are copied as data; stage `development`
+     * (the prototype), `origin = content`, production type `proprietary`, `story_id`; no budget tier.
+     * One person on it (`$memberId`, chosen by the caller). `created_by` is that person; the activity's
+     * actor is the writer, who accepted.
+     *
+     * @param  array<string, string|null>  $fields  columns of Project::EDITABLE (the story's)
+     */
+    public function fromDeal(array $fields, string $storyId, string $memberId, string $writerUserId): Project
+    {
+        $project = new Project(array_intersect_key($fields, array_flip(Project::EDITABLE)));
+        $project->forceFill(['origin' => 'content', 'production_type' => 'proprietary', 'story_id' => $storyId, 'budget_tier' => null]);
+        $project->stage = 'development';
+        $project->stage_changed_at = now();
+        $project->created_by = $memberId;
+        $project->save();
+        ProjectMember::query()->create(['project_id' => $project->id, 'user_id' => $memberId, 'added_by' => null]);
+        $this->activity->company(ActivityEvent::ProjectCreated, $writerUserId, 'project', $project->id);
+
+        return $project;
+    }
 }

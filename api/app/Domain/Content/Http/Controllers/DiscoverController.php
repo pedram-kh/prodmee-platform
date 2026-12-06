@@ -2,6 +2,9 @@
 
 namespace App\Domain\Content\Http\Controllers;
 
+use App\Domain\Content\Enums\AccessStatus;
+use App\Domain\Content\Enums\OfferStatus;
+use App\Domain\Content\Enums\StoryStatus;
 use App\Domain\Content\Exceptions\MaterialLocked;
 use App\Domain\Content\Http\Requests\DiscoverRequest;
 use App\Domain\Content\Http\Resources\LinkView;
@@ -9,6 +12,8 @@ use App\Domain\Content\Http\Resources\StoryCardResource;
 use App\Domain\Content\Http\Resources\StoryDetailResource;
 use App\Domain\Content\Http\Resources\StoryDetailView;
 use App\Domain\Content\Http\Resources\StoryLinkResource;
+use App\Domain\Content\Models\Offer;
+use App\Domain\Content\Models\StoryAccessRequest;
 use App\Domain\Content\Services\Discover;
 use App\Domain\Content\Services\StoryMaterials;
 use App\Support\Api\Attributes\ApiErrors;
@@ -41,13 +46,31 @@ final class DiscoverController extends ContentController
         return StoryCardResource::collection($this->discover->search($request->filters())->cursorPaginate(Discover::PER_PAGE));
     }
 
-    /** A published story: its fields, the writer's pen name and its materials with their lock. */
-    public function show(string $story): StoryDetailResource
+    /**
+     * A published story: its fields, the writer's pen name and its materials with their lock; the
+     * company's own request and offer on it, and whether you may ask for access or make an offer.
+     */
+    public function show(Request $request, string $story): StoryDetailResource
     {
         $this->internal();
         $found = $this->discover->find($story) ?? throw new NotFoundHttpException;
+        $companyId = $this->current->require();
+        $own = $found->writer->user_id === self::actorId($request);
+        $access = StoryAccessRequest::query()->where('story_id', $found->id)->orderByDesc('created_at')->orderByDesc('id')->first();
+        $offer = Offer::query()->where('story_id', $found->id)->orderByRaw("status in ('awaiting_writer','awaiting_producer','accepted') desc")->orderByDesc('created_at')->first();
+        $liveOffer = $offer !== null && in_array($offer->status, [OfferStatus::AwaitingWriter, OfferStatus::AwaitingProducer, OfferStatus::Accepted], true);
+        $liveAccess = $access !== null && in_array($access->status, [AccessStatus::Pending, AccessStatus::Granted], true);
+        $deal = [
+            'access' => $access?->status->value,
+            'offerId' => $offer?->id,
+            'offerStatus' => $offer?->status->value,
+            'ownStory' => $own,
+            'canRequest' => ! $own && ! $liveAccess,
+            'canOffer' => ! $own && ! $liveOffer && in_array($this->current->role(), ['owner', 'admin'], true)
+                && in_array($found->status, [StoryStatus::Available, StoryStatus::Negotiating], true),
+        ];
 
-        return new StoryDetailResource(new StoryDetailView($found, $this->materials->forProducer($found, $this->current->require())));
+        return new StoryDetailResource(new StoryDetailView($found, $this->materials->forProducer($found, $companyId), $deal));
     }
 
     /** A link to a material you may open: 60 seconds (a video's playback 15 minutes). A gated one: 403. */
