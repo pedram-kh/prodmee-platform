@@ -1,12 +1,15 @@
 # Active phase
 
-**Between phases (2026-12-06).** The Staging phase is **closed** (ruling S1): Pedram walked staging,
-steps 1–47 of the merged list (`CH-010-review.md`); the walks of Staging, CH-007, CH-008, CH-009 and
-CH-010 are recorded done. **CH-011** (the fixes from that walk, X1–X10; `CH-011-review.md`) lands and
-deploys before the next phase. **Phase 4, the content marketplace, is next** (ruling S2): this file
-changes to it when its kickoff (inventory and plan) starts, after CH-011 is on `main`.
+**Phase 4 — Content marketplace** (see `PHASES.md`; ruling S2): **started 2026-12-06** (Pedram's
+kickoff). The writer door and the producer's marketplace, as one shared record. Branch
+`chunk/p4-content` from `main` = `481dfa0`. Inventories: `docs/reviews/P4-inventory-prototype.md`
+(I1) and `P4-inventory-repo.md` (I2, I3); plan `docs/reviews/P4-plan.md`: **awaiting clearance**
+(P1–P14). No code until it is cleared. References: both prototypes; the newer
+(`prodmee-6doors_vJul23hh.html`) is followed where they differ.
 
-R7's deferred items stay due before production: TD-084, TD-085, TD-086, TD-100, TD-101, TD-102.
+Before it: **CH-011** (the staging walk's fixes, X1–X10): on `main` = `364d3cc` and deployed (run
+47610545108, revision 12); `tasks:copy-assignees` on staging 2, 2, 0. R7's deferred items stay due
+before production: TD-084, TD-085, TD-086, TD-100, TD-101, TD-102.
 
 Before it: **Staging** (see `PHASES.md`, decision A14): **started 2026-11-27** (Pedram's kickoff), **closed 2026-12-06** (S1). Claude Code is
 the operator for staging only (R2); nothing changes in AWS without Pedram's "go" on a shown plan (R3).
@@ -55,5 +58,5 @@ CH-003 (the client showcase as a carousel) landed 2026-11-27 with CH-004 (Symfon
 Pedram's "go", CI green at `657f2a4` (https://github.com/pedram-kh/prodmee-platform/actions/runs/45906987772), `main` fast-forwarded to
 "CI green and close" after CI is green at it.
 
-Changed: 2026-12-06 (Staging closed, S1; CH-011; phase 4 next, S2) · 2026-11-29 (docs catch-up: S-01 to S-03 and CH-006 on `main` and deployed; the walk open) · 2026-11-27 (S-01 built; CH-005 landed) · 2026-11-27 (phase 3 closed, R1; Staging started) · 2026-11-27 (P3 landed) · 2026-11-27 (phase 3 started; CH-002, CH-003, CH-004 landed) · 2026-11-25 (CH-001 landed) · 2026-11-24 (phase 2 closed) · 2026-11-15 · Previous: Phase 1 — Foundation, closed 2026-11-15
+Changed: 2026-12-06 (phase 4 started: inventory and plan) · 2026-12-06 (Staging closed, S1; CH-011; phase 4 next, S2) · 2026-11-29 (docs catch-up: S-01 to S-03 and CH-006 on `main` and deployed; the walk open) · 2026-11-27 (S-01 built; CH-005 landed) · 2026-11-27 (phase 3 closed, R1; Staging started) · 2026-11-27 (P3 landed) · 2026-11-27 (phase 3 started; CH-002, CH-003, CH-004 landed) · 2026-11-25 (CH-001 landed) · 2026-11-24 (phase 2 closed) · 2026-11-15 · Previous: Phase 1 — Foundation, closed 2026-11-15
 (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07)
