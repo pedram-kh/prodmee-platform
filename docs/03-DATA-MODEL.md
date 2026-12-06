@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v2.5 · 2026-12-06 (CH-010 tasks and the calendar as built, added late; CH-011 X3 `task_assignees`) · v2.4 · 2026-11-30 (CH-008: groups, group_members, project_groups as built; CH-009: projects.production_type) · v2.3 · 2026-11-27 (P3: the greenlight as built, §8) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards, chat files, document text as built) · v2.1 · 2026-11-19 (P2-05: a project's depth as built) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v2.6 · 2026-12-06 (P4 run 1: `writer_profiles`, `stories`, `story_documents` and the `user_files` documents columns as built, §9) · v2.5 · 2026-12-06 (CH-010 tasks and the calendar as built, added late; CH-011 X3 `task_assignees`) · v2.4 · 2026-11-30 (CH-008: groups, group_members, project_groups as built; CH-009: projects.production_type) · v2.3 · 2026-11-27 (P3: the greenlight as built, §8) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards, chat files, document text as built) · v2.1 · 2026-11-19 (P2-05: a project's depth as built) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -402,6 +402,33 @@ a seat and an approver to the person's membership by (`company_id`, `user_id`) �
 | `story_interest` | C | company_id, story_id, user_id, created_at | Powers the "producers interested" count |
 | `offers` | C | company_id, story_id, created_by, deal_type (`option`, `buyout`, `shopping`, `development`, `writing_fee`, `profit_share`), exclusive boolean, term_months?, status (`draft`, `awaiting_writer`, `awaiting_producer`, `accepted`, `declined`, `withdrawn`, `frozen`), accepted_at?, project_id? → projects | `frozen` when another exclusive deal on the same story is accepted |
 | `offer_messages` | C | company_id, offer_id, side (`producer`, `writer`), author_id?, kind (`offer`, `counter`, `revised`, `message`, `accept`, `decline`), terms jsonb?, note? | The negotiation thread. `terms` is a list of label/value pairs per deal type |
+
+### 9.1 As built (P4 run 1, 2026-12-06)
+
+- **`writer_profiles`** (U): `id`, `user_id` unique → users (restrict), `pen_name` varchar(80) **required**
+  (the planned column was optional: a writer is shown by pen name only, P2), `representation` varchar(200)?,
+  `status` (`active`, `paused`; check), timestamps. Made by sign-up, "Become a writer" or `writer:create`.
+- **`stories`** (P): `id`, `writer_id` → writer_profiles (restrict), `title` varchar(200), `format`
+  varchar(24) (the Slate's fixed list; check), `genre` varchar(24)? (the Slate's list), `language`
+  varchar(8) **required** (ISO 639-1), `logline` varchar(500) (empty while a draft; publishing needs it),
+  `tagline` varchar(200)?, `concept` text? (≤ 5000; check), `why_now` text? (≤ 2000; check),
+  `references_text` varchar(500)?, `production_stage` (seven; check; default `concept`), `status` (five;
+  check; default `draft`), `published_at`? (check: set unless a draft), **added:** `withdrawn_at`?,
+  `withdrawn_by`? → users (set null; the writer, or the platform admin who unpublished it: the story is then
+  locked for its writer), `withdraw_reason` varchar(500)? (an admin's reason, shown to the writer),
+  timestamps. `search` is a **generated** tsvector (`simple`) over title, logline, tagline, format, genre
+  and language only (Clearance Q4: never the concept, never a document's name or text), folded by the
+  immutable SQL function `content_fold` (lower case, accents removed); GIN index. Indexes
+  (`writer_id`, `created_at`), (`status`, `published_at`).
+- **`story_documents`** (P): `id`, `story_id` → stories (cascade), `file_id` unique → **`user_files`**
+  (the writer's file, restrict), `kind` (eight; check), `name` varchar(120) (the writer's label),
+  `visibility` (`public`, `gated`; check; default `gated`), `position` integer, timestamps. Index
+  (`story_id`, `position`). At most 20 a story (application).
+- **`user_files`** (as company files took documents in P2-01): the collection check gains
+  `story_document`; `declared_type` and `mime_type` widen to 100; **added** `original_name` varchar(200)?
+  and `checksum` char(64)?. A writer's story documents count against 2 GB per writer
+  (`prodmee.files.user_quota_bytes`).
+- `story_co_writers` is not built (tech debt). The C tables and `projects.story_id` are run 2.
 
 Accepting an offer runs in one database transaction: the offer becomes `accepted`, the story becomes
 `optioned`, other open exclusive offers become `frozen`, and a project is created in the producer's

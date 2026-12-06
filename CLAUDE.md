@@ -104,7 +104,7 @@ A chunk is done when all of these are true:
 
 ## 7. Commands
 
-Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`; P1-05 adds Horizon, the scheduler, `feature:set`, the prune commands and `scripts/gate-board.sh`; P1-06 adds Sícala's `sicala:prices`, `sicala:prune`, the live test and the `ANTHROPIC_API_KEY` setting; P1-07 adds `user:second-factor`). The API runs on the host (PHP 8.4 + the `redis`, `pcntl` and `posix` extensions; P2-06: poppler-utils for the worker's PDF reading, `brew install poppler` on a Mac); Node 26
+Exact scripts as built (P0-01, P0-02; P1-02 adds `company:create` and the `WEB_URL` setting; P1-03 adds `npm run e2e` and `npm run e2e:dev`; P1-04 adds `storage:cors`, `files:prune` and `files:check-worker`; P1-05 adds Horizon, the scheduler, `feature:set`, the prune commands and `scripts/gate-board.sh`; P1-06 adds Sícala's `sicala:prices`, `sicala:prune`, the live test and the `ANTHROPIC_API_KEY` setting; P1-07 adds `user:second-factor`; P4 adds `writer:create` and the `signup.open` flag). The API runs on the host (PHP 8.4 + the `redis`, `pcntl` and `posix` extensions; P2-06: poppler-utils for the worker's PDF reading, `brew install poppler` on a Mac); Node 26
 from `web/.nvmrc`, and `web/.npmrc` sets `engine-strict` so a wrong Node version fails the install.
 
 ```
@@ -133,6 +133,8 @@ cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=
 cd api && php artisan user:second-factor --email= --open|--reset [--dry-run]   # a platform admin's enrolment window, or a reset (lost device)
 cd api && php artisan user:disable --email= [--dry-run]   # disable an account, revoke its tokens (refused for a company's last owner)
 cd api && php artisan company:create --name= --owner-email= [--dry-run]   # a company and its first owner (account must exist)
+cd api && php artisan writer:create --email= --pen-name= [--dry-run]   # P4: a writer persona for an existing account (the Content door)
+cd api && php artisan feature:set signup.open on|off [--dry-run]   # P4: writer self sign-up (off by default; on for staging only)
 cd api && php artisan storage:cors [--dry-run]   # files bucket CORS: the web origins only; POST, GET, PUT (video parts), ETag exposed (run once locally)
 cd api && php artisan files:prune [--dry-run] [--limit=500]   # remove objects of expired uploads and deleted files; abort video uploads unfinished after 24 h
 cd api && php artisan files:check-worker   # a running worker processes one image end to end

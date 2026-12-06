@@ -1,6 +1,6 @@
 # Prodmee design system
 
-Status: v1.8 · 2026-12-06 (CH-011: the task card opens on a click, no ⋯ menu; "+ Add a task"; several people on a task; collapsible board columns; the month cell adds a timed hour; Delivery's own colour; the greenlight button's height, its confirmation and Cancel greenlight; the partner icon) · v1.7 · 2026-12-01 (CH-010 Part C: Subscribe on the Calendar page, its dialog; the company's switch in Settings) · v1.6 · 2026-12-01 (CH-010 Part B: the Calendar item; the month grid, the week and day time grid, the agenda, the event chip and the six event-type colours) · v1.5 · 2026-12-01 (CH-010 Part A: the Tasks item and its count badge, the Tasks page, a project's Tasks tab, Home's "Due this week", the time zone on My profile) · v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.9 · 2026-12-06 (P4 run 1: §11 Content: the Content door, the stage meter, the story card, materials rows, Discover) · v1.8 · 2026-12-06 (CH-011: the task card opens on a click, no ⋯ menu; "+ Add a task"; several people on a task; collapsible board columns; the month cell adds a timed hour; Delivery's own colour; the greenlight button's height, its confirmation and Cancel greenlight; the partner icon) · v1.7 · 2026-12-01 (CH-010 Part C: Subscribe on the Calendar page, its dialog; the company's switch in Settings) · v1.6 · 2026-12-01 (CH-010 Part B: the Calendar item; the month grid, the week and day time grid, the agenda, the event chip and the six event-type colours) · v1.5 · 2026-12-01 (CH-010 Part A: the Tasks item and its count badge, the Tasks page, a project's Tasks tab, Home's "Due this week", the time zone on My profile) · v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The look of every Prodmee screen. Adopted by Pedram on 2026-11-24 from the Catalyst design system, with Prodmee's red as the one accent and Prodmee's logo. Tokens are CSS custom properties in `web/src/shared/design-system/tokens.css`; components are the `Pm*` components. The two reference screens are kept in `docs/design/` (`board.png` and `project-page.png`, added by Pedram); they show layout and style only, and the names, numbers and texts in them are sample content.
 
@@ -701,6 +701,36 @@ states are the same in both.
   motion.
 - Per-card values (the cover, the drag offset) go through `--pm-…` custom properties set from
   script; every other value is a token.
+
+### Content (P4 run 1)
+
+Nothing of the Slate door moves; the Content door is new.
+
+- **The Content door** (prototype N5082–5104): for a person with the writer persona. In it the
+  sidebar's head is Prodmee's own logo (no company cobrand, no company switcher, no "Powered by");
+  the nav is My content and My profile. The door switch (dashed, at the bottom of the sidebar) shows
+  only with two doors and opens the other door's home (Content: My content; Slate: Home); the page
+  you are on counts as a door (Become a writer offers the way back to the Slate). Sícala is not in the
+  Content door in run 1 (run 3).
+- **Stage meter** (`StageMeter.vue`; N4691–4697): a thin bar filled to the stage's percent (12, 26,
+  44, 58, 72, 85, 100) with the percent beside it; compact on cards (the stage's name under it). The
+  fill width goes through `--pm-fill`. Named for screen readers as "<stage> · n% complete".
+- **Story card** (`StoryCard.vue`; My content N5130–5154, Discover N4853–4899): the card style; the
+  status pill (Draft neutral, Available success, In negotiation warning, Optioned info, Withdrawn
+  neutral; "Withdrawn by Prodmee" danger), format and genre as the project card's label row, the
+  title, the logline (three lines at most), the meter; on Discover the pen name. The whole card opens
+  the story.
+- **Materials row** (`StoryMaterials.vue`, the producer's story page): name, kind, type and size or
+  pages; the writer's rows add the Public/Gated switch, move up and down, remove (confirmed), and the
+  upload's progress and state (processing, ready, refused with its reason). For a producer an
+  unlocked row has Open (a new tab, the 60-second link) and Download; a gated row shows a lock icon
+  and "Gated: the writer shares it on request", no button (asking is run 2).
+- **Discover** (`/content`): the search box (debounced), then the filters (format, genre, status,
+  stage, language) in one wrapping row, the card grid, "Load more". Empty and no-results states
+  with the empty-state pattern.
+- **Sign-up** (`/signup`): the sign-in page's centred layout and steps; the same "Staging" notice
+  when the fixed code is on.
+- Phone: every Content screen at phone width; dialogs full screen; the grid one column.
 
 ## 12. Approved moves
 

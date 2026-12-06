@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v5.0 · 2026-12-06 (CH-011: TD-103 drop `tasks.assignee_id` and its two notice columns; TD-104 the "projects I see" subquery for a member, X10) · v4.9 · 2026-12-04 (staging incident, the database password rotation: TD-100 the app signs in as the master user with a password read once, TD-101 a health check with its own alarm, TD-102 a rotation test per environment; TD-086 subscription made, awaiting confirmation and a test alarm) · v4.8 · 2026-12-01 (CH-010 Part A: TD-090 … TD-099, the plan's T9 "not now" list, each with what it would take) · v4.7 · 2026-11-30 (CH-007 ruling B: TD-089 closed, the smoke scripts use here-strings) · v4.6 · 2026-11-30 (CH-007 deploy fix: TD-089 a broken-pipe race in the image smoke test) · v4.5 · 2026-11-30 (CH-007: TD-010 closed by the staging probe, its wording amended; TD-013 closed, the meta tag stays with a parity check; TD-087 the console cannot set a company's Sícala cap; TD-088 the usage report's percent of a past month) · v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v5.1 · 2026-12-06 (P4 run 1: TD-105 watermarks and NDAs, TD-106 co-writers, TD-107 a story shown to chosen companies only, TD-108 format licensing as a kind, TD-109 the writer's fixed storage cap, TD-110 sign-up has rate limits but no bot check; TD-042 gains the writer's rows) · v5.0 · 2026-12-06 (CH-011: TD-103 drop `tasks.assignee_id` and its two notice columns; TD-104 the "projects I see" subquery for a member, X10) · v4.9 · 2026-12-04 (staging incident, the database password rotation: TD-100 the app signs in as the master user with a password read once, TD-101 a health check with its own alarm, TD-102 a rotation test per environment; TD-086 subscription made, awaiting confirmation and a test alarm) · v4.8 · 2026-12-01 (CH-010 Part A: TD-090 … TD-099, the plan's T9 "not now" list, each with what it would take) · v4.7 · 2026-11-30 (CH-007 ruling B: TD-089 closed, the smoke scripts use here-strings) · v4.6 · 2026-11-30 (CH-007 deploy fix: TD-089 a broken-pipe race in the image smoke test) · v4.5 · 2026-11-30 (CH-007: TD-010 closed by the staging probe, its wording amended; TD-013 closed, the meta tag stays with a parity check; TD-087 the console cannot set a company's Sícala cap; TD-088 the usage report's percent of a past month) · v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -57,6 +57,12 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-093 | Assigning a task to a group (CH-010 T9: not now) | open | Pedram asks for it |
 | TD-092 | Documents on a task (CH-010 T9: not now) | open | Pedram asks for it |
 | TD-091 | Checklists inside a task (CH-010 T9: not now) | open | Pedram asks for it |
+| TD-110 | Writer sign-up is limited by IP address and email only: no bot check (P4 run 1, Q3) | open | Before `signup.open` is on in production |
+| TD-109 | A writer's story materials have one fixed cap (2 GB per writer): no per-writer setting, no console view (P4 run 1, P4) | open | A writer reaches the cap, or Pedram asks for it |
+| TD-108 | Format licensing is not a kind of content (I1 U22; P4 plan) | open | Pedram asks for it |
+| TD-107 | Every published story is visible to every producer company; a writer cannot limit one to chosen companies (03 Q3; P4 plan) | open | Pedram asks for it |
+| TD-106 | One writer per story: no co-writers (`story_co_writers`, 03 §9; P4 plan) | open | Pedram asks for it |
+| TD-105 | No watermarks on, and no NDA before, a gated material (P4 plan, P4) | open | Before a writer's gated material is shared with real producers in production |
 | TD-104 | For a member, the "projects I see" subquery reads every project of the company (tasks, the board) (CH-011 X10) | open | Before a company has thousands of projects |
 | TD-103 | `tasks.assignee_id` and its two notice columns are no longer read or written (CH-011 X3) | open | The next chunk with a migration on `tasks`, and before production |
 | TD-102 | No deliberate rotation test before an environment carries real users (2026-12-04 incident) | open | Before production |
@@ -191,6 +197,75 @@ a ritual that was skipped, named.
 - Mitigation today: the four fixed statuses (T2).
 - Triggered by: Pedram asks for it.
 - Resolution: A `task_statuses` table per company (name, order, a done flag); the board reads it; moves and filters by id.
+- Owner: Claude Code
+- Status: open
+
+### TD-110 — Writer sign-up has rate limits but no bot check
+- Where: `POST /api/v1/auth/signup` and `/verify` (`SignupController`; the limiters `signup-code`,
+  `signup` in `IdentityServiceProvider`).
+- What we accepted: P4 run 1 (Clearance Q3): per IP 6 a minute and per email 3 in 10 minutes at the
+  request; 10 a minute per IP and 10 in 10 minutes per email at the verify. No account exists before a
+  code is verified, so a bot can make accounts only with mailboxes it reads.
+- Risk: a script with many addresses and mailboxes can make many writer accounts once sign-up is open.
+- Mitigation today: `signup.open` is off by default and in production; on staging only (the walks).
+- Triggered by: before `signup.open` is turned on in production.
+- Resolution: a challenge on the request step (a privacy-preserving one, chosen with Pedram), and an
+  alarm on the sign-up rate.
+- Owner: Claude Code
+- Status: open
+
+### TD-109 — A writer's story materials have one fixed cap
+- Where: `config/prodmee/files.php` (`user_quota_bytes` 2 GB, `user_quota_collections`),
+  `UserStorageQuota`.
+- What we accepted: P4 run 1 (P4 = A): a fixed cap per writer, counted as company storage is
+  (pending, processing, ready, and deleted files until purged).
+- Risk: a writer with long videos reaches it; nobody can raise it for one writer.
+- Mitigation today: 2 GB holds about four 500 MB screeners and many documents; `storage_full` says so.
+- Triggered by: a writer reaches the cap, or Pedram asks for it.
+- Resolution: a per-writer override (as a company's storage quota, P2-05), set from the console, and the
+  usage shown on the writer's profile.
+- Owner: Claude Code
+- Status: open
+
+### TD-108 — Format licensing is not a kind of content
+- Where: the content marketplace (P4).
+- What we accepted: the P4 plan ("What it does not do yet"): a story is an original idea; a format to
+  license (I1 U22) is not modelled.
+- Risk: none; a writer can describe a format in a story today.
+- Triggered by: Pedram asks for it.
+- Resolution: a `kind` on `stories` (story, format) with the fields a format needs, and Discover's filter.
+- Owner: Claude Code
+- Status: open
+
+### TD-107 — A story cannot be limited to chosen companies
+- Where: `Discover::published()`.
+- What we accepted: 03-DATA-MODEL Q3 and the P4 plan: a published story is visible to every producer
+  company's owners, admins and members (gated materials stay gated).
+- Risk: a writer who wants to pitch to one company only cannot.
+- Triggered by: Pedram asks for it.
+- Resolution: a `story_audiences` table (C, the companies chosen) and Discover filtering by it.
+- Owner: Claude Code
+- Status: open
+
+### TD-106 — No co-writers
+- Where: `stories.writer_id` (one writer).
+- What we accepted: the P4 plan: `story_co_writers` (03 §9) is not built.
+- Risk: a team that writes together shows one pen name.
+- Triggered by: Pedram asks for it.
+- Resolution: `story_co_writers` (story_id, writer profile or a name, role) shown on the story pages; the
+  owner writer alone answers offers.
+- Owner: Claude Code
+- Status: open
+
+### TD-105 — No watermarks or NDA on a gated material
+- Where: X13 (`StoryMaterials::link`).
+- What we accepted: the P4 plan (P4 = A): a granted company gets the original file through a 60-second
+  link; nothing marks a copy or records an agreement first.
+- Risk: a leaked gated document cannot be traced to the company it was shared with.
+- Mitigation today: links live 60 seconds; every link is checked on its request; run 2 records each grant.
+- Triggered by: before a writer's gated material is shared with real producers in production.
+- Resolution: a per-company watermark (the company's name and the date) stamped on PDFs at link time by
+  the worker, and an optional NDA the requesting company accepts before the request is sent.
 - Owner: Claude Code
 - Status: open
 
@@ -658,7 +733,8 @@ a ritual that was skipped, named.
 - What we accepted: 2026-11-14. The platform has no export or erasure command yet. P1-06 states
   Sícala's rules in the personal-data map: conversations, messages and tool runs are exported and
   deleted with the person; company usage keeps its numbers with `user_id` set to null; personal usage is
-  deleted.
+  deleted. P4 run 1: a writer's persona, stories, story documents and their user files are exported
+  and erased with the person (pii-map rows `writer_profiles`, `stories`, `story_documents`).
 - Risk: none while no real data exists.
 - Mitigation today: the rules are written and every new column is registered.
 - Triggered by: the account export and erasure work (PHASES.md).

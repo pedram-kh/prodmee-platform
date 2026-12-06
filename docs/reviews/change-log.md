@@ -4,6 +4,20 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P4 run 1 — The writer's side and discovery — Built
+- Why: phase 4 (content marketplace), cleared 2026-12-06 (P1–P14 = A; P1 changed; Q1–Q6).
+- What: writer self sign-up behind `signup.open` (on on staging only); Become a writer and
+  `writer:create`; the Content door; stories (draft, publish, withdraw) and their materials (documents
+  and video, Public/Gated, 20 a story, 2 GB per writer); Discover and the producer's story page (public
+  materials only; X13); the console's Stories (unpublish with a reason, republish).
+- Touched: Identity (sign-up, `ConsumeCode`), Platform (user files take documents, the user quota,
+  flags, activity, a notification), Content (new), web (sign-up, the Content door, writer screens,
+  Discover, the console) · Migrations: four, structure only · Flag: `signup.open` (new; off)
+- PROD-DATA RISK: none (new tables; nullable and wider `user_files` columns; no row written)
+- Deploy obligation: deploy-log PENDING (P4 run 1), with `feature:set signup.open on` on staging
+- Commits: `36ee6de`, `04cbe08` … · break-reverts BR1–BR9
+- Review: docs/reviews/P4-run1-review.md
+
 ### CH-011 — Fixes from the staging walk (X1–X10); the Staging phase closed — Landed
 - Why: Pedram's walk of staging (steps 1–47), rulings S1, S2, X1–X10 (2026-12-06).
 - What: the task card opens on a click, no ⋯ menu (X1); "+ Add a task" opens the dialog (X2);

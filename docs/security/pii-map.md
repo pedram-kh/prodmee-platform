@@ -190,6 +190,8 @@ must be added to one of the two tables.
 | tasks.id, company_id, project_id, due_on, priority, status, completed_at, due_notice_sent_on, assignee_access_lost_notified_on, created_at, updated_at, deleted_at | Identifier, company, project, the task's dates, priority and status (CH-010) |
 | task_comments.id, company_id, task_id, created_at, updated_at, deleted_at | Identifier, company, task, row timestamps (CH-010) |
 | task_assignees.id, company_id, task_id, due_notice_sent_on, access_lost_notified_on, created_at | Identifier, company, task, when this person was last told "due tomorrow" and "no longer has access" (CH-011) |
+| writer_profiles.id, created_at, updated_at | Identifier, row timestamps (P4) |
+| stories.id, writer_id, format, genre, language, production_stage, status, published_at, withdrawn_at, search, created_at, updated_at | Identifier, the writer persona, the story's codes, stage and status, its dates; `search` is generated from the public fields already listed above (P4) |
 | events.id, company_id, project_id, type, all_day, starts_on, ends_on, starts_at, ends_at, updated_at, created_at, deleted_at | Identifier, company, project, the event's type and times (CH-010) |
 | event_invitees.id, company_id, event_id, created_at, updated_at | Identifier, company, event, row timestamps (CH-010) |
 | calendar_feeds.id, company_id, include_tasks, created_at, updated_at | Identifier, company, the person's choice, row timestamps (CH-010) |

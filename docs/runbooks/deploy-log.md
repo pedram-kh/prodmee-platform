@@ -25,6 +25,28 @@ Fields nobody checked are written `not read`.
 
 ---
 
+### staging — 2026-12-06 — PENDING (P4 run 1: the writer's side and discovery)
+1. Status: PENDING
+2. Range: `364d3cc` (running) → the run's commit on `main` (filled at deploy)
+3. Changes carried: P4 run 1 (writer persona, sign-up behind `signup.open`, stories and materials,
+   Discover and the producer's story page, the console's Stories)
+4. Migrations (structure only, no existing row written): `2026_12_07_100001_create_writer_profiles_table`,
+   `2026_12_07_100002_create_stories_table` (and the SQL function `content_fold`),
+   `2026_12_07_100003_create_story_documents_table`, `2026_12_07_100004_add_documents_to_user_files`
+   (the collection check gains `story_document`; two type columns widen to 100; `original_name`,
+   `checksum` added, nullable)
+5. Pre-deploy reads: not read
+6. Snapshot: not read
+7. Infra: none (no new service, variable or secret)
+8. Commands: none
+9. Post-deploy verification: the deploy's smoke checks; `GET /api/v1/auth/options` shows `signup: true`
+   after step 10
+10. Flags changed: `signup.open` off → on, **staging only** (Clearance, Pedram's change to P1): one-off
+    task `feature:set signup.open on --dry-run`, then without `--dry-run`, then read back through
+    `/api/v1/auth/options`. Stays off by default in code and in production
+11. Operator: Claude Code (Pedram's go: the Phase 4 clearance, 2026-12-06)
+12. Anything unexpected: not read
+
 ### staging — 2026-12-06 — DEPLOYED (CH-011 walk fixes)
 1. Status: DEPLOYED
 2. Range: `10a57ff` (running) → `364d3cc` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/47608407672
