@@ -269,8 +269,12 @@
   --stage-delivered-tint: rgb(52 199 123 / 15%);
   /* CH-001 part 3 (option A): a board column is at least this wide and grows when there is room. */
   --board-col-w: 256px;
-  /* CH-007 F2: the board's Archived column while collapsed (its name, count and Show button). */
-  --board-col-collapsed-w: 168px;
+  /*
+   * CH-011 X7: a collapsed board column (any column of the Slate and Tasks boards; Archived by
+   * default) is a narrow strip: the arrow, the name written vertically, the count. Was 168px for
+   * CH-007 F2's Archived column (its name, count and a Show button).
+   */
+  --board-col-collapsed-w: 48px;
   /*
    * CH-001 part 4: the Sales pipeline's six columns fit at 1920 px (0a asked for 248; with the
    * shell's 280 sidebar and 32 padding, 1920 leaves 1576 px: six columns and five gaps of 20 fit

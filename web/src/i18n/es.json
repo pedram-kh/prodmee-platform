@@ -1464,8 +1464,6 @@
       "region": "Tablero de etapas",
       "archived": {
         "title": "Archivado",
-        "expand": "Mostrar",
-        "collapse": "Ocultar",
         "loading": "Cargando…",
         "moveTo": "Archivar",
         "confirmTitle": "¿Archivar este proyecto?",
@@ -2880,5 +2878,11 @@
       "risk": "Cualquiera con este enlace puede leer los títulos de los eventos y los nombres de los proyectos que contiene. Mantenlo en privado; cámbialo si se filtra.",
       "notAllowed": "Tu empresa ha desactivado los enlaces de suscripción al calendario."
     }
+  },
+  "board": {
+    "collapse": "Contraer",
+    "expand": "Expandir",
+    "collapseNamed": "Contraer {name}",
+    "expandNamed": "Expandir {name}"
   }
 }

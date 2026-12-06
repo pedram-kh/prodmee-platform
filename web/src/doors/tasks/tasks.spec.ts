@@ -176,6 +176,51 @@ describe('TaskBoard', () => {
     spy.mockRestore()
   })
 
+  it('X7: a column collapses to a strip and back, remembered per person; a card still drops on it', async () => {
+    localStorage.clear()
+    const wrapper = mountUi(TaskBoard, { props: { tasks } })
+    const arrow = wrapper.get('[data-test="task-collapse-review"]')
+    expect(arrow.attributes('title')).toBe('Collapse')
+    expect(arrow.attributes('aria-label')).toBe('Collapse Review')
+    expect(arrow.attributes('aria-expanded')).toBe('true')
+    await arrow.trigger('click')
+    const column = wrapper.get('[data-test="task-column-review"]')
+    expect(column.classes()).toContain('col--collapsed')
+    expect(wrapper.get('[data-test="task-column-body-review"]').isVisible()).toBe(false)
+    expect(wrapper.get('[data-test="task-count-review"]').text()).toBe('1')
+    expect(arrow.attributes('title')).toBe('Expand')
+    expect(JSON.parse(localStorage.getItem('prodmee.board.tasks.collapsed.u1')!)).toEqual([
+      'review',
+    ])
+    // A drag onto the collapsed column moves the card there.
+    const transfer = { setData: vi.fn(), effectAllowed: '', dropEffect: '' }
+    await wrapper.get('[data-test="task-t1"]').trigger('dragstart', { dataTransfer: transfer })
+    await column.trigger('dragover', { dataTransfer: transfer })
+    await column.trigger('drop', { dataTransfer: transfer })
+    expect(wrapper.emitted('move')).toEqual([[tasks[0], 'review']])
+    wrapper.unmount()
+    // Remembered: a new board opens with Review collapsed.
+    const again = mountUi(TaskBoard, { props: { tasks } })
+    expect(again.get('[data-test="task-column-review"]').classes()).toContain('col--collapsed')
+    await again.get('[data-test="task-collapse-review"]').trigger('click')
+    expect(again.get('[data-test="task-column-body-review"]').isVisible()).toBe(true)
+    await expectNoA11yViolations(again.element)
+  })
+
+  it('X7: storage refused (a private window): the columns still collapse, nothing breaks', async () => {
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('SecurityError')
+    })
+    const wrapper = mountUi(TaskBoard, { props: { tasks } })
+    await wrapper.get('[data-test="task-collapse-done"]').trigger('click')
+    expect(wrapper.get('[data-test="task-column-done"]').classes()).toContain('col--collapsed')
+    set.mockRestore()
+    get.mockRestore()
+  })
+
   it('moves a card with the keyboard (Space, arrows, Space), announcing each step', async () => {
     const wrapper = mountUi(TaskBoard, { props: { tasks } })
     const card = wrapper.get('[data-test="task-t1"] [data-test="task-open"]')

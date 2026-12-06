@@ -189,6 +189,16 @@ test('tasks: the menu count, the board, the detail, a move, the list, a project 
   await expectAccessible(page)
   await shot(page, info, 'ch10-tasks-board')
 
+  // CH-011 X7: Done collapses to a strip, remembered after a reload; then it opens again.
+  await page.getByTestId('task-collapse-done').click()
+  await page.reload()
+  await expect(page.getByTestId('task-column-done')).toHaveClass(/col--collapsed/)
+  await expect(page.getByTestId('task-column-body-done')).toBeHidden()
+  await expectAccessible(page)
+  await shot(page, info, 'ch11-tasks-collapsed')
+  await page.getByTestId('task-collapse-done').click()
+  await expect(page.getByTestId('task-column-done')).not.toHaveClass(/col--collapsed/)
+
   // The list.
   await page.getByTestId('task-view-list').click()
   await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('list')

@@ -3,6 +3,8 @@ import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { ProjectResource } from '@/api/generated/prodmee'
+import BoardColumnToggle from '@/shared/board/BoardColumnToggle.vue'
+import { useCollapsedColumns } from '@/shared/board/useCollapsedColumns'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
 import ProjectCard from './ProjectCard.vue'
 import { useSlateLabels } from './labels'
@@ -23,6 +25,11 @@ import { useSlateLabels } from './labels'
  * card dropped on a stage is restored there (`restore`). The keyboard and the ⋯ menu offer the
  * same, by the same rule: only a card whose `canArchive` is true (the API's archive and restore
  * rules: owners and admins of its company). Archived is never a stage: it is not in `stages`.
+ *
+ * CH-011 X7 (Pedram 2026-12-06): every column collapses to a narrow strip (the arrow in its header,
+ * "Collapse"/"Expand"; its name vertical and its count), remembered per person in this browser.
+ * Archived is collapsed by default; its open state is the page's (it loads the cards), stored in the
+ * same list. A collapsed column is still a drop target, for a drag and for the keyboard.
  */
 export interface ArchivedColumn {
   count: number
@@ -46,6 +53,7 @@ const emit = defineEmits<{
   restore: [project: ProjectResource, stage: string]
   toggleArchived: []
 }>()
+const { isCollapsed, toggle } = useCollapsedColumns('slate', [ARCHIVED])
 const isArchived = (project: ProjectResource) => project.archivedAt !== null
 // Where a card may go: a live card to another stage, or Archived when it may be archived; an
 // archived card back onto any stage, when it may be restored.
@@ -239,7 +247,10 @@ function jump(stage: string): void {
         v-for="col in columns"
         :key="col.stage"
         class="col"
-        :class="{ 'col--target': over === col.stage || (picked && picked.target === col.stage) }"
+        :class="{
+          'col--target': over === col.stage || (picked && picked.target === col.stage),
+          'col--collapsed': isCollapsed(col.stage),
+        }"
         :data-column="col.stage"
         :data-test="`column-${col.stage}`"
         :aria-labelledby="`col-${col.stage}`"
@@ -253,8 +264,20 @@ function jump(stage: string): void {
             <h2 :id="`col-${col.stage}`" class="col__title">{{ labels.stage(col.stage) }}</h2>
           </span>
           <span class="col__count" :data-test="`count-${col.stage}`">{{ col.cards.length }}</span>
+          <BoardColumnToggle
+            :collapsed="isCollapsed(col.stage)"
+            :name="labels.stage(col.stage)"
+            :controls="`column-body-${col.stage}`"
+            :data-test="`collapse-${col.stage}`"
+            @toggle="toggle(col.stage)"
+          />
         </header>
-        <div class="col__body" :data-test="`column-body-${col.stage}`">
+        <div
+          v-show="!isCollapsed(col.stage)"
+          :id="`column-body-${col.stage}`"
+          class="col__body"
+          :data-test="`column-body-${col.stage}`"
+        >
           <ul class="col__cards">
             <li
               v-for="project in col.cards"
@@ -303,21 +326,16 @@ function jump(stage: string): void {
             <h2 id="col-archived" class="col__title">{{ t('slate.board.archived.title') }}</h2>
           </span>
           <span class="col__count" data-test="count-archived">{{ archived.count }}</span>
+          <BoardColumnToggle
+            :collapsed="!archived.open"
+            :name="t('slate.board.archived.title')"
+            controls="col-archived-body"
+            data-test="archived-toggle"
+            @toggle="emit('toggleArchived')"
+          />
         </header>
-        <button
-          type="button"
-          class="col__toggle"
-          :aria-expanded="archived.open"
-          aria-controls="col-archived-body"
-          data-test="archived-toggle"
-          @click="emit('toggleArchived')"
-        >
-          {{
-            archived.open ? t('slate.board.archived.collapse') : t('slate.board.archived.expand')
-          }}
-        </button>
         <div
-          v-if="archived.open"
+          v-show="archived.open"
           id="col-archived-body"
           class="col__body"
           data-test="column-body-archived"
@@ -461,35 +479,37 @@ function jump(stage: string): void {
   background: var(--status-neutral-glow);
   color: var(--status-neutral);
 }
-/* CH-007 F2: collapsed, Archived is a narrow column (still a drop target for its full height). */
+/*
+ * CH-007 F2, CH-011 X7: a collapsed column is a narrow strip, still a drop target for its full
+ * height: the arrow, then the stage's pill written vertically, then the count.
+ */
 .col--collapsed {
   flex: 0 0 var(--board-col-collapsed-w);
+  align-items: center;
   min-width: var(--board-col-collapsed-w);
+  padding: var(--sp-2) 0;
+  background: var(--card);
 }
-.col__toggle {
-  align-self: flex-start;
-  padding: var(--sp-1) var(--sp-2);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--r);
-  background: transparent;
-  color: var(--text2);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
-  cursor: pointer;
+.col--collapsed .col__head {
+  flex-direction: column;
+  gap: var(--sp-3);
 }
-.col__toggle:hover {
-  border-color: var(--border2);
-  color: var(--text);
+.col--collapsed .col__head > :last-child {
+  order: -1;
 }
-.col__toggle:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+.col--collapsed .col__pill {
+  padding: var(--sp-3) var(--sp-1);
+  writing-mode: vertical-rl;
 }
 .col__count {
   flex: none;
+  margin-left: auto;
   color: var(--text2);
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
+}
+.col--collapsed .col__count {
+  margin-left: 0;
 }
 .col__body {
   display: grid;
@@ -579,7 +599,7 @@ function jump(stage: string): void {
   font-size: var(--fs-xs);
 }
 @media (max-width: 760px) {
-  .col {
+  .col:not(.col--collapsed) {
     flex: 0 0 var(--board-col-w-phone);
     min-width: var(--board-col-w-phone);
   }

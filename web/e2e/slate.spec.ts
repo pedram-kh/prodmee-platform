@@ -258,6 +258,30 @@ test('the Slate: create, fill, move by drag, keyboard and menu, filter, archive 
     es ? 'se ha restaurado en Desarrollo' : 'is restored to Development',
   )
 
+  // CH-011 X7: a column collapses to a strip (name and count), remembered after a reload; a card
+  // dragged onto the collapsed column still lands there.
+  const financing = column(page, 'financing')
+  const before = Number(await page.getByTestId('count-financing').textContent())
+  await page.getByTestId('collapse-financing').click()
+  await expect(financing).toHaveClass(/col--collapsed/)
+  await page.reload()
+  await expect(column(page, 'financing')).toHaveClass(/col--collapsed/)
+  // Archived was opened above: that is remembered too.
+  await expect(page.getByTestId('archived-toggle')).toHaveAttribute('aria-expanded', 'true')
+  if (!phone) {
+    // The card by its title wherever it is (it ends inside the collapsed column, hidden but there).
+    await html5Drag(
+      page,
+      page.locator('[data-project]', { hasText: title }).getByTestId('card-link'),
+      column(page, 'financing'),
+    )
+    await expect(page.getByTestId('count-financing')).toHaveText(String(before + 1))
+  }
+  await expectAccessible(page)
+  await shot(page, info, 'ch11-board-collapsed')
+  await page.getByTestId('collapse-financing').click()
+  await expect(column(page, 'financing')).not.toHaveClass(/col--collapsed/)
+
   await checks.assertClean()
 })
 

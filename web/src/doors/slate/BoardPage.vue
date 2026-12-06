@@ -26,6 +26,7 @@ import NewProjectDialog from './NewProjectDialog.vue'
 import PartnerInvitations from './PartnerInvitations.vue'
 import ProjectBoard, { type ArchivedColumn } from './ProjectBoard.vue'
 import ProjectFilterBar from './ProjectFilterBar.vue'
+import { useCollapsedColumns } from '@/shared/board/useCollapsedColumns'
 import { useSlateStore } from './slateStore'
 import { filterParams, useProjectFilters } from './useProjectFilters'
 import { useProjectMove } from './useProjectMove'
@@ -102,7 +103,15 @@ async function load(): Promise<void> {
  * cards); expanding it loads its cards, with the board's filters. Dropping a card in asks first,
  * then archives it; dropping an archived card on a stage restores it there (one request).
  */
-const archived = reactive<ArchivedColumn>({ count: 0, open: false, loading: false, cards: [] })
+// CH-011 X7: whether Archived is open is remembered per person (collapsed by default), in the list
+// the board keeps for its other columns.
+const columnState = useCollapsedColumns('slate', ['archived'])
+const archived = reactive<ArchivedColumn>({
+  count: 0,
+  open: !columnState.isCollapsed('archived'),
+  loading: false,
+  cards: [],
+})
 const confirm = useConfirm()
 const toast = useToast()
 const stageName = (code: string) => t(`slate.stage.${code}`)
@@ -142,6 +151,7 @@ async function loadArchivedCards(): Promise<void> {
   archived.loading = false
 }
 function toggleArchived(): void {
+  columnState.toggle('archived')
   archived.open = !archived.open
   if (archived.open) void loadArchivedCards()
 }

@@ -9,6 +9,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import * as api from '@/api/generated/prodmee'
 import { setCompany, setToken } from '@/api/session'
+import { useAuthStore } from '@/shared/auth/authStore'
 import { toastState } from '@/shared/design-system/toast'
 import { createAppI18n } from '@/i18n'
 import { expectNoA11yViolations } from '@/test/axe'
@@ -282,18 +283,35 @@ describe('ProjectBoard: the Archived column (CH-007 F2)', () => {
     })
   }
 
-  it('is the ninth and last column, collapsed to its count; Show asks for its cards', async () => {
+  // CH-011 X7: the text button "Show" became the header's arrow ("Expand"), as on every column.
+  it('is the ninth and last column, collapsed to its count; Expand asks for its cards', async () => {
     const wrapper = board(false)
     const columns = wrapper.findAll('[data-column]').map((c) => c.attributes('data-column'))
     expect(columns).toHaveLength(9)
     expect(columns[8]).toBe('archived')
     expect(wrapper.get('[data-test="count-archived"]').text()).toBe('2')
-    expect(wrapper.find('[data-test="column-body-archived"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="column-body-archived"]').isVisible()).toBe(false)
     const toggle = wrapper.get('[data-test="archived-toggle"]')
     expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(toggle.text()).toBe('Show')
+    expect(toggle.attributes('title')).toBe('Expand')
+    expect(toggle.attributes('aria-label')).toBe('Expand Archived')
     await toggle.trigger('click')
     expect(wrapper.emitted('toggleArchived')).toHaveLength(1)
+    await expectNoA11yViolations(wrapper.element)
+  })
+
+  it('X7: a stage column collapses to a strip (name and count), remembered; Archived starts collapsed', async () => {
+    useAuthStore().user = { id: 'u7', name: 'Ana' } as never
+    const wrapper = board(false)
+    await wrapper.get('[data-test="collapse-idea"]').trigger('click')
+    expect(wrapper.get('[data-test="column-idea"]').classes()).toContain('col--collapsed')
+    expect(wrapper.get('[data-test="column-body-idea"]').isVisible()).toBe(false)
+    expect(wrapper.get('[data-test="count-idea"]').text()).toBe('2')
+    expect(wrapper.get('[data-test="column-archived"]').classes()).toContain('col--collapsed')
+    expect(JSON.parse(localStorage.getItem('prodmee.board.slate.collapsed.u7')!)).toEqual([
+      'archived',
+      'idea',
+    ])
     await expectNoA11yViolations(wrapper.element)
   })
 

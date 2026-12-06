@@ -21,3 +21,8 @@ afterEach(() => {
   if (typeof document !== 'undefined') document.body.innerHTML = ''
 })
 enableAutoUnmount(afterEach)
+
+// CH-011 X7: the boards' collapsed columns are one shared list per key; forget it between tests
+// (each test clears localStorage itself where it matters).
+import { resetCollapsedColumns } from '@/shared/board/collapsedLists'
+afterEach(() => resetCollapsedColumns())

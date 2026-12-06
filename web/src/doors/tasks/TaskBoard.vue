@@ -3,6 +3,8 @@ import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { TaskResource } from '@/api/generated/prodmee'
+import BoardColumnToggle from '@/shared/board/BoardColumnToggle.vue'
+import { useCollapsedColumns } from '@/shared/board/useCollapsedColumns'
 import { useIsPhone } from '@/shared/layout/useIsPhone'
 import TaskCard from './TaskCard.vue'
 import { STATUSES } from './tasks'
@@ -17,6 +19,8 @@ import { STATUSES } from './tasks'
  * Save; it replaced T3b's inline add). The keyboard hint shows on keyboard focus only (X1): a
  * focus that is not `:focus-visible` (a click, a tap, focus given back after a click) shows none.
  * On a phone, a status strip jumps to a column, as the project board's stage strip.
+ * CH-011 X7: each column collapses to a narrow strip (the arrow in its header; remembered per person
+ * in this browser); a collapsed column is still a drop target, for a drag and for the keyboard.
  */
 const props = defineProps<{ tasks: TaskResource[] }>()
 const emit = defineEmits<{
@@ -28,6 +32,8 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const isPhone = useIsPhone()
 const label = (s: string) => t(`tasks.status.${s}`)
+
+const { isCollapsed, toggle } = useCollapsedColumns('tasks')
 
 const columns = computed(() =>
   STATUSES.map((status) => ({ status, cards: props.tasks.filter((x) => x.status === status) })),
@@ -161,7 +167,10 @@ function jump(status: string): void {
         v-for="col in columns"
         :key="col.status"
         class="col"
-        :class="{ 'col--target': over === col.status || (picked && picked.target === col.status) }"
+        :class="{
+          'col--target': over === col.status || (picked && picked.target === col.status),
+          'col--collapsed': isCollapsed(col.status),
+        }"
         :data-column="col.status"
         :data-test="`task-column-${col.status}`"
         :aria-labelledby="`task-col-${col.status}`"
@@ -180,8 +189,16 @@ function jump(status: string): void {
           <span class="col__count" :data-test="`task-count-${col.status}`">{{
             col.cards.length
           }}</span>
+          <BoardColumnToggle
+            :collapsed="isCollapsed(col.status)"
+            :name="label(col.status)"
+            :controls="`task-column-body-${col.status}`"
+            :data-test="`task-collapse-${col.status}`"
+            @toggle="toggle(col.status)"
+          />
         </header>
         <button
+          v-show="!isCollapsed(col.status)"
           type="button"
           class="col__add"
           :aria-label="t('tasks.board.addLabel', { status: label(col.status) })"
@@ -190,7 +207,12 @@ function jump(status: string): void {
         >
           {{ t('tasks.board.add') }}
         </button>
-        <div class="col__body" :data-test="`task-column-body-${col.status}`">
+        <div
+          v-show="!isCollapsed(col.status)"
+          :id="`task-column-body-${col.status}`"
+          class="col__body"
+          :data-test="`task-column-body-${col.status}`"
+        >
           <ul class="col__cards">
             <li
               v-for="task in col.cards"
@@ -263,10 +285,32 @@ function jump(status: string): void {
   gap: var(--sp-3);
 }
 .col__title {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   color: var(--text);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
+}
+/* X7: collapsed, a narrow strip (still a drop target for its full height): arrow, name, count. */
+.col--collapsed {
+  flex: 0 0 var(--board-col-collapsed-w);
+  align-items: center;
+  min-width: var(--board-col-collapsed-w);
+  padding: var(--sp-2) 0;
+  background: var(--card);
+}
+.col--collapsed .col__head {
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.col--collapsed .col__head > :last-child {
+  order: -1;
+}
+.col--collapsed .col__title {
+  flex: none;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
 }
 .col__count {
   color: var(--text2);
@@ -350,7 +394,7 @@ function jump(status: string): void {
   box-shadow: var(--focus-ring);
 }
 @media (max-width: 760px) {
-  .col {
+  .col:not(.col--collapsed) {
     flex-basis: 85vw;
     min-width: 85vw;
   }

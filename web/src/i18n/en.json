@@ -1464,8 +1464,6 @@
       "region": "Stage board",
       "archived": {
         "title": "Archived",
-        "expand": "Show",
-        "collapse": "Hide",
         "loading": "Loading…",
         "moveTo": "Archive",
         "confirmTitle": "Archive this project?",
@@ -2880,5 +2878,11 @@
       "risk": "Anyone with this link can read the event titles and project names in it. Keep it private; replace it if it leaks.",
       "notAllowed": "Your company has turned calendar subscribe links off."
     }
+  },
+  "board": {
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "collapseNamed": "Collapse {name}",
+    "expandNamed": "Expand {name}"
   }
 }
