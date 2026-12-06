@@ -1,5 +1,7 @@
 # CH-009 — The greenlight pill names itself (F10); production type (F11) (review)
 
+**Walk: done (Pedram, 2026-12-06; ruling S1).** CH-009's steps and the merged list it opened. Pedram walked staging, steps 1–47 of the merged list in `CH-010-review.md`; the fixes he asked for are CH-011 (`CH-011-review.md`). The Staging phase is closed.
+
 Status: Built · Branch `chunk/ch-008-groups` (after CH-008; separate commits, one board, one deploy)
 · Plan `CH-009-plan.md` (short, as ruled) · Rulings F10, F11a–h (Pedram, 2026-11-30) · Pedram looks
 on staging.

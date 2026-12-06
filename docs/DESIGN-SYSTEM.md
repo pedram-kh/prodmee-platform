@@ -1,6 +1,6 @@
 # Prodmee design system
 
-Status: v1.7 · 2026-12-01 (CH-010 Part C: Subscribe on the Calendar page, its dialog; the company's switch in Settings) · v1.6 · 2026-12-01 (CH-010 Part B: the Calendar item; the month grid, the week and day time grid, the agenda, the event chip and the six event-type colours) · v1.5 · 2026-12-01 (CH-010 Part A: the Tasks item and its count badge, the Tasks page, a project's Tasks tab, Home's "Due this week", the time zone on My profile) · v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v1.8 · 2026-12-06 (CH-011: the task card opens on a click, no ⋯ menu; "+ Add a task"; several people on a task; collapsible board columns; the month cell adds a timed hour; Delivery's own colour; the greenlight button's height, its confirmation and Cancel greenlight; the partner icon) · v1.7 · 2026-12-01 (CH-010 Part C: Subscribe on the Calendar page, its dialog; the company's switch in Settings) · v1.6 · 2026-12-01 (CH-010 Part B: the Calendar item; the month grid, the week and day time grid, the agenda, the event chip and the six event-type colours) · v1.5 · 2026-12-01 (CH-010 Part A: the Tasks item and its count badge, the Tasks page, a project's Tasks tab, Home's "Due this week", the time zone on My profile) · v1.4 · 2026-11-30 (CH-008: groups on the Team page and the People tab, the Group filter; CH-009: the greenlight pill names itself, the production type: the Details row, the Prod type filter, the card tag's meaning) · v1.3 · 2026-11-30 (CH-007: the prototype's blue-tinted dark surfaces; the Slate page and its tabs; the board's Archived column; Greenlight a header button and its own page; Sícala over the page; §12 moves) · v1.2 · 2026-11-27 (P3: the Greenlight tab and pages, the wide dialog `lg`, the greenlight status kinds) · v1.1 · 2026-11-24 (CH-001: corrected to the app; Rule 0) · v1.0 · 2026-11-24 · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The look of every Prodmee screen. Adopted by Pedram on 2026-11-24 from the Catalyst design system, with Prodmee's red as the one accent and Prodmee's logo. Tokens are CSS custom properties in `web/src/shared/design-system/tokens.css`; components are the `Pm*` components. The two reference screens are kept in `docs/design/` (`board.png` and `project-page.png`, added by Pedram); they show layout and style only, and the names, numbers and texts in them are sample content.
 
@@ -540,18 +540,25 @@ month's allowance". The platform admin console always shows the real costs.
   (Person: Me by default, Everyone, or a person; Project; Group when the company has one; "Overdue
   only"); three tiles (Open, Overdue in danger when above 0, Done this week). Everything is in the
   address, the open task too (`?task=`).
-- **Board:** four fixed columns (To do, In progress, Review, Done), each with its count and a dashed
-  quick-add input at its top. A card: priority dot, title (the button that opens it), ⋯ menu (Move
-  to …), due label (overdue in danger, today in warning), project, assignee avatar and name ("No
-  longer has access" in danger when they lost the project), comment count. Moving: drag on desktop,
-  the keyboard (Space, ← →, Space or Enter, Escape; each step announced), the ⋯ menu (the only way
-  on a phone). On phones one column at a time with a status strip of pills that jumps to a column.
-- **List:** the table (Task, Assignee, Project, Due, Priority, Status pill).
+- **Board:** four fixed columns (To do, In progress, Review, Done), each with its count, the
+  collapse arrow (see "Collapsible columns") and a dashed "+ Add a task" button at its top (CH-011 X2:
+  it opens the task dialog with that column's status; the task is made only on Save). A card
+  (CH-011 X1): the whole card opens the task (its title is the one focusable button); priority dot,
+  title, due label (overdue in danger, today in warning), project, the people (up to three avatars,
+  then "+n"; one who lost the project is marked, "No longer has access" in danger), comment count.
+  No ⋯ menu. Moving: drag on desktop, the keyboard (Space, ← →, Space or Enter, Escape; each step
+  announced; the "Space to pick up" hint shows on keyboard focus only, never after a click or a tap),
+  or the dialog's status buttons (the way on a phone). On phones one column at a time with a status
+  strip of pills that jumps to a column.
+- **List:** the table (Task, Assignees, Project, Due, Priority, Status pill).
 - **Detail:** a large dialog (a full screen on phones): status buttons, the fields for those who may
-  edit (title, assignee, project, due date, priority, description) or the facts for the others,
-  comments (the project comments pattern), Delete (confirmed) in the footer.
-- **Project page:** a Tasks tab at the end, the project's tasks as the list with a quick add (the
-  project preset, assigned to me, To do); never on a project shared with this company.
+  edit (title, assignees as a checklist of whom the task can be given to, project, due date,
+  priority, description) or the facts for the others, comments (the project comments pattern),
+  Delete (confirmed) in the footer. A new task (CH-011 X2) opens the same dialog titled "New task",
+  its status preset, with "Create task" in the footer.
+- **Project page:** a Tasks tab at the end, the project's tasks as the list with an "+ Add a task"
+  button (the dialog, the project preset, assigned to me, To do); never on a project shared with this
+  company.
 - **Home:** "Due this week" under the greeting: my open tasks due within seven days, overdue first,
   at most eight, "See all" to Tasks.
 - **My profile:** a "Time zone" card: the select of IANA zones, saved at once; while none is set, a
@@ -565,14 +572,18 @@ month's allowance". The platform admin console always shows the real costs.
   and "Task due dates" (the tasks layer, remembered on this device); the type legend. Everything in
   the address (`?day=`, `?event=`).
 - **Event types (P10):** six colour tokens built from the status tones: Meeting (info), Shoot
-  (success), Deadline (danger), Delivery (accent), Callback (warning), Other (neutral):
-  `--event-<type>` and `--event-<type>-glow`. No other new colour.
+  (success), Deadline (danger), Delivery (violet, `--suggested`; CH-011 X5: it was the accent red,
+  beside Deadline's red), Callback (warning), Other (neutral): `--event-<type>` and
+  `--event-<type>-glow`. Every two coloured tones at least 30° of hue apart (tokens.spec.ts). No
+  other new colour.
 - **Event chip:** the type's colour as the 3px start border and its tint as the fill; the start time
   (timed) and the title on one line, ellipsis; its spoken name starts with that visible text and adds
   the type and project. Draggable when the person may change it.
 - **Month grid:** six weeks, Monday first; the day number is a button that adds an event that day
-  (today in a red pill); at most three chips, then "+ n more" (the day view); days outside the month
-  on the canvas. Drop a chip on a day to move it there.
+  (today in a red pill), and since CH-011 X4 a click anywhere in the day cell does the same (a chip
+  in it still opens its event); a new event from Month is a one-hour timed event (the next full hour
+  today, otherwise 10:00), with "All day" a tick box. At most three chips, then "+ n more" (the day
+  view); days outside the month on the canvas. Drop a chip on a day to move it there.
 - **Week and day:** a column per day; the all-day row on top (with the tasks layer's due dates);
   24 hours in the person's time zone, each hour a button that adds an event there; timed events by
   their start and length, side by side when they overlap; a red line at the current time; opens at
@@ -594,6 +605,34 @@ month's allowance". The platform admin console always shows the real costs.
   a notice instead and nothing to make.
 - **Settings → Company:** a "Calendar" card with "Allow calendar subscribe links" (a checkbox, saved
   at once) and its hint.
+
+### Collapsible columns (CH-011 X7)
+
+- On the Slate board and the Tasks board every column can be collapsed by its arrow in the header
+  (ChevronsLeft; "Collapse" / "Expand" as its tooltip, the column named for screen readers,
+  `aria-expanded`; reached by Tab). Collapsed, the column is a narrow strip (`--board-col-collapsed-w`,
+  48px) with its name written vertically and its count.
+- Remembered per person in this browser (`prodmee.board.<tasks|slate>.collapsed.<user>`); if the
+  browser refuses storage the choice holds until the page is left. The Slate board's Archived column
+  is collapsed by default (as before), its arrow the same control.
+- A card can still be dropped on a collapsed column.
+
+### Production type and partners on cards (CH-009 F11, CH-011 X9)
+
+- The card's and the list row's tag is the production type ("Coprod", "Service"; nothing for
+  Proprietary). When a partner company is actively on the project, a second mark follows it: a small
+  partner icon (Handshake, text-secondary), its title and accessible name "Co-produced with <names>".
+  Only the project's own company sees it; a partner sees the owner's name, as before.
+
+### Greenlight button (CH-007 F6, CH-011 X6, X8)
+
+- On the project page the greenlight pill-button is as tall as Edit and Archive: the control height
+  on desktop (in the header tools), the small control height on phones (in the header card, where the
+  top bar's icon tools are small). On cards and the list it stays a pill.
+- "Start greenlight" asks first ("Start the greenlight process for <project>?", Start / Cancel).
+- On the pipeline page an owner or admin sees "Cancel greenlight" (danger, its icon only on phones)
+  while the process is at Submission with nothing entered; it is confirmed, then the project page
+  opens. The button is not shown once anything is entered.
 
 ### Production type (CH-009 F11)
 
@@ -684,6 +723,13 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-11-30 | CH-009 F11d: the card's and the list row's tag no longer means "shared with a partner company": it shows the production type the company chose, "Coprod" (Co-production) or "Service", and nothing for Proprietary. A project shared with a partner but still Proprietary loses its "Coprod" tag until its type is set (the invite offers it; `projects:production-type` sets the ones shared today). The project page header's "Coprod" chip, beside the partners' names, is unchanged |
 | 2026-11-30 | CH-009 F11c: the co-production filter ("Co-prod: all / Co-production / In-house only") is replaced by "Prod type" (Proprietary, Co-production, Service); old links keep working |
 | 2026-11-30 | CH-009 F10: a greenlight status outside the pipeline page reads "Greenlight · <status>" with the gavel (the project page's button, board and list cards); the visually hidden "Greenlight status:" prefix on cards is replaced by the visible text |
+| 2026-12-06 | CH-011 X1 (Pedram's ruling): the task card's ⋯ menu is removed; the whole card opens the task; status changes by drag, the keyboard or the dialog. The keyboard hint shows on keyboard focus only |
+| 2026-12-06 | CH-011 X2: the Tasks board's and the project Tasks tab's inline quick-add inputs become "+ Add a task" buttons that open the task dialog (the column's status preset) |
+| 2026-12-06 | CH-011 X7: a column on the Slate board and the Tasks board can be collapsed by the person to a narrow strip (name and count); nothing is collapsed by default except Archived, as before. Archived's "Expand"/"Collapse" button becomes the same arrow |
+| 2026-12-06 | CH-011 X9: the card's and the list row's tag keeps the production type; a partner icon is added beside it, named by the partners |
+| 2026-12-06 | CH-011 X5: Delivery's colour moves from the accent red to the violet tone; the legend and the events follow |
+| 2026-12-06 | CH-011 X4: a click anywhere in a Month day cell adds an event (the day number did before); the new event is timed (one hour) with All day a tick box |
+| 2026-12-06 | CH-011 X8: the pipeline page's header gains "Cancel greenlight" (owners and admins, nothing entered yet); "Start greenlight" asks first |
 | 2026-12-01 | CH-010 Part C (P8 = A): the Calendar page's header gains Subscribe; Settings → Company gains a Calendar card at its end. Nothing existing moved |
 | 2026-12-01 | CH-010 Part B (P7 = A): the menu gains Calendar after Tasks. Nothing existing moved |
 | 2026-12-01 | CH-010 (plan P7 = A): the menu gains Tasks, after Slate, with a count badge; the project page gains a Tasks tab at the end; Home gains "Due this week" under the greeting; My profile gains a Time zone card under the profile. Nothing existing moved |

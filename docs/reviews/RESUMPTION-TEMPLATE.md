@@ -18,6 +18,23 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
+### Close — 2026-12-06 (CH-011 walk fixes; the Staging phase closed; phase 4 next)
+- The Staging phase is **closed** (S1): Pedram walked staging, steps 1–47; the walks of Staging,
+  CH-007, CH-008, CH-009 and CH-010 are recorded done. Phase 4 (content marketplace) is next (S2);
+  ACTIVE-PHASE changes to it when its kickoff starts.
+- CH-011 (X1–X10) built on `chunk/ch-011-walk-fixes`: break-reverts BR1–BR11; board, CI, `main` and
+  the deploy with `tasks:copy-assignees` on staging recorded in `CH-011-review.md` and the deploy log.
+- Open threads: Claude's review of CH-011; the phase 4 kickoff (inventory and plan, no code);
+  TD-103 (drop `tasks.assignee_id`), TD-104 (the members' projects subquery); R7's deferred TD-084,
+  TD-085, TD-086 and TD-100, TD-101, TD-102 before production; TD-086 awaits Pedram's confirmation
+  click, then a test alarm.
+- Owed deploy steps: the CH-011 PENDING entry until it is deployed.
+- Traps learned:
+  - **A break-revert that passes is a finding about the test**: two reds of different values passed a
+    "distinct tones" check (BR8); compare what the eye sees (hue), not the token's value.
+  - **The phone's header tools are 32px, not the 40px control height**: "as tall as Edit" means
+    measuring Edit on each device (the e2e does).
+
 ### Close — 2026-12-01, late (CH-010 tasks, calendar and the subscribe link: all three parts on staging)
 - 2026-12-05: `main` = `10a57ff` (security updates, through the guard), **deployed** (run
   47574763292, revision 11, 12 of 12). Before that, CH-010: `main` = `97d8f4e`, **deployed** (run 46633354197, revision 10, 12 of 12 smoke

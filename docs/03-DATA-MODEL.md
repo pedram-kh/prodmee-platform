@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v2.4 · 2026-11-30 (CH-008: groups, group_members, project_groups as built; CH-009: projects.production_type) · v2.3 · 2026-11-27 (P3: the greenlight as built, §8) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards, chat files, document text as built) · v2.1 · 2026-11-19 (P2-05: a project's depth as built) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v2.5 · 2026-12-06 (CH-010 tasks and the calendar as built, added late; CH-011 X3 `task_assignees`) · v2.4 · 2026-11-30 (CH-008: groups, group_members, project_groups as built; CH-009: projects.production_type) · v2.3 · 2026-11-27 (P3: the greenlight as built, §8) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards, chat files, document text as built) · v2.1 · 2026-11-19 (P2-05: a project's depth as built) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -292,6 +292,40 @@ Files on projects use `files` with collections: `cover`, `script`, `bible`, `bud
     `deleted_by`, soft delete (C2).
   - `showcase_projects`: as designed; composite keys to showcases (cascade) and projects
     (restrict); removed outright (an association, C2).
+- **Tasks and the calendar (CH-010; CH-011 X3).** Added 2026-12-06: CH-010 built these tables
+  without this section; written here as built. All scope C (tenancy.md).
+  - `tasks` (C): `company_id`, `title` (200), `description?`, `project_id?` → `projects(company_id,
+    id)` (restrict), `due_on?` (date), `priority` (`high`, `medium`, `low`; check; default medium),
+    `status` (`todo`, `in_progress`, `review`, `done`; check; default todo), `completed_at?`,
+    `created_by?` → users (set null), timestamps, soft delete; unique (`company_id`, `id`); indexes
+    (`company_id`, `project_id`, `status`) and (`company_id`, `due_on`) where not deleted.
+    **No longer read or written since CH-011:** `assignee_id?` (→ `company_user(company_id, user_id)`,
+    set null), `due_notice_sent_on?`, `assignee_access_lost_notified_on?` and the index (`company_id`,
+    `assignee_id`, `status`, `due_on`); left in place, dropped by TD-103.
+  - `task_assignees` (C, CH-011 X3): the task's people, one row per task and person. `company_id`,
+    `task_id` → `tasks(company_id, id)` (cascade), `user_id` → `company_user(company_id, user_id)`
+    (cascade: a person who leaves the company leaves their tasks), `due_notice_sent_on?` (the due date
+    this person was last told "due tomorrow" about), `access_lost_notified_on?` (when the task's
+    creator was told this person no longer sees its project), `created_at`; unique (`task_id`,
+    `user_id`); indexes (`company_id`, `user_id`, `task_id`) and (`company_id`, `task_id`).
+    Filled once from `tasks.assignee_id` by `tasks:copy-assignees` (`--dry-run`, `--limit`,
+    idempotent).
+  - `task_comments` (C): `company_id`, `task_id` → `tasks(company_id, id)` (restrict), `author_id?`
+    → users (set null), `body`, timestamps, soft delete with `deleted_by?`; index (`company_id`,
+    `task_id`, `created_at`).
+  - `events` (C): `company_id`, `title` (200), `type` (`meeting`, `shoot`, `deadline`, `delivery`,
+    `callback`, `other`; check), `project_id?` → `projects(company_id, id)` (restrict), `all_day`,
+    `starts_on?`/`ends_on?` (all-day) or `starts_at`/`ends_at?` (timed) (one kind per row and the order
+    as checks), `created_by?` → users (set null), timestamps, soft delete; unique (`company_id`,
+    `id`); indexes (`company_id`, `starts_at`), (`company_id`, `starts_on`), (`company_id`,
+    `project_id`).
+  - `event_invitees` (C): `company_id`, `event_id` → `events(company_id, id)` (cascade), `user_id`
+    → `company_user(company_id, user_id)` (cascade), `invited_by?` → users (set null),
+    `created_at`; unique (`event_id`, `user_id`); index (`company_id`, `user_id`, `event_id`).
+  - `calendar_feeds` (C): a person's subscribe link. `company_id`, `user_id` →
+    `company_user(company_id, user_id)` (cascade), `token_hash` (SHA-256, unique), `token_encrypted`,
+    `include_tasks`, `last_used_at?`, timestamps; unique (`company_id`, `user_id`).
+  - `company_settings.calendar_feeds_allowed` (default true).
 
 ## 7. Project depth (phase 2)
 

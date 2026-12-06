@@ -1,5 +1,7 @@
 # CH-008 — Groups (review)
 
+**Walk: done (Pedram, 2026-12-06; ruling S1).** CH-008's steps. Pedram walked staging, steps 1–47 of the merged list in `CH-010-review.md`; the fixes he asked for are CH-011 (`CH-011-review.md`). The Staging phase is closed.
+
 Status: Built · Branch `chunk/ch-008-groups` on `main` = `4b97d59` · Plan `CH-008-plan.md` cleared
 2026-11-30 (G1–G4; P1–P8 all = A; conditions C1–C4 by Claude) · built in one run with CH-009
 (separate commits, one board, one deploy) · Pedram looks on staging.

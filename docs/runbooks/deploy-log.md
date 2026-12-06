@@ -25,6 +25,21 @@ Fields nobody checked are written `not read`.
 
 ---
 
+### staging — 2026-12-06 — PENDING (CH-011 walk fixes)
+1. Status: PENDING
+2. Range: `10a57ff` (running) → the CH-011 close on `main`
+3. Changes carried: CH-011 (X1–X10)
+4. Migrations: `2026_12_06_100001_create_task_assignees_table` (a new table; structure only)
+5. Pre-deploy reads: not read yet (caller identity; RDS automated backups)
+6. Snapshot: RDS automated backups (to be read)
+7. Infra: none expected
+8. Commands (one-off tasks of the migrate task definition): `tasks:copy-assignees --dry-run`, then
+   `tasks:copy-assignees`, then again (expected 0). Never the seed.
+9. Post-deploy verification: the 12 smoke checks
+10. Flags changed: none
+11. Operator: Claude Code, on Pedram's "go" (the CH-011 prompt)
+12. Anything unexpected: not read yet
+
 ### staging — 2026-12-01 — DEPLOYED (CH-010 Part B, calendar)
 1. Status: DEPLOYED
 2. Range: `7e324da` → `d1b2e0b` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/46604030439

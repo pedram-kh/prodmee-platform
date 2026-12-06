@@ -4,6 +4,21 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-011 — Fixes from the staging walk (X1–X10); the Staging phase closed — Landed
+- Why: Pedram's walk of staging (steps 1–47), rulings S1, S2, X1–X10 (2026-12-06).
+- What: the task card opens on a click, no ⋯ menu (X1); "+ Add a task" opens the dialog (X2);
+  several people per task, the rules per person (X3); the month cell adds a timed hour (X4);
+  Delivery's own colour (X5); the greenlight button's height (X6); collapsible board columns (X7);
+  the greenlight start confirmed, an empty one cancellable (X8); the partner icon (X9); TD-104 (X10).
+  Docs: the Staging phase closed (S1), the walks recorded done; DESIGN-SYSTEM §11, §12; 03-DATA-MODEL
+  (CH-010's tables, added late, and `task_assignees`); TD-103, TD-104.
+- Touched: Slate (tasks, partners), Greenlight (cancel), Platform (activity), web (tasks, calendar,
+  boards, greenlight, cards) · Migrations: `create_task_assignees_table` (structure only) · Flag: none
+- PROD-DATA RISK: LOW (a new table; `tasks:copy-assignees` copies each task's one assignee)
+- Deploy obligation: deploy-log PENDING (CH-011), with `tasks:copy-assignees` on staging
+- Commits: `950272f` … `f02ad33`, the docs commit · break-reverts BR1–BR11
+- Review: docs/reviews/CH-011-review.md
+
 ### SEC 2026-12-05 — laravel/framework and vue-i18n security updates; the guard on main; audit retry — Landed
 - Why: new advisories failed CI at `a2aff0e`, which was fast-forwarded to `main` anyway.
 - What: `laravel/framework` 13.42.0 → 13.45.0 alone (R2; the earlier wide update undone);

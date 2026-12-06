@@ -1,5 +1,7 @@
 # Staging — walk
 
+**Walk: done (Pedram, 2026-12-06; ruling S1).** The Staging walk (W1–W10, merged into the one list). Pedram walked staging, steps 1–47 of the merged list in `CH-010-review.md`; the fixes he asked for are CH-011 (`CH-011-review.md`). The Staging phase is closed.
+
 One walk, at the end of the Staging phase (Pedram). Everything is on the staging address,
 **https://dzcir7kfa8py8.cloudfront.net** — no local Terminal tabs. Desktop in English, then the phone in
 Spanish (the language menu in your profile, or the sign-in page's language). Staging sends no mail: at

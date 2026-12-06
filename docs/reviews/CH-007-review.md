@@ -1,5 +1,7 @@
 # CH-007 — Pedram's feedback round (F1–F9) and TD-010 / TD-013
 
+**Walk: done (Pedram, 2026-12-06; ruling S1).** CH-007's look on staging. Pedram walked staging, steps 1–47 of the merged list in `CH-010-review.md`; the fixes he asked for are CH-011 (`CH-011-review.md`). The Staging phase is closed.
+
 Status: Built (gate board green at `211cf5d`) · Branch `chunk/ch-007-feedback` from `main` = `2a1d1df` ·
 Mode A · Plan: `CH-007-plan.md` (cleared by the prompt, Pedram's rulings 2026-11-30) · Pedram looks on
 staging (LOOK, ruled): no local walk.

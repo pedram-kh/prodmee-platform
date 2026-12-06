@@ -1,5 +1,7 @@
 # CH-010 — Tasks and Calendar: review
 
+**Walk: done (Pedram, 2026-12-06; ruling S1).** CH-010's steps (T, K, S) and the merged list. Pedram walked staging, steps 1–47 of the merged list in `CH-010-review.md`; the fixes he asked for are CH-011 (`CH-011-review.md`). The Staging phase is closed.
+
 Plan: `docs/reviews/CH-010-plan.md` (`14ea0ee`), cleared by Pedram 2026-12-01: P1–P15 = A with
 conditions K1–K6. Built in three parts, each landed and deployed on its own; one walk after Part C.
 This file grows with each part.
