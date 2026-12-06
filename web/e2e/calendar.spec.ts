@@ -177,6 +177,7 @@ test('calendar: a project event from a day, a move, week and day, the tasks laye
     expect(await colour('deadline')).not.toBe(await colour('delivery'))
     await expectAccessible(page)
     await shot(page, info, 'ch10-calendar-month')
+    await shot(page, info, 'ch11-calendar-types')
 
     // A timed event from the week's 10:00 slot; then the day view.
     await page.getByTestId('calendar-view-week').click()

@@ -155,6 +155,7 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
   }
   // CH-007 F6: the project page's Greenlight button shows the status as a pill-button to the
   // pipeline page; checked on the project page, then back on the pipeline page.
+  let pillShot = false
   const expectButtonStatus = async (word: string): Promise<void> => {
     await page.goto(`/projects/${id}`)
     const pill = page.getByTestId('project-greenlight')
@@ -168,6 +169,10 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
     await expect(pill).toHaveAccessibleName(new RegExp(`: ${word}\\.`))
     await expectGreenlightPlaced(pill)
     await expectEditHeight(pill)
+    if (!pillShot) {
+      await shot(page, info, 'ch11-greenlight-pill-height')
+      pillShot = true
+    }
     await expect(pill).toHaveAttribute('href', `/greenlight/${id}`)
     await pill.click()
     await expect(page).toHaveURL(new RegExp(`/greenlight/${id}$`))
@@ -203,6 +208,7 @@ test('greenlight: from intake to greenlit, a "Not approved" and Reconsider, the 
     ).toBeLessThanOrEqual(1)
   }
   await expectEditHeight(start)
+  await shot(page, info, 'ch11-greenlight-start-height')
   const pipelineOf = async (): Promise<unknown> =>
     ((await api(page, 'GET', `/projects/${id}/greenlight`)).data as { data: { pipeline: unknown } })
       .data.pipeline
