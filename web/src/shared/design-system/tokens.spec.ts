@@ -203,6 +203,38 @@ describe('design tokens', () => {
     const TYPES = ['meeting', 'shoot', 'deadline', 'delivery', 'callback', 'other']
     const tones = TYPES.map((x) => resolve(`--event-${x}`).toLowerCase())
     expect(new Set(tones).size).toBe(TYPES.length)
+    // Distinct to the eye, not only by value: two reds (--red, --danger) are the same colour. Every
+    // two coloured tones are at least 30° of hue apart (the grey "other" has no hue).
+    const hsl = (hex: string): { h: number; s: number } => {
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(1 + i, 3 + i), 16) / 255) as [
+        number,
+        number,
+        number,
+      ]
+      const max = Math.max(r, g, b)
+      const min = Math.min(r, g, b)
+      const d = max - min
+      const l = (max + min) / 2
+      const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1))
+      let h = 0
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d) % 6
+        else if (max === g) h = (b - r) / d + 2
+        else h = (r - g) / d + 4
+      }
+      return { h: (h * 60 + 360) % 360, s: sat }
+    }
+    const coloured = TYPES.map((x, i) => ({ x, ...hsl(tones[i] as string) })).filter(
+      (c) => c.s > 0.2,
+    )
+    const close: string[] = []
+    for (const [i, a] of coloured.entries()) {
+      for (const b of coloured.slice(i + 1)) {
+        const apart = Math.min(Math.abs(a.h - b.h), 360 - Math.abs(a.h - b.h))
+        if (apart < 30) close.push(`${a.x} and ${b.x}: ${apart.toFixed(0)}° apart`)
+      }
+    }
+    expect(close).toEqual([])
     const failures: string[] = []
     for (const x of TYPES) {
       for (const bg of BACKGROUNDS) {
