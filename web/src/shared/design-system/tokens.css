@@ -78,15 +78,20 @@
   --ai-glow: rgb(139 108 255 / 15%);
   --status-neutral: #a6abb6;
   --status-neutral-glow: rgb(166 171 182 / 15%);
-  /* CH-010 P10 = A: the six event types, from the status tones (the only new colour tokens). */
+  /*
+   * CH-010 P10 = A: the six event types, from the status tones (the only new colour tokens).
+   * CH-011 X5 (Pedram 2026-12-06): Deadline and Delivery were both red; Delivery takes the violet
+   * tone (--suggested, the AI and Packaging hue). Six distinct tones; tokens.spec.ts checks each
+   * mark at 3:1 on every surface and the chip's words at AA on each tint.
+   */
   --event-meeting: var(--info);
   --event-meeting-glow: var(--info-glow);
   --event-shoot: var(--ok);
   --event-shoot-glow: var(--ok-glow);
   --event-deadline: var(--danger);
   --event-deadline-glow: var(--danger-glow);
-  --event-delivery: var(--red);
-  --event-delivery-glow: var(--red-glow2);
+  --event-delivery: var(--suggested);
+  --event-delivery-glow: var(--ai-glow);
   --event-callback: var(--warn);
   --event-callback-glow: var(--warn-glow);
   --event-other: var(--status-neutral);

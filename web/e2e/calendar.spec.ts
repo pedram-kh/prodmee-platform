@@ -108,13 +108,21 @@ test('calendar: a project event from a day, a move, week and day, the tasks laye
     await page.getByTestId('calendar-new').click()
     await page.getByTestId('event-starts-on').fill(DAY(10))
   } else {
-    await page
-      .getByTestId(`calendar-day-${DAY(10)}`)
-      .getByTestId('calendar-add-day')
-      .click()
+    // CH-011 X4: a click anywhere in the day's cell (not its number) adds an event that day, a
+    // one-hour timed event at 10:00 (not today); "All day" is a tick box, ticked here.
+    await page.getByTestId(`calendar-day-${DAY(10)}`).click({ position: { x: 60, y: 70 } })
   }
   const dialog = page.getByTestId('event-dialog')
   await expect(dialog).toBeVisible()
+  if (!phone) {
+    await expect(dialog.getByTestId('event-start-day')).toHaveValue(DAY(10))
+    await expect(dialog.getByTestId('event-start-time')).toHaveValue('10:00')
+    await expect(dialog.getByTestId('event-end-time')).toHaveValue('11:00')
+    await expect(dialog.getByTestId('event-all-day').locator('input')).not.toBeChecked()
+    await expectAccessible(page)
+    await shot(page, info, 'ch11-calendar-new-timed')
+    await dialog.getByTestId('event-all-day').locator('input').check()
+  }
   await expect(dialog.getByTestId('event-project')).toHaveValue(projectId)
   await dialog.getByTestId('event-title').fill(shoot)
   await dialog.getByTestId('event-type').selectOption('shoot')
@@ -145,6 +153,28 @@ test('calendar: a project event from a day, a move, week and day, the tasks laye
       data: { startsOn: string }
     }
     expect(moved.data.startsOn).toBe(DAY(12))
+    // CH-011 X5: a deadline and a delivery side by side, each in its own colour.
+    for (const [type, day] of [
+      ['deadline', DAY(15)],
+      ['delivery', DAY(16)],
+    ] as const) {
+      const made = await api(page, 'POST', '/events', {
+        title: `${type} ${run.id}`,
+        type,
+        projectId,
+        allDay: true,
+        startsOn: day,
+        endsOn: null,
+      })
+      expect(made.status).toBe(201)
+    }
+    await page.reload()
+    const colour = (type: string) =>
+      page
+        .getByTestId('event-chip')
+        .filter({ hasText: `${type} ${run.id}` })
+        .evaluate((el) => getComputedStyle(el).borderLeftColor)
+    expect(await colour('deadline')).not.toBe(await colour('delivery'))
     await expectAccessible(page)
     await shot(page, info, 'ch10-calendar-month')
 

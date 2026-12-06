@@ -7,6 +7,7 @@ import {
   instant,
   local,
   monthGrid,
+  newEventStart,
   startOfWeek,
   weekday,
 } from './dates'
@@ -65,5 +66,20 @@ describe('wall time in a zone (P3)', () => {
       const at = instant('2027-03-28', h * 60, 'Europe/Madrid')
       expect(local(at, 'Europe/Madrid')).toEqual({ day: '2027-03-28', minutes: h * 60 })
     }
+  })
+})
+
+describe('a new event from the month (CH-011 X4)', () => {
+  it("today: the next full hour in the person's zone (at the latest 23:00); another day: 10:00", () => {
+    // 2027-03-10 09:20 UTC is 10:20 in Madrid.
+    const now = Date.parse('2027-03-10T09:20:00Z')
+    expect(newEventStart('2027-03-10', 'Europe/Madrid', now)).toBe(11 * 60)
+    expect(newEventStart('2027-03-11', 'Europe/Madrid', now)).toBe(10 * 60)
+    // In Mexico City it is still the 10th at 03:20: next hour 04:00.
+    expect(newEventStart('2027-03-10', 'America/Mexico_City', now)).toBe(4 * 60)
+    // 23:40 in Madrid: 23:00, so the event stays today.
+    expect(newEventStart('2027-03-10', 'Europe/Madrid', Date.parse('2027-03-10T22:40:00Z'))).toBe(
+      23 * 60,
+    )
   })
 })

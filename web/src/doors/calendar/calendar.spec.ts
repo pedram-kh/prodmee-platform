@@ -141,18 +141,42 @@ describe('CalendarPage', () => {
     expect(localStorage.getItem('prodmee.calendar.tasks')).toBe('1')
   })
 
-  it("a day's number opens a new all-day event on that day; the filter's project is preset", async () => {
+  // CH-011 X4 (Pedram 2026-12-06): from the month a new event is a one-hour timed event (10:00 on a
+  // day that is not today), "All day" a tick box; it was all day (T5b).
+  it("a day's number opens a new one-hour event at 10:00 on that day; the filter's project is preset", async () => {
     const { wrapper } = await mountPage('/calendar?day=2027-03-10&filter=p1')
     await wrapper
       .get('[data-test="calendar-day-2027-03-12"] [data-test="calendar-add-day"]')
       .trigger('click')
     await flushPromises()
+    const value = (test: string) =>
+      (document.querySelector(`[data-test="${test}"]`) as HTMLInputElement).value
+    expect(value('event-start-day')).toBe('2027-03-12')
+    expect(value('event-start-time')).toBe('10:00')
+    expect(value('event-end-day')).toBe('2027-03-12')
+    expect(value('event-end-time')).toBe('11:00')
     expect(
-      (document.querySelector('[data-test="event-starts-on"]') as HTMLInputElement).value,
-    ).toBe('2027-03-12')
+      (document.querySelector('[data-test="event-all-day"] input') as HTMLInputElement).checked,
+    ).toBe(false)
     expect((document.querySelector('[data-test="event-project"]') as HTMLSelectElement).value).toBe(
       'p1',
     )
+  })
+
+  it('X4: a click anywhere in a day cell adds an event that day; a click on its event opens it', async () => {
+    vi.mocked(api.v1EventsShow).mockResolvedValue(reply(200, { data: event() }))
+    const { wrapper, router } = await mountPage('/calendar?day=2027-03-10')
+    const cell = wrapper.get('[data-test="calendar-day-2027-03-10"]')
+    await cell.get('[data-test="event-chip"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.event).toBe('e1')
+    await router.replace('/calendar?day=2027-03-10')
+    await flushPromises()
+    await wrapper.get('[data-test="calendar-day-2027-03-20"]').trigger('click')
+    await flushPromises()
+    expect(
+      (document.querySelector('[data-test="event-start-day"]') as HTMLInputElement).value,
+    ).toBe('2027-03-20')
   })
 
   it('on a phone, the month as an agenda of the days that have something', async () => {

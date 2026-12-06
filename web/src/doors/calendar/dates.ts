@@ -111,6 +111,16 @@ export function minutesOf(text: string): number {
   return (h ?? 0) * 60 + (m ?? 0)
 }
 
+/**
+ * Where a new event from the month starts (CH-011 X4, Pedram 2026-12-06): today, the next full hour
+ * (at the latest 23:00, so it stays today); any other day, 10:00. In minutes after midnight.
+ */
+export function newEventStart(day: Day, zone: string, now = Date.now()): number {
+  const here = local(now, zone)
+  if (day !== here.day) return 600
+  return Math.min((Math.floor(here.minutes / 60) + 1) * 60, 23 * 60)
+}
+
 /** Today in `zone`. */
 export function today(zone: string, now = Date.now()): Day {
   return local(now, zone).day

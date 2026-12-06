@@ -36,6 +36,7 @@ import {
   instant,
   local,
   monthGrid,
+  newEventStart,
   parts,
   startOfWeek,
   today as todayIn,
@@ -190,8 +191,13 @@ function step(n: number): void {
   set({ day: next })
 }
 
-// New events: from a day (all-day) or a slot (an hour); the filter's project is preset.
+// New events: from a slot (an hour), from the month (CH-011 X4: a one-hour timed event, the next
+// full hour today, otherwise 10:00; "All day" is a tick box in the dialog) or from the phone's agenda
+// (all day); the filter's project is preset.
 const draft = ref<{ day: Day; minutes: number | null; projectId: string | null } | null>(null)
+function addFromMonth(day: Day): void {
+  add(day, newEventStart(day, zone.value))
+}
 function add(day: Day, minutes: number | null = null): void {
   draft.value = {
     day,
@@ -266,7 +272,9 @@ async function move(id: string, day: Day, minutes: number | null): Promise<void>
           variant="primary"
           :icon="Plus"
           data-test="calendar-new"
-          @click="add(anchor, view === 'month' || isPhone ? null : 600)"
+          @click="
+            isPhone ? add(anchor) : view === 'month' ? addFromMonth(anchor) : add(anchor, 600)
+          "
           >{{ t('calendar.new') }}</PmButton
         >
       </template>
@@ -348,7 +356,7 @@ async function move(id: string, day: Day, minutes: number | null): Promise<void>
       :today="today"
       :events="events"
       :tasks="tasks"
-      @add="add"
+      @add="addFromMonth"
       @open="(e) => set({ event: e.id })"
       @more="(day) => set({ view: 'day', day })"
       @move="move"

@@ -12,6 +12,8 @@ import TaskDue from './TaskDue.vue'
  * The month (CH-010 T5a; prototype L1991, the producer's month grid): six weeks, Monday first; each
  * day its number (a button that adds an event that day, T5b), at most three events and "+ n more"
  * (the day view), the tasks layer's due dates. Drop an event on a day to move it there.
+ * CH-011 X4 (Pedram 2026-12-06): a click anywhere in the day cell adds an event that day; a click on
+ * an event, a task or "+ n more" in it still does what it did. The number stays the keyboard's way.
  */
 const props = defineProps<{
   anchor: Day
@@ -60,6 +62,11 @@ function dragStart(e: EventResource, ev: DragEvent): void {
   ev.dataTransfer?.setData('text/prodmee-event', e.id)
   if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'move'
 }
+function cellClick(day: Day, event: MouseEvent): void {
+  const target = event.target as HTMLElement
+  if (target.closest('button, a, input, [role="button"]')) return
+  emit('add', day)
+}
 function drop(day: Day, ev: DragEvent): void {
   over.value = null
   const id = ev.dataTransfer?.getData('text/prodmee-event')
@@ -88,6 +95,7 @@ function drop(day: Day, ev: DragEvent): void {
         @dragover.prevent="over = cell.day"
         @dragleave="over === cell.day && (over = null)"
         @drop.prevent="drop(cell.day, $event)"
+        @click="cellClick(cell.day, $event)"
       >
         <button
           type="button"
@@ -149,6 +157,7 @@ function drop(day: Day, ev: DragEvent): void {
   text-transform: uppercase;
 }
 .month__cell {
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);

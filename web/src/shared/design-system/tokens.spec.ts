@@ -177,6 +177,51 @@ describe('design tokens', () => {
     expect(failures).toEqual([])
   })
 
+  it('CH-011 X5: the six event types have six distinct tones, each mark 3:1 on every surface, the chip words AA on each tint', () => {
+    const t = tokens()
+    const resolve = (name: string): string => {
+      const v = t.get(name) as string
+      const ref = v.match(/^var\((--[\w-]+)\)$/)
+      return ref ? resolve(ref[1] as string) : v
+    }
+    const blend = (tint: string, under: string) => {
+      const m = tint.match(/rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/)
+      if (!m) return tint
+      const a = Number(m[4]) / 100
+      const u = under.replace('#', '')
+      return (
+        '#' +
+        [1, 2, 3]
+          .map((i, k) =>
+            Math.round(a * Number(m[i]) + (1 - a) * parseInt(u.slice(k * 2, k * 2 + 2), 16))
+              .toString(16)
+              .padStart(2, '0'),
+          )
+          .join('')
+      )
+    }
+    const TYPES = ['meeting', 'shoot', 'deadline', 'delivery', 'callback', 'other']
+    const tones = TYPES.map((x) => resolve(`--event-${x}`).toLowerCase())
+    expect(new Set(tones).size).toBe(TYPES.length)
+    const failures: string[] = []
+    for (const x of TYPES) {
+      for (const bg of BACKGROUNDS) {
+        const surface = resolve(bg)
+        const mark = contrast(resolve(`--event-${x}`), surface)
+        if (mark < 3) failures.push(`--event-${x} on ${bg}: ${mark.toFixed(2)}`)
+        // A chip sits on a month cell (--card) or the time grid (the page: --bg, --surface).
+        if (!['--bg', '--surface', '--card'].includes(bg)) continue
+        const tint = blend(resolve(`--event-${x}-glow`), surface)
+        for (const word of ['--text', '--text2']) {
+          const ratio = contrast(resolve(word), tint)
+          if (ratio < 4.5)
+            failures.push(`${word} on --event-${x}-glow over ${bg}: ${ratio.toFixed(2)}`)
+        }
+      }
+    }
+    expect(failures).toEqual([])
+  })
+
   it('every var(--…) used in the app is defined in tokens.css', () => {
     const defined = new Set(tokens().keys())
     const missing = new Set<string>()
