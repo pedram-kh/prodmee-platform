@@ -90,11 +90,18 @@ closed (S1). These are the fixes he asked for before phase 4 (S2).
 
 ## Gate board
 
-_To be filled at the final commit._
+`CH-011-gate-board.txt`: **19 of 19** at `a50e683` (every gate `exit=0`; end to end 71 passed in each
+language order, 17.4 and 17.9 minutes; the image smoke test ran `create_task_assignees_table`).
+Full logs in `.gate-board/2026-12-06T03-47-38Z` (local).
 
 ## Screenshots
 
-_To be filled from the board's run (`CH-011-screenshots/`)._
+`CH-011-screenshots/` (from the board's run; desktop English, phone Spanish): X1, X3
+`ch11-task-card-people`; X2 `ch11-task-new`; X4 `ch11-calendar-new-timed`; X5
+`ch11-calendar-types`; X6 `ch11-greenlight-start-height`, `ch11-greenlight-pill-height`; X7
+`ch11-board-collapsed`, `ch11-tasks-collapsed`; X8 `ch11-greenlight-confirm`,
+`ch11-greenlight-cancel`; X9 `ch11-card-partners`, `ch11-list-partners`. The calendar's two shots are
+desktop only (a phone shows the agenda, no month cells).
 
 ## CI, main, deploy, `tasks:copy-assignees` on staging
 
