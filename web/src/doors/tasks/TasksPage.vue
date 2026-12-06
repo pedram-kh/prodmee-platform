@@ -8,7 +8,6 @@ import {
   v1CompanyMembersIndex,
   v1ProjectsIndex,
   type GroupResource,
-  type TaskRequest,
   type TaskResource,
   type V1TasksIndexParams,
 } from '@/api/generated/prodmee'
@@ -24,7 +23,7 @@ import {
   type SelectOption,
 } from '@/shared/design-system'
 import TaskBoard from './TaskBoard.vue'
-import TaskDetail from './TaskDetail.vue'
+import TaskDetail, { type TaskDraft } from './TaskDetail.vue'
 import TaskList from './TaskList.vue'
 import { useTasks } from './useTasks'
 
@@ -65,7 +64,7 @@ const params = (): V1TasksIndexParams => {
   if (overdue.value) p['filter[overdue]'] = 'true'
   return { ...p, limit: 300 } as V1TasksIndexParams
 }
-const { tasks, state, adding, load, move, add, replace, removeLocal } = useTasks(params)
+const { tasks, state, load, move, insert, replace, removeLocal } = useTasks(params)
 
 // The filters' choices: the company's people (owners, admins, members), its live projects, groups.
 const people = ref<SelectOption[]>([])
@@ -117,15 +116,24 @@ const doneWeek = computed(
 )
 
 const message = ref('')
-async function quickAdd(status: string, title: string): Promise<void> {
-  const assignee =
-    person.value === 'me' ? auth.user?.id : person.value === 'all' ? auth.user?.id : person.value
-  await add({
-    title,
+// CH-011 X2: "+ Add a task" opens the dialog with the column's status, the person filtered on (me
+// when "me" or "everyone") and the project filtered on; nothing is created until Save.
+const draft = ref<TaskDraft | null>(null)
+function create(status: string): void {
+  const assignee = person.value === 'me' || person.value === 'all' ? auth.user?.id : person.value
+  draft.value = {
     status,
-    assigneeId: assignee ?? null,
     projectId: project.value || null,
-  } as unknown as TaskRequest)
+    assigneeIds: assignee ? [assignee] : [],
+  }
+}
+function created(task: TaskResource): void {
+  draft.value = null
+  insert(task)
+}
+function close(): void {
+  draft.value = null
+  set({ task: null })
 }
 function changed(task: TaskResource): void {
   replace(task)
@@ -201,10 +209,9 @@ function deleted(id: string): void {
     <TaskBoard
       v-else-if="view === 'board'"
       :tasks="tasks"
-      :adding="adding"
       @move="move"
       @open="(task) => set({ task: task.id })"
-      @quick-add="quickAdd"
+      @create="create"
       @announce="message = $event"
     />
     <TaskList
@@ -216,9 +223,11 @@ function deleted(id: string): void {
     <PmLiveRegion :message="message" />
     <TaskDetail
       :task-id="openTask"
+      :draft="draft"
       :people="people"
       :projects="projects"
-      @close="set({ task: null })"
+      @close="close"
+      @created="created"
       @changed="changed"
       @deleted="deleted"
       @move="move"

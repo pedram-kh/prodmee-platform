@@ -5,11 +5,12 @@ namespace App\Domain\Slate\Console;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Platform\Services\Notifications;
 use App\Domain\Platform\Services\NotificationType;
-use App\Domain\Slate\Models\Task;
+use App\Domain\Slate\Models\TaskAssignee;
 use App\Domain\Tenancy\Services\Companies;
 use App\Support\Tenancy\CurrentCompany;
 use App\Support\Time\PersonTime;
 use Illuminate\Console\Command;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -37,25 +38,31 @@ final class TasksDueTomorrowCommand extends Command
             if ($told >= $limit) {
                 break;
             }
-            $told += $current->runAs($companyId, function () use ($accounts, $notifications, $dry, $limit, $told, $from, $to): int {
-                $tasks = Task::query()->where('status', '!=', 'done')
-                    ->whereNotNull('assignee_id')->whereBetween('due_on', [$from, $to])
-                    ->where(fn ($q) => $q->whereNull('due_notice_sent_on')->orWhereColumn('due_notice_sent_on', '!=', 'due_on'))
-                    ->orderBy('due_on')->orderBy('id')->get()->all();
-                $zones = $accounts->timeZones(array_values(array_filter(array_map(fn (Task $t) => $t->assignee_id, $tasks), 'is_string')));
+            $told += $current->runAs($companyId, function () use ($companyId, $accounts, $notifications, $dry, $limit, $told, $from, $to): int {
+                // CH-011 X3: one notice per person on the task and due date (`task_assignees`).
+                $rows = TaskAssignee::query()->join('tasks', function (JoinClause $join): void {
+                    $join->on('tasks.id', '=', 'task_assignees.task_id')->on('tasks.company_id', '=', 'task_assignees.company_id');
+                })
+                    ->where('tasks.status', '!=', 'done')->whereNull('tasks.deleted_at')->whereBetween('tasks.due_on', [$from, $to])
+                    ->where(fn ($q) => $q->whereNull('task_assignees.due_notice_sent_on')->orWhereColumn('task_assignees.due_notice_sent_on', '!=', 'tasks.due_on'))
+                    ->orderBy('tasks.due_on')->orderBy('tasks.id')->orderBy('task_assignees.user_id')
+                    ->get(['task_assignees.id', 'task_assignees.user_id', 'task_assignees.task_id', 'tasks.due_on as task_due_on'])->all();
+                $zones = $accounts->timeZones(array_values(array_unique(array_map(fn (TaskAssignee $r) => $r->user_id, $rows))));
                 $n = 0;
-                foreach ($tasks as $task) {
-                    if ($told + $n >= $limit || $task->assignee_id === null || $task->due_on === null) {
+                foreach ($rows as $row) {
+                    $due = $row->getAttribute('task_due_on');
+                    $dueOn = is_string($due) ? substr($due, 0, 10) : null;
+                    if ($told + $n >= $limit || $dueOn === null) {
                         continue;
                     }
-                    $local = PersonTime::now($zones[$task->assignee_id] ?? null);
-                    if ($local->addDay()->toDateString() !== $task->due_on->toDateString() || $local->hour < 8) {
+                    $local = PersonTime::now($zones[$row->user_id] ?? null);
+                    if ($local->addDay()->toDateString() !== $dueOn || $local->hour < 8) {
                         continue;
                     }
                     $n++;
                     if (! $dry) {
-                        Task::query()->whereKey($task->id)->update(['due_notice_sent_on' => $task->due_on->toDateString()]);
-                        $notifications->notify(NotificationType::TaskDueTomorrow, $task->assignee_id, null, $task->company_id, ['task' => $task->id]);
+                        TaskAssignee::query()->whereKey($row->id)->update(['due_notice_sent_on' => $dueOn]);
+                        $notifications->notify(NotificationType::TaskDueTomorrow, $row->user_id, null, $companyId, ['task' => $row->task_id]);
                     }
                 }
 

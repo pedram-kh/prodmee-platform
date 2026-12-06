@@ -175,7 +175,7 @@ final class CalendarFeeds
         }
         if ($feed->include_tasks) {
             $tasks = $this->tasks->visible(Task::query()->with('project'))
-                ->where('tasks.assignee_id', $feed->user_id)->where('tasks.status', '!=', 'done')
+                ->assignedTo($feed->user_id)->where('tasks.status', '!=', 'done')
                 ->whereBetween('tasks.due_on', [$from, $to])->orderBy('tasks.id')->limit(1000)->get();
             foreach ($tasks as $t) {
                 $title = __('calendar.feed.task', ['title' => $t->title], $locale);

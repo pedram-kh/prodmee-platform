@@ -66,7 +66,7 @@ final class EventsController extends SlateController
             $taskQuery = $tasks->visible(Task::query()->with('project'))->where('tasks.status', '!=', 'done')
                 ->whereBetween('tasks.due_on', [$from, $to]);
             if ($request->flag('mine')) {
-                $taskQuery->where('tasks.assignee_id', $me);
+                $taskQuery->assignedTo($me);
             }
             if ($project !== null) {
                 $taskQuery->where('tasks.project_id', $project);

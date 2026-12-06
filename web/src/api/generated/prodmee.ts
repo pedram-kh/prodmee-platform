@@ -2982,10 +2982,11 @@ export const TaskRequestStatus = {
 } as const
 
 /**
- * Create (POST) or change (PATCH) a task (CH-010 T2). On create the title is required; the status
+ * Create (POST) or change (PATCH) a task (CH-010 T2). Its people are `assigneeIds` (CH-011 X3: one or
+ * more of the company's people; sent in full on change, or left out to keep them). On create the title is required; the status
  * may be given (quick add in a column, T3b); on change the status is refused (the move does it).
  * Whether the assignee may see the project, and whether the project is the person's to use, is
- * ManageTasks' check (422 on assigneeId, projectId).
+ * ManageTasks' check (422 on assigneeIds.n, projectId).
  */
 export interface TaskRequest {
   /**
@@ -2998,8 +2999,8 @@ export interface TaskRequest {
    * @nullable
    */
   description?: string | null
-  /** @nullable */
-  assigneeId?: string | null
+  /** @maxItems 20 */
+  assigneeIds?: string[]
   /** @nullable */
   projectId?: string | null
   /** @nullable */
@@ -3020,20 +3021,18 @@ export type TaskResourceProject = {
 /**
  * @nullable
  */
-export type TaskResourceAssigneePhoto = {
+export type TaskResourceAssigneesItemPhoto = {
   sm: string
   lg: string
 } | null
 
-/**
- * @nullable
- */
-export type TaskResourceAssignee = {
+export type TaskResourceAssigneesItem = {
   id: string
   name: string
   /** @nullable */
-  photo: TaskResourceAssigneePhoto
-} | null
+  photo: TaskResourceAssigneesItemPhoto
+  hasAccess: boolean
+}
 
 /**
  * @nullable
@@ -3072,10 +3071,7 @@ export interface TaskResource {
   overdue: boolean
   /** @nullable */
   project: TaskResourceProject
-  /** @nullable */
-  assignee: TaskResourceAssignee
-  /** @nullable */
-  assigneeHasAccess: boolean | null
+  assignees: TaskResourceAssigneesItem[]
   /** @nullable */
   createdBy: TaskResourceCreatedBy
   commentCount: number

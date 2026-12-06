@@ -16,10 +16,11 @@ use Illuminate\Database\Eloquent\Builder;
  *   people inside a grant, never a public reader).
  * - A task on a project: whoever sees the project (`ProjectAccess`, so `OnProject`, groups included),
  *   archived projects included (P6). A task without a project: every owner, admin and member.
- * - Change its fields (and reassign): its creator, its assignee, owners and admins. Move its status
- *   and comment: anyone who sees it. Delete: its creator, owners and admins.
- * - K2: a task on a project is assigned only to someone who sees that project; an assignee who later
- *   loses access no longer sees the task (the rule above), and `assigneeSees()` says so to the others.
+ * - Change its fields (and its people): its creator, any of its assignees, owners and admins. Move its
+ *   status and comment: anyone who sees it. Delete: its creator, owners and admins.
+ * - K2, per person (CH-011 X3): a task on a project is given only to people who see that project; an
+ *   assignee who later loses access no longer sees the task (the rule above), and `assigneesSee()`
+ *   says so, person by person, to the others.
  */
 final class TaskAccess
 {
@@ -73,7 +74,7 @@ final class TaskAccess
     {
         $me = $this->current->userId();
 
-        return $this->sees($task) && ($task->created_by === $me || $task->assignee_id === $me || $this->projects->manages());
+        return $this->sees($task) && ($task->created_by === $me || ($me !== null && in_array($me, $task->assigneeIds(), true)) || $this->projects->manages());
     }
 
     public function mayDelete(Task $task): bool
@@ -104,36 +105,40 @@ final class TaskAccess
     }
 
     /**
-     * For each task with an assignee, whether that assignee still sees it (K2: "no longer has access"
-     * is shown to the others). In a fixed number of queries.
+     * For each task, whether each of its people still sees it (K2: "no longer has access" is shown to
+     * the others, person by person). In a fixed number of queries; the tasks' `assignees` are loaded.
      *
      * @param  list<Task>  $tasks
-     * @return array<string, bool> task id => the assignee sees it
+     * @return array<string, array<string, bool>> task id => user id => sees it
      */
     public function assigneesSee(array $tasks): array
     {
-        $assignees = array_values(array_unique(array_filter(array_map(fn (Task $t) => $t->assignee_id, $tasks), 'is_string')));
-        if ($assignees === []) {
+        $people = [];
+        foreach ($tasks as $t) {
+            foreach ($t->assigneeIds() as $userId) {
+                $people[$userId] = true;
+            }
+        }
+        if ($people === []) {
             return [];
         }
-        $roles = $this->companies->activeRoles($assignees);
+        $roles = $this->companies->activeRoles(array_keys($people));
         $projectIds = array_values(array_unique(array_filter(array_map(fn (Task $t) => $t->project_id, $tasks), 'is_string')));
         $on = [];
         if ($projectIds !== []) {
-            foreach ($this->onProject->people($this->current->require(), $projectIds) as $projectId => $people) {
-                foreach ($people as $p) {
+            foreach ($this->onProject->people($this->current->require(), $projectIds) as $projectId => $list) {
+                foreach ($list as $p) {
                     $on[$projectId][$p['userId']] = true;
                 }
             }
         }
         $out = [];
         foreach ($tasks as $t) {
-            if ($t->assignee_id === null) {
-                continue;
+            foreach ($t->assigneeIds() as $userId) {
+                $role = $roles[$userId] ?? null;
+                $out[$t->id][$userId] = in_array($role, ['owner', 'admin'], true)
+                    || ($role === 'member' && ($t->project_id === null || isset($on[$t->project_id][$userId])));
             }
-            $role = $roles[$t->assignee_id] ?? null;
-            $out[$t->id] = in_array($role, ['owner', 'admin'], true)
-                || ($role === 'member' && ($t->project_id === null || isset($on[$t->project_id][$t->assignee_id])));
         }
 
         return $out;

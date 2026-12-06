@@ -16,10 +16,15 @@ import { expectNoA11yViolations } from '@/test/axe'
 import { mountUi } from '@/test/mount'
 import DueThisWeek from './DueThisWeek.vue'
 import TaskBoard from './TaskBoard.vue'
+import TaskCard from './TaskCard.vue'
 import TasksPage from './TasksPage.vue'
 import { daysUntil, dueLabel } from './tasks'
 
-/* CH-010 Part A: the tasks door on the web (T2, T3a, T3b, T3d; K6). */
+/*
+ * CH-010 Part A: the tasks door on the web (T2, T3a, T3d; K6). CH-011 (Pedram 2026-12-06): the whole
+ * card opens it and has no ⋯ menu, the keyboard hint only on keyboard focus (X1); "+ Add a task"
+ * opens the dialog, created on Save (X2, replacing T3b's inline add); several people per task (X3).
+ */
 
 vi.mock('@/api/generated/prodmee', async (original) => ({
   ...(await original<typeof import('@/api/generated/prodmee')>()),
@@ -54,8 +59,7 @@ function task(over: Partial<TaskResource> = {}): TaskResource {
     dueOn: null,
     overdue: false,
     project: null,
-    assignee: { id: 'u1', name: 'Ana García', photo: null },
-    assigneeHasAccess: true,
+    assignees: [{ id: 'u1', name: 'Ana García', photo: null, hasAccess: true }],
     createdBy: { id: 'u1', name: 'Ana García' },
     commentCount: 0,
     completedAt: null,
@@ -129,21 +133,51 @@ describe('TaskBoard', () => {
     }),
   ]
 
-  it('shows the four columns with counts, quick-adds into a column, and has no axe violations', async () => {
-    const wrapper = mountUi(TaskBoard, { props: { tasks, adding: false } })
+  it('shows the four columns with counts; "+ Add a task" asks for a new task in that column (X2); no axe violations', async () => {
+    const wrapper = mountUi(TaskBoard, { props: { tasks } })
     expect(wrapper.get('[data-test="task-count-todo"]').text()).toBe('1')
     expect(wrapper.get('[data-test="task-count-in_progress"]').text()).toBe('0')
     expect(wrapper.get('[data-test="task-count-review"]').text()).toBe('1')
     expect(wrapper.get('[data-test="task-count-done"]').text()).toBe('1')
-    await wrapper.get('[data-test="task-add-review"]').setValue('  Call the lab  ')
-    await wrapper.get('[data-test="task-add-review"]').trigger('submit')
-    await wrapper.get('[data-test="task-column-review"] form').trigger('submit')
-    expect(wrapper.emitted('quickAdd')).toEqual([['review', 'Call the lab']])
+    const add = wrapper.get('[data-test="task-add-review"]')
+    expect(add.element.tagName).toBe('BUTTON')
+    expect(add.attributes('aria-label')).toBe('Add a task to Review')
+    await add.trigger('click')
+    expect(wrapper.emitted('create')).toEqual([['review']])
+    expect(wrapper.find('input').exists()).toBe(false)
     await expectNoA11yViolations(wrapper.element)
   })
 
+  it('X1: a click anywhere on the card opens it; there is no ⋯ menu', async () => {
+    const wrapper = mountUi(TaskBoard, { props: { tasks } })
+    expect(wrapper.find('[data-test="task-move"]').exists()).toBe(false)
+    await wrapper.get('[data-test="task-t2"] .card__meta').trigger('click')
+    await wrapper.get('[data-test="task-t1"] [data-test="task-people"]').trigger('click')
+    expect(wrapper.emitted('open')).toEqual([[tasks[1]], [tasks[0]]])
+  })
+
+  it('X1: the "Space to pick up" hint shows on keyboard focus only, never after a click or a tap', async () => {
+    let visible = false
+    const matches = Element.prototype.matches
+    const spy = vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+      this: Element,
+      selector: string,
+    ) {
+      return selector === ':focus-visible' ? visible : matches.call(this, selector)
+    })
+    const wrapper = mountUi(TaskBoard, { props: { tasks } })
+    const title = wrapper.get('[data-test="task-t1"] [data-test="task-open"]')
+    await title.trigger('focus') // a click or a tap: not :focus-visible
+    expect(wrapper.find('[data-test="task-hint"]').exists()).toBe(false)
+    await title.trigger('blur')
+    visible = true
+    await title.trigger('focus') // Tab
+    expect(wrapper.get('[data-test="task-hint"]').text()).toBe('Space to pick up')
+    spy.mockRestore()
+  })
+
   it('moves a card with the keyboard (Space, arrows, Space), announcing each step', async () => {
-    const wrapper = mountUi(TaskBoard, { props: { tasks, adding: false } })
+    const wrapper = mountUi(TaskBoard, { props: { tasks } })
     const card = wrapper.get('[data-test="task-t1"] [data-test="task-open"]')
     await card.trigger('focus')
     await card.trigger('keydown', { key: ' ' })
@@ -163,6 +197,63 @@ describe('TaskBoard', () => {
     const locked = wrapper.get('[data-test="task-t3"] [data-test="task-open"]')
     await locked.trigger('keydown', { key: ' ' })
     expect(wrapper.emitted('announce')!.slice(-1)[0]![0]).toBe('Send the deck: move cancelled.')
+  })
+})
+
+describe('TaskCard people (X3)', () => {
+  const person = (id: string, name: string, hasAccess = true) => ({
+    id,
+    name,
+    photo: null,
+    hasAccess,
+  })
+
+  it('shows up to three faces and "+n", names everyone for a screen reader, and marks who lost access', () => {
+    const wrapper = mountUi(TaskCard, {
+      props: {
+        task: task({
+          assignees: [
+            person('u1', 'Ana García'),
+            person('u2', 'Bea Ruiz', false),
+            person('u3', 'Carla Díaz'),
+            person('u4', 'Dani Sol'),
+            person('u5', 'Eva Mar'),
+          ],
+        }),
+        draggable: true,
+        picked: false,
+      },
+    })
+    expect(wrapper.findAll('[data-test="task-face"]')).toHaveLength(3)
+    expect(wrapper.get('[data-test="task-more"]').text()).toBe('+2')
+    expect(wrapper.get('[data-test="task-people"]').text()).toContain(
+      'Assigned to Ana García, Bea Ruiz, Carla Díaz, Dani Sol, Eva Mar',
+    )
+    expect(wrapper.findAll('[data-test="task-face"]')[1]!.attributes('title')).toBe(
+      'Bea Ruiz no longer has access',
+    )
+    expect(wrapper.get('[data-test="task-noaccess"]').text()).toBe('Bea Ruiz no longer has access')
+  })
+
+  it('one person: the face and the name; nobody: "Unassigned"; three: no "+n"', () => {
+    const one = mountUi(TaskCard, { props: { task: task(), draggable: false, picked: false } })
+    expect(one.findAll('[data-test="task-face"]')).toHaveLength(1)
+    expect(one.text()).toContain('Ana García')
+    const none = mountUi(TaskCard, {
+      props: { task: task({ assignees: [] }), draggable: false, picked: false },
+    })
+    expect(none.text()).toContain('Unassigned')
+    const three = mountUi(TaskCard, {
+      props: {
+        task: task({
+          assignees: [person('u1', 'A'), person('u2', 'B'), person('u3', 'C')],
+        }),
+        draggable: false,
+        picked: false,
+      },
+    })
+    expect(three.findAll('[data-test="task-face"]')).toHaveLength(3)
+    expect(three.find('[data-test="task-more"]').exists()).toBe(false)
   })
 })
 
@@ -206,21 +297,38 @@ describe('TasksPage', () => {
     expect(projects).not.toContain('Shared')
   })
 
-  it('quick add assigns the task to me; a stale move (409) reloads and says so', async () => {
+  it('X2: "+ Add a task" opens the dialog with the column\'s status and me ticked; nothing is created until Save; a stale move (409) reloads and says so', async () => {
     vi.mocked(api.v1TasksIndex).mockResolvedValue(reply(200, { data: [task()] }))
     vi.mocked(api.v1TasksStore).mockResolvedValue(
-      reply(201, { data: task({ id: 't9', title: 'New one' }) }),
+      reply(201, { data: task({ id: 't9', title: 'New one', status: 'review' }) }),
     )
     const { wrapper } = await mountPage()
-    await wrapper.get('[data-test="task-add-todo"]').setValue('New one')
-    await wrapper.get('[data-test="task-column-todo"] form').trigger('submit')
+    await wrapper.get('[data-test="task-add-review"]').trigger('click')
+    await flushPromises()
+    const q = <T extends Element>(sel: string) => document.querySelector(sel) as T
+    expect(q('[data-test="task-new"]')).not.toBeNull()
+    expect(q('[data-test="task-new-status"]').textContent).toBe('Review')
+    expect(api.v1TasksStore).not.toHaveBeenCalled()
+    const me = q<HTMLElement>('[data-test="task-assignee-u1"]')
+    expect(me.querySelector('input')!.checked).toBe(true)
+    // Ticking Bea adds a second person.
+    q<HTMLElement>('[data-test="task-assignee-u2"]').querySelector('input')!.click()
+    const title = q<HTMLInputElement>('[data-test="task-title"]')
+    title.value = 'New one'
+    title.dispatchEvent(new Event('input'))
+    await flushPromises()
+    q<HTMLButtonElement>('[data-test="task-create"]').click()
     await flushPromises()
     expect(api.v1TasksStore).toHaveBeenCalledWith({
       title: 'New one',
-      status: 'todo',
-      assigneeId: 'u1',
+      description: null,
+      assigneeIds: ['u1', 'u2'],
       projectId: null,
+      dueOn: null,
+      priority: 'medium',
+      status: 'review',
     })
+    expect(q('[data-test="task-new"]')).toBeNull()
     expect(wrapper.text()).toContain('New one')
 
     vi.mocked(api.v1TasksStatus).mockResolvedValue(reply(409, {}))

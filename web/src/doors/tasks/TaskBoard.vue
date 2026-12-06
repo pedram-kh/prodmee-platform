@@ -10,16 +10,19 @@ import { STATUSES } from './tasks'
 /*
  * The tasks board (CH-010 T2): a column per status (the four fixed ones). Three ways to move a card,
  * as the project board (ProjectBoard.vue): drag and drop on desktop; the keyboard (Space picks up,
- * ←/→ choose, Space or Enter drop, Escape cancels, each step announced); the card's ⋯ menu (the only
- * way on a phone). Inside a column cards are sorted (not done, due date, priority, title; P11 = A),
- * so a drag changes the status only. T3b: a title typed at the top of a column adds a task there.
+ * ←/→ choose, Space or Enter drop, Escape cancels, each step announced); the dialog's status
+ * buttons (the way on a phone; CH-011 X1 removed the card's ⋯ menu). Inside a column cards are
+ * sorted (not done, due date, priority, title; P11 = A), so a drag changes the status only. CH-011
+ * X2: "+ Add a task" at the top of a column opens the task dialog with that status (created on
+ * Save; it replaced T3b's inline add). The keyboard hint shows on keyboard focus only (X1): a
+ * focus that is not `:focus-visible` (a click, a tap, focus given back after a click) shows none.
  * On a phone, a status strip jumps to a column, as the project board's stage strip.
  */
-const props = defineProps<{ tasks: TaskResource[]; adding: boolean }>()
+const props = defineProps<{ tasks: TaskResource[] }>()
 const emit = defineEmits<{
   move: [task: TaskResource, status: string]
   open: [task: TaskResource]
-  quickAdd: [status: string, title: string]
+  create: [status: string]
   announce: [message: string]
 }>()
 const { t } = useI18n()
@@ -29,15 +32,6 @@ const label = (s: string) => t(`tasks.status.${s}`)
 const columns = computed(() =>
   STATUSES.map((status) => ({ status, cards: props.tasks.filter((x) => x.status === status) })),
 )
-
-// --- Quick add ------------------------------------------------------------------------------------
-const drafts = ref<Record<string, string>>({})
-function add(status: string): void {
-  const title = (drafts.value[status] ?? '').trim()
-  if (!title || props.adding) return
-  emit('quickAdd', status, title)
-  drafts.value[status] = ''
-}
 
 // --- Drag and drop (desktop) --------------------------------------------------------------------
 const dragging = ref<string | null>(null)
@@ -71,13 +65,18 @@ function dragEnd(): void {
 // --- Keyboard -------------------------------------------------------------------------------------
 const picked = ref<{ id: string; from: string; target: string } | null>(null)
 const focused = ref<string | null>(null)
-const pressed = ref<string | null>(null)
-function focusIn(task: TaskResource): void {
-  focused.value = pressed.value === task.id ? null : task.id
-  pressed.value = null
+function keyboardFocus(event: FocusEvent): boolean {
+  try {
+    return (event.target as HTMLElement).matches(':focus-visible')
+  } catch {
+    return false
+  }
+}
+function focusIn(task: TaskResource, event: FocusEvent): void {
+  focused.value = keyboardFocus(event) ? task.id : null
 }
 function hintFor(task: TaskResource): string | undefined {
-  // The keyboard hint is for keyboards: none on a phone (its way to move is the ⋯ menu).
+  // The keyboard hint is for keyboards: none on a phone, none after a click or a tap (X1).
   if (!task.can.move || isPhone.value || focused.value !== task.id) return undefined
   return picked.value?.id === task.id ? t('tasks.board.hint.picked') : t('tasks.board.hint.idle')
 }
@@ -88,6 +87,7 @@ function focusCard(id: string): void {
 }
 function keydown(task: TaskResource, event: KeyboardEvent): void {
   if (!task.can.move) return
+  if (event.key !== 'Enter') focused.value = task.id
   const p = picked.value
   if (!p || p.id !== task.id) {
     if (event.key === ' ') {
@@ -122,10 +122,6 @@ function keydown(task: TaskResource, event: KeyboardEvent): void {
     picked.value = null
     emit('announce', t('tasks.board.a11y.cancelled', { title: task.title }))
   }
-}
-function menuMove(task: TaskResource, status: string): void {
-  emit('move', task, status)
-  focusCard(task.id)
 }
 
 // --- Phone: jump to a column ----------------------------------------------------------------------
@@ -185,19 +181,15 @@ function jump(status: string): void {
             col.cards.length
           }}</span>
         </header>
-        <form class="col__add" @submit.prevent="add(col.status)">
-          <label class="visually-hidden" :for="`task-add-${col.status}`">{{
-            t('tasks.quickAdd.label', { status: label(col.status) })
-          }}</label>
-          <input
-            :id="`task-add-${col.status}`"
-            v-model="drafts[col.status]"
-            class="col__input"
-            maxlength="200"
-            :placeholder="t('tasks.quickAdd.placeholder')"
-            :data-test="`task-add-${col.status}`"
-          />
-        </form>
+        <button
+          type="button"
+          class="col__add"
+          :aria-label="t('tasks.board.addLabel', { status: label(col.status) })"
+          :data-test="`task-add-${col.status}`"
+          @click="emit('create', col.status)"
+        >
+          {{ t('tasks.board.add') }}
+        </button>
         <div class="col__body" :data-test="`task-column-body-${col.status}`">
           <ul class="col__cards">
             <li
@@ -211,12 +203,10 @@ function jump(status: string): void {
                 :picked="picked?.id === task.id"
                 :hint="hintFor(task)"
                 @open="emit('open', task)"
-                @move="menuMove(task, $event)"
                 @dragstart="dragStart(task, $event)"
                 @dragend="dragEnd"
                 @keydown="keydown(task, $event)"
-                @focus="focusIn(task)"
-                @pointerdown="pressed = task.id"
+                @focus="focusIn(task, $event)"
                 @blur="focused === task.id && (focused = null)"
               />
             </li>
@@ -283,21 +273,27 @@ function jump(status: string): void {
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
 }
-.col__input {
+.col__add {
   width: 100%;
   min-height: var(--control-h);
   padding: 0 var(--sp-3);
   border: var(--hairline) dashed var(--border2);
   border-radius: var(--r);
   background: transparent;
-  color: var(--text);
+  color: var(--text2);
   font: inherit;
   font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast),
+    color var(--t-fast);
 }
-.col__input::placeholder {
-  color: var(--text3);
+.col__add:hover {
+  border-color: var(--text3);
+  color: var(--text);
 }
-.col__input:focus-visible {
+.col__add:focus-visible {
   border-style: solid;
   outline: none;
   box-shadow: var(--focus-ring);

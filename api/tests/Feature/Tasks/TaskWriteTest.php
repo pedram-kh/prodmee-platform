@@ -82,17 +82,17 @@ test('K2: a project task can be given only to someone who sees the project', fun
     $project = makeProject($company, ['people' => [$on, $external]]);
     $h = actingInCompany($owner, $company);
 
-    postJson('/api/v1/tasks', ['title' => 'A', 'projectId' => $project->id, 'assigneeId' => $on->id], $h)->assertCreated();
+    postJson('/api/v1/tasks', ['title' => 'A', 'projectId' => $project->id, 'assigneeIds' => [$on->id]], $h)->assertCreated();
     foreach ([$off, $external] as $person) {
-        postJson('/api/v1/tasks', ['title' => 'B', 'projectId' => $project->id, 'assigneeId' => $person->id], $h)
-            ->assertUnprocessable()->assertJsonValidationErrors('assigneeId', 'error.fields');
+        postJson('/api/v1/tasks', ['title' => 'B', 'projectId' => $project->id, 'assigneeIds' => [$person->id]], $h)
+            ->assertUnprocessable()->assertJsonValidationErrors('assigneeIds.0', 'error.fields');
     }
     // Without a project: any owner, admin or member, never an external.
-    postJson('/api/v1/tasks', ['title' => 'C', 'assigneeId' => $off->id], $h)->assertCreated();
-    postJson('/api/v1/tasks', ['title' => 'D', 'assigneeId' => $external->id], $h)->assertUnprocessable();
+    postJson('/api/v1/tasks', ['title' => 'C', 'assigneeIds' => [$off->id]], $h)->assertCreated();
+    postJson('/api/v1/tasks', ['title' => 'D', 'assigneeIds' => [$external->id]], $h)->assertUnprocessable();
     // Moving a task to a project its assignee does not see is refused the same way.
-    $id = jsonString(postJson('/api/v1/tasks', ['title' => 'E', 'assigneeId' => $off->id], $h), 'data.id');
-    patchJson("/api/v1/tasks/{$id}", ['projectId' => $project->id], $h)->assertUnprocessable()->assertJsonValidationErrors('assigneeId', 'error.fields');
+    $id = jsonString(postJson('/api/v1/tasks', ['title' => 'E', 'assigneeIds' => [$off->id]], $h), 'data.id');
+    patchJson("/api/v1/tasks/{$id}", ['projectId' => $project->id], $h)->assertUnprocessable()->assertJsonValidationErrors('assigneeIds.0', 'error.fields');
 });
 
 test('K2: an assignee who loses access no longer sees the task; it keeps their name, marked, and the creator is told once', function () {
@@ -108,8 +108,8 @@ test('K2: an assignee who loses access no longer sees the task; it keeps their n
     expect(taskTitles($leo, $company))->toBe([]);
     app('auth')->forgetGuards();
     $seen = getJson("/api/v1/tasks/{$task->id}", actingInCompany($owner, $company))->assertOk();
-    expect($seen->json('data.assignee.name'))->toBe('Leo')
-        ->and($seen->json('data.assigneeHasAccess'))->toBeFalse();
+    expect($seen->json('data.assignees.0.name'))->toBe('Leo')
+        ->and($seen->json('data.assignees.0.hasAccess'))->toBeFalse();
     $told = Notification::query()->where('user_id', $owner->id)->where('type', 'task_assignee_lost_access')->get();
     expect($told)->toHaveCount(1);
     // Another change that touches him tells nobody again.
@@ -132,7 +132,7 @@ test('K2: losing access through a group (taken out of it) is the same path', fun
     expect(taskTitles($leo, $company))->toBe([]);
     expect(Notification::query()->where('user_id', $owner->id)->where('type', 'task_assignee_lost_access')->count())->toBe(1);
     app('auth')->forgetGuards();
-    expect(getJson("/api/v1/tasks/{$task->id}", actingInCompany($owner, $company))->json('data.assigneeHasAccess'))->toBeFalse();
+    expect(getJson("/api/v1/tasks/{$task->id}", actingInCompany($owner, $company))->json('data.assignees.0.hasAccess'))->toBeFalse();
 });
 
 test('P6: no new task on an archived project; its open tasks stay, marked, and can be completed', function () {
@@ -154,7 +154,7 @@ test('every change is in the company activity, the task named', function () {
     $mia = memberOf($company);
     $h = actingInCompany($owner, $company);
     $id = jsonString(postJson('/api/v1/tasks', ['title' => 'Plan'], $h), 'data.id');
-    patchJson("/api/v1/tasks/{$id}", ['title' => 'Plan B', 'assigneeId' => $mia->id], $h)->assertOk();
+    patchJson("/api/v1/tasks/{$id}", ['title' => 'Plan B', 'assigneeIds' => [$mia->id]], $h)->assertOk();
     postJson("/api/v1/tasks/{$id}/status", ['from' => 'todo', 'to' => 'done'], $h)->assertOk();
     deleteJson("/api/v1/tasks/{$id}", [], $h)->assertNoContent();
 

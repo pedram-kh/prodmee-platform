@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { MessageSquare, MoreHorizontal } from '@lucide/vue'
+import { MessageSquare } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import type { TaskResource } from '@/api/generated/prodmee'
-import { PmAvatar, PmButton, PmMenu, type MenuItem } from '@/shared/design-system'
-import { dueLabel, STATUSES } from './tasks'
+import { PmAvatar } from '@/shared/design-system'
+import { dueLabel } from './tasks'
 
 /*
  * A task card (CH-010 T2; prototype tkCard2, L1859–L1875): the priority dot, the title (struck when
- * done), the due label (overdue in danger, today in warning), the project, the assignee's avatar
- * (marked when they no longer have access, K2), the comment count, and the ⋯ menu that moves the
- * card (the only way on a phone, as the project board). The title opens the detail.
+ * done), the due label (overdue in danger, today in warning), the project, the people's avatars (up
+ * to three and "+n", CH-011 X3; one who no longer sees the project is marked, K2), the comment count.
+ * CH-011 X1 (Pedram 2026-12-06): the whole card opens the task; there is no ⋯ menu (a status moves by
+ * drag, the keyboard or the dialog). The title stays the card's one focusable control, so the
+ * keyboard reaches it and its Enter opens the card (the click bubbles to the card).
  */
+const SHOWN = 3
 const props = defineProps<{
   task: TaskResource
   draggable: boolean
@@ -21,13 +24,11 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   open: []
-  move: [status: string]
   dragstart: [event: DragEvent]
   dragend: []
   keydown: [event: KeyboardEvent]
-  focus: []
+  focus: [event: FocusEvent]
   blur: []
-  pointerdown: []
 }>()
 const { t } = useI18n()
 
@@ -37,12 +38,12 @@ const dueTone = computed(() => {
   if (props.task.overdue) return 'card__due--over'
   return due.value === t('tasks.due.today') ? 'card__due--today' : ''
 })
-const items = computed<MenuItem[]>(() =>
-  STATUSES.filter((s) => s !== props.task.status).map((s) => ({
-    key: s,
-    label: t('tasks.card.moveTo', { status: t(`tasks.status.${s}`) }),
-  })),
-)
+const people = computed(() => props.task.assignees.slice(0, SHOWN))
+const extra = computed(() => Math.max(0, props.task.assignees.length - SHOWN))
+const names = computed(() => props.task.assignees.map((p) => p.name).join(', '))
+const lost = computed(() => props.task.assignees.filter((p) => !p.hasAccess))
+const personTitle = (p: TaskResource['assignees'][number]) =>
+  p.hasAccess ? p.name : t('tasks.card.noAccessName', { name: p.name })
 </script>
 
 <template>
@@ -52,6 +53,7 @@ const items = computed<MenuItem[]>(() =>
     :data-task="task.id"
     :data-test="`task-${task.id}`"
     :draggable="draggable"
+    @click="emit('open')"
     @dragstart="emit('dragstart', $event)"
     @dragend="emit('dragend')"
   >
@@ -67,34 +69,15 @@ const items = computed<MenuItem[]>(() =>
         class="card__title"
         :aria-describedby="hint ? `hint-${task.id}` : undefined"
         data-test="task-open"
-        @click="emit('open')"
         @keydown="emit('keydown', $event)"
-        @focus="emit('focus')"
+        @focus="emit('focus', $event)"
         @blur="emit('blur')"
-        @pointerdown="emit('pointerdown')"
       >
         <span class="visually-hidden">{{ t(`tasks.priority.${task.priority}`) }}: </span
         >{{ task.title }}
       </button>
-      <PmMenu
-        :items="items"
-        align="end"
-        :heading="t('tasks.card.moveHeading')"
-        @select="emit('move', $event)"
-      >
-        <template #trigger>
-          <PmButton
-            :icon="MoreHorizontal"
-            icon-only
-            size="sm"
-            variant="ghost"
-            :label="t('tasks.card.menu', { title: task.title })"
-            data-test="task-move"
-          />
-        </template>
-      </PmMenu>
     </div>
-    <p v-if="hint" :id="`hint-${task.id}`" class="card__hint">{{ hint }}</p>
+    <p v-if="hint" :id="`hint-${task.id}`" class="card__hint" data-test="task-hint">{{ hint }}</p>
     <div class="card__meta">
       <span v-if="due" class="card__due" :class="dueTone" data-test="task-due">{{ due }}</span>
       <span v-if="task.project" class="card__project" data-test="task-project">{{
@@ -102,15 +85,31 @@ const items = computed<MenuItem[]>(() =>
       }}</span>
     </div>
     <div class="card__foot">
-      <span v-if="task.assignee" class="card__who">
-        <PmAvatar :name="task.assignee.name" :src="task.assignee.photo?.sm ?? null" size="sm" />
-        <span class="card__name">{{ task.assignee.name }}</span>
-        <span
-          v-if="task.assigneeHasAccess === false"
-          class="card__noaccess"
-          data-test="task-noaccess"
-          >{{ t('tasks.card.noAccess') }}</span
-        >
+      <span v-if="task.assignees.length" class="card__who" data-test="task-people">
+        <span class="visually-hidden">{{ t('tasks.card.assignees', { names }) }}</span>
+        <span class="card__stack" aria-hidden="true">
+          <span
+            v-for="p in people"
+            :key="p.id"
+            class="card__face"
+            :class="{ 'card__face--lost': !p.hasAccess }"
+            :title="personTitle(p)"
+            data-test="task-face"
+          >
+            <PmAvatar :name="p.name" :src="p.photo?.sm ?? null" size="sm" />
+          </span>
+          <span v-if="extra" class="card__more" :title="names" data-test="task-more">{{
+            t('tasks.card.more', { n: extra })
+          }}</span>
+        </span>
+        <span v-if="task.assignees.length === 1" class="card__name" aria-hidden="true">{{
+          task.assignees[0]?.name
+        }}</span>
+        <span v-if="lost.length" class="card__noaccess" data-test="task-noaccess">{{
+          lost.length === 1 && task.assignees.length === 1
+            ? t('tasks.card.noAccess')
+            : t('tasks.card.noAccessName', { name: lost.map((p) => p.name).join(', ') })
+        }}</span>
       </span>
       <span v-else class="card__name card__name--none">{{ t('tasks.card.unassigned') }}</span>
       <span
@@ -135,6 +134,11 @@ const items = computed<MenuItem[]>(() =>
   border: var(--hairline) solid var(--border);
   border-radius: var(--r-md);
   background: var(--card);
+  cursor: pointer;
+  transition: border-color var(--t-fast);
+}
+.card:hover {
+  border-color: var(--border2);
 }
 .card--picked {
   box-shadow: var(--focus-ring);
@@ -236,6 +240,36 @@ const items = computed<MenuItem[]>(() =>
 }
 .card__noaccess {
   color: var(--warn);
+}
+.card__stack {
+  display: inline-flex;
+  align-items: center;
+}
+.card__face {
+  display: inline-flex;
+  border-radius: var(--r-pill);
+  box-shadow: var(--ring-2) var(--card);
+}
+.card__stack > * + * {
+  margin-left: calc(var(--sp-1) * -1);
+}
+.card__face--lost {
+  opacity: 0.55;
+  box-shadow: var(--ring-2) var(--warn);
+}
+.card__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--avatar-sm);
+  height: var(--avatar-sm);
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--card2);
+  box-shadow: var(--ring-2) var(--card);
+  color: var(--text2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
 }
 .card__comments {
   display: inline-flex;

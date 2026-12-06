@@ -19,9 +19,9 @@ test('assigned: the assignee is told, never the person assigning themself; reass
     $leo = memberOf($company);
     $h = actingInCompany($owner, $company);
 
-    postJson('/api/v1/tasks', ['title' => 'Mine', 'assigneeId' => $owner->id], $h)->assertCreated();
-    $id = jsonString(postJson('/api/v1/tasks', ['title' => 'Hers', 'assigneeId' => $mia->id], $h), 'data.id');
-    patchJson("/api/v1/tasks/{$id}", ['assigneeId' => $leo->id], $h)->assertOk();
+    postJson('/api/v1/tasks', ['title' => 'Mine', 'assigneeIds' => [$owner->id]], $h)->assertCreated();
+    $id = jsonString(postJson('/api/v1/tasks', ['title' => 'Hers', 'assigneeIds' => [$mia->id]], $h), 'data.id');
+    patchJson("/api/v1/tasks/{$id}", ['assigneeIds' => [$leo->id]], $h)->assertOk();
 
     expect(noticesOf($owner->id))->toBe([])
         ->and(noticesOf($mia->id))->toBe(['task_assigned'])

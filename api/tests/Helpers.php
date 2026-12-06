@@ -24,6 +24,7 @@ use App\Domain\Slate\Models\ProjectCompany;
 use App\Domain\Slate\Models\ProjectGroup;
 use App\Domain\Slate\Models\ProjectMember;
 use App\Domain\Slate\Models\Task;
+use App\Domain\Slate\Models\TaskAssignee;
 use App\Domain\Tenancy\Mail\InvitationMail;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\Tenancy\Models\CompanySettings;
@@ -564,12 +565,18 @@ function makeTask(Company $company, array $attributes = []): Task
         $creator = $attributes['creator'] ?? null;
         $task = new Task(array_intersect_key($attributes, array_flip(['title', 'description', 'due_on', 'priority', 'status'])) + ['title' => 'A task']);
         $task->project_id = $project instanceof Project ? $project->id : null;
-        $task->assignee_id = $assignee instanceof User ? $assignee->id : null;
         $task->created_by = $creator instanceof User ? $creator->id : null;
         if (($attributes['status'] ?? null) === 'done') {
             $task->completed_at = now();
         }
         $task->save();
+        // CH-011 X3: the task's people (`assignee` for one, `assignees` for several).
+        $people = $attributes['assignees'] ?? ($assignee instanceof User ? [$assignee] : []);
+        foreach (is_array($people) ? $people : [] as $person) {
+            if ($person instanceof User) {
+                TaskAssignee::query()->create(['task_id' => $task->id, 'user_id' => $person->id]);
+            }
+        }
 
         return $task;
     });

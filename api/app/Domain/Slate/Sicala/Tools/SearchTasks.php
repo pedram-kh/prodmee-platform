@@ -26,8 +26,8 @@ final class SearchTasks implements Tool
 
     public function description(): string
     {
-        return 'Find tasks the person can see. By default their own open tasks. Filters: mine (true by default), overdue, dueWithinDays (from today), projectId, status (todo, in_progress, review, done). '
-            .'Returns id, title, status, priority, dueOn (YYYY-MM-DD), overdue, project and assignee names. Use the ids with complete_task or delete_task.';
+        return 'Find tasks the person can see. By default their own open tasks. Filters: mine (true by default: tasks the person is one of the assignees of), overdue, dueWithinDays (from today), projectId, status (todo, in_progress, review, done). '
+            .'Returns id, title, status, priority, dueOn (YYYY-MM-DD), overdue, project and the names of the assignees. Use the ids with complete_task or delete_task.';
     }
 
     public function schema(): array
@@ -84,9 +84,9 @@ final class SearchTasks implements Tool
         $zone = $this->slate->timeZone($context);
         $today = PersonTime::today($zone);
         $locale = $this->slate->locale($context);
-        $query = $this->access->visible(Task::query()->with('project'));
+        $query = $this->access->visible(Task::query()->with(['project', 'assignees']));
         if (($arguments['mine'] ?? true) !== false) {
-            $query->where('assignee_id', $context->userId);
+            $query->assignedTo($context->userId);
         }
         if (is_string($arguments['projectId'] ?? null)) {
             $query->where('project_id', $arguments['projectId']);
@@ -112,7 +112,7 @@ final class SearchTasks implements Tool
             'dueOn' => $t->due_on?->toDateString(),
             'overdue' => $t->status !== 'done' && $t->due_on !== null && $t->due_on->toDateString() < $today,
             'project' => $t->project?->title,
-            'assignee' => $t->assignee_id === null ? null : $this->slate->personName($t->assignee_id),
+            'assignees' => array_map(fn (string $id) => $this->slate->personName($id), $t->assigneeIds()),
         ], $tasks->all())), 'today' => $today];
     }
 

@@ -2718,19 +2718,17 @@
         "pickedUp": "Picked up {title}, in {status}.",
         "over": "Over {status}.",
         "cancelled": "{title}: move cancelled."
-      }
-    },
-    "quickAdd": {
-      "label": "Add a task to {status}",
-      "placeholder": "+ Add a task"
+      },
+      "add": "+ Add a task",
+      "addLabel": "Add a task to {status}"
     },
     "card": {
       "comments": "Comments: {n}",
-      "menu": "Actions for {title}",
-      "moveHeading": "Move to",
-      "moveTo": "Move to {status}",
       "noAccess": "No longer has access",
-      "unassigned": "Unassigned"
+      "unassigned": "Unassigned",
+      "more": "+{n}",
+      "assignees": "Assigned to {names}",
+      "noAccessName": "{name} no longer has access"
     },
     "due": {
       "today": "Due today",
@@ -2742,7 +2740,7 @@
     "list": {
       "caption": "Tasks",
       "task": "Task",
-      "assignee": "Assignee",
+      "assignee": "Assignees",
       "project": "Project",
       "due": "Due",
       "priority": "Priority",
@@ -2754,7 +2752,6 @@
       "title": "Task",
       "titleLabel": "Title",
       "description": "Description",
-      "assignee": "Assignee",
       "unassigned": "Unassigned",
       "project": "Project",
       "noProject": "No project",
@@ -2774,12 +2771,16 @@
       "commentLabel": "Add a comment",
       "commentPlaceholder": "Write a comment…",
       "post": "Post",
-      "deleteComment": "Delete comment"
+      "deleteComment": "Delete comment",
+      "assignees": "Assignees",
+      "assigneesHint": "Each person must see the task's project.",
+      "newTitle": "New task",
+      "create": "Add task",
+      "created": "Task added",
+      "noAccessMany": "{names} no longer have access to this task's project."
     },
     "project": {
-      "add": "Add",
-      "addLabel": "Add a task to this project",
-      "addPlaceholder": "Add a task to this project (assigned to you)",
+      "add": "+ Add a task",
       "empty": "No tasks on this project yet."
     },
     "toast": {

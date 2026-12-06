@@ -7,8 +7,8 @@ import { PmBadge, PmTable, type Column } from '@/shared/design-system'
 import { dueLabel } from './tasks'
 
 /*
- * The tasks list (CH-010 T2; the casting door's table, L6053@325999): Task, Assignee, Project, Due,
- * Priority, Status. The title opens the detail. `hideProject` on a project's own Tasks tab.
+ * The tasks list (CH-010 T2; the casting door's table, L6053@325999): Task, Assignees (CH-011 X3,
+ * each marked if they no longer see the project), Project, Due, Priority, Status. The title opens the detail. `hideProject` on a project's own Tasks tab.
  */
 const props = defineProps<{ tasks: TaskResource[]; hideProject?: boolean; empty?: string }>()
 const emit = defineEmits<{ open: [task: TaskResource] }>()
@@ -42,9 +42,12 @@ const row = (r: Record<string, unknown>) => r as unknown as TaskResource
       </button>
     </template>
     <template #cell-assignee="{ row: r }">
-      <span>{{ row(r).assignee?.name ?? t('tasks.card.unassigned') }}</span>
-      <span v-if="row(r).assigneeHasAccess === false" class="list__warn">
-        · {{ t('tasks.card.noAccess') }}</span
+      <span v-if="!row(r).assignees.length">{{ t('tasks.card.unassigned') }}</span>
+      <template v-for="(p, i) in row(r).assignees" :key="p.id"
+        ><span>{{ i ? ', ' : '' }}{{ p.name }}</span
+        ><span v-if="!p.hasAccess" class="list__warn">
+          · {{ t('tasks.card.noAccess') }}</span
+        ></template
       >
     </template>
     <template #cell-project="{ row: r }">{{ row(r).project?.title ?? '—' }}</template>

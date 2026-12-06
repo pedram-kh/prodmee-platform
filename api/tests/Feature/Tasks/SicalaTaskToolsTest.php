@@ -54,10 +54,10 @@ test('create_task: a Write proposal; the assignee must see the project; the pers
     $project = makeProject($company, ['people' => [$mia]]);
 
     expect(app(CreateTaskTool::class)->risk()->name)->toBe('Write');
-    expect(taskTool(CreateTaskTool::class, $mia, $company, ['title' => 'Call', 'projectId' => $project->id, 'assigneeId' => $off->id], 'authorize'))->toBe('invalid_input:assigneeId')
+    expect(taskTool(CreateTaskTool::class, $mia, $company, ['title' => 'Call', 'projectId' => $project->id, 'assigneeIds' => [$off->id]], 'authorize'))->toBe('invalid_input:assigneeIds.0')
         ->and(taskTool(CreateTaskTool::class, $mia, $company, ['title' => 'Call', 'projectId' => $project->id], 'authorize'))->toBeNull();
     taskTool(CreateTaskTool::class, $mia, $company, ['title' => 'Call', 'projectId' => $project->id]);
-    expect(inCompany($company, fn () => Task::query()->sole()->assignee_id))->toBe($mia->id);
+    expect(inCompany($company, fn () => Task::query()->sole()->assigneeIds()))->toBe([$mia->id]);
 });
 
 test('complete_task and delete_task: by id; delete only by its creator, owners and admins', function () {

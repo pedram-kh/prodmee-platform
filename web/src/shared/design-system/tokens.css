@@ -313,6 +313,7 @@
   /* PmCombobox (P2-04 walk F6): the list scrolls past about eight options. */
   --combo-list-max-h: 280px;
   --ring-1: 0 0 0 1px;
+  --ring-2: 0 0 0 2px;
   /*
    * CH-003: the client showcase's carousel (DESIGN-SYSTEM.md §11 "Client showcase"). The card,
    * the 3D stage, where the neighbours stand (a share of the card's width, set back, turned, faded),

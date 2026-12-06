@@ -10,11 +10,13 @@ use Illuminate\Support\Str;
 | CH-010 K6: the menu's badge and Home's "due this week" are one indexed query each. With a handful
 | of rows Postgres scans sequentially whatever the indexes, so the company is loaded with volume
 | (20,000 tasks over 200 people and 500 projects; the member on five projects), analysed, and the two
-| queries the routes run are explained as the member. Neither scans `tasks` sequentially; both use
-| `tasks_company_id_assignee_id_status_due_on_index`. PRODMEE_PRINT_PLANS=1 prints them.
+| queries the routes run are explained as the member. CH-011 X3: a task's people are in
+| `task_assignees`; neither query scans `tasks` or `task_assignees` sequentially: the person's task ids
+| come once through `task_assignees_company_id_user_id_task_id_index`, then `tasks` by `tasks_pkey`
+| (a join or EXISTS let Postgres hash every task of the company instead; seen at 20,000 and 100,000). PRODMEE_PRINT_PLANS=1 prints them.
 */
 
-test('K6: the badge and Home\'s block read tasks through the company-led assignee index', function () {
+test('K6: the badge and Home\'s block read tasks through the company-led assignee index (task_assignees)', function () {
     $company = makeCompany(['name' => 'Big']);
     $mia = memberOf($company);
     $now = now();
@@ -45,21 +47,25 @@ test('K6: the badge and Home\'s block read tasks through the company-led assigne
     $statuses = ['todo', 'in_progress', 'review', 'done'];
     foreach (array_chunk(range(0, 19999), 1000) as $chunk) {
         $tasks = [];
+        $assignees = [];
         foreach ($chunk as $i) {
-            $tasks[] = ['id' => (string) Str::uuid7(), 'company_id' => $company->id, 'title' => "T{$i}", 'assignee_id' => $people[$i % 200], 'project_id' => $i % 3 === 0 ? null : $projects[$i % 500],
+            $id = (string) Str::uuid7();
+            $tasks[] = ['id' => $id, 'company_id' => $company->id, 'title' => "T{$i}", 'project_id' => $i % 3 === 0 ? null : $projects[$i % 500],
                 'due_on' => $now->copy()->addDays(($i % 40) - 20)->toDateString(), 'priority' => 'medium', 'status' => $statuses[$i % 4], 'created_at' => $now, 'updated_at' => $now];
+            $assignees[] = ['id' => (string) Str::uuid7(), 'company_id' => $company->id, 'task_id' => $id, 'user_id' => $people[$i % 200], 'created_at' => $now];
         }
         DB::table('tasks')->insert($tasks);
+        DB::table('task_assignees')->insert($assignees);
     }
-    foreach (['tasks', 'projects', 'project_members', 'company_user', 'users'] as $table) {
+    foreach (['tasks', 'task_assignees', 'projects', 'project_members', 'company_user', 'users'] as $table) {
         DB::statement("analyze {$table}");
     }
 
     $plans = asMemberOf($company, $mia, function () use ($mia): array {
         $access = app(TaskAccess::class);
-        $badge = $access->visible(Task::query())->where('tasks.assignee_id', $mia->id)->where('tasks.status', '!=', 'done')
+        $badge = $access->visible(Task::query())->assignedTo($mia->id)->where('tasks.status', '!=', 'done')
             ->selectRaw('count(*) as open, count(*) filter (where tasks.due_on < ?) as overdue', [now()->toDateString()])->toRawSql();
-        $home = $access->visible(Task::query())->where('tasks.assignee_id', $mia->id)->where('tasks.status', '!=', 'done')
+        $home = $access->visible(Task::query())->assignedTo($mia->id)->where('tasks.status', '!=', 'done')
             ->whereNotNull('tasks.due_on')->where('tasks.due_on', '<=', now()->addDays(7)->toDateString())
             ->orderByRaw('tasks.due_on asc nulls last')->limit(8)->toRawSql();
         $explain = function (string $sql): string {
@@ -80,7 +86,9 @@ test('K6: the badge and Home\'s block read tasks through the company-led assigne
             fwrite(STDERR, "\n-- {$name}\n{$sql}\n\n{$plan}\n");
         }
         expect($plan)->not->toMatch('/Seq Scan on tasks\b/')
-            ->and($plan)->toContain('tasks_company_id_assignee_id_status_due_on_index');
+            ->and($plan)->not->toMatch('/Seq Scan on task_assignees\b/')
+            ->and($plan)->toContain('task_assignees_company_id_user_id_task_id_index')
+            ->and($plan)->toContain('Index Scan using tasks_pkey on tasks');
     }
     expect(class_exists(TasksController::class))->toBeTrue();
 });

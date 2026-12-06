@@ -242,6 +242,8 @@ return [
         'description' => 'descripción',
         'priority' => 'prioridad',
         'assigneeId' => 'persona asignada',
+        'assigneeIds' => 'personas asignadas',
+        'assigneeIds.*' => 'persona asignada',
         'dueOn' => 'fecha de entrega',
         'timeZone' => 'zona horaria',
         'filter.assignee' => 'filtro de persona',

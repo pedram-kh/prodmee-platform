@@ -4,8 +4,6 @@ import { useI18n } from 'vue-i18n'
 import {
   v1TasksIndex,
   v1TasksStatus,
-  v1TasksStore,
-  type TaskRequest,
   type TaskResource,
   type V1TasksIndexParams,
   type TaskStatusRequest,
@@ -15,8 +13,8 @@ import { useTaskCountsStore } from './taskCountsStore'
 
 /**
  * Tasks for a page (CH-010): load with the filters, move optimistically (a 409 puts the card where
- * the server has it, with a toast, as the project board), quick add, and the badge refreshed after
- * each change the person makes.
+ * the server has it, with a toast, as the project board), a new task put in (CH-011 X2: the dialog
+ * creates it), and the badge refreshed after each change the person makes.
  */
 export function useTasks(params: () => V1TasksIndexParams) {
   const { t } = useI18n()
@@ -24,7 +22,6 @@ export function useTasks(params: () => V1TasksIndexParams) {
   const counts = useTaskCountsStore()
   const tasks: Ref<TaskResource[]> = ref([])
   const state = ref<'loading' | 'ready' | 'error'>('loading')
-  const adding = ref(false)
 
   async function load(): Promise<void> {
     state.value = 'loading'
@@ -59,18 +56,9 @@ export function useTasks(params: () => V1TasksIndexParams) {
     void counts.refresh()
   }
 
-  async function add(body: TaskRequest): Promise<TaskResource | null> {
-    adding.value = true
-    const response = await v1TasksStore(body)
-    adding.value = false
-    if (response.status === 201) {
-      tasks.value = [response.data.data, ...tasks.value]
-      toast.show(t('tasks.toast.added'), 'ok')
-      void counts.refresh()
-      return response.data.data
-    }
-    toast.show(t('errors.generic'), 'error')
-    return null
+  function insert(task: TaskResource): void {
+    tasks.value = [task, ...tasks.value.filter((x) => x.id !== task.id)]
+    void counts.refresh()
   }
 
   function removeLocal(id: string): void {
@@ -78,5 +66,5 @@ export function useTasks(params: () => V1TasksIndexParams) {
     void counts.refresh()
   }
 
-  return { tasks, state, adding, load, move, add, replace, removeLocal }
+  return { tasks, state, load, move, insert, replace, removeLocal }
 }

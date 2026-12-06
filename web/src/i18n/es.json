@@ -2718,19 +2718,17 @@
         "pickedUp": "{title} tomada, en {status}.",
         "over": "Sobre {status}.",
         "cancelled": "{title}: movimiento cancelado."
-      }
-    },
-    "quickAdd": {
-      "label": "Añadir una tarea a {status}",
-      "placeholder": "+ Añadir una tarea"
+      },
+      "add": "+ Añadir una tarea",
+      "addLabel": "Añadir una tarea a {status}"
     },
     "card": {
       "comments": "Comentarios: {n}",
-      "menu": "Acciones de {title}",
-      "moveHeading": "Mover a",
-      "moveTo": "Mover a {status}",
       "noAccess": "Ya no tiene acceso",
-      "unassigned": "Sin asignar"
+      "unassigned": "Sin asignar",
+      "more": "+{n}",
+      "assignees": "Asignada a {names}",
+      "noAccessName": "{name} ya no tiene acceso"
     },
     "due": {
       "today": "Vence hoy",
@@ -2742,7 +2740,7 @@
     "list": {
       "caption": "Tareas",
       "task": "Tarea",
-      "assignee": "Responsable",
+      "assignee": "Responsables",
       "project": "Proyecto",
       "due": "Vence",
       "priority": "Prioridad",
@@ -2754,7 +2752,6 @@
       "title": "Tarea",
       "titleLabel": "Título",
       "description": "Descripción",
-      "assignee": "Responsable",
       "unassigned": "Sin asignar",
       "project": "Proyecto",
       "noProject": "Sin proyecto",
@@ -2774,12 +2771,16 @@
       "commentLabel": "Añadir un comentario",
       "commentPlaceholder": "Escribe un comentario…",
       "post": "Publicar",
-      "deleteComment": "Eliminar comentario"
+      "deleteComment": "Eliminar comentario",
+      "assignees": "Responsables",
+      "assigneesHint": "Cada persona debe ver el proyecto de la tarea.",
+      "newTitle": "Nueva tarea",
+      "create": "Añadir tarea",
+      "created": "Tarea añadida",
+      "noAccessMany": "{names} ya no tienen acceso al proyecto de esta tarea."
     },
     "project": {
-      "add": "Añadir",
-      "addLabel": "Añadir una tarea a este proyecto",
-      "addPlaceholder": "Añade una tarea a este proyecto (asignada a ti)",
+      "add": "+ Añadir una tarea",
       "empty": "Este proyecto aún no tiene tareas."
     },
     "toast": {

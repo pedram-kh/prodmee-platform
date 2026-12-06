@@ -106,19 +106,27 @@ test('tasks: the menu count, the board, the detail, a move, the list, a project 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(L('Tasks', 'Tareas'))
   await expect(page.getByTestId('task-board')).toBeVisible()
 
-  // Quick add at the top of To do: mine, in To do.
+  // "+ Add a task" at the top of To do opens the dialog (CH-011 X2): mine, in To do, created on Save.
   const name = `Call the lab ${project} ${run.id}`
-  await page.getByTestId('task-add-todo').fill(name)
-  await page.getByTestId('task-add-todo').press('Enter')
+  await page.getByTestId('task-add-todo').click()
+  const fresh = page.getByTestId('task-new')
+  await expect(fresh).toBeVisible()
+  await expect(fresh.getByTestId('task-new-status')).toHaveText(L('To do', 'Por hacer'))
+  await fresh.getByTestId('task-title').fill(name)
+  await expectAccessible(page)
+  await shot(page, info, 'ch11-task-new')
+  await page.getByTestId('task-create').click()
   await expect(page.getByTestId('toast').last()).toContainText(L('Task added', 'Tarea añadida'))
+  await expect(fresh).toBeHidden()
   const card = page.getByTestId('task-column-todo').locator('article', { hasText: name })
   await expect(card).toBeVisible()
   await openSidebar(page)
   await expect(page.getByTestId('nav-tasks-badge')).toHaveText(String(before.data.open + 1))
   if (phone) await page.keyboard.press('Escape')
 
-  // The detail: due tomorrow, high priority, on the project; a comment.
-  await card.getByTestId('task-open').click()
+  // The whole card opens it (X1): a click on its foot, not the title. No ⋯ menu.
+  await expect(card.getByTestId('task-move')).toHaveCount(0)
+  await card.getByTestId('task-people').click()
   const detail = page.getByTestId('task-detail')
   await expect(detail).toBeVisible()
   await expect.poll(() => new URL(page.url()).searchParams.get('task')).not.toBeNull()
@@ -139,11 +147,21 @@ test('tasks: the menu count, the board, the detail, a move, the list, a project 
   await expect(card.getByTestId('task-due')).toHaveText(L('Due tomorrow', 'Vence mañana'))
   await expect(card.getByTestId('task-project')).toHaveText(title)
 
-  // A move to In progress: the keyboard on desktop, the card's menu on the phone.
+  // A move to In progress: the keyboard on desktop, the dialog's status buttons on the phone (X1).
   if (phone) {
-    await card.getByTestId('task-move').click()
-    await page.getByRole('menuitem', { name: 'En curso' }).click()
+    await card.click()
+    await page.getByTestId('task-status-in_progress').click()
+    await page.keyboard.press('Escape')
   } else {
+    // A mouse click and the dialog closed by a click: no keyboard hint on the card (X1).
+    await card.click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Close', exact: true })
+      .last()
+      .click()
+    await expect(page.getByTestId('task-detail')).toBeHidden()
+    await expect(card.getByTestId('task-hint')).toHaveCount(0)
     await card.getByTestId('task-open').focus()
     await page.keyboard.press('Space')
     await page.keyboard.press('ArrowRight')
@@ -178,7 +196,7 @@ test('tasks: the menu count, the board, the detail, a move, the list, a project 
   await expectAccessible(page)
   await shot(page, info, 'ch10-tasks-list')
 
-  // The project's Tasks tab, the last one, with its own quick add.
+  // The project's Tasks tab, the last one, with its own "+ Add a task" (X2).
   await page.goto(`/projects/${projectId}`)
   const tabs = page.locator('[data-test^="tab-"][role="tab"]')
   await expect(tabs.last()).toHaveAttribute('data-test', 'tab-tasks')
@@ -186,8 +204,9 @@ test('tasks: the menu count, the board, the detail, a move, the list, a project 
   const tab = page.getByTestId('project-tasks')
   await expect(tab.getByText(name)).toBeVisible()
   const second = `Book the mix ${project} ${run.id}`
-  await tab.getByTestId('project-task-add').fill(second)
-  await tab.getByTestId('project-task-add-submit').click()
+  await tab.getByTestId('project-task-add').click()
+  await page.getByTestId('task-new').getByTestId('task-title').fill(second)
+  await page.getByTestId('task-create').click()
   await expect(tab.getByText(second)).toBeVisible()
   await expectAccessible(page)
   await shot(page, info, 'ch10-project-tasks')
@@ -215,15 +234,21 @@ test('tasks: the menu count, the board, the detail, a move, the list, a project 
     data: { id: string; user: { id: string; email: string } }[]
   }
   const gilMember = members.data.find((m) => m.user.email === gil.email)!
-  const refused = await api(page, 'PATCH', `/tasks/${taskId}`, { assigneeId: gilMember.user.id })
+  // Several people (X3): Gil is added beside me.
+  const shown = (await api(page, 'GET', `/tasks/${taskId}`)).data as {
+    data: { assignees: { id: string }[] }
+  }
+  const both = [...shown.data.assignees.map((a) => a.id), gilMember.user.id]
+  const refused = await api(page, 'PATCH', `/tasks/${taskId}`, { assigneeIds: both })
   expect(refused.status).toBe(422)
   expect(
     (await api(page, 'POST', `/projects/${projectId}/people`, { membershipId: gilMember.id }))
       .status,
   ).toBe(200)
-  expect(
-    (await api(page, 'PATCH', `/tasks/${taskId}`, { assigneeId: gilMember.user.id })).status,
-  ).toBe(200)
+  expect((await api(page, 'PATCH', `/tasks/${taskId}`, { assigneeIds: both })).status).toBe(200)
+  await page.goto('/tasks?person=all&project=' + projectId)
+  await expect(page.locator('article', { hasText: name }).getByTestId('task-face')).toHaveCount(2)
+  await shot(page, info, 'ch11-task-card-people')
   const gilToken = await tokenFor(page.request, gil.email)
   const asGil = async () =>
     (
@@ -243,7 +268,7 @@ test('tasks: the menu count, the board, the detail, a move, the list, a project 
   await page.goto('/tasks?person=all&project=' + projectId)
   const lost = page.locator('article', { hasText: name })
   await expect(lost.getByTestId('task-noaccess')).toHaveText(
-    L('No longer has access', 'Ya no tiene acceso'),
+    L(`${gil.name} no longer has access`, `${gil.name} ya no tiene acceso`),
   )
   const notes = (await api(page, 'GET', '/me/notifications?limit=20')).data as {
     data: { type: string; data: Record<string, unknown> }[]

@@ -243,6 +243,8 @@ return [
         'description' => 'description',
         'priority' => 'priority',
         'assigneeId' => 'assignee',
+        'assigneeIds' => 'assignees',
+        'assigneeIds.*' => 'assignee',
         'dueOn' => 'due date',
         'timeZone' => 'time zone',
         'filter.assignee' => 'person filter',

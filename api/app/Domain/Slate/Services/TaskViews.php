@@ -9,6 +9,7 @@ use App\Domain\Slate\Models\Task;
 use App\Domain\Slate\Models\TaskComment;
 use App\Support\Tenancy\CurrentCompany;
 use App\Support\Time\PersonTime;
+use Illuminate\Database\Eloquent\Collection;
 
 /** Tasks as the current person sees them (CH-010), in a fixed number of queries. */
 final class TaskViews
@@ -30,9 +31,10 @@ final class TaskViews
         if ($tasks === []) {
             return [];
         }
+        (new Collection($tasks))->loadMissing('assignees');
         $ids = array_values(array_unique(array_filter(array_merge(
-            array_map(fn (Task $t) => $t->assignee_id, $tasks),
-            array_map(fn (Task $t) => $t->created_by, $tasks),
+            ...array_map(fn (Task $t) => $t->assigneeIds(), $tasks),
+            ...[array_map(fn (Task $t) => $t->created_by, $tasks)],
         ), 'is_string')));
         $names = $this->accounts->summaries($ids);
         $cards = $this->profiles->cards($ids);
@@ -54,12 +56,19 @@ final class TaskViews
         $manages = $this->projects->manages();
 
         return array_map(function (Task $t) use ($person, $sees, $counts, $today, $me, $manages): TaskView {
-            $mayEdit = $t->created_by === $me || $t->assignee_id === $me || $manages;
+            $people = $t->assigneeIds();
+            $mayEdit = $t->created_by === $me || in_array($me, $people, true) || $manages;
+            $assignees = [];
+            foreach ($people as $userId) {
+                $p = $person($userId);
+                if ($p !== null) {
+                    $assignees[] = $p + ['hasAccess' => $sees[$t->id][$userId] ?? false];
+                }
+            }
 
             return new TaskView(
                 $t,
-                $person($t->assignee_id),
-                $t->assignee_id === null ? null : ($sees[$t->id] ?? false),
+                $assignees,
                 $person($t->created_by),
                 $counts[$t->id] ?? 0,
                 $t->status !== 'done' && $t->due_on !== null && $t->due_on->toDateString() < $today,

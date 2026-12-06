@@ -13,9 +13,9 @@ use App\Domain\Slate\Services\TaskAccess;
 use App\Domain\Slate\Sicala\SlateTools;
 
 /**
- * Propose a task (CH-010 T8): the same rules as POST /tasks (TaskRequest; the assignee must see the
- * project, K2; no new task on an archived project, P6) and the same action. The assignee defaults to
- * the person asking. A proposal the person confirms.
+ * Propose a task (CH-010 T8): the same rules as POST /tasks (TaskRequest; each person must see the
+ * project, K2; no new task on an archived project, P6) and the same action. Its people (CH-011 X3:
+ * one or more) default to the person asking. A proposal the person confirms.
  */
 final class CreateTaskTool implements Tool
 {
@@ -33,8 +33,8 @@ final class CreateTaskTool implements Tool
 
     public function description(): string
     {
-        return 'Propose a task: title (required), assigneeId (a person of the company, from list_team_members; default: the person asking), projectId (optional), dueOn (YYYY-MM-DD), priority (high, medium, low; default medium). '
-            .'On a project the assignee must see that project. The person sees the card and must confirm.';
+        return 'Propose a task: title (required), assigneeIds (one or more people of the company, from list_team_members; default: the person asking), projectId (optional), dueOn (YYYY-MM-DD), priority (high, medium, low; default medium). '
+            .'On a project every assignee must see that project. The person sees the card and must confirm.';
     }
 
     public function schema(): array
@@ -42,7 +42,7 @@ final class CreateTaskTool implements Tool
         return ['type' => 'object', 'additionalProperties' => false, 'required' => ['title'], 'properties' => [
             'title' => ['type' => 'string'],
             'description' => ['type' => 'string'],
-            'assigneeId' => ['type' => 'string'],
+            'assigneeIds' => ['type' => 'array', 'items' => ['type' => 'string']],
             'projectId' => ['type' => 'string'],
             'dueOn' => ['type' => 'string', 'description' => 'YYYY-MM-DD'],
             'priority' => ['type' => 'string', 'enum' => Task::PRIORITIES],
@@ -81,9 +81,13 @@ final class CreateTaskTool implements Tool
                 return 'project_archived';
             }
         }
-        $assignee = is_string($arguments['assigneeId'] ?? null) ? $arguments['assigneeId'] : $context->userId;
+        foreach (self::people($arguments, $context) as $i => $userId) {
+            if (! $this->access->assignable($projectId, $userId)) {
+                return "invalid_input:assigneeIds.$i";
+            }
+        }
 
-        return $this->access->assignable($projectId, $assignee) ? null : 'invalid_input:assigneeId';
+        return null;
     }
 
     public function summary(array $arguments, ToolContext $context): array
@@ -92,7 +96,7 @@ final class CreateTaskTool implements Tool
         $projectId = is_string($arguments['projectId'] ?? null) ? $arguments['projectId'] : null;
         $card = [
             'title' => is_string($arguments['title'] ?? null) ? trim($arguments['title']) : '',
-            'assignee' => $this->slate->personName(is_string($arguments['assigneeId'] ?? null) ? $arguments['assigneeId'] : $context->userId),
+            'assignees' => implode(', ', array_map(fn (string $id) => $this->slate->personName($id), self::people($arguments, $context))),
         ];
         if ($projectId !== null) {
             $card['project'] = $this->projects->find($projectId)->title ?? SlateTools::EMPTY;
@@ -108,11 +112,24 @@ final class CreateTaskTool implements Tool
     public function run(array $arguments, ToolContext $context): array
     {
         $fields = TaskRequest::columnsFrom($arguments);
-        $fields['assignee_id'] ??= $context->userId;
         $fields['title'] = (string) ($fields['title'] ?? '');
-        /** @var array{title: string, description?: string|null, assignee_id?: string|null, project_id?: string|null, due_on?: string|null, priority?: string} $fields */
-        $task = $this->slate->guard(fn () => $this->manage->create($fields, $context->userId));
+        /** @var array{title: string, description?: string|null, project_id?: string|null, due_on?: string|null, priority?: string} $fields */
+        $people = self::people($arguments, $context);
+        $task = $this->slate->guard(fn () => $this->manage->create($fields, $people, $context->userId));
 
         return ['taskId' => $task->id, 'title' => $task->title];
+    }
+
+    /**
+     * The people asked for, or the person asking.
+     *
+     * @param  array<string, mixed>  $arguments
+     * @return list<string>
+     */
+    private static function people(array $arguments, ToolContext $context): array
+    {
+        $list = TaskRequest::assigneesFrom($arguments);
+
+        return $list === null || $list === [] ? [$context->userId] : $list;
     }
 }

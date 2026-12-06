@@ -4,6 +4,7 @@ namespace App\Domain\Slate;
 
 use App\Domain\Platform\Services\Files;
 use App\Domain\Slate\Actions\ProjectCover;
+use App\Domain\Slate\Console\CopyTaskAssigneesCommand;
 use App\Domain\Slate\Console\ProductionTypeCommand;
 use App\Domain\Slate\Console\TasksDueTomorrowCommand;
 use App\Domain\Slate\Models\Project;
@@ -73,7 +74,7 @@ class SlateServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             // CH-009 F11a: the one-off production type command (dry run first).
-            $this->commands([ProductionTypeCommand::class, TasksDueTomorrowCommand::class]);
+            $this->commands([ProductionTypeCommand::class, TasksDueTomorrowCommand::class, CopyTaskAssigneesCommand::class]);
         }
         Gate::policy(Project::class, ProjectPolicy::class);
 

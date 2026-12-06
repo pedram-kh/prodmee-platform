@@ -51,13 +51,13 @@ final class TasksController extends SlateController
         $today = PersonTime::today($zone);
         $query = $this->access->visible(Task::query()->with('project'));
         if (($assignee = $request->filter('assignee')) !== null) {
-            $query->where('tasks.assignee_id', $assignee === 'me' ? $me : $assignee);
+            $query->assignedTo($assignee === 'me' ? $me : $assignee);
         }
         if (($project = $request->filter('project')) !== null) {
             $query->where('tasks.project_id', $project);
         }
         if (($group = $request->filter('group')) !== null) {
-            $query->whereIn('tasks.assignee_id', $groups->memberIds($group));
+            $query->assignedToAny($groups->memberIds($group));
         }
         if (($status = $request->filter('status')) !== null) {
             $query->where('tasks.status', $status);
@@ -93,7 +93,7 @@ final class TasksController extends SlateController
     {
         $this->internalOnly();
         $row = $this->access->visible(Task::query())
-            ->where('tasks.assignee_id', self::actorId($request))->where('tasks.status', '!=', 'done')
+            ->assignedTo(self::actorId($request))->where('tasks.status', '!=', 'done')
             ->selectRaw('count(*) as open, count(*) filter (where tasks.due_on < ?) as overdue', [PersonTime::today(self::zone($request))])
             ->first();
         $open = is_numeric($o = $row?->getAttribute('open')) ? (int) $o : 0;
@@ -110,12 +110,12 @@ final class TasksController extends SlateController
     public function store(TaskRequest $request, ManageTasks $manage): JsonResponse
     {
         $this->internalOnly();
-        /** @var array{title: string, description?: string|null, assignee_id?: string|null, project_id?: string|null, due_on?: string|null, priority?: string} $fields */
+        /** @var array{title: string, description?: string|null, project_id?: string|null, due_on?: string|null, priority?: string} $fields */
         $fields = TaskRequest::columnsFrom($request->all());
         if ($request->has('status')) {
             $fields['status'] = $request->string('status')->toString();
         }
-        $task = $manage->create($fields, self::actorId($request));
+        $task = $manage->create($fields, TaskRequest::assigneesFrom($request->all()) ?? [], self::actorId($request));
 
         return $this->one($task->refresh(), $request)->response()->setStatusCode(201);
     }
@@ -133,7 +133,7 @@ final class TasksController extends SlateController
         if (! $this->access->mayEdit($found)) {
             throw new AuthorizationException;
         }
-        $manage->update($found, TaskRequest::columnsFrom($request->all()), self::actorId($request));
+        $manage->update($found, TaskRequest::columnsFrom($request->all()), TaskRequest::assigneesFrom($request->all()), self::actorId($request));
 
         return $this->one($found->refresh(), $request);
     }
