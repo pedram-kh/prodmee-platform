@@ -36,6 +36,7 @@ return [
         'greenlight_needs_development' => ['in_app' => true, 'email' => false],
         'greenlight_approver_named' => ['in_app' => true, 'email' => true],
         'greenlight_committee_added' => ['in_app' => true, 'email' => true],
+        'content_story_unpublished' => ['in_app' => true, 'email' => true],
     ],
 
     'retention' => [

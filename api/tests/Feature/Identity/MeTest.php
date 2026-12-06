@@ -29,6 +29,8 @@ test('me returns the signed-in user', function () {
             'platformRole' => 'none',
             // CH-010 P3.
             'timeZone' => null,
+            // P4: the writer persona (none).
+            'writer' => null,
         ]]);
 });
 

@@ -31,6 +31,7 @@ return [
         'greenlight_needs_development' => ['subject' => 'Un proyecto en la luz verde de :company necesita desarrollo', 'line' => ':actor marcó que un proyecto en la luz verde de :company necesita desarrollo antes del comité. Abre Prodmee para ver la nota.'],
         'greenlight_approver_named' => ['subject' => ':actor te nombró aprobador de luz verde en :company', 'line' => ':actor te nombró aprobador de un proyecto en la luz verde de :company. Se te pedirá votar cuando se abra su etapa.'],
         'greenlight_committee_added' => ['subject' => 'Estás en el comité de luz verde de :company', 'line' => ':actor te añadió al comité de luz verde de :company. Votarás en el análisis de cuatro cuadrantes y en la votación del comité.'],
+        'content_story_unpublished' => ['subject' => 'Prodmee ha retirado una de tus historias', 'line' => 'Prodmee ha retirado una de tus historias de Descubrir. Ábrela en Prodmee para ver el motivo.'],
         'sicala_usage_warning' => ['subject' => ':company ha usado el 80 % de su presupuesto de Sícala', 'line' => ':company ha usado el 80 % del presupuesto de Sícala de este mes. Los propietarios y administradores pueden ver el uso y cambiar el límite en Ajustes → Sícala.'],
     ],
 ];

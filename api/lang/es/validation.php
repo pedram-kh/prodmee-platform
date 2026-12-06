@@ -54,6 +54,13 @@ return [
 
     'date_format' => 'El campo :attribute debe tener el formato :format.',
     'attributes' => [
+        // P4: contenidos.
+        'q' => 'búsqueda',
+        'kind' => 'tipo',
+        'productionStage' => 'fase de producción',
+        'reason' => 'motivo',
+        'penName' => 'seudónimo',
+        'representation' => 'representación',
         // P3: the greenlight.
         'documentsProvided' => 'documentos aportados',
         'documentsProvided.*' => 'documento aportado',

@@ -35,6 +35,18 @@ final class Flags
         }
     }
 
+    /** P4: writer self sign-up. Fails closed: a flag that cannot be read is off. */
+    public function signupOpen(): bool
+    {
+        try {
+            return Feature::for(null)->active('signup.open');
+        } catch (Throwable $e) {
+            Log::error('flags.read_failed', ['flag' => 'signup.open', 'exception' => $e::class]);
+
+            return false;
+        }
+    }
+
     public function active(string $flag, ?string $companyId = null): bool
     {
         return Feature::for(self::scope($companyId))->active($flag);

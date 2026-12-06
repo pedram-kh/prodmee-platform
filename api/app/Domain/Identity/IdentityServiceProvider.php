@@ -78,6 +78,26 @@ class IdentityServiceProvider extends ServiceProvider
             ];
         });
 
+        // P4 (Clearance Q3): sign-up, per IP address and per email, at both steps.
+        RateLimiter::for('signup-code', function (Request $request): array {
+            $email = $request->input('email');
+            $email = is_string($email) ? User::normaliseEmail($email) : '';
+
+            return [
+                Limit::perMinute(6)->by('signup-code:ip:'.$request->ip()),
+                Limit::perMinutes(10, 3)->by('signup-code:email:'.Hmac::email($email)),
+            ];
+        });
+        RateLimiter::for('signup', function (Request $request): array {
+            $email = $request->input('email');
+            $email = is_string($email) ? User::normaliseEmail($email) : '';
+
+            return [
+                Limit::perMinute(10)->by('signup:ip:'.$request->ip()),
+                Limit::perMinutes(10, 10)->by('signup:email:'.Hmac::email($email)),
+            ];
+        });
+
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(10)->by('login:ip:'.$request->ip()));
         // The sign-in page's options (CH-005): read on every visit to the page.
         RateLimiter::for('auth-options', fn (Request $request): Limit => Limit::perMinute(60)->by('auth-options:ip:'.$request->ip()));

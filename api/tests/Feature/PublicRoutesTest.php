@@ -18,6 +18,9 @@ final class PublicRoutesTest extends TestCase
         'POST api/v1/auth/login-code',
         'POST api/v1/auth/login',
         'GET api/v1/auth/options',
+        // P4 (Clearance Q3): writer sign-up, behind `signup.open`.
+        'POST api/v1/auth/signup',
+        'POST api/v1/auth/signup/verify',
         // P2-04 (DA-T5): a client's share page, a showcase, a showcase's project, and a document of either.
         'GET api/v1/public/share/{token}',
         'GET api/v1/public/showcase/{token}',

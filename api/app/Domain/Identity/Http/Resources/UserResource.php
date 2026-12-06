@@ -2,6 +2,7 @@
 
 namespace App\Domain\Identity\Http\Resources;
 
+use App\Domain\Content\Services\Writers;
 use App\Domain\Identity\Models\Profile;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\PersonName;
@@ -16,7 +17,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class UserResource extends JsonResource
 {
-    /** @return array{id: string, email: string, name: string, accountName: string, locale: string, timeZone: string|null, platformRole: string} */
+    /** @return array{id: string, email: string, name: string, accountName: string, locale: string, timeZone: string|null, platformRole: string, writer: array{id: string, penName: string, status: string}|null} */
     public function toArray(Request $request): array
     {
         $user = $this->resource;
@@ -31,6 +32,7 @@ final class UserResource extends JsonResource
             'locale' => $user->locale->value,
             'timeZone' => $user->time_zone,
             'platformRole' => $user->platform_role->value,
+            'writer' => app(Writers::class)->summary($user->id),
         ];
     }
 }

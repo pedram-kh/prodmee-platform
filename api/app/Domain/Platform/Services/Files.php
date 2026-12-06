@@ -189,6 +189,25 @@ final class Files
     }
 
     /**
+     * P4: facts about a person's own documents in a user collection (a writer's story materials), any
+     * status, pinned to that person. Content calls it for the writer's own story, and (tenancy X13)
+     * for a producer only after StoryMaterials checked the material may be opened.
+     *
+     * @param  list<string>  $fileIds
+     * @return array<string, DocumentFacts>
+     */
+    public function userDocuments(string $userId, string $collection, array $fileIds): array
+    {
+        if ($fileIds === [] || $this->collections->get($collection)->ownedByCompany()) {
+            return [];
+        }
+        $rows = UserFile::query()->where('user_id', $userId)->whereIn('id', array_values(array_unique($fileIds)))
+            ->where('collection', $collection)->whereNull('purged_at')->get();
+
+        return $this->facts($rows->all());
+    }
+
+    /**
      * X5b (tenancy.md): facts about another company's documents, for a shared project only. Called by
      * Slate's PartnerAccess after it read the grant and the project's links; pinned to that company.
      *
@@ -290,14 +309,14 @@ final class Files
     {
         $facts = [];
         foreach ($rows as $file) {
-            if (! $file instanceof CompanyFile) {
+            if (! $file instanceof CompanyFile && ! $file instanceof UserFile) {
                 continue;
             }
             $meta = $file->meta;
             $int = fn (string $k) => is_int($meta[$k] ?? null) ? $meta[$k] : null;
             $facts[$file->id] = new DocumentFacts(
                 $file->id,
-                $file->company_id,
+                $file instanceof CompanyFile ? $file->company_id : '',
                 $file->status->value,
                 $file->mime_type ?? $file->declared_type,
                 $file->size_bytes,
@@ -317,6 +336,7 @@ final class Files
                 is_array($meta['pages_without_text'] ?? null) ? array_values(array_filter($meta['pages_without_text'], 'is_int')) : [],
                 self::transcription($meta['transcription'] ?? null),
                 $file->checksum,
+                $file instanceof UserFile ? $file->user_id : null,
             );
         }
 

@@ -9,6 +9,7 @@ namespace App\Domain\Platform\Services;
  * poppler); `reading` is `text`, `mixed`, `scanned`, `too_long` or `unreadable`; `hasText` when its
  * whole text is kept; `transcribed` when that text was transcribed by AI; `pagesWithoutText` the
  * pages of a mixed PDF that have no text; `transcription` a running or stopped transcription.
+ * P4: a person's own document (a writer's story material) has `userId` set and `companyId` empty.
  */
 final readonly class DocumentFacts
 {
@@ -36,6 +37,7 @@ final readonly class DocumentFacts
         /** @var array{status: string, done: int, pages: int}|null */
         public ?array $transcription = null,
         public ?string $checksum = null,
+        public ?string $userId = null,
     ) {}
 
     public function ready(): bool

@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Identity\Mail\LoginCodeMail;
+use App\Domain\Identity\Mail\SignupMail;
 
 /*
 | Feature flags (P1-05, D7; docs/feature-flags.md is the register, enforced by FeatureFlagsTest).
@@ -18,6 +19,9 @@ return [
         // environment; only a platform admin switches it (console or feature:set), never PATCH /company.
         // Off: the company's people get no amount (CostDisplay), only percentages of the allowance.
         'sicala.show_costs' => ['scope' => 'company', 'default_on_in' => []],
+        // Writer self sign-up (P4, Clearance P1): off by default in every environment, production
+        // included. Staging turns it on with `feature:set signup.open on` (deploy log).
+        'signup.open' => ['scope' => 'global', 'default_on_in' => []],
     ],
 
     // Mailables that are sent whatever mail.outbound says. Exempt only when the message carries
@@ -25,5 +29,6 @@ return [
     // class matches (C2). The header is removed from every message before it is sent.
     'mail_exempt' => [
         LoginCodeMail::class => 'login-code',
+        SignupMail::class => 'signup',
     ],
 ];

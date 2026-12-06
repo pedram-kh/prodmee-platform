@@ -55,6 +55,13 @@ return [
 
     'date_format' => 'The :attribute field must match the format :format.',
     'attributes' => [
+        // P4: content.
+        'q' => 'search',
+        'kind' => 'kind',
+        'productionStage' => 'production stage',
+        'reason' => 'reason',
+        'penName' => 'pen name',
+        'representation' => 'representation',
         // P3: the greenlight.
         'documentsProvided' => 'documents provided',
         'documentsProvided.*' => 'document provided',

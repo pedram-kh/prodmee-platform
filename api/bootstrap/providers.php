@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Content\ContentServiceProvider;
 use App\Domain\Greenlight\GreenlightServiceProvider;
 use App\Domain\Identity\IdentityServiceProvider;
 use App\Domain\Platform\PlatformServiceProvider;
@@ -10,6 +11,7 @@ use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
 
 return [
+    ContentServiceProvider::class,
     GreenlightServiceProvider::class,
     IdentityServiceProvider::class,
     PlatformServiceProvider::class,

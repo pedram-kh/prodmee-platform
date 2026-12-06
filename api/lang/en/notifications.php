@@ -31,6 +31,7 @@ return [
         'greenlight_needs_development' => ['subject' => 'A project in :company\'s greenlight needs development', 'line' => ':actor marked a project in :company\'s greenlight as needing development before the committee. Open Prodmee to see the note.'],
         'greenlight_approver_named' => ['subject' => ':actor named you a greenlight approver in :company', 'line' => ':actor named you an approver of a project in :company\'s greenlight. You will be asked to vote when its stage opens.'],
         'greenlight_committee_added' => ['subject' => 'You are on :company\'s greenlight committee', 'line' => ':actor added you to :company\'s greenlight committee. You will vote at the four-quadrant analysis and the committee vote.'],
+        'content_story_unpublished' => ['subject' => 'Prodmee unpublished one of your stories', 'line' => 'Prodmee took one of your stories off Discover. Open it in Prodmee to see the reason.'],
         'sicala_usage_warning' => ['subject' => ':company has used 80% of its Sícala budget', 'line' => ':company has used 80% of this month\'s Sícala budget. Owners and admins can see the usage and change the cap in Settings → Sícala.'],
     ],
 ];

@@ -289,9 +289,9 @@ test('(d) the admin console\'s second factor refuses the fixed code', function (
 // --- (g) the sign-in page's options ----------------------------------------------------------------
 
 test('(g) the sign-in options say whether the fixed code is on, never its value', function () {
-    getJson('/api/v1/auth/options')->assertOk()->assertExactJson(['data' => ['fixedCode' => false]]);
+    getJson('/api/v1/auth/options')->assertOk()->assertExactJson(['data' => ['fixedCode' => false, 'signup' => false]]);
 
     fixedOn();
-    $response = getJson('/api/v1/auth/options')->assertOk()->assertExactJson(['data' => ['fixedCode' => true]]);
+    $response = getJson('/api/v1/auth/options')->assertOk()->assertExactJson(['data' => ['fixedCode' => true, 'signup' => false]]);
     expect((string) $response->getContent())->not->toContain(FIXED_TEST_CODE);
 });

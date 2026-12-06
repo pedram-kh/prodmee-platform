@@ -48,6 +48,9 @@ enum NotificationType: string
     case GreenlightNeedsDevelopment = 'greenlight_needs_development';
     case GreenlightApproverNamed = 'greenlight_approver_named';
     case GreenlightCommitteeAdded = 'greenlight_committee_added';
+    // P4 (P10 = A): Prodmee unpublished one of your stories (`story`, its id; the title and the
+    // reason are not stored: the writer's story page shows them).
+    case ContentStoryUnpublished = 'content_story_unpublished';
 
     /** @return array<string, list<string>|'uuid'|'count'> data key => allowed values, 'uuid' for an id, or 'count' (a whole number 0–100000) */
     public function data(): array
@@ -66,6 +69,7 @@ enum NotificationType: string
             self::GreenlightDecided => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck', 'quadrant', 'committee'], 'outcome' => ['greenlit', 'passed']],
             self::GreenlightNeedsDevelopment => ['project' => 'uuid'],
             self::GreenlightApproverNamed => ['project' => 'uuid', 'stage' => ['initial', 'gutcheck']],
+            self::ContentStoryUnpublished => ['story' => 'uuid'],
             default => [],
         };
     }

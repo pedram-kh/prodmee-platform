@@ -23,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $size_bytes
  * @property array<string, mixed> $meta
  * @property string|null $uploaded_by
+ * @property string|null $original_name P4: a document's own name (story materials)
+ * @property string|null $checksum P4: the SHA-256 of a document's bytes (story materials)
  * @property Carbon|null $processed_at
  * @property Carbon|null $purged_at
  * @property Carbon|null $deleted_at

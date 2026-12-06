@@ -70,4 +70,13 @@ return [
     'greenlight_not_cancellable' => 'Este proceso ya avanzó o tiene algo introducido, así que ya no se puede cancelar.',
     'greenlight_stage_decided' => 'Esa etapa ya está decidida.',
     'greenlight_document_limit' => 'Un cuadrante admite como máximo 20 documentos.',
+    // P4 (mercado de contenidos).
+    'writer_exists' => 'Ya tienes un perfil de guionista.',
+    'not_a_writer' => 'Primero crea tu perfil de guionista.',
+    'story_not_editable' => 'Esta historia no se puede cambiar ahora.',
+    'story_not_publishable' => 'Añade un título, una logline y el formato antes de publicar.',
+    'story_not_published' => 'Esta historia no está publicada.',
+    'story_not_withdrawn' => 'Aquí solo se puede volver a publicar una historia que Prodmee retiró.',
+    'material_locked' => 'Este material es privado. Pide acceso al guionista.',
+    'too_many_materials' => 'Una historia puede tener como máximo 20 materiales.',
 ];

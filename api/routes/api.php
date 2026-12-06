@@ -6,6 +6,11 @@ use App\Domain\Admin\Http\Controllers\PlatformActivityController;
 use App\Domain\Admin\Http\Controllers\SecondFactorController;
 use App\Domain\Admin\Http\Controllers\UsageController as AdminUsageController;
 use App\Domain\Admin\Http\Controllers\UsersController as AdminUsersController;
+use App\Domain\Content\Http\Controllers\AdminStoriesController;
+use App\Domain\Content\Http\Controllers\DiscoverController;
+use App\Domain\Content\Http\Controllers\MyMaterialsController;
+use App\Domain\Content\Http\Controllers\MyStoriesController;
+use App\Domain\Content\Http\Controllers\WriterController;
 use App\Domain\Greenlight\Http\Controllers\CommitteeController;
 use App\Domain\Greenlight\Http\Controllers\GreenlightListController;
 use App\Domain\Greenlight\Http\Controllers\PipelineController;
@@ -17,6 +22,7 @@ use App\Domain\Identity\Http\Controllers\ProfileController;
 use App\Domain\Identity\Http\Controllers\RequestLoginCodeController;
 use App\Domain\Identity\Http\Controllers\SignInOptionsController;
 use App\Domain\Identity\Http\Controllers\SignInsController;
+use App\Domain\Identity\Http\Controllers\SignupController;
 use App\Domain\Platform\Http\Controllers\NotificationsController;
 use App\Domain\Platform\Http\Controllers\StorageController;
 use App\Domain\Sicala\Http\Controllers\ChatFilesController;
@@ -83,6 +89,13 @@ Route::post('/auth/login-code', RequestLoginCodeController::class)
 Route::post('/auth/login', LoginController::class)
     ->middleware('throttle:login')
     ->name('v1.auth.login');
+// Writer self sign-up (P4, Clearance Q3): 404 while `signup.open` is off. Limits: IdentityServiceProvider.
+Route::post('/auth/signup', [SignupController::class, 'request'])
+    ->middleware('throttle:signup-code')
+    ->name('v1.auth.signup');
+Route::post('/auth/signup/verify', [SignupController::class, 'verify'])
+    ->middleware('throttle:signup')
+    ->name('v1.auth.signup.verify');
 // What the sign-in page shows (CH-005: the staging marker).
 Route::get('/auth/options', SignInOptionsController::class)
     ->middleware('throttle:auth-options')
@@ -123,6 +136,31 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me/devices', [DevicesController::class, 'index'])->name('v1.me.devices.index');
     Route::delete('/me/devices/{device}', [DevicesController::class, 'destroy'])->whereUuid('device')->name('v1.me.devices.destroy');
     Route::post('/me/devices/sign-out-others', [DevicesController::class, 'signOutOthers'])->name('v1.me.devices.sign_out_others');
+
+    // P4 (content, run 1): the writer persona and the writer's own stories and materials. No
+    // company: X-Company is ignored (tenancy.md P4). Becoming a writer needs only an account.
+    Route::post('/me/writer', [WriterController::class, 'store'])->name('v1.me.writer.store');
+    Route::middleware('writer')->prefix('me')->name('v1.me.')->group(function () {
+        Route::get('/writer', [WriterController::class, 'show'])->name('writer.show');
+        Route::patch('/writer', [WriterController::class, 'update'])->name('writer.update');
+        Route::get('/stories', [MyStoriesController::class, 'index'])->name('stories.index');
+        Route::post('/stories', [MyStoriesController::class, 'store'])->name('stories.store');
+        Route::get('/stories/{story}', [MyStoriesController::class, 'show'])->whereUuid('story')->name('stories.show');
+        Route::patch('/stories/{story}', [MyStoriesController::class, 'update'])->whereUuid('story')->name('stories.update');
+        Route::post('/stories/{story}/publish', [MyStoriesController::class, 'publish'])->whereUuid('story')->name('stories.publish');
+        Route::post('/stories/{story}/withdraw', [MyStoriesController::class, 'withdraw'])->whereUuid('story')->name('stories.withdraw');
+        Route::get('/stories/{story}/documents', [MyMaterialsController::class, 'index'])->whereUuid('story')->name('stories.documents.index');
+        Route::post('/stories/{story}/documents/uploads', [MyMaterialsController::class, 'upload'])->whereUuid('story')->name('stories.documents.upload');
+        Route::post('/stories/{story}/documents/uploads/{upload}/confirm', [MyMaterialsController::class, 'confirm'])->whereUuid(['story', 'upload'])->name('stories.documents.confirm');
+        Route::get('/stories/{story}/documents/uploads/{upload}', [MyMaterialsController::class, 'uploadState'])->whereUuid(['story', 'upload'])->name('stories.documents.upload-state');
+        Route::post('/stories/{story}/videos/uploads', [MyMaterialsController::class, 'startVideo'])->whereUuid('story')->name('stories.videos.start');
+        Route::post('/stories/{story}/videos/uploads/{upload}/parts', [MyMaterialsController::class, 'partUrls'])->whereUuid(['story', 'upload'])->name('stories.videos.part-urls');
+        Route::get('/stories/{story}/videos/uploads/{upload}/parts', [MyMaterialsController::class, 'parts'])->whereUuid(['story', 'upload'])->name('stories.videos.parts');
+        Route::post('/stories/{story}/videos/uploads/{upload}/complete', [MyMaterialsController::class, 'completeVideo'])->whereUuid(['story', 'upload'])->name('stories.videos.complete');
+        Route::patch('/stories/{story}/documents/{document}', [MyMaterialsController::class, 'update'])->whereUuid(['story', 'document'])->name('stories.documents.update');
+        Route::delete('/stories/{story}/documents/{document}', [MyMaterialsController::class, 'destroy'])->whereUuid(['story', 'document'])->name('stories.documents.destroy');
+        Route::get('/stories/{story}/documents/{document}/link', [MyMaterialsController::class, 'link'])->whereUuid(['story', 'document'])->name('stories.documents.link');
+    });
 
     // Sícala, personal conversations (P1-06, D7): no company.
     Route::prefix('me')->name('v1.me.')->group(function () {
@@ -240,6 +278,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/pitches', [PitchesController::class, 'store'])->name('pitches.store');
         Route::patch('/pitches/{pitch}', [PitchesController::class, 'update'])->whereUuid('pitch')->name('pitches.update');
         Route::delete('/pitches/{pitch}', [PitchesController::class, 'destroy'])->whereUuid('pitch')->name('pitches.destroy');
+
+        // P4 (content, run 1): Discover and a story's page; owners, admins and members only (Q5).
+        Route::get('/content/stories', [DiscoverController::class, 'index'])->name('content.stories.index');
+        Route::get('/content/stories/{story}', [DiscoverController::class, 'show'])->whereUuid('story')->name('content.stories.show');
+        Route::get('/content/stories/{story}/documents/{document}/link', [DiscoverController::class, 'link'])->whereUuid(['story', 'document'])->name('content.stories.documents.link');
 
         Route::get('/projects', [ProjectsController::class, 'index'])->name('projects.index');
         Route::get('/projects/people', [ProjectsController::class, 'people'])->name('projects.people');
@@ -417,6 +460,8 @@ Route::middleware(['auth:sanctum', 'platform.admin'])->prefix('admin')->group(fu
         Route::get('/users/{user}', [AdminUsersController::class, 'show'])->whereUuid('user')->name('v1.admin.users.show');
         Route::get('/usage', AdminUsageController::class)->name('v1.admin.usage');
         Route::get('/flags', [AdminFlagsController::class, 'index'])->name('v1.admin.flags.index');
+        // P4 (P10): stories, for moderation.
+        Route::get('/stories', [AdminStoriesController::class, 'index'])->name('v1.admin.stories.index');
 
         // Sensitive: a code entered in the last 15 minutes (P3 = A).
         Route::middleware('second.factor:fresh')->group(function () {
@@ -427,6 +472,8 @@ Route::middleware(['auth:sanctum', 'platform.admin'])->prefix('admin')->group(fu
             Route::post('/users/{user}/disable', [AdminUsersController::class, 'disable'])->whereUuid('user')->name('v1.admin.users.disable');
             Route::post('/users/{user}/enable', [AdminUsersController::class, 'enable'])->whereUuid('user')->name('v1.admin.users.enable');
             Route::put('/flags/{flag}', [AdminFlagsController::class, 'update'])->where('flag', '[a-z0-9_.]+')->name('v1.admin.flags.update');
+            Route::post('/stories/{story}/unpublish', [AdminStoriesController::class, 'unpublish'])->whereUuid('story')->name('v1.admin.stories.unpublish');
+            Route::post('/stories/{story}/republish', [AdminStoriesController::class, 'republish'])->whereUuid('story')->name('v1.admin.stories.republish');
         });
     });
 });

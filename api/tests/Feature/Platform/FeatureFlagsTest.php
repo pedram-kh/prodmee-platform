@@ -199,7 +199,8 @@ test('feature:set refuses an unknown flag, a bad state, --company on a global fl
 test('every flag in code is in docs/feature-flags.md and the reverse', function () {
     $markdown = (string) file_get_contents(dirname(__DIR__, 4).'/docs/feature-flags.md');
     // CH-007: a flag built by a CH-nnn chunk counts as built too (the register's Built column).
-    preg_match_all('/^\| `([a-z0-9_.]+)` \|.*\| (P\d-\d\d|CH-\d{3}) \|$/m', $markdown, $m);
+    // P4: phase 4 is built in runs ("P4 run 1").
+    preg_match_all('/^\| `([a-z0-9_.]+)` \|.*\| (P\d-\d\d|CH-\d{3}|P\d run \d) \|$/m', $markdown, $m);
     $built = $m[1];
     sort($built);
     $defined = array_keys(Flags::registered());

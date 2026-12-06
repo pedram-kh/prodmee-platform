@@ -82,6 +82,19 @@ return [
             'max_side' => 8000,
             'variants' => [],
         ],
+        // P4 (content, run 1): a writer's story materials. The writer's own files (scope U); the
+        // document types plus MP4 and MOV (videos uploaded in parts, as a project's). Counted against
+        // the writer's own cap (`user_quota_bytes`). A producer reaches one only through tenancy X13.
+        'story_document' => [
+            'owner' => 'user',
+            'kind' => 'document',
+            'types' => array_keys($documentTypes),
+            'max_bytes' => 50 * 1024 * 1024,
+            'type_max_bytes' => ['image/jpeg' => 20 * 1024 * 1024, 'image/png' => 20 * 1024 * 1024, 'image/webp' => 20 * 1024 * 1024, 'video/mp4' => 5 * 1024 * 1024 * 1024, 'video/quicktime' => 5 * 1024 * 1024 * 1024],
+            'max_pixels' => 40_000_000,
+            'max_side' => 8000,
+            'variants' => [],
+        ],
     ],
 
     'document_types' => $documentTypes,
@@ -119,6 +132,11 @@ return [
     // Counted: ready, processing and pending files (pending at their declared size) and deleted files
     // until pruned.
     'company_quota_bytes' => 50 * 1024 * 1024 * 1024,
+
+    // P4 (P4 = A): a writer's own storage for story materials, a fixed cap until a quota design
+    // (tech debt). Counted as a company's: pending at the declared size, deleted until pruned.
+    'user_quota_bytes' => 2 * 1024 * 1024 * 1024,
+    'user_quota_collections' => ['story_document'],
 
     // The signed upload form is valid this long (P2 = A).
     'upload_ttl_seconds' => 300,

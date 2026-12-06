@@ -17,6 +17,9 @@ use Illuminate\Contracts\Config\Repository;
  *   this one (R6a). It counts against the same live code, its attempts and lockout as the emailed code
  *   (R4e; AttemptLogin).
  *
+ * - P4 (Pedram's change to P1): it is also accepted at the sign-up verification step, under the
+ *   same rules (a code requested first, the same attempts and lockout; `method: fixed_code`).
+ *
  * The value is never part of a message, a log line or an exception (R4b).
  */
 final class FixedCode
@@ -75,5 +78,17 @@ final class FixedCode
         }
 
         return hash_equals($value, $code);
+    }
+
+    /**
+     * P4 (Pedram's change to P1, 2026-12-06): whether this code is the fixed code at the sign-up
+     * verification step. The caller has already found a live sign-up code for the email (requested
+     * first) and creates the account only while the email has none.
+     */
+    public function matchesForSignup(#[\SensitiveParameter] string $code): bool
+    {
+        $value = $this->config->get('prodmee.auth.fixed_code');
+
+        return is_string($value) && $value !== '' && hash_equals($value, $code);
     }
 }

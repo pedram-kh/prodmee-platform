@@ -5,6 +5,7 @@ namespace App\Domain\Platform\Actions;
 use App\Domain\Platform\Enums\FileStatus;
 use App\Domain\Platform\Enums\RejectionReason;
 use App\Domain\Platform\Models\CompanyFile;
+use App\Domain\Platform\Models\UserFile;
 use App\Domain\Platform\Services\Exceptions\UploadMissing;
 use App\Domain\Platform\Services\Exceptions\UploadNotFound;
 use App\Domain\Platform\Services\Exceptions\UploadNotPending;
@@ -14,6 +15,7 @@ use App\Domain\Platform\Services\Exceptions\UploadWrongType;
 use App\Domain\Platform\Services\FileCollection;
 use App\Domain\Platform\Services\FileCollections;
 use App\Domain\Platform\Services\StorageQuota;
+use App\Domain\Platform\Services\UserStorageQuota;
 use App\Domain\Platform\Services\VideoTicket;
 use App\Domain\Platform\Storage\ObjectStore;
 use App\Support\Tenancy\CurrentCompany;
@@ -30,6 +32,9 @@ use Throwable;
  *    5 GB cap; the first 64 KiB must start an ISO base media file with an allowed brand (MP4, MOV).
  *    Then the file is ready at once: no worker reads gigabytes, nothing is decoded or transcoded.
  *    A refusal deletes the object and tells the owning domain (onRejected).
+ *
+ * P4: a user-owned collection (a writer's story materials) takes videos too: the file is the
+ * person's own (`user_files`) and counts against their own cap (UserStorageQuota).
  */
 final class VideoUpload
 {
@@ -39,30 +44,32 @@ final class VideoUpload
         private readonly CurrentCompany $current,
         private readonly StorageQuota $quota,
         private readonly FileCollections $collections,
+        private readonly UserStorageQuota $userQuota,
     ) {}
 
     public function start(FileCollection $collection, string $type, int $bytes, string $actorId, ?string $originalName): VideoTicket
     {
-        if (! in_array($type, self::types(), true) || ! in_array($type, $collection->types, true) || ! $collection->ownedByCompany()) {
+        if (! in_array($type, self::types(), true) || ! in_array($type, $collection->types, true) || (! $collection->ownedByCompany() && ! UserStorageQuota::applies($collection))) {
             throw new UploadWrongType;
         }
         if ($bytes > $collection->maxBytesFor($type)) {
             throw new UploadTooLarge;
         }
         $this->limits->hit($collection->name, $actorId);
-        $this->quota->ensureRoom($bytes);
+        $collection->ownedByCompany() ? $this->quota->ensureRoom($bytes) : $this->userQuota->ensureRoom($actorId, $bytes);
 
         $partBytes = config('prodmee.files.video.part_bytes');
         assert(is_int($partBytes) && $partBytes > 0);
         $id = (string) Str::uuid7();
-        $companyId = $this->current->require();
-        $file = new CompanyFile([
+        $attributes = [
             'collection' => $collection->name,
             'declared_type' => $type,
             'declared_bytes' => $bytes,
             'uploaded_by' => $actorId,
-            's3_key' => CompanyFile::baseKey('company', $companyId, $id),
-        ]);
+        ];
+        $file = $collection->ownedByCompany()
+            ? new CompanyFile($attributes + ['s3_key' => CompanyFile::baseKey('company', $this->current->require(), $id)])
+            : new UserFile($attributes + ['user_id' => $actorId, 's3_key' => UserFile::baseKey('user', $actorId, $id)]);
         $file->id = $id;
         $file->original_name = RequestUpload::cleanName($originalName);
         $uploadId = $this->store->createMultipart($file->originalKey(), $type);
@@ -102,7 +109,7 @@ final class VideoUpload
     }
 
     /** @param  list<array{partNumber: int, etag: string}>  $parts */
-    public function complete(FileCollection $collection, string $fileId, string $actorId, array $parts): CompanyFile
+    public function complete(FileCollection $collection, string $fileId, string $actorId, array $parts): CompanyFile|UserFile
     {
         [$file, $uploadId] = $this->pending($collection, $fileId, $actorId);
         usort($parts, fn (array $a, array $b) => $a['partNumber'] <=> $b['partNumber']);
@@ -129,7 +136,7 @@ final class VideoUpload
             throw new UploadNotVideo;
         }
 
-        $claimed = CompanyFile::query()->whereKey($file->id)->where('status', FileStatus::Pending->value)->update([
+        $claimed = FileRows::query($collection)->whereKey($file->id)->where('status', FileStatus::Pending->value)->update([
             'status' => FileStatus::Ready->value,
             'mime_type' => $file->declared_type,
             'size_bytes' => $head['size'],
@@ -173,11 +180,11 @@ final class VideoUpload
         return $types;
     }
 
-    /** @return array{0: CompanyFile, 1: string, 2: int} */
+    /** @return array{0: CompanyFile|UserFile, 1: string, 2: int} */
     private function pending(FileCollection $collection, string $fileId, string $actorId): array
     {
-        $file = CompanyFile::query()->whereKey($fileId)->where('collection', $collection->name)->where('uploaded_by', $actorId)->first();
-        if (! $file instanceof CompanyFile) {
+        $file = FileRows::query($collection)->whereKey($fileId)->where('collection', $collection->name)->where('uploaded_by', $actorId)->first();
+        if (! $file instanceof CompanyFile && ! $file instanceof UserFile) {
             throw new UploadNotFound;
         }
         $multipart = $file->meta['multipart'] ?? null;
@@ -188,7 +195,7 @@ final class VideoUpload
         return [$file, $multipart['upload_id'], $multipart['part_bytes']];
     }
 
-    private function reject(CompanyFile $file, RejectionReason $reason): void
+    private function reject(CompanyFile|UserFile $file, RejectionReason $reason): void
     {
         $file->forceFill(['status' => FileStatus::Rejected, 'rejection_reason' => $reason])->save();
         try {

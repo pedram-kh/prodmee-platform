@@ -90,12 +90,82 @@ export interface AdminCompanyResource {
   owners: AdminCompanyResourceOwnersItem[]
 }
 
+export type AdminStoryResourceStatus =
+  (typeof AdminStoryResourceStatus)[keyof typeof AdminStoryResourceStatus]
+
+export const AdminStoryResourceStatus = {
+  draft: 'draft',
+  available: 'available',
+  negotiating: 'negotiating',
+  optioned: 'optioned',
+  withdrawn: 'withdrawn',
+} as const
+
+export interface AdminStoryResource {
+  id: string
+  title: string
+  logline: string
+  format: string
+  status: AdminStoryResourceStatus
+  penName: string
+  writerUserId: string
+  /** @nullable */
+  publishedAt: string | null
+  /** @nullable */
+  withdrawnAt: string | null
+  withdrawnByProdmee: boolean
+  /** @nullable */
+  withdrawReason: string | null
+}
+
 /**
  * Tick or untick an item: the value wanted, never "flip" (P2-01, D7). The item key in the address
  * must be one of the 27 (422 on `itemKey` otherwise).
  */
 export interface AppDomainSlateHttpRequestsChecklistItemRequest {
   done: boolean
+}
+
+export type AppDomainSlateHttpRequestsVideoCompleteRequestCollection =
+  (typeof AppDomainSlateHttpRequestsVideoCompleteRequestCollection)[keyof typeof AppDomainSlateHttpRequestsVideoCompleteRequestCollection]
+
+export const AppDomainSlateHttpRequestsVideoCompleteRequestCollection = {
+  post: 'post',
+  delivery: 'delivery',
+} as const
+
+export type AppDomainSlateHttpRequestsVideoCompleteRequestPartsItem = {
+  /**
+   * @minimum 1
+   * @maximum 10000
+   */
+  partNumber: number
+  /** @maxLength 200 */
+  etag: string
+}
+
+/**
+ * Complete a video upload (P2-05): every part's number and the ETag storage gave it.
+ */
+export interface AppDomainSlateHttpRequestsVideoCompleteRequest {
+  collection: AppDomainSlateHttpRequestsVideoCompleteRequestCollection
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  label?: string | null
+  /**
+   * @minItems 1
+   * @maxItems 10000
+   */
+  parts: AppDomainSlateHttpRequestsVideoCompleteRequestPartsItem[]
+}
+
+export interface AppDomainSlateHttpResourcesLinkResource {
+  id: string
+  /** @nullable */
+  label: string | null
+  url: string
 }
 
 /**
@@ -814,6 +884,22 @@ export interface DocumentCostResource {
 }
 
 /**
+ * A story material's kind (P4, 03-DATA-MODEL §9).
+ */
+export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind]
+
+export const DocumentKind = {
+  one_pager: 'one_pager',
+  deck: 'deck',
+  bible: 'bible',
+  script: 'script',
+  treatment: 'treatment',
+  sample: 'sample',
+  video: 'video',
+  other: 'other',
+} as const
+
+/**
  * P2-06 (C-S3, C-S4, C7): how Sícala reads a PDF, and a transcription under way or stopped.
  * @nullable
  */
@@ -1440,10 +1526,9 @@ export interface LinkRequest {
 }
 
 export interface LinkResource {
-  id: string
-  /** @nullable */
-  label: string | null
   url: string
+  expiresAt: string
+  video: boolean
 }
 
 export interface LoginRequest {
@@ -1459,6 +1544,86 @@ export interface LoginRequest {
 export interface ManagerRequest {
   /** @nullable */
   userId: string | null
+}
+
+/**
+ * Public: any internal person of any company opens it. Gated: only with the writer's grant or a deal (P4).
+ */
+export type MaterialVisibility = (typeof MaterialVisibility)[keyof typeof MaterialVisibility]
+
+export const MaterialVisibility = {
+  public: 'public',
+  gated: 'gated',
+} as const
+
+/**
+ * P4: a material reached storage: its label, kind and visibility.
+ */
+export interface MaterialConfirmRequest {
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  name: string
+  kind: DocumentKind
+  visibility: MaterialVisibility
+}
+
+export type MaterialUpdateRequestMove =
+  (typeof MaterialUpdateRequestMove)[keyof typeof MaterialUpdateRequestMove]
+
+export const MaterialUpdateRequestMove = {
+  up: 'up',
+  down: 'down',
+} as const
+
+/**
+ * P4: rename a material, change its kind, switch Public/Gated, or move it up or down.
+ */
+export interface MaterialUpdateRequest {
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  name?: string
+  kind?: DocumentKind
+  visibility?: MaterialVisibility
+  move?: MaterialUpdateRequestMove
+}
+
+export type MaterialUploadRequestContentType =
+  (typeof MaterialUploadRequestContentType)[keyof typeof MaterialUploadRequestContentType]
+
+export const MaterialUploadRequestContentType = {
+  'application/pdf': 'application/pdf',
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'application/vndopenxmlformats-officedocumentwordprocessingmldocument':
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vndopenxmlformats-officedocumentspreadsheetmlsheet':
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vndopenxmlformats-officedocumentpresentationmlpresentation':
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vndapplekeynote': 'application/vnd.apple.keynote',
+  'text/csv': 'text/csv',
+} as const
+
+/**
+ * P4: ask to upload a story material (a document; a video goes in parts).
+ */
+export interface MaterialUploadRequest {
+  contentType: MaterialUploadRequestContentType
+  /**
+   * @minimum 1
+   * @maximum 52428800
+   */
+  sizeBytes: number
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  name?: string | null
 }
 
 export type MediaLinkRequestCollection =
@@ -1901,6 +2066,21 @@ export interface PreproResource {
   can: PreproResourceCan
 }
 
+/**
+ * How far a story is made (P4; the prototype's PROD_STAGES, N4691–4697), with the meter's percent.
+ */
+export type ProductionStage = (typeof ProductionStage)[keyof typeof ProductionStage]
+
+export const ProductionStage = {
+  concept: 'concept',
+  script: 'script',
+  packaged: 'packaged',
+  proof: 'proof',
+  pilot: 'pilot',
+  partial: 'partial',
+  completed: 'completed',
+} as const
+
 export type ProfilePhotoUploadRequestContentType =
   (typeof ProfilePhotoUploadRequestContentType)[keyof typeof ProfilePhotoUploadRequestContentType]
 
@@ -2123,7 +2303,7 @@ export interface ProjectDetailResource {
   /** @nullable */
   createdBy: ProjectDetailResourceCreatedBy
   checklist: ProjectDetailResourceChecklist
-  links: LinkResource[]
+  links: AppDomainSlateHttpResourcesLinkResource[]
   commentCount: number
   createdAt: string
   updatedAt: string
@@ -2844,6 +3024,571 @@ export interface ShowcaseResource {
   createdAt: string
 }
 
+export type SignupRequestLocale = (typeof SignupRequestLocale)[keyof typeof SignupRequestLocale]
+
+export const SignupRequestLocale = {
+  en: 'en',
+  es: 'es',
+} as const
+
+/**
+ * P4: the sign-up request (an email and the language for the email).
+ */
+export interface SignupRequest {
+  /** @maxLength 254 */
+  email: string
+  locale?: SignupRequestLocale
+}
+
+export type SignupVerifyRequestLocale =
+  (typeof SignupVerifyRequestLocale)[keyof typeof SignupVerifyRequestLocale]
+
+export const SignupVerifyRequestLocale = {
+  en: 'en',
+  es: 'es',
+} as const
+
+/**
+ * P4: the sign-up's second step: the code, the person's name and their pen name.
+ */
+export interface SignupVerifyRequest {
+  /** @maxLength 254 */
+  email: string
+  /** @pattern ^\d{6}$ */
+  code: string
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  name: string
+  /**
+   * @minLength 1
+   * @maxLength 80
+   */
+  penName: string
+  locale?: SignupVerifyRequestLocale
+}
+
+export type StoryCardResourceProductionStage =
+  (typeof StoryCardResourceProductionStage)[keyof typeof StoryCardResourceProductionStage]
+
+export const StoryCardResourceProductionStage = {
+  concept: 'concept',
+  script: 'script',
+  packaged: 'packaged',
+  proof: 'proof',
+  pilot: 'pilot',
+  partial: 'partial',
+  completed: 'completed',
+} as const
+
+export type StoryCardResourceStagePercent =
+  (typeof StoryCardResourceStagePercent)[keyof typeof StoryCardResourceStagePercent]
+
+export const StoryCardResourceStagePercent = {
+  NUMBER_12: 12,
+  NUMBER_26: 26,
+  NUMBER_44: 44,
+  NUMBER_58: 58,
+  NUMBER_72: 72,
+  NUMBER_85: 85,
+  NUMBER_100: 100,
+} as const
+
+export type StoryCardResourceStatus =
+  (typeof StoryCardResourceStatus)[keyof typeof StoryCardResourceStatus]
+
+export const StoryCardResourceStatus = {
+  draft: 'draft',
+  available: 'available',
+  negotiating: 'negotiating',
+  optioned: 'optioned',
+  withdrawn: 'withdrawn',
+} as const
+
+export interface StoryCardResource {
+  id: string
+  title: string
+  format: string
+  /** @nullable */
+  genre: string | null
+  language: string
+  logline: string
+  /** @nullable */
+  tagline: string | null
+  productionStage: StoryCardResourceProductionStage
+  stagePercent: StoryCardResourceStagePercent
+  status: StoryCardResourceStatus
+  penName: string
+  /** @nullable */
+  publishedAt: string | null
+}
+
+export type StoryDetailResourceProductionStage =
+  (typeof StoryDetailResourceProductionStage)[keyof typeof StoryDetailResourceProductionStage]
+
+export const StoryDetailResourceProductionStage = {
+  concept: 'concept',
+  script: 'script',
+  packaged: 'packaged',
+  proof: 'proof',
+  pilot: 'pilot',
+  partial: 'partial',
+  completed: 'completed',
+} as const
+
+export type StoryDetailResourceStagePercent =
+  (typeof StoryDetailResourceStagePercent)[keyof typeof StoryDetailResourceStagePercent]
+
+export const StoryDetailResourceStagePercent = {
+  NUMBER_12: 12,
+  NUMBER_26: 26,
+  NUMBER_44: 44,
+  NUMBER_58: 58,
+  NUMBER_72: 72,
+  NUMBER_85: 85,
+  NUMBER_100: 100,
+} as const
+
+export type StoryDetailResourceStatus =
+  (typeof StoryDetailResourceStatus)[keyof typeof StoryDetailResourceStatus]
+
+export const StoryDetailResourceStatus = {
+  draft: 'draft',
+  available: 'available',
+  negotiating: 'negotiating',
+  optioned: 'optioned',
+  withdrawn: 'withdrawn',
+} as const
+
+export type StoryDetailResourceMaterialsItem = {
+  id: string
+  name: string
+  kind: string
+  visibility: string
+  unlocked: string
+  /** @nullable */
+  type: string | null
+  /** @nullable */
+  sizeBytes: string | null
+  /** @nullable */
+  pages: string | null
+}
+
+export interface StoryDetailResource {
+  id: string
+  title: string
+  format: string
+  /** @nullable */
+  genre: string | null
+  language: string
+  logline: string
+  /** @nullable */
+  tagline: string | null
+  /** @nullable */
+  concept: string | null
+  /** @nullable */
+  whyNow: string | null
+  /** @nullable */
+  references: string | null
+  productionStage: StoryDetailResourceProductionStage
+  stagePercent: StoryDetailResourceStagePercent
+  status: StoryDetailResourceStatus
+  penName: string
+  /** @nullable */
+  representation: string | null
+  /** @nullable */
+  publishedAt: string | null
+  materials: StoryDetailResourceMaterialsItem[]
+}
+
+export interface StoryDocumentResource {
+  id: string
+  name: string
+  kind: string
+  visibility: string
+  position: string
+  status: string | 'missing'
+  /** @nullable */
+  reason: string | null
+  /** @nullable */
+  type: string | null
+  /** @nullable */
+  sizeBytes: string | null
+  /** @nullable */
+  pages: string | null
+  /** @nullable */
+  fileName: string | null
+}
+
+export type StoryRequestFormat = (typeof StoryRequestFormat)[keyof typeof StoryRequestFormat]
+
+export const StoryRequestFormat = {
+  series: 'series',
+  film: 'film',
+  vertical: 'vertical',
+  reality: 'reality',
+  docuseries: 'docuseries',
+  docufollow: 'docufollow',
+  documentary: 'documentary',
+  other: 'other',
+} as const
+
+/**
+ * @nullable
+ */
+export type StoryRequestGenre = (typeof StoryRequestGenre)[keyof typeof StoryRequestGenre] | null
+
+export const StoryRequestGenre = {
+  action: 'action',
+  adventure: 'adventure',
+  animation: 'animation',
+  anthology: 'anthology',
+  biopic: 'biopic',
+  comedy: 'comedy',
+  coming_of_age: 'coming_of_age',
+  crime: 'crime',
+  documentary: 'documentary',
+  drama: 'drama',
+  family: 'family',
+  fantasy: 'fantasy',
+  historical: 'historical',
+  horror: 'horror',
+  musical: 'musical',
+  mystery: 'mystery',
+  romance: 'romance',
+  sci_fi: 'sci_fi',
+  sports: 'sports',
+  suspense: 'suspense',
+  thriller: 'thriller',
+  war: 'war',
+  western: 'western',
+  other: 'other',
+} as const
+
+export type StoryRequestLanguage = (typeof StoryRequestLanguage)[keyof typeof StoryRequestLanguage]
+
+export const StoryRequestLanguage = {
+  aa: 'aa',
+  ab: 'ab',
+  ae: 'ae',
+  af: 'af',
+  ak: 'ak',
+  am: 'am',
+  an: 'an',
+  ar: 'ar',
+  as: 'as',
+  av: 'av',
+  ay: 'ay',
+  az: 'az',
+  ba: 'ba',
+  be: 'be',
+  bg: 'bg',
+  bi: 'bi',
+  bm: 'bm',
+  bn: 'bn',
+  bo: 'bo',
+  br: 'br',
+  bs: 'bs',
+  ca: 'ca',
+  ce: 'ce',
+  ch: 'ch',
+  co: 'co',
+  cr: 'cr',
+  cs: 'cs',
+  cu: 'cu',
+  cv: 'cv',
+  cy: 'cy',
+  da: 'da',
+  de: 'de',
+  dv: 'dv',
+  dz: 'dz',
+  ee: 'ee',
+  el: 'el',
+  en: 'en',
+  eo: 'eo',
+  es: 'es',
+  et: 'et',
+  eu: 'eu',
+  fa: 'fa',
+  ff: 'ff',
+  fi: 'fi',
+  fj: 'fj',
+  fo: 'fo',
+  fr: 'fr',
+  fy: 'fy',
+  ga: 'ga',
+  gd: 'gd',
+  gl: 'gl',
+  gn: 'gn',
+  gu: 'gu',
+  gv: 'gv',
+  ha: 'ha',
+  he: 'he',
+  hi: 'hi',
+  ho: 'ho',
+  hr: 'hr',
+  ht: 'ht',
+  hu: 'hu',
+  hy: 'hy',
+  hz: 'hz',
+  ia: 'ia',
+  id: 'id',
+  ie: 'ie',
+  ig: 'ig',
+  ii: 'ii',
+  ik: 'ik',
+  io: 'io',
+  is: 'is',
+  it: 'it',
+  iu: 'iu',
+  ja: 'ja',
+  jv: 'jv',
+  ka: 'ka',
+  kg: 'kg',
+  ki: 'ki',
+  kj: 'kj',
+  kk: 'kk',
+  kl: 'kl',
+  km: 'km',
+  kn: 'kn',
+  ko: 'ko',
+  kr: 'kr',
+  ks: 'ks',
+  ku: 'ku',
+  kv: 'kv',
+  kw: 'kw',
+  ky: 'ky',
+  la: 'la',
+  lb: 'lb',
+  lg: 'lg',
+  li: 'li',
+  ln: 'ln',
+  lo: 'lo',
+  lt: 'lt',
+  lu: 'lu',
+  lv: 'lv',
+  mg: 'mg',
+  mh: 'mh',
+  mi: 'mi',
+  mk: 'mk',
+  ml: 'ml',
+  mn: 'mn',
+  mr: 'mr',
+  ms: 'ms',
+  mt: 'mt',
+  my: 'my',
+  na: 'na',
+  nb: 'nb',
+  nd: 'nd',
+  ne: 'ne',
+  ng: 'ng',
+  nl: 'nl',
+  nn: 'nn',
+  no: 'no',
+  nr: 'nr',
+  nv: 'nv',
+  ny: 'ny',
+  oc: 'oc',
+  oj: 'oj',
+  om: 'om',
+  or: 'or',
+  os: 'os',
+  pa: 'pa',
+  pi: 'pi',
+  pl: 'pl',
+  ps: 'ps',
+  pt: 'pt',
+  qu: 'qu',
+  rm: 'rm',
+  rn: 'rn',
+  ro: 'ro',
+  ru: 'ru',
+  rw: 'rw',
+  sa: 'sa',
+  sc: 'sc',
+  sd: 'sd',
+  se: 'se',
+  sg: 'sg',
+  sh: 'sh',
+  si: 'si',
+  sk: 'sk',
+  sl: 'sl',
+  sm: 'sm',
+  sn: 'sn',
+  so: 'so',
+  sq: 'sq',
+  sr: 'sr',
+  ss: 'ss',
+  st: 'st',
+  su: 'su',
+  sv: 'sv',
+  sw: 'sw',
+  ta: 'ta',
+  te: 'te',
+  tg: 'tg',
+  th: 'th',
+  ti: 'ti',
+  tk: 'tk',
+  tl: 'tl',
+  tn: 'tn',
+  to: 'to',
+  tr: 'tr',
+  ts: 'ts',
+  tt: 'tt',
+  tw: 'tw',
+  ty: 'ty',
+  ug: 'ug',
+  uk: 'uk',
+  ur: 'ur',
+  uz: 'uz',
+  ve: 've',
+  vi: 'vi',
+  vo: 'vo',
+  wa: 'wa',
+  wo: 'wo',
+  xh: 'xh',
+  yi: 'yi',
+  yo: 'yo',
+  za: 'za',
+  zh: 'zh',
+  zu: 'zu',
+} as const
+
+/**
+ * P4: a story's fields (P3 = A): format and genre from the Slate's fixed lists, the language an
+ * ISO 639-1 code from the profile's list, the production stage one of seven. A new story needs a
+ * title; publishing checks the rest (ManageStories).
+ */
+export interface StoryRequest {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  title: string
+  format: StoryRequestFormat
+  /** @nullable */
+  genre?: StoryRequestGenre
+  language: StoryRequestLanguage
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  logline?: string | null
+  /**
+   * @maxLength 200
+   * @nullable
+   */
+  tagline?: string | null
+  /**
+   * @maxLength 5000
+   * @nullable
+   */
+  concept?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  whyNow?: string | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  references?: string | null
+  productionStage?: ProductionStage
+}
+
+export type StoryResourceProductionStage =
+  (typeof StoryResourceProductionStage)[keyof typeof StoryResourceProductionStage]
+
+export const StoryResourceProductionStage = {
+  concept: 'concept',
+  script: 'script',
+  packaged: 'packaged',
+  proof: 'proof',
+  pilot: 'pilot',
+  partial: 'partial',
+  completed: 'completed',
+} as const
+
+export type StoryResourceStagePercent =
+  (typeof StoryResourceStagePercent)[keyof typeof StoryResourceStagePercent]
+
+export const StoryResourceStagePercent = {
+  NUMBER_12: 12,
+  NUMBER_26: 26,
+  NUMBER_44: 44,
+  NUMBER_58: 58,
+  NUMBER_72: 72,
+  NUMBER_85: 85,
+  NUMBER_100: 100,
+} as const
+
+export type StoryResourceStatus = (typeof StoryResourceStatus)[keyof typeof StoryResourceStatus]
+
+export const StoryResourceStatus = {
+  draft: 'draft',
+  available: 'available',
+  negotiating: 'negotiating',
+  optioned: 'optioned',
+  withdrawn: 'withdrawn',
+} as const
+
+export interface StoryResource {
+  id: string
+  title: string
+  format: string
+  /** @nullable */
+  genre: string | null
+  language: string
+  logline: string
+  /** @nullable */
+  tagline: string | null
+  /** @nullable */
+  concept: string | null
+  /** @nullable */
+  whyNow: string | null
+  /** @nullable */
+  references: string | null
+  productionStage: StoryResourceProductionStage
+  stagePercent: StoryResourceStagePercent
+  status: StoryResourceStatus
+  /** @nullable */
+  publishedAt: string | null
+  /** @nullable */
+  withdrawnAt: string | null
+  withdrawnByProdmee: boolean
+  /** @nullable */
+  withdrawReason: string | null
+  editable: boolean
+  /** @nullable */
+  createdAt: string | null
+  /** @nullable */
+  updatedAt: string | null
+}
+
+export type StoryVideoPartsResourceUrlsItem = {
+  partNumber: number
+  url: string
+}
+
+export type StoryVideoPartsResourceReceivedItem = {
+  partNumber: number
+  etag: string
+  size: number
+}
+
+export interface StoryVideoPartsResource {
+  urls: StoryVideoPartsResourceUrlsItem[]
+  received: StoryVideoPartsResourceReceivedItem[]
+}
+
+export interface StoryVideoTicketResource {
+  id: string
+  partBytes: number
+  partCount: number
+}
+
 /**
  * Turn a registered flag on or off, globally or for one company (P1-07, D4).
  */
@@ -3161,6 +3906,17 @@ export interface TranscriptionResource {
   status: TranscriptionResourceStatus
 }
 
+/**
+ * P4 (P10): a platform admin's reason for unpublishing a story, shown to the writer.
+ */
+export interface UnpublishRequest {
+  /**
+   * @minLength 3
+   * @maxLength 500
+   */
+  reason: string
+}
+
 export type UpdateCompanyRequestDefaultLocale =
   (typeof UpdateCompanyRequestDefaultLocale)[keyof typeof UpdateCompanyRequestDefaultLocale]
 
@@ -3297,6 +4053,7 @@ export const UpdateNotificationPreferencesRequestPreferencesItemType = {
   greenlight_needs_development: 'greenlight_needs_development',
   greenlight_approver_named: 'greenlight_approver_named',
   greenlight_committee_added: 'greenlight_committee_added',
+  content_story_unpublished: 'content_story_unpublished',
 } as const
 
 export type UpdateNotificationPreferencesRequestPreferencesItem = {
@@ -3939,15 +4696,8 @@ export interface UserResource {
   /** @nullable */
   timeZone: string | null
   platformRole: UserResourcePlatformRole
+  writer: string
 }
-
-export type VideoCompleteRequestCollection =
-  (typeof VideoCompleteRequestCollection)[keyof typeof VideoCompleteRequestCollection]
-
-export const VideoCompleteRequestCollection = {
-  post: 'post',
-  delivery: 'delivery',
-} as const
 
 export type VideoCompleteRequestPartsItem = {
   /**
@@ -3960,20 +4710,37 @@ export type VideoCompleteRequestPartsItem = {
 }
 
 /**
- * Complete a video upload (P2-05): every part's number and the ETag storage gave it.
+ * P4: complete a story video: every part's number and ETag, and the material's label, kind, visibility.
  */
 export interface VideoCompleteRequest {
-  collection: VideoCompleteRequestCollection
   /**
+   * @minLength 1
    * @maxLength 120
-   * @nullable
    */
-  label?: string | null
+  name: string
+  kind: DocumentKind
+  visibility: MaterialVisibility
   /**
    * @minItems 1
    * @maxItems 10000
    */
   parts: VideoCompleteRequestPartsItem[]
+}
+
+/**
+ * P4: presigned PUTs for parts `from` to `to` of a story video (at most 100 at a time).
+ */
+export interface VideoPartUrlsRequest {
+  /**
+   * @minimum 1
+   * @maximum 10000
+   */
+  from: number
+  /**
+   * @minimum 1
+   * @maximum 10000
+   */
+  to: number
 }
 
 /**
@@ -4006,6 +4773,31 @@ export type VideoPartsResourceReceivedItem = {
 export interface VideoPartsResource {
   urls: VideoPartsResourceUrlsItem[]
   received: VideoPartsResourceReceivedItem[]
+}
+
+export type VideoStartRequestContentType =
+  (typeof VideoStartRequestContentType)[keyof typeof VideoStartRequestContentType]
+
+export const VideoStartRequestContentType = {
+  'video/mp4': 'video/mp4',
+  'video/quicktime': 'video/quicktime',
+} as const
+
+/**
+ * P4: start a story video upload in parts: MP4 or MOV, up to 5 GB (the writer's cap counts).
+ */
+export interface VideoStartRequest {
+  contentType: VideoStartRequestContentType
+  /**
+   * @minimum 1
+   * @maximum 5368709120
+   */
+  sizeBytes: number
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  name?: string | null
 }
 
 export interface VideoTicketResource {
@@ -4066,6 +4858,38 @@ export interface VoteRequest {
 }
 
 /**
+ * P4: become a writer (penName required) or change the persona (any field).
+ */
+export interface WriterRequest {
+  /**
+   * @minLength 1
+   * @maxLength 80
+   */
+  penName: string
+  /**
+   * @maxLength 200
+   * @nullable
+   */
+  representation?: string | null
+  status?: string
+}
+
+export type WriterResourceStatus = (typeof WriterResourceStatus)[keyof typeof WriterResourceStatus]
+
+export const WriterResourceStatus = {
+  active: 'active',
+  paused: 'paused',
+} as const
+
+export interface WriterResource {
+  id: string
+  penName: string
+  /** @nullable */
+  representation: string | null
+  status: WriterResourceStatus
+}
+
+/**
  * Stable machine-readable error code.
  */
 export type ValidationExceptionResponseErrorCode =
@@ -4091,6 +4915,27 @@ export type ValidationExceptionResponseError = {
 
 export type ValidationExceptionResponse = {
   error: ValidationExceptionResponseError
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type ModelNotFoundExceptionResponseErrorCode =
+  (typeof ModelNotFoundExceptionResponseErrorCode)[keyof typeof ModelNotFoundExceptionResponseErrorCode]
+
+export const ModelNotFoundExceptionResponseErrorCode = {
+  not_found: 'not_found',
+} as const
+
+export type ModelNotFoundExceptionResponseError = {
+  /** Stable machine-readable error code. */
+  code: ModelNotFoundExceptionResponseErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type ModelNotFoundExceptionResponse = {
+  error: ModelNotFoundExceptionResponseError
 }
 
 /**
@@ -4133,27 +4978,6 @@ export type NotFoundHttpExceptionResponseError = {
 
 export type NotFoundHttpExceptionResponse = {
   error: NotFoundHttpExceptionResponseError
-}
-
-/**
- * Stable machine-readable error code.
- */
-export type ModelNotFoundExceptionResponseErrorCode =
-  (typeof ModelNotFoundExceptionResponseErrorCode)[keyof typeof ModelNotFoundExceptionResponseErrorCode]
-
-export const ModelNotFoundExceptionResponseErrorCode = {
-  not_found: 'not_found',
-} as const
-
-export type ModelNotFoundExceptionResponseError = {
-  /** Stable machine-readable error code. */
-  code: ModelNotFoundExceptionResponseErrorCode
-  /** Human-readable message in the request language. */
-  message: string
-}
-
-export type ModelNotFoundExceptionResponse = {
-  error: ModelNotFoundExceptionResponseError
 }
 
 /**
@@ -4334,6 +5158,116 @@ export type V1InvitationsAccept409Error = {
 
 export type V1InvitationsAccept409 = {
   error: V1InvitationsAccept409Error
+}
+
+export type V1AdminStoriesIndexParams = {
+  /**
+   * @maxLength 200
+   * @nullable
+   */
+  q?: string | null
+  /** @nullable */
+  status?: V1AdminStoriesIndexStatus
+}
+
+export type V1AdminStoriesIndexStatus =
+  (typeof V1AdminStoriesIndexStatus)[keyof typeof V1AdminStoriesIndexStatus] | null
+
+export const V1AdminStoriesIndexStatus = {
+  available: 'available',
+  negotiating: 'negotiating',
+  optioned: 'optioned',
+  withdrawn: 'withdrawn',
+} as const
+
+export type V1AdminStoriesIndex200Links = {
+  /** @nullable */
+  first: string | null
+  /** @nullable */
+  last: string | null
+  /** @nullable */
+  prev: string | null
+  /** @nullable */
+  next: string | null
+}
+
+export type V1AdminStoriesIndex200Meta = {
+  /**
+   * Base path for paginator generated URLs.
+   * @nullable
+   */
+  path: string | null
+  /**
+   * Number of items shown per page.
+   * @minimum 0
+   */
+  per_page: number
+  /**
+   * The "cursor" that points to the next set of items.
+   * @nullable
+   */
+  next_cursor: string | null
+  /**
+   * The "cursor" that points to the previous set of items.
+   * @nullable
+   */
+  prev_cursor: string | null
+}
+
+export type V1AdminStoriesIndex200 = {
+  data: AdminStoryResource[]
+  links: V1AdminStoriesIndex200Links
+  meta: V1AdminStoriesIndex200Meta
+}
+
+export type V1AdminStoriesUnpublish200 = {
+  data: AdminStoryResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AdminStoriesUnpublish409ErrorCode =
+  (typeof V1AdminStoriesUnpublish409ErrorCode)[keyof typeof V1AdminStoriesUnpublish409ErrorCode]
+
+export const V1AdminStoriesUnpublish409ErrorCode = {
+  story_not_published: 'story_not_published',
+} as const
+
+export type V1AdminStoriesUnpublish409Error = {
+  /** Stable machine-readable error code. */
+  code: V1AdminStoriesUnpublish409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AdminStoriesUnpublish409 = {
+  error: V1AdminStoriesUnpublish409Error
+}
+
+export type V1AdminStoriesRepublish200 = {
+  data: AdminStoryResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AdminStoriesRepublish409ErrorCode =
+  (typeof V1AdminStoriesRepublish409ErrorCode)[keyof typeof V1AdminStoriesRepublish409ErrorCode]
+
+export const V1AdminStoriesRepublish409ErrorCode = {
+  story_not_withdrawn: 'story_not_withdrawn',
+} as const
+
+export type V1AdminStoriesRepublish409Error = {
+  /** Stable machine-readable error code. */
+  code: V1AdminStoriesRepublish409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AdminStoriesRepublish409 = {
+  error: V1AdminStoriesRepublish409Error
 }
 
 export type V1ProjectsBudgetShow200 = {
@@ -6959,6 +7893,387 @@ export type V1MeDevicesSignOutOthers200 = {
   data: V1MeDevicesSignOutOthers200Data
 }
 
+export type V1ContentStoriesIndexParams = {
+  /**
+   * @maxLength 200
+   * @nullable
+   */
+  q?: string | null
+  /** @nullable */
+  format?: V1ContentStoriesIndexFormat
+  /** @nullable */
+  genre?: V1ContentStoriesIndexGenre
+  /** @nullable */
+  status?: V1ContentStoriesIndexStatus
+  stage?: ProductionStage | null
+  /** @nullable */
+  language?: V1ContentStoriesIndexLanguage
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  cursor?: string | null
+}
+
+export type V1ContentStoriesIndexFormat =
+  (typeof V1ContentStoriesIndexFormat)[keyof typeof V1ContentStoriesIndexFormat] | null
+
+export const V1ContentStoriesIndexFormat = {
+  series: 'series',
+  film: 'film',
+  vertical: 'vertical',
+  reality: 'reality',
+  docuseries: 'docuseries',
+  docufollow: 'docufollow',
+  documentary: 'documentary',
+  other: 'other',
+} as const
+
+export type V1ContentStoriesIndexGenre =
+  (typeof V1ContentStoriesIndexGenre)[keyof typeof V1ContentStoriesIndexGenre] | null
+
+export const V1ContentStoriesIndexGenre = {
+  action: 'action',
+  adventure: 'adventure',
+  animation: 'animation',
+  anthology: 'anthology',
+  biopic: 'biopic',
+  comedy: 'comedy',
+  coming_of_age: 'coming_of_age',
+  crime: 'crime',
+  documentary: 'documentary',
+  drama: 'drama',
+  family: 'family',
+  fantasy: 'fantasy',
+  historical: 'historical',
+  horror: 'horror',
+  musical: 'musical',
+  mystery: 'mystery',
+  romance: 'romance',
+  sci_fi: 'sci_fi',
+  sports: 'sports',
+  suspense: 'suspense',
+  thriller: 'thriller',
+  war: 'war',
+  western: 'western',
+  other: 'other',
+} as const
+
+export type V1ContentStoriesIndexStatus =
+  (typeof V1ContentStoriesIndexStatus)[keyof typeof V1ContentStoriesIndexStatus] | null
+
+export const V1ContentStoriesIndexStatus = {
+  available: 'available',
+  negotiating: 'negotiating',
+  optioned: 'optioned',
+} as const
+
+export type V1ContentStoriesIndexLanguage =
+  (typeof V1ContentStoriesIndexLanguage)[keyof typeof V1ContentStoriesIndexLanguage] | null
+
+export const V1ContentStoriesIndexLanguage = {
+  aa: 'aa',
+  ab: 'ab',
+  ae: 'ae',
+  af: 'af',
+  ak: 'ak',
+  am: 'am',
+  an: 'an',
+  ar: 'ar',
+  as: 'as',
+  av: 'av',
+  ay: 'ay',
+  az: 'az',
+  ba: 'ba',
+  be: 'be',
+  bg: 'bg',
+  bi: 'bi',
+  bm: 'bm',
+  bn: 'bn',
+  bo: 'bo',
+  br: 'br',
+  bs: 'bs',
+  ca: 'ca',
+  ce: 'ce',
+  ch: 'ch',
+  co: 'co',
+  cr: 'cr',
+  cs: 'cs',
+  cu: 'cu',
+  cv: 'cv',
+  cy: 'cy',
+  da: 'da',
+  de: 'de',
+  dv: 'dv',
+  dz: 'dz',
+  ee: 'ee',
+  el: 'el',
+  en: 'en',
+  eo: 'eo',
+  es: 'es',
+  et: 'et',
+  eu: 'eu',
+  fa: 'fa',
+  ff: 'ff',
+  fi: 'fi',
+  fj: 'fj',
+  fo: 'fo',
+  fr: 'fr',
+  fy: 'fy',
+  ga: 'ga',
+  gd: 'gd',
+  gl: 'gl',
+  gn: 'gn',
+  gu: 'gu',
+  gv: 'gv',
+  ha: 'ha',
+  he: 'he',
+  hi: 'hi',
+  ho: 'ho',
+  hr: 'hr',
+  ht: 'ht',
+  hu: 'hu',
+  hy: 'hy',
+  hz: 'hz',
+  ia: 'ia',
+  id: 'id',
+  ie: 'ie',
+  ig: 'ig',
+  ii: 'ii',
+  ik: 'ik',
+  io: 'io',
+  is: 'is',
+  it: 'it',
+  iu: 'iu',
+  ja: 'ja',
+  jv: 'jv',
+  ka: 'ka',
+  kg: 'kg',
+  ki: 'ki',
+  kj: 'kj',
+  kk: 'kk',
+  kl: 'kl',
+  km: 'km',
+  kn: 'kn',
+  ko: 'ko',
+  kr: 'kr',
+  ks: 'ks',
+  ku: 'ku',
+  kv: 'kv',
+  kw: 'kw',
+  ky: 'ky',
+  la: 'la',
+  lb: 'lb',
+  lg: 'lg',
+  li: 'li',
+  ln: 'ln',
+  lo: 'lo',
+  lt: 'lt',
+  lu: 'lu',
+  lv: 'lv',
+  mg: 'mg',
+  mh: 'mh',
+  mi: 'mi',
+  mk: 'mk',
+  ml: 'ml',
+  mn: 'mn',
+  mr: 'mr',
+  ms: 'ms',
+  mt: 'mt',
+  my: 'my',
+  na: 'na',
+  nb: 'nb',
+  nd: 'nd',
+  ne: 'ne',
+  ng: 'ng',
+  nl: 'nl',
+  nn: 'nn',
+  no: 'no',
+  nr: 'nr',
+  nv: 'nv',
+  ny: 'ny',
+  oc: 'oc',
+  oj: 'oj',
+  om: 'om',
+  or: 'or',
+  os: 'os',
+  pa: 'pa',
+  pi: 'pi',
+  pl: 'pl',
+  ps: 'ps',
+  pt: 'pt',
+  qu: 'qu',
+  rm: 'rm',
+  rn: 'rn',
+  ro: 'ro',
+  ru: 'ru',
+  rw: 'rw',
+  sa: 'sa',
+  sc: 'sc',
+  sd: 'sd',
+  se: 'se',
+  sg: 'sg',
+  sh: 'sh',
+  si: 'si',
+  sk: 'sk',
+  sl: 'sl',
+  sm: 'sm',
+  sn: 'sn',
+  so: 'so',
+  sq: 'sq',
+  sr: 'sr',
+  ss: 'ss',
+  st: 'st',
+  su: 'su',
+  sv: 'sv',
+  sw: 'sw',
+  ta: 'ta',
+  te: 'te',
+  tg: 'tg',
+  th: 'th',
+  ti: 'ti',
+  tk: 'tk',
+  tl: 'tl',
+  tn: 'tn',
+  to: 'to',
+  tr: 'tr',
+  ts: 'ts',
+  tt: 'tt',
+  tw: 'tw',
+  ty: 'ty',
+  ug: 'ug',
+  uk: 'uk',
+  ur: 'ur',
+  uz: 'uz',
+  ve: 've',
+  vi: 'vi',
+  vo: 'vo',
+  wa: 'wa',
+  wo: 'wo',
+  xh: 'xh',
+  yi: 'yi',
+  yo: 'yo',
+  za: 'za',
+  zh: 'zh',
+  zu: 'zu',
+} as const
+
+export type V1ContentStoriesIndex200Links = {
+  /** @nullable */
+  first: string | null
+  /** @nullable */
+  last: string | null
+  /** @nullable */
+  prev: string | null
+  /** @nullable */
+  next: string | null
+}
+
+export type V1ContentStoriesIndex200Meta = {
+  /**
+   * Base path for paginator generated URLs.
+   * @nullable
+   */
+  path: string | null
+  /**
+   * Number of items shown per page.
+   * @minimum 0
+   */
+  per_page: number
+  /**
+   * The "cursor" that points to the next set of items.
+   * @nullable
+   */
+  next_cursor: string | null
+  /**
+   * The "cursor" that points to the previous set of items.
+   * @nullable
+   */
+  prev_cursor: string | null
+}
+
+export type V1ContentStoriesIndex200 = {
+  data: StoryCardResource[]
+  links: V1ContentStoriesIndex200Links
+  meta: V1ContentStoriesIndex200Meta
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentStoriesIndex403ErrorCode =
+  (typeof V1ContentStoriesIndex403ErrorCode)[keyof typeof V1ContentStoriesIndex403ErrorCode]
+
+export const V1ContentStoriesIndex403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentStoriesIndex403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentStoriesIndex403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentStoriesIndex403 = {
+  error: V1ContentStoriesIndex403Error
+}
+
+export type V1ContentStoriesShow200 = {
+  data: StoryDetailResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentStoriesShow403ErrorCode =
+  (typeof V1ContentStoriesShow403ErrorCode)[keyof typeof V1ContentStoriesShow403ErrorCode]
+
+export const V1ContentStoriesShow403ErrorCode = {
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentStoriesShow403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentStoriesShow403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentStoriesShow403 = {
+  error: V1ContentStoriesShow403Error
+}
+
+export type V1ContentStoriesDocumentsLinkParams = {
+  download?: boolean
+}
+
+export type V1ContentStoriesDocumentsLink200 = {
+  data: LinkResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1ContentStoriesDocumentsLink403ErrorCode =
+  (typeof V1ContentStoriesDocumentsLink403ErrorCode)[keyof typeof V1ContentStoriesDocumentsLink403ErrorCode]
+
+export const V1ContentStoriesDocumentsLink403ErrorCode = {
+  forbidden: 'forbidden',
+  company_access_denied: 'company_access_denied',
+} as const
+
+export type V1ContentStoriesDocumentsLink403Error = {
+  /** Stable machine-readable error code. */
+  code: V1ContentStoriesDocumentsLink403ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1ContentStoriesDocumentsLink403 = {
+  error: V1ContentStoriesDocumentsLink403Error
+}
+
 export type V1ProjectsDistributionIndex200 = {
   data: DistributionContactResource[]
 }
@@ -8270,6 +9585,618 @@ export type V1MeCompanies200DataItem = {
 
 export type V1MeCompanies200 = {
   data: V1MeCompanies200DataItem[]
+}
+
+export type V1MeStoriesDocumentsIndex200 = {
+  data: StoryDocumentResource[]
+}
+
+export type V1MeStoriesDocumentsUpload201 = {
+  data: UploadTicketResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesDocumentsUpload409ErrorCode =
+  (typeof V1MeStoriesDocumentsUpload409ErrorCode)[keyof typeof V1MeStoriesDocumentsUpload409ErrorCode]
+
+export const V1MeStoriesDocumentsUpload409ErrorCode = {
+  story_not_editable: 'story_not_editable',
+} as const
+
+export type V1MeStoriesDocumentsUpload409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesDocumentsUpload409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesDocumentsUpload409 = {
+  error: V1MeStoriesDocumentsUpload409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesDocumentsUpload422ErrorCode =
+  (typeof V1MeStoriesDocumentsUpload422ErrorCode)[keyof typeof V1MeStoriesDocumentsUpload422ErrorCode]
+
+export const V1MeStoriesDocumentsUpload422ErrorCode = {
+  validation_failed: 'validation_failed',
+  storage_full: 'storage_full',
+  too_many_materials: 'too_many_materials',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1MeStoriesDocumentsUpload422ErrorFields = { [key: string]: string[] }
+
+export type V1MeStoriesDocumentsUpload422Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesDocumentsUpload422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1MeStoriesDocumentsUpload422ErrorFields
+}
+
+export type V1MeStoriesDocumentsUpload422 = {
+  error: V1MeStoriesDocumentsUpload422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesDocumentsUpload429ErrorCode =
+  (typeof V1MeStoriesDocumentsUpload429ErrorCode)[keyof typeof V1MeStoriesDocumentsUpload429ErrorCode]
+
+export const V1MeStoriesDocumentsUpload429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1MeStoriesDocumentsUpload429Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesDocumentsUpload429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesDocumentsUpload429 = {
+  error: V1MeStoriesDocumentsUpload429Error
+}
+
+export type V1MeStoriesDocumentsConfirm202 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesDocumentsConfirm404ErrorCode =
+  (typeof V1MeStoriesDocumentsConfirm404ErrorCode)[keyof typeof V1MeStoriesDocumentsConfirm404ErrorCode]
+
+export const V1MeStoriesDocumentsConfirm404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1MeStoriesDocumentsConfirm404Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesDocumentsConfirm404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesDocumentsConfirm404 = {
+  error: V1MeStoriesDocumentsConfirm404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesDocumentsConfirm409ErrorCode =
+  (typeof V1MeStoriesDocumentsConfirm409ErrorCode)[keyof typeof V1MeStoriesDocumentsConfirm409ErrorCode]
+
+export const V1MeStoriesDocumentsConfirm409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+  story_not_editable: 'story_not_editable',
+} as const
+
+export type V1MeStoriesDocumentsConfirm409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesDocumentsConfirm409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesDocumentsConfirm409 = {
+  error: V1MeStoriesDocumentsConfirm409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesDocumentsConfirm422ErrorCode =
+  (typeof V1MeStoriesDocumentsConfirm422ErrorCode)[keyof typeof V1MeStoriesDocumentsConfirm422ErrorCode]
+
+export const V1MeStoriesDocumentsConfirm422ErrorCode = {
+  validation_failed: 'validation_failed',
+  upload_missing: 'upload_missing',
+  upload_too_large: 'upload_too_large',
+  upload_wrong_type: 'upload_wrong_type',
+  too_many_materials: 'too_many_materials',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1MeStoriesDocumentsConfirm422ErrorFields = { [key: string]: string[] }
+
+export type V1MeStoriesDocumentsConfirm422Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesDocumentsConfirm422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1MeStoriesDocumentsConfirm422ErrorFields
+}
+
+export type V1MeStoriesDocumentsConfirm422 = {
+  error: V1MeStoriesDocumentsConfirm422Error
+}
+
+export type V1MeStoriesDocumentsUploadState200 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesDocumentsUploadState404ErrorCode =
+  (typeof V1MeStoriesDocumentsUploadState404ErrorCode)[keyof typeof V1MeStoriesDocumentsUploadState404ErrorCode]
+
+export const V1MeStoriesDocumentsUploadState404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1MeStoriesDocumentsUploadState404Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesDocumentsUploadState404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesDocumentsUploadState404 = {
+  error: V1MeStoriesDocumentsUploadState404Error
+}
+
+export type V1MeStoriesVideosStart201 = {
+  data: StoryVideoTicketResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosStart409ErrorCode =
+  (typeof V1MeStoriesVideosStart409ErrorCode)[keyof typeof V1MeStoriesVideosStart409ErrorCode]
+
+export const V1MeStoriesVideosStart409ErrorCode = {
+  story_not_editable: 'story_not_editable',
+} as const
+
+export type V1MeStoriesVideosStart409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosStart409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesVideosStart409 = {
+  error: V1MeStoriesVideosStart409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosStart422ErrorCode =
+  (typeof V1MeStoriesVideosStart422ErrorCode)[keyof typeof V1MeStoriesVideosStart422ErrorCode]
+
+export const V1MeStoriesVideosStart422ErrorCode = {
+  validation_failed: 'validation_failed',
+  storage_full: 'storage_full',
+  upload_too_large: 'upload_too_large',
+  upload_wrong_type: 'upload_wrong_type',
+  too_many_materials: 'too_many_materials',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1MeStoriesVideosStart422ErrorFields = { [key: string]: string[] }
+
+export type V1MeStoriesVideosStart422Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosStart422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1MeStoriesVideosStart422ErrorFields
+}
+
+export type V1MeStoriesVideosStart422 = {
+  error: V1MeStoriesVideosStart422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosStart429ErrorCode =
+  (typeof V1MeStoriesVideosStart429ErrorCode)[keyof typeof V1MeStoriesVideosStart429ErrorCode]
+
+export const V1MeStoriesVideosStart429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1MeStoriesVideosStart429Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosStart429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesVideosStart429 = {
+  error: V1MeStoriesVideosStart429Error
+}
+
+export type V1MeStoriesVideosPartUrls200 = {
+  data: StoryVideoPartsResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosPartUrls404ErrorCode =
+  (typeof V1MeStoriesVideosPartUrls404ErrorCode)[keyof typeof V1MeStoriesVideosPartUrls404ErrorCode]
+
+export const V1MeStoriesVideosPartUrls404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1MeStoriesVideosPartUrls404Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosPartUrls404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesVideosPartUrls404 = {
+  error: V1MeStoriesVideosPartUrls404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosPartUrls409ErrorCode =
+  (typeof V1MeStoriesVideosPartUrls409ErrorCode)[keyof typeof V1MeStoriesVideosPartUrls409ErrorCode]
+
+export const V1MeStoriesVideosPartUrls409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+} as const
+
+export type V1MeStoriesVideosPartUrls409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosPartUrls409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesVideosPartUrls409 = {
+  error: V1MeStoriesVideosPartUrls409Error
+}
+
+export type V1MeStoriesVideosParts200 = {
+  data: StoryVideoPartsResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosParts404ErrorCode =
+  (typeof V1MeStoriesVideosParts404ErrorCode)[keyof typeof V1MeStoriesVideosParts404ErrorCode]
+
+export const V1MeStoriesVideosParts404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1MeStoriesVideosParts404Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosParts404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesVideosParts404 = {
+  error: V1MeStoriesVideosParts404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosParts409ErrorCode =
+  (typeof V1MeStoriesVideosParts409ErrorCode)[keyof typeof V1MeStoriesVideosParts409ErrorCode]
+
+export const V1MeStoriesVideosParts409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+} as const
+
+export type V1MeStoriesVideosParts409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosParts409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesVideosParts409 = {
+  error: V1MeStoriesVideosParts409Error
+}
+
+export type V1MeStoriesVideosComplete200 = {
+  data: UploadStateResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosComplete404ErrorCode =
+  (typeof V1MeStoriesVideosComplete404ErrorCode)[keyof typeof V1MeStoriesVideosComplete404ErrorCode]
+
+export const V1MeStoriesVideosComplete404ErrorCode = {
+  upload_not_found: 'upload_not_found',
+} as const
+
+export type V1MeStoriesVideosComplete404Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosComplete404ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesVideosComplete404 = {
+  error: V1MeStoriesVideosComplete404Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosComplete409ErrorCode =
+  (typeof V1MeStoriesVideosComplete409ErrorCode)[keyof typeof V1MeStoriesVideosComplete409ErrorCode]
+
+export const V1MeStoriesVideosComplete409ErrorCode = {
+  upload_not_pending: 'upload_not_pending',
+  story_not_editable: 'story_not_editable',
+} as const
+
+export type V1MeStoriesVideosComplete409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosComplete409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesVideosComplete409 = {
+  error: V1MeStoriesVideosComplete409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesVideosComplete422ErrorCode =
+  (typeof V1MeStoriesVideosComplete422ErrorCode)[keyof typeof V1MeStoriesVideosComplete422ErrorCode]
+
+export const V1MeStoriesVideosComplete422ErrorCode = {
+  validation_failed: 'validation_failed',
+  upload_missing: 'upload_missing',
+  upload_too_large: 'upload_too_large',
+  upload_not_video: 'upload_not_video',
+  too_many_materials: 'too_many_materials',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1MeStoriesVideosComplete422ErrorFields = { [key: string]: string[] }
+
+export type V1MeStoriesVideosComplete422Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesVideosComplete422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1MeStoriesVideosComplete422ErrorFields
+}
+
+export type V1MeStoriesVideosComplete422 = {
+  error: V1MeStoriesVideosComplete422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesDocumentsUpdate409ErrorCode =
+  (typeof V1MeStoriesDocumentsUpdate409ErrorCode)[keyof typeof V1MeStoriesDocumentsUpdate409ErrorCode]
+
+export const V1MeStoriesDocumentsUpdate409ErrorCode = {
+  story_not_editable: 'story_not_editable',
+} as const
+
+export type V1MeStoriesDocumentsUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesDocumentsUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesDocumentsUpdate409 = {
+  error: V1MeStoriesDocumentsUpdate409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesDocumentsDestroy409ErrorCode =
+  (typeof V1MeStoriesDocumentsDestroy409ErrorCode)[keyof typeof V1MeStoriesDocumentsDestroy409ErrorCode]
+
+export const V1MeStoriesDocumentsDestroy409ErrorCode = {
+  story_not_editable: 'story_not_editable',
+} as const
+
+export type V1MeStoriesDocumentsDestroy409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesDocumentsDestroy409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesDocumentsDestroy409 = {
+  error: V1MeStoriesDocumentsDestroy409Error
+}
+
+export type V1MeStoriesDocumentsLinkParams = {
+  download?: boolean
+}
+
+export type V1MeStoriesDocumentsLink200 = {
+  data: LinkResource
+}
+
+export type V1MeStoriesIndex200 = {
+  data: StoryResource[]
+}
+
+export type V1MeStoriesStore201 = {
+  data: StoryResource
+}
+
+export type V1MeStoriesShow200 = {
+  data: StoryResource
+}
+
+export type V1MeStoriesUpdate200 = {
+  data: StoryResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesUpdate409ErrorCode =
+  (typeof V1MeStoriesUpdate409ErrorCode)[keyof typeof V1MeStoriesUpdate409ErrorCode]
+
+export const V1MeStoriesUpdate409ErrorCode = {
+  story_not_editable: 'story_not_editable',
+} as const
+
+export type V1MeStoriesUpdate409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesUpdate409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesUpdate409 = {
+  error: V1MeStoriesUpdate409Error
+}
+
+export type V1MeStoriesPublish200 = {
+  data: StoryResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesPublish409ErrorCode =
+  (typeof V1MeStoriesPublish409ErrorCode)[keyof typeof V1MeStoriesPublish409ErrorCode]
+
+export const V1MeStoriesPublish409ErrorCode = {
+  story_not_editable: 'story_not_editable',
+} as const
+
+export type V1MeStoriesPublish409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesPublish409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesPublish409 = {
+  error: V1MeStoriesPublish409Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesPublish422ErrorCode =
+  (typeof V1MeStoriesPublish422ErrorCode)[keyof typeof V1MeStoriesPublish422ErrorCode]
+
+export const V1MeStoriesPublish422ErrorCode = {
+  story_not_publishable: 'story_not_publishable',
+} as const
+
+export type V1MeStoriesPublish422Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesPublish422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesPublish422 = {
+  error: V1MeStoriesPublish422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesPublish429ErrorCode =
+  (typeof V1MeStoriesPublish429ErrorCode)[keyof typeof V1MeStoriesPublish429ErrorCode]
+
+export const V1MeStoriesPublish429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1MeStoriesPublish429Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesPublish429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesPublish429 = {
+  error: V1MeStoriesPublish429Error
+}
+
+export type V1MeStoriesWithdraw200 = {
+  data: StoryResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeStoriesWithdraw409ErrorCode =
+  (typeof V1MeStoriesWithdraw409ErrorCode)[keyof typeof V1MeStoriesWithdraw409ErrorCode]
+
+export const V1MeStoriesWithdraw409ErrorCode = {
+  story_not_published: 'story_not_published',
+} as const
+
+export type V1MeStoriesWithdraw409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeStoriesWithdraw409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeStoriesWithdraw409 = {
+  error: V1MeStoriesWithdraw409Error
 }
 
 export type V1MeNotificationsIndexParams = {
@@ -11440,7 +13367,7 @@ export const V1ProjectsMediaLinksIndexCollection = {
 } as const
 
 export type V1ProjectsMediaLinksIndex200 = {
-  data: LinkResource[]
+  data: AppDomainSlateHttpResourcesLinkResource[]
 }
 
 /**
@@ -11465,7 +13392,7 @@ export type V1ProjectsMediaLinksIndex403 = {
 }
 
 export type V1ProjectsMediaLinksStore200 = {
-  data: LinkResource[]
+  data: AppDomainSlateHttpResourcesLinkResource[]
 }
 
 /**
@@ -11511,7 +13438,7 @@ export type V1ProjectsMediaLinksStore409 = {
 }
 
 export type V1ProjectsMediaLinksDestroy200 = {
-  data: LinkResource[]
+  data: AppDomainSlateHttpResourcesLinkResource[]
 }
 
 /**
@@ -13691,6 +15618,7 @@ export type V1ShowcasesRegenerate403 = {
 
 export type V1AuthOptions200Data = {
   fixedCode: boolean
+  signup: boolean
 }
 
 export type V1AuthOptions200 = {
@@ -13750,6 +15678,97 @@ export type V1MeSignIns200Meta = {
 export type V1MeSignIns200 = {
   data: V1MeSignIns200DataItem[]
   meta: V1MeSignIns200Meta
+}
+
+export type V1AuthSignup202Data = {
+  status: 'accepted'
+}
+
+export type V1AuthSignup202 = {
+  data: V1AuthSignup202Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AuthSignup429ErrorCode =
+  (typeof V1AuthSignup429ErrorCode)[keyof typeof V1AuthSignup429ErrorCode]
+
+export const V1AuthSignup429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1AuthSignup429Error = {
+  /** Stable machine-readable error code. */
+  code: V1AuthSignup429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AuthSignup429 = {
+  error: V1AuthSignup429Error
+}
+
+export type V1AuthSignupVerify201Data = {
+  token: string
+  tokenType: 'Bearer'
+  /** @nullable */
+  expiresAt: string | null
+  user: UserResource
+}
+
+export type V1AuthSignupVerify201 = {
+  data: V1AuthSignupVerify201Data
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AuthSignupVerify422ErrorCode =
+  (typeof V1AuthSignupVerify422ErrorCode)[keyof typeof V1AuthSignupVerify422ErrorCode]
+
+export const V1AuthSignupVerify422ErrorCode = {
+  validation_failed: 'validation_failed',
+  invalid_code: 'invalid_code',
+} as const
+
+/**
+ * Messages per invalid field.
+ */
+export type V1AuthSignupVerify422ErrorFields = { [key: string]: string[] }
+
+export type V1AuthSignupVerify422Error = {
+  /** Stable machine-readable error code. */
+  code: V1AuthSignupVerify422ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+  /** Messages per invalid field. */
+  fields?: V1AuthSignupVerify422ErrorFields
+}
+
+export type V1AuthSignupVerify422 = {
+  error: V1AuthSignupVerify422Error
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1AuthSignupVerify429ErrorCode =
+  (typeof V1AuthSignupVerify429ErrorCode)[keyof typeof V1AuthSignupVerify429ErrorCode]
+
+export const V1AuthSignupVerify429ErrorCode = {
+  rate_limited: 'rate_limited',
+} as const
+
+export type V1AuthSignupVerify429Error = {
+  /** Stable machine-readable error code. */
+  code: V1AuthSignupVerify429ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1AuthSignupVerify429 = {
+  error: V1AuthSignupVerify429Error
 }
 
 export type V1SlateMeta200DataChecklistItem = {
@@ -14671,6 +16690,39 @@ export type V1AdminUsersEnable200 = {
   data: V1AdminUsersEnable200Data
 }
 
+export type V1MeWriterStore201 = {
+  data: WriterResource
+}
+
+/**
+ * Stable machine-readable error code.
+ */
+export type V1MeWriterStore409ErrorCode =
+  (typeof V1MeWriterStore409ErrorCode)[keyof typeof V1MeWriterStore409ErrorCode]
+
+export const V1MeWriterStore409ErrorCode = {
+  writer_exists: 'writer_exists',
+} as const
+
+export type V1MeWriterStore409Error = {
+  /** Stable machine-readable error code. */
+  code: V1MeWriterStore409ErrorCode
+  /** Human-readable message in the request language. */
+  message: string
+}
+
+export type V1MeWriterStore409 = {
+  error: V1MeWriterStore409Error
+}
+
+export type V1MeWriterShow200 = {
+  data: WriterResource
+}
+
+export type V1MeWriterUpdate200 = {
+  data: WriterResource
+}
+
 export type v1InvitationsLookupResponse200 = {
   data: V1InvitationsLookup200
   status: 200
@@ -14830,6 +16882,192 @@ export const v1InvitationsAccept = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
     body: JSON.stringify(invitationTokenRequest),
+  })
+}
+
+export type v1AdminStoriesIndexResponse200 = {
+  data: V1AdminStoriesIndex200
+  status: 200
+}
+
+export type v1AdminStoriesIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminStoriesIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AdminStoriesIndexResponseSuccess = v1AdminStoriesIndexResponse200 & {
+  headers: Headers
+}
+export type v1AdminStoriesIndexResponseError = (
+  v1AdminStoriesIndexResponse401 | v1AdminStoriesIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1AdminStoriesIndexResponse =
+  v1AdminStoriesIndexResponseSuccess | v1AdminStoriesIndexResponseError
+
+export const getV1AdminStoriesIndexUrl = (params?: V1AdminStoriesIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/stories?${stringifiedParams}`
+    : `/api/v1/admin/stories`
+}
+
+/**
+ * @summary Published and withdrawn stories; `q` matches the title or the pen name; `status` filters
+ */
+export const v1AdminStoriesIndex = async (
+  params?: V1AdminStoriesIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminStoriesIndexResponse> => {
+  return apiFetch<v1AdminStoriesIndexResponse>(getV1AdminStoriesIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1AdminStoriesUnpublishResponse200 = {
+  data: V1AdminStoriesUnpublish200
+  status: 200
+}
+
+export type v1AdminStoriesUnpublishResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminStoriesUnpublishResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1AdminStoriesUnpublishResponse409 = {
+  data: V1AdminStoriesUnpublish409
+  status: 409
+}
+
+export type v1AdminStoriesUnpublishResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AdminStoriesUnpublishResponseSuccess = v1AdminStoriesUnpublishResponse200 & {
+  headers: Headers
+}
+export type v1AdminStoriesUnpublishResponseError = (
+  | v1AdminStoriesUnpublishResponse401
+  | v1AdminStoriesUnpublishResponse404
+  | v1AdminStoriesUnpublishResponse409
+  | v1AdminStoriesUnpublishResponse422
+) & {
+  headers: Headers
+}
+
+export type v1AdminStoriesUnpublishResponse =
+  v1AdminStoriesUnpublishResponseSuccess | v1AdminStoriesUnpublishResponseError
+
+export const getV1AdminStoriesUnpublishUrl = (story: string) => {
+  return `/api/v1/admin/stories/${story}/unpublish`
+}
+
+/**
+ * @summary Take a published story off Discover, with the reason the writer will see
+ */
+export const v1AdminStoriesUnpublish = async (
+  story: string,
+  unpublishRequest: UnpublishRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminStoriesUnpublishResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AdminStoriesUnpublishResponse>(getV1AdminStoriesUnpublishUrl(story), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(unpublishRequest),
+  })
+}
+
+export type v1AdminStoriesRepublishResponse200 = {
+  data: V1AdminStoriesRepublish200
+  status: 200
+}
+
+export type v1AdminStoriesRepublishResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1AdminStoriesRepublishResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1AdminStoriesRepublishResponse409 = {
+  data: V1AdminStoriesRepublish409
+  status: 409
+}
+
+export type v1AdminStoriesRepublishResponseSuccess = v1AdminStoriesRepublishResponse200 & {
+  headers: Headers
+}
+export type v1AdminStoriesRepublishResponseError = (
+  | v1AdminStoriesRepublishResponse401
+  | v1AdminStoriesRepublishResponse404
+  | v1AdminStoriesRepublishResponse409
+) & {
+  headers: Headers
+}
+
+export type v1AdminStoriesRepublishResponse =
+  v1AdminStoriesRepublishResponseSuccess | v1AdminStoriesRepublishResponseError
+
+export const getV1AdminStoriesRepublishUrl = (story: string) => {
+  return `/api/v1/admin/stories/${story}/republish`
+}
+
+/**
+ * @summary Publish again a story Prodmee unpublished
+ */
+export const v1AdminStoriesRepublish = async (
+  story: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AdminStoriesRepublishResponse> => {
+  return apiFetch<v1AdminStoriesRepublishResponse>(getV1AdminStoriesRepublishUrl(story), {
+    ...options,
+    method: 'POST',
   })
 }
 
@@ -18519,6 +20757,193 @@ export const v1MeDevicesSignOutOthers = async (
   })
 }
 
+export type v1ContentStoriesIndexResponse200 = {
+  data: V1ContentStoriesIndex200
+  status: 200
+}
+
+export type v1ContentStoriesIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentStoriesIndexResponse403 = {
+  data: V1ContentStoriesIndex403
+  status: 403
+}
+
+export type v1ContentStoriesIndexResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1ContentStoriesIndexResponseSuccess = v1ContentStoriesIndexResponse200 & {
+  headers: Headers
+}
+export type v1ContentStoriesIndexResponseError = (
+  | v1ContentStoriesIndexResponse401
+  | v1ContentStoriesIndexResponse403
+  | v1ContentStoriesIndexResponse422
+) & {
+  headers: Headers
+}
+
+export type v1ContentStoriesIndexResponse =
+  v1ContentStoriesIndexResponseSuccess | v1ContentStoriesIndexResponseError
+
+export const getV1ContentStoriesIndexUrl = (params?: V1ContentStoriesIndexParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/content/stories?${stringifiedParams}`
+    : `/api/v1/content/stories`
+}
+
+/**
+ * @summary Published stories, newest first; search the public fields; filter; 24 a page (cursor)
+ */
+export const v1ContentStoriesIndex = async (
+  params?: V1ContentStoriesIndexParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentStoriesIndexResponse> => {
+  return apiFetch<v1ContentStoriesIndexResponse>(getV1ContentStoriesIndexUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ContentStoriesShowResponse200 = {
+  data: V1ContentStoriesShow200
+  status: 200
+}
+
+export type v1ContentStoriesShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentStoriesShowResponse403 = {
+  data: V1ContentStoriesShow403
+  status: 403
+}
+
+export type v1ContentStoriesShowResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ContentStoriesShowResponseSuccess = v1ContentStoriesShowResponse200 & {
+  headers: Headers
+}
+export type v1ContentStoriesShowResponseError = (
+  | v1ContentStoriesShowResponse401
+  | v1ContentStoriesShowResponse403
+  | v1ContentStoriesShowResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ContentStoriesShowResponse =
+  v1ContentStoriesShowResponseSuccess | v1ContentStoriesShowResponseError
+
+export const getV1ContentStoriesShowUrl = (story: string) => {
+  return `/api/v1/content/stories/${story}`
+}
+
+/**
+ * @summary A published story: its fields, the writer's pen name and its materials with their lock
+ */
+export const v1ContentStoriesShow = async (
+  story: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentStoriesShowResponse> => {
+  return apiFetch<v1ContentStoriesShowResponse>(getV1ContentStoriesShowUrl(story), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1ContentStoriesDocumentsLinkResponse200 = {
+  data: V1ContentStoriesDocumentsLink200
+  status: 200
+}
+
+export type v1ContentStoriesDocumentsLinkResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1ContentStoriesDocumentsLinkResponse403 = {
+  data: V1ContentStoriesDocumentsLink403
+  status: 403
+}
+
+export type v1ContentStoriesDocumentsLinkResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1ContentStoriesDocumentsLinkResponseSuccess =
+  v1ContentStoriesDocumentsLinkResponse200 & {
+    headers: Headers
+  }
+export type v1ContentStoriesDocumentsLinkResponseError = (
+  | v1ContentStoriesDocumentsLinkResponse401
+  | v1ContentStoriesDocumentsLinkResponse403
+  | v1ContentStoriesDocumentsLinkResponse404
+) & {
+  headers: Headers
+}
+
+export type v1ContentStoriesDocumentsLinkResponse =
+  v1ContentStoriesDocumentsLinkResponseSuccess | v1ContentStoriesDocumentsLinkResponseError
+
+export const getV1ContentStoriesDocumentsLinkUrl = (
+  story: string,
+  document: string,
+  params?: V1ContentStoriesDocumentsLinkParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/content/stories/${story}/documents/${document}/link?${stringifiedParams}`
+    : `/api/v1/content/stories/${story}/documents/${document}/link`
+}
+
+/**
+ * @summary A link to a material you may open: 60 seconds (a video's playback 15 minutes). A gated one: 403
+ */
+export const v1ContentStoriesDocumentsLink = async (
+  story: string,
+  document: string,
+  params?: V1ContentStoriesDocumentsLinkParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1ContentStoriesDocumentsLinkResponse> => {
+  return apiFetch<v1ContentStoriesDocumentsLinkResponse>(
+    getV1ContentStoriesDocumentsLinkUrl(story, document, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
 export type v1ProjectsDistributionIndexResponse200 = {
   data: V1ProjectsDistributionIndex200
   status: 200
@@ -20663,6 +23088,1050 @@ export const v1MeCompanies = async (
   return apiFetch<v1MeCompaniesResponse>(getV1MeCompaniesUrl(), {
     ...options,
     method: 'GET',
+  })
+}
+
+export type v1MeStoriesDocumentsIndexResponse200 = {
+  data: V1MeStoriesDocumentsIndex200
+  status: 200
+}
+
+export type v1MeStoriesDocumentsIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesDocumentsIndexResponseSuccess = v1MeStoriesDocumentsIndexResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesDocumentsIndexResponseError = v1MeStoriesDocumentsIndexResponse401 & {
+  headers: Headers
+}
+
+export type v1MeStoriesDocumentsIndexResponse =
+  v1MeStoriesDocumentsIndexResponseSuccess | v1MeStoriesDocumentsIndexResponseError
+
+export const getV1MeStoriesDocumentsIndexUrl = (story: string) => {
+  return `/api/v1/me/stories/${story}/documents`
+}
+
+/**
+ * @summary A story's materials in order, with each file's state (processing, ready, rejected)
+ */
+export const v1MeStoriesDocumentsIndex = async (
+  story: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesDocumentsIndexResponse> => {
+  return apiFetch<v1MeStoriesDocumentsIndexResponse>(getV1MeStoriesDocumentsIndexUrl(story), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeStoriesDocumentsUploadResponse201 = {
+  data: V1MeStoriesDocumentsUpload201
+  status: 201
+}
+
+export type v1MeStoriesDocumentsUploadResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesDocumentsUploadResponse409 = {
+  data: V1MeStoriesDocumentsUpload409
+  status: 409
+}
+
+export type v1MeStoriesDocumentsUploadResponse422 = {
+  data: V1MeStoriesDocumentsUpload422
+  status: 422
+}
+
+export type v1MeStoriesDocumentsUploadResponse429 = {
+  data: V1MeStoriesDocumentsUpload429
+  status: 429
+}
+
+export type v1MeStoriesDocumentsUploadResponseSuccess = v1MeStoriesDocumentsUploadResponse201 & {
+  headers: Headers
+}
+export type v1MeStoriesDocumentsUploadResponseError = (
+  | v1MeStoriesDocumentsUploadResponse401
+  | v1MeStoriesDocumentsUploadResponse409
+  | v1MeStoriesDocumentsUploadResponse422
+  | v1MeStoriesDocumentsUploadResponse429
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesDocumentsUploadResponse =
+  v1MeStoriesDocumentsUploadResponseSuccess | v1MeStoriesDocumentsUploadResponseError
+
+export const getV1MeStoriesDocumentsUploadUrl = (story: string) => {
+  return `/api/v1/me/stories/${story}/documents/uploads`
+}
+
+/**
+ * @summary Ask to upload a document. Post `fields` and then the file to `url`, then confirm
+ */
+export const v1MeStoriesDocumentsUpload = async (
+  story: string,
+  materialUploadRequest: MaterialUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesDocumentsUploadResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeStoriesDocumentsUploadResponse>(getV1MeStoriesDocumentsUploadUrl(story), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(materialUploadRequest),
+  })
+}
+
+export type v1MeStoriesDocumentsConfirmResponse202 = {
+  data: V1MeStoriesDocumentsConfirm202
+  status: 202
+}
+
+export type v1MeStoriesDocumentsConfirmResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesDocumentsConfirmResponse404 = {
+  data: V1MeStoriesDocumentsConfirm404
+  status: 404
+}
+
+export type v1MeStoriesDocumentsConfirmResponse409 = {
+  data: V1MeStoriesDocumentsConfirm409
+  status: 409
+}
+
+export type v1MeStoriesDocumentsConfirmResponse422 = {
+  data: V1MeStoriesDocumentsConfirm422
+  status: 422
+}
+
+export type v1MeStoriesDocumentsConfirmResponseSuccess = v1MeStoriesDocumentsConfirmResponse202 & {
+  headers: Headers
+}
+export type v1MeStoriesDocumentsConfirmResponseError = (
+  | v1MeStoriesDocumentsConfirmResponse401
+  | v1MeStoriesDocumentsConfirmResponse404
+  | v1MeStoriesDocumentsConfirmResponse409
+  | v1MeStoriesDocumentsConfirmResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesDocumentsConfirmResponse =
+  v1MeStoriesDocumentsConfirmResponseSuccess | v1MeStoriesDocumentsConfirmResponseError
+
+export const getV1MeStoriesDocumentsConfirmUrl = (story: string, upload: string) => {
+  return `/api/v1/me/stories/${story}/documents/uploads/${upload}/confirm`
+}
+
+/**
+ * @summary The document reached storage: it is checked and joins the story; poll until ready
+ */
+export const v1MeStoriesDocumentsConfirm = async (
+  story: string,
+  upload: string,
+  materialConfirmRequest: MaterialConfirmRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesDocumentsConfirmResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeStoriesDocumentsConfirmResponse>(
+    getV1MeStoriesDocumentsConfirmUrl(story, upload),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(materialConfirmRequest),
+    },
+  )
+}
+
+export type v1MeStoriesDocumentsUploadStateResponse200 = {
+  data: V1MeStoriesDocumentsUploadState200
+  status: 200
+}
+
+export type v1MeStoriesDocumentsUploadStateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesDocumentsUploadStateResponse404 = {
+  data: V1MeStoriesDocumentsUploadState404
+  status: 404
+}
+
+export type v1MeStoriesDocumentsUploadStateResponseSuccess =
+  v1MeStoriesDocumentsUploadStateResponse200 & {
+    headers: Headers
+  }
+export type v1MeStoriesDocumentsUploadStateResponseError = (
+  v1MeStoriesDocumentsUploadStateResponse401 | v1MeStoriesDocumentsUploadStateResponse404
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesDocumentsUploadStateResponse =
+  v1MeStoriesDocumentsUploadStateResponseSuccess | v1MeStoriesDocumentsUploadStateResponseError
+
+export const getV1MeStoriesDocumentsUploadStateUrl = (story: string, upload: string) => {
+  return `/api/v1/me/stories/${story}/documents/uploads/${upload}`
+}
+
+/**
+ * @summary Where your upload stands: pending, processing, ready or rejected
+ */
+export const v1MeStoriesDocumentsUploadState = async (
+  story: string,
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesDocumentsUploadStateResponse> => {
+  return apiFetch<v1MeStoriesDocumentsUploadStateResponse>(
+    getV1MeStoriesDocumentsUploadStateUrl(story, upload),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1MeStoriesVideosStartResponse201 = {
+  data: V1MeStoriesVideosStart201
+  status: 201
+}
+
+export type v1MeStoriesVideosStartResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesVideosStartResponse409 = {
+  data: V1MeStoriesVideosStart409
+  status: 409
+}
+
+export type v1MeStoriesVideosStartResponse422 = {
+  data: V1MeStoriesVideosStart422
+  status: 422
+}
+
+export type v1MeStoriesVideosStartResponse429 = {
+  data: V1MeStoriesVideosStart429
+  status: 429
+}
+
+export type v1MeStoriesVideosStartResponseSuccess = v1MeStoriesVideosStartResponse201 & {
+  headers: Headers
+}
+export type v1MeStoriesVideosStartResponseError = (
+  | v1MeStoriesVideosStartResponse401
+  | v1MeStoriesVideosStartResponse409
+  | v1MeStoriesVideosStartResponse422
+  | v1MeStoriesVideosStartResponse429
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesVideosStartResponse =
+  v1MeStoriesVideosStartResponseSuccess | v1MeStoriesVideosStartResponseError
+
+export const getV1MeStoriesVideosStartUrl = (story: string) => {
+  return `/api/v1/me/stories/${story}/videos/uploads`
+}
+
+/**
+ * @summary Start a video in parts (MP4 or MOV, up to 5 GB)
+ */
+export const v1MeStoriesVideosStart = async (
+  story: string,
+  videoStartRequest: VideoStartRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesVideosStartResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeStoriesVideosStartResponse>(getV1MeStoriesVideosStartUrl(story), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(videoStartRequest),
+  })
+}
+
+export type v1MeStoriesVideosPartUrlsResponse200 = {
+  data: V1MeStoriesVideosPartUrls200
+  status: 200
+}
+
+export type v1MeStoriesVideosPartUrlsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesVideosPartUrlsResponse404 = {
+  data: V1MeStoriesVideosPartUrls404
+  status: 404
+}
+
+export type v1MeStoriesVideosPartUrlsResponse409 = {
+  data: V1MeStoriesVideosPartUrls409
+  status: 409
+}
+
+export type v1MeStoriesVideosPartUrlsResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeStoriesVideosPartUrlsResponseSuccess = v1MeStoriesVideosPartUrlsResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesVideosPartUrlsResponseError = (
+  | v1MeStoriesVideosPartUrlsResponse401
+  | v1MeStoriesVideosPartUrlsResponse404
+  | v1MeStoriesVideosPartUrlsResponse409
+  | v1MeStoriesVideosPartUrlsResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesVideosPartUrlsResponse =
+  v1MeStoriesVideosPartUrlsResponseSuccess | v1MeStoriesVideosPartUrlsResponseError
+
+export const getV1MeStoriesVideosPartUrlsUrl = (story: string, upload: string) => {
+  return `/api/v1/me/stories/${story}/videos/uploads/${upload}/parts`
+}
+
+/**
+ * @summary Presigned PUTs for a batch of parts (at most 100)
+ */
+export const v1MeStoriesVideosPartUrls = async (
+  story: string,
+  upload: string,
+  videoPartUrlsRequest: VideoPartUrlsRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesVideosPartUrlsResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeStoriesVideosPartUrlsResponse>(
+    getV1MeStoriesVideosPartUrlsUrl(story, upload),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(videoPartUrlsRequest),
+    },
+  )
+}
+
+export type v1MeStoriesVideosPartsResponse200 = {
+  data: V1MeStoriesVideosParts200
+  status: 200
+}
+
+export type v1MeStoriesVideosPartsResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesVideosPartsResponse404 = {
+  data: V1MeStoriesVideosParts404
+  status: 404
+}
+
+export type v1MeStoriesVideosPartsResponse409 = {
+  data: V1MeStoriesVideosParts409
+  status: 409
+}
+
+export type v1MeStoriesVideosPartsResponseSuccess = v1MeStoriesVideosPartsResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesVideosPartsResponseError = (
+  | v1MeStoriesVideosPartsResponse401
+  | v1MeStoriesVideosPartsResponse404
+  | v1MeStoriesVideosPartsResponse409
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesVideosPartsResponse =
+  v1MeStoriesVideosPartsResponseSuccess | v1MeStoriesVideosPartsResponseError
+
+export const getV1MeStoriesVideosPartsUrl = (story: string, upload: string) => {
+  return `/api/v1/me/stories/${story}/videos/uploads/${upload}/parts`
+}
+
+/**
+ * @summary The parts storage already received, to resume
+ */
+export const v1MeStoriesVideosParts = async (
+  story: string,
+  upload: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesVideosPartsResponse> => {
+  return apiFetch<v1MeStoriesVideosPartsResponse>(getV1MeStoriesVideosPartsUrl(story, upload), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeStoriesVideosCompleteResponse200 = {
+  data: V1MeStoriesVideosComplete200
+  status: 200
+}
+
+export type v1MeStoriesVideosCompleteResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesVideosCompleteResponse404 = {
+  data: V1MeStoriesVideosComplete404
+  status: 404
+}
+
+export type v1MeStoriesVideosCompleteResponse409 = {
+  data: V1MeStoriesVideosComplete409
+  status: 409
+}
+
+export type v1MeStoriesVideosCompleteResponse422 = {
+  data: V1MeStoriesVideosComplete422
+  status: 422
+}
+
+export type v1MeStoriesVideosCompleteResponseSuccess = v1MeStoriesVideosCompleteResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesVideosCompleteResponseError = (
+  | v1MeStoriesVideosCompleteResponse401
+  | v1MeStoriesVideosCompleteResponse404
+  | v1MeStoriesVideosCompleteResponse409
+  | v1MeStoriesVideosCompleteResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesVideosCompleteResponse =
+  v1MeStoriesVideosCompleteResponseSuccess | v1MeStoriesVideosCompleteResponseError
+
+export const getV1MeStoriesVideosCompleteUrl = (story: string, upload: string) => {
+  return `/api/v1/me/stories/${story}/videos/uploads/${upload}/complete`
+}
+
+/**
+ * @summary Join the parts, check the video, add it to the story
+ */
+export const v1MeStoriesVideosComplete = async (
+  story: string,
+  upload: string,
+  videoCompleteRequest: VideoCompleteRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesVideosCompleteResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeStoriesVideosCompleteResponse>(
+    getV1MeStoriesVideosCompleteUrl(story, upload),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(videoCompleteRequest),
+    },
+  )
+}
+
+export type v1MeStoriesDocumentsUpdateResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1MeStoriesDocumentsUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesDocumentsUpdateResponse409 = {
+  data: V1MeStoriesDocumentsUpdate409
+  status: 409
+}
+
+export type v1MeStoriesDocumentsUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeStoriesDocumentsUpdateResponseSuccess = v1MeStoriesDocumentsUpdateResponse204 & {
+  headers: Headers
+}
+export type v1MeStoriesDocumentsUpdateResponseError = (
+  | v1MeStoriesDocumentsUpdateResponse401
+  | v1MeStoriesDocumentsUpdateResponse409
+  | v1MeStoriesDocumentsUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesDocumentsUpdateResponse =
+  v1MeStoriesDocumentsUpdateResponseSuccess | v1MeStoriesDocumentsUpdateResponseError
+
+export const getV1MeStoriesDocumentsUpdateUrl = (story: string, document: string) => {
+  return `/api/v1/me/stories/${story}/documents/${document}`
+}
+
+/**
+ * @summary Rename a material, change its kind, switch Public/Gated, or move it up or down
+ */
+export const v1MeStoriesDocumentsUpdate = async (
+  story: string,
+  document: string,
+  materialUpdateRequest?: MaterialUpdateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesDocumentsUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeStoriesDocumentsUpdateResponse>(
+    getV1MeStoriesDocumentsUpdateUrl(story, document),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(materialUpdateRequest),
+    },
+  )
+}
+
+export type v1MeStoriesDocumentsDestroyResponse204 = {
+  data: void
+  status: 204
+}
+
+export type v1MeStoriesDocumentsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesDocumentsDestroyResponse409 = {
+  data: V1MeStoriesDocumentsDestroy409
+  status: 409
+}
+
+export type v1MeStoriesDocumentsDestroyResponseSuccess = v1MeStoriesDocumentsDestroyResponse204 & {
+  headers: Headers
+}
+export type v1MeStoriesDocumentsDestroyResponseError = (
+  v1MeStoriesDocumentsDestroyResponse401 | v1MeStoriesDocumentsDestroyResponse409
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesDocumentsDestroyResponse =
+  v1MeStoriesDocumentsDestroyResponseSuccess | v1MeStoriesDocumentsDestroyResponseError
+
+export const getV1MeStoriesDocumentsDestroyUrl = (story: string, document: string) => {
+  return `/api/v1/me/stories/${story}/documents/${document}`
+}
+
+/**
+ * @summary Remove a material (its file is kept 30 days, then deleted)
+ */
+export const v1MeStoriesDocumentsDestroy = async (
+  story: string,
+  document: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesDocumentsDestroyResponse> => {
+  return apiFetch<v1MeStoriesDocumentsDestroyResponse>(
+    getV1MeStoriesDocumentsDestroyUrl(story, document),
+    {
+      ...options,
+      method: 'DELETE',
+    },
+  )
+}
+
+export type v1MeStoriesDocumentsLinkResponse200 = {
+  data: V1MeStoriesDocumentsLink200
+  status: 200
+}
+
+export type v1MeStoriesDocumentsLinkResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesDocumentsLinkResponse404 = {
+  data: NotFoundHttpExceptionResponse
+  status: 404
+}
+
+export type v1MeStoriesDocumentsLinkResponseSuccess = v1MeStoriesDocumentsLinkResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesDocumentsLinkResponseError = (
+  v1MeStoriesDocumentsLinkResponse401 | v1MeStoriesDocumentsLinkResponse404
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesDocumentsLinkResponse =
+  v1MeStoriesDocumentsLinkResponseSuccess | v1MeStoriesDocumentsLinkResponseError
+
+export const getV1MeStoriesDocumentsLinkUrl = (
+  story: string,
+  document: string,
+  params?: V1MeStoriesDocumentsLinkParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/me/stories/${story}/documents/${document}/link?${stringifiedParams}`
+    : `/api/v1/me/stories/${story}/documents/${document}/link`
+}
+
+/**
+ * @summary A link to open (or download) your own material: 60 seconds; a video's playback 15 minutes
+ */
+export const v1MeStoriesDocumentsLink = async (
+  story: string,
+  document: string,
+  params?: V1MeStoriesDocumentsLinkParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesDocumentsLinkResponse> => {
+  return apiFetch<v1MeStoriesDocumentsLinkResponse>(
+    getV1MeStoriesDocumentsLinkUrl(story, document, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export type v1MeStoriesIndexResponse200 = {
+  data: V1MeStoriesIndex200
+  status: 200
+}
+
+export type v1MeStoriesIndexResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesIndexResponseSuccess = v1MeStoriesIndexResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesIndexResponseError = v1MeStoriesIndexResponse401 & {
+  headers: Headers
+}
+
+export type v1MeStoriesIndexResponse =
+  v1MeStoriesIndexResponseSuccess | v1MeStoriesIndexResponseError
+
+export const getV1MeStoriesIndexUrl = () => {
+  return `/api/v1/me/stories`
+}
+
+/**
+ * @summary Your stories, newest first
+ */
+export const v1MeStoriesIndex = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesIndexResponse> => {
+  return apiFetch<v1MeStoriesIndexResponse>(getV1MeStoriesIndexUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeStoriesStoreResponse201 = {
+  data: V1MeStoriesStore201
+  status: 201
+}
+
+export type v1MeStoriesStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeStoriesStoreResponseSuccess = v1MeStoriesStoreResponse201 & {
+  headers: Headers
+}
+export type v1MeStoriesStoreResponseError = (
+  v1MeStoriesStoreResponse401 | v1MeStoriesStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesStoreResponse =
+  v1MeStoriesStoreResponseSuccess | v1MeStoriesStoreResponseError
+
+export const getV1MeStoriesStoreUrl = () => {
+  return `/api/v1/me/stories`
+}
+
+/**
+ * @summary Start a story (a draft)
+ */
+export const v1MeStoriesStore = async (
+  storyRequest: StoryRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeStoriesStoreResponse>(getV1MeStoriesStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(storyRequest),
+  })
+}
+
+export type v1MeStoriesShowResponse200 = {
+  data: V1MeStoriesShow200
+  status: 200
+}
+
+export type v1MeStoriesShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesShowResponseSuccess = v1MeStoriesShowResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesShowResponseError = v1MeStoriesShowResponse401 & {
+  headers: Headers
+}
+
+export type v1MeStoriesShowResponse = v1MeStoriesShowResponseSuccess | v1MeStoriesShowResponseError
+
+export const getV1MeStoriesShowUrl = (story: string) => {
+  return `/api/v1/me/stories/${story}`
+}
+
+/**
+ * @summary One of your stories
+ */
+export const v1MeStoriesShow = async (
+  story: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesShowResponse> => {
+  return apiFetch<v1MeStoriesShowResponse>(getV1MeStoriesShowUrl(story), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeStoriesUpdateResponse200 = {
+  data: V1MeStoriesUpdate200
+  status: 200
+}
+
+export type v1MeStoriesUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesUpdateResponse409 = {
+  data: V1MeStoriesUpdate409
+  status: 409
+}
+
+export type v1MeStoriesUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeStoriesUpdateResponseSuccess = v1MeStoriesUpdateResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesUpdateResponseError = (
+  v1MeStoriesUpdateResponse401 | v1MeStoriesUpdateResponse409 | v1MeStoriesUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesUpdateResponse =
+  v1MeStoriesUpdateResponseSuccess | v1MeStoriesUpdateResponseError
+
+export const getV1MeStoriesUpdateUrl = (story: string) => {
+  return `/api/v1/me/stories/${story}`
+}
+
+/**
+ * @summary Change a story's fields (not while it is under option or withdrawn by Prodmee)
+ */
+export const v1MeStoriesUpdate = async (
+  story: string,
+  storyRequest: StoryRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeStoriesUpdateResponse>(getV1MeStoriesUpdateUrl(story), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(storyRequest),
+  })
+}
+
+export type v1MeStoriesPublishResponse200 = {
+  data: V1MeStoriesPublish200
+  status: 200
+}
+
+export type v1MeStoriesPublishResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesPublishResponse409 = {
+  data: V1MeStoriesPublish409
+  status: 409
+}
+
+export type v1MeStoriesPublishResponse422 = {
+  data: V1MeStoriesPublish422
+  status: 422
+}
+
+export type v1MeStoriesPublishResponse429 = {
+  data: V1MeStoriesPublish429
+  status: 429
+}
+
+export type v1MeStoriesPublishResponseSuccess = v1MeStoriesPublishResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesPublishResponseError = (
+  | v1MeStoriesPublishResponse401
+  | v1MeStoriesPublishResponse409
+  | v1MeStoriesPublishResponse422
+  | v1MeStoriesPublishResponse429
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesPublishResponse =
+  v1MeStoriesPublishResponseSuccess | v1MeStoriesPublishResponseError
+
+export const getV1MeStoriesPublishUrl = (story: string) => {
+  return `/api/v1/me/stories/${story}/publish`
+}
+
+/**
+ * @summary Publish a draft (or a story you withdrew): it appears on Discover for every company
+ */
+export const v1MeStoriesPublish = async (
+  story: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesPublishResponse> => {
+  return apiFetch<v1MeStoriesPublishResponse>(getV1MeStoriesPublishUrl(story), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export type v1MeStoriesWithdrawResponse200 = {
+  data: V1MeStoriesWithdraw200
+  status: 200
+}
+
+export type v1MeStoriesWithdrawResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeStoriesWithdrawResponse409 = {
+  data: V1MeStoriesWithdraw409
+  status: 409
+}
+
+export type v1MeStoriesWithdrawResponseSuccess = v1MeStoriesWithdrawResponse200 & {
+  headers: Headers
+}
+export type v1MeStoriesWithdrawResponseError = (
+  v1MeStoriesWithdrawResponse401 | v1MeStoriesWithdrawResponse409
+) & {
+  headers: Headers
+}
+
+export type v1MeStoriesWithdrawResponse =
+  v1MeStoriesWithdrawResponseSuccess | v1MeStoriesWithdrawResponseError
+
+export const getV1MeStoriesWithdrawUrl = (story: string) => {
+  return `/api/v1/me/stories/${story}/withdraw`
+}
+
+/**
+ * @summary Withdraw a published story from Discover
+ */
+export const v1MeStoriesWithdraw = async (
+  story: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeStoriesWithdrawResponse> => {
+  return apiFetch<v1MeStoriesWithdrawResponse>(getV1MeStoriesWithdrawUrl(story), {
+    ...options,
+    method: 'POST',
   })
 }
 
@@ -25522,7 +28991,7 @@ export const getV1ProjectsVideosCompleteUrl = (project: string, upload: string) 
 export const v1ProjectsVideosComplete = async (
   project: string,
   upload: string,
-  videoCompleteRequest: VideoCompleteRequest,
+  appDomainSlateHttpRequestsVideoCompleteRequest: AppDomainSlateHttpRequestsVideoCompleteRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1ProjectsVideosCompleteResponse> => {
   const getHeaders = (
@@ -25550,7 +29019,7 @@ export const v1ProjectsVideosComplete = async (
       ...options,
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-      body: JSON.stringify(videoCompleteRequest),
+      body: JSON.stringify(appDomainSlateHttpRequestsVideoCompleteRequest),
     },
   )
 }
@@ -29139,6 +32608,149 @@ export const v1MeSignIns = async (
   })
 }
 
+export type v1AuthSignupResponse202 = {
+  data: V1AuthSignup202
+  status: 202
+}
+
+export type v1AuthSignupResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1AuthSignupResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1AuthSignupResponse429 = {
+  data: V1AuthSignup429
+  status: 429
+}
+
+export type v1AuthSignupResponseSuccess = v1AuthSignupResponse202 & {
+  headers: Headers
+}
+export type v1AuthSignupResponseError = (
+  v1AuthSignupResponse404 | v1AuthSignupResponse422 | v1AuthSignupResponse429
+) & {
+  headers: Headers
+}
+
+export type v1AuthSignupResponse = v1AuthSignupResponseSuccess | v1AuthSignupResponseError
+
+export const getV1AuthSignupUrl = () => {
+  return `/api/v1/auth/signup`
+}
+
+/**
+ * Always answers 202 with the same body, whether or not the email has an account; the work is
+ * done in the background. No account is created here.
+ * @summary Ask for a sign-up code
+ */
+export const v1AuthSignup = async (
+  signupRequest: SignupRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AuthSignupResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AuthSignupResponse>(getV1AuthSignupUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(signupRequest),
+  })
+}
+
+export type v1AuthSignupVerifyResponse201 = {
+  data: V1AuthSignupVerify201
+  status: 201
+}
+
+export type v1AuthSignupVerifyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1AuthSignupVerifyResponse422 = {
+  data: V1AuthSignupVerify422
+  status: 422
+}
+
+export type v1AuthSignupVerifyResponse429 = {
+  data: V1AuthSignupVerify429
+  status: 429
+}
+
+export type v1AuthSignupVerifyResponseSuccess = v1AuthSignupVerifyResponse201 & {
+  headers: Headers
+}
+export type v1AuthSignupVerifyResponseError = (
+  v1AuthSignupVerifyResponse404 | v1AuthSignupVerifyResponse422 | v1AuthSignupVerifyResponse429
+) & {
+  headers: Headers
+}
+
+export type v1AuthSignupVerifyResponse =
+  v1AuthSignupVerifyResponseSuccess | v1AuthSignupVerifyResponseError
+
+export const getV1AuthSignupVerifyUrl = () => {
+  return `/api/v1/auth/signup/verify`
+}
+
+/**
+ * Creates the account, its writer persona and a 30-day token, only after the code is checked.
+ * Every failure gives the same 422 invalid_code.
+ * @summary Finish signing up with the code
+ */
+export const v1AuthSignupVerify = async (
+  signupVerifyRequest: SignupVerifyRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1AuthSignupVerifyResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1AuthSignupVerifyResponse>(getV1AuthSignupVerifyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(signupVerifyRequest),
+  })
+}
+
 export type v1SlateMetaResponse200 = {
   data: V1SlateMeta200
   status: 200
@@ -30362,5 +33974,182 @@ export const v1AdminUsersEnable = async (
   return apiFetch<v1AdminUsersEnableResponse>(getV1AdminUsersEnableUrl(user), {
     ...options,
     method: 'POST',
+  })
+}
+
+export type v1MeWriterStoreResponse201 = {
+  data: V1MeWriterStore201
+  status: 201
+}
+
+export type v1MeWriterStoreResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeWriterStoreResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type v1MeWriterStoreResponse409 = {
+  data: V1MeWriterStore409
+  status: 409
+}
+
+export type v1MeWriterStoreResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeWriterStoreResponseSuccess = v1MeWriterStoreResponse201 & {
+  headers: Headers
+}
+export type v1MeWriterStoreResponseError = (
+  | v1MeWriterStoreResponse401
+  | v1MeWriterStoreResponse404
+  | v1MeWriterStoreResponse409
+  | v1MeWriterStoreResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeWriterStoreResponse = v1MeWriterStoreResponseSuccess | v1MeWriterStoreResponseError
+
+export const getV1MeWriterStoreUrl = () => {
+  return `/api/v1/me/writer`
+}
+
+/**
+ * @summary Become a writer: the Content door opens
+ */
+export const v1MeWriterStore = async (
+  writerRequest: WriterRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeWriterStoreResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeWriterStoreResponse>(getV1MeWriterStoreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(writerRequest),
+  })
+}
+
+export type v1MeWriterShowResponse200 = {
+  data: V1MeWriterShow200
+  status: 200
+}
+
+export type v1MeWriterShowResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeWriterShowResponseSuccess = v1MeWriterShowResponse200 & {
+  headers: Headers
+}
+export type v1MeWriterShowResponseError = v1MeWriterShowResponse401 & {
+  headers: Headers
+}
+
+export type v1MeWriterShowResponse = v1MeWriterShowResponseSuccess | v1MeWriterShowResponseError
+
+export const getV1MeWriterShowUrl = () => {
+  return `/api/v1/me/writer`
+}
+
+/**
+ * @summary Your writer persona
+ */
+export const v1MeWriterShow = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeWriterShowResponse> => {
+  return apiFetch<v1MeWriterShowResponse>(getV1MeWriterShowUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export type v1MeWriterUpdateResponse200 = {
+  data: V1MeWriterUpdate200
+  status: 200
+}
+
+export type v1MeWriterUpdateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type v1MeWriterUpdateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type v1MeWriterUpdateResponseSuccess = v1MeWriterUpdateResponse200 & {
+  headers: Headers
+}
+export type v1MeWriterUpdateResponseError = (
+  v1MeWriterUpdateResponse401 | v1MeWriterUpdateResponse422
+) & {
+  headers: Headers
+}
+
+export type v1MeWriterUpdateResponse =
+  v1MeWriterUpdateResponseSuccess | v1MeWriterUpdateResponseError
+
+export const getV1MeWriterUpdateUrl = () => {
+  return `/api/v1/me/writer`
+}
+
+/**
+ * @summary Change your pen name or representation, or pause your writer persona
+ */
+export const v1MeWriterUpdate = async (
+  writerRequest: WriterRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<v1MeWriterUpdateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<v1MeWriterUpdateResponse>(getV1MeWriterUpdateUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(writerRequest),
   })
 }

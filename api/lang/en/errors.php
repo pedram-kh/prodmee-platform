@@ -70,4 +70,13 @@ return [
     'greenlight_not_cancellable' => 'This pipeline has moved on or has something entered, so it can no longer be cancelled.',
     'greenlight_stage_decided' => 'That stage has already been decided.',
     'greenlight_document_limit' => 'A quadrant holds at most 20 documents.',
+    // P4 (content marketplace).
+    'writer_exists' => 'You already have a writer profile.',
+    'not_a_writer' => 'Set up your writer profile first.',
+    'story_not_editable' => 'This story cannot be changed now.',
+    'story_not_publishable' => 'Add a title, a logline and the format before publishing.',
+    'story_not_published' => 'This story is not published.',
+    'story_not_withdrawn' => 'Only a story Prodmee unpublished can be republished here.',
+    'material_locked' => 'This material is gated. Ask the writer for access.',
+    'too_many_materials' => 'A story can have at most 20 materials.',
 ];

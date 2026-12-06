@@ -2,6 +2,7 @@
 
 use App\Domain\Admin\Http\Middleware\RequirePlatformAdmin;
 use App\Domain\Admin\Http\Middleware\RequireSecondFactor;
+use App\Domain\Content\Http\Middleware\EnsureWriter;
 use App\Domain\Tenancy\Http\Middleware\SetCurrentCompany;
 use App\Http\Middleware\SetLocaleFromRequest;
 use App\Http\Middleware\TrustLoadBalancer;
@@ -33,6 +34,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'company' => SetCurrentCompany::class,
             'platform.admin' => RequirePlatformAdmin::class,
             'second.factor' => RequireSecondFactor::class,
+            // P4: the writer's routes (the writer persona; no company).
+            'writer' => EnsureWriter::class,
         ]);
         $middleware->prependToPriorityList(SubstituteBindings::class, SetCurrentCompany::class);
     })

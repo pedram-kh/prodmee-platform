@@ -51,6 +51,23 @@ final class Accounts
     }
 
     /**
+     * P4 (Clearance Q5): the ids of accounts that are not disabled, as a subquery, so Content's
+     * Discover can leave a blocked writer's stories out without reading `users` itself.
+     *
+     * @return Builder<User>
+     */
+    public function enabledIds(): Builder
+    {
+        return User::query()->select('id')->where('status', '!=', UserStatus::Disabled->value);
+    }
+
+    /** P4: whether an account is not disabled (a story page for a producer). */
+    public function isEnabled(string $id): bool
+    {
+        return User::query()->whereKey($id)->where('status', '!=', UserStatus::Disabled->value)->exists();
+    }
+
+    /**
      * CH-010 (K5): people's IANA time zones (null where none is set yet).
      *
      * @param  list<string>  $ids

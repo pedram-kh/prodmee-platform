@@ -166,6 +166,21 @@ enum ActivityEvent: string
     case GreenlightCommitteeAdded = 'greenlight.committee_added';
     case GreenlightCommitteeRemoved = 'greenlight.committee_removed';
 
+    // P4 (content, run 1): sign-up and the writer's own acts in their account log (subject: the
+    // story id in `story`); a platform admin's unpublish and republish also on the platform.
+    case SignedUp = 'auth.signed_up';
+    case WriterCreated = 'writer.created';
+    case WriterUpdated = 'writer.updated';
+    case StoryCreated = 'story.created';
+    case StoryUpdated = 'story.updated';
+    case StoryPublished = 'story.published';
+    case StoryWithdrawn = 'story.withdrawn';
+    case StoryDocumentAdded = 'story.document_added';
+    case StoryDocumentChanged = 'story.document_changed';
+    case StoryDocumentRemoved = 'story.document_removed';
+    case StoryUnpublished = 'story.unpublished';
+    case StoryRepublished = 'story.republished';
+
     private const ROLES = 'enum:owner,admin,member,external';
 
     /** The greenlight's voting stages (P3). */
@@ -186,6 +201,10 @@ enum ActivityEvent: string
             self::SignedIn, self::SignInFailed, self::Locked, self::SignedOut,
             self::ProfileVisibilityChanged, self::SecondFactorEnrolled, self::SecondFactorFailed,
             self::SecondFactorLocked, self::DeviceSignedOut => ['account'],
+            self::SignedUp, self::WriterCreated, self::WriterUpdated, self::StoryCreated, self::StoryUpdated,
+            self::StoryPublished, self::StoryWithdrawn, self::StoryDocumentAdded, self::StoryDocumentChanged,
+            self::StoryDocumentRemoved => ['account'],
+            self::StoryUnpublished, self::StoryRepublished => ['account', 'platform'],
             // Done by a platform admin, also recorded on the platform (P1-07, D4).
             self::AccountDisabled, self::AccountEnabled, self::SecondFactorReset, self::SecondFactorEnrolmentOpened => ['account', 'platform'],
             self::CompanyCreated, self::CompanySuspended, self::CompanyReactivated => ['company', 'platform'],
@@ -205,6 +224,14 @@ enum ActivityEvent: string
             // The sign-in's token (P1-07, TD-032): history shows its device and country while it exists.
             // CH-005 (R4e): `method` is present only for the staging fixed code.
             self::SignedIn => ['token_id' => 'uuid', 'method' => 'enum:fixed_code'],
+            // P4: `method` only for the staging fixed code (Clearance P1).
+            self::SignedUp => ['token_id' => 'uuid', 'method' => 'enum:fixed_code'],
+            self::WriterCreated => ['via' => 'enum:signup,profile,command'],
+            self::WriterUpdated => ['fields' => 'list:pen_name,representation,status'],
+            self::StoryCreated, self::StoryPublished, self::StoryWithdrawn, self::StoryUnpublished, self::StoryRepublished => ['story' => 'uuid'],
+            self::StoryUpdated => ['story' => 'uuid', 'fields' => 'list:title,format,genre,language,logline,tagline,concept,why_now,references,production_stage'],
+            self::StoryDocumentAdded, self::StoryDocumentRemoved => ['story' => 'uuid', 'kind' => 'enum:one_pager,deck,bible,script,treatment,sample,video,other'],
+            self::StoryDocumentChanged => ['story' => 'uuid', 'fields' => 'list:name,kind,visibility,position'],
             self::AccountDisabled => ['tokens_revoked' => 'int'],
             self::SecondFactorFailed => ['method' => 'enum:code,recovery'],
             self::SecondFactorEnrolmentOpened => ['expiry' => 'enum:hours,none'],
@@ -214,7 +241,7 @@ enum ActivityEvent: string
             self::InvitationCreated, self::InvitationResent, self::InvitationRevoked, self::InvitationAccepted, self::MemberAdded => ['role' => self::ROLES],
             self::MemberRoleChanged => ['from' => self::ROLES, 'to' => self::ROLES],
             self::ProfileVisibilityChanged => ['from' => 'enum:public,connections,private', 'to' => 'enum:public,connections,private'],
-            self::FlagChanged => ['flag' => 'enum:mail.outbound,sicala.enabled,sicala.show_costs', 'from' => 'bool', 'to' => 'bool'],
+            self::FlagChanged => ['flag' => 'enum:mail.outbound,sicala.enabled,sicala.show_costs,signup.open', 'from' => 'bool', 'to' => 'bool'],
             // Tool names and statuses only: never an argument value or conversation text (C3).
             self::SicalaToolProposed, self::SicalaToolConfirmed, self::SicalaToolExecuted => ['tool' => self::TOOLS],
             self::SicalaToolRejected, self::SicalaToolFailed => ['tool' => self::TOOLS, 'reason' => 'enum:superseded,expired,policy,invalid,error,person'],
