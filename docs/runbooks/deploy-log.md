@@ -25,27 +25,31 @@ Fields nobody checked are written `not read`.
 
 ---
 
-### staging — 2026-12-06 — PENDING (P4 run 1: the writer's side and discovery)
-1. Status: PENDING
-2. Range: `364d3cc` (running) → the run's commit on `main` (filled at deploy)
+### staging — 2026-12-06 — DEPLOYED (P4 run 1: the writer's side and discovery)
+1. Status: DEPLOYED
+2. Range: `364d3cc` (running) → `493cefb` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/47636571253
 3. Changes carried: P4 run 1 (writer persona, sign-up behind `signup.open`, stories and materials,
-   Discover and the producer's story page, the console's Stories)
-4. Migrations (structure only, no existing row written): `2026_12_07_100001_create_writer_profiles_table`,
-   `2026_12_07_100002_create_stories_table` (and the SQL function `content_fold`),
-   `2026_12_07_100003_create_story_documents_table`, `2026_12_07_100004_add_documents_to_user_files`
-   (the collection check gains `story_document`; two type columns widen to 100; `original_name`,
-   `checksum` added, nullable)
-5. Pre-deploy reads: not read
-6. Snapshot: not read
-7. Infra: none (no new service, variable or secret)
+   Discover and the producer's story page, the console's Stories); the P4 plan and clearance (docs)
+4. Migrations (structure only; DONE): `2026_12_07_100001_create_writer_profiles_table` (74.37 ms),
+   `2026_12_07_100002_create_stories_table` (68.19 ms), `2026_12_07_100003_create_story_documents_table`
+   (25.16 ms), `2026_12_07_100004_add_documents_to_user_files` (17.77 ms). Pedram's data on staging
+   untouched
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` available, automated backups 7
+   days, latest restorable 2026-12-06 10:34:22 UTC
+6. Snapshot: RDS automated backups (above)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/47639522943: image
+   built and pushed; task definitions revision 13; api, worker and scheduler moved; web uploaded
 8. Commands: none
-9. Post-deploy verification: the deploy's smoke checks; `GET /api/v1/auth/options` shows `signup: true`
-   after step 10
-10. Flags changed: `signup.open` off → on, **staging only** (Clearance, Pedram's change to P1): one-off
-    task `feature:set signup.open on --dry-run`, then without `--dry-run`, then read back through
-    `/api/v1/auth/options`. Stays off by default in code and in production
+9. Post-deploy verification: 12 of 12 smoke checks PASS (live, health ok, staging marker, CSP header
+   and meta, HSTS, X-Robots-Tag web and API, robots.txt, `files:check-worker`, `scheduler:heartbeat`,
+   `staging:smoke-auth`)
+10. Flags changed: `signup.open` off → **on**, staging only (one-off tasks of
+    `prodmee-staging-migrate:13`): 10:53:50 UTC `--dry-run` "currently off … would be set on. Nothing
+    changed." exit 0; 10:54:50 UTC real run: `flag.changed` from false to true, "Read-back:
+    signup.open globally is now on." exit 0; `GET /api/v1/auth/options` →
+    `{"data":{"fixedCode":true,"signup":true}}`; `/signup` 200
 11. Operator: Claude Code (Pedram's go: the Phase 4 clearance, 2026-12-06)
-12. Anything unexpected: not read
+12. Anything unexpected: none observed (checked: the deploy log, the smoke checks, the flag's read-back)
 
 ### staging — 2026-12-06 — DEPLOYED (CH-011 walk fixes)
 1. Status: DEPLOYED

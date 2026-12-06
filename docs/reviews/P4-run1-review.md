@@ -1,6 +1,6 @@
 # P4 run 1 — The writer's side and discovery (review)
 
-Status: Built · Branch `chunk/p4-content` · Plan `P4-plan.md` (Mode A; Clearance 2026-12-06: P1–P14 = A,
+Status: Deployed to staging (walk owed) · Branch `chunk/p4-content` · Plan `P4-plan.md` (Mode A; Clearance 2026-12-06: P1–P14 = A,
 P1 changed by Pedram, conditions Q1–Q6) · "This prompt is the go" for the three deploys.
 
 PROD-DATA RISK: none, as cleared. New tables (`writer_profiles`, `stories`, `story_documents`) and the
@@ -126,4 +126,53 @@ Staging notice), `p4-my-content`, `p4-editor`, `p4-writer-story`, `p4-discover`,
 
 ## CI, main, deploy, `signup.open` on staging
 
-(DEPLOY)
+- CI green at `493cefb`: https://github.com/pedram-kh/prodmee-platform/actions/runs/47636571253 (api,
+  web, contract, image, e2e, terraform).
+- `main` through the guard: `scripts/fast-forward-main.sh 493cefb02b1d0769647384161a6cd4b12e918cce` →
+  "CI run 47636571253 at 493cefb…: success. Fast-forwarding main." (`481dfa0..493cefb`); the main
+  checkout `git fetch origin main:main`: `0 0`.
+- Deployed: https://github.com/pedram-kh/prodmee-platform/actions/runs/47639522943, revision 13, the four
+  migrations (74.37, 68.19, 25.16, 17.77 ms), 12 of 12 smoke checks.
+- `signup.open` on staging: dry run "would be set on. Nothing changed."; real run, read back "now on";
+  `/api/v1/auth/options` → `signup: true` (deploy log).
+
+## The walk (about 40 minutes; staging https://dzcir7kfa8py8.cloudfront.net)
+
+Accounts: the seed producers (`docs/runbooks/staging.md`: Olivia, owner of Lumen Pictures; Eva, its
+external; Nora, Northlight, Spanish); writers sign up themselves with any address (staging sends no
+mail: request the code, then type the fixed code). The console steps are yours as platform admin.
+Left out because a test proves them: the limits and lockout, sign-up refused while the flag is off, no
+account before the code, a gated link refused, drafts and paused writers not listed, an external refused
+by the API, the console's second factor.
+
+**Writer, desktop English (a fresh browser)**
+1. Sign in shows "New writer? Create an account"; open it: the Staging notice is there too.
+2. Sign up: your email, request the code, type the fixed code with your name and a pen name. You land
+   on My content in the Content door: Prodmee's logo, My content and My profile, no company switcher.
+3. Submit content: title, format, genre, language, logline, tagline, concept, why now, references, a
+   stage (watch the meter's %). Save draft.
+4. Materials: upload a PDF, a Word file and a short video (MP4 or MOV); watch progress, then ready.
+   Rename one, switch one to Public, move one up, remove one (confirmed).
+5. Publish. My content shows it Available with its meter.
+6. My profile: change the pen name and add a representation.
+
+**Producer, a second browser (Olivia)**
+7. "Content" sits after Sales. Discover: search a word of your logline; try each filter.
+8. Open the story: the Public material opens in a new tab; the video plays from its link; a Gated one
+   shows its lock and no button. The pen name and representation show; your email and name do not.
+9. Eva (external): no Content item.
+
+**Platform admin (you)**
+10. Console → Stories: find the story by title or pen name; Unpublish with a reason.
+11. Writer: the bell (and the email setting) tells you; the story shows Prodmee's reason, no Edit or
+    Publish. Olivia: Discover no longer lists it.
+12. Republish: it is back in Discover.
+
+**Writer again**
+13. Withdraw (confirmed): Discover drops it. Publish again: it returns.
+14. Become a writer: as Leo (a member), the user menu's "Become a writer" → pen name → the Content door;
+    switch doors both ways.
+
+**Phone, Spanish**
+15. Sign up a second writer on the phone; write a story; upload a document from the phone; publish.
+16. Nora: Discover and the story page on the phone, in Spanish.

@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P4 run 1 — The writer's side and discovery — Built
+### P4 run 1 — The writer's side and discovery — Landed
 - Why: phase 4 (content marketplace), cleared 2026-12-06 (P1–P14 = A; P1 changed; Q1–Q6).
 - What: writer self sign-up behind `signup.open` (on on staging only); Become a writer and
   `writer:create`; the Content door; stories (draft, publish, withdraw) and their materials (documents
@@ -15,7 +15,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   Discover, the console) · Migrations: four, structure only · Flag: `signup.open` (new; off)
 - PROD-DATA RISK: none (new tables; nullable and wider `user_files` columns; no row written)
 - Deploy obligation: deploy-log PENDING (P4 run 1), with `feature:set signup.open on` on staging
-- Commits: `36ee6de`, `04cbe08` … · break-reverts BR1–BR9
+- Landed: board 19 of 19 at `99dbb6e`; CI green at `493cefb`; `main` through the guard; deployed (run
+  47639522943, revision 13, 12 of 12); `signup.open` on on staging, read back.
+- Commits: `36ee6de`, `04cbe08`, `fec3a6b`, `99dbb6e`, `493cefb` · break-reverts BR1–BR9
 - Review: docs/reviews/P4-run1-review.md
 
 ### CH-011 — Fixes from the staging walk (X1–X10); the Staging phase closed — Landed
