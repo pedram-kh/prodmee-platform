@@ -113,11 +113,16 @@ access requests and grants are run 2; Sícala in both doors is run 3.
 
 ## Gate board
 
-(BOARD)
+`P4-run1-gate-board.txt`: **19 of 19** at `99dbb6e` (every gate `exit=0`; the API suite 1598 passed;
+the web suite 540; end to end 73 passed in each language order, 17.6 and 18.1 minutes; the image
+smoke test ran the four migrations: 14.87, 28.70, 12.24, 9.12 ms). Full logs in
+`.gate-board/2026-12-06T09-24-18Z` (local).
 
 ## Screenshots
 
-(SHOTS)
+`P4-run1-screenshots/` (from the board's run; desktop English, phone Spanish): `p4-signup` (with the
+Staging notice), `p4-my-content`, `p4-editor`, `p4-writer-story`, `p4-discover`,
+`p4-producer-story`; desktop only `p4-admin-stories` (the console is driven on desktop).
 
 ## CI, main, deploy, `signup.open` on staging
 
