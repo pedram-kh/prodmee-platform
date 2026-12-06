@@ -1,6 +1,6 @@
 # P4 run 1 — The writer's side and discovery (review)
 
-Status: Deployed to staging (walk owed) · Branch `chunk/p4-content` · Plan `P4-plan.md` (Mode A; Clearance 2026-12-06: P1–P14 = A,
+Status: **Closed**: deployed to staging and walked (Pedram, 2026-12-06: steps 1–16 done, fine; three findings, W1–W3, fixed in run 2) · Branch `chunk/p4-content` · Plan `P4-plan.md` (Mode A; Clearance 2026-12-06: P1–P14 = A,
 P1 changed by Pedram, conditions Q1–Q6) · "This prompt is the go" for the three deploys.
 
 PROD-DATA RISK: none, as cleared. New tables (`writer_profiles`, `stories`, `story_documents`) and the
@@ -136,7 +136,21 @@ Staging notice), `p4-my-content`, `p4-editor`, `p4-writer-story`, `p4-discover`,
 - `signup.open` on staging: dry run "would be set on. Nothing changed."; real run, read back "now on";
   `/api/v1/auth/options` → `signup: true` (deploy log).
 
-## The walk (about 40 minutes; staging https://dzcir7kfa8py8.cloudfront.net)
+## The walk: done (Pedram, 2026-12-06)
+
+Steps 1–14 on staging, desktop: all fine. Steps 15–16 (phone, Spanish): done, fine. Three findings,
+built in run 2 (`P4-run2-review.md`, part B), on the same board and deploy:
+- **W1** A back button on the story page where the project page has "Back to board": the writer's
+  "Back to My content"; the producer's "Back to Content", returning to Discover with the search and
+  filters kept in the address. Desktop and phone.
+- **W2** Discover: a "Clear" button resetting the search and every filter, and an "N shown" count
+  beside it, as on the Slate board (its pieces reused).
+- **W3** The platform admin console: its six sections become items in the left menu under an "Admin"
+  heading, for platform admins only; the tab row goes. Each keeps its address; old addresses keep
+  working; nothing a section shows changes (Rule 0; DESIGN-SYSTEM §12 Approved moves). The second
+  factor still guards every section however it is reached.
+
+## The walk list (about 40 minutes; staging https://dzcir7kfa8py8.cloudfront.net)
 
 Accounts: the seed producers (`docs/runbooks/staging.md`: Olivia, owner of Lumen Pictures; Eva, its
 external; Nora, Northlight, Spanish); writers sign up themselves with any address (staging sends no

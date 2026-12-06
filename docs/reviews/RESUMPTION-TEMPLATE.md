@@ -23,8 +23,11 @@ to `resumption-history.md`._
   and discovery): board 19 of 19 at `99dbb6e`; CI green at `493cefb` (run 47636571253); `main` =
   `493cefb` through the guard; **deployed** (run 47639522943, revision 13, 12 of 12); `signup.open`
   **on on staging** (read back). Break-reverts BR1–BR9. Review `P4-run1-review.md`.
-- Open threads: **Pedram's walk of run 1** (the review's walk list); run 2 (access and deals) builds on
-  its own branch and lands on `main` only after that walk and its fixes; Claude's review of run 1;
+- **Recorded 2026-12-06 (Pedram):** run 1's walk is done (steps 1–16, fine; findings W1–W3 go into
+  run 2), so run 1 is **closed**; CH-011's look list (X2, X3, X7, X8) is done, fine, so CH-011 is
+  **closed**. `main` = `0b845d8` (the deploy record) through the guard.
+- Open threads: run 2 (access and deals, with W1–W3) builds on `chunk/p4-run2`, cleared to land;
+  Claude's review of run 1;
   TD-105…TD-110; TD-079 now covers sign-up too; R7's TD-084, 085, 086, 100, 101, 102 before
   production.
 - Owed deploy steps: none.

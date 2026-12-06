@@ -17,6 +17,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Deploy obligation: deploy-log PENDING (P4 run 1), with `feature:set signup.open on` on staging
 - Landed: board 19 of 19 at `99dbb6e`; CI green at `493cefb`; `main` through the guard; deployed (run
   47639522943, revision 13, 12 of 12); `signup.open` on on staging, read back.
+- Walked (Pedram, 2026-12-06): steps 1–16 done, fine; findings W1–W3 built in run 2. **Closed.**
 - Commits: `36ee6de`, `04cbe08`, `fec3a6b`, `99dbb6e`, `493cefb` · break-reverts BR1–BR9
 - Review: docs/reviews/P4-run1-review.md
 
@@ -34,6 +35,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Deploy obligation: deploy-log PENDING (CH-011), with `tasks:copy-assignees` on staging
 - Landed: board 19 of 19 at `a50e683`; CI green at `364d3cc`; `main` through the guard; deployed (run
   47610545108, revision 12, 12 of 12); `tasks:copy-assignees` on staging 2, 2, 0.
+- Looked at (Pedram, 2026-12-06): the look list X2, X3, X7, X8 done, fine. **Closed.**
 - Commits: `950272f` … `364d3cc` · break-reverts BR1–BR11
 - Review: docs/reviews/CH-011-review.md
 

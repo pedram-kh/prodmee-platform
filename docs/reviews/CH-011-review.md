@@ -1,6 +1,6 @@
 # CH-011 — Fixes from the staging walk (review)
 
-Status: Built · Branch `chunk/ch-011-walk-fixes` · Plan `CH-011-plan.md` (short, Mode A) · Rulings
+Status: **Closed** (Pedram, 2026-12-06: the look list X2, X3, X7, X8 done, fine) · Built · Branch `chunk/ch-011-walk-fixes` · Plan `CH-011-plan.md` (short, Mode A) · Rulings
 S1, S2, X1–X10 (Pedram, 2026-12-06) · "This prompt is the go": board, push, CI, `main` through the
 guard, deploy to staging, `tasks:copy-assignees` on staging with its counts.
 
