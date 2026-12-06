@@ -25,20 +25,32 @@ Fields nobody checked are written `not read`.
 
 ---
 
-### staging — 2026-12-06 — PENDING (CH-011 walk fixes)
-1. Status: PENDING
-2. Range: `10a57ff` (running) → the CH-011 close on `main`
-3. Changes carried: CH-011 (X1–X10)
-4. Migrations: `2026_12_06_100001_create_task_assignees_table` (a new table; structure only)
-5. Pre-deploy reads: not read yet (caller identity; RDS automated backups)
-6. Snapshot: RDS automated backups (to be read)
-7. Infra: none expected
-8. Commands (one-off tasks of the migrate task definition): `tasks:copy-assignees --dry-run`, then
-   `tasks:copy-assignees`, then again (expected 0). Never the seed.
-9. Post-deploy verification: the 12 smoke checks
+### staging — 2026-12-06 — DEPLOYED (CH-011 walk fixes)
+1. Status: DEPLOYED
+2. Range: `10a57ff` (running) → `364d3cc` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/47608407672
+3. Changes carried: CH-011 (X1–X10); the Staging phase's close (docs)
+4. Migrations: `2026_12_06_100001_create_task_assignees_table` (44.01 ms): DONE; a new table only;
+   Pedram's data on staging untouched
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` available, automated backups 7
+   days, latest restorable 2026-12-06 04:49:22 UTC
+6. Snapshot: RDS automated backups (above)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/47610545108: image
+   scanned (not failing), pushed; task definitions revision 12; api, worker and scheduler moved; web
+   uploaded
+8. Commands (one-off tasks of `prodmee-staging-migrate:12`):
+   - `tasks:copy-assignees --dry-run` (05:12 UTC): "[dry-run] would copy the assignee of 2 task(s) in
+     1 company(ies); nothing changed."
+   - `tasks:copy-assignees` (05:13 UTC): "copied the assignee of 2 task(s) in 1 company(ies)."
+   - `tasks:copy-assignees` again (05:14 UTC): "copied the assignee of 0 task(s) in 0
+     company(ies)." (idempotent)
+   All exit 0. The seed was not run.
+9. Post-deploy verification: all 12 smoke checks passed (live, health, the staging marker, the CSP
+   header, CSP header and meta tag equal (10 directives), HSTS, X-Robots-Tag web and API, robots.txt,
+   `files:check-worker`, `scheduler:heartbeat`, `staging:smoke-auth`)
 10. Flags changed: none
-11. Operator: Claude Code, on Pedram's "go" (the CH-011 prompt)
-12. Anything unexpected: not read yet
+11. Operator: Claude Code, on Pedram's "go" (the CH-011 prompt: "this prompt is the go")
+12. Anything unexpected: none observed (the scan's cache-save warning, "another job may be creating
+    this cache", is the runner's cache, not a finding)
 
 ### staging — 2026-12-01 — DEPLOYED (CH-010 Part B, calendar)
 1. Status: DEPLOYED

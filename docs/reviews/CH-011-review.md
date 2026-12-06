@@ -105,4 +105,12 @@ desktop only (a phone shows the agenda, no month cells).
 
 ## CI, main, deploy, `tasks:copy-assignees` on staging
 
-_To be filled._
+- CI green at `364d3cc`: https://github.com/pedram-kh/prodmee-platform/actions/runs/47608407672 (api,
+  web, contract, image, e2e, terraform).
+- `main` through the guard: `scripts/fast-forward-main.sh 364d3cc9fdd60c2936aa26db0bd526df6eb3a997` →
+  "CI run 47608407672 at 364d3cc…: success. Fast-forwarding main." (`6a36e78..364d3cc`); the main
+  checkout `git fetch origin main:main`: `0 0`.
+- Deployed: https://github.com/pedram-kh/prodmee-platform/actions/runs/47610545108, revision 12, the
+  migration 44.01 ms, 12 of 12 smoke checks.
+- `tasks:copy-assignees` on staging: dry run **2** tasks in 1 company; real run **2**; again **0**
+  (deploy log).

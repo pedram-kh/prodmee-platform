@@ -16,7 +16,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   boards, greenlight, cards) · Migrations: `create_task_assignees_table` (structure only) · Flag: none
 - PROD-DATA RISK: LOW (a new table; `tasks:copy-assignees` copies each task's one assignee)
 - Deploy obligation: deploy-log PENDING (CH-011), with `tasks:copy-assignees` on staging
-- Commits: `950272f` … `f02ad33`, the docs commit · break-reverts BR1–BR11
+- Landed: board 19 of 19 at `a50e683`; CI green at `364d3cc`; `main` through the guard; deployed (run
+  47610545108, revision 12, 12 of 12); `tasks:copy-assignees` on staging 2, 2, 0.
+- Commits: `950272f` … `364d3cc` · break-reverts BR1–BR11
 - Review: docs/reviews/CH-011-review.md
 
 ### SEC 2026-12-05 — laravel/framework and vue-i18n security updates; the guard on main; audit retry — Landed
