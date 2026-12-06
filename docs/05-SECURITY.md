@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v2.8 · 2026-12-04 (staging's database password rotation, the incident and the plan) · v2.7 · 2026-12-01 (CH-010: personal events private; the calendar subscribe link, a public token-addressed read, its risk stated) · v2.6 · 2026-11-30 (CH-008: groups widen access only through rows owners and admins create, "on the project" defined once; CH-009: the production type never public, a partner cannot change it) · v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v2.9 · 2026-12-06 (P4: writer sign-up behind `signup.open`; the staging fixed code accepted at sign-up, its risk stated) · v2.8 · 2026-12-04 (staging's database password rotation, the incident and the plan) · v2.7 · 2026-12-01 (CH-010: personal events private; the calendar subscribe link, a public token-addressed read, its risk stated) · v2.6 · 2026-11-30 (CH-008: groups widen access only through rows owners and admins create, "on the project" defined once; CH-009: the production type never public, a partner cannot change it) · v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -9,7 +9,8 @@ Status: v2.8 · 2026-12-04 (staging's database password rotation, the incident a
     codes.
   - Stored as `HMAC-SHA256(APP_KEY, email|code)`, which binds the code to its email and resists
     brute force from a database leak.
-  - Only existing, non-disabled accounts get a code; there is no self sign-up.
+  - Only existing, non-disabled accounts get a sign-in code. Self sign-up exists only behind the
+    `signup.open` flag (P4, below).
 - **Responses never reveal whether an email exists** (P1-01):
   - The code request runs no query and no hashing. It queues one job and returns the same `202`
     for every email; tests count the queries and compare bodies.
@@ -31,6 +32,16 @@ Status: v2.8 · 2026-12-04 (staging's database password rotation, the incident a
   they are also recorded in `account_activity` (below), and each person sees their own sign-in
   history (when, not where: TD-032).
 - Known limit: someone who knows an email can burn its attempts (TD-014).
+- **Self sign-up (P4, writers; Clearance Q3).** Behind `signup.open` (off by default and in
+  production; the routes answer 404 while it is off). `POST /auth/signup` answers the same 202
+  whether the email has an account or not; the work happens in a queued job: an unknown email gets a
+  sign-up code (stored as an HMAC in `login_codes`, 10 minutes), a known one gets a "you already have
+  an account" message with no code, a disabled one nothing. **No account exists before the code is
+  verified:** `POST /auth/signup/verify` checks the code exactly as a sign-in does (live code,
+  attempts, lockout, expiry, single use) and only then creates the account (active, the email
+  verified), its writer persona and its first token, in one transaction; an email that has an
+  account by then is refused with the same invalid-code answer. Limits per IP address and per email,
+  at both steps. A signed-up person is never a platform admin and never a member of any company.
 - Platform admins use the same login plus a second factor (TOTP), added in phase 1.
 - **Temporary exception: the staging fixed sign-in code (CH-005, Pedram's ruling R4; TD-079).**
   Staging has no outbound mail for now, so nobody would get an emailed code. A fixed six-digit code
@@ -71,6 +82,17 @@ Status: v2.8 · 2026-12-04 (staging's database password rotation, the incident a
     it out of search engines and stops no one. Anyone who finds the address, knows a seed account's
     email and the code is in. What limits the harm: staging holds fictional seed data only; the request
     and attempt limits above; every use is recorded. Removed when staging has real mail (TD-079).
+  - **At sign-up too (P4, Pedram's change to P1, 2026-12-06):** on staging `signup.open` is on, and
+    the fixed code is accepted at the sign-up verification step exactly as at sign-in: the sign-up
+    request must have issued a code for that email first, the same five attempts, lockout, expiry and
+    rate limits apply, and the account is created only by that verification. Every use is recorded
+    (`auth.signed_up` with `method: fixed_code`, log `auth.signup.succeeded`). The sign-up page shows
+    the same "Staging" notice. **Risk, stated plainly: anyone holding the fixed code can create an
+    account with any email address on staging**, including an address they do not own, and that
+    account is then a writer who can publish stories seen by every staging company. What limits it: a
+    signed-up account is never a platform admin and never a member of any company; an email that
+    already has an account cannot be signed up again; staging holds fictional data. Removed with the
+    rest of the exception (TD-079).
 - **The second factor as built (P1-07):**
   - Our own RFC 6238 (HMAC-SHA1, 30 s, 6 digits), proven against the RFC's test vectors; one step
     of tolerance each side; codes compared with `hash_equals`.

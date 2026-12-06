@@ -1,6 +1,6 @@
 # Feature flags
 
-Status: v1.4 · 2026-11-30 (CH-007 F7: `sicala.show_costs`) · v1.3 · 2026-11-14 (P1-07: the admin console switches flags) · Owner: Claude (CTO)
+Status: v1.5 · 2026-12-06 (P4: `signup.open` built; on on staging by Pedram's ruling) · v1.4 · 2026-11-30 (CH-007 F7: `sicala.show_costs`) · v1.3 · 2026-11-14 (P1-07: the admin console switches flags) · Owner: Claude (CTO)
 
 Every flag, what it gates, its default, and how to turn it on. Flags are Laravel Pennant, stored in the
 database. Turning a flag on in staging or production is logged in `deploy-log.md` with a read-back.
@@ -18,7 +18,7 @@ through the same action (`SwitchFlag`); it also records the change on the platfo
 | Flag | Gates | Default | Off-state behaviour | How to turn on | Phase | Built |
 |---|---|---|---|---|---|---|
 | `mail.outbound` | All outbound email except login codes | On when `APP_ENV=local` (Mailpit); off in every other environment. Stored on first read, so a new deployed environment starts off | Mail is rendered and logged (`mail.suppressed`, recipient HMAC only), not sent. If the flag cannot be read, mail is not sent (fails safe) | `feature:set mail.outbound on` + read-back (admin console in P1-07) | 1 | P1-05 |
-| `signup.open` | Writer and crew self sign-up | Off | Invitation only | Admin console | 4 / 7 | — |
+| `signup.open` | Writer self sign-up (`POST /auth/signup`, `/auth/signup/verify`, the sign-up page; crew in phase 7) | Off, in every environment (production included). **Staging: on** (Pedram, P4 Clearance P1, 2026-12-06; turned on at run 1's deploy, recorded in `deploy-log.md`) | The sign-up routes answer 404 and the sign-in page shows no sign-up link; writers are made with `writer:create` or by a signed-in person adding the persona | `feature:set signup.open on` + read-back, or the admin console | 4 / 7 | — |
 | `sicala.enabled` | Sícala per company (company scope) | On, in every environment | The Sícala launcher and panel are hidden for that company, and its Sícala routes answer `403 sicala_disabled`. Personal conversations are not gated | Owners and admins in Settings → Sícala (`PATCH /company`), or `feature:set sicala.enabled on --company=<id>`; records `flag.changed` | 1 | P1-06 |
 | `sicala.show_costs` | Sícala's money amounts for a company's people (company scope; CH-007 F7, Pedram 2026-11-30) | Off, in every environment | The API leaves every Sícala money amount out for that company (status, usage and its calls, the document, auto-fill and transcription estimates, the monthly budget in `GET /company`): omitted on the server by `CostDisplay`, not hidden in the page. Warnings and the usage page show percentages of the month's allowance. `PATCH /company` refuses `aiMonthlyCapUsd` (422). Sícala is never given a figure. Personal conversations keep their amounts (plan P1 = A). The admin console always shows real costs | **A platform admin only**: the admin console (the company's page) or `feature:set sicala.show_costs on --company=<id>`; never `PATCH /company`; records `flag.changed` | 1 | CH-007 |
 | `ai.images` | AI character images (OpenAI) | Off | Button hidden | Company setting + key present | 6 | — |

@@ -1,6 +1,6 @@
 # Personal-data map
 
-Status: v2.6 · 2026-12-06 (CH-011: task_assignees; tasks.assignee_id no longer read) · v2.5 · 2026-12-01 (CH-010: tasks, comments, events, invitees, the subscribe link, users.time_zone) · v2.4 · 2026-11-30 (CH-008: groups; CH-009: production_type reviewed, not personal) · v2.3 · 2026-11-27 (P3: the greenlight tables) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards; chat files, extracted and transcribed text as built) · v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
+Status: v2.7 · 2026-12-06 (P4 content marketplace, written before the code) · v2.6 · 2026-12-06 (CH-011: task_assignees; tasks.assignee_id no longer read) · v2.5 · 2026-12-01 (CH-010: tasks, comments, events, invitees, the subscribe link, users.time_zone) · v2.4 · 2026-11-30 (CH-008: groups; CH-009: production_type reviewed, not personal) · v2.3 · 2026-11-27 (P3: the greenlight tables) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards; chat files, extracted and transcribed text as built) · v2.1 · 2026-11-19 (P2-05: budget, shortlist, pre-production, distribution list; the outside-people rule applied) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases; the rule for people outside the platform) · v1.9 2026-11-16 (P2-03: document names and contents, project_documents, the cover) · v1.8 2026-11-15, confirmed against the migrations 2026-11-16 at `f385183` (P2-02 half 2: company_partner_codes, project_companies, partner_project_members, every column listed; v1.7 P2-02 half 1: project_members; v1.6 P2-01: projects, checklist, comments, links, company formats and genres; v1.5 P1-07) · Owner: Claude (CTO)
 
 Every column that holds personal data, and what export and erasure do with it. Rows are added by the
 chunk that creates the column; planned columns are listed from `03-DATA-MODEL.md`.
@@ -111,8 +111,17 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | budget_plans.created_by | Who started a budget plan (id) | No | Set null when the account is deleted | 2 |
 | budget_categories.created_by, deleted_by | Who added or removed a department (ids) | No | Set null when the account is deleted | 2 |
 | budget_items.created_by, deleted_by | Who added or removed a line (ids) | No | Set null when the account is deleted | 2 |
-| writer_profiles.*, stories.* | Writer data and works | Yes | Stories withdrawn and anonymised; deals kept with "Deleted user" | 4 |
-| offer_messages.note | Negotiation text | Yes (own) | Kept (contract record) | 4 |
+| writer_profiles.pen_name, representation | The writer's pen name and their agent or manager (free text, may name a person outside the platform) (P4) | Yes | Pen name "Deleted user"; representation cleared | 4 |
+| writer_profiles.user_id, status | Whose persona it is; paused or active | Yes | Row kept (paused) until the stories are anonymised | 4 |
+| stories.title, logline, tagline, concept, why_now, references_text | The writer's work (P4); published ones are seen by every company's internal people | Yes | Withdrawn and anonymised (text cleared, title "Withdrawn story"); a story under an accepted deal keeps its title and logline as the deal record | 4 |
+| stories.withdrawn_by, withdraw_reason | Who withdrew a story (the writer or a platform admin, id) and the admin's reason | Yes (own) | Set null when the admin's account is deleted; the reason kept | 4 |
+| story_documents.name | A material's label (P4) | Yes | Rows deleted with their files | 4 |
+| user_files.original_name | The uploaded file's own name (P4; user files) | Yes | Row deleted with the file | 4 |
+| story_access_requests.requested_by, acknowledged_at | Who asked a writer for the gated materials (company membership id) and when they accepted the confidentiality note (P4, run 2) | Company export | Set null when the membership goes | 4 |
+| story_interest.user_id | Who first showed the company's interest (id; the writer sees only a count) (P4, run 2) | No | Set null when the account is deleted | 4 |
+| offers.created_by | Who made an offer (company membership id) (P4, run 2) | Company export | Set null when the membership goes | 4 |
+| offer_messages.author_id, note, terms | Who wrote each step of a negotiation, its note and its terms (P4, run 2) | Yes (own); company export | Kept as the deal record; the author shown as "Deleted user" | 4 |
+| login_codes.email (sign-up) | A sign-up code is kept by email before any account exists (P4, Q3); only its HMAC, 10 minutes | No | Pruned by `auth:prune` | 4 |
 | posts, post_comments | User content | Yes | Deleted | 5 |
 | messages.body | Messages | Yes | Replaced with "Message deleted" | 5 |
 | crew_profiles.*, crew_availability.*, crew_reels.* | Crew data | Yes | Deleted | 7 |

@@ -1,9 +1,65 @@
 # P4 — Content marketplace (phase 4): plan
 
-Status: **Draft for clearance** · 2026-12-06 · Mode A (new tables, cross-tenant reads and writes, a
+Status: **Cleared** (Pedram, 2026-12-06: P1–P14 = A, P1 changed, conditions Q1–Q6; below) · Mode A (new tables, cross-tenant reads and writes, a
 new setter, sign-up) · Branch `chunk/p4-content` · Rulings S2 (phase 4 next) and the kickoff prompt
 (Pedram, 2026-12-06) · Inventories: `P4-inventory-prototype.md` (I1) and `P4-inventory-repo.md` (I2,
-I3) · No code until cleared.
+I3) · Cleared at `46c6e65`.
+
+## Clearance (Pedram and Claude, 2026-12-06)
+
+PROD-DATA RISK: **none**. New, additive tables and two additive columns (`projects.story_id`,
+`user_files.original_name`); no existing row is written. (The plan's "LOW" below is superseded.)
+
+P1–P14 = **A** (each as recommended), three runs, except:
+
+**P1, changed by Pedram: sign-up is switched on on staging.**
+- `signup.open` stays **off by default** in the code and in any production environment. On staging it
+  is turned on with `feature:set signup.open on` as part of run 1's deploy, recorded in the deploy log
+  and in `feature-flags.md`.
+- Staging has no mail, so the staging fixed code (R4) is **accepted at the sign-up verification step**,
+  exactly as at sign-in: a code must have been requested first (the sign-up request issues it), the
+  same attempts, lockout and limits apply, and the use is recorded as `method: fixed_code`. Added to
+  05-SECURITY's temporary exception and to TD-079, with the risk stated plainly: **anyone holding the
+  fixed code can create an account with any email address on staging.**
+- The sign-in page's "Staging" notice also appears on the sign-up page.
+- `writer:create` still exists as an operator command; the walks use the real sign-up screens.
+
+**Conditions (Claude):**
+- **Q1, the accept (run 2).** The writer's accept writes into a company the writer is not a member of
+  (setter S10). Inside S10 it creates exactly: that one project (from the story's fields, treated as
+  data), its link to the story, its first person, and the activity rows. Nothing else is read or
+  written there. The company is the validated offer's company only. The project's production type is
+  `proprietary`. Two accepts at once: one wins, the other gets a clear refusal (a concurrency test).
+  Break-revert: S10 entered for a company other than the offer's.
+- **Q2, a frozen offer always has a way out (run 2).** Its company can withdraw it. When a platform
+  admin republishes a story they unpublished, the offers that unpublishing froze return to the state
+  they had (`offers.frozen_from` keeps it). When an exclusive deal ends (outside Prodmee, P9), the
+  writer withdraws the story and publishes it again as new, or asks Prodmee to release it; the
+  frozen offers stay withdrawable by their companies. The automatic lapse is a tech-debt row with
+  what it would take.
+- **Q3, sign-up wherever it is on (run 1).** No account before the code is verified; the same answer
+  for a known and an unknown email; limits per address (IP) and per email; a signed-up person is
+  never a platform admin and never a member of any company. A test for each, and a break-revert for
+  "no account before the code".
+- **Q4, gated materials.** A link is given only after the grant is checked, on every request, valid
+  60 seconds; a revoke stops new links at once. Discover's search covers **public fields only:
+  title, logline, tagline, genre, format, language** (the concept and the pen name are not searched;
+  this replaces P5's list), never a gated document's name or text. A test proves a gated document is
+  not findable.
+- **Q5, Discover** is for owners, admins and members only: never an external, never a partner, never
+  a suspended company. A paused writer's stories (`writer_profiles.status = paused`) and a blocked
+  writer's (the account disabled) disappear from it.
+- **Q6, Sícala (run 3).** The writer's assistant never receives company data; the producer's tools
+  never return a gated material's content without a grant. `content.make_offer` is a proposal the
+  person confirms, owners and admins only.
+
+**How it runs:** tenancy.md and pii-map rows (X1, X2, X13, S10) before any code, in run 1's first
+commit. Each run: its tests and break-reverts; the 19-gate board at its final commit; push; CI green
+at that exact commit; `main` only through `scripts/fast-forward-main.sh`; `deploy-staging` (the
+clearance is the go for the three deploys); every smoke check passes. Never the seed. One walk per
+run, on staging. After a run is deployed it is reported with its walk list, and the next run is built
+on its own branch; a run lands on `main` only after Pedram's walk of the run before it is done and its
+fixes are in.
 
 References: both prototypes. **N** = `docs/reference/prodmee-6doors_vJul23hh.html` (newer, followed
 where they differ); **O** = `docs/reference/prodmee-slate-content-crew-ep_vJul23l.html`. In the
@@ -256,8 +312,8 @@ P4); export and erasure (TD-042, P13).
 ## Deploy-log entry (draft, per run)
 
 `staging — <date> — PENDING (P4 run n)`: migrations (new tables; `add_story_id_to_projects`,
-`add_original_name_to_user_files`, structure only); commands: `writer:create` for the walk's writer
-(dry run, real run); `signup.open` stays off on staging; the 12 smoke checks.
+`add_original_name_to_user_files`, structure only); `feature:set signup.open on` on staging (run 1,
+dry run, real run, read back; Clearance P1); the smoke checks.
 
 ## Plan questions (P1–P14), each with a recommendation
 

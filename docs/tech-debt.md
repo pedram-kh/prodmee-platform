@@ -72,7 +72,7 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-082 | The API image takes Debian's security updates at build time (Q12 = A): a rebuild of the same commit can differ | open | A newer pinned base image (FrankenPHP) that includes the fixes |
 | TD-081 | One observation: an invitation mail never arrived (and a checklist count stayed 0/5) in modified, over-time e2e probe runs; not seen in any unmodified run (CH-005) | open | The same failure in an unmodified run (then a STOP, TD-035) |
 | TD-080 | The phone's tab-row check accepts "both or start" after opening Delivery; the desktop check is exact (CH-005) | open | The next change to the tab row, or the e2e suite's next review |
-| TD-079 | The staging fixed sign-in code (`AUTH_FIXED_CODE`): a temporary exception while staging has no outbound mail (CH-005, R4) | open | Staging has real outbound mail (SES out of the sandbox) |
+| TD-079 | The staging fixed sign-in code (`AUTH_FIXED_CODE`): a temporary exception while staging has no outbound mail (CH-005, R4); since P4 also accepted at sign-up (anyone holding it can create an account with any email on staging) | open | Staging has real outbound mail (SES out of the sandbox) |
 | TD-078 | The pipeline's API resource (`PipelineResource`) is an open object in the OpenAPI spec; the web types it by hand (`web/src/doors/greenlight/types.ts`) and could drift (P3) | open | The next greenlight change, or a Scramble shape for the resource |
 
 ## Entry template
@@ -935,11 +935,18 @@ a ritual that was skipped, named.
   up (refused in production): until then the email and the fixed code alone protect the console.
 - Risk: anyone with a staging email and the code signs in as that person on staging. Staging holds
   seed data only; its address is protected; every use is recorded (`method: fixed_code`).
+- P4 (Pedram's change to P1, 2026-12-06): `signup.open` is on on staging and the fixed code is also
+  accepted at the sign-up verification step (a code requested first; the same attempts, lockout and
+  limits; recorded `method: fixed_code`). **Risk: anyone holding the fixed code can create an account
+  with any email address on staging**, an address they do not own included; that account is a
+  writer whose published stories every staging company sees. Never a platform admin, never a company
+  member; an email with an account cannot be signed up again.
 - Mitigation today: off by default; never in production (boot refusal, tested); never for platform
   admins; the same live code, attempts, lockout and rate limits as an emailed code.
 - Triggered by: staging has real outbound mail (SES out of the sandbox for the staging domain).
 - Resolution: remove `AUTH_FIXED_CODE` from staging's secrets, then a chunk removes the setting,
-  `FixedCode`, the options route's `fixedCode` and the marker, and this exception in 05-SECURITY.
+  `FixedCode` (sign-in and sign-up), the options route's `fixedCode` and the marker on both pages,
+  and this exception in 05-SECURITY.
 - Owner: Claude Code
 - Status: open
 
