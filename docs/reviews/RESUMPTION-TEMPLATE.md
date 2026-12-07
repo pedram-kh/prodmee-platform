@@ -18,6 +18,25 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
+### Close — 2026-12-07, later (P4 run 3: Sícala in both doors, V1–V4)
+- Run 2's walk recorded (`048567a`): run 2 **closed**; its findings V1–V4 go into run 3.
+- Run 3 on `chunk/p4-run3`: plan and tenancy/pii rows `f35e38f`, V4 API `5af6d1a`, Sícala content
+  door and producer tools `982ee28`, web `f10cec3`, e2e `3a00c08`, break-reverts `969da43` (BR1–BR8;
+  BR1 and BR7 at the second attempt), board fixes `6e92a93`. Board 19 of 19 at `6e92a93` (the first, at
+  `969da43`, red: two shell specs without a mock, one unordered activity read). Review
+  `P4-run3-review.md`. CI, `main` and the deploy: in the review and the change log.
+- Open threads: Pedram's walk of run 3 (its list in the review, with V1–V4 steps); Claude's review of
+  runs 2 and 3; TD-111, TD-105…TD-110, TD-112; R7's TD-084, 085, 086, 100, 101, 102 before production.
+- Owed deploy steps: none once the deploy-log entry reads DEPLOYED.
+- Traps learned:
+  - **Two routes with the same method and URI**: the later one replaces the earlier; a break-revert
+    that adds a route breaks nothing (BR7's first attempt). Change the route's middleware instead.
+  - **Scramble and the database**: `Rule::in()` over table data makes the spec depend on the data;
+    check list membership in `after()`. An inline `//` comment inside `rules()` becomes a description.
+  - **An activity read needs an ORDER BY** (`created_at`, `id`); Postgres may return rows in any order.
+  - **A web spec passing with unhandled errors is red on the board**: read Vitest's error count, not only
+    the pass count; a new store call in the shell needs a mock in every shell spec.
+
 ### Close — 2026-12-07 (P4 run 2 on staging; its walk owed; run 3 building)
 - Run 2 (access and deals, with the run 1 walk fixes W1–W3) on `chunk/p4-run2`: part A `62331dd`,
   tests `1aacd5f`, screens `856dcd0`. tenancy.md v3.4 (`2097d10`: S10's uses, S6, X1, X2, new X14).
@@ -38,23 +57,3 @@ to `resumption-history.md`._
   - **Scramble and nulls**: `$x === null ? null : $built` typed the thread non-null; `$x !== null ?
     $built : null` typed it nullable. Thread fields read from a model's columns need a typed view.
 
-### Close — 2026-12-06 (P4 run 1 on staging; its walk owed; run 2 building)
-- Phase 4 cleared (P1–P14 = A; P1 changed: sign-up on on staging; Q1–Q6). Run 1 (the writer's side
-  and discovery): board 19 of 19 at `99dbb6e`; CI green at `493cefb` (run 47636571253); `main` =
-  `493cefb` through the guard; **deployed** (run 47639522943, revision 13, 12 of 12); `signup.open`
-  **on on staging** (read back). Break-reverts BR1–BR9. Review `P4-run1-review.md`.
-- **Recorded 2026-12-06 (Pedram):** run 1's walk is done (steps 1–16, fine; findings W1–W3 go into
-  run 2), so run 1 is **closed**; CH-011's look list (X2, X3, X7, X8) is done, fine, so CH-011 is
-  **closed**. `main` = `0b845d8` (the deploy record) through the guard.
-- Open threads: run 2 (access and deals, with W1–W3) builds on `chunk/p4-run2`, cleared to land;
-  Claude's review of run 1;
-  TD-105…TD-110; TD-079 now covers sign-up too; R7's TD-084, 085, 086, 100, 101, 102 before
-  production.
-- Owed deploy steps: none.
-- Traps learned:
-  - **`user_files` took only profile photos**: a new user-file collection needs the collection check
-    widened and the type columns at 100 (as P2-01 did for company files); the document worker writes
-    `checksum`.
-  - **Scramble types a resource field from the code, not the docblock**: a value from `app(X)->m()` is
-    untyped (use a static method or a typed local), and two resources with the same short name in
-    different domains get one renamed in the spec (name them apart).

@@ -1,6 +1,6 @@
 # P4 run 3 — Sícala in both doors, the run 2 walk fixes (V1–V3) and content lists (V4) (review)
 
-Status: **built; board, CI, main and deploy below.** Branch `chunk/p4-run3` from `main` `210d9a5`.
+Status: **built; board 19 of 19; CI, main and deploy below.** Branch `chunk/p4-run3` from `main` `210d9a5`.
 Cleared: run 3 in `P4-plan.md` (P12 = A, Q6); the walk fixes and V4 by Pedram's "P4 — run 2 walk
 done: fixes, content lists, and run 3 lands" (2026-12-07); V4e decided by Pedram ("Use 'Other'").
 Plan: `P4-run3-plan.md`. PROD-DATA RISK: **none** (one new platform table; one database check dropped;
@@ -85,19 +85,106 @@ Content lists (add, rename in English and Spanish, reorder, hide; nothing is eve
   run 2 built it; Accept is the one filled button. Nothing changed there.
 - The full API suite once ran out of memory under a bare `php vendor/bin/pest`; the board's way
   (`composer test`) is the one recorded.
+- **Found by axe in the run 3 e2e (a run 2 fault):** on an offer row waiting for the writer, the
+  deal-type label was red on the warning tint, 4.22:1 (under AA for small text). There it now takes the
+  text colour (`OfferList.vue`); nothing moves. Run 2's e2e never checked a writer's story page with
+  an offer waiting.
+- **The first board at `969da43` was red** (kept: `.ch010-work/p4/r3-board1-969da43.txt`). Web: two
+  shell specs lacked a mock for the writer's Sícala status (7 unhandled errors, every test passing; my
+  earlier check read only the pass count). API: `ProjectWorkTest` read three activity rows without an
+  ORDER BY and Postgres returned another order; ordered as the file's other activity checks
+  (`ProjectDocumentsTest` had the same read of two rows, ordered too). No assertion changed; fixed in
+  `6e92a93`; the board re-run is green.
 
 ## Tests and break-reverts
 
-(filled in below with the real outputs)
+- API: `ContentListsTest` (7: the built-ins; add, rename, reorder, hide and show with activity; names
+  validated and the limits; a non-admin 404 and an admin without the second factor refused; a hidden
+  option not offered but kept and named; Discover's filters; V4e), `SicalaContentToolsTest` (7:
+  doors; the Content door's own conversations, prompt and tools, and no company data to the model;
+  proposals only; `content_open`; producer search without materials or the concept; producer
+  proposals; an offer card's order), `ToolsTest` (the lists of tools per door), `ProjectToolsTest` F2
+  (every card label has its place). The full API suite: **1680 passed**.
+- Web: `adminContentLists.spec.ts` (4), `contentLists.spec.ts` (3), the store's Content door
+  (`sicalaStore.spec.ts`), the panel's prefill link (`SicalaPanel.spec.ts`), the counter prefill
+  (`writerDeals.spec.ts`, 2), term rows on a card (`ProposalCard.spec.ts`); the admin menu's seven
+  items. The web suite: **597 passed**.
+- e2e: `content-run3.spec.ts` (desktop English, phone Spanish): an admin adds a format, a writer uses
+  it, the admin hides it (not offered, still named and kept); V2 measured (one line on desktop,
+  stacked on a phone); the producer's Sícala searches, requests access and makes an offer (cards
+  confirmed); V1 Grant green; the writer's Sícala reads the stories, proposes a logline (confirmed,
+  saved) and opens the offer with the counter filled; V1 Accept green. `admin.spec.ts` expects seven
+  Admin items (V4a).
+- Break-reverts BR1–BR8, all caught (BR1 and BR7 at the second attempt, explained):
+  `P4-run3-break-reverts.md`.
 
 ## Gate board
 
-(filled in)
+`P4-run3-gate-board.txt`: **19 of 19** at `6e92a93` (every gate `exit=0`; the API suite 1680 passed;
+the web suite 597; end to end 77 passed in each language order, 18.5 and 19.3 minutes; the image smoke
+test ran the two migrations, 14.86 and 1.92 ms in the first board). Full logs in
+`.gate-board/2026-12-07T06-57-19Z` (local). The `e2e:dev` gate logged TD-112's development warning
+twice.
 
 ## Screenshots
 
-(filled in)
+`P4-run3-screenshots/` (from the board's run; desktop English, phone Spanish): `p4r3-content-lists`
+(V4), `p4r3-offer-form` (V2), `p4r3-sicala-company` (the producer's Sícala, the access card),
+`p4r3-grant` (V1), `p4r3-sicala-content` (the writer's Sícala, the logline card), `p4r3-accept` (V1).
 
 ## CI, main, deploy
 
 (filled in)
+
+## The walk list (about 35 minutes; staging https://dzcir7kfa8py8.cloudfront.net)
+
+Two browsers side by side. Accounts as in run 2 (`docs/runbooks/staging.md`, all `@example.test`, the
+fixed code): **Olivia** (owner, Lumen Pictures), **Leo** (member, Lumen), the writer from run 1 or 2.
+Admin steps are yours as platform admin.
+
+Left out because a test proves them: a non-admin reaching the lists (404, BR7); a hidden option sent
+by the API (BR5, BR6); a writer tool in the company door or company data in the writer's context (BR1,
+BR2); a gated material from the producer's search (BR3); a member making an offer through Sícala
+(BR4); V4e's project fields (BR8).
+
+**Platform admin (you)**
+1. **V4:** the left menu's Admin has **Content lists** after Stories. Add a format (English and
+   Spanish names). Rename a genre; move an option up; the console's Activity names each change.
+
+**Writer (desktop, English)**
+2. New story: the format list offers the one you added; save a story with it and publish it.
+
+**Platform admin**
+3. **V4:** hide that format: Hidden, In use.
+
+**Writer**
+4. A new story no longer offers it; the published story still shows its name and keeps it in its
+   editor.
+
+**Olivia (desktop, English)**
+5. **V4:** Discover's format filter still lists the hidden format (a published story uses it).
+6. **V2:** open a story's **Make an offer**: Exclusive and Window on one line, the hint under Window;
+   close it.
+7. **Run 3:** open Sícala on Content and ask it to find the writer's story by title; then to request
+   access to it (the card shows the confidentiality note; Confirm); then to make an option offer
+   (the card shows the terms; Confirm). The story page shows Requested and View your offer.
+
+**Writer**
+8. **V1:** the story's access request: **Grant** is green. Grant it.
+9. **Run 3:** on My content, open Sícala: it lists only your conversations here (none of the Slate's
+   ones). Ask about your stories and offers; ask it to tighten a logline (a card, old → new; Confirm:
+   saved). Ask it to help counter Lumen's offer: **Open** takes you to the offer with the counter form
+   filled; nothing is sent until you send it.
+10. **V1:** in the offer room, **Accept** is green (Counter and Decline as before). Answer as you like.
+
+**Leo (member, Lumen)**
+11. Sícala on Content can search and request access, but offers no "make an offer" (owners and
+    admins only).
+
+**Nora's paused offer or any paused one**
+12. **V3:** the under-option note reads that the offer stays paused while the story is under option and
+    the company can withdraw it (no "reopens if the option lapses").
+
+**Phone, Spanish**
+13. The Content lists page, the offer form (Exclusive and Window stacked), and the writer's Sícala on
+    the phone.

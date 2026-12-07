@@ -21,8 +21,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   prefill, the admin page, the lists store, V1–V3) · Migrations: two, structure only · Flags: none
 - PROD-DATA RISK: none (one new platform table; `stories_format_check` dropped; no row written)
 - Deploy obligation: deploy-log PENDING (P4 run 3)
-- Landed: (board, CI, main, deploy: below when done)
-- Commits: `048567a`, `f35e38f`, `5af6d1a`, `982ee28`, `f10cec3` · break-reverts BR1–BR8
+- Landed: board 19 of 19 at `6e92a93`; CI, `main` and the deploy: in the review
+- Commits: `048567a`, `f35e38f`, `5af6d1a`, `982ee28`, `f10cec3`, `3a00c08`, `969da43`, `6e92a93` ·
+  break-reverts BR1–BR8
 - Review: docs/reviews/P4-run3-review.md
 
 ### P4 run 2 — Access and deals, with the run 1 walk fixes — Landed
