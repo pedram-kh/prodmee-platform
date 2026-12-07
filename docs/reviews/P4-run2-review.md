@@ -1,6 +1,6 @@
 # P4 run 2 — Access and deals, with the run 1 walk fixes (review)
 
-Status: **Deployed to staging; to be walked** · Branch `chunk/p4-run2` · Plan `P4-plan.md` (Mode A; Clearance 2026-12-06:
+Status: **Closed**: deployed to staging and walked (Pedram, 2026-12-07: steps 1–17 done, fine; findings V1–V4, fixed in run 3) · Branch `chunk/p4-run2` · Plan `P4-plan.md` (Mode A; Clearance 2026-12-06:
 P1–P14 = A, conditions Q1–Q6) · Pedram's "P4 RUN 2 — BUILD NOW" (2026-12-06) is the go for the deploy.
 
 PROD-DATA RISK: none, as cleared. Four new company-owned tables (`story_access_requests`,
@@ -195,6 +195,26 @@ smoke test ran the five migrations). Full logs in `.gate-board/2026-12-06T23-35-
   (`0b845d8..09c25fa`); the main checkout `git fetch origin main:main`: `0 0`.
 - Deployed: https://github.com/pedram-kh/prodmee-platform/actions/runs/47725317135, revision 14, the
   five migrations (57.50, 21.14, 48.43, 27.39, 9.57 ms), 12 of 12 smoke checks. Never the seed.
+
+## The walk: done (Pedram, 2026-12-07)
+
+Steps 1–17 on staging, all fine. Run 3 is cleared to land once these findings are in (built on
+`chunk/p4-run3` with run 3, one board, one deploy):
+
+- **V1** Acceptance is green: "Grant" (an access request) and the writer's "Accept" (an offer) use the
+  Success button; Decline, Revoke and Withdraw keep their variants. DESIGN-SYSTEM §6: Success becomes
+  "acceptance actions" (yes votes, Intake complete, Send to committee, Grant access, Accept offer);
+  still at most one filled primary per page.
+- **V2** The offer form: "Exclusive" and "Window (months)" on one line on desktop, labels and controls
+  aligned, the hint below not pushing either; stacked on a phone. The Counter and Revise forms checked
+  for the same fault.
+- **V3** A paused offer's note must not promise what does not exist: "It reopens if the option lapses"
+  is replaced with wording true today (EN and ES). TD-111 keeps the automatic lapse.
+- **V4** Content lists managed by the platform admin: a new Admin section "Content lists" for the
+  formats and genres writers choose from (add, rename EN/ES, reorder, hide; nothing deleted); Discover's
+  filters show the visible ones plus any in use; a company's own lists (C7) unchanged; a deal project
+  takes a Slate built-in code, else leaves the field empty and writes the story's value into the
+  project's notes; S10's tables do not grow.
 
 ## The walk list (about 50 minutes; staging https://dzcir7kfa8py8.cloudfront.net)
 

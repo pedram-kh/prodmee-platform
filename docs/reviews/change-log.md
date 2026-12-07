@@ -19,7 +19,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - PROD-DATA RISK: none (four new company-owned tables, nullable `projects.story_id`; no row written)
 - Deploy obligation: deploy-log PENDING (P4 run 2)
 - Landed: board 19 of 19 at `856dcd0`; CI green at `09c25fa`; `main` through the guard; deployed (run
-  47725317135, revision 14, 12 of 12). Walk owed (Pedram).
+  47725317135, revision 14, 12 of 12).
+- Walked (Pedram, 2026-12-07): steps 1–17 done, fine; findings V1–V4 built in run 3. **Closed.**
 - Commits: `2097d10`, `62331dd`, `1aacd5f`, `856dcd0`, `09c25fa` · break-reverts BR1–BR8
 - Review: docs/reviews/P4-run2-review.md
 
