@@ -1,6 +1,6 @@
 # 03 — Data Model
 
-Status: Draft v2.6 · 2026-12-06 (P4 run 1: `writer_profiles`, `stories`, `story_documents` and the `user_files` documents columns as built, §9) · v2.5 · 2026-12-06 (CH-010 tasks and the calendar as built, added late; CH-011 X3 `task_assignees`) · v2.4 · 2026-11-30 (CH-008: groups, group_members, project_groups as built; CH-009: projects.production_type) · v2.3 · 2026-11-27 (P3: the greenlight as built, §8) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards, chat files, document text as built) · v2.1 · 2026-11-19 (P2-05: a project's depth as built) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
+Status: Draft v2.7 · 2026-12-07 (P4 run 2: `story_access_requests`, `story_interest`, `offers`, `offer_messages` and `projects.story_id` as built, §9) · v2.6 · 2026-12-06 (P4 run 1: `writer_profiles`, `stories`, `story_documents` and the `user_files` documents columns as built, §9) · v2.5 · 2026-12-06 (CH-010 tasks and the calendar as built, added late; CH-011 X3 `task_assignees`) · v2.4 · 2026-11-30 (CH-008: groups, group_members, project_groups as built; CH-009: projects.production_type) · v2.3 · 2026-11-27 (P3: the greenlight as built, §8) · v2.2 · 2026-11-20 (P2-06: Sícala's stored cards, chat files, document text as built) · v2.1 · 2026-11-19 (P2-05: a project's depth as built) · v2.0 2026-11-18 (P2-04: buyers, pitches, share links, showcases as built) · v1.9 2026-11-17 (P2-03 walk, R1: what AI reads) · v1.8 2026-11-16 (P2-03: project documents and the cover) · v1.7 2026-11-16 (P2-02 half 2: the co-production tables as built) · v1.6 2026-11-15 (P2-02 half 1: `project_members` as built) · v1.5 2026-11-15 (P2-01: the Slate's first tables as built) · v1.4 2026-11-14 (P1-07) · Owner: Claude (CTO / architect) · Decision-maker: Pedram
 
 The complete schema for the final platform (vJul23), grouped by domain. Phases build only their own
 tables, but every table is designed here first so later phases never force a breaking change.
@@ -206,7 +206,8 @@ Files on projects use `files` with collections: `cover`, `script`, `bible`, `bud
     `internal`, `external`, `content` (the API accepts the first two);
   - `language`, `episodes`, `territory` free text (≤ 120); `logline` ≤ 600, `tagline` ≤ 300; the
     long fields text (≤ 10,000 by validation); `created_by?`; `deleted_at` = archived (P5 = A);
-  - not built: `cover_file_id` (P2-03), `story_id` (phase 4); unique (`company_id`, `id`) for the
+  - not built: `cover_file_id` (P2-03); `story_id` built in P4 run 2 (nullable, → stories, restrict,
+    indexed); unique (`company_id`, `id`) for the
     child keys.
 - `company_project_formats`, `company_project_genres` (C): `name` (≤ 60, unique per company in any
   case), `hidden_at?`, `created_by?` (C7).
@@ -428,11 +429,45 @@ a seat and an approver to the person's membership by (`company_id`, `user_id`) �
   `story_document`; `declared_type` and `mime_type` widen to 100; **added** `original_name` varchar(200)?
   and `checksum` char(64)?. A writer's story documents count against 2 GB per writer
   (`prodmee.files.user_quota_bytes`).
-- `story_co_writers` is not built (tech debt). The C tables and `projects.story_id` are run 2.
+- `story_co_writers` is not built (tech debt, TD-106).
 
-Accepting an offer runs in one database transaction: the offer becomes `accepted`, the story becomes
-`optioned`, other open exclusive offers become `frozen`, and a project is created in the producer's
-company with `origin = content` and `story_id` set.
+As built in P4 run 2 (scope C; composite keys with `company_id`, `BelongsToCompany`; the writer reads
+them only through tenancy X1 and X2, and writes them only inside setter S10):
+
+- **`story_access_requests`**: `id`, `company_id`, `story_id` → stories (restrict), `requested_by`? →
+  users (set null), `status` (`pending`, `granted`, `declined`, `revoked`; check), `acknowledged_at`
+  (required: the confidentiality note), `decided_at`?, timestamps. Partial unique (`company_id`,
+  `story_id`) where status in (`pending`, `granted`); indexes (`company_id`, `story_id`), (`story_id`,
+  `status`). **One table for
+  requests and grants**, for the whole story: `story_access_grants` and `document_id` are not built.
+- **`story_interest`**: `id`, `company_id`, `story_id` (restrict), `user_id`? → users (set null),
+  `created_at`; unique (`company_id`, `story_id`), index (`story_id`): the count is companies. Written by a request or an
+  offer.
+- **`offers`**: `id`, `company_id`, `story_id` (restrict), `created_by`? → users (set null),
+  `deal_type` (six; check), `exclusive`, `term_months` (1–36; check), `terms` jsonb (the current terms:
+  1–10 of {label ≤ 60, value ≤ 120}), `status` (`awaiting_writer`, `awaiting_producer`, `accepted`,
+  `declined`, `withdrawn`, `frozen`; check; no `draft`), **added** `frozen_from`? (the state to return
+  to: one of the two awaiting states), `frozen_reason`? (`optioned`, `unpublished`, `withdrawn`),
+  `frozen_by_offer_id`? (the exclusive deal that paused it); check: `frozen_from` and `frozen_reason`
+  set exactly when `frozen`; `accepted_at`? (check: set when `accepted`), `project_id`? → projects
+  (`company_id`, `id`); timestamps. Partial unique `offers_live` (`company_id`, `story_id`) where status
+  in the two awaiting states or `accepted`; indexes (`company_id`, `status`, `updated_at`), (`story_id`,
+  `status`).
+- **`offer_messages`**: `id`, `company_id`, `offer_id` → offers (`company_id`, `id`, cascade), `side`
+  (`producer`, `writer`, **`prodmee`**), `author_id`? → users (set null; null for Prodmee's notes),
+  `kind` (`offer`, `counter`, `revised`, `accept`, `decline`, `withdraw`, `freeze`, **`resume`**; no
+  `message`, phase 5), `reason`? (the pause's reason), `terms` jsonb?, `note`? (≤ 2000; check),
+  `created_at`. Index (`company_id`, `offer_id`, `created_at`).
+
+Accepting an offer runs in one transaction: the story row is locked first (every deal write takes the
+story, then the offer), the offer re-read and checked; then, in the offer's company only (S10): the
+offer becomes `accepted`, one project is created (`development`, `origin = content`, `proprietary`,
+`story_id` set) with its one person, and `offers.project_id` is set. An **exclusive** accept makes the
+story `optioned` and pauses every other open offer on it (`frozen`, reason `optioned`), each in its own
+company. Prodmee's unpublish and the writer's withdraw pause the open offers too (reasons
+`unpublished`, `withdrawn`); the republish and the new publish return them to `frozen_from`. A story's
+status follows its offers: `negotiating` while any is open, else `available`, until an exclusive
+accept.
 
 ## 10. Social (phase 5)
 

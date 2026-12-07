@@ -732,6 +732,40 @@ Nothing of the Slate door moves; the Content door is new.
   when the fixed code is on.
 - Phone: every Content screen at phone width; dialogs full screen; the grid one column.
 
+### Content: access and deals (P4 run 2)
+
+Nothing existing moves except W1–W3 (section 12).
+
+- **Producer's Content page**: two tabs, Discover and My offers (`?tab=offers`); the "Content" menu
+  item carries a badge (offers waiting for the company). Discover's filters use the board's
+  `FilterBar` (Clear, "N shown") and live in the address (W1, W2).
+- **Producer's story page**: "Back to Content" (to Discover, the search and filters kept); a
+  material row is Public, Unlocked, Requested, or has **Request access** (a small dialog with the
+  confidentiality note to tick); the under-option note (`LockNote`); the footer's Make an offer
+  (owners and admins), View your offer or Open deal; a member sees a one-line hint instead; on your
+  own story, a one-line note.
+- **Make an offer** (`MakeOfferDialog`, full screen on phones): six deal-type cards (label and
+  description), Exclusive, Window (1–36 months), the terms rows (`TermsEditor`: label and value,
+  "+ Add term", at least one), the message, the banner "Signature and payment happen outside Prodmee."
+- **Deal room** (`/content/offers/:id`) and **offer room** (`/write/offers/:id`): a summary card
+  (`DealSummary`), the thread (`DealThread`: each message's side, author, time, terms as label and
+  value rows, note; Prodmee's pause and resume notes muted with their reason), the banners (exclusive,
+  paused with its reason, accepted with Open project), and the buttons of whoever's turn it is
+  (`AnswerForm` for a counter or a revision, prefilled from the other side's last terms). Back to My
+  offers / Back to Offers.
+- **Writer**: the Offers item (badge) between My content and My profile; the offers list
+  (`OfferList`: needs your reply first, highlighted); the story page's "Back to My content", Access
+  requests (`AccessRequests`: company, requester, when, the note ticked, status; Grant, Decline,
+  Revoke, each confirmed), "n companies interested", the story's offers. My content cards show the
+  interest count.
+- **Status pills** (`status.ts`): an offer as its company sees it (Awaiting writer, info; Counter
+  received, warning; Deal active, success; Withdrawn and Declined, neutral; Paused, warning) and as
+  the writer sees it (Needs your reply, warning; Awaiting producer, info; Accepted, success; the same
+  three closed ones); an access request (pending warning, granted success, declined and revoked
+  neutral); a material the company asked for, Requested (warning).
+- **Admin** (W3): the console's six sections are menu items under an "Admin" heading, for platform
+  admins (desktop sidebar and the phone's drawer); the console pages have no tab row.
+
 ## 12. Approved moves
 
 Moves of content that Pedram has approved. Anything not listed here stays where it is today.
@@ -760,6 +794,8 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-12-06 | CH-011 X5: Delivery's colour moves from the accent red to the violet tone; the legend and the events follow |
 | 2026-12-06 | CH-011 X4: a click anywhere in a Month day cell adds an event (the day number did before); the new event is timed (one hour) with All day a tick box |
 | 2026-12-06 | CH-011 X8: the pipeline page's header gains "Cancel greenlight" (owners and admins, nothing entered yet); "Start greenlight" asks first |
+| 2026-12-07 | P4 run 2 W3 (Pedram's run 1 walk): the admin console's tab row (Companies, Users, Usage, Flags, Activity, Stories) is removed; the six sections become items in the left menu under an "Admin" heading, shown to platform admins only (the phone's menu drawer the same). Each keeps its address; `/admin` still opens Companies; the second-factor step guards every section however it is reached. Nothing a section shows is removed or changed |
+| 2026-12-07 | P4 run 2 W1, W2 (Pedram's run 1 walk): the writer's and the producer's story pages gain a back button where the project page has "Back to board" ("Back to My content"; "Back to Content", to Discover with the search and filters kept); Discover gains Clear and "N shown" beside its filters, as the Slate board has. Nothing existing moved |
 | 2026-12-01 | CH-010 Part C (P8 = A): the Calendar page's header gains Subscribe; Settings → Company gains a Calendar card at its end. Nothing existing moved |
 | 2026-12-01 | CH-010 Part B (P7 = A): the menu gains Calendar after Tasks. Nothing existing moved |
 | 2026-12-01 | CH-010 (plan P7 = A): the menu gains Tasks, after Slate, with a count badge; the project page gains a Tasks tab at the end; Home gains "Due this week" under the greeting; My profile gains a Time zone card under the profile. Nothing existing moved |

@@ -3,6 +3,24 @@
 Older closes moved out of `RESUMPTION-TEMPLATE.md` Part 2 (PROCESS.md §9). Newest first. Not uploaded
 to the Project.
 
+### Close — 2026-12-06 (CH-011 walk fixes; the Staging phase closed; phase 4 next)
+- The Staging phase is **closed** (S1): Pedram walked staging, steps 1–47; the walks of Staging,
+  CH-007, CH-008, CH-009 and CH-010 are recorded done. Phase 4 (content marketplace) is next (S2);
+  ACTIVE-PHASE changes to it when its kickoff starts.
+- CH-011 (X1–X10): board 19 of 19 at `a50e683`; CI green at `364d3cc` (run 47608407672); `main` =
+  `364d3cc` through the guard; **deployed** (run 47610545108, revision 12, 12 of 12 smoke checks);
+  `tasks:copy-assignees` on staging 2, 2, 0. Break-reverts BR1–BR11.
+- Open threads: Claude's review of CH-011; the phase 4 kickoff (inventory and plan, no code);
+  TD-103 (drop `tasks.assignee_id`), TD-104 (the members' projects subquery); R7's deferred TD-084,
+  TD-085, TD-086 and TD-100, TD-101, TD-102 before production; TD-086 awaits Pedram's confirmation
+  click, then a test alarm.
+- Owed deploy steps: none.
+- Traps learned:
+  - **A break-revert that passes is a finding about the test**: two reds of different values passed a
+    "distinct tones" check (BR8); compare what the eye sees (hue), not the token's value.
+  - **The phone's header tools are 32px, not the 40px control height**: "as tall as Edit" means
+    measuring Edit on each device (the e2e does).
+
 ### Previous close — 2026-11-30, late (CH-007 deployed with ruling B; CH-008 groups and CH-009 built)
 - `main` = `origin/main` = `4b97d59` (CH-007 with ruling B), **deployed to staging** (run 46477718884,
   revision 6, all 12 smoke checks, the signed-in one included). The first CH-007 deploy (run

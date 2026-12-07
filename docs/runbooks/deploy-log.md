@@ -25,6 +25,23 @@ Fields nobody checked are written `not read`.
 
 ---
 
+### staging — 2026-12-07 — PENDING (P4 run 2: access and deals, with W1–W3)
+1. Status: PENDING
+2. Range: `0b845d8` (running: the code of `493cefb`) → the run 2 commit on `main`
+3. Changes carried: P4 run 2 (access requests, interest, offers and the thread, the accept, paused
+   offers, notifications; W1–W3); run 1's walk and CH-011's look list recorded (docs)
+4. Migrations (structure only): `2026_12_08_100001_create_story_access_requests_table`,
+   `2026_12_08_100002_create_story_interest_table`, `2026_12_08_100003_create_offers_table`,
+   `2026_12_08_100004_create_offer_messages_table`, `2026_12_08_100005_add_story_id_to_projects`
+5. Pre-deploy reads: not read
+6. Snapshot: not read
+7. Infra: none expected
+8. Commands: none
+9. Post-deploy verification: not read
+10. Flags changed: none
+11. Operator: Claude Code (Pedram's go: "P4 RUN 2 — BUILD NOW", 2026-12-06)
+12. Anything unexpected: not read
+
 ### staging — 2026-12-06 — DEPLOYED (P4 run 1: the writer's side and discovery)
 1. Status: DEPLOYED
 2. Range: `364d3cc` (running) → `493cefb` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/47636571253

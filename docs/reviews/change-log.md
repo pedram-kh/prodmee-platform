@@ -4,6 +4,23 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P4 run 2 — Access and deals, with the run 1 walk fixes — Built
+- Why: phase 4, run 2 as cleared (P1–P14 = A; Q1–Q6); Pedram's "P4 RUN 2 — BUILD NOW" (2026-12-06)
+  with the run 1 walk findings W1–W3.
+- What: access requests and grants (per company, for the whole story; the confidentiality note;
+  grant, decline, revoke), interest, offers (six deal types, exclusive, window, terms), the thread both
+  ways, the accept (one project in the offer's company, setter S10), paused offers (exclusive accept,
+  Prodmee's unpublish, the writer's withdraw; resumed on republish), ten notification types, activity,
+  the badges; screens for the producer and the writer. W1 back buttons; W2 Discover's Clear and "N
+  shown"; W3 the admin sections in the left menu.
+- Touched: Content (tables, actions, services, routes), Support/Tenancy (S10), Slate (a project from
+  a deal), Tenancy (first active owner), Platform (activity, notifications), web (Content door, Slate
+  Content page, deal rooms, admin menu) · Migrations: five, structure only · Flags: none
+- PROD-DATA RISK: none (four new company-owned tables, nullable `projects.story_id`; no row written)
+- Deploy obligation: deploy-log PENDING (P4 run 2)
+- Commits: `2097d10`, `62331dd`, `1aacd5f`, `856dcd0` · break-reverts BR1–BR8
+- Review: docs/reviews/P4-run2-review.md
+
 ### P4 run 1 — The writer's side and discovery — Landed
 - Why: phase 4 (content marketplace), cleared 2026-12-06 (P1–P14 = A; P1 changed; Q1–Q6).
 - What: writer self sign-up behind `signup.open` (on on staging only); Become a writer and

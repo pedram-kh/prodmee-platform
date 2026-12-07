@@ -18,6 +18,25 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
+### Close — 2026-12-07 (P4 run 2 built; board, CI and deploy below; run 3 next)
+- Run 2 (access and deals, with the run 1 walk fixes W1–W3) on `chunk/p4-run2`: part A `62331dd`,
+  tests `1aacd5f`, screens `856dcd0`. tenancy.md v3.4 (`2097d10`: S10's uses, S6, X1, X2, new X14).
+  Break-reverts BR1–BR8 (BR2 and BR3 caught at the second attempt, explained). Review
+  `P4-run2-review.md`. Board, CI, `main` and the deploy: see the review's last sections.
+- Open threads: Pedram's walk of run 2 (its list in the review); run 3 (Sícala in both doors) builds
+  on its own branch and does not land until that walk is done; Claude's review of run 2; TD-111 (the
+  exclusive deal's lapse), TD-105…TD-110; R7's TD-084, 085, 086, 100, 101, 102 before production.
+- Owed deploy steps: none beyond the run 2 deploy itself (deploy log).
+- Traps learned:
+  - **`null ?? x` runs `x`**: a break-revert that wraps a call this way breaks nothing; replace the
+    call (BR3's first attempt).
+  - **A guard behind a guard hides a break**: a paused offer's own check was masked by the story's
+    status check; find the state where only one guard stands (a paused offer on a republished story).
+  - **Arch tests that grep table names** (activity, project members) flag a guard that only lists
+    them; add it to the allow-list with its reason rather than hiding the names.
+  - **Scramble and nulls**: `$x === null ? null : $built` typed the thread non-null; `$x !== null ?
+    $built : null` typed it nullable. Thread fields read from a model's columns need a typed view.
+
 ### Close — 2026-12-06 (P4 run 1 on staging; its walk owed; run 2 building)
 - Phase 4 cleared (P1–P14 = A; P1 changed: sign-up on on staging; Q1–Q6). Run 1 (the writer's side
   and discovery): board 19 of 19 at `99dbb6e`; CI green at `493cefb` (run 47636571253); `main` =
@@ -38,22 +57,3 @@ to `resumption-history.md`._
   - **Scramble types a resource field from the code, not the docblock**: a value from `app(X)->m()` is
     untyped (use a static method or a typed local), and two resources with the same short name in
     different domains get one renamed in the spec (name them apart).
-
-### Close — 2026-12-06 (CH-011 walk fixes; the Staging phase closed; phase 4 next)
-- The Staging phase is **closed** (S1): Pedram walked staging, steps 1–47; the walks of Staging,
-  CH-007, CH-008, CH-009 and CH-010 are recorded done. Phase 4 (content marketplace) is next (S2);
-  ACTIVE-PHASE changes to it when its kickoff starts.
-- CH-011 (X1–X10): board 19 of 19 at `a50e683`; CI green at `364d3cc` (run 47608407672); `main` =
-  `364d3cc` through the guard; **deployed** (run 47610545108, revision 12, 12 of 12 smoke checks);
-  `tasks:copy-assignees` on staging 2, 2, 0. Break-reverts BR1–BR11.
-- Open threads: Claude's review of CH-011; the phase 4 kickoff (inventory and plan, no code);
-  TD-103 (drop `tasks.assignee_id`), TD-104 (the members' projects subquery); R7's deferred TD-084,
-  TD-085, TD-086 and TD-100, TD-101, TD-102 before production; TD-086 awaits Pedram's confirmation
-  click, then a test alarm.
-- Owed deploy steps: none.
-- Traps learned:
-  - **A break-revert that passes is a finding about the test**: two reds of different values passed a
-    "distinct tones" check (BR8); compare what the eye sees (hue), not the token's value.
-  - **The phone's header tools are 32px, not the 40px control height**: "as tall as Edit" means
-    measuring Edit on each device (the e2e does).
-
