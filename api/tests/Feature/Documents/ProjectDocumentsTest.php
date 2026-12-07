@@ -193,7 +193,8 @@ test('D7, P16: a partner with edit uploads (the owner\'s row, its company record
 
     // Both logs (walk G2): the owner's with the partner company, the partner's own.
     expect(inCompany($s['acme'], fn () => CompanyActivity::query()->where('event', 'project.document_removed')->value('properties')))->toEqual(['collection' => 'bible', 'as_company_id' => $beta->id])
-        ->and(inCompany($beta, fn () => CompanyActivity::query()->pluck('event')->all()))->toBe(['project.document_added', 'project.document_removed']);
+        // Ordered (P4 run 3 board: an unordered read of two rows can come back in either order).
+        ->and(inCompany($beta, fn () => CompanyActivity::query()->orderBy('created_at')->orderBy('id')->pluck('event')->all()))->toBe(['project.document_added', 'project.document_removed']);
 
     // Read-only: reads, cannot upload.
     inCompany($s['acme'], fn () => DB::table('project_companies')->update(['access' => 'read']));

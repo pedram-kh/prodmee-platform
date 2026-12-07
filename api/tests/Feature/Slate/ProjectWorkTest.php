@@ -164,8 +164,10 @@ test('a link without a scheme gets https; label optional; removal keeps the row'
 
     deleteJson("/api/v1/projects/{$project->id}/links/$id", [], $headers)->assertOk()->assertJsonCount(1, 'data.links');
 
+    // Ordered as the file's other activity checks are (P4 run 3 board: without an ORDER BY, Postgres
+    // returned these rows in another order once; the assertion itself is unchanged).
     expect(DB::table('project_links')->count())->toBe(2)
-        ->and(inCompany($company, fn () => CompanyActivity::query()->pluck('event')->all()))->toBe(['project.link_added', 'project.link_added', 'project.link_removed']);
+        ->and(inCompany($company, fn () => CompanyActivity::query()->orderBy('created_at')->orderBy('id')->pluck('event')->all()))->toBe(['project.link_added', 'project.link_added', 'project.link_removed']);
 });
 
 test('javascript:, data:, ftp: and addresses without a host are refused', function (string $url) {

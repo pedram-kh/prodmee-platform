@@ -19,6 +19,7 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1MeProfileShow: vi.fn(),
   v1MeNotificationsUnread: vi.fn(),
   v1MeSicalaStatus: vi.fn(),
+  v1MeContentSicalaStatus: vi.fn(), // P4 run 3: the writer's own Sícala on the Content door
   v1CompanySicalaStatus: vi.fn(),
   v1MeUpdate: vi.fn(),
   v1AuthLogout: vi.fn(),
@@ -111,6 +112,7 @@ beforeEach(() => {
   vi.mocked(api.v1MeProfileShow).mockResolvedValue(reply(200, { data: { photo: null } }))
   vi.mocked(api.v1MeNotificationsUnread).mockResolvedValue(reply(200, { data: { unread: 0 } }))
   vi.mocked(api.v1MeSicalaStatus).mockResolvedValue(reply(200, { data: { enabled: false } }))
+  vi.mocked(api.v1MeContentSicalaStatus).mockResolvedValue(reply(200, { data: { enabled: false } }))
   vi.mocked(api.v1CompanySicalaStatus).mockResolvedValue(reply(200, { data: { enabled: false } }))
   vi.mocked(api.v1TasksCounts).mockResolvedValue(reply(200, { data: { open: 0 } }))
   vi.stubGlobal('matchMedia', (query: string) => ({

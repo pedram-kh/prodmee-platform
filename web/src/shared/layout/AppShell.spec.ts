@@ -22,6 +22,10 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1MeSicalaStatus: vi
     .fn()
     .mockResolvedValue({ status: 200, data: { data: { enabled: false } }, headers: new Headers() }),
+  // P4 run 3: the writer's own Sícala on the Content door.
+  v1MeContentSicalaStatus: vi
+    .fn()
+    .mockResolvedValue({ status: 200, data: { data: { enabled: false } }, headers: new Headers() }),
   v1CompanySicalaStatus: vi
     .fn()
     .mockResolvedValue({ status: 200, data: { data: { enabled: false } }, headers: new Headers() }),
