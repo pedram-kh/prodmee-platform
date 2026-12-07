@@ -25,22 +25,27 @@ Fields nobody checked are written `not read`.
 
 ---
 
-### staging — 2026-12-07 — PENDING (P4 run 2: access and deals, with W1–W3)
-1. Status: PENDING
-2. Range: `0b845d8` (running: the code of `493cefb`) → the run 2 commit on `main`
+### staging — 2026-12-07 — DEPLOYED (P4 run 2: access and deals, with W1–W3)
+1. Status: DEPLOYED
+2. Range: `0b845d8` (running: the code of `493cefb`) → `09c25fa` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/47721605693
 3. Changes carried: P4 run 2 (access requests, interest, offers and the thread, the accept, paused
    offers, notifications; W1–W3); run 1's walk and CH-011's look list recorded (docs)
-4. Migrations (structure only): `2026_12_08_100001_create_story_access_requests_table`,
-   `2026_12_08_100002_create_story_interest_table`, `2026_12_08_100003_create_offers_table`,
-   `2026_12_08_100004_create_offer_messages_table`, `2026_12_08_100005_add_story_id_to_projects`
-5. Pre-deploy reads: not read
-6. Snapshot: not read
-7. Infra: none expected
-8. Commands: none
-9. Post-deploy verification: not read
+4. Migrations (structure only; DONE): `2026_12_08_100001_create_story_access_requests_table` (57.50 ms),
+   `2026_12_08_100002_create_story_interest_table` (21.14 ms), `2026_12_08_100003_create_offers_table`
+   (48.43 ms), `2026_12_08_100004_create_offer_messages_table` (27.39 ms),
+   `2026_12_08_100005_add_story_id_to_projects` (9.57 ms). Pedram's data on staging untouched
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` available, automated backups 7
+   days, latest restorable 2026-12-07 00:49:20 UTC
+6. Snapshot: RDS automated backups (above)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/47725317135: image
+   built and pushed; task definitions revision 14; api, worker and scheduler moved; web uploaded
+8. Commands: none (never the seed)
+9. Post-deploy verification: 12 of 12 smoke checks PASS (live, health ok, staging marker, CSP header
+   and meta, HSTS, X-Robots-Tag web and API, robots.txt, `files:check-worker`, `scheduler:heartbeat`,
+   `staging:smoke-auth`)
 10. Flags changed: none
 11. Operator: Claude Code (Pedram's go: "P4 RUN 2 — BUILD NOW", 2026-12-06)
-12. Anything unexpected: not read
+12. Anything unexpected: none observed in the run's log (checked: every step succeeded, no FAIL line)
 
 ### staging — 2026-12-06 — DEPLOYED (P4 run 1: the writer's side and discovery)
 1. Status: DEPLOYED

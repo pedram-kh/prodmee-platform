@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### P4 run 2 — Access and deals, with the run 1 walk fixes — Built
+### P4 run 2 — Access and deals, with the run 1 walk fixes — Landed
 - Why: phase 4, run 2 as cleared (P1–P14 = A; Q1–Q6); Pedram's "P4 RUN 2 — BUILD NOW" (2026-12-06)
   with the run 1 walk findings W1–W3.
 - What: access requests and grants (per company, for the whole story; the confidentiality note;
@@ -18,7 +18,9 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   Content page, deal rooms, admin menu) · Migrations: five, structure only · Flags: none
 - PROD-DATA RISK: none (four new company-owned tables, nullable `projects.story_id`; no row written)
 - Deploy obligation: deploy-log PENDING (P4 run 2)
-- Commits: `2097d10`, `62331dd`, `1aacd5f`, `856dcd0` · break-reverts BR1–BR8
+- Landed: board 19 of 19 at `856dcd0`; CI green at `09c25fa`; `main` through the guard; deployed (run
+  47725317135, revision 14, 12 of 12). Walk owed (Pedram).
+- Commits: `2097d10`, `62331dd`, `1aacd5f`, `856dcd0`, `09c25fa` · break-reverts BR1–BR8
 - Review: docs/reviews/P4-run2-review.md
 
 ### P4 run 1 — The writer's side and discovery — Landed

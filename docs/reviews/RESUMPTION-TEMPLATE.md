@@ -18,15 +18,16 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-12-07 (P4 run 2 built; board, CI and deploy below; run 3 next)
+### Close — 2026-12-07 (P4 run 2 on staging; its walk owed; run 3 building)
 - Run 2 (access and deals, with the run 1 walk fixes W1–W3) on `chunk/p4-run2`: part A `62331dd`,
   tests `1aacd5f`, screens `856dcd0`. tenancy.md v3.4 (`2097d10`: S10's uses, S6, X1, X2, new X14).
   Break-reverts BR1–BR8 (BR2 and BR3 caught at the second attempt, explained). Review
-  `P4-run2-review.md`. Board, CI, `main` and the deploy: see the review's last sections.
+  `P4-run2-review.md`. Board 19 of 19 at `856dcd0`; CI green at `09c25fa` (run 47721605693); `main` = `09c25fa`
+  through the guard; **deployed** (run 47725317135, revision 14, 12 of 12).
 - Open threads: Pedram's walk of run 2 (its list in the review); run 3 (Sícala in both doors) builds
   on its own branch and does not land until that walk is done; Claude's review of run 2; TD-111 (the
   exclusive deal's lapse), TD-105…TD-110; R7's TD-084, 085, 086, 100, 101, 102 before production.
-- Owed deploy steps: none beyond the run 2 deploy itself (deploy log).
+- Owed deploy steps: none.
 - Traps learned:
   - **`null ?? x` runs `x`**: a break-revert that wraps a call this way breaks nothing; replace the
     call (BR3's first attempt).

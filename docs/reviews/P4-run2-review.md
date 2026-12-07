@@ -1,6 +1,6 @@
 # P4 run 2 — Access and deals, with the run 1 walk fixes (review)
 
-Status: **Built; to be walked** · Branch `chunk/p4-run2` · Plan `P4-plan.md` (Mode A; Clearance 2026-12-06:
+Status: **Deployed to staging; to be walked** · Branch `chunk/p4-run2` · Plan `P4-plan.md` (Mode A; Clearance 2026-12-06:
 P1–P14 = A, conditions Q1–Q6) · Pedram's "P4 RUN 2 — BUILD NOW" (2026-12-06) is the go for the deploy.
 
 PROD-DATA RISK: none, as cleared. Four new company-owned tables (`story_access_requests`,
@@ -187,6 +187,14 @@ smoke test ran the five migrations). Full logs in `.gate-board/2026-12-06T23-35-
 (W3; the console is driven on desktop).
 
 ## CI, main, deploy
+
+- CI green at `09c25fa`: https://github.com/pedram-kh/prodmee-platform/actions/runs/47721605693 (api,
+  web, contract, image, e2e, terraform).
+- `main` through the guard: `scripts/fast-forward-main.sh 09c25faa8381196709f241d51d605d898097d74d` →
+  "CI run 47721605693 at 09c25faa8381196709f241d51d605d898097d74d: success. Fast-forwarding main."
+  (`0b845d8..09c25fa`); the main checkout `git fetch origin main:main`: `0 0`.
+- Deployed: https://github.com/pedram-kh/prodmee-platform/actions/runs/47725317135, revision 14, the
+  five migrations (57.50, 21.14, 48.43, 27.39, 9.57 ms), 12 of 12 smoke checks. Never the seed.
 
 ## The walk list (about 50 minutes; staging https://dzcir7kfa8py8.cloudfront.net)
 
