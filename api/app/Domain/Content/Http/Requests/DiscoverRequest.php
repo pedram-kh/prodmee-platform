@@ -4,6 +4,7 @@ namespace App\Domain\Content\Http\Requests;
 
 use App\Domain\Content\Enums\ProductionStage;
 use App\Domain\Content\Enums\StoryStatus;
+use App\Domain\Content\Services\ContentLists;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -13,10 +14,10 @@ final class DiscoverRequest extends FormRequest
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {
-        /** @var list<string> $formats */
-        $formats = config('prodmee.slate.formats');
-        /** @var list<string> $genres */
-        $genres = config('prodmee.slate.genres');
+        // P4 run 3 (V4): any known option, hidden ones included (a story may still carry one).
+        $lists = app(ContentLists::class);
+        $formats = $lists->codes('format');
+        $genres = $lists->codes('genre');
         /** @var list<string> $languages */
         $languages = config('prodmee.locales.languages');
 

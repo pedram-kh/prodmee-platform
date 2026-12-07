@@ -197,6 +197,14 @@ enum ActivityEvent: string
     case OfferFrozen = 'content.offer_frozen';
     case OfferResumed = 'content.offer_resumed';
 
+    // P4 run 3 (V4): a platform admin's changes to the formats and genres writers choose from, on
+    // the platform log (subject: the option's row; the reorder has none). Never a name: ids and the kind.
+    case ContentListOptionAdded = 'content_list.option_added';
+    case ContentListOptionRenamed = 'content_list.option_renamed';
+    case ContentListOptionHidden = 'content_list.option_hidden';
+    case ContentListOptionShown = 'content_list.option_shown';
+    case ContentListReordered = 'content_list.reordered';
+
     private const ROLES = 'enum:owner,admin,member,external';
 
     /** The greenlight's voting stages (P3). */
@@ -205,7 +213,7 @@ enum ActivityEvent: string
     /** A project document's collection (P2-03; P2-05 the depth collections). */
     private const DOCUMENT_COLLECTIONS = 'enum:pitch_deck,scripts,bible,budget,general,prepro_breakdown,prepro_schedule,prepro_permits,prepro_contracts,dailies,shooting_plans,post,delivery,greenlight';
 
-    private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project,create_project,update_project,move_project_stage,set_checklist_item,add_project_comment,add_project_link,add_project_people,remove_project_person,place_file,set_project_cover,add_buyer,create_pitch,update_pitch_status,add_budget_line,add_talent_candidate,set_talent_status,add_distribution_contact,open_page,get_greenlight,list_greenlights,start_greenlight,set_greenlight_intake,set_greenlight_manager,name_greenlight_approver,submit_greenlight,cast_greenlight_vote,close_greenlight_vote,score_greenlight_quadrant,set_greenlight_checklist_item,send_greenlight_to_committee,mark_greenlight_needs_development,reopen_greenlight,reconsider_greenlight,add_greenlight_note,search_tasks,create_task,complete_task,delete_task,list_events,create_event';
+    private const TOOLS = 'enum:get_my_profile,list_team_members,update_my_profile,invite_member,search_projects,get_project,create_project,update_project,move_project_stage,set_checklist_item,add_project_comment,add_project_link,add_project_people,remove_project_person,place_file,set_project_cover,add_buyer,create_pitch,update_pitch_status,add_budget_line,add_talent_candidate,set_talent_status,add_distribution_contact,open_page,get_greenlight,list_greenlights,start_greenlight,set_greenlight_intake,set_greenlight_manager,name_greenlight_approver,submit_greenlight,cast_greenlight_vote,close_greenlight_vote,score_greenlight_quadrant,set_greenlight_checklist_item,send_greenlight_to_committee,mark_greenlight_needs_development,reopen_greenlight,reconsider_greenlight,add_greenlight_note,search_tasks,create_task,complete_task,delete_task,list_events,create_event,content_my_stories,content_my_offers,content_propose_story_edit,content_propose_visibility,content_open,content_search_stories,content_open_story,content_request_access,content_make_offer';
 
     /** The fields of a project a person edits, by their activity names (P2-01). */
     private const PROJECT_FIELDS = 'list:title,format,genre,origin,budget_tier,language,episodes,territory,logline,tagline,concept,why_now,references,participants,packaging,notes,production_type';
@@ -221,6 +229,8 @@ enum ActivityEvent: string
             self::StoryPublished, self::StoryWithdrawn, self::StoryDocumentAdded, self::StoryDocumentChanged,
             self::StoryDocumentRemoved => ['account'],
             self::StoryUnpublished, self::StoryRepublished => ['account', 'platform'],
+            self::ContentListOptionAdded, self::ContentListOptionRenamed, self::ContentListOptionHidden,
+            self::ContentListOptionShown, self::ContentListReordered => ['platform'],
             self::AccessRequested, self::OfferMade, self::OfferRevised, self::OfferWithdrawn, self::OfferFrozen, self::OfferResumed => ['company'],
             self::AccessGranted, self::AccessDeclined, self::AccessRevoked, self::OfferCountered, self::OfferAccepted, self::OfferDeclined => ['company', 'account'],
             // Done by a platform admin, also recorded on the platform (P1-07, D4).
@@ -244,6 +254,8 @@ enum ActivityEvent: string
             self::SignedIn => ['token_id' => 'uuid', 'method' => 'enum:fixed_code'],
             // P4: `method` only for the staging fixed code (Clearance P1).
             self::SignedUp => ['token_id' => 'uuid', 'method' => 'enum:fixed_code'],
+            self::ContentListOptionAdded, self::ContentListOptionHidden, self::ContentListOptionShown, self::ContentListReordered => ['kind' => 'enum:format,genre'],
+            self::ContentListOptionRenamed => ['kind' => 'enum:format,genre', 'fields' => 'list:name_en,name_es'],
             self::WriterCreated => ['via' => 'enum:signup,profile,command'],
             self::WriterUpdated => ['fields' => 'list:pen_name,representation,status'],
             self::StoryCreated, self::StoryPublished, self::StoryWithdrawn, self::StoryUnpublished, self::StoryRepublished => ['story' => 'uuid'],

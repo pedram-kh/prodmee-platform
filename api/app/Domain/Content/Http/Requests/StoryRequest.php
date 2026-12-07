@@ -3,13 +3,18 @@
 namespace App\Domain\Content\Http\Requests;
 
 use App\Domain\Content\Enums\ProductionStage;
+use App\Domain\Content\Models\Story;
+use App\Domain\Content\Models\WriterProfile;
+use App\Domain\Content\Services\ContentLists;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
- * P4: a story's fields (P3 = A): format and genre from the Slate's fixed lists, the language an
- * ISO 639-1 code from the profile's list, the production stage one of seven. A new story needs a
- * title; publishing checks the rest (ManageStories).
+ * P4: a story's fields (P3 = A): format and genre from the content lists (P4 run 3, V4: the visible
+ * options, or the value the story already has, so a hidden option may stay where it is used), the
+ * language an ISO 639-1 code from the profile's list, the production stage one of seven. A new story
+ * needs a title; publishing checks the rest (ManageStories).
  */
 final class StoryRequest extends FormRequest
 {
@@ -35,10 +40,9 @@ final class StoryRequest extends FormRequest
     public function rules(): array
     {
         $creating = $this->isMethod('post');
-        /** @var list<string> $formats */
-        $formats = config('prodmee.slate.formats');
-        /** @var list<string> $genres */
-        $genres = config('prodmee.slate.genres');
+        $lists = app(ContentLists::class);
+        $formats = $lists->codes('format');
+        $genres = $lists->codes('genre');
         /** @var list<string> $languages */
         $languages = config('prodmee.locales.languages');
 
@@ -54,6 +58,36 @@ final class StoryRequest extends FormRequest
             'references' => ['sometimes', 'nullable', 'string', 'max:500'],
             'productionStage' => ['sometimes', 'string', Rule::enum(ProductionStage::class)],
         ];
+    }
+
+    /** @return list<\Closure(Validator): void> a hidden option only where the story already has it */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $lists = app(ContentLists::class);
+            $current = $this->currentStory();
+            foreach (['format' => 'format', 'genre' => 'genre'] as $key => $kind) {
+                $value = $this->input($key);
+                if (! is_string($value) || $validator->errors()->has($key) || in_array($value, $lists->visibleCodes($kind), true)) {
+                    continue;
+                }
+                if ($current === null || $current->{$kind} !== $value) {
+                    $validator->errors()->add($key, (string) __('content.lists.not_offered'));
+                }
+            }
+        }];
+    }
+
+    /** The writer's own story being changed (PATCH), or null when creating. */
+    private function currentStory(): ?Story
+    {
+        $id = $this->route('story');
+        $writer = $this->attributes->get('writer');
+        if (! is_string($id) || ! $writer instanceof WriterProfile) {
+            return null;
+        }
+
+        return Story::query()->where('writer_id', $writer->id)->whereKey($id)->first();
     }
 
     /** @return array<string, string|null> the fields sent, by request key */

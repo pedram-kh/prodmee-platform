@@ -12,6 +12,7 @@ use App\Domain\Content\Models\Offer;
 use App\Domain\Content\Models\OfferMessage;
 use App\Domain\Content\Models\Story;
 use App\Domain\Content\Models\WriterProfile;
+use App\Domain\Content\Services\ContentLists;
 use App\Domain\Content\Services\WriterOffers;
 use App\Domain\Platform\Services\Activity;
 use App\Domain\Platform\Services\ActivityEvent;
@@ -37,6 +38,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * (`frozen`, reason `optioned`), each inside its own company under S10. Not exclusive: the story's
  * status follows its open offers. Two accepts at once: the second waits on the story lock, then
  * finds the story optioned (409 story_not_available) or its offer no longer open (409).
+ *
+ * P4 run 3 (V4e, Pedram 2026-12-07): the project takes the story's format and genre only when each
+ * is one of the Slate's built-in codes. Otherwise (an option the platform admin added) the format is
+ * the Slate's `other` (a project needs one, `projects_one_format`), the genre is left empty, and the
+ * story's own names are written into the project's notes line after the deal note: nothing is lost,
+ * and S10 still writes only its one project row.
  */
 final class WriterDeals
 {
@@ -47,6 +54,7 @@ final class WriterDeals
         private readonly DealProjects $projects,
         private readonly Activity $activity,
         private readonly Notifications $notifications,
+        private readonly ContentLists $lists,
     ) {}
 
     /** @param  list<array{label: string, value: string}>  $terms */
@@ -73,11 +81,12 @@ final class WriterDeals
     public function accept(WriterProfile $writer, string $offerId, ?string $note): Offer
     {
         return $this->answer($writer, $offerId, function (Offer $o, Story $story) use ($writer, $note): void {
+            $codes = $this->projectCodes($story);
             $projectId = $this->projects->create([
-                'title' => $story->title, 'format' => $story->format, 'genre' => $story->genre, 'language' => $story->language,
+                'title' => $story->title, 'format' => $codes['format'], 'genre' => $codes['genre'], 'language' => $story->language,
                 'logline' => $story->logline, 'tagline' => $story->tagline, 'concept' => $story->concept,
                 'why_now' => $story->why_now, 'references_text' => $story->references_text,
-            ], $story->id, $o->created_by, $writer->user_id, self::projectNote($writer, $o->deal_type));
+            ], $story->id, $o->created_by, $writer->user_id, self::projectNote($writer, $o->deal_type).$codes['note']);
             $o->forceFill(['status' => OfferStatus::Accepted, 'accepted_at' => now(), 'project_id' => $projectId])->save();
             OfferMessage::query()->create(['offer_id' => $o->id, 'side' => 'writer', 'author_id' => $writer->user_id, 'kind' => 'accept', 'note' => $note]);
             $this->activity->company(ActivityEvent::OfferAccepted, $writer->user_id, 'offer', $o->id, ['story' => $story->id, 'offer' => $o->id, 'company' => $o->company_id, 'project' => $projectId]);
@@ -131,6 +140,28 @@ final class WriterDeals
             throw new RateLimited(RateLimiter::availableIn($key));
         }
         RateLimiter::hit($key, 3600);
+    }
+
+    /**
+     * V4e: the Slate's codes for the project, and what the notes line keeps of the story's own.
+     *
+     * @return array{format: string, genre: string|null, note: string}
+     */
+    private function projectCodes(Story $story): array
+    {
+        $note = '';
+        $format = $story->format;
+        if (! $this->lists->isSlateCode('format', $format)) {
+            $note .= ' · '.__('content.deal_project_format', ['name' => $this->lists->name('format', $format, app()->getLocale())]);
+            $format = 'other';
+        }
+        $genre = $story->genre;
+        if ($genre !== null && ! $this->lists->isSlateCode('genre', $genre)) {
+            $note .= ' · '.__('content.deal_project_genre', ['name' => $this->lists->name('genre', $genre, app()->getLocale())]);
+            $genre = null;
+        }
+
+        return ['format' => $format, 'genre' => $genre, 'note' => $note];
     }
 
     private static function projectNote(WriterProfile $writer, DealType $type): string

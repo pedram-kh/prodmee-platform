@@ -6,7 +6,9 @@ use App\Domain\Admin\Http\Controllers\PlatformActivityController;
 use App\Domain\Admin\Http\Controllers\SecondFactorController;
 use App\Domain\Admin\Http\Controllers\UsageController as AdminUsageController;
 use App\Domain\Admin\Http\Controllers\UsersController as AdminUsersController;
+use App\Domain\Content\Http\Controllers\AdminContentListsController;
 use App\Domain\Content\Http\Controllers\AdminStoriesController;
+use App\Domain\Content\Http\Controllers\ContentListsController;
 use App\Domain\Content\Http\Controllers\DiscoverController;
 use App\Domain\Content\Http\Controllers\MyMaterialsController;
 use App\Domain\Content\Http\Controllers\MyStoriesController;
@@ -142,6 +144,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // P4 (content, run 1): the writer persona and the writer's own stories and materials. No
     // company: X-Company is ignored (tenancy.md P4). Becoming a writer needs only an account.
     Route::post('/me/writer', [WriterController::class, 'store'])->name('v1.me.writer.store');
+    // P4 run 3 (V4): the formats and genres, platform vocabulary, for any signed-in person.
+    Route::get('/content-lists', ContentListsController::class)->name('v1.content_lists.index');
     Route::middleware('writer')->prefix('me')->name('v1.me.')->group(function () {
         Route::get('/writer', [WriterController::class, 'show'])->name('writer.show');
         Route::patch('/writer', [WriterController::class, 'update'])->name('writer.update');
@@ -481,6 +485,8 @@ Route::middleware(['auth:sanctum', 'platform.admin'])->prefix('admin')->group(fu
         Route::get('/flags', [AdminFlagsController::class, 'index'])->name('v1.admin.flags.index');
         // P4 (P10): stories, for moderation.
         Route::get('/stories', [AdminStoriesController::class, 'index'])->name('v1.admin.stories.index');
+        // P4 run 3 (V4): the formats and genres writers choose from.
+        Route::get('/content-lists', [AdminContentListsController::class, 'index'])->name('v1.admin.content_lists.index');
 
         // Sensitive: a code entered in the last 15 minutes (P3 = A).
         Route::middleware('second.factor:fresh')->group(function () {
@@ -493,6 +499,9 @@ Route::middleware(['auth:sanctum', 'platform.admin'])->prefix('admin')->group(fu
             Route::put('/flags/{flag}', [AdminFlagsController::class, 'update'])->where('flag', '[a-z0-9_.]+')->name('v1.admin.flags.update');
             Route::post('/stories/{story}/unpublish', [AdminStoriesController::class, 'unpublish'])->whereUuid('story')->name('v1.admin.stories.unpublish');
             Route::post('/stories/{story}/republish', [AdminStoriesController::class, 'republish'])->whereUuid('story')->name('v1.admin.stories.republish');
+            Route::post('/content-lists', [AdminContentListsController::class, 'store'])->name('v1.admin.content_lists.store');
+            Route::patch('/content-lists/{kind}/{code}', [AdminContentListsController::class, 'update'])->whereIn('kind', ['format', 'genre'])->where('code', '[a-z0-9_]{1,24}')->name('v1.admin.content_lists.update');
+            Route::put('/content-lists/{kind}/order', [AdminContentListsController::class, 'order'])->whereIn('kind', ['format', 'genre'])->name('v1.admin.content_lists.order');
         });
     });
 });
