@@ -13,6 +13,10 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1MeSicalaConversationsIndex: vi.fn(),
   v1MeSicalaConversationsStore: vi.fn(),
   v1MeSicalaConversationsShow: vi.fn(),
+  v1MeContentSicalaStatus: vi.fn(),
+  v1MeContentSicalaConversationsIndex: vi.fn(),
+  v1MeContentSicalaConversationsStore: vi.fn(),
+  v1MeContentSicalaConversationsShow: vi.fn(),
 }))
 vi.mock('@/api/sicalaStream', () => ({ streamSicala: vi.fn() }))
 
@@ -101,6 +105,41 @@ describe('sicalaStore', () => {
 })
 
 // P2-03 (D11, C1, C2): documents attached to a message.
+describe('sicalaStore: the Content door (P4 run 3, Q6)', () => {
+  it("uses the writer's own routes, with a company chosen or not, and its own conversations", async () => {
+    useCompanyStore().activeId = 'acme'
+    vi.mocked(api.v1MeContentSicalaStatus).mockResolvedValue(
+      reply(200, { data: { enabled: true } }),
+    )
+    vi.mocked(api.v1MeContentSicalaConversationsIndex).mockResolvedValue(
+      reply(200, { data: [{ id: 'w1', title: 'My stories' }] }),
+    )
+    vi.mocked(api.v1MeContentSicalaConversationsStore).mockResolvedValue(
+      reply(201, { data: { id: 'w2' } }),
+    )
+    vi.mocked(api.v1MeContentSicalaConversationsShow).mockResolvedValue(
+      reply(200, { data: { id: 'w2', items: [] } }),
+    )
+    vi.mocked(stream.streamSicala).mockResolvedValue({ status: 200 })
+    const sicala = useSicalaStore()
+    sicala.setDoor('content')
+    await sicala.loadStatus()
+    await sicala.loadConversations()
+    expect(api.v1MeContentSicalaStatus).toHaveBeenCalled()
+    expect(api.v1CompanySicalaStatus).not.toHaveBeenCalled()
+    expect(sicala.conversations.map((c) => c.id)).toEqual(['w1'])
+
+    await sicala.send('Which of my stories has offers?', 'write-offers')
+    expect(vi.mocked(stream.streamSicala).mock.calls[0]![0]).toBe(
+      '/api/v1/me/content/sicala/conversations/w2/messages',
+    )
+    // No file drop in the writer's door: documents are a company's.
+    expect(await sicala.dropFile(new File(['x'], 'deck.pdf', { type: 'application/pdf' }))).toBe(
+      false,
+    )
+  })
+})
+
 describe('sicalaStore: documents', () => {
   it('sends the attached documents with their project, clears them, and keeps what was not sent', async () => {
     vi.mocked(api.v1MeSicalaConversationsStore).mockResolvedValue(

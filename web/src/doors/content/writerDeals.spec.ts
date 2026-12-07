@@ -21,8 +21,8 @@ import WriterStoryPage from './WriterStoryPage.vue'
 vi.mock('@/api/generated/prodmee', async (original) => {
   const actual = await original<typeof import('@/api/generated/prodmee')>()
   return {
-    StoryRequestFormat: actual.StoryRequestFormat,
-    StoryRequestGenre: actual.StoryRequestGenre,
+    ProjectRequestFormatCode: actual.ProjectRequestFormatCode,
+    ProjectRequestGenreCode: actual.ProjectRequestGenreCode,
     StoryRequestLanguage: actual.StoryRequestLanguage,
     ProductionStage: actual.ProductionStage,
     DocumentKind: actual.DocumentKind,
@@ -373,6 +373,38 @@ describe('the offer room (writer)', () => {
       terms: [{ label: 'Option fee', value: '$9,000' }],
       note: 'A little more?',
     })
+  })
+
+  it('P4 run 3: Sícala opens the counter form filled (a term and a message); the writer sends it', async () => {
+    vi.mocked(api.v1MeOffersShow).mockResolvedValue(reply(200, { data: offer() }))
+    vi.mocked(api.v1MeOffersCounter).mockResolvedValue(reply(200, { data: offer() }))
+    const wrapper = await mountAt(
+      OfferRoomPage,
+      '/write/offers/o1?counter=1&termLabel=option%20FEE&termValue=%249%2C000&note=A%20little%20more%3F',
+    )
+    // The form is open with Sícala's suggestion; nothing was sent.
+    expect(wrapper.find('[data-test="answer-form"]').exists()).toBe(true)
+    expect(api.v1MeOffersCounter).not.toHaveBeenCalled()
+    expect((wrapper.get('[data-test="term-value"]').element as HTMLInputElement).value).toBe(
+      '$9,000',
+    )
+    expect((wrapper.get('[data-test="answer-note"]').element as HTMLTextAreaElement).value).toBe(
+      'A little more?',
+    )
+    await wrapper.get('[data-test="answer-form"]').trigger('submit')
+    await flushPromises()
+    expect(api.v1MeOffersCounter).toHaveBeenCalledWith('o1', {
+      terms: [{ label: 'Option fee', value: '$9,000' }],
+      note: 'A little more?',
+    })
+  })
+
+  it('P4 run 3: a filled counter is not opened when it is not the writer’s turn', async () => {
+    vi.mocked(api.v1MeOffersShow).mockResolvedValue(
+      reply(200, { data: offer({ yourTurn: false }) }),
+    )
+    const wrapper = await mountAt(OfferRoomPage, '/write/offers/o1?counter=1&note=Hi')
+    expect(wrapper.find('[data-test="answer-form"]').exists()).toBe(false)
   })
 
   it('Decline asks first, with an optional note', async () => {

@@ -66,12 +66,33 @@ const declineNote = ref('')
 const busy = ref(false)
 const refusal = ref<string | null>(null)
 
+/*
+ * P4 run 3: Sícala opens an offer with the counter form filled (`counter=1`, a note and one term in
+ * the query). The writer reviews and sends it; nothing is sent from here. Read once per offer.
+ */
+const prefillTaken = ref(false)
+function text(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined
+}
+const prefill = computed(() => {
+  const note = text(route.query.note)
+  const label = text(route.query.termLabel)
+  const value = text(route.query.termValue)
+  return { note, term: label && value ? { label, value } : undefined }
+})
+function takePrefill(): void {
+  if (prefillTaken.value || route.query.counter !== '1' || !yourTurn.value) return
+  prefillTaken.value = true
+  countering.value = true
+}
+
 async function load(): Promise<void> {
   if (offer.value === null) state.value = 'loading'
   const response = await v1MeOffersShow(id.value)
   if (response.status === 200) {
     offer.value = response.data.data
     state.value = 'ready'
+    takePrefill()
     return
   }
   offer.value = null
@@ -81,6 +102,7 @@ onMounted(load)
 watch(id, () => {
   offer.value = null
   countering.value = false
+  prefillTaken.value = false
   void load()
 })
 
@@ -241,6 +263,7 @@ async function decline(): Promise<void> {
         :suggested="suggested"
         :busy="busy"
         :refusal="refusal"
+        :prefill="route.query.counter === '1' ? prefill : null"
         @send="counter"
         @cancel="countering = false"
       />
@@ -257,7 +280,7 @@ async function decline(): Promise<void> {
           >{{ t('content.deals.room.counter') }}</PmButton
         >
         <PmButton
-          variant="primary"
+          variant="success"
           :icon="Check"
           :loading="busy"
           data-test="offer-accept"

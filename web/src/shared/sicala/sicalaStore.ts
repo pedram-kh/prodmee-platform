@@ -12,6 +12,12 @@ import {
   v1CompanySicalaFilesState,
   v1CompanySicalaFilesUpload,
   v1CompanySicalaStatus,
+  v1MeContentSicalaConversationsDestroy,
+  v1MeContentSicalaConversationsIndex,
+  v1MeContentSicalaConversationsShow,
+  v1MeContentSicalaConversationsStore,
+  v1MeContentSicalaConversationsUpdate,
+  v1MeContentSicalaStatus,
   v1MeSicalaConversationsDestroy,
   v1MeSicalaConversationsIndex,
   v1MeSicalaConversationsShow,
@@ -95,7 +101,37 @@ export const useSicalaStore = defineStore('sicala', () => {
   const cut = ref<CutDocument[]>([])
 
   const companyId = computed(() => company.activeId)
-  const base = computed(() => (companyId.value ? '/api/v1/company/sicala' : '/api/v1/me/sicala'))
+  /*
+   * P4 run 3 (P12, Q6): the Content door has its own Sícala, the writer's (`/me/content/sicala`, no
+   * company, its own conversations). The shell says which door is in front (setDoor).
+   */
+  const door = ref<'slate' | 'content'>('slate')
+  type Where = 'company' | 'me' | 'content'
+  const where = computed<Where>(() =>
+    door.value === 'content' ? 'content' : companyId.value ? 'company' : 'me',
+  )
+  /** The scope an answer was asked for: kept only if it is still the chosen one. */
+  const scopeKey = computed(() => `${where.value}:${companyId.value ?? ''}`)
+  /** The call for the chosen scope; each scope's responses keep their own types. */
+  function pick<A, B, C>(calls: { company: () => A; me: () => B; content: () => C }): A | B | C {
+    const chosen = where.value
+    return chosen === 'company' ? calls.company() : chosen === 'me' ? calls.me() : calls.content()
+  }
+  const base = computed(() =>
+    pick({
+      company: () => '/api/v1/company/sicala',
+      me: () => '/api/v1/me/sicala',
+      content: () => '/api/v1/me/content/sicala',
+    }),
+  )
+
+  /** The shell's door changed: the other door's Sícala, with its own status and conversations. */
+  function setDoor(next: 'slate' | 'content'): void {
+    if (door.value === next) return
+    door.value = next
+    reset()
+    void loadStatus()
+  }
   const title = computed(
     () => conversations.value.find((c) => c.id === conversationId.value)?.title ?? null,
   )
@@ -107,27 +143,35 @@ export const useSicalaStore = defineStore('sicala', () => {
    * company's answer, it showed Sícala in a company where it is off.
    */
   async function loadStatus(): Promise<void> {
-    const asked = companyId.value
-    const response = asked ? await v1CompanySicalaStatus() : await v1MeSicalaStatus()
-    if (companyId.value !== asked) return
+    const asked = scopeKey.value
+    const response = await pick({
+      company: () => v1CompanySicalaStatus(),
+      me: () => v1MeSicalaStatus(),
+      content: () => v1MeContentSicalaStatus(),
+    })
+    if (scopeKey.value !== asked) return
     status.value = response.status === 200 ? (response.data.data as SicalaStatus) : null
   }
 
   async function loadConversations(): Promise<void> {
-    const asked = companyId.value
-    const response = asked
-      ? await v1CompanySicalaConversationsIndex()
-      : await v1MeSicalaConversationsIndex()
-    if (companyId.value !== asked) return // as loadStatus
+    const asked = scopeKey.value
+    const response = await pick({
+      company: () => v1CompanySicalaConversationsIndex(),
+      me: () => v1MeSicalaConversationsIndex(),
+      content: () => v1MeContentSicalaConversationsIndex(),
+    })
+    if (scopeKey.value !== asked) return // as loadStatus
     if (response.status === 200) conversations.value = response.data.data
   }
 
   async function openConversation(id: string): Promise<void> {
-    const asked = companyId.value
-    const response = asked
-      ? await v1CompanySicalaConversationsShow(id)
-      : await v1MeSicalaConversationsShow(id)
-    if (companyId.value !== asked) return // as loadStatus
+    const asked = scopeKey.value
+    const response = await pick({
+      company: () => v1CompanySicalaConversationsShow(id),
+      me: () => v1MeSicalaConversationsShow(id),
+      content: () => v1MeContentSicalaConversationsShow(id),
+    })
+    if (scopeKey.value !== asked) return // as loadStatus
     if (response.status === 200) {
       conversationId.value = id
       items.value = response.data.data.items
@@ -145,16 +189,20 @@ export const useSicalaStore = defineStore('sicala', () => {
   }
 
   async function rename(id: string, newTitle: string): Promise<void> {
-    const response = companyId.value
-      ? await v1CompanySicalaConversationsUpdate(id, { title: newTitle })
-      : await v1MeSicalaConversationsUpdate(id, { title: newTitle })
+    const response = await pick({
+      company: () => v1CompanySicalaConversationsUpdate(id, { title: newTitle }),
+      me: () => v1MeSicalaConversationsUpdate(id, { title: newTitle }),
+      content: () => v1MeContentSicalaConversationsUpdate(id, { title: newTitle }),
+    })
     if (response.status === 200) await loadConversations()
   }
 
   async function remove(id: string): Promise<void> {
-    const response = companyId.value
-      ? await v1CompanySicalaConversationsDestroy(id)
-      : await v1MeSicalaConversationsDestroy(id)
+    const response = await pick({
+      company: () => v1CompanySicalaConversationsDestroy(id),
+      me: () => v1MeSicalaConversationsDestroy(id),
+      content: () => v1MeContentSicalaConversationsDestroy(id),
+    })
     if (response.status === 204) {
       if (conversationId.value === id) newConversation()
       await loadConversations()
@@ -163,9 +211,11 @@ export const useSicalaStore = defineStore('sicala', () => {
 
   async function ensureConversation(): Promise<string | null> {
     if (conversationId.value) return conversationId.value
-    const response = companyId.value
-      ? await v1CompanySicalaConversationsStore()
-      : await v1MeSicalaConversationsStore()
+    const response = await pick({
+      company: () => v1CompanySicalaConversationsStore(),
+      me: () => v1MeSicalaConversationsStore(),
+      content: () => v1MeContentSicalaConversationsStore(),
+    })
     if (response.status !== 201) return null
     conversationId.value = response.data.data.id
     return conversationId.value
@@ -285,7 +335,7 @@ export const useSicalaStore = defineStore('sicala', () => {
   const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
   async function dropFile(file: File): Promise<boolean> {
-    if (!companyId.value) return false
+    if (where.value !== 'company') return false
     const id = await ensureConversation()
     if (!id) return false
     const ticket = await v1CompanySicalaFilesUpload(id, {
@@ -367,7 +417,7 @@ export const useSicalaStore = defineStore('sicala', () => {
       const asked = ++costAsked
       costNote.value = null
       const docs = attached.value
-      if (!companyId.value || docs.length === 0) return
+      if (where.value !== 'company' || docs.length === 0) return
       const response = await v1CompanySicalaDocumentsEstimate({
         projectId: docs[0]!.projectId,
         documentIds: docs.map((d) => d.id),
@@ -420,6 +470,8 @@ export const useSicalaStore = defineStore('sicala', () => {
     decide,
     show,
     reset,
+    door,
+    setDoor,
   }
 })
 

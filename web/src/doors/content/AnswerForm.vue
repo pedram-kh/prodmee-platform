@@ -18,14 +18,27 @@ const props = defineProps<{
   suggested: Term[]
   busy: boolean
   refusal: string | null
+  /** P4 run 3: Sícala's suggestion (a term and a message), filled in for the writer to review. */
+  prefill?: { note?: string; term?: Term } | null
 }>()
 const emit = defineEmits<{ send: [answer: { terms: Term[]; note: string | null }]; cancel: [] }>()
 const { t } = useI18n()
 
 const copy = (terms: Term[]) =>
   terms.length > 0 ? terms.map((x) => ({ ...x })) : [{ label: '', value: '' }]
-const rows = ref<Term[]>(copy(props.suggested))
-const note = ref('')
+function withPrefill(terms: Term[]): Term[] {
+  const term = props.prefill?.term
+  if (!term) return terms
+  const same = terms.find((x) => x.label.trim().toLowerCase() === term.label.trim().toLowerCase())
+  if (same) {
+    same.value = term.value
+    return terms
+  }
+  const filled = terms.filter((x) => x.label.trim() !== '' || x.value.trim() !== '')
+  return [...filled, { ...term }]
+}
+const rows = ref<Term[]>(withPrefill(copy(props.suggested)))
+const note = ref(props.prefill?.note ?? '')
 const tried = ref(false)
 
 const error = computed(() => {

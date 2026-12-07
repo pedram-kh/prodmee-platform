@@ -28,6 +28,15 @@ async function load(more = false): Promise<void> {
 }
 // TD-052: load when the console is open on this device, never before the code.
 useAdminReady(() => load())
+
+function listKind(kind: unknown): string {
+  return typeof kind === 'string' ? t(`activity.kinds.${kind}`) : ''
+}
+function listFields(fields: unknown): string {
+  return Array.isArray(fields)
+    ? fields.map((f) => t(`activity.fields.${String(f)}`)).join(', ')
+    : ''
+}
 </script>
 
 <template>
@@ -43,6 +52,9 @@ useAdminReady(() => load())
                 : t('admin.activity.operator'),
               subject: e.subjectLabel ?? t('activity.someone'),
               flag: String(e.properties['flag'] ?? ''),
+              // P4 run 3 (V4): a content list's kind, and which names a rename changed.
+              kind: listKind(e.properties['kind']),
+              fields: listFields(e.properties['fields']),
             })
           }}</span>
           <time :datetime="e.createdAt" :title="fullDate(e.createdAt, locale)">{{

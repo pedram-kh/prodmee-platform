@@ -517,7 +517,9 @@
       "due_on": "vencimiento",
       "priority": "prioridad",
       "project": "proyecto",
-      "calendar_feeds_allowed": "enlaces de suscripción al calendario"
+      "calendar_feeds_allowed": "enlaces de suscripción al calendario",
+      "name_en": "nombre en inglés",
+      "name_es": "nombre en español"
     },
     "logo": {
       "set": "puso un logo nuevo",
@@ -909,7 +911,16 @@
       "complete_task": "completar una tarea",
       "delete_task": "eliminar una tarea",
       "list_events": "consultó el calendario",
-      "create_event": "crear un evento"
+      "create_event": "crear un evento",
+      "content_my_stories": "leer sus historias",
+      "content_my_offers": "leer sus ofertas",
+      "content_propose_story_edit": "cambiar una historia",
+      "content_propose_visibility": "cambiar la visibilidad de un material",
+      "content_open": "abrir una página",
+      "content_search_stories": "buscar historias",
+      "content_open_story": "abrir una historia",
+      "content_request_access": "pedir materiales restringidos",
+      "content_make_offer": "hacer una oferta"
     },
     "reasons": {
       "person": "rechazado",
@@ -1079,7 +1090,16 @@
       "round": "Ronda",
       "vote": "Voto",
       "note": "Nota",
-      "documentsProvided": "Documentos aportados"
+      "documentsProvided": "Documentos aportados",
+      "story": "Historia",
+      "material": "Material",
+      "visibility": "Visibilidad",
+      "writer": "Autor",
+      "confidentiality": "Confidencialidad",
+      "dealType": "Acuerdo",
+      "exclusive": "Exclusiva",
+      "termMonths": "Plazo (meses)",
+      "terms": "Condición"
     },
     "tools": {
       "get_my_profile": "Leer tu perfil",
@@ -1119,7 +1139,16 @@
       "mark_greenlight_needs_development": "Marcar que necesita desarrollo",
       "reopen_greenlight": "Reabrir la votación del comité",
       "reconsider_greenlight": "Reconsiderar",
-      "add_greenlight_note": "Añadir una nota de luz verde"
+      "add_greenlight_note": "Añadir una nota de luz verde",
+      "content_my_stories": "Leer tus historias",
+      "content_my_offers": "Leer tus ofertas",
+      "content_propose_story_edit": "Cambiar una historia",
+      "content_propose_visibility": "Cambiar la visibilidad de un material",
+      "content_open": "Abrir una página",
+      "content_search_stories": "Buscar historias",
+      "content_open_story": "Abrir una historia",
+      "content_request_access": "Pedir materiales restringidos",
+      "content_make_offer": "Hacer una oferta"
     },
     "runStatus": {
       "executed": "hecho",
@@ -1255,7 +1284,8 @@
       "usage": "Uso",
       "flags": "Indicadores",
       "activity": "Actividad",
-      "stories": "Historias"
+      "stories": "Historias",
+      "contentLists": "Listas de contenido"
     },
     "companies": {
       "title": "Empresas",
@@ -1384,6 +1414,13 @@
       "story": {
         "unpublished": "{actor} retiró {subject}",
         "republished": "{actor} volvió a publicar {subject}"
+      },
+      "content_list": {
+        "option_added": "{actor} añadió una opción a la lista de {kind}",
+        "option_renamed": "{actor} cambió el nombre de una opción de la lista de {kind} ({fields})",
+        "option_hidden": "{actor} ocultó una opción de la lista de {kind}",
+        "option_shown": "{actor} volvió a mostrar una opción de la lista de {kind}",
+        "reordered": "{actor} reordenó la lista de {kind}"
       }
     },
     "shownAs": "{account} (se muestra como {shown})",
@@ -1407,6 +1444,38 @@
       "republishTitle": "¿Volver a publicar esta historia?",
       "republishText": "{title} vuelve a Descubrir tal como estaba antes de retirarla.",
       "republished": "{title} vuelve a estar publicada."
+    },
+    "contentLists": {
+      "title": "Listas de contenido",
+      "intro": "Los formatos y géneros entre los que eligen los autores. Las opciones incluidas se mantienen; puedes añadir, renombrar, reordenar y ocultar. Nada se elimina: una opción oculta sigue en las historias que la usan y no se ofrece para nuevas. Cada cambio pide un código nuevo.",
+      "formats": "Formatos",
+      "genres": "Géneros",
+      "add": "Añadir",
+      "addTitle": {
+        "format": "Añadir un formato",
+        "genre": "Añadir un género"
+      },
+      "renameTitle": "Renombrar «{name}»",
+      "namesHint": "Autores y productores ven ambos nombres, cada uno en su idioma. Hasta 60 caracteres.",
+      "nameEn": "Nombre en inglés",
+      "nameEs": "Nombre en español",
+      "actions": "Acciones",
+      "rename": "Renombrar",
+      "save": "Guardar",
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "hidden": "Oculta",
+      "visible": "Ofrecida",
+      "inUse": "En uso",
+      "added": "Añadida",
+      "moveUp": "Subir {name}",
+      "moveDown": "Bajar {name}",
+      "empty": "Sin opciones.",
+      "gone": "Esa opción ya no existe. Recarga la página.",
+      "renamed": "Renombrada a {name}.",
+      "hiddenDone": "{name} está oculta: ya no se ofrece para nuevas historias.",
+      "shownDone": "{name} se ofrece de nuevo.",
+      "addedDone": "{name} añadida."
     }
   },
   "secondFactor": {
@@ -3308,7 +3377,7 @@
       "viewOffer": "Ver tu oferta",
       "openDeal": "Abrir el acuerdo",
       "membersHint": "Las ofertas las hacen los propietarios y administradores de {company}.",
-      "underOption": "Este contenido está ahora en opción con otro productor. Se reabre si la opción caduca.",
+      "underOption": "Esta historia está en opción con otro productor. Una oferta sobre ella queda en pausa mientras la historia esté en opción; la empresa puede retirarla.",
       "mine": {
         "emptyTitle": "Aún no hay ofertas",
         "emptyText": "Descubre contenido y haz tu primera oferta: aquí estarán los acuerdos que abras.",

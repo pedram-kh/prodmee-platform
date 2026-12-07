@@ -666,6 +666,25 @@ export interface ContentCountsResource {
   requests: number
 }
 
+/**
+ * P4 run 3 (V4): rename a format or genre (either name, or both), or hide or show it. Names are
+ * trimmed, 1–60 characters.
+ */
+export interface ContentListChangeRequest {
+  kind?: string
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  nameEn?: string
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  nameEs?: string
+  hidden?: boolean
+}
+
 export type ContentListOptionRequestKind =
   (typeof ContentListOptionRequestKind)[keyof typeof ContentListOptionRequestKind]
 
@@ -675,8 +694,8 @@ export const ContentListOptionRequestKind = {
 } as const
 
 /**
- * P4 run 3 (V4): a format or genre's names (both when adding; either when renaming) and, when
- * changing one, whether it is hidden. Names are trimmed, 1–60 characters.
+ * P4 run 3 (V4): a new format or genre, with both names. Names are trimmed, 1–60 characters.
+ * ContentListChangeRequest renames or hides one.
  */
 export interface ContentListOptionRequest {
   kind: ContentListOptionRequestKind
@@ -690,7 +709,6 @@ export interface ContentListOptionRequest {
    * @maxLength 60
    */
   nameEs: string
-  hidden?: boolean
 }
 
 export type ContentListsResourceFormatsItem = {
@@ -18255,7 +18273,7 @@ export const getV1AdminContentListsUpdateUrl = (kind: string, code: string) => {
 export const v1AdminContentListsUpdate = async (
   kind: string,
   code: string,
-  contentListOptionRequest: ContentListOptionRequest,
+  contentListChangeRequest?: ContentListChangeRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<v1AdminContentListsUpdateResponse> => {
   const getHeaders = (
@@ -18281,7 +18299,7 @@ export const v1AdminContentListsUpdate = async (
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(contentListOptionRequest),
+    body: JSON.stringify(contentListChangeRequest),
   })
 }
 

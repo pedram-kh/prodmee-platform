@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 import * as api from '@/api/generated/prodmee'
 import * as stream from '@/api/sicalaStream'
 import { setCompany, setToken } from '@/api/session'
+import { createAppI18n } from '@/i18n'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { expectNoA11yViolations } from '@/test/axe'
 import { mountUi } from '@/test/mount'
@@ -468,6 +470,64 @@ describe('SicalaPanel: documents', () => {
       'Open: Costa Norte · Budget',
     )
     await expectNoA11yViolations(panel())
+  })
+
+  it('P4 run 3: an offer opened with the counter filled carries the suggestion in the query', async () => {
+    vi.mocked(api.v1MeCompanies).mockResolvedValue(reply(200, { data: [] }))
+    vi.mocked(api.v1MeSicalaStatus).mockResolvedValue(status())
+    vi.mocked(api.v1MeSicalaConversationsIndex).mockResolvedValue(reply(200, { data: [] }))
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', component: { render: () => null } },
+        { path: '/write/offers/:offerId', name: 'write-offer', component: { render: () => null } },
+      ],
+    })
+    await router.push('/')
+    mountUi(SicalaPanel, { global: { plugins: [createAppI18n('en'), router] } })
+    const sicala = useSicalaStore()
+    sicala.show()
+    sicala.items = [
+      {
+        id: 'm1',
+        role: 'assistant',
+        text: 'Here is the counter.',
+        createdAt: '',
+        documents: [],
+        toolRuns: [
+          {
+            id: 'r1',
+            tool: 'content_open',
+            risk: 'read',
+            status: 'executed',
+            reason: null,
+            error: null,
+            summary: {},
+            link: {
+              route: 'write-offer',
+              params: {
+                offerId: 'o1',
+                counter: '1',
+                termLabel: 'Option fee',
+                termValue: '$9,000',
+                note: 'More?',
+              },
+              label: 'Acme Films · Offer',
+            },
+          },
+        ],
+      },
+    ]
+    await flushPromises()
+    ;(panel().querySelector('[data-test="sicala-open-write-offer"]') as HTMLElement).click()
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/write/offers/o1')
+    expect(router.currentRoute.value.query).toEqual({
+      counter: '1',
+      termLabel: 'Option fee',
+      termValue: '$9,000',
+      note: 'More?',
+    })
   })
 
   // P2-03 walk fix W4 (TD-057): replies are formatted, and a reply's HTML stays text.

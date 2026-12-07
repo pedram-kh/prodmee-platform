@@ -5,10 +5,10 @@ namespace App\Domain\Content\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * P4 run 3 (V4): a format or genre's names (both when adding; either when renaming) and, when
- * changing one, whether it is hidden. Names are trimmed, 1–60 characters.
+ * P4 run 3 (V4): a new format or genre, with both names. Names are trimmed, 1–60 characters.
+ * ContentListChangeRequest renames or hides one.
  */
-final class ContentListOptionRequest extends FormRequest
+class ContentListOptionRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
@@ -24,13 +24,10 @@ final class ContentListOptionRequest extends FormRequest
     /** @return array<string, list<string>> */
     public function rules(): array
     {
-        $adding = $this->isMethod('post');
-
         return [
-            'kind' => [$adding ? 'required' : 'prohibited', 'string', 'in:format,genre'],
-            'nameEn' => [$adding ? 'required' : 'sometimes', 'string', 'min:1', 'max:60'],
-            'nameEs' => [$adding ? 'required' : 'sometimes', 'string', 'min:1', 'max:60'],
-            'hidden' => [$adding ? 'prohibited' : 'sometimes', 'boolean'],
+            'kind' => ['required', 'string', 'in:format,genre'],
+            'nameEn' => ['required', 'string', 'min:1', 'max:60'],
+            'nameEs' => ['required', 'string', 'min:1', 'max:60'],
         ];
     }
 
@@ -51,12 +48,5 @@ final class ContentListOptionRequest extends FormRequest
         $v = $this->validated('nameEs');
 
         return is_string($v) ? $v : null;
-    }
-
-    public function hidden(): ?bool
-    {
-        $v = $this->validated('hidden');
-
-        return $v === null ? null : (bool) $v;
     }
 }

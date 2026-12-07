@@ -24,8 +24,8 @@ vi.mock('@/api/generated/prodmee', async (original) => {
   const actual = await original<typeof import('@/api/generated/prodmee')>()
   return {
     // The fixed lists (formats, genres, stages, kinds, languages, file types) are the real ones.
-    StoryRequestFormat: actual.StoryRequestFormat,
-    StoryRequestGenre: actual.StoryRequestGenre,
+    ProjectRequestFormatCode: actual.ProjectRequestFormatCode,
+    ProjectRequestGenreCode: actual.ProjectRequestGenreCode,
     StoryRequestLanguage: actual.StoryRequestLanguage,
     ProductionStage: actual.ProductionStage,
     DocumentKind: actual.DocumentKind,

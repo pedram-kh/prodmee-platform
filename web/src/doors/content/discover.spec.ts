@@ -18,8 +18,8 @@ import ProducerStoryPage from './ProducerStoryPage.vue'
 vi.mock('@/api/generated/prodmee', async (original) => {
   const actual = await original<typeof import('@/api/generated/prodmee')>()
   return {
-    StoryRequestFormat: actual.StoryRequestFormat,
-    StoryRequestGenre: actual.StoryRequestGenre,
+    ProjectRequestFormatCode: actual.ProjectRequestFormatCode,
+    ProjectRequestGenreCode: actual.ProjectRequestGenreCode,
     StoryRequestLanguage: actual.StoryRequestLanguage,
     ProductionStage: actual.ProductionStage,
     DocumentKind: actual.DocumentKind,

@@ -458,11 +458,10 @@
                     }
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ContentListOptionRequest"
+                                "$ref": "#/components/schemas/ContentListChangeRequest"
                             }
                         }
                     }
@@ -36746,9 +36745,32 @@
                 ],
                 "title": "ContentCountsResource"
             },
+            "ContentListChangeRequest": {
+                "type": "object",
+                "description": "P4 run 3 (V4): rename a format or genre (either name, or both), or hide or show it. Names are\ntrimmed, 1\u201360 characters.",
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "nameEn": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                    },
+                    "nameEs": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                    },
+                    "hidden": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "ContentListChangeRequest"
+            },
             "ContentListOptionRequest": {
                 "type": "object",
-                "description": "P4 run 3 (V4): a format or genre's names (both when adding; either when renaming) and, when\nchanging one, whether it is hidden. Names are trimmed, 1\u201360 characters.",
+                "description": "P4 run 3 (V4): a new format or genre, with both names. Names are trimmed, 1\u201360 characters.\nContentListChangeRequest renames or hides one.",
                 "properties": {
                     "kind": {
                         "type": "string",
@@ -36766,9 +36788,6 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 60
-                    },
-                    "hidden": {
-                        "type": "boolean"
                     }
                 },
                 "required": [

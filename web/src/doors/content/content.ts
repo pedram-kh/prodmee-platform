@@ -4,23 +4,24 @@ import {
   DocumentKind,
   MaterialUploadRequestContentType,
   ProductionStage,
-  StoryRequestFormat,
-  StoryRequestGenre,
+  ProjectRequestFormatCode,
+  ProjectRequestGenreCode,
   StoryRequestLanguage,
   VideoStartRequestContentType,
 } from '@/api/generated/prodmee'
 import type { StatusKey } from '@/shared/design-system'
 import { displayName } from '@/shared/profile/displayNames'
 
+import { useContentListsStore, type ListKind } from './contentListsStore'
+
 /*
- * P4 (content, run 1): what the writer's and the producer's screens share. Formats and genres are
- * the Slate's fixed lists (P3 = A) with the Slate's own labels; the seven production stages and
- * their percentages are the prototype's (PROD_STAGES, N4691–4697).
+ * P4 (content, run 1): what the writer's and the producer's screens share. Formats and genres: the
+ * content lists (P4 run 3, V4; contentListsStore), managed by the platform admin; FORMATS and GENRES
+ * are the Slate's built-in codes, used only until the lists have loaded. The seven production
+ * stages and their percentages are the prototype's (PROD_STAGES, N4691–4697).
  */
-export const FORMATS = Object.values(StoryRequestFormat)
-export const GENRES = Object.values(StoryRequestGenre).filter((g): g is NonNullable<typeof g> =>
-  Boolean(g),
-)
+export const FORMATS: readonly string[] = Object.values(ProjectRequestFormatCode)
+export const GENRES: readonly string[] = Object.values(ProjectRequestGenreCode)
 export const STAGES = Object.values(ProductionStage)
 export type Stage = (typeof STAGES)[number]
 export const STAGE_PERCENT: Record<Stage, number> = {
@@ -67,16 +68,42 @@ export function storyStatusKey(story: { status: string; withdrawnByProdmee?: boo
   return `story.${story.status}` as StatusKey
 }
 
-/** Labels for a story's codes in the current language. */
+/**
+ * Labels for a story's codes in the current language. Formats and genres are named by the content
+ * lists (V4: an option the admin added or renamed); a code the lists do not have yet falls back to
+ * the Slate's label, then to the code itself.
+ */
 export function useContentLabels() {
-  const { t, locale } = useI18n()
-  const format = (code: string | null | undefined) => (code ? t(`slate.format.${code}`) : '')
-  const genre = (code: string | null | undefined) => (code ? t(`slate.genre.${code}`) : '')
+  const { t, te, locale } = useI18n()
+  const lists = useContentListsStore()
+  void lists.ensure()
+  const listName = (kind: ListKind, code: string | null | undefined): string => {
+    if (!code) return ''
+    const item = lists.find(kind, code)
+    if (item) return locale.value === 'es' ? item.nameEs : item.nameEn
+    return te(`slate.${kind}.${code}`) ? t(`slate.${kind}.${code}`) : code
+  }
+  const format = (code: string | null | undefined) => listName('format', code)
+  const genre = (code: string | null | undefined) => listName('genre', code)
   const language = (code: string | null | undefined) =>
     code ? displayName('language', code, locale.value) : ''
   return {
     format,
     genre,
+    /** The options to choose from (V4): visible ones, and the current value if hidden. */
+    options: (kind: ListKind, current?: string | null) => {
+      const items = lists.loaded
+        ? lists.offered(kind, current).map((i) => i.code)
+        : [...(kind === 'format' ? FORMATS : GENRES)]
+      return items.map((code) => ({ value: code, label: listName(kind, code) }))
+    },
+    /** Discover's filter options: visible ones and those still in use. */
+    filterOptions: (kind: ListKind) => {
+      const items = lists.loaded
+        ? lists.filters(kind).map((i) => i.code)
+        : [...(kind === 'format' ? FORMATS : GENRES)]
+      return items.map((code) => ({ value: code, label: listName(kind, code) }))
+    },
     language,
     stage: (code: string) => t(`content.stages.${code}`),
     kind: (code: string) => t(`content.kinds.${code}`),

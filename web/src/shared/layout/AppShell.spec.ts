@@ -198,7 +198,8 @@ describe('AppShell', () => {
 
     useAuthStore().user = { ...ana, platformRole: 'admin' }
     const admin = await mountShell()
-    // The six sections, under an "Admin" heading, each at its own address.
+    // The seven sections, under an "Admin" heading, each at its own address (P4 run 3, V4a: Content
+    // lists after Stories, by Pedram's ruling of 2026-12-07).
     expect(admin.wrapper.get('[data-test="nav-admin"]').text()).toBe('Admin')
     const items = admin.wrapper.get('[data-test="nav-admin-items"]').findAll('a')
     expect(items.map((a) => [a.text(), a.attributes('href')])).toEqual([
@@ -208,6 +209,7 @@ describe('AppShell', () => {
       ['Flags', '/admin/flags'],
       ['Activity', '/admin/activity'],
       ['Stories', '/admin/stories'],
+      ['Content lists', '/admin/content-lists'],
     ])
     expect(admin.wrapper.get('[data-test="nav-admin-items"]').attributes('aria-labelledby')).toBe(
       'nav-admin-heading',
@@ -247,6 +249,7 @@ describe('AppShell', () => {
       '/admin/flags',
       '/admin/activity',
       '/admin/stories',
+      '/admin/content-lists', // P4 run 3 (V4a)
     ])
   })
 

@@ -73,10 +73,19 @@ async function appears(selector: string, ms = 5000): Promise<HTMLElement | null>
     await new Promise((resolve) => setTimeout(resolve, 50))
   }
 }
+const PREFILL_KEYS = ['counter', 'note', 'termLabel', 'termValue']
 async function openPage(link: { route: string; params: Record<string, string>; label: string }) {
-  const { section, ...params } = link.params
+  const { section, ...rest } = link.params
   const tab = section ? SECTION_TAB[section] : undefined
-  await router.push({ name: link.route, params, query: tab ? { tab } : {} })
+  // P4 run 3: an offer opened with the counter form filled carries its fields in the query (the
+  // writer reviews and sends it); every other parameter is the route's own.
+  const query: Record<string, string> = tab ? { tab } : {}
+  const params: Record<string, string> = {}
+  for (const [key, value] of Object.entries(rest)) {
+    if (PREFILL_KEYS.includes(key)) query[key] = value
+    else params[key] = value
+  }
+  await router.push({ name: link.route, params, query })
   if (isPhone.value) sicala.open = false
   if (tab) (await appears(`[data-test="tab-${tab}"]`))?.focus()
 }
@@ -566,7 +575,7 @@ async function remove(id: string): Promise<void> {
             data-test="sicala-input"
             @keydown="onKey"
           />
-          <template v-if="company.activeId">
+          <template v-if="company.activeId && sicala.door === 'slate'">
             <input
               ref="filePicker"
               type="file"

@@ -135,7 +135,7 @@ const when = (r: AccessRequestResource) =>
           >
           <PmButton
             size="sm"
-            variant="soft"
+            variant="success"
             :loading="busy === r.id"
             :aria-label="t('content.access.grantNamed', { company: r.companyName })"
             data-test="access-grant"

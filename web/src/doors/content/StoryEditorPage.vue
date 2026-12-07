@@ -30,7 +30,7 @@ import { useFieldErrors } from '@/shared/forms/useFieldErrors'
 import { codeOptions } from '@/shared/profile/displayNames'
 import StageMeter from './StageMeter.vue'
 import StoryMaterials from './StoryMaterials.vue'
-import { FORMATS, GENRES, LANGUAGE_CODES, STAGES, STAGE_PERCENT, useContentLabels } from './content'
+import { LANGUAGE_CODES, STAGES, STAGE_PERCENT, useContentLabels } from './content'
 
 /*
  * P4: submit content and edit a story (prototype wSubmitHTML, N5189–5224): the fields in the
@@ -98,12 +98,11 @@ async function load(): Promise<void> {
 onMounted(load)
 watch(id, load)
 
-const formats = computed<SelectOption[]>(() =>
-  FORMATS.map((f) => ({ value: f, label: labels.format(f) })),
-)
+// P4 run 3 (V4): the visible options, and the story's own value even if the admin hid it since.
+const formats = computed<SelectOption[]>(() => labels.options('format', story.value?.format))
 const genres = computed<SelectOption[]>(() => [
   { value: '', label: '—' },
-  ...GENRES.map((g) => ({ value: g, label: labels.genre(g) })),
+  ...labels.options('genre', story.value?.genre),
 ])
 const languages = computed<SelectOption[]>(() =>
   codeOptions('language', locale.value).filter((o) => LANGUAGE_CODES.includes(o.value)),

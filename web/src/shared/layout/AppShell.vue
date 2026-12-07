@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, provide, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { Menu, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
@@ -66,8 +66,19 @@ function refreshContent(): void {
 }
 let stopTaskPoll: (() => void) | null = null
 const isPhone = useIsPhone()
-// P4: the company's Sícala stays in the Slate door; the writer's own Sícala is run 3 (P12).
+// P4: the company's Sícala in the Slate door (the producer's Content pages included); run 3 (P12, Q6):
+// the writer's own Sícala on the Content door's pages, with its own conversations and no company.
 const door = useCurrentDoor()
+const sicalaDoor = computed<'slate' | 'content' | null>(() =>
+  door.value === 'slate' ? 'slate' : door.value === 'content' && writerShown() ? 'content' : null,
+)
+watch(
+  sicalaDoor,
+  (next) => {
+    if (next) sicala.setDoor(next)
+  },
+  { immediate: true },
+)
 const drawerOpen = ref(false)
 const main = ref<HTMLElement | null>(null)
 
@@ -179,14 +190,14 @@ function skipToContent(): void {
         id="content"
         ref="main"
         class="shell__content"
-        :class="{ 'shell__content--orb': sicala.available && door === 'slate' }"
+        :class="{ 'shell__content--orb': sicala.available && sicalaDoor !== null }"
         tabindex="-1"
       >
         <RouterView />
       </main>
     </div>
     <!-- Sícala (P1-06, D11): only where it is on. -->
-    <template v-if="sicala.available && door === 'slate'">
+    <template v-if="sicala.available && sicalaDoor !== null">
       <SicalaLauncher />
       <SicalaPanel />
     </template>

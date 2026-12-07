@@ -264,10 +264,21 @@ async function send(): Promise<void> {
   font-size: var(--fs-xs);
   line-height: var(--lh-body);
 }
+/*
+ * P4 run 3 (V2, the run 2 walk): Exclusive and Window (months) on one line on desktop, labels and
+ * controls at the same height, the window's hint under its control pushing neither (each field keeps
+ * its own height: `align-items: start`); stacked on a phone.
+ */
 .offer__row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
   gap: var(--sp-4);
+}
+@media (max-width: 760px) {
+  .offer__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .offer__error {
   margin: 0;

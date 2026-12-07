@@ -292,6 +292,12 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
             name: 'admin-stories',
             component: () => import('@/shared/admin/AdminStoriesPage.vue'),
           },
+          // P4 run 3 (V4): content lists, the formats and genres writers choose from.
+          {
+            path: 'admin/content-lists',
+            name: 'admin-content-lists',
+            component: () => import('@/shared/admin/AdminContentListsPage.vue'),
+          },
         ],
       },
       {

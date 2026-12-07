@@ -5,6 +5,7 @@ import {
   Building2,
   ChartColumn,
   FileStack,
+  ListOrdered,
   Flag,
   Inbox,
   Handshake,
@@ -88,6 +89,13 @@ const adminItems = computed(() => [
   { to: '/admin/flags', label: t('admin.nav.flags'), icon: Flag, test: 'flags' },
   { to: '/admin/activity', label: t('admin.nav.activity'), icon: History, test: 'activity' },
   { to: '/admin/stories', label: t('admin.nav.stories'), icon: FileStack, test: 'stories' },
+  // P4 run 3 (V4): the formats and genres writers choose from.
+  {
+    to: '/admin/content-lists',
+    label: t('admin.nav.contentLists'),
+    icon: ListOrdered,
+    test: 'content-lists',
+  },
 ])
 const inAdmin = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
 // Company settings: owners and admins of the active company (P1-04, P15 = A).

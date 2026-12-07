@@ -3,6 +3,7 @@
 namespace App\Domain\Content\Http\Controllers;
 
 use App\Domain\Content\Actions\ManageContentLists;
+use App\Domain\Content\Http\Requests\ContentListChangeRequest;
 use App\Domain\Content\Http\Requests\ContentListOptionRequest;
 use App\Domain\Content\Http\Resources\ContentListsResource;
 use App\Domain\Content\Http\Resources\ContentListsView;
@@ -39,7 +40,7 @@ final class AdminContentListsController extends ContentController
      *
      * @throws NotFoundHttpException no such option
      */
-    public function update(ContentListOptionRequest $request, string $kind, string $code): ContentListsResource
+    public function update(ContentListChangeRequest $request, string $kind, string $code): ContentListsResource
     {
         $actor = self::actorId($request);
         if ($request->nameEn() !== null || $request->nameEs() !== null) {

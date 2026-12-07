@@ -30,8 +30,6 @@ import StoryCard from './StoryCard.vue'
 import { useContentCountsStore } from './contentCountsStore'
 import {
   DISCOVER_KEYS,
-  FORMATS,
-  GENRES,
   LANGUAGE_CODES,
   STAGES,
   discoverQuery,
@@ -170,11 +168,12 @@ function clear(): void {
 const any = (label: string): SelectOption => ({ value: '', label })
 const formatOptions = computed(() => [
   any(t('content.discover.allFormats')),
-  ...FORMATS.map((f) => ({ value: f, label: labels.format(f) })),
+  // P4 run 3 (V4): the visible options and those a published story still uses.
+  ...labels.filterOptions('format'),
 ])
 const genreOptions = computed(() => [
   any(t('content.discover.allGenres')),
-  ...GENRES.map((g) => ({ value: g, label: labels.genre(g) })),
+  ...labels.filterOptions('genre'),
 ])
 const statusOptions = computed(() => [
   any(t('content.discover.anyStatus')),

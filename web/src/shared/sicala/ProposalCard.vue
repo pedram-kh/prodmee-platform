@@ -15,9 +15,11 @@ const { t, te } = useI18n()
 
 const rows = computed(() =>
   Object.entries(props.run.summary).map(([key, value]) => {
-    const field = key.startsWith('links.') ? 'links' : key
+    // `links.<name>` (a project link) and, P4 run 3, `terms.<label>` (an offer's term) carry a name.
+    const prefix = ['links.', 'terms.'].find((p) => key.startsWith(p))
+    const field = prefix ? prefix.slice(0, -1) : key
     const label = te(`sicala.fields.${field}`)
-      ? t(`sicala.fields.${field}`) + (key.startsWith('links.') ? ` · ${key.slice(6)}` : '')
+      ? t(`sicala.fields.${field}`) + (prefix ? ` · ${key.slice(prefix.length)}` : '')
       : key
     const shown = key === 'role' && te(`roles.${value}`) ? t(`roles.${value}`) : value
     return { key, label, value: shown }

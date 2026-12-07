@@ -8,6 +8,7 @@ use App\Domain\Content\Models\WriterProfile;
 use App\Domain\Identity\Models\User;
 use App\Domain\Sicala\Conversations\SystemPrompt;
 use App\Domain\Sicala\Conversations\ToolExecutor;
+use App\Domain\Sicala\Services\CardOrder;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolRegistry;
@@ -241,4 +242,11 @@ test('producer proposals: request access and make an offer run only after confir
     // An owner's own story: the action's refusal becomes the tool's result.
     $mine = makeStory(WriterProfile::query()->create(['user_id' => $owner->id, 'pen_name' => 'Owner Pen']), ['title' => 'Mine'], 'available');
     expect(contentCall('content_request_access', ['storyId' => $mine->id], toolContext($owner, $acme), $acme, $owner))->toMatchArray(['ok' => false, 'error' => 'own_story']);
+});
+
+test('an offer card keeps its order when stored: terms in their place, the note last', function () {
+    // Postgres keeps no key order in jsonb (CardOrder): `terms.<label>` takes the place of `terms`.
+    $stored = ['note' => 'n', 'terms.Fee' => '10k', 'story' => 'S', 'termMonths' => '18', 'terms.Credit' => 'Writer', 'writer' => 'W', 'dealType' => 'Option', 'exclusive' => 'Yes'];
+    expect(array_keys(CardOrder::sort($stored)))
+        ->toBe(['story', 'writer', 'dealType', 'exclusive', 'termMonths', 'terms.Fee', 'terms.Credit', 'note']);
 });

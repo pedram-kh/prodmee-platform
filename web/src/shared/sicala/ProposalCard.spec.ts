@@ -35,6 +35,25 @@ describe('ProposalCard', () => {
     await expectNoA11yViolations(wrapper.element)
   })
 
+  it('P4 run 3: an offer card names each term after "Term"', () => {
+    const wrapper = mountUi(ProposalCard, {
+      props: {
+        run: run(
+          { story: 'La frontera', dealType: 'Option', 'terms.Option fee': '$6,000', note: 'Hi' },
+          'content_make_offer',
+        ),
+        busy: false,
+      },
+    })
+    expect(wrapper.text()).toContain('Make an offer')
+    expect(wrapper.findAll('dt').map((d) => d.text())).toEqual([
+      'Story',
+      'Deal',
+      'Term · Option fee',
+      'Note',
+    ])
+  })
+
   it('puts a person on several projects in one card', () => {
     const wrapper = mountUi(ProposalCard, {
       props: {

@@ -517,7 +517,9 @@
       "due_on": "due date",
       "priority": "priority",
       "project": "project",
-      "calendar_feeds_allowed": "calendar subscribe links"
+      "calendar_feeds_allowed": "calendar subscribe links",
+      "name_en": "English name",
+      "name_es": "Spanish name"
     },
     "logo": {
       "set": "set a new logo",
@@ -909,7 +911,16 @@
       "complete_task": "complete a task",
       "delete_task": "delete a task",
       "list_events": "looked at the calendar",
-      "create_event": "create an event"
+      "create_event": "create an event",
+      "content_my_stories": "read their stories",
+      "content_my_offers": "read their offers",
+      "content_propose_story_edit": "change a story",
+      "content_propose_visibility": "change a material’s visibility",
+      "content_open": "open a page",
+      "content_search_stories": "search stories",
+      "content_open_story": "open a story",
+      "content_request_access": "ask for gated materials",
+      "content_make_offer": "make an offer"
     },
     "reasons": {
       "person": "rejected",
@@ -1079,7 +1090,16 @@
       "round": "Round",
       "vote": "Vote",
       "note": "Note",
-      "documentsProvided": "Documents provided"
+      "documentsProvided": "Documents provided",
+      "story": "Story",
+      "material": "Material",
+      "visibility": "Visibility",
+      "writer": "Writer",
+      "confidentiality": "Confidentiality",
+      "dealType": "Deal",
+      "exclusive": "Exclusive",
+      "termMonths": "Window (months)",
+      "terms": "Term"
     },
     "tools": {
       "get_my_profile": "Read your profile",
@@ -1119,7 +1139,16 @@
       "mark_greenlight_needs_development": "Mark as needing development",
       "reopen_greenlight": "Reopen the committee vote",
       "reconsider_greenlight": "Reconsider",
-      "add_greenlight_note": "Add a greenlight note"
+      "add_greenlight_note": "Add a greenlight note",
+      "content_my_stories": "Read your stories",
+      "content_my_offers": "Read your offers",
+      "content_propose_story_edit": "Change a story",
+      "content_propose_visibility": "Change a material’s visibility",
+      "content_open": "Open a page",
+      "content_search_stories": "Search stories",
+      "content_open_story": "Open a story",
+      "content_request_access": "Ask for gated materials",
+      "content_make_offer": "Make an offer"
     },
     "runStatus": {
       "executed": "done",
@@ -1255,7 +1284,8 @@
       "usage": "Usage",
       "flags": "Flags",
       "activity": "Activity",
-      "stories": "Stories"
+      "stories": "Stories",
+      "contentLists": "Content lists"
     },
     "companies": {
       "title": "Companies",
@@ -1384,6 +1414,13 @@
       "story": {
         "unpublished": "{actor} unpublished {subject}",
         "republished": "{actor} republished {subject}"
+      },
+      "content_list": {
+        "option_added": "{actor} added an option to the {kind} list",
+        "option_renamed": "{actor} renamed an option of the {kind} list ({fields})",
+        "option_hidden": "{actor} hid an option of the {kind} list",
+        "option_shown": "{actor} showed an option of the {kind} list again",
+        "reordered": "{actor} reordered the {kind} list"
       }
     },
     "shownAs": "{account} (shown as {shown})",
@@ -1407,6 +1444,38 @@
       "republishTitle": "Publish this story again?",
       "republishText": "{title} returns to Discover as it was before you unpublished it.",
       "republished": "{title} is published again."
+    },
+    "contentLists": {
+      "title": "Content lists",
+      "intro": "The formats and genres writers choose from. Built-in options stay; you can add, rename, reorder and hide them. Nothing is deleted: a hidden option stays on the stories that use it and is not offered for new ones. Each change asks for a fresh code.",
+      "formats": "Formats",
+      "genres": "Genres",
+      "add": "Add",
+      "addTitle": {
+        "format": "Add a format",
+        "genre": "Add a genre"
+      },
+      "renameTitle": "Rename “{name}”",
+      "namesHint": "Both names are shown to writers and producers, in their language. Up to 60 characters.",
+      "nameEn": "English name",
+      "nameEs": "Spanish name",
+      "actions": "Actions",
+      "rename": "Rename",
+      "save": "Save",
+      "hide": "Hide",
+      "show": "Show",
+      "hidden": "Hidden",
+      "visible": "Offered",
+      "inUse": "In use",
+      "added": "Added",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "empty": "No options.",
+      "gone": "That option no longer exists. Reload the page.",
+      "renamed": "Renamed to {name}.",
+      "hiddenDone": "{name} is hidden: no longer offered for new stories.",
+      "shownDone": "{name} is offered again.",
+      "addedDone": "{name} added."
     }
   },
   "secondFactor": {
@@ -3308,7 +3377,7 @@
       "viewOffer": "View your offer",
       "openDeal": "Open deal",
       "membersHint": "Owners and admins of {company} make offers.",
-      "underOption": "This content is currently under option with another producer. It reopens if the option lapses.",
+      "underOption": "This story is under option with another producer. An offer on it stays paused while the story is under option; the company can withdraw it.",
       "mine": {
         "emptyTitle": "No offers yet",
         "emptyText": "Discover content and make your first offer: the deals you open live here.",
