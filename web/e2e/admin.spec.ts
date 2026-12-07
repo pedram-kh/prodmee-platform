@@ -51,7 +51,8 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
   await expect(adminPage.getByTestId('recovery-codes').locator('li')).toHaveCount(10)
   await adminPage.getByTestId('recovery-saved').click()
   await expect(adminPage.getByTestId('admin-companies')).toBeVisible()
-  await expect(adminPage.getByTestId('nav-admin-items').getByRole('link')).toHaveCount(6)
+  // Seven since P4 run 3 (V4a, Pedram 2026-12-07): Content lists after Stories.
+  await expect(adminPage.getByTestId('nav-admin-items').getByRole('link')).toHaveCount(7)
   await expect(adminPage.locator('[data-test^="admin-tab-"]')).toHaveCount(0)
   await shot(adminPage, info, 'p4r2-admin-menu')
 

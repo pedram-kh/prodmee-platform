@@ -266,7 +266,7 @@ Designed at 1600 wide.
 | Soft | `accent-subtle` | `accent-text` | none | Positive secondary action |
 | Ghost | transparent | `text-secondary` | none | Tertiary, inside rows and cards |
 | Danger | transparent | danger text | 1px `status-danger` | Destructive actions |
-| Success | `success-subtle` | `success-text` | none (`success-line` on hover) | P3 walk F2: Greenlight only, approve and advance (every yes vote, "Intake complete, to Initial review", "Send to the greenlight committee"); not the page's filled primary. `success-text` on `success-subtle` 7.65:1 (`tokens.spec.ts`) |
+| Success | `success-subtle` | `success-text` | none (`success-line` on hover) | Acceptance actions (P3 walk F2; widened by Pedram after the P4 run 2 walk, V1, 2026-12-07): yes votes, "Intake complete, to Initial review", "Send to the greenlight committee", **Grant** (an access request) and the writer's **Accept** (an offer). Decline, Revoke and Withdraw keep their variants. Not the page's filled primary: a page still has at most one filled primary (the writer's story page: none in the requests list, its one primary is the editor's Save; the offer room: Accept is Success, so no filled primary). `success-text` on `success-subtle` 7.65:1 (`tokens.spec.ts`) |
 
 **At most one filled primary per page** (principle 3). Every other positive action on that page uses
 Soft: on the project page "Share with client" is the one primary and the comment form's "Post" is
@@ -766,6 +766,29 @@ Nothing existing moves except W1–W3 (section 12).
 - **Admin** (W3): the console's six sections are menu items under an "Admin" heading, for platform
   admins (desktop sidebar and the phone's drawer); the console pages have no tab row.
 
+### Content lists and Sícala in the Content door (P4 run 3)
+
+Nothing existing moves except the run 2 walk's V1 and V2 (section 12).
+
+- **Admin → Content lists** (`/admin/content-lists`, the seventh Admin item, after Stories): an
+  intro line, then one card per list (Formats, Genres) with "Add" in its head and a table: English
+  name, Spanish name, status chips (Offered or Hidden; In use; Added), and the row's actions (move
+  up and down as icon buttons named for the option, Rename, Hide or Show). Add and Rename open one
+  small dialog with both names (60 characters each); a refusal shows in the dialog. Every change
+  asks for a fresh second-factor code, as the other console actions do.
+- **Formats and genres** everywhere a writer or a producer sees them (the story editor, Discover's
+  filters, the story line "Format · Genre · Language", cards) are the content lists' names in the
+  person's language; the editor offers the visible options plus the story's own current one;
+  Discover's filters show the visible options plus those a published story still uses.
+- **Sícala in the Content door**: the same launcher and panel as in the Slate, on the writer's
+  pages (My content, a story, Offers, an offer), for anyone with the writer persona. Its own
+  conversations (the Slate's are not listed there, nor these in the Slate); no paperclip (documents
+  are a company's). Its cards are the Slate's proposal cards (old → new for a story's text; Public
+  → Gated for a material). "Open" on an offer with a counter suggestion opens the offer room with
+  the counter form filled (a term and a message); the writer reviews and sends it.
+- **Sícala in the company door** gains the producer's content tools (search, open a story, request
+  access, make an offer); its cards use the same layout, an offer's terms as "Term · <label>" rows.
+
 ## 12. Approved moves
 
 Moves of content that Pedram has approved. Anything not listed here stays where it is today.
@@ -796,6 +819,10 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-12-06 | CH-011 X8: the pipeline page's header gains "Cancel greenlight" (owners and admins, nothing entered yet); "Start greenlight" asks first |
 | 2026-12-07 | P4 run 2 W3 (Pedram's run 1 walk): the admin console's tab row (Companies, Users, Usage, Flags, Activity, Stories) is removed; the six sections become items in the left menu under an "Admin" heading, shown to platform admins only (the phone's menu drawer the same). Each keeps its address; `/admin` still opens Companies; the second-factor step guards every section however it is reached. Nothing a section shows is removed or changed |
 | 2026-12-07 | P4 run 2 W1, W2 (Pedram's run 1 walk): the writer's and the producer's story pages gain a back button where the project page has "Back to board" ("Back to My content"; "Back to Content", to Discover with the search and filters kept); Discover gains Clear and "N shown" beside its filters, as the Slate board has. Nothing existing moved |
+| 2026-12-07 | P4 run 3 V1 (Pedram's run 2 walk): the writer's Grant (an access request) and Accept (an offer) become Success (green); Decline, Revoke and Withdraw keep their variants. Nothing moves |
+| 2026-12-07 | P4 run 3 V2 (Pedram's run 2 walk): in the offer form, Exclusive and Window (months) sit side by side on desktop (two equal columns, labels and controls top-aligned, the Window hint below its field); on a phone they stack as before. The Counter and Revise forms (`AnswerForm`) were checked: their term rows already align |
+| 2026-12-07 | P4 run 3 V4 (Pedram, "Content lists"): the Admin menu gains Content lists after Stories (seven items). Nothing existing moved |
+| 2026-12-07 | P4 run 3 (P12, Q6): Sícala's launcher shows on the writer's Content pages too, with the writer's own Sícala. Nothing existing moved |
 | 2026-12-01 | CH-010 Part C (P8 = A): the Calendar page's header gains Subscribe; Settings → Company gains a Calendar card at its end. Nothing existing moved |
 | 2026-12-01 | CH-010 Part B (P7 = A): the menu gains Calendar after Tasks. Nothing existing moved |
 | 2026-12-01 | CH-010 (plan P7 = A): the menu gains Tasks, after Slate, with a count badge; the project page gains a Tasks tab at the end; Home gains "Due this week" under the greeting; My profile gains a Time zone card under the profile. Nothing existing moved |

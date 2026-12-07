@@ -4,6 +4,27 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P4 run 3 — Sícala in both doors, the run 2 walk fixes (V1–V3) and content lists (V4) — Landed
+- Why: phase 4, run 3 as cleared (P12 = A, Q6); Pedram's "P4 — run 2 walk done: fixes, content lists,
+  and run 3 lands" (2026-12-07) with the run 2 walk findings V1–V4; V4e decided by Pedram ("Use
+  'Other'").
+- What: the writer's own Sícala in the Content door (its own conversations; the writer's stories,
+  materials and offers only, no company data; proposals to edit a story or a material's visibility;
+  opening an offer with the counter filled); the producer's Sícala content tools in the company door
+  (search, open a story, request access, make an offer; internal people only, offers by owners and
+  admins). V1 Grant and Accept are Success; V2 the offer form's Exclusive and Window on one line on
+  desktop; V3 a paused offer's note says only what exists; V4 Admin → Content lists (add, rename in
+  both languages, reorder, hide; nothing deleted), read by the writers' editor, Discover and Sícala;
+  V4e a deal's project takes a built-in code as it is, otherwise `other` and the names in its notes.
+- Touched: Sícala (door `content`, scope, context, prompt, card order), Content (lists, nine tools,
+  requests, deal → project), Platform (activity), web (the panel's door, the offer room's counter
+  prefill, the admin page, the lists store, V1–V3) · Migrations: two, structure only · Flags: none
+- PROD-DATA RISK: none (one new platform table; `stories_format_check` dropped; no row written)
+- Deploy obligation: deploy-log PENDING (P4 run 3)
+- Landed: (board, CI, main, deploy: below when done)
+- Commits: `048567a`, `f35e38f`, `5af6d1a`, `982ee28`, `f10cec3` · break-reverts BR1–BR8
+- Review: docs/reviews/P4-run3-review.md
+
 ### P4 run 2 — Access and deals, with the run 1 walk fixes — Landed
 - Why: phase 4, run 2 as cleared (P1–P14 = A; Q1–Q6); Pedram's "P4 RUN 2 — BUILD NOW" (2026-12-06)
   with the run 1 walk findings W1–W3.

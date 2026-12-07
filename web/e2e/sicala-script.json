@@ -247,6 +247,160 @@
           ]
         }
       ]
+    },
+    {
+      "match": "Read my stories",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "tool": "content_my_stories",
+              "input": {}
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "You have one published story, and an offer waits for your reply."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "Tighten the logline of ([0-9a-f-]{36})",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "text": "Here is a tighter logline to confirm."
+            },
+            {
+              "tool": "content_propose_story_edit",
+              "input": {
+                "storyId": "$1",
+                "logline": "Two sisters hold a border town together."
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Done: the new logline is saved."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "Counter the offer ([0-9a-f-]{36})",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "tool": "content_open",
+              "input": {
+                "page": "offer",
+                "offerId": "$1",
+                "counterNote": "Could the fee be higher?",
+                "counterTermLabel": "Option fee",
+                "counterTermValue": "$9,000"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "The counter is filled in for you to review and send."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "Find stories called (.+)",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "tool": "content_search_stories",
+              "input": {
+                "query": "$1"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "One published story matches."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "Ask for the materials of ([0-9a-f-]{36})",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "text": "Here is the request to confirm."
+            },
+            {
+              "tool": "content_request_access",
+              "input": {
+                "storyId": "$1"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Requested: the writer decides."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "Make an option offer on ([0-9a-f-]{36})",
+      "turns": [
+        {
+          "blocks": [
+            {
+              "text": "Here is the offer to confirm."
+            },
+            {
+              "tool": "content_make_offer",
+              "input": {
+                "storyId": "$1",
+                "dealType": "option",
+                "exclusive": false,
+                "termMonths": 12,
+                "terms": [
+                  {
+                    "label": "Option fee",
+                    "value": "$6,000"
+                  }
+                ],
+                "note": "We love it."
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Sent: the writer will answer in Prodmee."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

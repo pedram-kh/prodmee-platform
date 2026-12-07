@@ -102,4 +102,11 @@ const meta = (o: OfferResource) =>
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
 }
+/*
+ * P4 run 3 (axe in the run 3 e2e): on a row waiting for you the red label on the warning tint is
+ * 4.22:1, under AA for small text; there it takes the text colour.
+ */
+.offers__row--yours .offers__type {
+  color: var(--text);
+}
 </style>

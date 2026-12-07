@@ -154,7 +154,7 @@ with an optional `company_id`) broke the C-or-P rule, so each is a pair sharing 
 
 | Table | Scope | Columns |
 |---|---|---|
-| `company_ai_conversations` / `user_ai_conversations` | C / U | (`company_id`), `user_id` (the owner, the only reader, in both), `door` (`slate`), `title?`, `title_source?` (`generated`, `fallback`, `renamed`), `status` (`idle`, `responding`, `awaiting_confirmation`), `last_message_at?`, timestamps, `deleted_at?` |
+| `company_ai_conversations` / `user_ai_conversations` | C / U | (`company_id`), `user_id` (the owner, the only reader, in both), `door` (`slate`; P4 run 3: `content` in `user_ai_conversations`, the writer's own), `title?`, `title_source?` (`generated`, `fallback`, `renamed`), `status` (`idle`, `responding`, `awaiting_confirmation`), `last_message_at?`, timestamps, `deleted_at?` |
 | `company_ai_messages` / `user_ai_messages` | C / U | (`company_id` / `user_id`), `conversation_id`, `role` (`user`, `assistant`, `context`, `tool_results`), `content` jsonb (the blocks exactly as sent and received, thinking signatures included), `model?`, `stop_reason?`, `created_at` |
 | `sicala_conversation_files` | C | P2-06 C-S5 (D-C3): `company_id`, `conversation_id` → `company_ai_conversations(company_id, id)` (cascade; the conversations table gains unique (`company_id`, `id`)), `file_id` → `company_files(company_id, id)` (collection `sicala_attachment`, added to the check), `added_by?` → users (set null), `filed_at?` (filed into a project by place_file), `created_at`; unique (`conversation_id`, `file_id`). Read only for the conversation's owner; never filed and older than 30 days: removed by `sicala:prune` |
 | `company_ai_tool_runs` / `user_ai_tool_runs` | C / U | (`company_id` / `user_id`), `conversation_id`, `message_id`, `tool_use_id` (unique per conversation), `tool`, `risk` (`read`, `write`), `arguments` jsonb (frozen), `summary?` jsonb (P2-06 C6: the card as the server rendered it when proposed, label → value, a change as old → new; null for runs before P2-06), `status` (`proposed`, `confirmed`, `executed`, `rejected`, `failed`), `reason?` (`person`, `superseded`, `expired`, `policy`, `invalid`, `error`), `result?`, `error_code?`, `decided_by?`, `decided_at?`, `executed_at?`, timestamps |
@@ -410,7 +410,7 @@ a seat and an approver to the person's membership by (`company_id`, `user_id`) �
   (the planned column was optional: a writer is shown by pen name only, P2), `representation` varchar(200)?,
   `status` (`active`, `paused`; check), timestamps. Made by sign-up, "Become a writer" or `writer:create`.
 - **`stories`** (P): `id`, `writer_id` → writer_profiles (restrict), `title` varchar(200), `format`
-  varchar(24) (the Slate's fixed list; check), `genre` varchar(24)? (the Slate's list), `language`
+  varchar(24) (the Slate's fixed list; check, **dropped in P4 run 3**: the content lists), `genre` varchar(24)? (the Slate's list; the content lists since P4 run 3), `language`
   varchar(8) **required** (ISO 639-1), `logline` varchar(500) (empty while a draft; publishing needs it),
   `tagline` varchar(200)?, `concept` text? (≤ 5000; check), `why_now` text? (≤ 2000; check),
   `references_text` varchar(500)?, `production_stage` (seven; check; default `concept`), `status` (five;
@@ -468,6 +468,30 @@ company. Prodmee's unpublish and the writer's withdraw pause the open offers too
 `unpublished`, `withdrawn`); the republish and the new publish return them to `frozen_from`. A story's
 status follows its offers: `negotiating` while any is open, else `available`, until an exclusive
 accept.
+
+As built in P4 run 3 (2026-12-07; V4, Pedram's run 2 walk):
+
+- **`content_list_options`** (P, platform vocabulary; no company): `id`, `kind` (`format`, `genre`;
+  check), `code` varchar(24) (unique with `kind`; a built-in's code, or one made from the English name
+  for an added option), `builtin` boolean, `name_en` and `name_es` varchar(60)? (null on a built-in =
+  its translated label), `position` integer, `hidden_at`? (hidden: not offered for a new choice, kept
+  on the stories that have it), `created_by`? and `updated_by`? → users (set null; platform admins),
+  timestamps. **No row until the admin changes a list**: the built-ins come from the Slate's config;
+  the first change of a kind writes that kind's built-ins as rows, in the admin's own transaction
+  (never a migration). Nothing is deleted. At most 40 options a kind (application); names unique per
+  kind and language, case-insensitive (application). Migration
+  `2026_12_09_100001_create_content_list_options_table` (structure only).
+- **`stories.format`**: the check `stories_format_check` (the eight built-in codes) is dropped
+  (`2026_12_09_100002_drop_stories_format_check`); the column stays varchar(24). The application
+  accepts a visible option, or the story's own current value (`StoryRequest`).
+- **Deal → project** (V4e, decided by Pedram, "Use 'Other'"): a format or genre that is one of the
+  Slate's built-in codes goes to the project as it is; otherwise the project's format is `other` and
+  its genre empty, and the story's own names are added to the project's `notes` line ("Format in
+  Content: …", "Genre in Content: …"). The project tables and their checks are unchanged; S10 writes
+  the same one project row.
+- **Sícala's Content door**: `user_ai_conversations.door` takes the value **`content`** (the writer's
+  own Sícala; no database check, as `slate`). The content door lists and opens only those; the
+  personal door never those. A company's conversations never have it.
 
 ## 10. Social (phase 5)
 
