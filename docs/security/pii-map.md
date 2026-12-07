@@ -46,6 +46,7 @@ followed by more columns of the same table (`table.a, b, c`), or `table.*`.
 | account_activity.user_id, actor_id | A person's own security events (sign-ins, sign-outs, account and profile events): ids only, no IP or device (P1-05 P3) | Yes (own rows) | Kept: append-only, ids and codes only; the account row is anonymised | 1 |
 | company_activity.actor_id, subject_id | Who did what to whom in a company (ids) | Yes (own actions) | Kept as ids (append-only); names are resolved at read time | 1 |
 | platform_activity.actor_id, subject_id | Who changed a platform setting (ids) | No | Kept as ids (append-only) | 1 |
+| content_list_options.created_by, updated_by | Which platform admin added or last changed a format or genre (ids; P4 run 3) | No | Set null when the admin's account is deleted | 4 |
 | notifications.* | A person's notifications: who acted, which company, what changed (ids and codes), read and emailed times | Yes | Deleted | 1 |
 | notification_preferences.* | A person's notification choices | Yes | Deleted | 1 |
 | company_usage_events.user_id | Who used Sícala in a company (id) | Yes (own rows) | Set null: the company's usage record and its cost stay (P1-06 D14) | 1 |
@@ -168,6 +169,7 @@ must be added to one of the two tables.
 | account_activity.id, event, properties, created_at | Identifier, event code, properties validated as codes, ids and numbers only (P1-05 D2), time |
 | company_activity.id, company_id, event, subject_type, properties, created_at | Identifier, company, event code, subject kind, validated properties, time |
 | platform_activity.id, event, subject_type, properties, created_at | Identifier, event code, subject kind, validated properties, time |
+| content_list_options.id, kind, code, builtin, name_en, name_es, position, hidden_at, created_at, updated_at | A format or genre writers choose from: its code, names, order and whether it is hidden; platform vocabulary, not about a person (P4 run 3) |
 | company_usage_events.id, company_id, feature, model, conversation_id, document_id, key_source, input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, cost_micros, currency, created_at | A company's AI usage: identifier, company, feature, model, key used (platform or own), token counts, cost, time (P1-06); the document a transcription read (P2-06) |
 | sicala_conversation_files.id, company_id, conversation_id, file_id, filed_at, created_at | A chat file's link: identifier, company, conversation, file, when it was filed, time (P2-06) |
 | company_ai_conversations.id, company_id, door, title_source, status, last_message_at, created_at, updated_at, deleted_at | Identifier, company, door, how the title was set, state, times |
