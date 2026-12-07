@@ -18,16 +18,17 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-12-07, later (P4 run 3: Sícala in both doors, V1–V4)
+### Close — 2026-12-07, later (P4 run 3 on staging; its walk owed)
 - Run 2's walk recorded (`048567a`): run 2 **closed**; its findings V1–V4 go into run 3.
 - Run 3 on `chunk/p4-run3`: plan and tenancy/pii rows `f35e38f`, V4 API `5af6d1a`, Sícala content
   door and producer tools `982ee28`, web `f10cec3`, e2e `3a00c08`, break-reverts `969da43` (BR1–BR8;
   BR1 and BR7 at the second attempt), board fixes `6e92a93`. Board 19 of 19 at `6e92a93` (the first, at
   `969da43`, red: two shell specs without a mock, one unordered activity read). Review
-  `P4-run3-review.md`. CI, `main` and the deploy: in the review and the change log.
+  `P4-run3-review.md`. CI green at `8b6409e` (run 47774019084); `main` = `8b6409e` through the guard;
+  **deployed** (run 47778205920, revision 15, 12 of 12).
 - Open threads: Pedram's walk of run 3 (its list in the review, with V1–V4 steps); Claude's review of
   runs 2 and 3; TD-111, TD-105…TD-110, TD-112; R7's TD-084, 085, 086, 100, 101, 102 before production.
-- Owed deploy steps: none once the deploy-log entry reads DEPLOYED.
+- Owed deploy steps: none.
 - Traps learned:
   - **Two routes with the same method and URI**: the later one replaces the earlier; a break-revert
     that adds a route breaks nothing (BR7's first attempt). Change the route's middleware instead.

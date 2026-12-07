@@ -1,6 +1,6 @@
 # P4 run 3 — Sícala in both doors, the run 2 walk fixes (V1–V3) and content lists (V4) (review)
 
-Status: **built; board 19 of 19; CI, main and deploy below.** Branch `chunk/p4-run3` from `main` `210d9a5`.
+Status: **on staging; the walk is owed.** Branch `chunk/p4-run3` from `main` `210d9a5`.
 Cleared: run 3 in `P4-plan.md` (P12 = A, Q6); the walk fixes and V4 by Pedram's "P4 — run 2 walk
 done: fixes, content lists, and run 3 lands" (2026-12-07); V4e decided by Pedram ("Use 'Other'").
 Plan: `P4-run3-plan.md`. PROD-DATA RISK: **none** (one new platform table; one database check dropped;
@@ -134,7 +134,11 @@ twice.
 
 ## CI, main, deploy
 
-(filled in)
+- CI green at `8b6409e` (all six jobs): https://github.com/pedram-kh/prodmee-platform/actions/runs/47774019084
+- The guard: `CI run 47774019084 at 8b6409e1434f9cccc6413acd40e32ca46511bc27: success. Fast-forwarding
+  main.` (`210d9a5..8b6409e`); the main checkout fetched, `0 0`.
+- Deployed: https://github.com/pedram-kh/prodmee-platform/actions/runs/47778205920 (revision 15; both
+  migrations DONE; 12 of 12 smoke checks).
 
 ## The walk list (about 35 minutes; staging https://dzcir7kfa8py8.cloudfront.net)
 

@@ -25,21 +25,26 @@ Fields nobody checked are written `not read`.
 
 ---
 
-### staging — 2026-12-07 — PENDING (P4 run 3: Sícala in both doors, V1–V4)
-1. Status: PENDING
-2. Range: `09c25fa` (running) → (the board's commit, `main` through the guard)
+### staging — 2026-12-07 — DEPLOYED (P4 run 3: Sícala in both doors, V1–V4)
+1. Status: DEPLOYED
+2. Range: `09c25fa` (running) → `8b6409e` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/47774019084
 3. Changes carried: P4 run 3 (Sícala's Content door and the producer's content tools; V1–V3 screens;
    V4 content lists and V4e); run 2's walk recorded (docs)
-4. Migrations (structure only): `2026_12_09_100001_create_content_list_options_table`,
-   `2026_12_09_100002_drop_stories_format_check` (drops a check; no row read or written)
-5. Pre-deploy reads: caller identity and `prodmee-staging` (to be read)
-6. Snapshot: RDS automated backups (to be read)
-7. Infra: none (no new service, setting or secret)
+4. Migrations (structure only; DONE): `2026_12_09_100001_create_content_list_options_table` (31.92 ms),
+   `2026_12_09_100002_drop_stories_format_check` (2.61 ms; drops a check, no row read or written).
+   Pedram's data on staging untouched
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` available, deletion protection
+   on, automated backups 7 days
+6. Snapshot: RDS automated backups (above; latest restorable 2026-12-07 08:24:23 UTC, read after)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/47778205920: image
+   built and pushed; task definitions revision 15; api, worker and scheduler moved; web uploaded
 8. Commands: none (never the seed)
-9. Post-deploy verification: the 12 smoke checks (to be run)
+9. Post-deploy verification: 12 of 12 smoke checks PASS (live, health ok, staging marker, CSP header
+   and meta, HSTS, X-Robots-Tag web and API, robots.txt, `files:check-worker`, `scheduler:heartbeat`,
+   `staging:smoke-auth`)
 10. Flags changed: none
 11. Operator: Claude Code (Pedram's go: "P4 — run 2 walk done: fixes, content lists, and run 3 lands", 2026-12-07)
-12. Anything unexpected: (to be checked)
+12. Anything unexpected: none observed in the run's log (checked: every step succeeded, no FAIL line)
 
 ### staging — 2026-12-07 — DEPLOYED (P4 run 2: access and deals, with W1–W3)
 1. Status: DEPLOYED
