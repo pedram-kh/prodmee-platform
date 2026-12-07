@@ -51,4 +51,12 @@ final class Writers
 
         return $writer === null ? null : ['id' => $writer->id, 'penName' => $writer->pen_name, 'status' => $writer->status->value];
     }
+
+    /** P4 run 3: the person's pen name, or null without a writer persona (Sícala's Content door context). */
+    public function penName(string $userId): ?string
+    {
+        $pen = WriterProfile::query()->where('user_id', $userId)->value('pen_name');
+
+        return is_string($pen) ? $pen : null;
+    }
 }

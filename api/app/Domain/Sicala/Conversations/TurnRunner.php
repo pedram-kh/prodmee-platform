@@ -245,7 +245,8 @@ final class TurnRunner
         $request = new ProviderRequest(
             model: $model,
             key: $key,
-            system: SystemPrompt::TEXT,
+            // P4 run 3: the writer's ally in the Content door; otherwise the one prompt as before.
+            system: $scope->isContent() ? SystemPrompt::WRITER : SystemPrompt::TEXT,
             messages: $expanded['messages'],
             tools: $this->tools->definitions($context),
             maxTokens: is_int($maxTokens) ? $maxTokens : 4096,

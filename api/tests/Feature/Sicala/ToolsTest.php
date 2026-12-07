@@ -47,7 +47,7 @@ function callTool(string $name, array $input, ToolContext $context, ?Company $co
     return $company === null || $user === null ? $call() : asMemberOf($company, $user, $call);
 }
 
-test('forty tools: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
+test('every tool: identity and companies are context, not tools (C6); each is offered in its door and by its policy', function () {
     $company = makeCompany();
     $owner = memberOf($company, 'owner');
     $admin = memberOf($company, 'admin');
@@ -64,7 +64,14 @@ test('forty tools: identity and companies are context, not tools (C6); each is o
     $tasks = ['complete_task', 'create_task', 'delete_task', 'search_tasks'];
     // CH-010 T8 part B: the calendar (a read and a proposal), the same people.
     $tasks = [...$tasks, 'create_event', 'list_events'];
-    $all = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people, ...$greenlight, ...$tasks];
+    // P4 run 3 (P12, Q6): the producer's four content tools in the company door (owners and admins
+    // all four; a member all but make_offer; never an external), and the writer's five, offered only
+    // in the Content door (SicalaContentToolsTest), so never here.
+    $producer = ['content_open_story', 'content_request_access', 'content_search_stories'];
+    $writer = ['content_my_offers', 'content_my_stories', 'content_open', 'content_propose_story_edit', 'content_propose_visibility'];
+    $companyTools = ['get_my_profile', 'get_project', 'invite_member', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$people, ...$greenlight, ...$tasks, ...$producer, 'content_make_offer'];
+    sort($companyTools);
+    $all = [...$companyTools, ...$writer];
     sort($all);
     $offered = function (array $names): array {
         sort($names);
@@ -73,10 +80,10 @@ test('forty tools: identity and companies are context, not tools (C6); each is o
     };
     expect(array_map(fn (Tool $t) => $t->name(), app(ToolRegistry::class)->all()))->toBe($all);
 
-    expect(offeredTo($owner, $company))->toBe($all)
-        ->and(offeredTo($admin, $company))->toBe($all)
-        // A member may not invite, nor manage a project's people (D4).
-        ->and(offeredTo($member, $company))->toBe($offered(['get_my_profile', 'get_project', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$greenlight, ...$tasks]))
+    expect(offeredTo($owner, $company))->toBe($companyTools)
+        ->and(offeredTo($admin, $company))->toBe($companyTools)
+        // A member may not invite, nor manage a project's people (D4), nor make an offer (P7, P12).
+        ->and(offeredTo($member, $company))->toBe($offered(['get_my_profile', 'get_project', 'list_team_members', 'open_page', 'search_projects', 'update_my_profile', ...$slateWrites, ...$greenlight, ...$tasks, ...$producer]))
         // An external may not see the team (the member-list rule) and is offered no write (D-C1).
         ->and(offeredTo($external, $company))->toBe(['get_my_profile', 'get_project', 'open_page', 'search_projects', 'update_my_profile'])
         // No company, so no company tools.

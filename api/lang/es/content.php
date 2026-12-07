@@ -5,6 +5,13 @@ return [
     'deal_project_note' => 'De Prodmee Contenido · trato con :pen (:type)',
     'deal_project_format' => 'Formato en Contenido: :name',
     'deal_project_genre' => 'Género en Contenido: :name',
+    'visibility' => ['public' => 'Público', 'gated' => 'Restringido'],
+    'pages' => ['offers' => 'Ofertas', 'counter' => 'contraoferta', 'discover' => 'Descubrir'],
+    'sicala' => [
+        'confidentiality' => 'Mantendré estos materiales en confidencialidad y solo los usaré para valorar esta historia.',
+        'yes' => 'Sí',
+        'no' => 'No',
+    ],
     'lists' => [
         'too_many' => 'Una lista admite como máximo :max opciones.',
         'last_visible' => 'Al menos una opción debe seguir visible.',

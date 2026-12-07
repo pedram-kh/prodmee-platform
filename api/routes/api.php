@@ -175,6 +175,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/offers/{offer}/accept', [WriterDealsController::class, 'accept'])->whereUuid('offer')->name('offers.accept');
         Route::post('/offers/{offer}/decline', [WriterDealsController::class, 'decline'])->whereUuid('offer')->name('offers.decline');
         Route::get('/content/counts', [WriterDealsController::class, 'counts'])->name('content.counts');
+        // P4 run 3 (P12, Q6): Sícala in the Content door, the writer's own; no company. The route
+        // names set the door (ScopeResolver::CONTENT_ROUTES).
+        Route::get('/content/sicala', StatusController::class)->name('content.sicala.status');
+        Route::get('/content/sicala/conversations', [ConversationsController::class, 'index'])->name('content.sicala.conversations.index');
+        Route::post('/content/sicala/conversations', [ConversationsController::class, 'store'])->name('content.sicala.conversations.store');
+        Route::get('/content/sicala/conversations/{conversation}', [ConversationsController::class, 'show'])->name('content.sicala.conversations.show');
+        Route::patch('/content/sicala/conversations/{conversation}', [ConversationsController::class, 'update'])->name('content.sicala.conversations.update');
+        Route::delete('/content/sicala/conversations/{conversation}', [ConversationsController::class, 'destroy'])->name('content.sicala.conversations.destroy');
+        Route::post('/content/sicala/conversations/{conversation}/messages', [ConversationsController::class, 'send'])->middleware('throttle:sicala')->name('content.sicala.conversations.messages');
+        Route::post('/content/sicala/tool-runs/{run}/confirm', [ConversationsController::class, 'confirm'])->middleware('throttle:sicala')->name('content.sicala.tool_runs.confirm');
+        Route::post('/content/sicala/tool-runs/{run}/reject', [ConversationsController::class, 'reject'])->middleware('throttle:sicala')->name('content.sicala.tool_runs.reject');
+        Route::get('/content/sicala/usage', UsageController::class)->name('content.sicala.usage');
     });
 
     // Sícala, personal conversations (P1-06, D7): no company.

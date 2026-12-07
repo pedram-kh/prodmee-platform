@@ -52,6 +52,9 @@ test('only the named Content files read the current company', function () {
         'Http/Controllers/DiscoverController.php',
         'Http/Controllers/ProducerDealsController.php',
         'Services/StoryMaterials.php',
+        // P4 run 3: Sícala's producer tools check the person is internal and not a partner, as the
+        // producer routes do (ProducerDealsController::internal); they never set a company.
+        'Sicala/ContentTools.php',
     ]);
 });
 

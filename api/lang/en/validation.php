@@ -62,6 +62,9 @@ return [
         'productionStage' => 'production stage',
         'reason' => 'reason',
         'penName' => 'pen name',
+        // P4 run 3: content lists.
+        'nameEn' => 'English name',
+        'nameEs' => 'Spanish name',
         'representation' => 'representation',
         // P3: the greenlight.
         'documentsProvided' => 'documents provided',

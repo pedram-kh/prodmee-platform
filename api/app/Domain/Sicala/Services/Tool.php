@@ -33,7 +33,7 @@ interface Tool
 
     public function risk(): ToolRisk;
 
-    /** @return list<'company'|'personal'> */
+    /** @return list<'company'|'personal'|'content'> P4 run 3: `content` is the writer's Sícala */
     public function doors(): array;
 
     public function allowed(ToolContext $context): bool;

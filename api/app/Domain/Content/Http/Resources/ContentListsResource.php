@@ -32,13 +32,19 @@ final class ContentListsResource extends JsonResource
      */
     private static function items(array $options, array $inUse): array
     {
-        return array_map(fn (ListOption $o): array => [
-            'code' => $o->code,
-            'nameEn' => $o->nameEn,
-            'nameEs' => $o->nameEs,
-            'builtin' => $o->builtin,
-            'hidden' => $o->hidden,
-            'inUse' => in_array($o->code, $inUse, true),
-        ], $options);
+        $out = [];
+        foreach ($options as $option) {
+            $i = ContentListItemView::of($option, in_array($option->code, $inUse, true));
+            $out[] = [
+                'code' => $i->code,
+                'nameEn' => $i->nameEn,
+                'nameEs' => $i->nameEs,
+                'builtin' => $i->builtin,
+                'hidden' => $i->hidden,
+                'inUse' => $i->inUse,
+            ];
+        }
+
+        return $out;
     }
 }

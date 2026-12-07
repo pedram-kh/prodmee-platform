@@ -61,6 +61,9 @@ return [
         'productionStage' => 'fase de producción',
         'reason' => 'motivo',
         'penName' => 'seudónimo',
+        // P4 run 3: content lists.
+        'nameEn' => 'nombre en inglés',
+        'nameEs' => 'nombre en español',
         'representation' => 'representación',
         // P3: the greenlight.
         'documentsProvided' => 'documentos aportados',

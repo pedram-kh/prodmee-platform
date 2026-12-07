@@ -9,6 +9,7 @@ use App\Domain\Sicala\Models\Message;
 use App\Domain\Sicala\Models\UserConversation;
 use App\Domain\Sicala\Models\UserMessage;
 use App\Domain\Sicala\Support\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -19,10 +20,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class Conversations
 {
-    public function create(Scope $scope, string $door = 'slate'): Conversation
+    /** P4 run 3: a Content door conversation is stored with `door = content`; the others as before. */
+    public function create(Scope $scope, ?string $door = null): Conversation
     {
         $conversation = $scope->isCompany() ? new CompanyConversation : new UserConversation;
-        $conversation->fill(['user_id' => $scope->userId, 'door' => $door]);
+        $conversation->fill(['user_id' => $scope->userId, 'door' => $door ?? ($scope->isContent() ? 'content' : 'slate')]);
         $conversation->save();
 
         return $conversation;
@@ -33,8 +35,7 @@ final class Conversations
         if (! Str::isUuid($id)) {
             throw new NotFoundHttpException;
         }
-        $query = $scope->isCompany() ? CompanyConversation::query() : UserConversation::query();
-        $conversation = $query->whereKey(strtolower($id))->where('user_id', $scope->userId)->first();
+        $conversation = $this->query($scope)->whereKey(strtolower($id))->where('user_id', $scope->userId)->first();
         if ($conversation === null) {
             throw new NotFoundHttpException;
         }
@@ -45,11 +46,26 @@ final class Conversations
     /** @return list<Conversation> newest first */
     public function list(Scope $scope, int $limit = 50): array
     {
-        $query = $scope->isCompany() ? CompanyConversation::query() : UserConversation::query();
-
-        return array_values($query->where('user_id', $scope->userId)
+        return array_values($this->query($scope)->where('user_id', $scope->userId)
             ->orderByDesc('last_message_at')->orderByDesc('created_at')->orderByDesc('id')
             ->limit($limit)->get()->all());
+    }
+
+    /**
+     * P4 run 3: the Content door sees only its own conversations, the personal door never those
+     * (Q6: the writer's Sícala and the person's other Sícala do not share a history).
+     *
+     * @return Builder<CompanyConversation>|Builder<UserConversation>
+     */
+    private function query(Scope $scope): Builder
+    {
+        if ($scope->isCompany()) {
+            return CompanyConversation::query();
+        }
+
+        return $scope->isContent()
+            ? UserConversation::query()->where('door', 'content')
+            : UserConversation::query()->where('door', '<>', 'content');
     }
 
     /** @param  list<array<string, mixed>>  $content */

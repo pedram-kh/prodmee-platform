@@ -17,15 +17,22 @@ final readonly class ToolContext
         public ?string $role,
         /** P2-06 C-S5: the conversation the call comes from (place_file reads its files only). */
         public ?string $conversationId = null,
+        /** P4 run 3: the Content door (the writer's Sícala; never with a company). */
+        public bool $content = false,
     ) {}
 
     public function inConversation(string $conversationId): self
     {
-        return new self($this->user, $this->userId, $this->companyId, $this->role, $conversationId);
+        return new self($this->user, $this->userId, $this->companyId, $this->role, $conversationId, $this->content);
     }
 
+    /** @return 'company'|'personal'|'content' */
     public function door(): string
     {
-        return $this->companyId === null ? 'personal' : 'company';
+        if ($this->companyId !== null) {
+            return 'company';
+        }
+
+        return $this->content ? 'content' : 'personal';
     }
 }

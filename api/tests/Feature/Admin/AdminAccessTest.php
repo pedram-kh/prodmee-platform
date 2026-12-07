@@ -30,7 +30,9 @@ function adminRoutes(): array
         if (! str_starts_with($route->uri(), 'api/v1/admin')) {
             continue;
         }
-        $uri = '/'.(string) preg_replace('/\{[^}]+\}/', '0192f0c8-0000-7000-8000-000000000001', str_replace('{flag}', 'mail.outbound', $route->uri()));
+        // P4 run 3: the content lists' routes take a kind and a code, not an id.
+        $named = str_replace(['{flag}', '{kind}', '{code}'], ['mail.outbound', 'format', 'series'], $route->uri());
+        $uri = '/'.(string) preg_replace('/\{[^}]+\}/', '0192f0c8-0000-7000-8000-000000000001', $named);
         $fresh = in_array('second.factor:fresh', $route->gatherMiddleware(), true);
         $routes[] = [(string) $route->getName(), $route->methods()[0], $uri, $fresh];
     }

@@ -357,6 +357,219 @@
                 }
             }
         },
+        "/admin/content-lists": {
+            "get": {
+                "operationId": "v1.admin.content_lists.index",
+                "summary": "Both lists, hidden options included",
+                "tags": [
+                    "AdminContentLists"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ContentListsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ContentListsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.content_lists.store",
+                "summary": "Add a format or genre (both names)",
+                "tags": [
+                    "AdminContentLists"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContentListOptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ContentListsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ContentListsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/admin/content-lists/{kind}/{code}": {
+            "patch": {
+                "operationId": "v1.admin.content_lists.update",
+                "summary": "Rename an option, or hide or show it",
+                "tags": [
+                    "AdminContentLists"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContentListOptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ContentListsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ContentListsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/admin/content-lists/{kind}/order": {
+            "put": {
+                "operationId": "v1.admin.content_lists.order",
+                "summary": "Put a list in a new order: every code of the kind, once",
+                "tags": [
+                    "AdminContentLists"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "codes": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "maxLength": 24
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 40
+                                    }
+                                },
+                                "required": [
+                                    "codes"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ContentListsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ContentListsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/stories": {
             "get": {
                 "operationId": "v1.admin.stories.index",
@@ -5346,6 +5559,978 @@
                 ]
             }
         },
+        "/content-lists": {
+            "get": {
+                "operationId": "v1.content_lists.index",
+                "summary": "The formats and genres, in order, with their names in English and Spanish",
+                "tags": [
+                    "ContentLists"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ContentListsResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ContentListsResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/me/content/sicala/conversations": {
+            "get": {
+                "operationId": "v1.me.content.sicala.conversations.index",
+                "summary": "Your conversations, most recent first",
+                "tags": [
+                    "Conversations"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ConversationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ConversationResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "S\u00edcala is turned off for this company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_disabled"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.me.content.sicala.conversations.store",
+                "summary": "Start a conversation",
+                "tags": [
+                    "Conversations"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`ConversationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ConversationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "S\u00edcala is turned off for this company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_disabled"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/content/sicala/conversations/{conversation}": {
+            "get": {
+                "operationId": "v1.me.content.sicala.conversations.show",
+                "summary": "A conversation with its messages and tool runs",
+                "tags": [
+                    "Conversations"
+                ],
+                "parameters": [
+                    {
+                        "name": "conversation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ConversationDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ConversationDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "S\u00edcala is turned off for this company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_disabled"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1.me.content.sicala.conversations.update",
+                "summary": "Rename a conversation",
+                "tags": [
+                    "Conversations"
+                ],
+                "parameters": [
+                    {
+                        "name": "conversation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RenameConversationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ConversationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ConversationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.me.content.sicala.conversations.destroy",
+                "summary": "Delete a conversation (removed for good after 30 days)",
+                "tags": [
+                    "Conversations"
+                ],
+                "parameters": [
+                    {
+                        "name": "conversation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/me/content/sicala/conversations/{conversation}/messages": {
+            "post": {
+                "operationId": "v1.me.content.sicala.conversations.messages",
+                "summary": "Send a message. The answer is a text/event-stream: message.start, text.delta, tool.status,\ntool.proposal, conversation.title, error and message.end events, with `: ping` keep-alives",
+                "tags": [
+                    "Conversations"
+                ],
+                "parameters": [
+                    {
+                        "name": "conversation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendMessageRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "429": {
+                        "description": "Too many requests (see Retry-After)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "rate_limited"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "S\u00edcala is turned off for this company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_disabled"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "No AI key is set for the platform or this company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_not_configured"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed; or The monthly S\u00edcala budget is used up",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "validation_failed",
+                                                        "sicala_cap_reached"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                },
+                                                "fields": {
+                                                    "type": "object",
+                                                    "description": "Messages per invalid field.",
+                                                    "additionalProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "S\u00edcala is still answering in this conversation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_busy"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/content/sicala/tool-runs/{run}/confirm": {
+            "post": {
+                "operationId": "v1.me.content.sicala.tool_runs.confirm",
+                "summary": "Confirm a proposed change. It runs exactly as proposed (no input is read from this request),\nafter its policy and validation are checked again; S\u00edcala then continues on the stream",
+                "tags": [
+                    "Conversations"
+                ],
+                "parameters": [
+                    {
+                        "name": "run",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "429": {
+                        "description": "Too many requests (see Retry-After)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "rate_limited"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "S\u00edcala is turned off for this company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_disabled"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "No AI key is set for the platform or this company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_not_configured"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The monthly S\u00edcala budget is used up",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_cap_reached"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "S\u00edcala is still answering in this conversation; or The proposal was already decided, or has expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_busy",
+                                                        "sicala_proposal_closed"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/content/sicala/tool-runs/{run}/reject": {
+            "post": {
+                "operationId": "v1.me.content.sicala.tool_runs.reject",
+                "summary": "Reject a proposed change: nothing changes, and S\u00edcala is told so on the stream",
+                "tags": [
+                    "Conversations"
+                ],
+                "parameters": [
+                    {
+                        "name": "run",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "429": {
+                        "description": "Too many requests (see Retry-After)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "rate_limited"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "S\u00edcala is turned off for this company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_disabled"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "No AI key is set for the platform or this company",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_not_configured"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The monthly S\u00edcala budget is used up",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_cap_reached"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "S\u00edcala is still answering in this conversation; or The proposal was already decided, or has expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "description": "Stable machine-readable error code.",
+                                                    "enum": [
+                                                        "sicala_busy",
+                                                        "sicala_proposal_closed"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Human-readable message in the request language."
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/me/sicala/conversations": {
             "get": {
                 "operationId": "v1.me.sicala.conversations.index",
@@ -7629,17 +8814,7 @@
                                 "string",
                                 "null"
                             ],
-                            "enum": [
-                                "series",
-                                "film",
-                                "vertical",
-                                "reality",
-                                "docuseries",
-                                "docufollow",
-                                "documentary",
-                                "other",
-                                null
-                            ]
+                            "maxLength": 24
                         }
                     },
                     {
@@ -7650,33 +8825,7 @@
                                 "string",
                                 "null"
                             ],
-                            "enum": [
-                                "action",
-                                "adventure",
-                                "animation",
-                                "anthology",
-                                "biopic",
-                                "comedy",
-                                "coming_of_age",
-                                "crime",
-                                "documentary",
-                                "drama",
-                                "family",
-                                "fantasy",
-                                "historical",
-                                "horror",
-                                "musical",
-                                "mystery",
-                                "romance",
-                                "sci_fi",
-                                "sports",
-                                "suspense",
-                                "thriller",
-                                "war",
-                                "western",
-                                "other",
-                                null
-                            ]
+                            "maxLength": 24
                         }
                     },
                     {
@@ -30511,6 +31660,83 @@
                 ]
             }
         },
+        "/me/content/sicala": {
+            "get": {
+                "operationId": "v1.me.content.sicala.status",
+                "summary": "S\u00edcala's status here: on or off, configured, the model, and this month's budget",
+                "tags": [
+                    "Status"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "enabled": {
+                                                    "type": "boolean"
+                                                },
+                                                "configured": {
+                                                    "type": "boolean"
+                                                },
+                                                "keySource": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "model": {
+                                                    "type": "string"
+                                                },
+                                                "capMicros": {
+                                                    "type": "integer"
+                                                },
+                                                "spentMicros": {
+                                                    "type": "integer"
+                                                },
+                                                "percent": {
+                                                    "type": "integer"
+                                                },
+                                                "warning": {
+                                                    "type": "boolean"
+                                                },
+                                                "reached": {
+                                                    "type": "boolean"
+                                                },
+                                                "resetsOn": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "enabled",
+                                                "configured",
+                                                "keySource",
+                                                "model",
+                                                "percent",
+                                                "warning",
+                                                "reached",
+                                                "resetsOn"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/me/sicala": {
             "get": {
                 "operationId": "v1.me.sicala.status",
@@ -31864,6 +33090,204 @@
                         "company": []
                     }
                 ]
+            }
+        },
+        "/me/content/sicala/usage": {
+            "get": {
+                "operationId": "v1.me.content.sicala.usage",
+                "summary": "A month of S\u00edcala usage: totals, by person, by feature and by model, with the cap. The calls\nthemselves: GET /sicala/usage/calls",
+                "tags": [
+                    "Usage"
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "month": {
+                                                    "type": "string"
+                                                },
+                                                "capMicros": {
+                                                    "type": "integer"
+                                                },
+                                                "spentMicros": {
+                                                    "type": "integer"
+                                                },
+                                                "percent": {
+                                                    "type": "integer"
+                                                },
+                                                "totals": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "calls": {
+                                                            "type": "integer"
+                                                        },
+                                                        "inputTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "outputTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cacheReadTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cacheWriteTokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "costMicros": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "calls",
+                                                        "inputTokens",
+                                                        "outputTokens",
+                                                        "cacheReadTokens",
+                                                        "cacheWriteTokens"
+                                                    ]
+                                                },
+                                                "byPerson": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "userId": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            },
+                                                            "sharePercent": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "userId",
+                                                            "name",
+                                                            "calls",
+                                                            "sharePercent"
+                                                        ]
+                                                    }
+                                                },
+                                                "byFeature": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "feature": {
+                                                                "type": "string"
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            },
+                                                            "sharePercent": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "feature",
+                                                            "calls",
+                                                            "sharePercent"
+                                                        ]
+                                                    }
+                                                },
+                                                "byModel": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "model": {
+                                                                "type": "string"
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "inputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "outputTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cacheReadTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cacheWriteTokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "costMicros": {
+                                                                "type": "integer"
+                                                            },
+                                                            "sharePercent": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "model",
+                                                            "calls",
+                                                            "inputTokens",
+                                                            "outputTokens",
+                                                            "cacheReadTokens",
+                                                            "cacheWriteTokens",
+                                                            "sharePercent"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "month",
+                                                "percent",
+                                                "totals",
+                                                "byPerson",
+                                                "byFeature",
+                                                "byModel"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
             }
         },
         "/me/sicala/usage": {
@@ -35321,6 +36745,116 @@
                     "requests"
                 ],
                 "title": "ContentCountsResource"
+            },
+            "ContentListOptionRequest": {
+                "type": "object",
+                "description": "P4 run 3 (V4): a format or genre's names (both when adding; either when renaming) and, when\nchanging one, whether it is hidden. Names are trimmed, 1\u201360 characters.",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "format",
+                            "genre"
+                        ]
+                    },
+                    "nameEn": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                    },
+                    "nameEs": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                    },
+                    "hidden": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "nameEn",
+                    "nameEs"
+                ],
+                "title": "ContentListOptionRequest"
+            },
+            "ContentListsResource": {
+                "type": "object",
+                "properties": {
+                    "formats": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "code": {
+                                    "type": "string"
+                                },
+                                "nameEn": {
+                                    "type": "string"
+                                },
+                                "nameEs": {
+                                    "type": "string"
+                                },
+                                "builtin": {
+                                    "type": "boolean"
+                                },
+                                "hidden": {
+                                    "type": "boolean"
+                                },
+                                "inUse": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "code",
+                                "nameEn",
+                                "nameEs",
+                                "builtin",
+                                "hidden",
+                                "inUse"
+                            ]
+                        }
+                    },
+                    "genres": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "code": {
+                                    "type": "string"
+                                },
+                                "nameEn": {
+                                    "type": "string"
+                                },
+                                "nameEs": {
+                                    "type": "string"
+                                },
+                                "builtin": {
+                                    "type": "boolean"
+                                },
+                                "hidden": {
+                                    "type": "boolean"
+                                },
+                                "inUse": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "code",
+                                "nameEn",
+                                "nameEs",
+                                "builtin",
+                                "hidden",
+                                "inUse"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "formats",
+                    "genres"
+                ],
+                "title": "ContentListsResource"
             },
             "ConversationDetailResource": {
                 "type": "object",
@@ -40631,7 +42165,7 @@
             },
             "StoryRequest": {
                 "type": "object",
-                "description": "P4: a story's fields (P3 = A): format and genre from the Slate's fixed lists, the language an\nISO 639-1 code from the profile's list, the production stage one of seven. A new story needs a\ntitle; publishing checks the rest (ManageStories).",
+                "description": "P4: a story's fields (P3 = A): format and genre from the content lists (P4 run 3, V4: the visible\noptions, or the value the story already has, so a hidden option may stay where it is used), the\nlanguage an ISO 639-1 code from the profile's list, the production stage one of seven. A new story\nneeds a title; publishing checks the rest (ManageStories).",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -40640,49 +42174,14 @@
                     },
                     "format": {
                         "type": "string",
-                        "enum": [
-                            "series",
-                            "film",
-                            "vertical",
-                            "reality",
-                            "docuseries",
-                            "docufollow",
-                            "documentary",
-                            "other"
-                        ]
+                        "maxLength": 24
                     },
                     "genre": {
                         "type": [
                             "string",
                             "null"
                         ],
-                        "enum": [
-                            "action",
-                            "adventure",
-                            "animation",
-                            "anthology",
-                            "biopic",
-                            "comedy",
-                            "coming_of_age",
-                            "crime",
-                            "documentary",
-                            "drama",
-                            "family",
-                            "fantasy",
-                            "historical",
-                            "horror",
-                            "musical",
-                            "mystery",
-                            "romance",
-                            "sci_fi",
-                            "sports",
-                            "suspense",
-                            "thriller",
-                            "war",
-                            "western",
-                            "other",
-                            null
-                        ]
+                        "maxLength": 24
                     },
                     "language": {
                         "type": "string",

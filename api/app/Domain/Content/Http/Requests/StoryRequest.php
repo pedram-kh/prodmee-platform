@@ -40,16 +40,15 @@ final class StoryRequest extends FormRequest
     public function rules(): array
     {
         $creating = $this->isMethod('post');
-        $lists = app(ContentLists::class);
-        $formats = $lists->codes('format');
-        $genres = $lists->codes('genre');
         /** @var list<string> $languages */
         $languages = config('prodmee.locales.languages');
 
+        // P4 run 3 (V4): format and genre (a visible option, or the story's own current one) are
+        // checked in after(): the lists live in the database, and the spec must not change with them.
         return [
             'title' => [$creating ? 'required' : 'sometimes', 'string', 'min:1', 'max:200'],
-            'format' => [$creating ? 'required' : 'sometimes', 'string', Rule::in($formats)],
-            'genre' => ['sometimes', 'nullable', 'string', Rule::in($genres)],
+            'format' => [$creating ? 'required' : 'sometimes', 'string', 'max:24'],
+            'genre' => ['sometimes', 'nullable', 'string', 'max:24'],
             'language' => [$creating ? 'required' : 'sometimes', 'string', Rule::in($languages)],
             'logline' => ['sometimes', 'nullable', 'string', 'max:500'],
             'tagline' => ['sometimes', 'nullable', 'string', 'max:200'],
