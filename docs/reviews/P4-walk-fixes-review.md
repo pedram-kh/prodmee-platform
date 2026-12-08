@@ -1,6 +1,6 @@
 # P4 walk fixes (Z1–Z6) — review
 
-Status: **built; board 19 of 19; CI, main and deploy below.** Branch `chunk/p4-walk-fixes` from `main` `b164d57`.
+Status: **on staging; phase 4 closed, pending Pedram's short look (Z1, Z2, Z4).** Branch `chunk/p4-walk-fixes` from `main` `b164d57`.
 Cleared: Pedram's "P4 run 3 — Pedram's walk (2026-12-08): fixes, then phase 4 closes" (2026-12-08; also
 the deploy "go"). Plan: `P4-walk-fixes-plan.md`. Mode A. PROD-DATA RISK: **none** (no migration, no row
 written; screens, one refusal before a card, wording, a read-only report).
@@ -11,8 +11,20 @@ written; screens, one refusal before a card, wording, a read-only report).
 2026-12-08): Pedram's one Sícala offer attempt, run `01a25313-f990-72a7-aef0-62176ef16e29` (company
 `01a22232-506b…`), was proposed at 00:35:47 UTC, confirmed at 00:35:51 and **failed** at 00:35:51.
 There is no `content_make_offer` run that executed on staging. **Sícala made no offer; the action
-refused it.** The log does not carry the reason; `staging:offer-report` (read-only, tenancy X15) reads
-it after the deploy (below, "CI, main, deploy").
+refused it.** The log does not carry the reason; `staging:offer-report` (read-only, tenancy X15) read
+it after the deploy (one-off task, exit 0; codes and ids only):
+
+```
+run: tool=content_make_offer status=failed error=story_not_available at=2026-12-08 00:35:47
+story: id=01a24d18-99c9-73a4-ab7d-eaefb4894398 status=optioned
+offers: 2
+offer: id=01a24ebd-a956-70f0-96dc-5e1a47a3a427 status=accepted exclusive=yes deal=option this_company=yes at=2026-12-07 04:23:02
+offer: id=01a24ec3-9b92-73e5-9a27-a1eac0daf0d3 status=withdrawn exclusive=yes deal=buyout this_company=no at=2026-12-07 04:29:31
+```
+
+**The case:** the accepted offer **was exclusive** (the story is optioned), and the new offer **was from
+the same company** that holds the deal. Both rules applied; the action refused it under (a),
+`story_not_available`, before (b) was reached. No new offer exists on the story.
 
 **Was rule (a) broken?** No. Both rules were already in the one action every path uses
 (`ManageOffers::make`, behind the form's route and Sícala's tool):
@@ -113,7 +125,11 @@ again only because the Z1 shot's wait (a test change) came after it.
 
 ## CI, main, deploy
 
-{{CI}}
+- CI green at `dc991c5` (all six jobs): https://github.com/pedram-kh/prodmee-platform/actions/runs/47972749920
+- The guard: `CI run 47972749920 at dc991c5cadd3720deee1959205342b9fb8332f86: success. Fast-forwarding
+  main.` (`b164d57..dc991c5`); the main checkout fetched, `0 0`.
+- Deployed: https://github.com/pedram-kh/prodmee-platform/actions/runs/47977656173 (revision 16; nothing
+  to migrate; 12 of 12 smoke checks). Then `staging:offer-report` (above).
 
 ## Look list (Pedram; Z1, Z2 and Z4 only)
 

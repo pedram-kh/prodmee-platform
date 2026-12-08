@@ -25,20 +25,26 @@ Fields nobody checked are written `not read`.
 
 ---
 
-### staging — 2026-12-08 — PENDING (P4 walk fixes Z1–Z5; phase 4 closes)
-1. Status: PENDING
-2. Range: `b164d57` (running: the code of `8b6409e`) → (the board's commit, `main` through the guard)
+### staging — 2026-12-08 — DEPLOYED (P4 walk fixes Z1–Z5; phase 4 closes)
+1. Status: DEPLOYED
+2. Range: `b164d57` (running: the code of `8b6409e`) → `dc991c5` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/47972749920
 3. Changes carried: P4 walk fixes Z1–Z5 (screens, Sícala's offer refusal, a read-only staging command)
-4. Migrations: none
-5. Pre-deploy reads: caller identity and `prodmee-staging` (to be read)
-6. Snapshot: RDS automated backups (to be read)
-7. Infra: none
-8. Commands: `staging:offer-report --run=01a25313-f990-72a7-aef0-62176ef16e29` after the smoke checks
-   (read-only; never the seed)
-9. Post-deploy verification: the 12 smoke checks (to be run)
+4. Migrations: none ("Nothing to migrate.")
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` available, deletion protection
+   on, automated backups 7 days
+6. Snapshot: RDS automated backups (above; latest restorable 2026-12-08 03:14:19 UTC)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/47977656173: image
+   built and pushed; task definitions revision 16; api, worker and scheduler moved; web uploaded
+8. Commands: `staging:offer-report --run=01a25313-f990-72a7-aef0-62176ef16e29` (read-only, one-off task
+   on `prodmee-staging-migrate:16`, exit 0): the run failed with `story_not_available`; the story is
+   `optioned`; two offers, one `accepted` exclusive from the run's company, one `withdrawn` from
+   another. No row written. Never the seed
+9. Post-deploy verification: 12 of 12 smoke checks PASS (live, health ok, staging marker, CSP header
+   and meta, HSTS, X-Robots-Tag web and API, robots.txt, `files:check-worker`, `scheduler:heartbeat`,
+   `staging:smoke-auth`)
 10. Flags changed: none
 11. Operator: Claude Code (Pedram's go: "P4 run 3 — Pedram's walk (2026-12-08): fixes, then phase 4 closes")
-12. Anything unexpected: (to be checked)
+12. Anything unexpected: none observed in the run's log (checked: every step succeeded, no FAIL line)
 
 ### staging — 2026-12-07 — DEPLOYED (P4 run 3: Sícala in both doors, V1–V4)
 1. Status: DEPLOYED

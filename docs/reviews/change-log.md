@@ -5,6 +5,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 ---
 
 ### P4 walk fixes (Z1–Z6) — the run 3 walk's findings; phase 4 closes — Landed
+- **Phase 4 closed 2026-12-08**, pending only Pedram's short look (Z1, Z2, Z4). Phase 5 not started.
 - Why: Pedram's run 3 walk (2026-12-08): "P4 run 3 — Pedram's walk: fixes, then phase 4 closes".
 - What: Z1 Admin as one expandable nav item (`NavGroup.vue`, reusable; sidebar and drawer); Z2 a new
   story's materials from the start (the draft saved first; a title is enough); Z3 one "Request access
@@ -15,9 +16,10 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Touched: web (nav, story editor, materials, producer story page, Sícala panel), Content (the offer
   tool), a staging command · Migrations: none · Flags: none
 - PROD-DATA RISK: none
-- Deploy obligation: deploy-log PENDING (P4 walk fixes)
-- Landed: (board, CI, main, deploy: in the review)
-- Commits: `452f3a0`, `4b83c90`, `3c239cc`, `c3be924`, and the board's commit · break-reverts BR1–BR6
+- Deploy obligation: met (deploy-log DEPLOYED, 2026-12-08)
+- Landed: board 19 of 19 at `03b8169`; CI green at `dc991c5` (run 47972749920); `main` through the guard;
+  deployed (run 47977656173, revision 16, 12 of 12); Z4's staging report read
+- Commits: `452f3a0`, `4b83c90`, `3c239cc`, `c3be924`, `03b8169`, `dc991c5` · break-reverts BR1–BR6
 - Review: docs/reviews/P4-walk-fixes-review.md
 
 ### P4 run 3 — Sícala in both doors, the run 2 walk fixes (V1–V3) and content lists (V4) — Landed

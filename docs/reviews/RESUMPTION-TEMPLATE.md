@@ -18,7 +18,28 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-12-07, later (P4 run 3 on staging; its walk owed)
+### Close — 2026-12-08 (P4 walk fixes on staging; phase 4 closed, pending Pedram's look)
+- Run 3 walked (Pedram, 2026-12-08: steps 1–6, 8–14, 16–18; 7 and 15 proved by the Z6 shots).
+- Walk fixes Z1–Z6 on `chunk/p4-walk-fixes`: plan and tenancy X15 `452f3a0`, Z4 API `4b83c90`, web
+  `3c239cc`, break-reverts `c3be924` (BR1–BR6; BR3 at the second attempt: the `offers_live` index),
+  the Z1 shot's wait and docs `03b8169`, board and shots `dc991c5`. Board 19 of 19 at `03b8169`; CI green
+  at `dc991c5` (run 47972749920); `main` = `dc991c5` through the guard; **deployed** (run 47977656173,
+  revision 16, 12 of 12). Z4 on staging: Sícala's offer refused at confirm (`story_not_available`):
+  the story optioned by the same company's accepted exclusive deal; no offer made.
+- **Phase 4 closed 2026-12-08**, pending only Pedram's short look (Z1, Z2, Z4). Phase 5 not started.
+- Open threads: Pedram's look; Claude's review of runs 2, 3 and the walk fixes; the paused company
+  still offered "Request access" on an optioned story (noted in the review); TD-111, TD-105…TD-110,
+  TD-112; R7's TD-084, 085, 086, 100, 101, 102 before production.
+- Owed deploy steps: none.
+- Traps learned:
+  - **A database index can be the second guard**: `offers_live` enforces one live offer per company and
+    story on its own; a break-revert of the action's check alone breaks nothing.
+  - **Screenshots catch transitions**: `shot()` does not pause CSS transitions; wait for the computed
+    style (a turn, a fade) before a shot that is meant as proof.
+  - **Staging facts without the database**: CloudWatch has the Sícala run events (`tool_failed`, no
+    reason); a read-only staging command run as a one-off task reads the rest (codes and ids only).
+
+### Close — 2026-12-07, later (P4 run 3 on staging; walked 2026-12-08)
 - Run 2's walk recorded (`048567a`): run 2 **closed**; its findings V1–V4 go into run 3.
 - Run 3 on `chunk/p4-run3`: plan and tenancy/pii rows `f35e38f`, V4 API `5af6d1a`, Sícala content
   door and producer tools `982ee28`, web `f10cec3`, e2e `3a00c08`, break-reverts `969da43` (BR1–BR8;
@@ -37,24 +58,4 @@ to `resumption-history.md`._
   - **An activity read needs an ORDER BY** (`created_at`, `id`); Postgres may return rows in any order.
   - **A web spec passing with unhandled errors is red on the board**: read Vitest's error count, not only
     the pass count; a new store call in the shell needs a mock in every shell spec.
-
-### Close — 2026-12-07 (P4 run 2 on staging; its walk owed; run 3 building)
-- Run 2 (access and deals, with the run 1 walk fixes W1–W3) on `chunk/p4-run2`: part A `62331dd`,
-  tests `1aacd5f`, screens `856dcd0`. tenancy.md v3.4 (`2097d10`: S10's uses, S6, X1, X2, new X14).
-  Break-reverts BR1–BR8 (BR2 and BR3 caught at the second attempt, explained). Review
-  `P4-run2-review.md`. Board 19 of 19 at `856dcd0`; CI green at `09c25fa` (run 47721605693); `main` = `09c25fa`
-  through the guard; **deployed** (run 47725317135, revision 14, 12 of 12).
-- Open threads: Pedram's walk of run 2 (its list in the review); run 3 (Sícala in both doors) builds
-  on its own branch and does not land until that walk is done; Claude's review of run 2; TD-111 (the
-  exclusive deal's lapse), TD-105…TD-110; R7's TD-084, 085, 086, 100, 101, 102 before production.
-- Owed deploy steps: none.
-- Traps learned:
-  - **`null ?? x` runs `x`**: a break-revert that wraps a call this way breaks nothing; replace the
-    call (BR3's first attempt).
-  - **A guard behind a guard hides a break**: a paused offer's own check was masked by the story's
-    status check; find the state where only one guard stands (a paused offer on a republished story).
-  - **Arch tests that grep table names** (activity, project members) flag a guard that only lists
-    them; add it to the allow-list with its reason rather than hiding the names.
-  - **Scramble and nulls**: `$x === null ? null : $built` typed the thread non-null; `$x !== null ?
-    $built : null` typed it nullable. Thread fields read from a model's columns need a typed view.
 
