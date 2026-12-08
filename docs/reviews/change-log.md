@@ -4,6 +4,22 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### P4 walk fixes (Z1–Z6) — the run 3 walk's findings; phase 4 closes — Landed
+- Why: Pedram's run 3 walk (2026-12-08): "P4 run 3 — Pedram's walk: fixes, then phase 4 closes".
+- What: Z1 Admin as one expandable nav item (`NavGroup.vue`, reusable; sidebar and drawer); Z2 a new
+  story's materials from the start (the draft saved first; a title is enough); Z3 one "Request access
+  to gated materials"; Z4 Sícala's offer tool refuses an optioned story, a second offer from the same
+  company and an own story before a card (the rules were already in the action; the accepted-deal test
+  added; `staging:offer-report`, read-only, X15); Z5 the writer's Sícala suggestions and subtitle; Z6
+  proof screenshots.
+- Touched: web (nav, story editor, materials, producer story page, Sícala panel), Content (the offer
+  tool), a staging command · Migrations: none · Flags: none
+- PROD-DATA RISK: none
+- Deploy obligation: deploy-log PENDING (P4 walk fixes)
+- Landed: (board, CI, main, deploy: in the review)
+- Commits: `452f3a0`, `4b83c90`, `3c239cc`, `c3be924`, and the board's commit · break-reverts BR1–BR6
+- Review: docs/reviews/P4-walk-fixes-review.md
+
 ### P4 run 3 — Sícala in both doors, the run 2 walk fixes (V1–V3) and content lists (V4) — Landed
 - Why: phase 4, run 3 as cleared (P12 = A, Q6); Pedram's "P4 — run 2 walk done: fixes, content lists,
   and run 3 lands" (2026-12-07) with the run 2 walk findings V1–V4; V4e decided by Pedram ("Use

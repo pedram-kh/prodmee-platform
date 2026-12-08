@@ -124,6 +124,13 @@ test('P4 run 3: content lists, Sícala in the company door and the writer’s do
   await expect(adminToggle).toHaveAttribute('aria-expanded', 'false')
   await adminToggle.click()
   await expect(adminToggle).toHaveAttribute('aria-expanded', 'true')
+  // Open, the chevron points down: its turn (150 ms) ends at no rotation, read in the browser (the
+  // shot waits for it, or it would catch the turn half way).
+  await expect
+    .poll(() =>
+      adminToggle.getByTestId('nav-group-chevron').evaluate((el) => getComputedStyle(el).transform),
+    )
+    .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/)
   await shot(admin, info, 'z1-admin-menu')
   const adminItems = admin.getByTestId('nav-admin-items').getByRole('link')
   await expect(adminItems).toHaveCount(7)

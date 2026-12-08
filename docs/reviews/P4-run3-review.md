@@ -1,6 +1,6 @@
 # P4 run 3 — Sícala in both doors, the run 2 walk fixes (V1–V3) and content lists (V4) (review)
 
-Status: **on staging; the walk is owed.** Branch `chunk/p4-run3` from `main` `210d9a5`.
+Status: **on staging; walked 2026-12-08 (below); its fixes Z1–Z6 in `P4-walk-fixes-review.md`.** Branch `chunk/p4-run3` from `main` `210d9a5`.
 Cleared: run 3 in `P4-plan.md` (P12 = A, Q6); the walk fixes and V4 by Pedram's "P4 — run 2 walk
 done: fixes, content lists, and run 3 lands" (2026-12-07); V4e decided by Pedram ("Use 'Other'").
 Plan: `P4-run3-plan.md`. PROD-DATA RISK: **none** (one new platform table; one database check dropped;
@@ -192,3 +192,10 @@ BR2); a gated material from the producer's search (BR3); a member making an offe
 **Phone, Spanish**
 13. The Content lists page, the offer form (Exclusive and Window stacked), and the writer's Sícala on
     the phone.
+
+## Walk result (Pedram, 2026-12-08)
+
+Steps 1–6, 8–14, 16–18 done on staging. Step 7 not set up by Pedram; step 15 not reported: both proved
+with screenshots instead (Z6: a paused offer's note with the V3 wording; the writer's Sícala proposing a
+logline change, old and new), in `P4-walk-fixes-screenshots/`. Findings Z1–Z5, fixed in
+`P4-walk-fixes-review.md`.

@@ -36,8 +36,8 @@ Read from the API's CloudWatch log (`/prodmee-staging/api`, the last three days)
   and refused only at Confirm.
 - **Z4-R, a read-only staging report** (to finish the finding after the deploy): `staging:offer-report
   --run=<id>` prints the tool run's status and error code, the story's status, and each offer on that
-  story: status, exclusive, deal type, made by the run's company (yes/no), when. Ids, codes and dates only; no names, terms or notes. Staging and testing only (refused
-  elsewhere). Run once as a one-off task after the deploy (like `staging:smoke-auth`); it writes
+  story: status, exclusive, deal type, made by the run's company (yes/no), when. Ids, codes and dates only; no names, terms or notes. Staging only (refused
+  elsewhere; built so, see the review). Run once as a one-off task after the deploy (like `staging:smoke-auth`); it writes
   nothing. It reads across companies (one story's offers): listed in `docs/security/tenancy.md` before
   the code.
 
