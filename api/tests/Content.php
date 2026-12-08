@@ -64,6 +64,23 @@ function makeStory(WriterProfile $writer, array $attributes = [], string $status
     return $story->refresh();
 }
 
+/**
+ * CH-012: `content.enabled` is off by default in every environment, the test one included. The
+ * suites that test the marketplace turn it on before each test (tests/Pest.php); a test of the flag
+ * itself turns it off with contentOff().
+ */
+function contentOn(): void
+{
+    Feature::for(null)->activate('content.enabled');
+    Feature::flushCache();
+}
+
+function contentOff(): void
+{
+    Feature::for(null)->deactivate('content.enabled');
+    Feature::flushCache();
+}
+
 function signupOn(): void
 {
     Feature::for(null)->activate('signup.open');

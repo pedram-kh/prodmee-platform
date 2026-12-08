@@ -32,7 +32,8 @@ final class FlagsController extends Controller
         $names = $companies->names($all);
 
         return response()->json(['data' => array_map(function (array $flag) use ($flags, $all, $names): array {
-            $values = $flag['scope'] === 'company' ? $flags->values($flag['flag'], $all) : [];
+            // CH-012: a `global_company` flag lists each company's own setting (true: follows the global value).
+            $values = $flag['scope'] !== 'global' ? $flags->values($flag['flag'], $all) : [];
 
             return [
                 ...$flag,
@@ -52,7 +53,7 @@ final class FlagsController extends Controller
     {
         $definition = Flags::registered()[$flag] ?? throw new NotFoundHttpException;
         $companyId = $request->companyId();
-        if (($definition['scope'] === 'company') !== ($companyId !== null)) {
+        if ($definition['scope'] !== 'global_company' && ($definition['scope'] === 'company') !== ($companyId !== null)) {
             throw ValidationException::withMessages(['companyId' => [__('validation.flag_scope')]]);
         }
         if ($companyId !== null && $companies->find($companyId) === null) {

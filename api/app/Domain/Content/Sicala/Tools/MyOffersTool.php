@@ -8,6 +8,8 @@ use App\Domain\Content\Models\OfferMessage;
 use App\Domain\Content\Services\OfferViews;
 use App\Domain\Content\Services\WriterOffers;
 use App\Domain\Content\Sicala\ContentTools;
+use App\Domain\Content\Sicala\GatedByContent;
+use App\Domain\Sicala\Services\GatedTool;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolFailed;
@@ -20,8 +22,10 @@ use Illuminate\Support\Str;
  * is; with offerId, the thread (each step's side, kind, terms and note). Nothing else of a company.
  * Read only, Content door only.
  */
-final class MyOffersTool implements Tool
+final class MyOffersTool implements GatedTool, Tool
 {
+    use GatedByContent;
+
     public function __construct(private readonly ContentTools $content, private readonly WriterOffers $offers, private readonly OfferViews $views) {}
 
     public function name(): string

@@ -46,6 +46,8 @@ const showTeam = computed(() => company.active !== null && company.active.role !
 const doors = useDoors()
 const showSlate = computed(() => doors.value.includes('slate') && company.active !== null)
 const showBoard = computed(() => showSlate.value && company.active?.role !== 'external')
+// CH-012 (H2a): the company's Content only while `content.enabled` is on for it.
+const showContent = computed(() => showBoard.value && company.active?.contentEnabled === true)
 // CH-007 F4 (Pedram 2026-11-30): Board, Projects and Greenlight are one item, Slate, whose page has
 // the tabs Board | List | Greenlight (SlateTabs.vue). It opens the Board, or the List for an
 // external (who has no board, P2-01 P7 = A). A project's page and its edit page belong to it too
@@ -228,7 +230,7 @@ const showSettings = computed(
           <span>{{ t('shell.nav.sales') }}</span>
         </RouterLink>
       </li>
-      <li v-if="showBoard">
+      <li v-if="showContent">
         <RouterLink
           to="/content"
           class="nav__item"

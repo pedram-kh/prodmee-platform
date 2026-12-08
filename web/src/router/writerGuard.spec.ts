@@ -17,11 +17,18 @@ vi.mock('@/api/generated/prodmee', async (original) => ({
 
 const reply = (status: number, data?: unknown) =>
   ({ status, data, headers: new Headers() }) as never
-const ACME = { id: '0192f0c8-0000-7000-8000-00000000000a', name: 'Acme', role: 'owner' }
+// CH-012: the company's Content and the writer's side are on (`contentEnabled`) unless a test says.
+const ACME = {
+  id: '0192f0c8-0000-7000-8000-00000000000a',
+  name: 'Acme',
+  role: 'owner',
+  contentEnabled: true,
+}
 
 function signedIn(
   writer: { id: string; penName: string; status: string } | null,
   companies = [] as object[],
+  contentEnabled = true,
 ) {
   setToken('uuid|prodmee_t')
   vi.mocked(api.v1MeShow).mockResolvedValue(
@@ -33,6 +40,7 @@ function signedIn(
         locale: 'en',
         platformRole: 'none',
         writer,
+        contentEnabled,
       },
     }),
   )
@@ -75,6 +83,36 @@ describe("the writer's door guard", () => {
     signedIn(WRITER)
     const router = createAppRouter()
     await router.push('/write/start')
+    expect(router.currentRoute.value.name).toBe('write')
+  })
+
+  // CH-012 (H2): while `content.enabled` is off, the marketplace's pages do not exist here.
+  it('content off: a writer-only person sees one plain page, whatever the address', async () => {
+    signedIn(WRITER, [], false)
+    const router = createAppRouter()
+    for (const path of ['/', '/write', '/write/offers', '/members', '/content']) {
+      await router.push(path)
+      expect(router.currentRoute.value.name, path).toBe('content-unavailable')
+    }
+  })
+
+  it('content off: the writing pages and Become a writer lead home for someone in a company', async () => {
+    signedIn(WRITER, [{ ...ACME, contentEnabled: false }], false)
+    const router = createAppRouter()
+    for (const path of ['/write', '/write/new', '/write/start', '/unavailable']) {
+      await router.push(path)
+      expect(router.currentRoute.value.name, path).toBe('home')
+    }
+  })
+
+  it("content off for the company: its Content pages lead home; the writer's side follows its own value", async () => {
+    signedIn(WRITER, [{ ...ACME, contentEnabled: false }], true)
+    const router = createAppRouter()
+    for (const path of ['/content', '/content/stories/s1', '/content/offers/o1']) {
+      await router.push(path)
+      expect(router.currentRoute.value.name, path).toBe('home')
+    }
+    await router.push('/write')
     expect(router.currentRoute.value.name).toBe('write')
   })
 

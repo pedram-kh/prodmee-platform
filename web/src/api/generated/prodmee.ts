@@ -659,6 +659,8 @@ export interface CompanyResource {
   sicalaEnabled: boolean
   /** CH-010 P8: calendar subscribe links allowed (on by default). */
   calendarFeedsAllowed: boolean
+  /** CH-012 (H2a): the company's Content exists (global AND the company not kept out). */
+  contentEnabled: boolean
 }
 
 export interface ContentCountsResource {
@@ -4967,6 +4969,11 @@ export interface UserResource {
   platformRole: UserResourcePlatformRole
   /** @nullable */
   writer: UserResourceWriter
+  /**
+   * CH-012 (H2b): the writer's side exists (the global value of `content.enabled`). The web
+   * shows the Content door, Become a writer and sign-up only when it is true.
+   */
+  contentEnabled: boolean
 }
 
 export type VideoCompleteRequestPartsItem = {
@@ -6661,6 +6668,7 @@ export type V1AdminCompaniesShow200DataUsage = {
 
 export type V1AdminCompaniesShow200DataFlagsItem = {
   flag: string
+  scope: string
   value: boolean
 }
 
@@ -10264,6 +10272,7 @@ export type V1MeCompanies200DataItem = {
   role: string
   /** @nullable */
   logo: V1MeCompanies200DataItemLogo
+  contentEnabled: boolean
 }
 
 export type V1MeCompanies200 = {

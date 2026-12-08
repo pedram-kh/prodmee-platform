@@ -31,6 +31,8 @@ test('me returns the signed-in user', function () {
             'timeZone' => null,
             // P4: the writer persona (none).
             'writer' => null,
+            // CH-012 (ruling H2b): whether the writer's side exists (the suites run with it on).
+            'contentEnabled' => true,
         ]]);
 });
 

@@ -5,6 +5,8 @@ namespace App\Domain\Content\Sicala\Tools;
 use App\Domain\Content\Enums\OfferStatus;
 use App\Domain\Content\Services\WriterOffers;
 use App\Domain\Content\Sicala\ContentTools;
+use App\Domain\Content\Sicala\GatedByContent;
+use App\Domain\Sicala\Services\GatedTool;
 use App\Domain\Sicala\Services\OpensPage;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
@@ -18,8 +20,10 @@ use Illuminate\Support\Str;
  * with the counter form filled with a note and one term (only while the offer awaits the writer).
  * Nothing is sent: the writer reviews and sends the counter on the page. Read only, Content door only.
  */
-final class OpenContentTool implements OpensPage, Tool
+final class OpenContentTool implements GatedTool, OpensPage, Tool
 {
+    use GatedByContent;
+
     public const PAGES = ['story' => 'write-story', 'offers' => 'write-offers', 'offer' => 'write-offer'];
 
     public function __construct(private readonly ContentTools $content, private readonly WriterOffers $offers) {}

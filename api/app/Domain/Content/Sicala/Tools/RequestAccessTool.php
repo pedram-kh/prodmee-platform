@@ -6,6 +6,8 @@ use App\Domain\Content\Actions\RequestAccess;
 use App\Domain\Content\Models\Story;
 use App\Domain\Content\Services\Discover;
 use App\Domain\Content\Sicala\ContentTools;
+use App\Domain\Content\Sicala\GatedByContent;
+use App\Domain\Sicala\Services\GatedTool;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolFailed;
@@ -18,8 +20,10 @@ use Illuminate\Support\Str;
  * confidentiality note: confirming it is the person ticking it, as on the story's page. Runs through
  * the page's own action (RequestAccess) in the current company. Company door, internal people only.
  */
-final class RequestAccessTool implements Tool
+final class RequestAccessTool implements GatedTool, Tool
 {
+    use GatedByContent;
+
     public function __construct(private readonly ContentTools $content, private readonly Discover $discover, private readonly RequestAccess $request) {}
 
     public function name(): string

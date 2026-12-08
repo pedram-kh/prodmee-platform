@@ -22,6 +22,11 @@ return [
         // Writer self sign-up (P4, Clearance P1): off by default in every environment, production
         // included. Staging turns it on with `feature:set signup.open on` (deploy log).
         'signup.open' => ['scope' => 'global', 'default_on_in' => []],
+        // The content marketplace (CH-012, H1; P1 = C): off by default in every environment. One global
+        // value; a company can be kept out (its own value off). A company's value = global AND not kept
+        // out. Off: the marketplace does not exist for that context (ContentGate, EnsureContentEnabled).
+        // Only a platform admin switches it (console or feature:set).
+        'content.enabled' => ['scope' => 'global_company', 'default_on_in' => []],
     ],
 
     // Mailables that are sent whatever mail.outbound says. Exempt only when the message carries

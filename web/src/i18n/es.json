@@ -1379,7 +1379,8 @@
       "readBack": "Comprobado: {flag} está {state}.",
       "scope": {
         "global": "Un valor para toda la plataforma",
-        "company": "Por empresa: se cambia aquí o en la página de cada empresa"
+        "company": "Por empresa: se cambia aquí o en la página de cada empresa",
+        "global_company": "Toda la plataforma; se puede dejar fuera a una empresa"
       },
       "names": {
         "mail": {
@@ -1388,10 +1389,14 @@
         "sicala": {
           "enabled": "Sícala",
           "show_costs": "Mostrar los costes de Sícala"
+        },
+        "content": {
+          "enabled": "Mercado de contenido"
         }
       },
       "everywhere": "Toda la plataforma",
-      "openCompany": "Página de la empresa"
+      "openCompany": "Página de la empresa",
+      "companyHint": "Apagado deja a esta empresa fuera de Contenido. Encendido, sigue a toda la plataforma."
     },
     "activity": {
       "title": "Actividad de la plataforma",
@@ -3525,6 +3530,10 @@
         "from": "De {company}",
         "loadFailed": "No se han podido cargar las ofertas."
       }
+    },
+    "unavailable": {
+      "title": "La puerta de Contenido aún no está disponible",
+      "text": "Prodmee Contenido, donde los guionistas publican historias para productoras, aún no está abierto. Tu cuenta y tus historias se conservan; te avisaremos cuando abra."
     }
   }
 }

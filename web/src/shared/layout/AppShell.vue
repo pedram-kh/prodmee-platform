@@ -57,11 +57,13 @@ watch(
 // CH-010 K6: the Tasks badge refreshes on the notifications poll (no timer of its own), for the
 // company's own owners, admins and members only (externals have no tasks, T7).
 const tasksShown = () => company.active !== null && company.active.role !== 'external'
+// CH-012 (H2a): the company's Content counts only while its Content exists.
+const companyContentShown = () => tasksShown() && company.active?.contentEnabled === true
 // P4 run 2: the Content badges, refreshed the same way: the company's (its own people only, as the
 // item) and the writer's (anyone with the persona).
 const writerShown = () => writerOf(auth.user) !== null
 function refreshContent(): void {
-  if (tasksShown()) void contentCounts.refreshCompany()
+  if (companyContentShown()) void contentCounts.refreshCompany()
   if (writerShown()) void contentCounts.refreshWriter()
 }
 let stopTaskPoll: (() => void) | null = null
@@ -100,7 +102,7 @@ watch(
     taskCounts.reset()
     if (tasksShown()) void taskCounts.refresh()
     contentCounts.reset()
-    if (tasksShown()) void contentCounts.refreshCompany()
+    if (companyContentShown()) void contentCounts.refreshCompany()
   },
 )
 watch(

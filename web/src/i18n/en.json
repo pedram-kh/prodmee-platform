@@ -1379,7 +1379,8 @@
       "readBack": "Read back: {flag} is {state}.",
       "scope": {
         "global": "One value for the whole platform",
-        "company": "Per company: switched here or on each company's page"
+        "company": "Per company: switched here or on each company's page",
+        "global_company": "Whole platform; a company can be kept out"
       },
       "names": {
         "mail": {
@@ -1388,10 +1389,14 @@
         "sicala": {
           "enabled": "Sícala",
           "show_costs": "Show Sícala costs"
+        },
+        "content": {
+          "enabled": "Content marketplace"
         }
       },
       "everywhere": "Whole platform",
-      "openCompany": "Company page"
+      "openCompany": "Company page",
+      "companyHint": "Off keeps this company out of Content. On, it follows the whole platform."
     },
     "activity": {
       "title": "Platform activity",
@@ -3525,6 +3530,10 @@
         "from": "From {company}",
         "loadFailed": "The offers could not be loaded."
       }
+    },
+    "unavailable": {
+      "title": "The Content door is not available yet",
+      "text": "Prodmee Content, where writers publish stories for producers, is not open yet. Your account and your stories are kept; we will let you know when it opens."
     }
   }
 }

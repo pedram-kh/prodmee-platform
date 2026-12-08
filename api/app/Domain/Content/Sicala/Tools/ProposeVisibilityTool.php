@@ -9,6 +9,8 @@ use App\Domain\Content\Models\Story;
 use App\Domain\Content\Models\StoryDocument;
 use App\Domain\Content\Models\WriterProfile;
 use App\Domain\Content\Sicala\ContentTools;
+use App\Domain\Content\Sicala\GatedByContent;
+use App\Domain\Sicala\Services\GatedTool;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolFailed;
@@ -21,8 +23,10 @@ use Illuminate\Support\Str;
  * set_visibility as a proposal). Runs through the materials page's own action
  * (ManageStoryDocuments::update). Content door only.
  */
-final class ProposeVisibilityTool implements Tool
+final class ProposeVisibilityTool implements GatedTool, Tool
 {
+    use GatedByContent;
+
     public function __construct(private readonly ContentTools $content, private readonly ManageStoryDocuments $documents) {}
 
     public function name(): string

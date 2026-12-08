@@ -24,7 +24,8 @@ final class SwitchFlag
     /** @return array{from: bool, to: bool} */
     public function __invoke(string $flag, bool $to, ?string $companyId, ?string $actorId = null): array
     {
-        $from = $this->flags->active($flag, $companyId);
+        // CH-012: a `global_company` flag's company switch is the company's own setting (kept out or not).
+        $from = $this->flags->setting($flag, $companyId);
         $readBack = DB::transaction(function () use ($flag, $to, $from, $companyId, $actorId): bool {
             $readBack = $this->flags->set($flag, $to, $companyId);
             $properties = ['flag' => $flag, 'from' => $from, 'to' => $readBack];

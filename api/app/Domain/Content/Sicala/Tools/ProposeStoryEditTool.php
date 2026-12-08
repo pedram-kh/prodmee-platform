@@ -4,6 +4,8 @@ namespace App\Domain\Content\Sicala\Tools;
 
 use App\Domain\Content\Actions\ManageStories;
 use App\Domain\Content\Sicala\ContentTools;
+use App\Domain\Content\Sicala\GatedByContent;
+use App\Domain\Sicala\Services\GatedTool;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolFailed;
@@ -16,8 +18,10 @@ use App\Support\Api\ApiError;
  * story editor's own limits apply and the edit runs through its action (ManageStories::update), so a
  * story under option refuses it exactly as the page does. Content door only.
  */
-final class ProposeStoryEditTool implements Tool
+final class ProposeStoryEditTool implements GatedTool, Tool
 {
+    use GatedByContent;
+
     /** request key => story column */
     private const FIELDS = ['logline' => 'logline', 'tagline' => 'tagline', 'concept' => 'concept', 'whyNow' => 'why_now'];
 

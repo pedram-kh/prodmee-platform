@@ -9,7 +9,7 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { useProfileStore } from '@/shared/profile/profileStore'
 import { SUPPORTED_LOCALES, type AppLocale } from '@/i18n'
-import { writerOf } from '@/doors/content/writer'
+import { contentOn, writerOf } from '@/doors/content/writer'
 import { useCurrentDoor } from './useDoors'
 
 /*
@@ -49,8 +49,8 @@ const items = computed<MenuItem[]>(() => [
   { key: 'signins', label: t('userMenu.signIns'), icon: KeyRound },
   // P1-07 (D6): your devices and your companies.
   { key: 'security', label: t('userMenu.security'), icon: ShieldCheck },
-  // P4 (P1 = A): a person without the writer persona can add it.
-  ...(writerOf(auth.user)
+  // P4 (P1 = A): a person without the writer persona can add it; CH-012: only while content is on.
+  ...(writerOf(auth.user) || !contentOn(auth.user)
     ? []
     : [{ key: 'writer', label: t('userMenu.becomeWriter'), icon: PenLine }]),
   { key: 'signout', label: t('userMenu.signOut'), icon: LogOut, separatorBefore: true },

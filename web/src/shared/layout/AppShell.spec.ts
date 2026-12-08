@@ -49,15 +49,17 @@ const ana = {
   timeZone: null,
   // P4: no writer persona (the API sends null; the generated client types the field as a string).
   writer: null,
+  contentEnabled: true,
 }
 
 function reply<T>(status: number, data: unknown): T {
   return { status, data, headers: new Headers() } as T
 }
 
-function companies(list: { id: string; name: string; role: string }[]) {
+function companies(list: { id: string; name: string; role: string; contentEnabled?: boolean }[]) {
   vi.mocked(api.v1MeCompanies).mockResolvedValue(
-    reply(200, { data: list.map((c) => ({ logo: null, ...c })) }),
+    // CH-012: the company's Content is on unless a test says (`contentEnabled`).
+    reply(200, { data: list.map((c) => ({ logo: null, contentEnabled: true, ...c })) }),
   )
 }
 

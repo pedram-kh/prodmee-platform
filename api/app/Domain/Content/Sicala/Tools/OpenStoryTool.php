@@ -4,6 +4,8 @@ namespace App\Domain\Content\Sicala\Tools;
 
 use App\Domain\Content\Services\Discover;
 use App\Domain\Content\Sicala\ContentTools;
+use App\Domain\Content\Sicala\GatedByContent;
+use App\Domain\Sicala\Services\GatedTool;
 use App\Domain\Sicala\Services\OpensPage;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
@@ -15,8 +17,10 @@ use Illuminate\Support\Str;
  * A button to a published story's page in the producer's Content, or to Discover (P4 run 3, P12).
  * Company door, internal people only. Read only.
  */
-final class OpenStoryTool implements OpensPage, Tool
+final class OpenStoryTool implements GatedTool, OpensPage, Tool
 {
+    use GatedByContent;
+
     public function __construct(private readonly ContentTools $content, private readonly Discover $discover) {}
 
     public function name(): string

@@ -94,11 +94,12 @@ Route::post('/auth/login', LoginController::class)
     ->middleware('throttle:login')
     ->name('v1.auth.login');
 // Writer self sign-up (P4, Clearance Q3): 404 while `signup.open` is off. Limits: IdentityServiceProvider.
+// CH-012: and while `content.enabled` is off.
 Route::post('/auth/signup', [SignupController::class, 'request'])
-    ->middleware('throttle:signup-code')
+    ->middleware(['content:writers', 'throttle:signup-code'])
     ->name('v1.auth.signup');
 Route::post('/auth/signup/verify', [SignupController::class, 'verify'])
-    ->middleware('throttle:signup')
+    ->middleware(['content:writers', 'throttle:signup'])
     ->name('v1.auth.signup.verify');
 // What the sign-in page shows (CH-005: the staging marker).
 Route::get('/auth/options', SignInOptionsController::class)
@@ -143,10 +144,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // P4 (content, run 1): the writer persona and the writer's own stories and materials. No
     // company: X-Company is ignored (tenancy.md P4). Becoming a writer needs only an account.
-    Route::post('/me/writer', [WriterController::class, 'store'])->name('v1.me.writer.store');
+    Route::post('/me/writer', [WriterController::class, 'store'])->middleware('content:writers')->name('v1.me.writer.store');
     // P4 run 3 (V4): the formats and genres, platform vocabulary, for any signed-in person.
     Route::get('/content-lists', ContentListsController::class)->name('v1.content_lists.index');
-    Route::middleware('writer')->prefix('me')->name('v1.me.')->group(function () {
+    // CH-012: the writer's side exists only while `content.enabled` is on (404 otherwise).
+    Route::middleware(['content:writers', 'writer'])->prefix('me')->name('v1.me.')->group(function () {
         Route::get('/writer', [WriterController::class, 'show'])->name('writer.show');
         Route::patch('/writer', [WriterController::class, 'update'])->name('writer.update');
         Route::get('/stories', [MyStoriesController::class, 'index'])->name('stories.index');
@@ -306,18 +308,21 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/pitches/{pitch}', [PitchesController::class, 'update'])->whereUuid('pitch')->name('pitches.update');
         Route::delete('/pitches/{pitch}', [PitchesController::class, 'destroy'])->whereUuid('pitch')->name('pitches.destroy');
 
-        // P4 (content, run 1): Discover and a story's page; owners, admins and members only (Q5).
-        Route::get('/content/stories', [DiscoverController::class, 'index'])->name('content.stories.index');
-        Route::get('/content/stories/{story}', [DiscoverController::class, 'show'])->whereUuid('story')->name('content.stories.show');
-        Route::get('/content/stories/{story}/documents/{document}/link', [DiscoverController::class, 'link'])->whereUuid(['story', 'document'])->name('content.stories.documents.link');
-        // P4 run 2: access requests (internal people) and offers (owners and admins make, revise, withdraw).
-        Route::post('/content/stories/{story}/requests', [ProducerDealsController::class, 'requestAccess'])->whereUuid('story')->name('content.stories.requests');
-        Route::post('/content/stories/{story}/offers', [ProducerDealsController::class, 'store'])->whereUuid('story')->name('content.stories.offers');
-        Route::get('/content/offers', [ProducerDealsController::class, 'index'])->name('content.offers.index');
-        Route::get('/content/offers/{offer}', [ProducerDealsController::class, 'show'])->whereUuid('offer')->name('content.offers.show');
-        Route::post('/content/offers/{offer}/revise', [ProducerDealsController::class, 'revise'])->whereUuid('offer')->name('content.offers.revise');
-        Route::post('/content/offers/{offer}/withdraw', [ProducerDealsController::class, 'withdraw'])->whereUuid('offer')->name('content.offers.withdraw');
-        Route::get('/content/counts', [ProducerDealsController::class, 'counts'])->name('content.counts');
+        // CH-012: the company's Content exists only while `content.enabled` is on for it (404 otherwise).
+        Route::middleware('content:company')->group(function () {
+            // P4 (content, run 1): Discover and a story's page; owners, admins and members only (Q5).
+            Route::get('/content/stories', [DiscoverController::class, 'index'])->name('content.stories.index');
+            Route::get('/content/stories/{story}', [DiscoverController::class, 'show'])->whereUuid('story')->name('content.stories.show');
+            Route::get('/content/stories/{story}/documents/{document}/link', [DiscoverController::class, 'link'])->whereUuid(['story', 'document'])->name('content.stories.documents.link');
+            // P4 run 2: access requests (internal people) and offers (owners and admins make, revise, withdraw).
+            Route::post('/content/stories/{story}/requests', [ProducerDealsController::class, 'requestAccess'])->whereUuid('story')->name('content.stories.requests');
+            Route::post('/content/stories/{story}/offers', [ProducerDealsController::class, 'store'])->whereUuid('story')->name('content.stories.offers');
+            Route::get('/content/offers', [ProducerDealsController::class, 'index'])->name('content.offers.index');
+            Route::get('/content/offers/{offer}', [ProducerDealsController::class, 'show'])->whereUuid('offer')->name('content.offers.show');
+            Route::post('/content/offers/{offer}/revise', [ProducerDealsController::class, 'revise'])->whereUuid('offer')->name('content.offers.revise');
+            Route::post('/content/offers/{offer}/withdraw', [ProducerDealsController::class, 'withdraw'])->whereUuid('offer')->name('content.offers.withdraw');
+            Route::get('/content/counts', [ProducerDealsController::class, 'counts'])->name('content.counts');
+        });
 
         Route::get('/projects', [ProjectsController::class, 'index'])->name('projects.index');
         Route::get('/projects/people', [ProjectsController::class, 'people'])->name('projects.people');

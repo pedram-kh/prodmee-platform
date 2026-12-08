@@ -6,6 +6,8 @@ use App\Domain\Content\Actions\ManageStories;
 use App\Domain\Content\Models\Story;
 use App\Domain\Content\Models\StoryDocument;
 use App\Domain\Content\Sicala\ContentTools;
+use App\Domain\Content\Sicala\GatedByContent;
+use App\Domain\Sicala\Services\GatedTool;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolFailed;
@@ -15,8 +17,10 @@ use App\Domain\Sicala\Services\ToolRisk;
  * The writer's own stories (P4 run 3, P12): their fields, status and materials (name, kind,
  * Public/Gated; never a file). Read only, Content door only.
  */
-final class MyStoriesTool implements Tool
+final class MyStoriesTool implements GatedTool, Tool
 {
+    use GatedByContent;
+
     public function __construct(private readonly ContentTools $content) {}
 
     public function name(): string

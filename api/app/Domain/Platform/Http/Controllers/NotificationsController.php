@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Http\Controllers;
 
+use App\Domain\Content\Services\ContentGate;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Platform\Http\Requests\ListRequest;
 use App\Domain\Platform\Http\Requests\UpdateNotificationPreferencesRequest;
@@ -24,14 +25,15 @@ use Illuminate\Http\Response;
  */
 final class NotificationsController extends Controller
 {
-    public function __construct(private readonly Accounts $accounts, private readonly Companies $companies) {}
+    public function __construct(private readonly Accounts $accounts, private readonly Companies $companies, private readonly ContentGate $content) {}
 
     /**
      * Your notifications, newest first.
      */
     public function index(ListRequest $request): AnonymousResourceCollection
     {
-        $page = Notification::query()->where('user_id', self::me($request))
+        // CH-012: content notices whose side is off are left out (hidden, not deleted).
+        $page = $this->content->visibleNotices(Notification::query()->where('user_id', self::me($request)), self::me($request))
             ->orderByDesc('created_at')->orderByDesc('id')->cursorPaginate($request->limit());
         /** @var list<Notification> $items */
         $items = array_values($page->items());
@@ -51,7 +53,7 @@ final class NotificationsController extends Controller
      */
     public function unreadCount(Request $request): JsonResponse
     {
-        $count = Notification::query()->where('user_id', self::me($request))->whereNull('read_at')->count();
+        $count = $this->content->visibleNotices(Notification::query()->where('user_id', self::me($request)), self::me($request))->whereNull('read_at')->count();
 
         return response()->json(['data' => ['unread' => $count]]);
     }
@@ -75,7 +77,8 @@ final class NotificationsController extends Controller
      */
     public function readAll(Request $request): Response
     {
-        Notification::query()->where('user_id', self::me($request))->whereNull('read_at')->update(['read_at' => now()]);
+        // CH-012: the hidden ones stay unread, so they come back as they were.
+        $this->content->visibleNotices(Notification::query()->where('user_id', self::me($request)), self::me($request))->whereNull('read_at')->update(['read_at' => now()]);
 
         return response()->noContent();
     }
@@ -85,7 +88,7 @@ final class NotificationsController extends Controller
      */
     public function preferences(Request $request, Notifications $notifications): AnonymousResourceCollection
     {
-        return NotificationPreferenceResource::collection(self::preferenceList($notifications->preferencesFor(self::me($request))));
+        return NotificationPreferenceResource::collection($this->preferenceList(self::me($request), $notifications->preferencesFor(self::me($request))));
     }
 
     /**
@@ -96,17 +99,23 @@ final class NotificationsController extends Controller
         $me = self::me($request);
         $notifications->savePreferences($me, $request->preferences());
 
-        return NotificationPreferenceResource::collection(self::preferenceList($notifications->preferencesFor($me)));
+        return NotificationPreferenceResource::collection($this->preferenceList($me, $notifications->preferencesFor($me)));
     }
 
     /**
+     * CH-012: the content types only while content exists for the person somewhere.
+     *
      * @param  array<string, array{in_app: bool, email: bool}>  $preferences
      * @return list<NotificationPreferenceView>
      */
-    private static function preferenceList(array $preferences): array
+    private function preferenceList(string $me, array $preferences): array
     {
+        $content = $this->content->anywhere(array_map(fn (array $c): string => $c['id'], $this->companies->membershipsOf($me)));
         $out = [];
         foreach ($preferences as $type => $choice) {
+            if (! $content && ContentGate::isContentNotice($type)) {
+                continue;
+            }
             $out[] = new NotificationPreferenceView($type, $choice['in_app'], $choice['email']);
         }
 

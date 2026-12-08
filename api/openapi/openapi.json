@@ -4060,12 +4060,16 @@
                                                             "flag": {
                                                                 "type": "string"
                                                             },
+                                                            "scope": {
+                                                                "type": "string"
+                                                            },
                                                             "value": {
                                                                 "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "flag",
+                                                            "scope",
                                                             "value"
                                                         ]
                                                     }
@@ -13109,13 +13113,17 @@
                                                             "sm",
                                                             "lg"
                                                         ]
+                                                    },
+                                                    "contentEnabled": {
+                                                        "type": "boolean"
                                                     }
                                                 },
                                                 "required": [
                                                     "id",
                                                     "name",
                                                     "role",
-                                                    "logo"
+                                                    "logo",
+                                                    "contentEnabled"
                                                 ]
                                             }
                                         }
@@ -36714,6 +36722,10 @@
                     "calendarFeedsAllowed": {
                         "type": "boolean",
                         "description": "CH-010 P8: calendar subscribe links allowed (on by default)."
+                    },
+                    "contentEnabled": {
+                        "type": "boolean",
+                        "description": "CH-012 (H2a): the company's Content exists (global AND the company not kept out)."
                     }
                 },
                 "required": [
@@ -36725,7 +36737,8 @@
                     "logo",
                     "aiModel",
                     "sicalaEnabled",
-                    "calendarFeedsAllowed"
+                    "calendarFeedsAllowed",
+                    "contentEnabled"
                 ],
                 "title": "CompanyResource"
             },
@@ -44311,6 +44324,10 @@
                             "penName",
                             "status"
                         ]
+                    },
+                    "contentEnabled": {
+                        "type": "boolean",
+                        "description": "CH-012 (H2b): the writer's side exists (the global value of `content.enabled`). The web\nshows the Content door, Become a writer and sign-up only when it is true."
                     }
                 },
                 "required": [
@@ -44321,7 +44338,8 @@
                     "locale",
                     "timeZone",
                     "platformRole",
-                    "writer"
+                    "writer",
+                    "contentEnabled"
                 ],
                 "title": "UserResource"
             },

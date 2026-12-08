@@ -21,9 +21,10 @@ test('me/companies lists active memberships in active companies only, without X-
 
     getJson('/api/v1/me/companies', signedInHeaders($user))
         ->assertOk()
+        // CH-012 (ruling H2a): each company says whether its Content exists (the suites run with it on).
         ->assertExactJson(['data' => [
-            ['id' => $alpha->id, 'name' => 'alpha studio', 'role' => 'owner', 'logo' => null],
-            ['id' => $beta->id, 'name' => 'Beta Films', 'role' => 'member', 'logo' => null],
+            ['id' => $alpha->id, 'name' => 'alpha studio', 'role' => 'owner', 'logo' => null, 'contentEnabled' => true],
+            ['id' => $beta->id, 'name' => 'Beta Films', 'role' => 'member', 'logo' => null, 'contentEnabled' => true],
         ]]);
 });
 
@@ -36,7 +37,7 @@ test('me/companies omits a disabled membership and a suspended company', functio
 
     getJson('/api/v1/me/companies', signedInHeaders($user))
         ->assertOk()
-        ->assertExactJson(['data' => [['id' => $kept->id, 'name' => 'Kept', 'role' => 'member', 'logo' => null]]]);
+        ->assertExactJson(['data' => [['id' => $kept->id, 'name' => 'Kept', 'role' => 'member', 'logo' => null, 'contentEnabled' => true]]]);
 });
 
 test('me/companies needs a token', function () {
@@ -62,6 +63,8 @@ test('every member can see the company, its settings and their own role', functi
             'sicalaEnabled' => true,
             // CH-010 P8: calendar subscribe links allowed, by default.
             'calendarFeedsAllowed' => true,
+            // CH-012 (ruling H2a): whether the company's Content exists (the suites run with it on).
+            'contentEnabled' => true,
         ]]);
 })->with(['owner', 'admin', 'member', 'external']);
 

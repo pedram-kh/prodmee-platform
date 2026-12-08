@@ -2,7 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw, type Router } from
 
 import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
-import { writerOf } from '@/doors/content/writer'
+import { contentOn, hasWriterPersona, writerOf } from '@/doors/content/writer'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -307,6 +307,12 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
         meta: { public: true, guestOnly: true },
       },
       {
+        // CH-012 (H2b): a writer-only person while `content.enabled` is off: one plain page.
+        path: '/unavailable',
+        name: 'content-unavailable',
+        component: () => import('@/doors/content/ContentUnavailablePage.vue'),
+      },
+      {
         // P4 (P1 = A): a writer creates an account, while `signup.open` is on.
         path: '/signup',
         name: 'signup',
@@ -376,6 +382,19 @@ export function createAppRouter(options: { gallery?: boolean } = {}): Router {
       const user = auth.user
       const writer = writerOf(user)
       const writing = to.path === '/write' || to.path.startsWith('/write/')
+      // CH-012 (H2): while `content.enabled` is off the marketplace does not exist here (the API
+      // answers 404 too). A writer-only person sees one plain page; anyone else goes home.
+      const writerOnlyClosed =
+        user !== null &&
+        !contentOn(user) &&
+        hasWriterPersona(user) &&
+        company.companies.length === 0
+      if (writerOnlyClosed && to.name !== 'content-unavailable' && to.name !== 'accept-invitation')
+        return { name: 'content-unavailable' }
+      if (to.name === 'content-unavailable' && !writerOnlyClosed) return { name: 'home' }
+      if (writing && !contentOn(user)) return { name: 'home' }
+      const companyContent = to.path === '/content' || to.path.startsWith('/content/')
+      if (companyContent && company.active?.contentEnabled !== true) return { name: 'home' }
       if (to.name === 'home' && writer && company.companies.length === 0) return { name: 'write' }
       if (user && writing && !writer && to.name !== 'write-start') return { name: 'write-start' }
       if (writer && to.name === 'write-start') return { name: 'write' }

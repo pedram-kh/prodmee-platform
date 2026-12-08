@@ -13,10 +13,17 @@ use Throwable;
  */
 final class Flags
 {
-    /** @return array<string, array{scope: 'global'|'company', default_on_in: list<string>}> */
+    /**
+     * `global_company` (CH-012): one global value, and a company may be kept out (its own value off).
+     * A company's value is the global value AND not kept out; its own value is read from the
+     * `features` table directly, never resolved through Pennant (which would store a default and
+     * freeze it as the company's own).
+     *
+     * @return array<string, array{scope: 'global'|'company'|'global_company', default_on_in: list<string>}>
+     */
     public static function registered(): array
     {
-        /** @var array<string, array{scope: 'global'|'company', default_on_in: list<string>}> */
+        /** @var array<string, array{scope: 'global'|'company'|'global_company', default_on_in: list<string>}> */
         return config('prodmee.flags.flags', []);
     }
 
@@ -49,7 +56,38 @@ final class Flags
 
     public function active(string $flag, ?string $companyId = null): bool
     {
+        if ($companyId !== null && self::isGlobalCompany($flag)) {
+            return Feature::for(null)->active($flag) && ! $this->keptOut($flag, $companyId);
+        }
+
         return Feature::for(self::scope($companyId))->active($flag);
+    }
+
+    /**
+     * The value a switch sets and reads back: for a company and a `global_company` flag, the
+     * company's own setting (true = follows the global value, false = kept out); otherwise active().
+     */
+    public function setting(string $flag, ?string $companyId = null): bool
+    {
+        if ($companyId !== null && self::isGlobalCompany($flag)) {
+            return ! $this->keptOut($flag, $companyId);
+        }
+
+        return $this->active($flag, $companyId);
+    }
+
+    /** CH-012: a `global_company` flag, whose company value is global AND not kept out. */
+    public static function isGlobalCompany(string $flag): bool
+    {
+        return (self::registered()[$flag]['scope'] ?? null) === 'global_company';
+    }
+
+    /** CH-012: whether the company's own value of a `global_company` flag is off (kept out). */
+    public function keptOut(string $flag, string $companyId): bool
+    {
+        $value = DB::table('features')->where('name', $flag)->where('scope', self::scope($companyId))->value('value');
+
+        return is_string($value) && json_decode($value) === false;
     }
 
     /**
@@ -65,11 +103,13 @@ final class Flags
         if ($companyIds === []) {
             return [];
         }
-        $scopes = array_map(fn (string $id): string => (string) self::scope($id), $companyIds);
-        Feature::for($scopes)->loadMissing([$flag]);
+        if (! self::isGlobalCompany($flag)) {
+            $scopes = array_map(fn (string $id): string => (string) self::scope($id), $companyIds);
+            Feature::for($scopes)->loadMissing([$flag]);
+        }
         $values = [];
         foreach ($companyIds as $id) {
-            $values[$id] = $this->active($flag, $id);
+            $values[$id] = $this->setting($flag, $id);
         }
 
         return $values;
@@ -77,6 +117,14 @@ final class Flags
 
     public function set(string $flag, bool $on, ?string $companyId = null): bool
     {
+        if ($companyId !== null && self::isGlobalCompany($flag)) {
+            // CH-012 (P1 = C): on = follow the global value (no own value); off = kept out.
+            $scoped = Feature::for(self::scope($companyId));
+            $on ? $scoped->forget($flag) : $scoped->deactivate($flag);
+            Feature::flushCache();
+
+            return $this->setting($flag, $companyId);
+        }
         $scoped = Feature::for(self::scope($companyId));
         $on ? $scoped->activate($flag) : $scoped->deactivate($flag);
         Feature::flushCache();
@@ -97,7 +145,7 @@ final class Flags
         $out = [];
         foreach (self::registered() as $flag => $definition) {
             $overrides = [];
-            if ($definition['scope'] === 'company') {
+            if ($definition['scope'] !== 'global') {
                 $rows = DB::table('features')->where('name', $flag)->where('scope', 'like', 'company:%')
                     ->when($companyId !== null, fn ($q) => $q->where('scope', 'company:'.$companyId))
                     ->get(['scope', 'value']);
@@ -109,7 +157,7 @@ final class Flags
             $out[] = [
                 'flag' => $flag,
                 'scope' => $definition['scope'],
-                'globalValue' => $definition['scope'] === 'global' ? $this->active($flag) : null,
+                'globalValue' => $definition['scope'] !== 'company' ? $this->active($flag) : null,
                 'overrides' => $overrides,
             ];
         }

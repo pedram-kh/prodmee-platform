@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Jobs;
 
+use App\Domain\Content\Services\ContentGate;
 use App\Domain\Identity\Services\Accounts;
 use App\Domain\Platform\Mail\NotificationMail;
 use App\Domain\Platform\Models\Notification;
@@ -35,8 +36,12 @@ final class SendNotificationMail implements ShouldQueue
         $this->onQueue('default');
     }
 
-    public function handle(Accounts $accounts, Companies $companies): void
+    public function handle(Accounts $accounts, Companies $companies, ContentGate $content): void
     {
+        // CH-012 (H2d): a content notice is not mailed while its side is off (checked when it runs).
+        if (! $content->forNotice($this->type, $this->aboutCompanyId)) {
+            return;
+        }
         $people = $accounts->summaries(array_values(array_filter([$this->recipientId, $this->actorId])));
         $recipient = $people[$this->recipientId] ?? null;
         if ($recipient === null || $recipient->disabled) {

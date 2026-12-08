@@ -37,7 +37,9 @@ final class FeatureSetCommand extends Command
 
             return self::FAILURE;
         }
-        if (($definition['scope'] === 'company') !== ($company !== null)) {
+        // CH-012: a `global_company` flag takes both: globally, or a company kept out (off) or following
+        // the global value (on).
+        if ($definition['scope'] !== 'global_company' && ($definition['scope'] === 'company') !== ($company !== null)) {
             $this->error($definition['scope'] === 'company' ? "'{$flag}' is a company flag: pass --company=<id>." : "'{$flag}' is a global flag: --company is not allowed.");
 
             return self::FAILURE;
@@ -49,7 +51,7 @@ final class FeatureSetCommand extends Command
         }
 
         $to = $state === 'on';
-        $from = $flags->active($flag, $company);
+        $from = $flags->setting($flag, $company);
         $where = $company === null ? 'globally' : "for company {$company}";
         $this->line("{$flag} {$where}: currently ".($from ? 'on' : 'off').'.');
 
@@ -67,6 +69,9 @@ final class FeatureSetCommand extends Command
             return self::FAILURE;
         }
         $this->info("Read-back: {$flag} {$where} is now ".($readBack ? 'on' : 'off').'.');
+        if ($company !== null && $definition['scope'] === 'global_company') {
+            $this->line("{$flag} for company {$company} in effect (the global value AND not kept out): ".($flags->active($flag, $company) ? 'on' : 'off').'.');
+        }
 
         return self::SUCCESS;
     }

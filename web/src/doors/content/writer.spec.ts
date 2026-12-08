@@ -147,7 +147,10 @@ beforeEach(() => {
 describe('the writer persona and the story status', () => {
   it('reads the persona from /me (an object or null), whatever the generated type says', () => {
     expect(
-      writerOf({ writer: { id: 'w', penName: 'R. Vega', status: 'active' } } as never),
+      writerOf({
+        writer: { id: 'w', penName: 'R. Vega', status: 'active' },
+        contentEnabled: true,
+      } as never),
     ).toEqual({ id: 'w', penName: 'R. Vega', status: 'active' })
     expect(writerOf({ writer: null } as never)).toBeNull()
     expect(writerOf(null)).toBeNull()

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Identity\Http\Controllers;
 
+use App\Domain\Content\Services\ContentGate;
 use App\Domain\Identity\Services\FixedCode;
 use App\Domain\Platform\Services\Flags;
 use App\Http\Controllers\Controller;
@@ -16,8 +17,9 @@ use Illuminate\Http\JsonResponse;
  */
 final class SignInOptionsController extends Controller
 {
-    public function __invoke(FixedCode $fixedCode, Flags $flags): JsonResponse
+    public function __invoke(FixedCode $fixedCode, Flags $flags, ContentGate $content): JsonResponse
     {
-        return response()->json(['data' => ['fixedCode' => $fixedCode->enabled(), 'signup' => $flags->signupOpen()]]);
+        // CH-012: sign-up is open only while `signup.open` and `content.enabled` are both on.
+        return response()->json(['data' => ['fixedCode' => $fixedCode->enabled(), 'signup' => $flags->signupOpen() && $content->writers()]]);
     }
 }

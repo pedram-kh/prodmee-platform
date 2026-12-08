@@ -8,6 +8,7 @@ import * as api from '@/api/generated/prodmee'
 import { setCompany, setToken } from '@/api/session'
 import { createAppI18n } from '@/i18n'
 import { useAuthStore } from '@/shared/auth/authStore'
+import { useNotificationsStore } from '@/shared/notifications/notificationsStore'
 import { PmPageHeader } from '@/shared/design-system'
 import { expectNoA11yViolations } from '@/test/axe'
 import AppShell from './AppShell.vue'
@@ -26,11 +27,15 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1CompanySicalaConversationsIndex: vi.fn(),
   v1MeSicalaConversationsIndex: vi.fn(),
   v1TasksCounts: vi.fn(),
+  // CH-012: the Content counts, to prove they are not fetched while content is off.
+  v1ContentCounts: vi.fn(),
+  v1MeContentCounts: vi.fn(),
 }))
 
 const ACME = '0192f0c8-0000-7000-8000-00000000000a'
 const reply = (status: number, data: unknown) => ({ status, data, headers: new Headers() }) as never
-const rosa = (writer: object | null) =>
+// CH-012: the writer's side is on unless a test says (`contentEnabled`).
+const rosa = (writer: object | null, contentEnabled = true) =>
   ({
     id: 'u1',
     email: 'rosa@example.test',
@@ -40,6 +45,7 @@ const rosa = (writer: object | null) =>
     platformRole: 'none',
     timeZone: null,
     writer,
+    contentEnabled,
   }) as never
 const WRITER = { id: 'w1', penName: 'R. Vega', status: 'active' }
 
@@ -90,9 +96,9 @@ async function mountShell(path: string) {
   return { wrapper, router }
 }
 
-function companies(list: { id: string; name: string; role: string }[]) {
+function companies(list: { id: string; name: string; role: string; contentEnabled?: boolean }[]) {
   vi.mocked(api.v1MeCompanies).mockResolvedValue(
-    reply(200, { data: list.map((c) => ({ logo: null, ...c })) }),
+    reply(200, { data: list.map((c) => ({ logo: null, contentEnabled: true, ...c })) }),
   )
 }
 
@@ -115,6 +121,8 @@ beforeEach(() => {
   vi.mocked(api.v1MeContentSicalaStatus).mockResolvedValue(reply(200, { data: { enabled: false } }))
   vi.mocked(api.v1CompanySicalaStatus).mockResolvedValue(reply(200, { data: { enabled: false } }))
   vi.mocked(api.v1TasksCounts).mockResolvedValue(reply(200, { data: { open: 0 } }))
+  vi.mocked(api.v1ContentCounts).mockResolvedValue(reply(200, { data: { offers: 0 } }))
+  vi.mocked(api.v1MeContentCounts).mockResolvedValue(reply(200, { data: { offers: 0 } }))
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,
     media: query,
@@ -153,6 +161,44 @@ describe('the Content door', () => {
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/')
     expect(wrapper.find('[data-test="nav-home"]').exists()).toBe(true)
+  })
+
+  // CH-012 (H2a, H2b): content off.
+  it('content off: no door switch, no Content item, no Become a writer, for a writer in a company', async () => {
+    useAuthStore().user = rosa(WRITER, false)
+    companies([{ id: ACME, name: 'Acme Films', role: 'owner', contentEnabled: false }])
+    setCompany(ACME)
+    const { wrapper } = await mountShell('/members')
+    expect(wrapper.find('[data-test="nav-team"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="door-switcher"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-content"]').exists()).toBe(false)
+    await openUserMenu(wrapper)
+    expect(document.querySelector('[data-test="menu-writer"]')).toBeNull()
+    // The notifications poll refreshes the badges: not the Content ones while content is off.
+    await useNotificationsStore().refresh()
+    await flushPromises()
+    expect(api.v1ContentCounts).not.toHaveBeenCalled()
+    expect(api.v1MeContentCounts).not.toHaveBeenCalled()
+  })
+
+  it('content on: the counts are fetched (the check above is not empty)', async () => {
+    useAuthStore().user = rosa(WRITER, true)
+    companies([{ id: ACME, name: 'Acme Films', role: 'owner' }])
+    setCompany(ACME)
+    await mountShell('/members')
+    await useNotificationsStore().refresh()
+    await flushPromises()
+    expect(api.v1ContentCounts).toHaveBeenCalled()
+    expect(api.v1MeContentCounts).toHaveBeenCalled()
+  })
+
+  it('a company kept out: no Content item for it, while the writer keeps the door (P1 = C)', async () => {
+    useAuthStore().user = rosa(WRITER, true)
+    companies([{ id: ACME, name: 'Acme Films', role: 'owner', contentEnabled: false }])
+    setCompany(ACME)
+    const { wrapper } = await mountShell('/members')
+    expect(wrapper.find('[data-test="nav-content"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="door-content"]').exists()).toBe(true)
   })
 
   it('a producer without the persona: Content in the Slate nav, Become a writer in the user menu', async () => {

@@ -279,6 +279,32 @@ describe('sensitive actions (P3: a code from the last 15 minutes)', () => {
     )
   })
 
+  it('content.enabled (CH-012): the whole platform, and each company kept out or following', async () => {
+    vi.mocked(api.v1AdminSecondFactorShow).mockResolvedValue(reply(200, status()))
+    vi.mocked(api.v1AdminFlagsIndex).mockResolvedValue(
+      reply(200, {
+        data: [
+          {
+            flag: 'content.enabled',
+            scope: 'global_company',
+            globalValue: false,
+            overrides: [],
+            companies: [{ companyId: 'c1', companyName: 'Acme', value: true }],
+          },
+        ],
+      }),
+    )
+    const wrapper = mountUi(AdminFlagsPage)
+    await flushPromises()
+    const card = wrapper.get('[data-test="admin-flag-content.enabled"]')
+    expect(card.text()).toContain('Content marketplace')
+    expect(card.text()).toContain('a company can be kept out')
+    expect(card.find('[data-test="admin-flag-toggle-content.enabled"]').exists()).toBe(true)
+    expect(card.find('[data-test="admin-flag-toggle-content.enabled-c1"]').exists()).toBe(true)
+    expect(card.text()).toContain('Off keeps this company out of Content')
+    await expectNoA11yViolations(wrapper.element)
+  })
+
   it('has no tab row any more: the sections are in the left menu (P4 run 2 W3)', async () => {
     vi.mocked(api.v1AdminSecondFactorShow).mockResolvedValue(reply(200, status()))
     const wrapper = mountUi(AdminFlagsPage)

@@ -213,21 +213,34 @@ async function switchFlag(flag: string, value: boolean): Promise<void> {
 
       <PmCard>
         <h2 class="admin-subtitle">{{ t('admin.nav.flags') }}</h2>
-        <PmSwitch
-          v-for="f in company.flags"
-          :key="f.flag"
-          :model-value="f.value"
-          :busy="switching === f.flag"
-          :label="t(`admin.flags.names.${f.flag}`, f.flag)"
-          :data-test="`admin-company-flag-${f.flag}`"
-          @update:model-value="(v: boolean) => switchFlag(f.flag, v)"
-        />
+        <template v-for="f in company.flags" :key="f.flag">
+          <PmSwitch
+            :model-value="f.value"
+            :busy="switching === f.flag"
+            :label="t(`admin.flags.names.${f.flag}`, f.flag)"
+            :data-test="`admin-company-flag-${f.flag}`"
+            @update:model-value="(v: boolean) => switchFlag(f.flag, v)"
+          />
+          <!-- CH-012: a flag of the whole platform this company can be kept out of. -->
+          <p
+            v-if="f.scope === 'global_company'"
+            class="admin-flag-hint"
+            :data-test="`admin-company-flag-hint-${f.flag}`"
+          >
+            {{ t('admin.flags.companyHint') }}
+          </p>
+        </template>
       </PmCard>
     </template>
   </AdminGate>
 </template>
 
 <style scoped>
+.admin-flag-hint {
+  margin: var(--sp-1) 0 var(--sp-3);
+  color: var(--text3);
+  font-size: var(--fs-sm);
+}
 .admin-facts {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));

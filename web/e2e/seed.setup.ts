@@ -20,6 +20,10 @@ test('seed a fresh database with one owner per project and two companies each', 
   artisan('storage:cors')
   // Sícala's price table (P1-06): usage rows need a price for every model.
   artisan('sicala:prices')
+  // CH-012: the content marketplace is behind `content.enabled`, off by default everywhere. This e2e
+  // database turns it on, so the content specs test it as built; content-flag.spec.ts turns it off
+  // and on again.
+  artisan('feature:set', 'content.enabled', 'on')
 
   const id = Date.now().toString(36)
   const run: Run = { id, owners: {}, people: {}, partners: {} }

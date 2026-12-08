@@ -2,6 +2,7 @@
 
 use App\Domain\Admin\Http\Middleware\RequirePlatformAdmin;
 use App\Domain\Admin\Http\Middleware\RequireSecondFactor;
+use App\Domain\Content\Http\Middleware\EnsureContentEnabled;
 use App\Domain\Content\Http\Middleware\EnsureWriter;
 use App\Domain\Tenancy\Http\Middleware\SetCurrentCompany;
 use App\Http\Middleware\SetLocaleFromRequest;
@@ -36,6 +37,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'second.factor' => RequireSecondFactor::class,
             // P4: the writer's routes (the writer persona; no company).
             'writer' => EnsureWriter::class,
+            // CH-012: the content marketplace's routes, 404 while `content.enabled` is off.
+            'content' => EnsureContentEnabled::class,
         ]);
         $middleware->prependToPriorityList(SubstituteBindings::class, SetCurrentCompany::class);
     })

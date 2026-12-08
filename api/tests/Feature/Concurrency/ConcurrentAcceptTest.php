@@ -21,6 +21,9 @@ use function Pest\Laravel\artisan;
 beforeEach(function () {
     artisan('migrate:fresh', ['--force' => true]);
     config(['database.connections.pgsql_second' => config('database.connections.pgsql')]);
+    // CH-012: the marketplace is behind `content.enabled` (off by default); this database is rebuilt
+    // after each test, so the flag does not outlive it.
+    contentOn();
 });
 
 afterEach(function () {

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Tenancy\Http\Resources;
 
+use App\Domain\Content\Services\ContentGate;
 use App\Domain\Platform\Services\Flags;
 use App\Domain\Platform\Services\ImageUrls;
 use App\Domain\Tenancy\Models\Company;
@@ -20,7 +21,7 @@ final class CompanyResource extends JsonResource
         parent::__construct($company);
     }
 
-    /** @return array{id: string, name: string, defaultLocale: string, defaultCurrency: string, myRole: string, logo: array{sm: string, lg: string}|null, aiModel: string|null, aiMonthlyCapUsd: int|null|MissingValue, sicalaEnabled: bool, calendarFeedsAllowed: bool} */
+    /** @return array{id: string, name: string, defaultLocale: string, defaultCurrency: string, myRole: string, logo: array{sm: string, lg: string}|null, aiModel: string|null, aiMonthlyCapUsd: int|null|MissingValue, sicalaEnabled: bool, calendarFeedsAllowed: bool, contentEnabled: bool} */
     public function toArray(Request $request): array
     {
         $company = $this->resource;
@@ -43,6 +44,8 @@ final class CompanyResource extends JsonResource
             'sicalaEnabled' => (bool) $this->sicalaEnabled,
             // CH-010 P8: calendar subscribe links allowed (on by default).
             'calendarFeedsAllowed' => (bool) $this->settings->calendar_feeds_allowed,
+            // CH-012 (H2a): the company's Content exists (global AND the company not kept out).
+            'contentEnabled' => (bool) app(ContentGate::class)->forCompany($company->id),
         ];
     }
 }

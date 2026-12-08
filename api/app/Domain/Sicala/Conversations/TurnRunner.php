@@ -2,6 +2,7 @@
 
 namespace App\Domain\Sicala\Conversations;
 
+use App\Domain\Content\Services\ContentGate;
 use App\Domain\Platform\Services\Flags;
 use App\Domain\Sicala\Enums\ConversationStatus;
 use App\Domain\Sicala\Enums\MessageRole;
@@ -62,6 +63,7 @@ final class TurnRunner
         private readonly UsageWatcher $watcher,
         private readonly TitleWriter $titles,
         private readonly Flags $flags,
+        private readonly ContentGate $content,
         private readonly Attachments $attachments,
     ) {}
 
@@ -246,7 +248,8 @@ final class TurnRunner
             model: $model,
             key: $key,
             // P4 run 3: the writer's ally in the Content door; otherwise the one prompt as before.
-            system: $scope->isContent() ? SystemPrompt::WRITER : SystemPrompt::TEXT,
+            // CH-012 (H2c): without the Content section while content is off for the company.
+            system: $scope->isContent() ? SystemPrompt::WRITER : ($this->content->forCompany($scope->companyId) ? SystemPrompt::TEXT : SystemPrompt::BASE),
             messages: $expanded['messages'],
             tools: $this->tools->definitions($context),
             maxTokens: is_int($maxTokens) ? $maxTokens : 4096,

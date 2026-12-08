@@ -37,7 +37,8 @@ final class ToolRegistry
 
     public function usable(Tool $tool, ToolContext $context): bool
     {
-        return in_array($context->door(), $tool->doors(), true) && $tool->allowed($context);
+        // CH-012 (H2c): a gated tool (the content tools) only while its feature is on for the context.
+        return in_array($context->door(), $tool->doors(), true) && (! $tool instanceof GatedTool || $tool->enabled($context)) && $tool->allowed($context);
     }
 
     public function find(string $name): ?Tool

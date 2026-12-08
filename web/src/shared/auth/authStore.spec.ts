@@ -24,6 +24,7 @@ const user = {
   timeZone: null,
   // P4: no writer persona (the API sends null; the generated client types the field as a string).
   writer: null,
+  contentEnabled: true,
 }
 
 function reply<T>(status: number, data: unknown): T {

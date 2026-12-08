@@ -15,7 +15,8 @@ import { useAdminReady, useAdminStore } from './adminStore'
  * Feature flags (P1-07, D4): a global flag is switched here, and a company flag for each company,
  * here or on the company's page (walk F7: both show the same value, read from the server). Every
  * switch asks for a fresh code (P3) and shows the value read back. `feature:set` stays for
- * operators.
+ * operators. CH-012: a `global_company` flag (content.enabled) has both: the whole platform, and each
+ * company, which off is kept out and on follows the whole platform.
  */
 const { t } = useI18n()
 const admin = useAdminStore()
@@ -58,14 +59,21 @@ async function switchFlag(flag: string, value: boolean, companyId?: string): Pro
       </h2>
       <p class="admin-flag__scope">{{ t(`admin.flags.scope.${f.scope}`) }}</p>
       <PmSwitch
-        v-if="f.scope === 'global'"
+        v-if="f.scope !== 'company'"
         :model-value="f.globalValue === true"
         :label="t('admin.flags.everywhere')"
         :busy="busy === `${f.flag}:`"
         :data-test="`admin-flag-toggle-${f.flag}`"
         @update:model-value="(v: boolean) => switchFlag(f.flag, v)"
       />
-      <ul v-else class="admin-flag__companies" :data-test="`admin-flag-companies-${f.flag}`">
+      <p v-if="f.scope === 'global_company'" class="admin-flag__hint">
+        {{ t('admin.flags.companyHint') }}
+      </p>
+      <ul
+        v-if="f.scope !== 'global'"
+        class="admin-flag__companies"
+        :data-test="`admin-flag-companies-${f.flag}`"
+      >
         <li v-for="c in f.companies" :key="c.companyId">
           <PmSwitch
             :model-value="c.value"
@@ -92,6 +100,11 @@ async function switchFlag(flag: string, value: boolean, companyId?: string): Pro
 .admin-flag__scope {
   margin: var(--sp-1) 0 var(--sp-4);
   color: var(--text3);
+}
+.admin-flag__hint {
+  margin: var(--sp-4) 0 var(--sp-3);
+  color: var(--text3);
+  font-size: var(--fs-sm);
 }
 .admin-flag__companies {
   display: grid;

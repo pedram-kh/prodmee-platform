@@ -10,6 +10,8 @@ use App\Domain\Content\Models\Offer;
 use App\Domain\Content\Models\Story;
 use App\Domain\Content\Services\Discover;
 use App\Domain\Content\Sicala\ContentTools;
+use App\Domain\Content\Sicala\GatedByContent;
+use App\Domain\Sicala\Services\GatedTool;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolFailed;
@@ -29,8 +31,10 @@ use Illuminate\Support\Str;
  * person's own story (`own_story`); a company with an open or accepted offer on the story makes no
  * other (`offer_exists`). ManageOffers::make stays the rule for every path (the form, the API, here).
  */
-final class MakeOfferTool implements Tool
+final class MakeOfferTool implements GatedTool, Tool
 {
+    use GatedByContent;
+
     public function __construct(private readonly ContentTools $content, private readonly Discover $discover, private readonly ManageOffers $offers) {}
 
     public function name(): string

@@ -37,7 +37,7 @@ final class CompaniesController extends Controller
     /**
      * One company: owners, members, this month's Sícala usage by model, and its flag values.
      *
-     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>, usage: array{month: string, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int, platformCostMicros: int}, byModel: list<array{model: string, calls: int, costMicros: int}>}, flags: list<array{flag: string, value: bool}>, storage: array{quotaBytes: int|null, defaultBytes: int}}}
+     * @response array{data: array{id: string, name: string, slug: string, status: string, createdAt: string, members: int, owners: list<array{id: string, name: string, displayName: string, email: string}>, usage: array{month: string, totals: array{calls: int, inputTokens: int, outputTokens: int, cacheReadTokens: int, cacheWriteTokens: int, costMicros: int, platformCostMicros: int}, byModel: list<array{model: string, calls: int, costMicros: int}>}, flags: list<array{flag: string, scope: string, value: bool}>, storage: array{quotaBytes: int|null, defaultBytes: int}}}
      */
     public function show(string $company, PlatformUsage $usage, Flags $flags): JsonResponse
     {
@@ -45,8 +45,9 @@ final class CompaniesController extends Controller
         $month = $usage->month(now(), $found['id']);
         $flagValues = [];
         foreach ($flags->overview($found['id']) as $flag) {
-            if ($flag['scope'] === 'company') {
-                $flagValues[] = ['flag' => $flag['flag'], 'value' => $flags->active($flag['flag'], $found['id'])];
+            // CH-012: a `global_company` flag shows the company's own setting (true: follows the global value).
+            if ($flag['scope'] !== 'global') {
+                $flagValues[] = ['flag' => $flag['flag'], 'scope' => $flag['scope'], 'value' => $flags->setting($flag['flag'], $found['id'])];
             }
         }
 

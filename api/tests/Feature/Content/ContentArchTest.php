@@ -51,6 +51,9 @@ test('only the named Content files read the current company', function () {
         'Actions/WriterWrite.php',
         'Http/Controllers/DiscoverController.php',
         'Http/Controllers/ProducerDealsController.php',
+        // CH-012: the content gate reads the current company's value of `content.enabled` (it never
+        // sets a company; the `company` middleware has run before it).
+        'Http/Middleware/EnsureContentEnabled.php',
         'Services/StoryMaterials.php',
         // P4 run 3: Sícala's producer tools check the person is internal and not a partner, as the
         // producer routes do (ProducerDealsController::internal); they never set a company.

@@ -112,8 +112,14 @@ test('a company detail shows this month\'s usage by model and its flags, and not
 
     $detail = getJson("/api/v1/admin/companies/{$company->id}", $headers)->assertOk();
     expect($detail->json('data.usage.byModel'))->toBe([['model' => 'claude-sonnet-5-5', 'calls' => 1, 'costMicros' => 2_500]])
-        // CH-007 F7: the console lists the company's cost switch too, off by default.
-        ->and($detail->json('data.flags'))->toBe([['flag' => 'sicala.enabled', 'value' => true], ['flag' => 'sicala.show_costs', 'value' => false]])
+        // CH-007 F7: the console lists the company's cost switch too, off by default. CH-012 (ruling H1):
+        // each flag with its scope, and `content.enabled` with the company's own setting (true: it
+        // follows the global value; the suites run with that value on).
+        ->and($detail->json('data.flags'))->toBe([
+            ['flag' => 'sicala.enabled', 'scope' => 'company', 'value' => true],
+            ['flag' => 'sicala.show_costs', 'scope' => 'company', 'value' => false],
+            ['flag' => 'content.enabled', 'scope' => 'global_company', 'value' => true],
+        ])
         ->and((string) $detail->getContent())->not->toContain('0192f0c8-0000-7000-8000-00000000c0de')
         ->and((string) $detail->getContent())->not->toContain($owner->id.'","feature');
 

@@ -8,6 +8,8 @@ use App\Domain\Content\Models\StoryAccessRequest;
 use App\Domain\Content\Services\ContentLists;
 use App\Domain\Content\Services\Discover;
 use App\Domain\Content\Sicala\ContentTools;
+use App\Domain\Content\Sicala\GatedByContent;
+use App\Domain\Sicala\Services\GatedTool;
 use App\Domain\Sicala\Services\Tool;
 use App\Domain\Sicala\Services\ToolContext;
 use App\Domain\Sicala\Services\ToolFailed;
@@ -19,8 +21,10 @@ use App\Domain\Sicala\Services\ToolRisk;
  * company's own offer and access request on it. Never a material, its name or its content (Q6), never
  * the concept. Company door, internal people only. Read only.
  */
-final class SearchStoriesTool implements Tool
+final class SearchStoriesTool implements GatedTool, Tool
 {
+    use GatedByContent;
+
     public function __construct(private readonly ContentTools $content, private readonly Discover $discover, private readonly ContentLists $lists) {}
 
     public function name(): string

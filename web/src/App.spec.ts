@@ -29,6 +29,7 @@ describe('App', () => {
       platformRole: 'none',
       timeZone: null,
       writer: null,
+      contentEnabled: true,
     }
     await flushPromises()
 

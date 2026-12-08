@@ -15,5 +15,17 @@ export interface WriterSummary {
  * a string (the API's spec), while the API sends an object or null.
  */
 export function writerOf(user: UserResource | null | undefined): WriterSummary | null {
-  return user?.writer ?? null
+  // CH-012 (H2b): while `content.enabled` is off the Content door does not exist; the persona stays
+  // as data on the server and comes back when the flag is on.
+  return contentOn(user) ? (user?.writer ?? null) : null
+}
+
+/** CH-012: the writer's side of the marketplace exists for this person (`content.enabled` on). */
+export function contentOn(user: UserResource | null | undefined): boolean {
+  return user?.contentEnabled === true
+}
+
+/** CH-012: the person has the writer persona, whether or not the Content door is open. */
+export function hasWriterPersona(user: UserResource | null | undefined): boolean {
+  return (user?.writer ?? null) !== null
 }
