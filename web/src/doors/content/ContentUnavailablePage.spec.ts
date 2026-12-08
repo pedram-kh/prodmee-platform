@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { h } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 import * as api from '@/api/generated/prodmee'
 import { createAppI18n } from '@/i18n'
 import { expectNoA11yViolations } from '@/test/axe'
-import { testRouter } from '@/test/mount'
 import ContentUnavailablePage from './ContentUnavailablePage.vue'
 
 vi.mock('@/api/generated/prodmee', async (importOriginal) => ({
@@ -17,8 +18,19 @@ vi.mock('@/api/generated/prodmee', async (importOriginal) => ({
  * CH-012 (H2b): a writer-only person while `content.enabled` is off: one plain page, in English and
  * Spanish, with sign out.
  */
+// A router with the sign-in page by name, as sign out goes there (the shared test router has none).
+function pageRouter() {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/login', name: 'login', component: { render: () => h('p', 'login') } },
+      { path: '/:any(.*)*', component: { render: () => null } },
+    ],
+  })
+}
+
 async function mountPage(locale: 'en' | 'es') {
-  const router = testRouter()
+  const router = pageRouter()
   await router.push('/')
   await router.isReady()
   const host = document.createElement('div')
@@ -57,9 +69,9 @@ describe('ContentUnavailablePage', () => {
 
   it('signs out to the sign-in page', async () => {
     const { wrapper, router } = await mountPage('en')
-    const replace = vi.spyOn(router, 'replace')
     await wrapper.get('[data-test="content-unavailable-signout"]').trigger('click')
     await flushPromises()
-    expect(replace).toHaveBeenCalledWith({ name: 'login' })
+    expect(api.v1AuthLogout).toHaveBeenCalledOnce()
+    expect(router.currentRoute.value.name).toBe('login')
   })
 })
