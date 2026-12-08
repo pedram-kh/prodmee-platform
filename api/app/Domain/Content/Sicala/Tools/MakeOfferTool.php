@@ -4,6 +4,9 @@ namespace App\Domain\Content\Sicala\Tools;
 
 use App\Domain\Content\Actions\ManageOffers;
 use App\Domain\Content\Enums\DealType;
+use App\Domain\Content\Enums\OfferStatus;
+use App\Domain\Content\Enums\StoryStatus;
+use App\Domain\Content\Models\Offer;
 use App\Domain\Content\Models\Story;
 use App\Domain\Content\Services\Discover;
 use App\Domain\Content\Sicala\ContentTools;
@@ -19,6 +22,12 @@ use Illuminate\Support\Str;
  * only). The same rules as the offer form (MakeOfferRequest: a deal type, exclusive or not, a window
  * of 1–36 months, 1–10 terms of text, a note) and the same action (ManageOffers::make), in the
  * current company. The terms are the person's own: Sícala must not invent them.
+ *
+ * Pedram's walk Z4 (2026-12-08): the action's rules are checked again before a card and at confirm, so
+ * Sícala refuses with a reason instead of showing a card the action would refuse: a story under an
+ * exclusive deal (optioned) or otherwise not open takes no offer (`story_not_available`); never the
+ * person's own story (`own_story`); a company with an open or accepted offer on the story makes no
+ * other (`offer_exists`). ManageOffers::make stays the rule for every path (the form, the API, here).
  */
 final class MakeOfferTool implements Tool
 {
@@ -32,7 +41,9 @@ final class MakeOfferTool implements Tool
     public function description(): string
     {
         return 'Propose an offer from your company on a published story: dealType ('.implode(', ', DealType::values()).'), exclusive, termMonths (1-36), '
-            .'terms (1-10 label and value pairs of text, as the person gave them) and an optional note. The person must confirm. Owners and admins only.';
+            .'terms (1-10 label and value pairs of text, as the person gave them) and an optional note. The person must confirm. Owners and admins only. '
+            .'Refused with story_not_available when the story is under an exclusive deal (optioned) or not open, own_story on the person\'s own story, '
+            .'and offer_exists when your company already has an open or accepted offer on it: then say so plainly in one sentence and do not try again.';
     }
 
     public function schema(): array
@@ -86,7 +97,20 @@ final class MakeOfferTool implements Tool
             return 'forbidden';
         }
 
-        return $this->story($arguments) === null ? 'not_found' : null;
+        $story = $this->story($arguments);
+        if ($story === null) {
+            return 'not_found';
+        }
+        if (! in_array($story->status, [StoryStatus::Available, StoryStatus::Negotiating], true)) {
+            return 'story_not_available';
+        }
+        if ($story->writer->user_id === $context->userId) {
+            return 'own_story';
+        }
+
+        // In the current company (S1): its own open or accepted offer on this story.
+        return Offer::query()->where('story_id', $story->id)->whereIn('status', [...OfferStatus::open(), OfferStatus::Accepted->value])->exists()
+            ? 'offer_exists' : null;
     }
 
     public function summary(array $arguments, ToolContext $context): array

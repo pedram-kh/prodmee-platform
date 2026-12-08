@@ -250,3 +250,34 @@ test('an offer card keeps its order when stored: terms in their place, the note 
     expect(array_keys(CardOrder::sort($stored)))
         ->toBe(['story', 'writer', 'dealType', 'exclusive', 'termMonths', 'terms.Fee', 'terms.Credit', 'note']);
 });
+
+// Pedram's walk Z4 (2026-12-08): the offer tool checks the action's rules before a card (and again at
+// confirm): no card for an optioned story, for the company's second offer (open or accepted) or for
+// the person's own story; the refusal is a reason the model says plainly, never a card.
+test('the offer tool refuses an optioned story, a second offer from the same company and an own story, before a card', function () {
+    $w = contentWorld();
+    $args = fn (Story $s): array => ['storyId' => $s->id, 'dealType' => 'option', 'exclusive' => false, 'termMonths' => 12, 'terms' => [['label' => 'Fee', 'value' => '10']]];
+    $check = fn (Story $s, User $u, Company $c): array => asMemberOf($c, $u, fn () => app(ToolExecutor::class)->check('content_make_offer', $args($s), toolContext($u, $c)));
+
+    $north = makeCompany(['name' => 'Northlight']);
+    $northOwner = memberOf($north, 'owner');
+
+    // (b) The same company, its offer still open: refused; another company may (a card is offered).
+    expect($check($w['story'], $w['owner'], $w['acme']))->toMatchArray(['ok' => false, 'reason' => 'policy', 'error' => 'offer_exists'])
+        ->and($check($w['story'], $northOwner, $north)['ok'])->toBeTrue();
+
+    // (b) A deal accepted, not exclusive: the same company is refused; another company still may.
+    $open = makeStory($w['writer'], ['title' => 'Open Deal'], 'available');
+    $deal = makeOfferVia($open, $w['h'], ['exclusive' => false, 'dealType' => 'shopping']);
+    asCall('POST', "/me/offers/{$deal}/accept", writerHeaders($w['writer']))->assertOk();
+    expect($check($open, $w['owner'], $w['acme']))->toMatchArray(['ok' => false, 'error' => 'offer_exists'])
+        ->and($check($open, $northOwner, $north)['ok'])->toBeTrue();
+
+    // (a) An exclusive deal accepted: the story is optioned and takes no offer from anyone.
+    asCall('POST', "/me/offers/{$w['offer']}/accept", writerHeaders($w['writer']))->assertOk();
+    expect($check($w['story'], $northOwner, $north))->toMatchArray(['ok' => false, 'error' => 'story_not_available'])
+        ->and($check($w['story'], $w['owner'], $w['acme']))->toMatchArray(['ok' => false, 'error' => 'story_not_available']);
+
+    // The writer's own story, from a company the writer owns.
+    expect($check($open, $w['user'], $w['hidden']))->toMatchArray(['ok' => false, 'error' => 'own_story']);
+});

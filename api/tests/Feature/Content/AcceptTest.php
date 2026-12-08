@@ -121,3 +121,17 @@ test('an accepted deal opens the gated materials to that company only', function
     asCall('GET', $link, actingInCompany(memberOf($acme), $acme))->assertOk();
     asCall('GET', $link, $nh)->assertStatus(403);
 });
+
+// Pedram's walk Z4 (2026-12-08): rule (b), a company with an accepted deal on a story makes no other
+// offer on it (409 offer_exists); another company still may when the deal is not exclusive. Rule (a),
+// an optioned story takes no offer, is the "exclusive" test above.
+test('a company with an accepted deal makes no new offer on that story (409); another company may when it is not exclusive', function () {
+    [$writer, $story, $acme, $owner, $h] = dealWorld();
+    $win = makeOfferVia($story, $h, ['exclusive' => false, 'dealType' => 'shopping']);
+    asCall('POST', "/me/offers/{$win}/accept", writerHeaders($writer))->assertOk();
+
+    asCall('POST', "/content/stories/{$story->id}/offers", $h, offerBody(['exclusive' => false]))->assertStatus(409)->assertJsonPath('error.code', 'offer_exists');
+    $north = makeCompany(['name' => 'Northlight']);
+    makeOfferVia($story, actingInCompany(memberOf($north, 'owner'), $north), ['exclusive' => false]);
+    expect(Story::query()->find($story->id)?->status->value)->toBe('negotiating');
+});
