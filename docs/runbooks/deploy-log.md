@@ -25,20 +25,29 @@ Fields nobody checked are written `not read`.
 
 ---
 
-### staging — 2026-12-08 — PENDING (CH-012: the content flag)
-1. Status: PENDING
-2. Range: `dc991c5` (running) → (`main` after CH-012)
+### staging — 2026-12-08 — DEPLOYED (CH-012: the content flag; off)
+1. Status: DEPLOYED
+2. Range: `dc991c5` (running) → `5081397` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/48099573643
 3. Changes carried: CH-012 (`content.enabled` and its gate); phase 4's close (docs, `cf9304e`)
-4. Migrations: none
-5. Pre-deploy reads: not read
-6. Snapshot: not read
-7. Infra: none
-8. Commands: none (never the seed)
-9. Post-deploy verification: not read
-10. Flags changed (H5): `content.enabled` off (new; read back), `signup.open` on → off (read back; on
-    since P4 run 1 by ruling P1, off now by H5)
+4. Migrations: none ("Nothing to migrate.")
+5. Pre-deploy reads: caller identity `049681810267`; `prodmee-staging` available, deletion protection
+   on, automated backups 7 days
+6. Snapshot: RDS automated backups (above; latest restorable 2026-12-08 16:24:24 UTC)
+7. Infra: none. Run https://github.com/pedram-kh/prodmee-platform/actions/runs/48106207733: image
+   built and pushed; task definitions revision 17; api, worker and scheduler moved; web uploaded
+8. Commands: the two `feature:set` below, one-off tasks on `prodmee-staging-migrate:17`, each exit 0.
+   Never the seed
+9. Post-deploy verification: 12 of 12 smoke checks PASS (live, health ok, staging marker, CSP header
+   and meta, HSTS, X-Robots-Tag web and API, robots.txt, `files:check-worker`, `scheduler:heartbeat`,
+   `staging:smoke-auth`). After H5, from outside: `GET /api/v1/auth/options` →
+   `{"data":{"fixedCode":true,"signup":false}}`; `POST /api/v1/auth/signup` → 404; health 200
+10. Flags changed (H5): `feature:set content.enabled off` (task `4d825931d7d54aea9a0662637e5a29a4`):
+    "content.enabled globally: currently off." (the default, not stored before) … "Read-back:
+    content.enabled globally is now off."; `flag.changed` from false to false. `feature:set signup.open
+    off` (task `75aa77d3f0e844eb969c3d5b47f68934`): "signup.open globally: currently on." … "Read-back:
+    signup.open globally is now off."; `flag.changed` from true to false
 11. Operator: Claude Code (Pedram's go: "CH-012 — a flag that hides the content marketplace", 2026-12-08)
-12. Anything unexpected: not read
+12. Anything unexpected: none observed in the run's log (checked: every step succeeded, no FAIL line)
 
 ### staging — 2026-12-08 — DEPLOYED (P4 walk fixes Z1–Z5; phase 4 closes)
 1. Status: DEPLOYED

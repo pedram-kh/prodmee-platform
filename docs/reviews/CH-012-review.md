@@ -1,6 +1,6 @@
 # CH-012 — A flag that hides the content marketplace (review)
 
-Status: **Built** · Branch `chunk/ch-012-content-flag` · Plan `CH-012-plan.md` (short, Mode A) · Rulings
+Status: **Landed** (deployed; Pedram's look owed) · Branch `chunk/ch-012-content-flag` · Plan `CH-012-plan.md` (short, Mode A) · Rulings
 H1–H5 (Pedram, 2026-12-08); **P1 = C** (Pedram, before building: the company override only switches
 off) · "This prompt is the go": board, push, CI, `main` through the guard, deploy to staging, H5.
 
@@ -34,7 +34,9 @@ after the platform turns it on; no company is on before the platform.
 |---|---|
 | `8526d40` | Plan (P1 = C recorded) |
 | `b814db2` | The gate (API, notices, Sícala, console, `feature:set`), the web, the e2e spec |
-| (docs) | This review, break-reverts, feature-flags, 05-SECURITY, DESIGN-SYSTEM §12, change log, TD-114, deploy-log PENDING |
+| `e55fb55` | This review, break-reverts, 05-SECURITY, DESIGN-SYSTEM §12, change log, TD-114, deploy-log PENDING (feature-flags in `b814db2`) |
+| `8194ca8` | The unavailable page's sign-out test: a router with the sign-in page (the first board's web gate) |
+| `5081397` | The board and the screenshots |
 
 - **One gate.** `Content\Services\ContentGate`: `writers()` (the global value), `forCompany(id)` (global
   AND not kept out), `forNotice(type, company)`, `visibleNotices(query, user)`. Fails closed: a read
@@ -118,7 +120,17 @@ kept."). Recommendation: B, unless a launch notice is wanted.
 
 ## CI, main, deploy, H5
 
-(written after the deploy)
+- CI green at `5081397`: https://github.com/pedram-kh/prodmee-platform/actions/runs/48099573643 (api,
+  web, contract, image, e2e, terraform).
+- `main` through the guard: `scripts/fast-forward-main.sh 508139720f1a7ac1cd6f01cf9282ea42700628c6` →
+  "CI run 48099573643 at 508139720f1a7ac1cd6f01cf9282ea42700628c6: success. Fast-forwarding main."
+  (`cf9304e..5081397`); the main checkout `git fetch origin main:main`: `0 0`.
+- Deployed: https://github.com/pedram-kh/prodmee-platform/actions/runs/48106207733, revision 17, "Nothing
+  to migrate.", 12 of 12 smoke checks.
+- H5 (one-off tasks on revision 17, exit 0): `content.enabled` "currently off" → "Read-back:
+  content.enabled globally is now off."; `signup.open` "currently on" → "Read-back: signup.open globally
+  is now off.". From outside: `GET /auth/options` → `"signup":false`; `POST /auth/signup` → 404
+  (deploy log).
 
 ## Look list (Pedram)
 

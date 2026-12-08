@@ -2,7 +2,11 @@
 
 **None active.** Phase 4 **closed on 2026-12-08** (Pedram's short look at Z1, Z2, Z4 done, fine;
 `docs/reviews/P4-walk-fixes-review.md`). Phase 5 (Social) is **not started** until Pedram says.
-`main` = `764ae44` (docs since; the code deployed to staging is `dc991c5`, run 47977656173, revision 16). Changes meanwhile are CH-nnn.
+`main` = `5081397` (docs since; the code deployed to staging is `5081397`, run 48106207733, revision 17). Changes meanwhile are CH-nnn.
+
+Latest: **CH-012** (`content.enabled` hides the content marketplace; P1 = C): on `main` and deployed; on
+staging `content.enabled` is **off** and `signup.open` **off** (H5, read back). Pedram's look owed
+(`docs/reviews/CH-012-review.md`).
 
 Before it: **Phase 4 — Content marketplace** (see `PHASES.md`; ruling S2): **started 2026-12-06** (Pedram's
 kickoff). The writer door and the producer's marketplace, as one shared record. Branch

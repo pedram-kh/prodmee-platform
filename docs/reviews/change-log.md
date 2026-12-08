@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### CH-012 — A flag that hides the content marketplace — Built
+### CH-012 — A flag that hides the content marketplace — Landed
 - Why: Pedram's "CH-012 — a flag that hides the content marketplace" (2026-12-08), rulings H1–H5; P1 = C
   (the company override only switches off).
 - What: `content.enabled` (new kind `global_company`, off everywhere); one gate (`ContentGate`, the
@@ -17,8 +17,10 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   Sícala (registry, prompt), Identity and Tenancy (resources, sign-in options), Admin, web · Migrations:
   none · Flags: `content.enabled` (new)
 - PROD-DATA RISK: none
-- Deploy obligation: deploy-log PENDING (CH-012; H5: `content.enabled` off, `signup.open` off on staging)
-- Commits: `8526d40`, `b814db2` · break-reverts BR1a, BR1b, BR2–BR6 · TD-114
+- Deploy obligation: met (deploy-log DEPLOYED, 2026-12-08; H5: `content.enabled` off, `signup.open` off, read back)
+- Landed: board 19 of 19 at `8194ca8`; CI green at `5081397` (run 48099573643); `main` through the guard;
+  deployed (run 48106207733, revision 17, 12 of 12)
+- Commits: `8526d40`, `b814db2`, `e55fb55`, `8194ca8`, `5081397` · break-reverts BR1a, BR1b, BR2–BR6 · TD-114
 - Review: docs/reviews/CH-012-review.md
 
 ### P4 walk fixes (Z1–Z6) — the run 3 walk's findings; phase 4 closes — Landed
