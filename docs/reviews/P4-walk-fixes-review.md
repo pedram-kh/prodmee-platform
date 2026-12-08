@@ -1,6 +1,6 @@
 # P4 walk fixes (Z1–Z6) — review
 
-Status: **on staging; phase 4 closed, pending Pedram's short look (Z1, Z2, Z4).** Branch `chunk/p4-walk-fixes` from `main` `b164d57`.
+Status: **on staging; phase 4 closed** (Pedram's short look at Z1, Z2, Z4: done, fine, 2026-12-08). Branch `chunk/p4-walk-fixes` from `main` `b164d57`.
 Cleared: Pedram's "P4 run 3 — Pedram's walk (2026-12-08): fixes, then phase 4 closes" (2026-12-08; also
 the deploy "go"). Plan: `P4-walk-fixes-plan.md`. Mode A. PROD-DATA RISK: **none** (no migration, no row
 written; screens, one refusal before a card, wording, a read-only report).
@@ -92,7 +92,7 @@ reported. Both are proved by screenshots (Z6): a paused offer's note with the V3
   the break-reverts. Not a fault: a finding worth knowing.
 - **Seen in the Z6 shot, not changed (outside the walk's scope):** on an optioned story, a company
   whose offer is paused still sees "Request access to gated materials" (the API's `canRequest`, run 2
-  behaviour; the button replaced the per-row one, nothing new). Noted for Claude's review.
+  behaviour; the button replaced the per-row one, nothing new). Noted for Claude's review; TD-113.
 - The plan's Z4-R said "staging and testing"; built as staging only (the seed's rule), tested by
   pretending the environment as `StagingSeedTest` does.
 

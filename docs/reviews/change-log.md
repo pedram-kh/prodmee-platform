@@ -5,7 +5,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 ---
 
 ### P4 walk fixes (Z1–Z6) — the run 3 walk's findings; phase 4 closes — Landed
-- **Phase 4 closed 2026-12-08**, pending only Pedram's short look (Z1, Z2, Z4). Phase 5 not started.
+- **Phase 4 closed 2026-12-08**: Pedram's short look (Z1, Z2, Z4) done, fine. Phase 5 not started.
+  Then docs only: CLAUDE.md re-read and re-dated at the boundary; TD-113.
 - Why: Pedram's run 3 walk (2026-12-08): "P4 run 3 — Pedram's walk: fixes, then phase 4 closes".
 - What: Z1 Admin as one expandable nav item (`NavGroup.vue`, reusable; sidebar and drawer); Z2 a new
   story's materials from the start (the draft saved first; a title is enough); Z3 one "Request access

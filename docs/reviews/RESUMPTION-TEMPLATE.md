@@ -18,7 +18,7 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
-### Close — 2026-12-08 (P4 walk fixes on staging; phase 4 closed, pending Pedram's look)
+### Close — 2026-12-08 (P4 walk fixes on staging; phase 4 closed)
 - Run 3 walked (Pedram, 2026-12-08: steps 1–6, 8–14, 16–18; 7 and 15 proved by the Z6 shots).
 - Walk fixes Z1–Z6 on `chunk/p4-walk-fixes`: plan and tenancy X15 `452f3a0`, Z4 API `4b83c90`, web
   `3c239cc`, break-reverts `c3be924` (BR1–BR6; BR3 at the second attempt: the `offers_live` index),
@@ -26,9 +26,10 @@ to `resumption-history.md`._
   at `dc991c5` (run 47972749920); `main` = `dc991c5` through the guard; **deployed** (run 47977656173,
   revision 16, 12 of 12). Z4 on staging: Sícala's offer refused at confirm (`story_not_available`):
   the story optioned by the same company's accepted exclusive deal; no offer made.
-- **Phase 4 closed 2026-12-08**, pending only Pedram's short look (Z1, Z2, Z4). Phase 5 not started.
-- Open threads: Pedram's look; Claude's review of runs 2, 3 and the walk fixes; the paused company
-  still offered "Request access" on an optioned story (noted in the review); TD-111, TD-105…TD-110,
+- **Phase 4 closed 2026-12-08**: Pedram's short look (Z1, Z2, Z4) done, fine. Phase 5 not started.
+- Then docs only: the close confirmed, CLAUDE.md re-read and re-dated, TD-113 (`main` = that commit; not deployed).
+- Open threads: Claude's review of runs 2, 3 and the walk fixes; TD-113 (the paused company
+  still offered "Request access" on an optioned story); TD-111, TD-105…TD-110,
   TD-112; R7's TD-084, 085, 086, 100, 101, 102 before production.
 - Owed deploy steps: none.
 - Traps learned:

@@ -1,7 +1,7 @@
 # CLAUDE.md — instructions for Claude Code
 
-Read this first, every session. Dated 2026-11-27: re-read at the phase 3 close (phase 3 closed; the Staging
-phase started; you are the operator for staging only, ruling R2); §7 updated in P0-01 and since. Re-read and
+Read this first, every session. Dated 2026-12-08: re-read at the phase 4 close (phase 4 closed; phase 5
+not started; you remain the operator for staging only, ruling R2); §7 updated in P0-01 and since. Re-read and
 re-dated at every phase boundary.
 
 You are the **builder** on the Prodmee platform. Pedram decides. Claude (in the Prodmee Project) is the
@@ -129,8 +129,8 @@ cd api && php artisan sicala:prune [--dry-run] [--limit=500]   # conversations d
 cd api && php artisan tasks:due-tomorrow [--dry-run]   # CH-010: "due tomorrow" notices (hourly; CH-011: once per person, task and due date, 08:00 that person's time)
 cd api && php artisan tasks:copy-assignees [--dry-run] [--limit=5000]   # CH-011 X3: copy each task's old single assignee into task_assignees (one-off; idempotent)
 cd api && ANTHROPIC_API_KEY_LIVE=sk-ant-… php vendor/bin/pest --group=live-ai   # the one real Anthropic call (opt-in; never CI)
-cd api && php artisan user:create --email= --name= [--platform-admin] [--locale=es] [--dry-run]   # --platform-admin opens second-factor enrolment for 24 h
-cd api && php artisan user:second-factor --email= --open|--reset [--dry-run]   # a platform admin's enrolment window, or a reset (lost device)
+cd api && php artisan user:create --email= --name= [--platform-admin [--no-expiry]] [--locale=es] [--dry-run]   # --platform-admin opens second-factor enrolment for 24 h; --no-expiry keeps it open until set up (for staging; refused in production)
+cd api && php artisan user:second-factor --email= --open [--no-expiry]|--reset [--dry-run]   # a platform admin's enrolment window (24 h; --no-expiry as above), or a reset (lost device)
 cd api && php artisan user:disable --email= [--dry-run]   # disable an account, revoke its tokens (refused for a company's last owner)
 cd api && php artisan company:create --name= --owner-email= [--dry-run]   # a company and its first owner (account must exist)
 cd api && php artisan writer:create --email= --pen-name= [--dry-run]   # P4: a writer persona for an existing account (the Content door)

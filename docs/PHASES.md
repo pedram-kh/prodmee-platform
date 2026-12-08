@@ -1,6 +1,6 @@
 # Phases
 
-Status: Draft v1.9 · 2026-12-08 (phase 4 closed, pending Pedram's short look) · v1.8 · 2026-12-06 (the Staging phase closed, ruling S1; phase 4 next, S2) · v1.7 · 2026-11-29 (TD-004, 007, 009, 027 closed; TD-010 and TD-013 open) · v1.6 · 2026-11-29 (docs catch-up: the Staging phase as built; no SES, sixteen rows reviewed) · v1.5 · 2026-11-24 (phase 3: one run in two parts, one walk; Pedram's rule) · v1.4 · 2026-11-18 (P2-06: whole-document reading, Pedram's ruling) · v1.3 2026-11-18 (P2-06 gains reading long documents, from P2-03's walk) · v1.2 2026-11-15 (phase 2 in six chunks; staging becomes its own phase, decision A14) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: Draft v1.9 · 2026-12-08 (phase 4 closed; Pedram's short look done) · v1.8 · 2026-12-06 (the Staging phase closed, ruling S1; phase 4 next, S2) · v1.7 · 2026-11-29 (TD-004, 007, 009, 027 closed; TD-010 and TD-013 open) · v1.6 · 2026-11-29 (docs catch-up: the Staging phase as built; no SES, sixteen rows reviewed) · v1.5 · 2026-11-24 (phase 3: one run in two parts, one walk; Pedram's rule) · v1.4 · 2026-11-18 (P2-06: whole-document reading, Pedram's ruling) · v1.3 2026-11-18 (P2-06 gains reading long documents, from P2-03's walk) · v1.2 2026-11-15 (phase 2 in six chunks; staging becomes its own phase, decision A14) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 The build is split into nine phases, plus a **Staging** phase started when Pedram says, before phase 5
 at the latest (decision A14, which supersedes A13). Only the phase named in `ACTIVE-PHASE.md` is
@@ -162,8 +162,7 @@ greenlight tools; one walk, at the end of the run (PROCESS.md §3, short walks).
 **Exit (proven locally and in CI; on staging too if the Staging phase has run, A14):** a writer and a producer complete a deal end to end, each from their own door.
 
 **Closed 2026-12-08** (three runs, each walked on staging; the run 3 walk's fixes Z1–Z6 on `main` =
-`dc991c5` and deployed, run 47977656173), pending only Pedram's short look (Z1, Z2, Z4;
-`P4-walk-fixes-review.md`). The exit is proven by `content-deal.spec.ts` (local, CI) and on staging.
+`dc991c5` and deployed, run 47977656173); Pedram's short look (Z1, Z2, Z4; `P4-walk-fixes-review.md`) done, fine. The exit is proven by `content-deal.spec.ts` (local, CI) and on staging.
 
 ## Phase 5 — Social
 

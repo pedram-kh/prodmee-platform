@@ -1,8 +1,8 @@
 # Active phase
 
-**None active.** Phase 4 closed on 2026-12-08, pending only Pedram's short look (Z1, Z2, Z4 in
+**None active.** Phase 4 **closed on 2026-12-08** (Pedram's short look at Z1, Z2, Z4 done, fine;
 `docs/reviews/P4-walk-fixes-review.md`). Phase 5 (Social) is **not started** until Pedram says.
-`main` = `dc991c5` and deployed to staging (run 47977656173, revision 16). Changes meanwhile are CH-nnn.
+`main` = `764ae44` (docs since; the code deployed to staging is `dc991c5`, run 47977656173, revision 16). Changes meanwhile are CH-nnn.
 
 Before it: **Phase 4 — Content marketplace** (see `PHASES.md`; ruling S2): **started 2026-12-06** (Pedram's
 kickoff). The writer door and the producer's marketplace, as one shared record. Branch
@@ -12,7 +12,7 @@ kickoff). The writer door and the producer's marketplace, as one shared record. 
 on staging: **run 1** (the writer's side and discovery: `P4-run1-review.md`; walked, closed), **run 2**
 (access and deals, with run 1's walk fixes W1–W3: `P4-run2-review.md`; walked, closed), **run 3**
 (Sícala in both doors, V1–V4: `P4-run3-review.md`; walked 2026-12-08), and the run 3 walk's fixes Z1–Z6
-(`P4-walk-fixes-review.md`). **Closed 2026-12-08**, pending Pedram's short look. A run lands on `main` only after Pedram's walk of the run before it is
+(`P4-walk-fixes-review.md`). **Closed 2026-12-08** (Pedram's short look done, fine). A run lands on `main` only after Pedram's walk of the run before it is
 done and its fixes are in. References: both prototypes; the newer
 (`prodmee-6doors_vJul23hh.html`) is followed where they differ.
 
