@@ -1,6 +1,6 @@
 # P4 walk fixes (Z1–Z6) — review
 
-Status: **built; board, CI, main and deploy below.** Branch `chunk/p4-walk-fixes` from `main` `b164d57`.
+Status: **built; board 19 of 19; CI, main and deploy below.** Branch `chunk/p4-walk-fixes` from `main` `b164d57`.
 Cleared: Pedram's "P4 run 3 — Pedram's walk (2026-12-08): fixes, then phase 4 closes" (2026-12-08; also
 the deploy "go"). Plan: `P4-walk-fixes-plan.md`. Mode A. PROD-DATA RISK: **none** (no migration, no row
 written; screens, one refusal before a card, wording, a read-only report).
@@ -99,7 +99,11 @@ reported. Both are proved by screenshots (Z6): a paused offer's note with the V3
 
 ## Gate board
 
-{{BOARD}}
+`P4-walk-fixes-gate-board.txt`: **19 of 19** at `03b8169` (every gate `exit=0`; the API suite 1686
+passed; the web suite 606; end to end 77 passed in each language order, 18.6 and 19.5 minutes; the
+image smoke test passed). Full logs in `.gate-board/2026-12-08T01-57-14Z` (local). The `e2e:dev` gate
+logged TD-112's development warning twice. An earlier board at `c3be924` was also 19 of 19; it was run
+again only because the Z1 shot's wait (a test change) came after it.
 
 ## Screenshots
 
