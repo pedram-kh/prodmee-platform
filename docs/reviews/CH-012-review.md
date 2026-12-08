@@ -113,10 +113,10 @@ flag off `ch012-producer-menu-off` (Acme Films' owner: Home, Slate, Tasks, Calen
 Sícala; no Content, no door switch) and on again `ch012-producer-menu-on`; the writer-only page
 `ch012-writer-unavailable`.
 
-**A question for Pedram (Q1):** the page's line says "we will let you know when it opens" ("te
-avisaremos cuando abra"). Nothing sends that notice today. A) keep the line; a notice to writers when
-the flag goes on becomes a TD row; B) drop the half-sentence ("Your account and your stories are
-kept."). Recommendation: B, unless a launch notice is wanted.
+**Q1 — ruled B (Pedram, 2026-12-08):** the page's line said "we will let you know when it opens" ("te
+avisaremos cuando abra"), and nothing sends that notice. The half-sentence is dropped: "Your account and
+your stories are kept." / "Tu cuenta y tus historias se conservan." The shots above are from before the
+change (the title and the button are unchanged).
 
 ## CI, main, deploy, H5
 
