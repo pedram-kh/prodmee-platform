@@ -16,7 +16,9 @@ const style = (file: string) => {
 }
 const tokens = readFileSync(join(__dirname, 'tokens.css'), 'utf8')
 const button = style('PmButton.vue')
-const nav = style('../layout/NavMenu.vue')
+// P4 walk fixes Z1: the nav items' styles moved from NavMenu.vue into nav.css (shared with NavGroup),
+// a global file, so the icon is `.pm-icon` there rather than `:deep(.pm-icon)`. The rules are the same.
+const nav = readFileSync(join(__dirname, '../layout/nav.css'), 'utf8')
 /** The declarations of the first rule whose selector is exactly this one. */
 function rule(css: string, selector: string): string {
   const at = css.indexOf(`${selector} {`)
@@ -63,12 +65,8 @@ describe('icon hover and press (DESIGN-SYSTEM.md §8)', () => {
   })
 
   it("a sidebar item's icon grows gently on hover; the row and its label do not move", () => {
-    expect(rule(nav, '.nav__item :deep(.pm-icon)')).toContain(
-      'transition: transform var(--t-fast) ease;',
-    )
-    expect(rule(nav, '.nav__item:hover :deep(.pm-icon)')).toContain(
-      'transform: var(--nav-icon-hover);',
-    )
+    expect(rule(nav, '.nav__item .pm-icon')).toContain('transition: transform var(--t-fast) ease;')
+    expect(rule(nav, '.nav__item:hover .pm-icon')).toContain('transform: var(--nav-icon-hover);')
     expect(rule(nav, '.nav__item')).not.toContain('transform')
     expect(rule(nav, '.nav__item:hover')).not.toContain('transform')
     expect(reduced(nav)).toContain('transform: none;')

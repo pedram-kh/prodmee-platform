@@ -44,16 +44,31 @@ import { useStoryUpload } from './useStoryUpload'
  * materials, N5160–5166, N5197–5214): each with its name, kind, Public/Gated, order and file state;
  * the writer uploads documents and videos, renames, changes the kind, switches Public/Gated, moves
  * up and down, removes (confirmed) and opens. `editable` false: the list only, with Open.
+ *
+ * P4 walk fixes Z2 (Pedram, 2026-12-08): on a new story (no id yet) the upload is there from the start;
+ * choosing a file first asks `ensureStory` to save the draft (the editor refuses without a title and
+ * marks it), then uploads to the saved story. Nothing uploads if the draft is not saved.
  */
-const props = defineProps<{ storyId: string; editable: boolean }>()
+const props = defineProps<{
+  storyId: string | null
+  editable: boolean
+  ensureStory?: () => Promise<string | null>
+}>()
 const { t, locale } = useI18n()
 const toast = useToast()
 const confirm = useConfirm()
 const labels = useContentLabels()
-const upload = useStoryUpload(() => props.storyId)
+const sid = ref<string | null>(props.storyId)
+watch(
+  () => props.storyId,
+  (id) => {
+    if (id !== null) sid.value = id
+  },
+)
+const upload = useStoryUpload(() => sid.value ?? '')
 
 const materials = ref<StoryDocumentResource[]>([])
-const state = ref<'loading' | 'ready' | 'error'>('loading')
+const state = ref<'loading' | 'ready' | 'error'>(props.storyId === null ? 'ready' : 'loading')
 const editing = ref<string | null>(null)
 const draftName = ref('')
 const busy = ref<string | null>(null)
@@ -64,14 +79,15 @@ const uploading = computed(
 )
 
 async function load(): Promise<void> {
-  const response = await v1MeStoriesDocumentsIndex(props.storyId)
+  if (sid.value === null) return
+  const response = await v1MeStoriesDocumentsIndex(sid.value)
   if (response.status === 200) {
     materials.value = response.data.data
     state.value = 'ready'
   } else state.value = 'error'
 }
 onMounted(load)
-watch(() => props.storyId, load)
+watch(sid, load)
 
 // A material still being checked: the list is read again every few seconds until it is not.
 let poll: ReturnType<typeof setInterval> | undefined
@@ -95,6 +111,12 @@ async function choose(event: Event): Promise<void> {
   const file = input.files?.[0]
   input.value = ''
   if (!file) return
+  // Z2: a new story is saved as a draft first; without it nothing uploads.
+  if (sid.value === null) {
+    const id = props.ensureStory ? await props.ensureStory() : null
+    if (id === null) return
+    sid.value = id
+  }
   const isVideo = /\.(mp4|mov)$/i.test(file.name)
   // New materials start gated (the safe side); the writer opens them up with the switch.
   const done = await upload.upload(file, {
@@ -130,7 +152,7 @@ function uploadError(): string {
 
 async function change(m: StoryDocumentResource, body: MaterialUpdateRequest): Promise<boolean> {
   busy.value = m.id
-  const response = await v1MeStoriesDocumentsUpdate(props.storyId, m.id, body)
+  const response = await v1MeStoriesDocumentsUpdate(sid.value!, m.id, body)
   busy.value = null
   const ok = response.status === 204
   if (!ok)
@@ -171,7 +193,7 @@ async function remove(m: StoryDocumentResource): Promise<void> {
     danger: true,
   })
   if (!ok) return
-  const response = await v1MeStoriesDocumentsDestroy(props.storyId, m.id)
+  const response = await v1MeStoriesDocumentsDestroy(sid.value!, m.id)
   if (response.status === 204) toast.show(t('content.materials.removed', { name: m.name }), 'ok')
   else
     toast.show(
@@ -185,7 +207,7 @@ async function remove(m: StoryDocumentResource): Promise<void> {
 
 async function open(m: StoryDocumentResource, download: boolean): Promise<void> {
   const response = await v1MeStoriesDocumentsLink(
-    props.storyId,
+    sid.value!,
     m.id,
     download ? { download: true } : undefined,
   )

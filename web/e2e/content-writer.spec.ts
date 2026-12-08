@@ -102,12 +102,12 @@ test('content: a writer signs up, publishes a story with materials; a producer d
       .getByTestId('story-concept')
       .fill('A town on the line, and a family that keeps it.')
     await writer.getByTestId('story-stage').selectOption('packaged')
-    await expect(writer.getByTestId('materials-after-save')).toBeVisible()
-    await writer.getByTestId('story-save').click()
-    await expect(writer).toHaveURL(/\/write\/stories\/[0-9a-f-]{36}\/edit$/)
-
+    // P4 walk fixes Z2 (Pedram 2026-12-08): the upload is there on a new story; choosing a file saves
+    // the draft first (the address becomes its edit page), then uploads to it.
     const materials = writer.getByTestId('story-materials')
+    await expect(writer.getByTestId('materials-after-save')).toHaveCount(0)
     await materials.getByTestId('material-upload').setInputFiles(`${DOCUMENTS}one-pager.pdf`)
+    await expect(writer).toHaveURL(/\/write\/stories\/[0-9a-f-]{36}\/edit$/)
     const onePager = materials
       .getByTestId('material')
       .filter({ has: writer.getByTestId('material-name').filter({ hasText: 'one-pager' }) })
@@ -170,8 +170,10 @@ test('content: a writer signs up, publishes a story with materials; a producer d
     const gatedRow = rows.filter({
       has: page.getByTestId('material-name').filter({ hasText: 'pilot-script' }),
     })
-    // P4 run 2: a gated material offers Request access (asking is content-deal.spec.ts).
-    await expect(gatedRow.getByTestId('material-request')).toBeVisible()
+    // P4 run 2: a gated material can be asked for (asking is content-deal.spec.ts). Walk fixes Z3
+    // (Pedram 2026-12-08): one request for every gated material, under the list; the row is Gated.
+    await expect(gatedRow.getByTestId('material-gated')).toBeVisible()
+    await expect(page.getByTestId('material-request')).toHaveCount(1)
     await expect(gatedRow.getByTestId('material-open')).toHaveCount(0)
     // Opened as slate-documents.spec.ts does: a 60-second inline link, in a new tab.
     const linkAnswer = page.waitForResponse((r) =>

@@ -1,0 +1,68 @@
+/*
+ * The main navigation's items (CH-001 part 4, DESIGN-SYSTEM.md §6, §11), shared by NavMenu and its
+ * expandable group (NavGroup, P4 walk fixes Z1). Global, with the `nav__` prefix only.
+ */
+/*
+ * CH-001 part 4 (DESIGN-SYSTEM.md §6): 44 high, radius 8, a 20px icon and the label in secondary
+ * text; hover on the raised fill; active: accent-subtle, a 1px accent border, label and icon in
+ * accent-text.
+ */
+.nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: var(--nav-item-h);
+  padding: 0 var(--sp-4);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--r);
+  color: var(--text2);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+.nav__item:hover {
+  background: var(--card2);
+  color: var(--text);
+}
+.nav__item .pm-icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  color: currentcolor;
+  transition: transform var(--t-fast) ease;
+}
+/* CH-001 icon hover (DESIGN-SYSTEM.md §8): the icon only grows, gently, no lift; the row and its
+   label do not move. None under reduced motion. */
+.nav__item:hover .pm-icon {
+  transform: var(--nav-icon-hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav__item .pm-icon,
+  .nav__item:hover .pm-icon {
+    transition: none;
+    transform: none;
+  }
+}
+/* CH-010 (DESIGN-SYSTEM.md §11): a nav item's count, a small pill at the row's end in the accent
+   tint; the number in tabular figures. */
+.nav__badge {
+  min-width: var(--sp-6);
+  margin-left: auto;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--red-glow2);
+  color: var(--red-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-body);
+  text-align: center;
+}
+.nav__item--active,
+.nav__item--active:hover {
+  border-color: var(--red-line);
+  background: var(--red-glow2);
+  color: var(--red-text);
+}

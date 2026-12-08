@@ -987,6 +987,7 @@
   "sicala": {
     "title": "Sícala",
     "subtitle": "IA · Crear · Mover · Preguntar",
+    "subtitleContent": "IA · Historias · Ofertas · Preguntar",
     "open": "Abrir Sícala",
     "close": "Cerrar Sícala",
     "input": "Pregunta a Sícala…",
@@ -1000,7 +1001,10 @@
       "examples": {
         "team": "¿Quién está en mi equipo?",
         "invite": "Invita a alguien al equipo",
-        "headline": "Actualiza el titular de mi perfil"
+        "headline": "Actualiza el titular de mi perfil",
+        "offers": "¿Qué ofertas tengo?",
+        "published": "¿Cuáles de mis historias están publicadas?",
+        "logline": "Mejora mi logline"
       }
     },
     "conversations": {
@@ -3195,7 +3199,7 @@
       "published": "{title} está publicada. Los productores ya pueden descubrirla en el Slate.",
       "needsTitleLogline": "Una historia necesita título y logline para poder publicarse.",
       "publishLimit": "Hoy ya has publicado 20 veces. Inténtalo mañana.",
-      "materialsAfterSave": "Guarda primero el borrador y luego añade sus materiales.",
+      "titleFirst": "Añade un título para guardar el borrador antes de añadir materiales.",
       "backToStory": "Volver a la historia"
     },
     "story": {
@@ -3329,10 +3333,9 @@
       }
     },
     "access": {
-      "request": "Solicitar acceso",
-      "requestNamed": "Solicitar acceso a {name}",
+      "requestAll": "Solicitar acceso a los materiales restringidos",
       "dialogTitle": "Solicitar acceso a los materiales restringidos",
-      "dialogText": "Decide el guionista. Si lo concede, todo {company} podrá abrir los materiales restringidos de {title}.",
+      "dialogText": "Decide el guionista. La solicitud cubre todos los materiales restringidos de {title}: si la concede, todo {company} podrá abrirlos.",
       "acknowledge": "Mantendré estos materiales en confidencialidad y solo los usaré para valorar esta historia.",
       "send": "Enviar solicitud",
       "cancel": "Cancelar",

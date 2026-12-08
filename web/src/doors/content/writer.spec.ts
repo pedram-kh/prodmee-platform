@@ -214,11 +214,14 @@ describe('My content', () => {
 })
 
 describe('the story editor', () => {
-  it('saves a new draft, then opens its edit page where the materials appear', async () => {
+  it('saves a new draft, then opens its edit page; the materials are there from the start (Z2)', async () => {
     vi.mocked(api.v1MeStoriesStore).mockResolvedValue(reply(201, { data: story() }))
+    vi.mocked(api.v1MeStoriesDocumentsIndex).mockResolvedValue(reply(200, { data: [] }))
     const { wrapper, router } = await mountAt(StoryEditorPage, '/write/new')
-    expect(wrapper.find('[data-test="materials-after-save"]').exists()).toBe(true)
-    expect(wrapper.find('[data-test="story-materials"]').exists()).toBe(false)
+    // P4 walk fixes Z2 (Pedram 2026-12-08): no "save the draft first" notice; the upload is there.
+    expect(wrapper.find('[data-test="materials-after-save"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="material-upload"]').exists()).toBe(true)
+    expect(api.v1MeStoriesDocumentsIndex).not.toHaveBeenCalled()
 
     await wrapper.get('[data-test="story-title"]').setValue('La frontera')
     await wrapper.get('[data-test="story-logline"]').setValue('Two sisters run a border town.')
@@ -241,6 +244,46 @@ describe('the story editor', () => {
     expect(toastState.toasts.map((t) => t.message)).toContain('Draft saved.')
     expect(wrapper.find('[data-test="story-materials"]').exists()).toBe(true)
     await expectNoA11yViolations(document.body)
+  })
+
+  it('Z2: choosing a file on a new story without a title marks the title, saves nothing, uploads nothing', async () => {
+    const { wrapper, router } = await mountAt(StoryEditorPage, '/write/new')
+    const input = wrapper.get('[data-test="material-upload"]')
+    const file = new File(['%PDF-1.4'], 'deck.pdf', { type: 'application/pdf' })
+    Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+    await input.trigger('change')
+    await flushPromises()
+    expect(api.v1MeStoriesStore).not.toHaveBeenCalled()
+    expect(api.v1MeStoriesDocumentsUpload).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Add a title to save the draft before adding materials.')
+    expect(document.activeElement).toBe(wrapper.get('[data-test="story-title"]').element)
+    expect(router.currentRoute.value.fullPath).toBe('/write/new')
+    await expectNoA11yViolations(document.body)
+  })
+
+  it('Z2: with a title, choosing a file saves the draft first, then uploads to it', async () => {
+    vi.mocked(api.v1MeStoriesStore).mockResolvedValue(reply(201, { data: story() }))
+    vi.mocked(api.v1MeStoriesDocumentsIndex).mockResolvedValue(reply(200, { data: [] }))
+    vi.mocked(api.v1MeStoriesDocumentsUpload).mockResolvedValue(
+      reply(422, { error: { code: 'too_many_materials', message: '…' } }),
+    )
+    const { wrapper, router } = await mountAt(StoryEditorPage, '/write/new')
+    await wrapper.get('[data-test="story-title"]').setValue('La frontera')
+    const input = wrapper.get('[data-test="material-upload"]')
+    const file = new File(['%PDF-1.4'], 'deck.pdf', { type: 'application/pdf' })
+    Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+    await input.trigger('change')
+    await flushPromises()
+    expect(api.v1MeStoriesStore).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'La frontera' }),
+    )
+    expect(router.currentRoute.value.fullPath).toBe('/write/stories/s1/edit')
+    // The upload asked for the saved story (its refusal here only proves the order).
+    expect(api.v1MeStoriesDocumentsUpload).toHaveBeenCalledWith('s1', expect.anything())
+    expect(vi.mocked(api.v1MeStoriesStore).mock.invocationCallOrder[0]!).toBeLessThan(
+      vi.mocked(api.v1MeStoriesDocumentsUpload).mock.invocationCallOrder[0]!,
+    )
+    expect(toastState.toasts.map((t) => t.message)).toContain('Draft saved.')
   })
 
   it('publishing without a logline says a story needs a title and a logline (EN and ES)', async () => {

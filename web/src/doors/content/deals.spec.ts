@@ -189,6 +189,8 @@ beforeEach(() => {
 })
 
 describe("a story's page: access to the gated materials", () => {
+  // P4 walk fixes Z3 (Pedram's ruling of 2026-12-08): one request for every gated material, so one
+  // button under the list ("Request access to gated materials"); a locked row shows its Gated badge.
   it('Request access opens the note to tick; only then the request goes; then Requested', async () => {
     as('member')
     vi.mocked(api.v1ContentStoriesShow)
@@ -201,13 +203,19 @@ describe("a story's page: access to the gated materials", () => {
     )
     const wrapper = await mountAt(ProducerStoryPage, '/content/stories/s1')
     const [, gatedRow] = wrapper.findAll('[data-test="producer-material"]')
-    expect(gatedRow!.get('[data-test="material-request"]').text()).toBe('Request access')
-    await gatedRow!.get('[data-test="material-request"]').trigger('click')
+    expect(gatedRow!.get('[data-test="material-gated"]').text()).toBe('Gated')
+    expect(gatedRow!.find('[data-test="material-request"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-test="material-request"]')).toHaveLength(1)
+    expect(wrapper.get('[data-test="material-request"]').text()).toBe(
+      'Request access to gated materials',
+    )
+    await wrapper.get('[data-test="material-request"]').trigger('click')
     await flushPromises()
     const send = document.querySelector('[data-test="request-send"]') as HTMLButtonElement
     expect(document.querySelector('[data-test="request-dialog"]')?.textContent).toContain(
       'I will keep these materials confidential and use them only to evaluate this story.',
     )
+    expect(document.body.textContent).toContain('The request covers every gated material of')
     expect(send.disabled).toBe(true)
     await expectNoA11yViolations(document.body)
     const tick = document.querySelector(
@@ -219,9 +227,9 @@ describe("a story's page: access to the gated materials", () => {
     send.click()
     await flushPromises()
     expect(api.v1ContentStoriesRequests).toHaveBeenCalledWith('s1', { acknowledged: true })
-    const after = wrapper.findAll('[data-test="producer-material"]')[1]!
-    expect(after.get('[data-test="material-requested"]').text()).toBe('Requested')
-    expect(after.find('[data-test="material-request"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="material-requested"]').text()).toBe('Requested')
+    expect(wrapper.find('[data-test="material-request"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-test="producer-material"]')[1]!.text()).toContain('Gated')
   })
 
   it('granted: the gated material is Unlocked and opens', async () => {

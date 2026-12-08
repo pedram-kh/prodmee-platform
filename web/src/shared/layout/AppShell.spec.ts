@@ -202,9 +202,14 @@ describe('AppShell', () => {
 
     useAuthStore().user = { ...ana, platformRole: 'admin' }
     const admin = await mountShell()
-    // The seven sections, under an "Admin" heading, each at its own address (P4 run 3, V4a: Content
-    // lists after Stories, by Pedram's ruling of 2026-12-07).
-    expect(admin.wrapper.get('[data-test="nav-admin"]').text()).toBe('Admin')
+    // The seven sections, each at its own address (P4 run 3, V4a: Content lists after Stories, by
+    // Pedram's ruling of 2026-12-07). P4 walk fixes Z1 (Pedram's ruling of 2026-12-08): "Admin" is a
+    // nav item that expands them (closed outside the console until opened), no longer a heading.
+    const toggle = admin.wrapper.get('[data-test="nav-admin"]')
+    expect(toggle.text()).toBe('Admin')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
     const items = admin.wrapper.get('[data-test="nav-admin-items"]').findAll('a')
     expect(items.map((a) => [a.text(), a.attributes('href')])).toEqual([
       ['Companies', '/admin/companies'],
@@ -215,8 +220,8 @@ describe('AppShell', () => {
       ['Stories', '/admin/stories'],
       ['Content lists', '/admin/content-lists'],
     ])
-    expect(admin.wrapper.get('[data-test="nav-admin-items"]').attributes('aria-labelledby')).toBe(
-      'nav-admin-heading',
+    expect(toggle.attributes('aria-controls')).toBe(
+      admin.wrapper.get('[data-test="nav-admin-items"]').attributes('id'),
     )
     await expectNoA11yViolations(document.body)
   })
@@ -234,7 +239,7 @@ describe('AppShell', () => {
     )
   })
 
-  it('the phone drawer carries the same Admin items (P4 run 2 W3)', async () => {
+  it('the phone drawer carries the same Admin item and sections (P4 run 2 W3; walk fixes Z1)', async () => {
     phone(true)
     companies([{ id: ACME, name: 'Acme Films', role: 'member' }])
     useAuthStore().user = { ...ana, platformRole: 'admin' }
@@ -242,6 +247,12 @@ describe('AppShell', () => {
     await wrapper.get('[data-test="menu-button"]').trigger('click')
     await flushPromises()
     const drawer = document.querySelector('[data-test="drawer"]')!
+    // Z1: the same expandable item in the drawer.
+    ;(drawer.querySelector('[data-test="nav-admin"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(drawer.querySelector('[data-test="nav-admin"]')?.getAttribute('aria-expanded')).toBe(
+      'true',
+    )
     expect(
       [...drawer.querySelectorAll('[data-test="nav-admin-items"] a')].map((a) =>
         a.getAttribute('href'),

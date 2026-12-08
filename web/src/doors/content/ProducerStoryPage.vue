@@ -38,7 +38,10 @@ import { discoverQuery, fileSize, openLink, storyStatusKey, useContentLabels } f
  * downloads. Run 2: a gated one shows Unlocked (granted, or under the company's accepted deal),
  * Requested, or Request access (the confidentiality note to tick; again after a decline or a
  * revoke); the "under option" lock; Make an offer (owners and admins, `canOffer`), View your offer
- * or Open deal; the writer's own story says so and offers neither. W1: "Back to Content" returns to
+ * or Open deal; the writer's own story says so and offers neither. P4 walk fixes Z3 (Pedram
+ * 2026-12-08): the request covers every gated material of the story (P4 = A), so it is one button
+ * under the list, "Request access to gated materials" (or Requested), and a locked row shows only its
+ * Gated badge. W1: "Back to Content" returns to
  * Discover with the search and filters the person had (carried in the address).
  */
 const route = useRoute()
@@ -113,6 +116,13 @@ function access(m: StoryDetailResourceMaterialsItem): 'open' | 'requested' | 're
   if (story.value?.canRequest) return 'request'
   return 'locked'
 }
+
+/** Z3: the one request for the story's gated materials: none, ask, or asked. */
+const gatedRequest = computed<'request' | 'requested' | null>(() => {
+  const states = story.value?.materials.map(access) ?? []
+  if (states.includes('requested')) return 'requested'
+  return states.includes('request') ? 'request' : null
+})
 
 function onRequested(): void {
   toast.show(t('content.access.sent'), 'ok')
@@ -257,24 +267,30 @@ function meta(m: StoryDetailResourceMaterialsItem): string {
                 />
               </template>
               <PmBadge
-                v-else-if="access(m) === 'requested'"
-                status="material.requested"
-                data-test="material-requested"
+                v-else-if="access(m) === 'requested' || access(m) === 'request'"
+                status="material.gated"
+                data-test="material-gated"
               />
-              <PmButton
-                v-else-if="access(m) === 'request'"
-                size="sm"
-                :icon="Lock"
-                :aria-label="t('content.access.requestNamed', { name: m.name })"
-                data-test="material-request"
-                @click="requesting = true"
-                >{{ t('content.access.request') }}</PmButton
-              >
               <span v-else class="pmats__locked" data-test="material-locked">{{
                 t('content.materials.gatedLocked')
               }}</span>
             </li>
           </ul>
+          <div v-if="gatedRequest" class="pmats__request">
+            <PmBadge
+              v-if="gatedRequest === 'requested'"
+              status="material.requested"
+              data-test="material-requested"
+            />
+            <PmButton
+              v-else
+              size="sm"
+              :icon="Lock"
+              data-test="material-request"
+              @click="requesting = true"
+              >{{ t('content.access.requestAll') }}</PmButton
+            >
+          </div>
           <p class="pmats__note">
             <PmIcon :icon="Lock" size="sm" />
             <span>{{ t('content.materials.noteProducer') }}</span>
@@ -410,6 +426,10 @@ function meta(m: StoryDetailResourceMaterialsItem): string {
 .pmats__locked {
   color: var(--text2);
   font-size: var(--fs-sm);
+}
+.pmats__request {
+  display: flex;
+  justify-content: flex-end;
 }
 .pmats__note {
   display: flex;

@@ -128,13 +128,15 @@ test('content deals: request and grant access, offers from two companies, a coun
   await page.goto(`/content/stories/${storyId}`)
   const gatedRow = page.getByTestId('producer-material')
   await expect(gatedRow).toHaveCount(1)
-  await gatedRow.getByTestId('material-request').click()
+  // Walk fixes Z3 (Pedram 2026-12-08): one request for every gated material, under the list.
+  await page.getByTestId('material-request').click()
   const send = page.getByTestId('request-send')
   await expect(send).toBeDisabled()
   await expectAccessible(page)
   await page.getByTestId('request-dialog').getByRole('checkbox').check()
   await send.click()
-  await expect(gatedRow.getByTestId('material-requested')).toBeVisible()
+  await expect(page.getByTestId('material-requested')).toBeVisible()
+  await expect(gatedRow.getByTestId('material-gated')).toBeVisible()
   await expectAccessible(page)
   await shot(page, info, 'p4r2-producer-story')
 
@@ -254,6 +256,19 @@ test('content deals: request and grant access, offers from two companies, a coun
   await expect(bRow).toHaveAttribute('data-status', 'frozen')
   await expect(bRow.getByTestId('offer-pill')).toHaveText(L('Paused', 'En pausa'))
   await expectAccessible(b)
+  // Walk fixes Z6 (Pedram 2026-12-08): proof of run 3's V3 wording. The story page, for the company
+  // whose offer is paused, says only what exists (no "reopens if the option lapses").
+  await b.goto(`/content/stories/${storyId}`)
+  const pausedNote = b.getByTestId('story-locked')
+  await expect(pausedNote).toHaveText(
+    L(
+      'This story is under option with another producer. An offer on it stays paused while the story is under option; the company can withdraw it.',
+      'Esta historia está en opción con otro productor. Una oferta sobre ella queda en pausa mientras la historia esté en opción; la empresa puede retirarla.',
+    ),
+  )
+  await expect(b.getByText(/reopens|reabre/i)).toHaveCount(0)
+  await expectAccessible(b)
+  await shot(b, info, 'z6-paused-note')
 
   // 12. A's deal room: Deal active; Open project lands on the Slate project.
   await page.goto(roomUrl)

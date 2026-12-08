@@ -789,6 +789,30 @@ Nothing existing moves except the run 2 walk's V1 and V2 (section 12).
 - **Sícala in the company door** gains the producer's content tools (search, open a story, request
   access, make an offer); its cards use the same layout, an offer's terms as "Term · <label>" rows.
 
+### Walk fixes after P4 run 3 (Z1–Z5, Pedram 2026-12-08)
+
+- **Expandable nav item (Z1, `NavGroup.vue`).** A nav item with sub-items: the same size and style as
+  any item (44 high, its 20px icon, the label in secondary text) with a chevron at the end (pointing
+  right when closed, down when open). A button with `aria-expanded` and `aria-controls`; Enter and
+  Space open and close it. Its sub-items are the usual items, indented by `--sp-6`. It opens by itself
+  on any page of its sub-items (the sub-item highlighted as usual, also on its detail pages); the
+  person's open or closed choice is remembered in this browser (`localStorage`, `prodmee.nav.<id>.open`;
+  a refused storage only forgets it). Used for **Admin** (the shield; its seven sections), in the
+  sidebar and the phone drawer alike. The nav items' styles live in `shared/layout/nav.css`, shared by
+  NavMenu and NavGroup.
+- **A new story's materials (Z2).** The Submit content page shows the materials box with its upload
+  from the start (the prototype's submit form). Choosing a file on a new story saves it as a draft
+  first: a title is enough; without one the title field shows "Add a title to save the draft before
+  adding materials." and takes focus, and nothing uploads. Once saved, the page is the story's edit
+  page and the file uploads.
+- **Access to gated materials (Z3).** The request covers every gated material of a story (P4 = A), so
+  the producer's story page has one button under the materials list, "Request access to gated
+  materials" (secondary, small, the lock), or the Requested badge once asked. A locked row shows its
+  Gated badge only. The dialog says the request covers every gated material.
+- **The writer's Sícala (Z5).** In the Content door the empty state suggests the writer's questions
+  ("What offers do I have?", "Which of my stories are published?", "Tighten my logline") and the
+  subtitle is "AI · Stories · Offers · Ask". The company's suggestions never show there.
+
 ## 12. Approved moves
 
 Moves of content that Pedram has approved. Anything not listed here stays where it is today.
@@ -823,6 +847,9 @@ Moves of content that Pedram has approved. Anything not listed here stays where 
 | 2026-12-07 | P4 run 3 V2 (Pedram's run 2 walk): in the offer form, Exclusive and Window (months) sit side by side on desktop (two equal columns, labels and controls top-aligned, the Window hint below its field); on a phone they stack as before. The Counter and Revise forms (`AnswerForm`) were checked: their term rows already align |
 | 2026-12-07 | P4 run 3 V4 (Pedram, "Content lists"): the Admin menu gains Content lists after Stories (seven items). Nothing existing moved |
 | 2026-12-07 | P4 run 3 (P12, Q6): Sícala's launcher shows on the writer's Content pages too, with the writer's own Sícala. Nothing existing moved |
+| 2026-12-08 | P4 walk fixes Z1 (Pedram): the Admin heading becomes one nav item, Admin, that expands and collapses its seven sections as indented sub-items (opens by itself on an admin page; the choice remembered). The sections and their order are unchanged |
+| 2026-12-08 | P4 walk fixes Z2 (Pedram): the materials box shows on a new story from the start, in place of the "Save the draft first" note |
+| 2026-12-08 | P4 walk fixes Z3 (Pedram): the producer's per-row "Request access" buttons become one "Request access to gated materials" under the materials list; each locked row shows its Gated badge |
 | 2026-12-01 | CH-010 Part C (P8 = A): the Calendar page's header gains Subscribe; Settings → Company gains a Calendar card at its end. Nothing existing moved |
 | 2026-12-01 | CH-010 Part B (P7 = A): the menu gains Calendar after Tasks. Nothing existing moved |
 | 2026-12-01 | CH-010 (plan P7 = A): the menu gains Tasks, after Slate, with a count badge; the project page gains a Tasks tab at the end; Home gains "Due this week" under the greeting; My profile gains a Time zone card under the profile. Nothing existing moved |

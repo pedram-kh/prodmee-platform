@@ -36,6 +36,12 @@ vi.mock('@/api/generated/prodmee', () => ({
   v1MeSicalaConversationsShow: vi.fn(),
   v1MeSicalaConversationsUpdate: vi.fn(),
   v1MeSicalaConversationsDestroy: vi.fn(),
+  v1MeContentSicalaStatus: vi.fn(),
+  v1MeContentSicalaConversationsIndex: vi.fn(),
+  v1MeContentSicalaConversationsStore: vi.fn(),
+  v1MeContentSicalaConversationsShow: vi.fn(),
+  v1MeContentSicalaConversationsUpdate: vi.fn(),
+  v1MeContentSicalaConversationsDestroy: vi.fn(),
 }))
 vi.mock('@/api/sicalaStream', () => ({ streamSicala: vi.fn() }))
 vi.mock('@/api/storage', () => ({ uploadToStorage: vi.fn(async () => undefined) }))
@@ -470,6 +476,62 @@ describe('SicalaPanel: documents', () => {
       'Open: Costa Norte · Budget',
     )
     await expectNoA11yViolations(panel())
+  })
+
+  // P4 walk fixes Z5 (Pedram 2026-12-08): the writer's Sícala suggests the writer's questions and
+  // says what it is for; no company suggestion appears in the Content door.
+  it.each(['en', 'es'] as const)(
+    "Z5: the Content door's empty state suggests the writer's questions, never the company's (%s)",
+    async (locale) => {
+      vi.mocked(api.v1MeCompanies).mockResolvedValue(reply(200, { data: [] }))
+      vi.mocked(api.v1MeContentSicalaStatus).mockResolvedValue(status())
+      vi.mocked(api.v1MeContentSicalaConversationsIndex).mockResolvedValue(reply(200, { data: [] }))
+      mountUi(SicalaPanel, {}, locale)
+      const sicala = useSicalaStore()
+      sicala.setDoor('content')
+      sicala.show()
+      await flushPromises()
+      const examples = [...panel().querySelectorAll('[data-test^="sicala-example-"]')].map((b) =>
+        b.textContent?.trim(),
+      )
+      const subtitle = panel().querySelector('[data-test="sicala-subtitle"]')?.textContent?.trim()
+      if (locale === 'en') {
+        expect(examples).toEqual([
+          'What offers do I have?',
+          'Which of my stories are published?',
+          'Tighten my logline',
+        ])
+        expect(subtitle).toBe('AI · Stories · Offers · Ask')
+      } else {
+        expect(examples).toEqual([
+          '¿Qué ofertas tengo?',
+          '¿Cuáles de mis historias están publicadas?',
+          'Mejora mi logline',
+        ])
+        expect(subtitle).toBe('IA · Historias · Ofertas · Preguntar')
+      }
+      const text = panel().textContent ?? ''
+      for (const company of [
+        'Who is on my team?',
+        'Invite someone to the team',
+        '¿Quién está en mi equipo?',
+        'Invita a alguien al equipo',
+      ]) {
+        expect(text).not.toContain(company)
+      }
+    },
+  )
+
+  it('the company door keeps the company suggestions', async () => {
+    await openPanel()
+    expect(
+      [...panel().querySelectorAll('[data-test^="sicala-example-"]')].map((b) =>
+        b.textContent?.trim(),
+      ),
+    ).toEqual(['Who is on my team?', 'Invite someone to the team', 'Update my profile headline'])
+    expect(panel().querySelector('[data-test="sicala-subtitle"]')?.textContent?.trim()).toBe(
+      'AI · Create · Move · Ask',
+    )
   })
 
   it('P4 run 3: an offer opened with the counter filled carries the suggestion in the query', async () => {

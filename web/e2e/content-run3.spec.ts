@@ -119,6 +119,12 @@ test('P4 run 3: content lists, Sícala in the company door and the writer’s do
   await signInByCode(admin, adminEmail, locale)
   await expect(admin.getByTestId('greeting')).toBeVisible()
   await openSidebar(admin)
+  // P4 walk fixes Z1: Admin is one item that expands its seven sections (sidebar and phone drawer).
+  const adminToggle = admin.getByTestId('nav-admin')
+  await expect(adminToggle).toHaveAttribute('aria-expanded', 'false')
+  await adminToggle.click()
+  await expect(adminToggle).toHaveAttribute('aria-expanded', 'true')
+  await shot(admin, info, 'z1-admin-menu')
   const adminItems = admin.getByTestId('nav-admin-items').getByRole('link')
   await expect(adminItems).toHaveCount(7)
   await expect(adminItems.nth(5)).toHaveAttribute('data-test', 'nav-admin-stories')
@@ -156,6 +162,23 @@ test('P4 run 3: content lists, Sícala in the company door and the writer’s do
   await expect(writer.getByTestId('story-format').locator(`option[value="${code}"]`)).toHaveText(
     es ? formatEs : formatEn,
   )
+  // P4 walk fixes Z2: the materials upload is there on a new story. Without a title, choosing a file
+  // marks the title and saves nothing (the address stays /write/new). The title path is the writer
+  // e2e's (content-writer.spec.ts).
+  const DOCUMENTS = new URL('../../api/tests/Fixtures/documents/', import.meta.url).pathname
+  await writer
+    .getByTestId('story-materials')
+    .getByTestId('material-upload')
+    .setInputFiles(`${DOCUMENTS}one-pager.pdf`)
+  await expect(writer.getByTestId('story-form')).toContainText(
+    L(
+      'Add a title to save the draft before adding materials.',
+      'Añade un título para guardar el borrador antes de añadir materiales.',
+    ),
+  )
+  await expect(writer).toHaveURL(/\/write\/new$/)
+  await expect(writer.getByTestId('materials-empty')).toBeVisible()
+  await shot(writer, info, 'z2-new-story-materials')
   const made = await api(writer, 'POST', '/me/stories', {
     title,
     format: code,
@@ -167,7 +190,6 @@ test('P4 run 3: content lists, Sícala in the company door and the writer’s do
   expect(made.status).toBe(201)
   const storyId = (made.data as { data: { id: string } }).data.id
   // A material, so access can be requested (new materials are Gated).
-  const DOCUMENTS = new URL('../../api/tests/Fixtures/documents/', import.meta.url).pathname
   await writer.goto(`/write/stories/${storyId}/edit`)
   const materials = writer.getByTestId('story-materials')
   await materials.getByTestId('material-upload').setInputFiles(`${DOCUMENTS}one-pager.pdf`)
@@ -200,6 +222,12 @@ test('P4 run 3: content lists, Sícala in the company door and the writer’s do
   // 4. V2: the offer form on the story page, before any offer from Acme. Exclusive and Window (months) share a row on desktop,
   // their controls aligned; on a phone they stack. (Nothing is sent: Sícala makes the offer below.)
   await page.goto(`/content/stories/${storyId}`)
+  // Walk fixes Z3: one request for every gated material, under the list; the row shows Gated.
+  await expect(page.getByTestId('material-request')).toHaveText(
+    L('Request access to gated materials', 'Solicitar acceso a los materiales restringidos'),
+  )
+  await expect(page.getByTestId('producer-material').getByTestId('material-gated')).toBeVisible()
+  await shot(page, info, 'z3-request-access')
   await page.getByTestId('story-make-offer').click()
   await expect(page.getByTestId('offer-form')).toBeVisible()
   const exclusive = (await page.getByTestId('offer-exclusive').boundingBox())!
@@ -254,6 +282,17 @@ test('P4 run 3: content lists, Sícala in the company door and the writer’s do
   // 7. The writer's own Sícala (the Content door): its own routes, the writer's stories only.
   await writer.goto('/write')
   const mine = await openSicala(writer)
+  // Walk fixes Z5: the writer's suggestions and subtitle, none of the company's.
+  await expect(mine.panel.getByTestId('sicala-example-0')).toHaveText(
+    L('What offers do I have?', '¿Qué ofertas tengo?'),
+  )
+  await expect(mine.panel.getByTestId('sicala-subtitle')).toHaveText(
+    L('AI · Stories · Offers · Ask', 'IA · Historias · Ofertas · Preguntar'),
+  )
+  await expect(
+    mine.panel.getByText(L('Who is on my team?', '¿Quién está en mi equipo?')),
+  ).toHaveCount(0)
+  await shot(writer, info, 'z5-sicala-writer')
   expect(await mine.send('Read my stories')).toMatch(/^\/api\/v1\/me\/content\/sicala\//)
   await expect(mine.panel.getByTestId('sicala-reply').last()).toContainText(
     'You have one published story',
@@ -265,6 +304,9 @@ test('P4 run 3: content lists, Sícala in the company door and the writer’s do
   )
   await expectAccessible(writer)
   await shot(writer, info, 'p4r3-sicala-content')
+  // Walk fixes Z6: proof of the logline card, old → new (the same card, kept under its Z6 name).
+  await edit.scrollIntoViewIfNeeded()
+  await shot(writer, info, 'z6-sicala-logline')
   await confirmCard(edit, es)
   const story = await api(writer, 'GET', `/me/stories/${storyId}`)
   expect((story.data as { data: { logline: string } }).data.logline).toBe(

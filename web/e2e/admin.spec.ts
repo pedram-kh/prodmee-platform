@@ -39,7 +39,11 @@ test('admin: enrol, create, flag, suspend and reactivate; sign out another devic
 
   // Enrolment: the QR and the key; the first code; the recovery codes, once. P4 run 2 W3: the
   // console's sections are items under "Admin" in the left menu (no tab row).
-  await expect(adminPage.getByTestId('nav-admin')).toBeVisible()
+  // P4 walk fixes Z1 (Pedram 2026-12-08): "Admin" is a nav item that expands its sections; closed
+  // on Home until opened, then remembered.
+  await expect(adminPage.getByTestId('nav-admin')).toHaveAttribute('aria-expanded', 'false')
+  await adminPage.getByTestId('nav-admin').click()
+  await expect(adminPage.getByTestId('nav-admin')).toHaveAttribute('aria-expanded', 'true')
   await adminPage.getByTestId('nav-admin-companies').click()
   const key = (await adminPage.getByTestId('second-factor-key').textContent())!.trim()
   expect(key).toMatch(/^[A-Z2-7]{32}$/)

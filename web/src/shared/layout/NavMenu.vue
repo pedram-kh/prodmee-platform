@@ -30,7 +30,9 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import { useCompanyStore } from '@/shared/company/companyStore'
 import { useTaskCountsStore } from '@/doors/tasks/taskCountsStore'
 import { useContentCountsStore } from '@/doors/content/contentCountsStore'
+import NavGroup from './NavGroup.vue'
 import { useCurrentDoor, useDoors } from './useDoors'
+import './nav.css'
 
 /*
  * Main navigation: only features that exist (D5). Team is for owners, admins and members of the
@@ -79,9 +81,10 @@ const inMyContent = computed(
 // The platform admin console (P1-07, D2): only for platform admins; the API is 404 for others.
 const auth = useAuthStore()
 const showAdmin = computed(() => auth.user?.platformRole === 'admin')
-// P4 run 2 W3 (Pedram's run 1 walk): the console's six sections are items under an "Admin" heading
-// (its tab row is gone). A section's item stays highlighted on its detail pages (P1-07 walk F6:
-// a company's page is under Companies, a user's under Users, whatever link led there).
+// P4 run 2 W3 (Pedram's run 1 walk): the console's sections are items of the navigation (its tab row
+// is gone). P4 walk fixes Z1 (Pedram 2026-12-08): "Admin" is one item of the list, like Home, that
+// expands and collapses its seven sections (NavGroup). A section's item stays highlighted on its detail
+// pages (P1-07 walk F6: a company's page is under Companies, a user's under Users).
 const adminItems = computed(() => [
   { to: '/admin/companies', label: t('admin.nav.companies'), icon: Building2, test: 'companies' },
   { to: '/admin/users', label: t('admin.nav.users'), icon: UsersRound, test: 'users' },
@@ -97,7 +100,6 @@ const adminItems = computed(() => [
     test: 'content-lists',
   },
 ])
-const inAdmin = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
 // Company settings: owners and admins of the active company (P1-04, P15 = A).
 const showSettings = computed(
   () => company.active?.role === 'owner' || company.active?.role === 'admin',
@@ -304,29 +306,14 @@ const showSettings = computed(
           <span>{{ t('shell.nav.settings') }}</span>
         </RouterLink>
       </li>
+      <NavGroup
+        v-if="showAdmin"
+        id="admin"
+        :label="t('shell.nav.admin')"
+        :icon="ShieldCheck"
+        :items="adminItems"
+      />
     </ul>
-    <template v-if="showAdmin">
-      <p id="nav-admin-heading" class="nav__section nav__section--admin" data-test="nav-admin">
-        <PmIcon :icon="ShieldCheck" size="sm" />
-        <span>{{ t('shell.nav.admin') }}</span>
-      </p>
-      <ul class="nav__list" aria-labelledby="nav-admin-heading" data-test="nav-admin-items">
-        <li v-for="item in adminItems" :key="item.to">
-          <RouterLink
-            :to="item.to"
-            class="nav__item"
-            :class="{ 'nav__item--active': inAdmin(item.to) }"
-            active-class=""
-            exact-active-class=""
-            :aria-current="inAdmin(item.to) ? 'page' : undefined"
-            :data-test="`nav-admin-${item.test}`"
-          >
-            <PmIcon :icon="item.icon" size="sm" />
-            <span>{{ item.label }}</span>
-          </RouterLink>
-        </li>
-      </ul>
-    </template>
   </nav>
 </template>
 
@@ -339,82 +326,11 @@ const showSettings = computed(
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
 }
-/* P4 run 2 W3: the Admin heading, with the shield the single Admin item had. */
-.nav__section--admin {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  margin: 0;
-}
 .nav__list {
   display: grid;
   gap: var(--sp-1);
   margin: 0;
   padding: 0 var(--sp-3);
   list-style: none;
-}
-/*
- * CH-001 part 4 (DESIGN-SYSTEM.md §6): 44 high, radius 8, a 20px icon and the label in secondary
- * text; hover on the raised fill; active: accent-subtle, a 1px accent border, label and icon in
- * accent-text.
- */
-.nav__item {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-  min-height: var(--nav-item-h);
-  padding: 0 var(--sp-4);
-  border: var(--hairline) solid transparent;
-  border-radius: var(--r);
-  color: var(--text2);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
-  text-decoration: none;
-  transition:
-    background var(--t-fast),
-    color var(--t-fast);
-}
-.nav__item:hover {
-  background: var(--card2);
-  color: var(--text);
-}
-.nav__item :deep(.pm-icon) {
-  width: var(--icon-lg);
-  height: var(--icon-lg);
-  color: currentcolor;
-  transition: transform var(--t-fast) ease;
-}
-/* CH-001 icon hover (DESIGN-SYSTEM.md §8): the icon only grows, gently, no lift; the row and its
-   label do not move. None under reduced motion. */
-.nav__item:hover :deep(.pm-icon) {
-  transform: var(--nav-icon-hover);
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav__item :deep(.pm-icon),
-  .nav__item:hover :deep(.pm-icon) {
-    transition: none;
-    transform: none;
-  }
-}
-/* CH-010 (DESIGN-SYSTEM.md §11): a nav item's count, a small pill at the row's end in the accent
-   tint; the number in tabular figures. */
-.nav__badge {
-  min-width: var(--sp-6);
-  margin-left: auto;
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--red-glow2);
-  color: var(--red-text);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--lh-body);
-  text-align: center;
-}
-.nav__item--active,
-.nav__item--active:hover {
-  border-color: var(--red-line);
-  background: var(--red-glow2);
-  color: var(--red-text);
 }
 </style>

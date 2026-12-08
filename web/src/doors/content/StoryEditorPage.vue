@@ -34,8 +34,10 @@ import { LANGUAGE_CODES, STAGES, STAGE_PERCENT, useContentLabels } from './conte
 
 /*
  * P4: submit content and edit a story (prototype wSubmitHTML, N5189–5224): the fields in the
- * prototype's order, "Save draft" and "Publish content" (a draft can be saved first, P3 = A). The
- * materials appear once the story exists (after the first save). A story that may not be edited
+ * prototype's order, "Save draft" and "Publish content" (a draft can be saved first, P3 = A). P4 walk
+ * fixes Z2 (Pedram 2026-12-08): the materials and their upload are there from the start; choosing a
+ * file on a new story saves the draft first (a title is enough; without one the title is marked and
+ * nothing uploads), as the prototype's submit form shows its materials at once. A story that may not be edited
  * (optioned, or unpublished by Prodmee) shows a notice and no edit controls.
  */
 const route = useRoute()
@@ -162,6 +164,27 @@ async function saveDraft(): Promise<void> {
   if (!saved) return
   toast.show(t(published.value ? 'content.editor.savedChanges' : 'content.editor.saved'), 'ok')
   if (created) await router.replace({ name: 'write-story-edit', params: { storyId: saved.id } })
+}
+
+/**
+ * Z2: the story's id for an upload, saving a new story as a draft first. Without a title the title
+ * field is marked and focused, and nothing is saved; a refused save shows its errors as Save draft does.
+ */
+async function ensureStory(): Promise<string | null> {
+  if (story.value) return story.value.id
+  if (form.title.trim() === '') {
+    refusal.value = null
+    fields.errors.value = { title: t('content.editor.titleFirst') }
+    document.querySelector<HTMLInputElement>('[data-test="story-title"]')?.focus()
+    return null
+  }
+  saving.value = 'draft'
+  const saved = await store()
+  saving.value = null
+  if (!saved) return null
+  toast.show(t('content.editor.saved'), 'ok')
+  await router.replace({ name: 'write-story-edit', params: { storyId: saved.id } })
+  return saved.id
 }
 
 async function publish(): Promise<void> {
@@ -352,13 +375,11 @@ const backTo = computed(() =>
         </form>
       </PmCard>
       <PmCard>
-        <StoryMaterials v-if="story" :story-id="story.id" :editable="true" />
-        <template v-else>
-          <h2 class="editor__section">{{ t('content.materials.writerTitle') }}</h2>
-          <p class="editor__hint" data-test="materials-after-save">
-            {{ t('content.editor.materialsAfterSave') }}
-          </p>
-        </template>
+        <StoryMaterials
+          :story-id="story?.id ?? null"
+          :editable="true"
+          :ensure-story="ensureStory"
+        />
       </PmCard>
     </template>
   </div>
@@ -382,11 +403,6 @@ const backTo = computed(() =>
   margin: 0;
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
-}
-.editor__hint {
-  margin: var(--sp-3) 0 0;
-  color: var(--text2);
-  font-size: var(--fs-sm);
 }
 .editor__actions {
   display: flex;

@@ -172,11 +172,22 @@ onBeforeUnmount(lowerToasts)
 const renaming = ref<string | null>(null)
 const renameText = ref('')
 
-const examples = computed(() => [
-  t('sicala.empty.examples.team'),
-  t('sicala.empty.examples.invite'),
-  t('sicala.empty.examples.headline'),
-])
+// P4 walk fixes Z5 (Pedram 2026-12-08): the writer's Sícala (the Content door) suggests the writer's
+// own questions and says what it is for; never the company's (the team, inviting someone).
+const inContent = computed(() => sicala.door === 'content')
+const examples = computed(() =>
+  inContent.value
+    ? [
+        t('sicala.empty.examples.offers'),
+        t('sicala.empty.examples.published'),
+        t('sicala.empty.examples.logline'),
+      ]
+    : [
+        t('sicala.empty.examples.team'),
+        t('sicala.empty.examples.invite'),
+        t('sicala.empty.examples.headline'),
+      ],
+)
 const shown = computed<TranscriptItemResource[]>(() =>
   sicala.live ? [...sicala.items, sicala.live] : sicala.items,
 )
@@ -259,8 +270,8 @@ async function remove(id: string): Promise<void> {
           <SicalaOrb size="sm" :state="sicala.orb" />
           <div class="sicala-panel__titles">
             <DialogTitle class="sicala-panel__title">{{ t('sicala.title') }}</DialogTitle>
-            <DialogDescription class="sicala-panel__subtitle">{{
-              t('sicala.subtitle')
+            <DialogDescription class="sicala-panel__subtitle" data-test="sicala-subtitle">{{
+              t(inContent ? 'sicala.subtitleContent' : 'sicala.subtitle')
             }}</DialogDescription>
           </div>
           <button

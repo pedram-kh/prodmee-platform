@@ -987,6 +987,7 @@
   "sicala": {
     "title": "Sícala",
     "subtitle": "AI · Create · Move · Ask",
+    "subtitleContent": "AI · Stories · Offers · Ask",
     "open": "Open Sícala",
     "close": "Close Sícala",
     "input": "Ask Sícala…",
@@ -1000,7 +1001,10 @@
       "examples": {
         "team": "Who is on my team?",
         "invite": "Invite someone to the team",
-        "headline": "Update my profile headline"
+        "headline": "Update my profile headline",
+        "offers": "What offers do I have?",
+        "published": "Which of my stories are published?",
+        "logline": "Tighten my logline"
       }
     },
     "conversations": {
@@ -3195,7 +3199,7 @@
       "published": "{title} is published. Producers can now discover it in the Slate.",
       "needsTitleLogline": "A story needs a title and a logline before it can be published.",
       "publishLimit": "You have published 20 times today. Try again tomorrow.",
-      "materialsAfterSave": "Save the draft first, then add its materials.",
+      "titleFirst": "Add a title to save the draft before adding materials.",
       "backToStory": "Back to the story"
     },
     "story": {
@@ -3329,10 +3333,9 @@
       }
     },
     "access": {
-      "request": "Request access",
-      "requestNamed": "Request access to {name}",
+      "requestAll": "Request access to gated materials",
       "dialogTitle": "Request access to the gated materials",
-      "dialogText": "The writer decides. If they grant it, everyone in {company} can open the gated materials of {title}.",
+      "dialogText": "The writer decides. The request covers every gated material of {title}: if they grant it, everyone in {company} can open them.",
       "acknowledge": "I will keep these materials confidential and use them only to evaluate this story.",
       "send": "Send request",
       "cancel": "Cancel",
