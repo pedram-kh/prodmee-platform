@@ -4,6 +4,23 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### CH-012 — A flag that hides the content marketplace — Built
+- Why: Pedram's "CH-012 — a flag that hides the content marketplace" (2026-12-08), rulings H1–H5; P1 = C
+  (the company override only switches off).
+- What: `content.enabled` (new kind `global_company`, off everywhere); one gate (`ContentGate`, the
+  `content:writers` / `content:company` middleware, 404 while off, an arch test over every content route);
+  sign-up closed with it; content notices hidden (not deleted) and not mailed; Sícala's content tools and
+  the prompt's Content section gated; the web without the Content item, door or Become a writer, and a
+  writer-only page "The Content door is not available yet"; the console and `feature:set` for the new
+  kind. Turning it on restores everything (H4).
+- Touched: Content (gate, middleware, tools), Platform (flags, notifications, mail job, activity),
+  Sícala (registry, prompt), Identity and Tenancy (resources, sign-in options), Admin, web · Migrations:
+  none · Flags: `content.enabled` (new)
+- PROD-DATA RISK: none
+- Deploy obligation: deploy-log PENDING (CH-012; H5: `content.enabled` off, `signup.open` off on staging)
+- Commits: `8526d40`, `b814db2` · break-reverts BR1a, BR1b, BR2–BR6 · TD-114
+- Review: docs/reviews/CH-012-review.md
+
 ### P4 walk fixes (Z1–Z6) — the run 3 walk's findings; phase 4 closes — Landed
 - **Phase 4 closed 2026-12-08**: Pedram's short look (Z1, Z2, Z4) done, fine. Phase 5 not started.
   Then docs only: CLAUDE.md re-read and re-dated at the boundary; TD-113.

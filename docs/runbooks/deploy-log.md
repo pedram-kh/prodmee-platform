@@ -25,6 +25,21 @@ Fields nobody checked are written `not read`.
 
 ---
 
+### staging — 2026-12-08 — PENDING (CH-012: the content flag)
+1. Status: PENDING
+2. Range: `dc991c5` (running) → (`main` after CH-012)
+3. Changes carried: CH-012 (`content.enabled` and its gate); phase 4's close (docs, `cf9304e`)
+4. Migrations: none
+5. Pre-deploy reads: not read
+6. Snapshot: not read
+7. Infra: none
+8. Commands: none (never the seed)
+9. Post-deploy verification: not read
+10. Flags changed (H5): `content.enabled` off (new; read back), `signup.open` on → off (read back; on
+    since P4 run 1 by ruling P1, off now by H5)
+11. Operator: Claude Code (Pedram's go: "CH-012 — a flag that hides the content marketplace", 2026-12-08)
+12. Anything unexpected: not read
+
 ### staging — 2026-12-08 — DEPLOYED (P4 walk fixes Z1–Z5; phase 4 closes)
 1. Status: DEPLOYED
 2. Range: `b164d57` (running: the code of `8b6409e`) → `dc991c5` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/47972749920

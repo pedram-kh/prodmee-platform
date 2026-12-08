@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v2.9 · 2026-12-06 (P4: writer sign-up behind `signup.open`; the staging fixed code accepted at sign-up, its risk stated) · v2.8 · 2026-12-04 (staging's database password rotation, the incident and the plan) · v2.7 · 2026-12-01 (CH-010: personal events private; the calendar subscribe link, a public token-addressed read, its risk stated) · v2.6 · 2026-11-30 (CH-008: groups widen access only through rows owners and admins create, "on the project" defined once; CH-009: the production type never public, a partner cannot change it) · v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v3.0 · 2026-12-08 (CH-012: the content marketplace behind `content.enabled`, one server-side gate, fails closed) · v2.9 · 2026-12-06 (P4: writer sign-up behind `signup.open`; the staging fixed code accepted at sign-up, its risk stated) · v2.8 · 2026-12-04 (staging's database password rotation, the incident and the plan) · v2.7 · 2026-12-01 (CH-010: personal events private; the calendar subscribe link, a public token-addressed read, its risk stated) · v2.6 · 2026-11-30 (CH-008: groups widen access only through rows owners and admins create, "on the project" defined once; CH-009: the production type never public, a partner cannot change it) · v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -471,3 +471,26 @@ No external penetration test yet; no SOC 2; restore rehearsed on staging only un
 - Before production (TD-100): a separate application user with only the rights the app needs and
   alternating-users rotation, so a rotation never locks the app out; the master user only for
   migrations (TD-019's direction). TD-102: rotate every secret on purpose before real users.
+
+## CH-012 notes (2026-12-08): the content flag
+
+- **One server-side gate.** `content.enabled` (scope `global_company`, `feature-flags.md`) is read in
+  one place, `App\Domain\Content\Services\ContentGate`: `writers()` is the global value (the writer's
+  side, becoming a writer, sign-up); `forCompany(id)` is the global value AND the company not kept out
+  (ruling P1 = C: a company can be kept out, never let in before the platform). Every content route
+  sits behind the middleware `content:writers` or `content:company` (`EnsureContentEnabled`) and
+  answers **404** while off, before any other check of the request, so a closed marketplace looks like
+  no marketplace. `ContentRoutesArchTest` fails if a route whose name or address is the marketplace's
+  is not behind it. Listed exceptions: `GET /content-lists` (the platform's formats and genres; no
+  story, offer or person) and the platform admin's Stories and Content lists (H2e).
+- **Fails closed.** A flag that cannot be read (a Pennant error) is off, and `flags.read_failed` is
+  logged (break-revert BR4).
+- **Beyond the routes.** Content notices are hidden from the bell, its count and read-all (read-all
+  leaves them unread) and are not mailed (the queued job checks when it runs); Sícala offers no content
+  tool in either door (checked when tools are offered and again at confirm) and the company prompt has
+  no Content section. Rows are never deleted or changed: turning the flag on restores everything (H4).
+- **The page follows the server, never the reverse.** The web hides the Content item, the door and
+  Become a writer from `contentEnabled` on `GET /me` and on each company; the server's 404 is the
+  control. An open page keeps the value it loaded until it reloads (TD-114).
+- **Who switches it:** a platform admin only (Admin → Flags, a company's page, `feature:set`), with
+  `flag.changed` recorded.
