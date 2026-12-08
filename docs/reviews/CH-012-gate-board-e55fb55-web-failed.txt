@@ -1,0 +1,112 @@
+node v26.13.1, npm 11.20.0
+full logs: .gate-board/2026-12-08T15-05-33Z
+
+$ git rev-parse --short HEAD && git status --short | grep -v "^[AM]  " | head; true
+e55fb55
+exit=0
+
+$ cd api && composer test
+  Tests:    1701 passed (12818 assertions)
+  Duration: 171.38s
+exit=0
+
+$ cd api && composer analyse
+ [OK] No errors                                                                 
+exit=0
+
+$ cd api && composer format:check
+{"tool":"pint","result":"passed"}
+exit=0
+
+$ cd api && composer audit --no-dev
+No security vulnerability advisories found.
+exit=0
+
+$ cd web && npm ci
+added 554 packages, and audited 555 packages in 26s
+exit=0
+
+$ cd web && npm run typecheck
+> vue-tsc --build
+exit=0
+
+$ cd web && npm run lint
+> eslint . && stylelint "**/*.{css,vue}"
+exit=0
+
+$ cd web && npm run format:check
+All matched files use Prettier code style!
+exit=0
+
+$ cd web && npm run test
+
+> prodmee-web@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/pedram/Desktop/PROJECT/Gullio/prodmee-ch008/web
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: No match for
+ {"name":"login","replace":true,"params":{}}
+ ❯ createRouterError node_modules/vue-router/dist/useApi-il6ACzUc.js:119:68
+ ❯ Object.resolve node_modules/vue-router/dist/vue-router.js:672:24
+ ❯ resolve node_modules/vue-router/dist/vue-router.js:1244:32
+ ❯ pushWithRedirect node_modules/vue-router/dist/vue-router.js:1308:44
+ ❯ push node_modules/vue-router/dist/vue-router.js:1279:10
+ ❯ Object.replace node_modules/vue-router/dist/vue-router.js:1282:10
+ ❯ Object.replace node_modules/@vitest/spy/dist/index.js:332:34
+ ❯ signOut src/doors/content/ContentUnavailablePage.vue:26:16
+     24|   company.reset()
+     25|   profile.reset()
+     26|   await router.replace({ name: 'login' })
+       |                ^
+     27| }
+     28| </script>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { location: { name: 'login', replace: true, params: {} } }
+This error originated in "src/doors/content/ContentUnavailablePage.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "signs out to the sign-in page". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  100 passed (100)
+      Tests  616 passed (616)
+     Errors  1 error
+   Start at  16:09:16
+   Duration  9.19s (transform 11.36s, setup 5.06s, import 59.60s, tests 31.83s, environment 44.86s)
+
+exit=1
+
+$ cd web && npm run i18n:check
+> prodmee-web@0.0.0 i18n:check
+> node scripts/i18n-check.ts
+i18n:check passed: locales in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-ch008/web/src/i18n have identical keys and no empty values; every key the code in /Users/pedram/Desktop/PROJECT/Gullio/prodmee-ch008/web/src names exists.
+exit=0
+
+$ cd web && npm run audit:check
+> prodmee-web@0.0.0 audit:check
+audit:check passed: 0 advisory(ies), all accepted exceptions (2026-12-08)
+exit=0
+
+$ scripts/check-contract.sh
+Contract check passed: api/openapi and web/src/api/generated match the code.
+exit=0
+
+$ cd web && npm run e2e

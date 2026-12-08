@@ -94,11 +94,27 @@ after the platform turns it on; no company is on before the platform.
 
 ## Gate board
 
-(written after the board)
+`CH-012-gate-board.txt`: **19 of 19** at `8194ca8` (every gate `exit=0`; API 1701 tests; web 616 tests in
+100 files, no errors; end to end 79 passed in each run, 19.0 and 19.8 minutes). Full logs in
+`.gate-board/2026-12-08T15-10-32Z` (local).
+
+The first board, at `e55fb55`, was **red** at `npm run test`: 616 passed with **1 error**, unhandled,
+from `ContentUnavailablePage.spec.ts` (sign out's `router.replace({ name: 'login' })` on the shared test
+router, which has no route of that name). The page was right; the spec now mounts a router with the
+sign-in page and checks it lands there (`8194ca8`). That board was stopped after the web gates;
+its output is `CH-012-gate-board-e55fb55-web-failed.txt`.
 
 ## Screenshots
 
-(written after the board)
+`CH-012-screenshots/` (from the board's run; desktop English, phone Spanish): the producer's menu with the
+flag off `ch012-producer-menu-off` (Acme Films' owner: Home, Slate, Tasks, Calendar, Sales, Team, Activity,
+Sícala; no Content, no door switch) and on again `ch012-producer-menu-on`; the writer-only page
+`ch012-writer-unavailable`.
+
+**A question for Pedram (Q1):** the page's line says "we will let you know when it opens" ("te
+avisaremos cuando abra"). Nothing sends that notice today. A) keep the line; a notice to writers when
+the flag goes on becomes a TD row; B) drop the half-sentence ("Your account and your stories are
+kept."). Recommendation: B, unless a launch notice is wanted.
 
 ## CI, main, deploy, H5
 
