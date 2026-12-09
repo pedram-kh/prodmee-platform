@@ -1,6 +1,8 @@
 <?php
 
+use App\Domain\Platform\Documents\DocumentChecker;
 use App\Domain\Platform\Documents\DocumentRejected;
+use App\Domain\Platform\Documents\FileSource;
 use App\Domain\Platform\Documents\ZipDirectory;
 use App\Domain\Platform\Enums\RejectionReason;
 use App\Domain\Platform\Models\CompanyFile;
@@ -143,15 +145,19 @@ test('C7: an archive over the size limit or with too many entries is refused bef
         ->and($tooMany)->toThrow(DocumentRejected::class, 'damaged');
 });
 
-test('the size limit is per type: an image over 20 MB is refused at the request, a 21 MB PDF is not', function () {
+test('the size limit is per type: an image over 20 MB is refused at the request, a 500 MB PDF is not (LEGACY-01 Q6)', function () {
     $acme = makeCompany();
     $user = memberOf($acme, 'owner');
     $request = fn (string $type, int $bytes) => inCompany($acme, fn () => app(Files::class)->collection('project_document')->maxBytesFor($type) >= $bytes);
+    $sicala = fn (string $type, int $bytes) => inCompany($acme, fn () => app(Files::class)->collection('sicala_attachment')->maxBytesFor($type) >= $bytes);
 
     expect($request('image/png', 20 * 1024 * 1024))->toBeTrue()
         ->and($request('image/png', 20 * 1024 * 1024 + 1))->toBeFalse()
         ->and($request('application/pdf', 21 * 1024 * 1024))->toBeTrue()
-        ->and($request('application/pdf', 50 * 1024 * 1024 + 1))->toBeFalse()
+        ->and($request('application/pdf', 500 * 1024 * 1024))->toBeTrue()
+        ->and($request('application/pdf', 500 * 1024 * 1024 + 1))->toBeFalse()
+        ->and($sicala('application/pdf', 50 * 1024 * 1024))->toBeTrue()
+        ->and($sicala('application/pdf', 50 * 1024 * 1024 + 1))->toBeFalse()
         ->and($user)->not->toBeNull();
 });
 
@@ -202,4 +208,24 @@ test('files:prune removes a removed document\'s original object after the retent
 
     expect(app(ObjectStore::class)->head($file->originalKey()))->toBeNull()
         ->and(CompanyFile::query()->withoutGlobalScopes()->withTrashed()->findOrFail($file->id)->purged_at)->not->toBeNull();
+});
+
+test('LEGACY-01 Q6: the checks read a file on disk in chunks and agree with the checks in memory, across a chunk boundary', function () {
+    $pdf = pdfBytes(3);
+    $at = (int) strpos($pdf, '/Type /Page /Parent');
+    $filler = DocumentChecker::CHUNK - 6 - $at; // the first page's marker now straddles the first chunk's end
+    $big = "%PDF-1.4\n%".str_repeat('x', $filler)."\n".substr($pdf, 9);
+    expect(strlen($big))->toBeGreaterThan(DocumentChecker::CHUNK);
+
+    $path = (string) tempnam(sys_get_temp_dir(), 'pdf');
+    file_put_contents($path, $big);
+    $collection = app(Files::class)->collection('project_document');
+    $onDisk = app(DocumentChecker::class)->check(new FileSource($path), 'application/pdf', $collection);
+    $inMemory = app(DocumentChecker::class)->check($big, 'application/pdf', $collection);
+    expect($onDisk)->toBe($inMemory)->and($onDisk['pages'] ?? null)->toBe(3);
+
+    $docx = docxBytes();
+    file_put_contents($path, $docx);
+    expect(ZipDirectory::names(new FileSource($path), 50 * 1024 * 1024, 10_000))->toBe(ZipDirectory::names($docx, 50 * 1024 * 1024, 10_000));
+    unlink($path);
 });

@@ -16,6 +16,9 @@ final class ProcessUserFile implements ShouldQueue
 
     public int $tries = 3;
 
+    /** LEGACY-01 Q6: a 500 MB document; under the redis-files connection's retry_after (660 s). */
+    public int $timeout = 590;
+
     public function __construct(public readonly string $fileId)
     {
         // Image processing has its own lane, one at a time (P1-05, P11 = A).

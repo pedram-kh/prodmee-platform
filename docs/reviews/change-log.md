@@ -4,6 +4,24 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### LEGACY-01 — The old platform's import, rehearsed locally (run 1 of 3) — Proposed
+- Why: Pedram's LEGACY-01 brief and rulings Q1–Q15 (2026-12-09); Q6 "stream the checks, this run".
+- What: `legacy:import` (refusals, value maps, the rulings, dry run, re-run, resume, report, files manifest);
+  `legacy_id_map` and old showcase deep links (M5, Q13); Files takes Word, Excel, MP4 and MOV (Q5); 500 MB
+  documents, checked from a file on disk in chunks (Q6); `prodmee_rehearsal` allowed beside the test databases.
+  Rehearsed locally: dry run, import, re-run; Failed 0.
+- Touched: Platform (documents, storage, jobs, `legacy_id_map`), Slate (public showcase page, media playback,
+  video requests), Content (material size), a console command, config (files, slate, queue, horizon), web
+  (limits, both languages), the spec and client · Migrations: `2026_12_09_200001_create_legacy_id_map_table`
+  · Flags: none
+- PROD-DATA RISK: HIGH for handling (the export holds real people's data; nothing of it leaves the machine);
+  none for existing rows (a new table only)
+- Deploy obligation: none to staging from this chunk alone (the migration rides the next deploy; no real data on
+  staging, Q12); production is run 2
+- Landed: not yet (board and CI in the review)
+- Commits: see the review · break-reverts BR1–BR7 · TD-115, TD-116, TD-117, TD-118
+- Review: docs/reviews/LEGACY-01-review.md
+
 ### CH-012 — A flag that hides the content marketplace — Landed
 - Why: Pedram's "CH-012 — a flag that hides the content marketplace" (2026-12-08), rulings H1–H5; P1 = C
   (the company override only switches off).

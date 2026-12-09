@@ -8,7 +8,7 @@ use App\Domain\Slate\Services\ProjectDocuments;
 
 /**
  * Asking to upload a document (P2-03, D3): the collection, the type it accepts, the size within the
- * type's limit (50 MB, images 20 MB) and the file's name as the person sees it.
+ * type's limit (500 MB since LEGACY-01 Q6, images 20 MB) and the file's name as the person sees it.
  */
 final class DocumentUploadRequest extends UploadRequest
 {

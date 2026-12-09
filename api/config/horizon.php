@@ -251,8 +251,10 @@ return [
             'timeout' => 150,
             'nice' => 0,
         ],
+        // LEGACY-01 Q6: a document up to 500 MB is streamed, checked, hashed and read by poppler in
+        // one job, so file jobs may run 10 minutes, under the redis-files connection's 660 s.
         'images' => [
-            'connection' => 'redis',
+            'connection' => 'redis-files',
             'queue' => ['images'],
             'balance' => 'simple',
             'processes' => 1,
@@ -261,7 +263,7 @@ return [
             'memory' => 256,
             'tries' => 3,
             'backoff' => [10, 60],
-            'timeout' => 80,
+            'timeout' => 600,
             'nice' => 0,
         ],
     ],

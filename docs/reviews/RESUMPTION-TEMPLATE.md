@@ -18,6 +18,20 @@ Paste this whole file as the first message of a new Claude thread or Claude Code
 _Updated at every close by the docs commit. Keep this close and the previous one only; move older ones
 to `resumption-history.md`._
 
+### Close — 2026-12-09 (LEGACY-01 run 1: the import built and rehearsed locally)
+- LEGACY-01 on `chunk/legacy-01` from `cad2bc2` (worktree `prodmee-legacy01`), rulings Q1–Q15 and Q6 "stream
+  the checks". One commit; break-reverts BR1–BR7, all caught. Rehearsal on `prodmee_rehearsal`: dry run,
+  import, re-run; Failed 0; Mailpit 0. Not on `main`; not deployed.
+- Open threads: the review's questions (TD-115 video in Files reaches clients and externals; Q9 as built;
+  TD-117; the Greenlight order flake); run 2 (`legacy:files-copy`, TD-116, TD-118; production per Q14); the
+  export stays outside every repository; Pedram empties the Trash (the five secret files from LEGACY-00).
+- Owed deploy steps: none (the new migration rides the next staging deploy with `cad2bc2`).
+- Traps learned:
+  - **`composer test`, not bare `pest`**: the arch tests need more than PHP's 128 MB; Composer's `@php`
+    raises the limit. `--parallel` is not set up here.
+  - **A cover pointer means a picture**: `ProjectCover::urls` signs by key without reading the file row (X10),
+    so a pending file must never be set as a cover; let `ProjectCover::ready` set it.
+
 ### Close — 2026-12-08, later (CH-012: the content flag on staging; off)
 - CH-012 on `chunk/ch-012-content-flag` (rulings H1–H5; P1 = C, the company override only switches off):
   plan `8526d40`, the gate, web and e2e `b814db2`, docs `e55fb55`, the spec fix `8194ca8`, board and shots
@@ -41,24 +55,3 @@ to `resumption-history.md`._
   - **An e2e "is not there" check needs its control**: the owner has two companies; with none chosen
     the Content item is absent anyway. Check it is there while on, then gone while off.
 
-### Close — 2026-12-08 (P4 walk fixes on staging; phase 4 closed)
-- Run 3 walked (Pedram, 2026-12-08: steps 1–6, 8–14, 16–18; 7 and 15 proved by the Z6 shots).
-- Walk fixes Z1–Z6 on `chunk/p4-walk-fixes`: plan and tenancy X15 `452f3a0`, Z4 API `4b83c90`, web
-  `3c239cc`, break-reverts `c3be924` (BR1–BR6; BR3 at the second attempt: the `offers_live` index),
-  the Z1 shot's wait and docs `03b8169`, board and shots `dc991c5`. Board 19 of 19 at `03b8169`; CI green
-  at `dc991c5` (run 47972749920); `main` = `dc991c5` through the guard; **deployed** (run 47977656173,
-  revision 16, 12 of 12). Z4 on staging: Sícala's offer refused at confirm (`story_not_available`):
-  the story optioned by the same company's accepted exclusive deal; no offer made.
-- **Phase 4 closed 2026-12-08**: Pedram's short look (Z1, Z2, Z4) done, fine. Phase 5 not started.
-- Then docs only: the close confirmed, CLAUDE.md re-read and re-dated, TD-113 (`main` = that commit; not deployed).
-- Open threads: Claude's review of runs 2, 3 and the walk fixes; TD-113 (the paused company
-  still offered "Request access" on an optioned story); TD-111, TD-105…TD-110,
-  TD-112; R7's TD-084, 085, 086, 100, 101, 102 before production.
-- Owed deploy steps: none.
-- Traps learned:
-  - **A database index can be the second guard**: `offers_live` enforces one live offer per company and
-    story on its own; a break-revert of the action's check alone breaks nothing.
-  - **Screenshots catch transitions**: `shot()` does not pause CSS transitions; wait for the computed
-    style (a turn, a fade) before a shot that is meant as proof.
-  - **Staging facts without the database**: CloudWatch has the Sícala run events (`tool_failed`, no
-    reason); a read-only staging command run as a one-off task reads the rest (codes and ids only).

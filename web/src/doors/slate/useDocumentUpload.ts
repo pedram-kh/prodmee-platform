@@ -42,10 +42,10 @@ export function typeOf(file: File): string {
   return BY_EXTENSION[ext] ?? file.type
 }
 
-/** 50 MB a document, 20 MB an image (D3); 5 GB a video (P2-05, D-B6). */
+/** 500 MB a document (LEGACY-01 Q6; 50 MB before), 20 MB an image (D3); 5 GB a video (P2-05, D-B6). */
 export function maxBytesFor(type: string): number {
   if (type.startsWith('video/')) return 5 * 1024 * 1024 * 1024
-  return (type.startsWith('image/') ? 20 : 50) * 1024 * 1024
+  return (type.startsWith('image/') ? 20 : 500) * 1024 * 1024
 }
 
 /** Parts in flight at once, and tries per part, for a video (P2-05, CQ1 = A). */

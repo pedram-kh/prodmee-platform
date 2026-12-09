@@ -58,12 +58,14 @@ return [
             'variants' => ['lg' => [1600, 'fit', 900], 'sm' => [640, 'cover', 280]],
         ],
         // A project's documents (Slate, P2-03 D2, D3; P1 = A: one storage collection, the kind on
-        // the link). 50 MB a document, 20 MB an image; kept as uploaded (P6 = A).
+        // the link). 500 MB a document (LEGACY-01 Q6; 50 MB until then), 20 MB an image, 5 GB a
+        // video; kept as uploaded (P6 = A). The worker checks a document from a file on disk, never
+        // from memory (Q6), so the limit is not bound by the worker's memory.
         'project_document' => [
             'owner' => 'company',
             'kind' => 'document',
             'types' => array_keys($documentTypes),
-            'max_bytes' => 50 * 1024 * 1024,
+            'max_bytes' => 500 * 1024 * 1024,
             'type_max_bytes' => ['image/jpeg' => 20 * 1024 * 1024, 'image/png' => 20 * 1024 * 1024, 'image/webp' => 20 * 1024 * 1024, 'video/mp4' => 5 * 1024 * 1024 * 1024, 'video/quicktime' => 5 * 1024 * 1024 * 1024],
             'max_pixels' => 40_000_000,
             'max_side' => 8000,
@@ -72,6 +74,7 @@ return [
         // P2-06 C-S5 (D-C3, QC1 = A): a file dropped into a company Sícala conversation, checked as a
         // project document is (types, sizes, magic bytes, the worker), never a video. Private to the
         // conversation's owner; filed into a project by place_file; removed after 30 days if not.
+        // Stays 50 MB (LEGACY-01 Q6: the Sícala attachment limits do not change).
         'sicala_attachment' => [
             'owner' => 'company',
             'kind' => 'document',
@@ -85,11 +88,12 @@ return [
         // P4 (content, run 1): a writer's story materials. The writer's own files (scope U); the
         // document types plus MP4 and MOV (videos uploaded in parts, as a project's). Counted against
         // the writer's own cap (`user_quota_bytes`). A producer reaches one only through tenancy X13.
+        // 500 MB a document (LEGACY-01 Q6, as a project's).
         'story_document' => [
             'owner' => 'user',
             'kind' => 'document',
             'types' => array_keys($documentTypes),
-            'max_bytes' => 50 * 1024 * 1024,
+            'max_bytes' => 500 * 1024 * 1024,
             'type_max_bytes' => ['image/jpeg' => 20 * 1024 * 1024, 'image/png' => 20 * 1024 * 1024, 'image/webp' => 20 * 1024 * 1024, 'video/mp4' => 5 * 1024 * 1024 * 1024, 'video/quicktime' => 5 * 1024 * 1024 * 1024],
             'max_pixels' => 40_000_000,
             'max_side' => 8000,
@@ -113,6 +117,9 @@ return [
         'max_parts' => 300,
         'max_depth' => 64,
         'max_milliseconds' => 3_000,
+        // LEGACY-01 Q6: a Word, Excel, PowerPoint or CSV file is read for AI only up to this size (it
+        // is read in memory, in a Sícala turn); a larger one is stored and opens, but AI does not read it.
+        'file_max_bytes' => 50 * 1024 * 1024,
     ],
 
     // P2-05 (D-B6, CQ1 = A): videos go up in parts of this size, three at a time from the browser;

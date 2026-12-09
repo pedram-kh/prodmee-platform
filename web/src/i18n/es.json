@@ -2024,7 +2024,7 @@
     },
     "errors": {
       "type": "Esta colección no admite este tipo de archivo.",
-      "size": "Este archivo es demasiado grande (50 MB un documento, 20 MB una imagen).",
+      "size": "Este archivo es demasiado grande (500 MB un documento, 20 MB una imagen, 5 GB un vídeo).",
       "limit": "Una colección puede tener como máximo {max} documentos.",
       "failed": "La subida no se completó. Inténtalo de nuevo.",
       "timeout": "La revisión del archivo tarda. Actualiza la página en un minuto.",
@@ -3263,7 +3263,7 @@
       "noteProducer": "Los materiales públicos están abiertos a cualquier productor. Los restringidos se desbloquean cuando el guionista acepta tu solicitud o se activa un acuerdo.",
       "errors": {
         "type": "Este tipo de archivo no puede ser un material.",
-        "size": "Este archivo es demasiado grande (50 MB un documento, 20 MB una imagen, 5 GB un vídeo).",
+        "size": "Este archivo es demasiado grande (500 MB un documento, 20 MB una imagen, 5 GB un vídeo).",
         "limit": "Una historia puede tener como mucho 20 materiales.",
         "storageFull": "Tu almacenamiento está lleno (2 GB). Quita materiales para hacer sitio.",
         "notEditable": "Esta historia ya no se puede editar.",

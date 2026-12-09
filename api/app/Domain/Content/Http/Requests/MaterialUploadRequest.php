@@ -16,8 +16,16 @@ final class MaterialUploadRequest extends FormRequest
 
         return [
             'contentType' => ['required', 'string', Rule::in(array_values(array_filter($types, fn (string $t) => ! str_starts_with($t, 'video/'))))],
-            'sizeBytes' => ['required', 'integer', 'min:1', 'max:'.(50 * 1024 * 1024)],
+            'sizeBytes' => ['required', 'integer', 'min:1', 'max:'.self::maxBytes()],
             'name' => ['sometimes', 'nullable', 'string', 'max:255'],
         ];
+    }
+
+    /** The collection's document limit (500 MB since LEGACY-01 Q6). */
+    private static function maxBytes(): int
+    {
+        $max = config('prodmee.files.collections.story_document.max_bytes');
+
+        return is_int($max) ? $max : 0;
     }
 }

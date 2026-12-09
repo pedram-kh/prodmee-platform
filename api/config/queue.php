@@ -84,6 +84,17 @@ return [
             'after_commit' => false,
         ],
 
+        // LEGACY-01 Q6: file jobs (the `images` queue) may run 600 s on a 500 MB document, so their
+        // worker reads with a retry_after of 660 s and a job is never handed to a second worker.
+        'redis-files' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'images',
+            'retry_after' => 660,
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
         'deferred' => [
             'driver' => 'deferred',
         ],

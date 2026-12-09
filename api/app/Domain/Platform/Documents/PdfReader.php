@@ -12,7 +12,8 @@ use Illuminate\Support\Str;
  * - pdftotext: the whole text, and how many pages have text. A page "has text" with at least
  *   `page_text_min_chars` non-space characters; a PDF is `scanned` when under `scanned_below` of its
  *   pages have text, `mixed` when some do not, `text` otherwise.
- * The bytes are written to a fresh temporary directory, removed afterwards.
+ * The bytes are written to a fresh temporary directory, removed afterwards. A file the worker already
+ * has on disk (LEGACY-01 Q6: a document up to 500 MB) is linked there instead, never read into memory.
  */
 final class PdfReader
 {
@@ -28,7 +29,7 @@ final class PdfReader
      *
      * @return array{meta: array<string, int|string|bool|list<int>|null>, text: string|null}
      */
-    public function read(string $bytes): array
+    public function read(string|FileSource $bytes): array
     {
         return $this->inTemporaryDirectory($bytes, function (string $dir): array {
             $info = $this->poppler->run('pdfinfo', ['document.pdf'], $dir, 65_536);
@@ -66,7 +67,7 @@ final class PdfReader
      *
      * @return array<int, string>
      */
-    public function thumbnails(string $bytes, int $from, int $to): array
+    public function thumbnails(string|FileSource $bytes, int $from, int $to): array
     {
         return $this->inTemporaryDirectory($bytes, function (string $dir) use ($from, $to): array {
             $run = $this->poppler->run('pdftoppm', ['-jpeg', '-r', '96', '-f', (string) $from, '-l', (string) $to, 'document.pdf', 'page'], $dir, 1024);
@@ -86,7 +87,7 @@ final class PdfReader
     }
 
     /** P2-06 C-S6: one page as a JPEG, its longer side $longSide pixels (a cover), or null. */
-    public function page(string $bytes, int $page, int $longSide): ?string
+    public function page(string|FileSource $bytes, int $page, int $longSide): ?string
     {
         return $this->inTemporaryDirectory($bytes, function (string $dir) use ($page, $longSide): ?string {
             $run = $this->poppler->run('pdftoppm', ['-jpeg', '-f', (string) $page, '-l', (string) $page, '-scale-to', (string) $longSide, '-singlefile', 'document.pdf', 'cover'], $dir, 1024);
@@ -98,7 +99,7 @@ final class PdfReader
     /**
      * The pages $from–$to (1-based) as one PDF (a transcription batch, C-S4), or null.
      */
-    public function pages(string $bytes, int $from, int $to): ?string
+    public function pages(string|FileSource $bytes, int $from, int $to): ?string
     {
         return $this->inTemporaryDirectory($bytes, function (string $dir) use ($from, $to): ?string {
             $split = $this->poppler->run('pdfseparate', ['-f', (string) $from, '-l', (string) $to, 'document.pdf', 'page-%d.pdf'], $dir, 1024);
@@ -151,12 +152,18 @@ final class PdfReader
      * @param  callable(string): T  $read
      * @return T
      */
-    private function inTemporaryDirectory(string $bytes, callable $read): mixed
+    private function inTemporaryDirectory(string|FileSource $bytes, callable $read): mixed
     {
         $dir = sys_get_temp_dir().'/prodmee-pdf-'.Str::random(16);
         File::ensureDirectoryExists($dir, 0700);
         try {
-            file_put_contents($dir.'/document.pdf', $bytes);
+            if ($bytes instanceof FileSource) {
+                if (! @symlink($bytes->path(), $dir.'/document.pdf')) {
+                    copy($bytes->path(), $dir.'/document.pdf');
+                }
+            } else {
+                file_put_contents($dir.'/document.pdf', $bytes);
+            }
 
             return $read($dir);
         } finally {

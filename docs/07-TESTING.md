@@ -39,7 +39,8 @@ Status: v1.7 · 2026-11-16 (live-ai: when it runs, Pedram's ruling) · v1.6 2026
   `api/.env`.
 - **The test databases are guarded by structure** (STANDARDS §2.10, P1-06 review F1): with
   `APP_ENV=testing` the application refuses to boot against any database but `prodmee_test`,
-  `prodmee_smoke` and `prodmee_e2e`. `migrate:fresh`, `migrate:refresh`, `migrate:reset` and
+  `prodmee_smoke`, `prodmee_e2e` and `prodmee_rehearsal` (LEGACY-01: the import's local rehearsal, so it
+  can be reset; it holds the old platform's real data only while a rehearsal runs, and no test uses it). `migrate:fresh`, `migrate:refresh`, `migrate:reset` and
   `db:wipe` refuse every other database, in every environment. `TestDatabaseGuardTest` runs real
   `artisan` processes against a database that does not exist, so a missing guard fails to connect
   and cannot drop anything.

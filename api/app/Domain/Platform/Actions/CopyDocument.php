@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Actions;
 
+use App\Domain\Platform\Documents\FileSource;
 use App\Domain\Platform\Enums\FileStatus;
 use App\Domain\Platform\Jobs\ProcessCompanyFile;
 use App\Domain\Platform\Models\CompanyFile;
@@ -55,8 +56,9 @@ final class CopyDocument
             return $file;
         }
 
-        $bytes = $this->store->get($source->key.'/original');
-        if ($bytes === null || ($source->checksum !== null && ! hash_equals($source->checksum, hash('sha256', $bytes)))) {
+        // LEGACY-01 Q6: the original (up to 500 MB) is hashed from a file on disk, never from memory.
+        [$checksum, $size] = $this->store->withLocalCopy($source->key.'/original', fn (?FileSource $copy): array => $copy === null ? [null, 0] : [(string) hash_file('sha256', $copy->path()), $copy->length()]);
+        if ($checksum === null || ($source->checksum !== null && ! hash_equals($source->checksum, $checksum))) {
             throw new RuntimeException('the source document changed or is gone');
         }
         $this->store->copy($source->key.'/original', $file->originalKey(), $source->mimeType);
@@ -70,8 +72,8 @@ final class CopyDocument
         $file->forceFill([
             'status' => FileStatus::Ready,
             'mime_type' => $source->mimeType,
-            'size_bytes' => strlen($bytes),
-            'checksum' => hash('sha256', $bytes),
+            'size_bytes' => $size,
+            'checksum' => $checksum,
             'meta' => $meta,
             'processed_at' => now(),
         ])->save();

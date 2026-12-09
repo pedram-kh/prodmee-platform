@@ -1,6 +1,6 @@
 # 05 — Security and privacy
 
-Status: v3.0 · 2026-12-08 (CH-012: the content marketplace behind `content.enabled`, one server-side gate, fails closed) · v2.9 · 2026-12-06 (P4: writer sign-up behind `signup.open`; the staging fixed code accepted at sign-up, its risk stated) · v2.8 · 2026-12-04 (staging's database password rotation, the incident and the plan) · v2.7 · 2026-12-01 (CH-010: personal events private; the calendar subscribe link, a public token-addressed read, its risk stated) · v2.6 · 2026-11-30 (CH-008: groups widen access only through rows owners and admins create, "on the project" defined once; CH-009: the production type never public, a partner cannot change it) · v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
+Status: v3.1 · 2026-12-09 (LEGACY-01: the old platform's import, its handling and refusals; 500 MB documents checked from disk; Files takes Word, Excel and video) · v3.0 · 2026-12-08 (CH-012: the content marketplace behind `content.enabled`, one server-side gate, fails closed) · v2.9 · 2026-12-06 (P4: writer sign-up behind `signup.open`; the staging fixed code accepted at sign-up, its risk stated) · v2.8 · 2026-12-04 (staging's database password rotation, the incident and the plan) · v2.7 · 2026-12-01 (CH-010: personal events private; the calendar subscribe link, a public token-addressed read, its risk stated) · v2.6 · 2026-11-30 (CH-008: groups widen access only through rows owners and admins create, "on the project" defined once; CH-009: the production type never public, a partner cannot change it) · v2.5 · 2026-11-30 (CH-007: Sícala's costs hidden from companies on the server; the shown name; owners and admins seat themselves on the committee) · v2.4 · 2026-11-29 (docs catch-up: the fixed code's risk as ruled, Q9 = C: the staging address is not protected) · v2.3 · 2026-11-28 (Staging S-03, R8: a staging admin's enrolment may stay open with no expiry) · v2.2 · 2026-11-27 (Staging S-01, R6: the fixed code at the first step for platform admins too; the console's second factor unchanged) · v2.1 · 2026-11-27 (CH-005: the staging fixed sign-in code, a temporary exception, TD-079) · v2.0 · 2026-11-24 (re-read at the phase 2 close; the append-only bypass closes in the Staging phase) · v1.9 · 2026-11-20 (P2-06: poppler in the worker, its limits; Sícala's write tools) · v1.8 · 2026-11-19 (P2-05: video in parts, playback URLs, storage quota, media-src, bucket CORS) · v1.7 2026-11-18 (P2-04: public share pages, C3) · v1.6 2026-11-17 (P2-03 walk fixes: Office files read as text, formatted Sícala replies) · v1.5 2026-11-16 (P2-03: documents, link lifetimes, Sícala reading documents) · v1.4 2026-11-14 (P1-07: the second factor, the console, devices) · Owner: Claude (CTO)
 
 ## Authentication
 
@@ -184,8 +184,14 @@ break-reverts (`STANDARDS.md` §3, §4.1). Responses use `404` for resources out
 - Documents (since P2-03) are served as uploaded, with no virus scanner until the Staging phase
   (TD-028). In its place:
   - a type allowlist per collection: PDF and images everywhere; Excel and CSV on budget documents;
-    PowerPoint and Keynote on the pitch deck; Word on scripts and the bible. Never HTML, SVG or the
-    old binary Office formats. 50 MB a document, 20 MB an image, 20 a collection;
+    PowerPoint and Keynote on the pitch deck; Word on scripts and the bible; Word, Excel, MP4 and MOV
+    also in Files (`general`, LEGACY-01 Q5). Never HTML, SVG or the old binary Office formats.
+    500 MB a document (LEGACY-01 Q6; 50 MB before; a Sícala attachment stays 50 MB), 20 MB an
+    image, 20 a collection. The worker reads a document from a temporary file on disk in 8 MB chunks
+    (the PDF page count and encryption scan, the CSV text check, the ZIP directory, capped at 16 MB,
+    and SHA-256), never whole in memory; the file is removed when the job ends. A document job may
+    run 10 minutes (the `images` queue's own connection, `retry_after` 11 minutes). An image over
+    64 MB is refused before decoding. Word and Excel text is read for Sícala only up to 50 MB;
   - the first bytes checked at confirm (CSV: UTF-8 text with no NUL);
   - the structure checked in the worker: a PDF's trailer; a ZIP package's directory and main part,
     read in plain PHP. Refused: macros (`vbaProject.bin`), encryption, multi-disk and ZIP64
@@ -494,3 +500,29 @@ No external penetration test yet; no SOC 2; restore rehearsed on staging only un
   control. An open page keeps the value it loaded until it reloads (TD-114).
 - **Who switches it:** a platform admin only (Admin → Flags, a company's page, `feature:set`), with
   `flag.changed` recorded.
+
+## LEGACY-01 notes (2026-12-09): the old platform's import
+
+- **Handling.** The old platform's export holds real people's data. It is kept outside every git
+  repository and never committed, copied into CI, staging, a fixture, a test, a screenshot, a prompt
+  or a report. Tests build made-up exports. Reports and logs carry counts, codes, column names and
+  old row ids only; a failed row's reason never quotes its values (a database error is reported by
+  its SQLSTATE only).
+- **`legacy:import` refuses** before writing anything: outside the `local` and `production`
+  environments; a source folder inside any git repository or worktree, or inside the application; an
+  export that holds `app_settings`, `sessions`, `personal_access_tokens`, `login_codes` or
+  `password_reset_tokens` (ruling Q1; those files are never opened, only named); an unknown file,
+  two exports in one folder or a missing table; a database that holds any company the import did not
+  create. Its files manifest is written mode 0600 and outside every repository.
+- **No secret is imported**: no password hash, remember token, sign-in code, session, API token or
+  the old Anthropic key. Users sign in again with an emailed code; nobody becomes a platform admin.
+- **No mail** is sent or queued by the import (a test fakes mail, queue and notifications). Locally the
+  rehearsal's mailer is Mailpit only.
+- **Tenancy**: every row is written inside the one import company through the models (S3, X8); no
+  new setter, no `withoutGlobalScope`.
+- **Old share and showcase tokens** are kept (they are the old public links). An old showcase deep
+  link `/s/<token>/<old integer id>` resolves through `legacy_id_map` in the showcase's own company
+  only (M5, X6b); an unknown id, or one outside the showcase, answers the same 404 as any unknown
+  link, so old ids cannot be probed.
+- **Imported files** stay `pending` (listed nowhere, never openable) until run 2 copies each object
+  and the platform's own checks make it `ready` or `rejected`.

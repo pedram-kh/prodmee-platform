@@ -178,3 +178,29 @@ test('DB-6: viewing links in post and delivery, for the company and its partners
     deleteJson($url."/{$id}", [], ($w['as'])('owner'))->assertOk()->assertJsonCount(0, 'data');
     expect(DB::table('company_activity')->where('company_id', $w['acme']->id)->where('event', 'project.media_link_added')->count())->toBe(2);
 });
+
+test('LEGACY-01 Q5: Files (general) takes DOCX, XLSX, MP4 and MOV; a video there plays for whoever sees Files', function () {
+    $w = depthWorld();
+    uploadTo($w['project'], ($w['as'])('member'), 'general', docxBytes(), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'Notes.docx')->assertSuccessful();
+    uploadTo($w['project'], ($w['as'])('member'), 'general', xlsxBytes(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Budget.xlsx')->assertSuccessful();
+    ['complete' => $mp4] = uploadVideo($w['project'], ($w['as'])('member'), mp4Bytes(6 * 1024 * 1024), 'general');
+    $mp4->assertOk()->assertJsonPath('data.status', 'ready');
+    ['complete' => $mov] = uploadVideo($w['project'], ($w['as'])('member'), mp4Bytes(2048, 'qt  '), 'general', 'video/quicktime');
+    $mov->assertOk()->assertJsonPath('data.status', 'ready');
+
+    $list = getJson("/api/v1/projects/{$w['project']->id}/documents", ($w['as'])('member'))->assertOk();
+    $video = null;
+    $kinds = [];
+    foreach ((array) $list->json('data') as $d) {
+        if (is_array($d) && ($d['collection'] ?? null) === 'general') {
+            $kinds[] = $d['kind'] ?? null;
+            $video ??= ($d['kind'] ?? null) === 'video' && is_string($d['id'] ?? null) ? $d['id'] : null;
+        }
+    }
+    expect($kinds)->toContain('video')->and($video)->toBeString();
+
+    foreach (['member', 'owner', 'reader', 'editor'] as $who) {
+        getJson("/api/v1/projects/{$w['project']->id}/documents/{$video}/playback", ($w['as'])($who))->assertOk();
+    }
+    getJson("/api/v1/projects/{$w['project']->id}/documents/{$video}/playback", ($w['as'])('outsider'))->assertNotFound();
+});

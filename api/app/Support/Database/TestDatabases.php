@@ -31,8 +31,12 @@ use RuntimeException;
  */
 final class TestDatabases
 {
-    /** The only databases that may be wiped, and the only ones the testing environment may use. */
-    public const ALLOWED = ['prodmee_test', 'prodmee_smoke', 'prodmee_e2e'];
+    /**
+     * The only databases that may be wiped, and the only ones the testing environment may use.
+     * LEGACY-01: `prodmee_rehearsal`, the local import rehearsal's own database (never the dev one),
+     * so a rehearsal can be reset with migrate:fresh.
+     */
+    public const ALLOWED = ['prodmee_test', 'prodmee_smoke', 'prodmee_e2e', 'prodmee_rehearsal'];
 
     /** The commands that drop or empty every table. */
     public const DESTRUCTIVE = ['migrate:fresh', 'migrate:refresh', 'migrate:reset', 'db:wipe'];

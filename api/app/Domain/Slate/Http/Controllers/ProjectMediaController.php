@@ -102,13 +102,19 @@ final class ProjectMediaController extends SlateController
         return new UploadStateResource($state);
     }
 
-    /** A URL to play a video in the page, valid 15 minutes; ask again when it expires. */
+    /**
+     * A URL to play a video in the page, valid 15 minutes; ask again when it expires. A video in post
+     * or delivery plays for the audiences that see video (P2-05); one in Files (LEGACY-01 Q5) for
+     * whoever sees Files, as its download does.
+     */
     public function playback(Request $request, Project $project, string $document): PlaybackResource
     {
-        $this->readable($project);
         $found = $this->read->find($project, $document);
         if ($found === null || ! $found['file']->ready() || ! in_array($found['file']->mimeType, $this->files->videoTypes(), true)) {
             throw new NotFoundHttpException;
+        }
+        if ($found['document']->collection !== 'general') {
+            $this->readable($project);
         }
         $play = $this->files->videoUrl($found['file']);
 

@@ -24606,7 +24606,7 @@
         "/projects/{project}/documents/{document}/playback": {
             "get": {
                 "operationId": "v1.projects.documents.playback",
-                "summary": "A URL to play a video in the page, valid 15 minutes; ask again when it expires",
+                "summary": "A URL to play a video in the page, valid 15 minutes; ask again when it expires. A video in post\nor delivery plays for the audiences that see video (P2-05); one in Files (LEGACY-01 Q5) for\nwhoever sees Files, as its download does",
                 "tags": [
                     "ProjectMedia"
                 ],
@@ -35798,7 +35798,8 @@
                         "type": "string",
                         "enum": [
                             "post",
-                            "delivery"
+                            "delivery",
+                            "general"
                         ]
                     },
                     "label": {
@@ -37457,7 +37458,7 @@
             },
             "DocumentUploadRequest": {
                 "type": "object",
-                "description": "Asking to upload a document (P2-03, D3): the collection, the type it accepts, the size within the\ntype's limit (50 MB, images 20 MB) and the file's name as the person sees it.",
+                "description": "Asking to upload a document (P2-03, D3): the collection, the type it accepts, the size within the\ntype's limit (500 MB since LEGACY-01 Q6, images 20 MB) and the file's name as the person sees it.",
                 "properties": {
                     "contentType": {
                         "type": "string",
@@ -37478,7 +37479,7 @@
                     "sizeBytes": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 52428800
+                        "maximum": 524288000
                     },
                     "collection": {
                         "type": "string",
@@ -38598,7 +38599,7 @@
                     "sizeBytes": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 52428800
+                        "maximum": 524288000
                     },
                     "name": {
                         "type": [
@@ -44535,13 +44536,14 @@
             },
             "VideoUploadRequest": {
                 "type": "object",
-                "description": "Start a video upload in parts (P2-05, D-B6): post or delivery, MP4 or MOV, up to 5 GB.",
+                "description": "Start a video upload in parts (P2-05, D-B6): post, delivery or Files (LEGACY-01 Q5), MP4 or MOV, up to 5 GB.",
                 "properties": {
                     "collection": {
                         "type": "string",
                         "enum": [
                             "post",
-                            "delivery"
+                            "delivery",
+                            "general"
                         ]
                     },
                     "contentType": {

@@ -16,6 +16,9 @@ final class RenderDocumentPages implements RunsInCompany, ShouldQueue
 
     public int $tries = 1;
 
+    /** LEGACY-01 Q6: a 500 MB document; under the redis-files connection's retry_after (660 s). */
+    public int $timeout = 590;
+
     public function __construct(public readonly string $company, public readonly string $fileId)
     {
         $this->onQueue('images');

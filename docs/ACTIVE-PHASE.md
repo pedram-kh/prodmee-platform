@@ -4,7 +4,13 @@
 `docs/reviews/P4-walk-fixes-review.md`). Phase 5 (Social) is **not started** until Pedram says.
 `main` = `5081397` (docs since; the code deployed to staging is `5081397`, run 48106207733, revision 17). Changes meanwhile are CH-nnn.
 
-Latest: **CH-012** (`content.enabled` hides the content marketplace; P1 = C): on `main` and deployed; on
+Latest: **LEGACY-01** (the old platform's import, pulled forward on 2026-12-09; run 1 of 3): `legacy:import`,
+`legacy_id_map` and old showcase deep links (M5), Files takes Word, Excel and video (Q5), 500 MB documents (Q6);
+rehearsed locally on `prodmee_rehearsal` (Failed 0). Branch `chunk/legacy-01` from `cad2bc2`; **not on `main`**
+until Claude clears it and Pedram says go. Run 2 is production (Pedram's colleague builds it; the import and the
+file copy before the domain switch), run 3 the cutover. Review `docs/reviews/LEGACY-01-review.md`.
+
+Before it: **CH-012** (`content.enabled` hides the content marketplace; P1 = C): on `main` and deployed; on
 staging `content.enabled` is **off** and `signup.open` **off** (H5, read back). Pedram's look owed
 (`docs/reviews/CH-012-review.md`).
 

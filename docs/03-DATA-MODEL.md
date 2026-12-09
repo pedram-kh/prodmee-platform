@@ -23,7 +23,7 @@ Read with `00-MASTER-ARCHITECTURE.md`.
 | Ordering | `position integer` where users reorder lists | |
 | Authors | `created_by uuid null references users on delete set null` where relevant | History survives user deletion |
 | Personal data | Every column holding personal data is registered in `docs/security/pii-map.md` | Erasure and export depend on it |
-| Legacy ids | `legacy_id_map(source_table, legacy_id, new_table, new_id)` | Import traceability and idempotent re-runs |
+| Legacy ids | `legacy_id_map(company_id, legacy_table, legacy_id, new_table, new_id, source_export)` | Import traceability, idempotent re-runs, old showcase deep links (M5) |
 
 Notation below: `→ table` is a foreign key. `?` means nullable. Indexes are listed only where not obvious.
 
@@ -97,7 +97,7 @@ Notation below: `→ table` is a foreign key. `?` means nullable. Indexes are li
 | `usage_events` | C or P | company_id?, user_id?, feature (`sicala`, `autofill`, `breakdown`, `image`), model, input_tokens, output_tokens, cache_read_tokens, cost_minor, currency, subject_type?, subject_id?, created_at | Indexed (company_id, created_at) |
 | `ai_model_prices` | P | model, input_per_mtok_minor, output_per_mtok_minor, cache_read_per_mtok_minor, currency, valid_from | Cost per model, history kept |
 | `features` | P | Pennant standard | Feature flags |
-| `legacy_id_map` | P | source_table, legacy_id, new_table, new_id, imported_at, unique(source_table, legacy_id) | Import only |
+| `legacy_id_map` | C | company_id, legacy_table, legacy_id, new_table, new_id, source_export, created_at, unique(company_id, legacy_table, legacy_id), index(company_id, new_table, new_id) | Built in LEGACY-01: one row per old row the import wrote or matched; read by the import (re-run, resume) and at runtime by the public showcase page for an old deep link (M5). Ids and table names only |
 
 **The C-or-P rule (P1-04, P1 = A; `docs/security/tenancy.md` contract 8).** A row is owned by a
 company (scope C: `company_id` not null, `BelongsToCompany`) or by a person (scope U: `user_id` not
@@ -562,23 +562,23 @@ companies ─ projects ─┬─ project_members, project_companies
 
 ## 14. Legacy mapping (old platform → new)
 
-Used by the import at the end of the build. Full procedure in `MIGRATION-PLAN.md`.
+Used by `legacy:import` (LEGACY-01, rulings of 2026-12-09). Full procedure in `MIGRATION-PLAN.md`.
 
 | Old table | New table(s) | Notes |
 |---|---|---|
-| `users` | `users`, `profiles`, `company_user` | Every user joins the one imported company. Old `admin` → `owner` for the seeded admin, `admin` for others; `member` → `member`; `external` → `external` |
-| `invitations` | `invitations` | Accepted ones kept for history |
-| `projects` | `projects`, `project_share_links`, `files` (cover) | Stage ids mapped (`desarrollo` → `development`, …); `origin` `interno`/`externo` → `internal`/`external`; `share_token` kept as-is so links keep working. Format and genre: a built-in code when the old value matches one, otherwise one of the import company's own options (P2-01, C7); `stage_changed_at` from the old `updated_at` |
+| `users` | `users`, `company_user` | Every user joins the one import company. The active admin on the most projects → `owner`, other admins → `admin`, `member` → `member` (Q7). Never signed in → invited account, active membership (Q9). An existing account with the same email is matched, not changed. No `profiles` row (made when first needed); `platform_role` never set |
+| `invitations` | not imported | Counted in the report (Q8) |
+| `projects` | `projects`, `project_share_links`, `company_project_formats`, `company_project_genres` | Stage ids mapped (`desarrollo` → `development`, …); `origin` `interno`/`externo` → `internal`/`external` (empty → internal); budget tier `$0–1M` … `$20M+` → `0_1m` … `20m_plus`; `share_token` kept (hash and encrypted copy; `share_documents` false). Format and genre: a built-in code when the old value matches one, otherwise one of the import company's own options (P2-01, C7; Q3). Logline over 600: cut, the whole text in the notes (Q4). `stage_changed_at` from the old `updated_at` |
 | `project_user` | `project_members` | The old relation is not imported: the person's role in the imported company decides (P2-02, P1 = A). The old platform has no partner companies, so nothing maps to `project_companies` |
-| `project_files` | `files` | S3 objects copied to the new bucket; slot → collection |
-| `project_links` | `project_links` | |
+| `project_files` | `company_files` + `project_documents`; a cover → `company_files` (collection `project_cover`) | `pending` until run 2 copies the object; `file` → `general`, `script` → `scripts`, `bible` → `bible`, `budget` → `budget`; the current cover (equal to `projects.cover_key`) becomes the project's cover when processed; a type not taken is left out (Q5) |
+| `project_links` | `project_links` | Project-level links (no collection); position follows the old ids |
 | `project_checklist` | `project_checklist_items` | Same item keys; `done_by` null, `done_at` the old `updated_at` |
 | `comments` | `project_comments` | `author_id` from the old `user_id`; `author_name` only when that user is gone (P2-01, P8 = A) |
-| `buyers`, `pitches` | `buyers`, `pitches` | Pitch status ids mapped (`preparando` → `preparing`, …) |
-| `showcases`, `showcase_project` | `showcases`, `showcase_projects` | Tokens kept |
-| `usage_events` | `usage_events` | Cost converted to minor units |
-| `app_settings` (Anthropic key) | not imported | Re-entered by an admin in the new platform |
-| `login_codes`, `personal_access_tokens`, `sessions` | not imported | Users sign in again |
+| `buyers`, `pitches` | `buyers`, `pitches` | Buyer `role` → `contact_role`; pitch status ids mapped (`preparando` → `preparing`, …); `next` → `next_step`, `last_contact` → `last_contact_on`; `status_changed_at` the old `updated_at` |
+| `showcases`, `showcase_project` | `showcases`, `showcase_projects` | Tokens kept; `share_docs` → `share_documents` |
+| `usage_events` | `company_usage_events` | `key_source` `legacy` (never counted toward a cap, Q11); cost converted exactly to `cost_micros` (USD); `project_id` dropped (Q10); `user_usage_events` not filled |
+| `app_settings`, `login_codes`, `personal_access_tokens`, `sessions`, `password_reset_tokens` | never read | The import refuses an export that holds them (Q1). The Anthropic key is re-entered by an admin; users sign in again |
+| every imported row | `legacy_id_map` | The old table and id, the new table and id, the export's suffix |
 
 ## 15. Open questions
 

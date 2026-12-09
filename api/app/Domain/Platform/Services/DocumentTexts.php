@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Services;
 
+use App\Domain\Platform\Documents\FileSource;
 use App\Domain\Platform\Documents\PdfReader;
 use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Storage\ObjectStore;
@@ -20,9 +21,12 @@ final class DocumentTexts
     /** The pages $from–$to (1-based) of a ready PDF, as a PDF, or null. */
     public function pages(DocumentFacts $document, int $from, int $to): ?string
     {
-        $bytes = $document->ready() ? $this->store->get($document->key.'/original') : null;
+        if (! $document->ready()) {
+            return null;
+        }
 
-        return $bytes === null ? null : $this->pdfs->pages($bytes, $from, $to);
+        // LEGACY-01 Q6: the PDF (up to 500 MB) is streamed to disk, never read into memory.
+        return $this->store->withLocalCopy($document->key.'/original', fn (?FileSource $pdf): ?string => $pdf === null ? null : $this->pdfs->pages($pdf, $from, $to));
     }
 
     public function start(DocumentFacts $document, int $pages): void

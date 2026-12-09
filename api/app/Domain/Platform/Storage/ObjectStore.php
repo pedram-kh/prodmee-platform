@@ -2,9 +2,11 @@
 
 namespace App\Domain\Platform\Storage;
 
+use App\Domain\Platform\Documents\FileSource;
 use Aws\S3\Exception\S3Exception;
 use Aws\S3\PostObjectV4;
 use Aws\S3\S3Client;
+use Closure;
 use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Filesystem\FilesystemManager;
 use Psr\Http\Message\StreamInterface;
@@ -101,6 +103,46 @@ final class ObjectStore
         }
 
         return self::body($result['Body']);
+    }
+
+    /**
+     * Stream an object to a file on this machine (LEGACY-01 Q6, worker only): its bytes never pass
+     * through PHP's memory. False when the object does not exist.
+     */
+    public function download(string $key, string $path): bool
+    {
+        try {
+            $this->client()->getObject(['Bucket' => $this->bucket(), 'Key' => $key, 'SaveAs' => $path]);
+        } catch (S3Exception $e) {
+            if ($e->getStatusCode() === 404) {
+                return false;
+            }
+            throw $e;
+        }
+
+        return true;
+    }
+
+    /**
+     * Run $use with the object streamed to a temporary file (null when the object does not exist);
+     * the file is removed afterwards, also when $use throws (LEGACY-01 Q6).
+     *
+     * @template TReturn
+     *
+     * @param  Closure(FileSource|null): TReturn  $use
+     * @return TReturn
+     */
+    public function withLocalCopy(string $key, Closure $use): mixed
+    {
+        $path = tempnam(sys_get_temp_dir(), 'prodmee-file-');
+        if ($path === false) {
+            throw new RuntimeException('no temporary file');
+        }
+        try {
+            return $use($this->download($key, $path) ? new FileSource($path) : null);
+        } finally {
+            @unlink($path);
+        }
     }
 
     public function put(string $key, string $body, string $type, string $cacheControl): void

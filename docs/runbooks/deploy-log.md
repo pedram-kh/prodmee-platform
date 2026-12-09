@@ -25,6 +25,62 @@ Fields nobody checked are written `not read`.
 
 ---
 
+## Production
+
+The new production environment (Pedram's colleague's AWS account; MIGRATION-PLAN v2.0, ruling Q14). Dated
+entries in the template above, `### production — <date> — …`: infrastructure applies, flags read back, the
+restore rehearsal, the rotation test, the alarm test, go-live, the domain switch (C6) and the rollback-window
+decisions (Q15: 14 days). Each names who ran it and the commit.
+
+_No entry yet._
+
+## Import runs
+
+One entry per run of `legacy:import` or the file copy (MIGRATION-PLAN §4). **Counts only**: never a name, an
+email, a title or a file name.
+
+```
+### import — <date> — <local rehearsal | production dry run | production import | files copy>
+- Commit: <sha> · Ran by: <name> · Target: <prodmee_rehearsal | production>
+- Source export: <suffix> · file hashes: <in the report, first 12 characters>
+- Mode: dry run | real · Flags: --only=… --limit=…
+- Counts: | Entity | Old | Imported | Skipped | Left out | Failed | Notes |
+- Files: planned / copied / verified / rejected / missing
+- Failures and decisions: …
+- Outcome: continue | stop
+```
+
+### import — 2026-12-09 — local rehearsal (LEGACY-01, run 1 of 3)
+- Commit: the LEGACY-01 commit on `chunk/legacy-01` (code as committed) · Ran by: Claude Code, with Pedram's
+  approval of the database · Target: `prodmee_rehearsal` (local Postgres 5440; bucket `prodmee-rehearsal`;
+  environment on the command line, never `api/.env`)
+- Source export: `202612081957` · hashes printed in each report (users `41465ca12afd`, projects `668afaa66f09`,
+  project_files `7731ddec9505`, …)
+- Mail: SMTP read back as 127.0.0.1:1030 (Mailpit); Mailpit 0 messages before and after; no queued job
+- Mode: dry run (exit 0, nothing written), real (exit 0), real again (exit 0, everything skipped)
+- Counts (dry run and real are equal):
+
+| Entity | Old | Imported | Skipped | Left out | Failed | Notes |
+|---|---|---|---|---|---|---|
+| users | 21 | 21 | 0 | 0 | 0 | owner: the admin on 115 projects (Q7); 3 invited accounts (Q9) |
+| invitations | 20 | 0 | 0 | 20 | 0 | Q8: 16 of active users, 4 open |
+| buyers | 8 | 8 | 0 | 0 | 0 | |
+| projects | 117 | 117 | 0 | 0 | 0 | 5 share links; 10 company genres (Q3); 1 logline cut (Q4) |
+| project_members | 449 | 449 | 0 | 0 | 0 | |
+| checklist | 347 | 347 | 0 | 0 | 0 | |
+| comments | 14 | 14 | 0 | 0 | 0 | |
+| links | 0 | 0 | 0 | 0 | 0 | |
+| pitches | 55 | 55 | 0 | 0 | 0 | |
+| showcases | 6 | 6 | 0 | 0 | 0 | |
+| showcase_projects | 33 | 33 | 0 | 0 | 0 | the 33 old deep links resolve (M5) |
+| usage_events | 268 | 268 | 0 | 0 | 0 | `legacy` (Q11); project link dropped on 51 (Q10) |
+| files | 217 | 213 | 0 | 4 | 0 | 213 pending; 4 types not taken (Q5) |
+
+- The re-run: Imported 0 everywhere; Skipped equal to the import's Imported; 21 tables' row counts identical.
+- Files: planned 213 / copied 0 / verified 0 (no source bucket locally; TD-116) / rejected 0 / missing not read
+- Failures and decisions: none failed. Decisions in `docs/reviews/LEGACY-01-review.md` (Q9 as built, covers).
+- Outcome: continue (run 2: production, with the file copy)
+
 ### staging — 2026-12-08 — DEPLOYED (CH-012: the content flag; off)
 1. Status: DEPLOYED
 2. Range: `dc991c5` (running) → `5081397` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/48099573643

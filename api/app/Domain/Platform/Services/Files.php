@@ -272,6 +272,12 @@ final class Files
         if ($document->mimeType !== 'text/csv' && ! OfficeText::reads($document->mimeType)) {
             return null;
         }
+        // LEGACY-01 Q6: an Office file or CSV is read in memory here (a Sícala turn), so one over
+        // `office_text.file_max_bytes` is not read (Sícala says it could not read it).
+        $max = config('prodmee.files.office_text.file_max_bytes');
+        if (($document->sizeBytes ?? 0) > (is_int($max) ? $max : 0)) {
+            return false;
+        }
         $bytes = $this->documentBytes($document);
         if ($bytes === null) {
             return null;

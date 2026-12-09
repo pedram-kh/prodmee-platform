@@ -49,7 +49,8 @@ from Catalyst say so.
 - **§2.9 New tables get grants.** Every deploy with new tables checks the application's database role
   can use them. (Catalyst)
 - **§2.10 Only test databases are wiped, and tests use only test databases.** The test databases
-  are `prodmee_test`, `prodmee_smoke` and `prodmee_e2e`. With `APP_ENV=testing` the application
+  are `prodmee_test`, `prodmee_smoke` and `prodmee_e2e`, and `prodmee_rehearsal` (LEGACY-01: the import's
+  local rehearsal, resettable; no test uses it). With `APP_ENV=testing` the application
   refuses to boot against any other database. `migrate:fresh`, `migrate:refresh`, `migrate:reset`
   and `db:wipe` refuse any other database in every environment, including the developer's. The list
   is a constant in `app/Support/Database/TestDatabases.php`, not configuration. Enforced by

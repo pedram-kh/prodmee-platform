@@ -50,7 +50,9 @@ return [
             'scripts' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
             'bible' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
             'budget' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
-            'general' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+            // LEGACY-01 Q5 (Pedram, 2026-12-09): Files also takes Word, Excel and videos, under the
+            // limits those types have elsewhere (500 MB a document, 5 GB a video, uploaded in parts).
+            'general' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'video/mp4', 'video/quicktime'],
             // P2-05 (DB-9 = A): pre-production's four folders take the budget set (PDF, images, XLSX,
             // CSV); breakdown and contracts also DOCX. `.xls` stays refused (P2-03 P3 = A).
             'prepro_breakdown' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],

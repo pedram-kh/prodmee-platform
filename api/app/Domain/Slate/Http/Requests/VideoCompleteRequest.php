@@ -11,7 +11,7 @@ final class VideoCompleteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'collection' => ['required', 'string', 'in:post,delivery'],
+            'collection' => ['required', 'string', 'in:post,delivery,general'],
             'label' => ['sometimes', 'nullable', 'string', 'max:120'],
             'parts' => ['required', 'array', 'min:1', 'max:10000'],
             'parts.*.partNumber' => ['required', 'integer', 'min:1', 'max:10000', 'distinct'],

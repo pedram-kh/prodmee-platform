@@ -3,6 +3,7 @@
 namespace App\Domain\Slate\Services;
 
 use App\Domain\Platform\Services\Files;
+use App\Domain\Platform\Services\LegacyIds;
 use App\Domain\Slate\Actions\ProjectCover;
 use App\Domain\Slate\Models\Project;
 use App\Domain\Slate\Models\ProjectShareLink;
@@ -28,6 +29,7 @@ final class PublicPages
         private readonly ProjectDocuments $documents,
         private readonly ProjectCover $cover,
         private readonly Files $files,
+        private readonly LegacyIds $legacy,
     ) {}
 
     /**
@@ -79,7 +81,12 @@ final class PublicPages
         return $page;
     }
 
-    /** One live project of a showcase, with its documents when the showcase shares them; not a view. */
+    /**
+     * One live project of a showcase, with its documents when the showcase shares them; not a view.
+     * M5 (LEGACY-01, ruling Q13): an old link names the project by the old platform's integer id;
+     * it is looked up in the showcase's own company (legacy_id_map, inside S8) and then checked like
+     * any id. An unknown id, or a project the showcase does not hold, is the same miss as always.
+     */
     public function showcaseProject(string $token, string $projectId): ?PublicProject
     {
         $showcase = $this->showcase($token);
@@ -87,9 +94,13 @@ final class PublicPages
             return null;
         }
 
-        return $this->within($showcase->company_id, fn () => in_array($projectId, $this->showcaseProjectIds($showcase), true)
-            ? $this->project($showcase->company_id, $projectId, $showcase->share_documents)
-            : null);
+        return $this->within($showcase->company_id, function () use ($showcase, $projectId): ?PublicProject {
+            $id = preg_match('/^[1-9][0-9]{0,9}$/', $projectId) === 1 ? $this->legacy->newId('projects', $projectId) : $projectId;
+
+            return $id !== null && in_array($id, $this->showcaseProjectIds($showcase), true)
+                ? $this->project($showcase->company_id, $id, $showcase->share_documents)
+                : null;
+        });
     }
 
     /**

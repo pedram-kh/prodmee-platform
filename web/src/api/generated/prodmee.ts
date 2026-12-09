@@ -175,6 +175,7 @@ export type AppDomainSlateHttpRequestsVideoCompleteRequestCollection =
 export const AppDomainSlateHttpRequestsVideoCompleteRequestCollection = {
   post: 'post',
   delivery: 'delivery',
+  general: 'general',
 } as const
 
 export type AppDomainSlateHttpRequestsVideoCompleteRequestPartsItem = {
@@ -1146,13 +1147,13 @@ export const DocumentUploadRequestCollection = {
 
 /**
  * Asking to upload a document (P2-03, D3): the collection, the type it accepts, the size within the
- * type's limit (50 MB, images 20 MB) and the file's name as the person sees it.
+ * type's limit (500 MB since LEGACY-01 Q6, images 20 MB) and the file's name as the person sees it.
  */
 export interface DocumentUploadRequest {
   contentType: DocumentUploadRequestContentType
   /**
    * @minimum 1
-   * @maximum 52428800
+   * @maximum 524288000
    */
   sizeBytes: number
   collection: DocumentUploadRequestCollection
@@ -1770,7 +1771,7 @@ export interface MaterialUploadRequest {
   contentType: MaterialUploadRequestContentType
   /**
    * @minimum 1
-   * @maximum 52428800
+   * @maximum 524288000
    */
   sizeBytes: number
   /**
@@ -5089,6 +5090,7 @@ export type VideoUploadRequestCollection =
 export const VideoUploadRequestCollection = {
   post: 'post',
   delivery: 'delivery',
+  general: 'general',
 } as const
 
 export type VideoUploadRequestContentType =
@@ -5100,7 +5102,7 @@ export const VideoUploadRequestContentType = {
 } as const
 
 /**
- * Start a video upload in parts (P2-05, D-B6): post or delivery, MP4 or MOV, up to 5 GB.
+ * Start a video upload in parts (P2-05, D-B6): post, delivery or Files (LEGACY-01 Q5), MP4 or MOV, up to 5 GB.
  */
 export interface VideoUploadRequest {
   collection: VideoUploadRequestCollection
@@ -31567,7 +31569,9 @@ export const getV1ProjectsDocumentsPlaybackUrl = (project: string, document: str
 }
 
 /**
- * @summary A URL to play a video in the page, valid 15 minutes; ask again when it expires
+ * @summary A URL to play a video in the page, valid 15 minutes; ask again when it expires. A video in post
+or delivery plays for the audiences that see video (P2-05); one in Files (LEGACY-01 Q5) for
+whoever sees Files, as its download does
  */
 export const v1ProjectsDocumentsPlayback = async (
   project: string,

@@ -20,6 +20,7 @@ const ON_PROJECT_ALLOWED = [
     'app/Domain/Slate/Sicala/Tools/AddProjectPeopleTool.php' => 'skips people already on (a write)',
     'app/Domain/Slate/Sicala/Tools/RemoveProjectPersonTool.php' => 'refuses to remove someone not on it (a write)',
     'app/Console/Commands/StagingSeedCommand.php' => 'staging only: seeds people on projects',
+    'app/Console/Legacy/LegacyImporter.php' => 'LEGACY-01: writes the old project_user rows (skips one already written)',
     // P4 run 2: setter S10's guard names the tables a writer's deal may write (CreateProject::fromDeal
     // puts the one person on); it reads neither table.
     'app/Support/Tenancy/CurrentCompany.php' => 'S10 guard: the table list of a deal\'s writes',

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Services;
 
+use App\Domain\Platform\Documents\FileSource;
 use App\Domain\Platform\Documents\PdfReader;
 use App\Domain\Platform\Enums\FileStatus;
 use App\Domain\Platform\Jobs\ProcessCompanyFile;
@@ -87,9 +88,9 @@ final class DocumentPages
         if ($file === null || $file->status !== FileStatus::Ready) {
             return;
         }
-        $bytes = $this->store->get($file->originalKey());
         $pages = is_int($file->meta['pages'] ?? null) ? $file->meta['pages'] : self::THUMBNAILS;
-        $images = $bytes === null ? [] : $this->pdfs->thumbnails($bytes, 1, min(self::THUMBNAILS, max(1, $pages)));
+        // LEGACY-01 Q6: the PDF (up to 500 MB) is streamed to disk, never read into memory.
+        $images = $this->store->withLocalCopy($file->originalKey(), fn (?FileSource $pdf): array => $pdf === null ? [] : $this->pdfs->thumbnails($pdf, 1, min(self::THUMBNAILS, max(1, $pages))));
         foreach ($images as $n => $jpeg) {
             $this->store->put($file->pageKey($n), $jpeg, 'image/jpeg', 'private, max-age=900');
         }
@@ -107,8 +108,7 @@ final class DocumentPages
     public function pageAsImage(string $fileId, int $page, string $collection, string $actorId, array $context): ?string
     {
         $source = CompanyFile::query()->find($fileId);
-        $bytes = $source === null ? null : $this->store->get($source->originalKey());
-        $jpeg = $bytes === null ? null : $this->pdfs->page($bytes, $page, self::COVER_SIDE);
+        $jpeg = $source === null ? null : $this->store->withLocalCopy($source->originalKey(), fn (?FileSource $pdf): ?string => $pdf === null ? null : $this->pdfs->page($pdf, $page, self::COVER_SIDE));
         if ($jpeg === null) {
             return null;
         }

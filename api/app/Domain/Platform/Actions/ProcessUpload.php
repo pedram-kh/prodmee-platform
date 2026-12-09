@@ -4,6 +4,7 @@ namespace App\Domain\Platform\Actions;
 
 use App\Domain\Platform\Documents\DocumentChecker;
 use App\Domain\Platform\Documents\DocumentRejected;
+use App\Domain\Platform\Documents\FileSource;
 use App\Domain\Platform\Documents\PdfReader;
 use App\Domain\Platform\Enums\FileStatus;
 use App\Domain\Platform\Enums\RejectionReason;
@@ -42,15 +43,24 @@ final class ProcessUpload
         }
         $collection = $this->collections->get($file->collection);
 
-        $bytes = $this->store->get($file->incomingKey());
-        if ($bytes === null) {
-            $this->reject($file, RejectionReason::Missing);
+        // LEGACY-01 Q6: a document (up to 500 MB) is streamed to a temporary file and checked there,
+        // never held in memory; an image (20 MB at most) is decoded in memory as before.
+        if ($collection->isDocument()) {
+            $this->store->withLocalCopy($file->incomingKey(), function (?FileSource $local) use ($file, $collection): void {
+                if ($local === null) {
+                    $this->reject($file, RejectionReason::Missing);
+
+                    return;
+                }
+                $this->document($file, $collection, $local);
+            });
 
             return;
         }
 
-        if ($collection->isDocument()) {
-            $this->document($file, $collection, $bytes);
+        $bytes = $this->store->get($file->incomingKey());
+        if ($bytes === null) {
+            $this->reject($file, RejectionReason::Missing);
 
             return;
         }
@@ -80,7 +90,7 @@ final class ProcessUpload
         $this->collections->ready($file->collection, $file->id, FileRows::ownerId($file), $file->uploaded_by, self::contextOf($file));
     }
 
-    private function document(UserFile|CompanyFile $file, FileCollection $collection, string $bytes): void
+    private function document(UserFile|CompanyFile $file, FileCollection $collection, FileSource $bytes): void
     {
         try {
             $meta = $this->documents->check($bytes, $file->declared_type, $collection);
@@ -112,8 +122,8 @@ final class ProcessUpload
         $file->forceFill([
             'status' => FileStatus::Ready,
             'mime_type' => $file->declared_type,
-            'size_bytes' => strlen($bytes),
-            'checksum' => hash('sha256', $bytes),
+            'size_bytes' => $bytes->length(),
+            'checksum' => (string) hash_file('sha256', $bytes->path()),
             'meta' => ['original' => true] + $meta + self::context($file),
             'processed_at' => now(),
         ])->save();

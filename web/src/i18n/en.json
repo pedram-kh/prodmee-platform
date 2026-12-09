@@ -2024,7 +2024,7 @@
     },
     "errors": {
       "type": "This collection does not take this kind of file.",
-      "size": "This file is too large (50 MB for a document, 20 MB for an image).",
+      "size": "This file is too large (500 MB for a document, 20 MB for an image, 5 GB for a video).",
       "limit": "A collection can have at most {max} documents.",
       "failed": "The upload did not go through. Try again.",
       "timeout": "The file is taking long to check. Refresh the page in a minute.",
@@ -3263,7 +3263,7 @@
       "noteProducer": "Public materials are open to every producer. Gated materials unlock when the writer grants your request or a deal goes active.",
       "errors": {
         "type": "This kind of file can't be a material.",
-        "size": "This file is too large (50 MB for a document, 20 MB for an image, 5 GB for a video).",
+        "size": "This file is too large (500 MB for a document, 20 MB for an image, 5 GB for a video).",
         "limit": "A story can have at most 20 materials.",
         "storageFull": "Your storage is full (2 GB). Remove materials to make room.",
         "notEditable": "This story can no longer be edited.",
