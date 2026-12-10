@@ -405,7 +405,9 @@ triggered manually from CI; production deploys follow a runbook and are recorded
 every account value a variable; it is built and operated by Pedram's colleague in his own account
 (ruling R7) from `docs/runbooks/deploy-cutover.md`. It adds: the application database user (TD-100),
 14-day backups with deletion protection, an alarm email and a `/api/v1/health` check (TD-101), a
-private handover bucket for the export, and a read-only policy on the old bucket for the copy.
+private handover bucket for the export, a read-only policy on the old bucket for the copy, and a basic WAF
+on CloudFront (B5). Production deploys are done by hand by the colleague (B4); no GitHub role reaches his
+account.
 
 ## 15. Security and privacy
 

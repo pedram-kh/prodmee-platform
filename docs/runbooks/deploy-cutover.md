@@ -1,6 +1,6 @@
 # Runbook — production and cutover
 
-Status: DRAFT v1 · 2026-12-10 (LEGACY-02 run 2) · Operator: the colleague who runs the old platform's
+Status: DRAFT v2 · 2026-12-10 (LEGACY-02 rulings: every production deploy by hand (B4, 2.4), a basic WAF (B5, 2.11)) · v1 · 2026-12-10 (LEGACY-02 run 2) · Operator: the colleague who runs the old platform's
 AWS account (ruling R7) · Decision-maker: Pedram · Never run by Claude Code (no AWS call from the
 repository's builder, R7).
 
@@ -45,7 +45,7 @@ bucket (`legacy:files-copy`). At cutover the new platform takes over the old dom
 
 | Who | What |
 |---|---|
-| You | Your account, DNS, the certificate, the mail provider, Terraform, deploys, the export, the import, the copy, the switch, the rollback |
+| You | Your account, DNS, the certificate, the mail provider, Terraform, every deploy (by hand, 2.4), the export, the import, the copy, the switch, the rollback |
 | Pedram | Decides the date, walks the platform before the switch, types the platform admin's sign-in, tells users |
 | Claude Code | Nothing in your account. Answers questions about the code through Pedram |
 
@@ -204,10 +204,11 @@ is secret) and the count "N added" in deploy-log. The services exist with **zero
 bucket is empty; the platform answers nothing yet. Then enter the secrets (1.5), and confirm the
 alarm emails (2.6).
 
-### 2.4 The first deploy (by hand; mirrors `.github/workflows/deploy-staging.yml`)
+### 2.4 Deploying (by hand, every time; mirrors `.github/workflows/deploy-staging.yml`)
 
-Who deploys later is Pedram's ruling (B4). Until then, deploy by hand like this, from the release
-commit. Set once:
+Every production deploy is done by hand, like this, by you (ruling B4, 2026-12-10): there is no
+production deploy workflow and no GitHub role in your account. Deploy only a commit Pedram names, on
+`main` with green CI. From a clean checkout of that commit, set once:
 
 ```bash
 cd infra/terraform/production
@@ -392,6 +393,16 @@ aws rds wait db-snapshot-available --db-snapshot-identifier "prodmee-production-
 
 Record the snapshot id in deploy-log (C3).
 
+### 2.11 The web application firewall (ruling B5)
+
+Terraform puts a basic firewall in front of CloudFront (`waf.tf`, in us-east-1): AWS's list of known
+bad addresses (blocked), AWS's standard rules (blocked, except over-large request bodies, which are only
+counted because the API takes longer texts), and a rate limit on sign-in (more than 100 requests in 5
+minutes from one address to `/api/v1/auth/` are blocked). About $8–10 a month. Nothing to set up. If a
+person reports a save or a sign-in refused with a plain "403" page: AWS console → WAF & Shield
+(us-east-1) → Web ACLs → `prodmee-production-edge` → Sampled requests shows which rule matched; tell
+Pedram the rule's name (not the person's data) before changing anything.
+
 ---
 
 ## 3. The export (C2)
@@ -558,7 +569,7 @@ Record each step's plan summary ("1 to change", "2 to replace") and the snapshot
    `db_clean_start_snapshot` back to unset (leaving it set is refused once live). Plan: CloudFront gains
    the domain and the certificate, the tasks' `APP_URL`/`WEB_URL` move to the domain, the health check
    moves to the domain; nothing is destroyed. Apply.
-2. Deploy again (2.4 steps 2–4, no new image: the task definitions now carry the domain), so the
+2. Deploy again (2.4 steps 2–4, the same image: the task definitions now carry the domain), so the
    running tasks use it.
 3. DNS: point `domain` at the CloudFront distribution (`terraform output -raw
    cloudfront_domain_for_dns`): an alias (A and AAAA) in Route 53, or a CNAME elsewhere. Keep the old

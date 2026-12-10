@@ -539,6 +539,8 @@ a ritual that was skipped, named.
 - Risk: targeted, temporary denial of sign-in.
 - Mitigation today: the per-IP limits slow it down, and every event is logged with `email_hmac`
   (TD-011).
+- 2026-12-10 (LEGACY-02, B5): production's WAF limits `/api/v1/auth/` to 100 requests in 5 minutes per
+  address at the edge. That slows a third party further; it does not bind a code to the requester.
 - Triggered by: the first report of abuse, or before open sign-up.
 - Resolution, options (none built now): count attempts per (email, IP) rather than per code; bind a
   code to the browser that requested it (a request id returned by `login-code`); a CAPTCHA after

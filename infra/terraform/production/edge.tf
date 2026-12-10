@@ -164,6 +164,7 @@ resource "aws_cloudfront_distribution" "main" {
   is_ipv6_enabled = true
   http_version    = "http2and3"
   price_class     = "PriceClass_100"
+  web_acl_id      = aws_wafv2_web_acl.main.arn # B5 (waf.tf)
 
   origin {
     origin_id                = "web"

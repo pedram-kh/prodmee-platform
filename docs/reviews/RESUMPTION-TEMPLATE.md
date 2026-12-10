@@ -25,9 +25,13 @@ to `resumption-history.md`._
   2026-12-10 turned `composer audit` red) on its own branch `chunk/carbon-3-15-2`, then `ac9c282` (LEGACY-01's
   CI link) and `a8461b5` (R4) rebased onto it. No AWS call.
   Fresh local rehearsal: Failed 0; production type 37 / 80.
-- Open threads: `main` to `6043517` once its CI is green; the review's questions (Postmark transport, TD-100 rotation, B4, B5, the staging deploy of `main`); the
-  colleague's values and lead times (runbook §1); TD-084–086 and TD-100–102 close when production records them.
-- Owed deploy steps: none (staging deploy of `main` proposed, waiting for "go").
+- Then the rulings (2026-12-10): Postmark SMTP; TD-100 by hand; B4 production deploys by hand (a workflow was
+  built and removed: GitHub cannot require a reviewer on this private repository); B5 a basic WAF in production;
+  the SHA-256 mismatch test (BR10). `main` = the rulings commit through the guard (`6043517` before).
+- Open threads: the colleague's values and lead times (runbook §1); TD-084–086 and TD-100–102 close when
+  production records them; run 3 (the production rehearsal and cutover, by the colleague).
+- Owed deploy steps: **staging is behind `main` on purpose** (Pedram: no staging deploy); it runs `5081397`.
+  The next staging deploy carries `legacy_id_map`'s migration (deploy-log).
 - Traps learned:
   - **A missing S3 bucket answers 404 like a missing object**: check the bucket once (HEAD bucket) before
     reading objects, or every file is "missing".

@@ -99,6 +99,24 @@ email, a title or a file name.
   bucket refuses, exit 1)
 - Outcome: continue (the production rehearsal, runbook `deploy-cutover.md` §4)
 
+### staging — 2026-12-10 — NOT DEPLOYED: behind `main` on purpose (Pedram, 2026-12-10)
+1. Status: PENDING, held. Pedram's change to LEGACY-02 (2026-12-10): "no staging deploy". `main` moves to the
+   LEGACY-02 rulings commit through `scripts/fast-forward-main.sh` and stops there; staging is not deployed
+2. Range: `5081397` (running on staging) → `main` (the LEGACY-02 rulings commit). Staging is behind `main` on
+   purpose until Pedram says otherwise
+3. Changes carried (not on staging): CH-012 Q1 = B (`cad2bc2`), LEGACY-01 (`c6b9643`), Carbon 3.15.2
+   (`6043517`), LEGACY-02 run 2 and its rulings (the files copy, `db:app-user`, `db:counts`, R1 help text,
+   R3, R5, A5, production Terraform and the cutover runbook; production Terraform is never applied by us)
+4. Migrations waiting for staging: `2026_12_09_200001_create_legacy_id_map_table` (structure only)
+5. Pre-deploy reads: not read (no deploy)
+6. Snapshot: not read (no deploy)
+7. Infra: none (staging's Terraform unchanged)
+8. Commands: none. No import, no seed, no real data on staging, ever
+9. Post-deploy verification: none (no deploy)
+10. Flags changed: none
+11. Operator: Claude Code (recorded only)
+12. Anything unexpected: none observed
+
 ### staging — 2026-12-08 — DEPLOYED (CH-012: the content flag; off)
 1. Status: DEPLOYED
 2. Range: `dc991c5` (running) → `5081397` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/48099573643

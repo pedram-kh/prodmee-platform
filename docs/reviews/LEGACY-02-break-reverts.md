@@ -217,3 +217,25 @@ Restored:
 (exit 0)
 ```
 
+### BR10 — ruling 5: the SHA-256 comparison skipped
+
+Broken: `app/Console/Legacy/LegacyFilesCopier.php` (`if ($newHash !== $oldHash)` → `if (false)`)
+
+```
+$ composer test -- tests/Feature/Platform/LegacyFilesCopyTest.php --filter "SHA-256 differs"
+  ⨯ A1: a copy whose SHA-256 differs from the old object is failed, nev… 1.36s  
+   FAILED  Tests\Feature\Platform\LegacyFilesCopyTest > A1: a copy whose SHA…   
+  Failed asserting that 0 is identical to 1.
+  at tests/Feature/Platform/LegacyFilesCopyTest.php:305
+  Tests:    1 failed (2 assertions)
+(exit 1)
+```
+
+Restored:
+
+```
+  ✓ A1: a copy whose SHA-256 differs from the old object is failed, nev… 1.31s  
+  Tests:    1 passed (19 assertions)
+(exit 0)
+```
+

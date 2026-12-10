@@ -83,11 +83,15 @@ Also: `db:app-user` (TD-100; `DB_APP_PASSWORD` ≥ 32 characters; refuses as the
 
 **Tests added or changed:** `LegacyFilesCopyTest` (11), `DbAppUserTest` (3), `LegacyImportTest` (R5 and
 three A3 tests), `PruneFilesTest` (R3), `PdfReadingTest` (A5), `PipelineStepsTest` (R4); helpers moved to
-`tests/Legacy.php`. Break-reverts BR1–BR9: `LEGACY-02-break-reverts.md` (each failed when broken, passed
+`tests/Legacy.php`. Break-reverts BR1–BR10: `LEGACY-02-break-reverts.md` (each failed when broken, passed
 when restored).
 
-**Not tested directly:** the SHA-256 mismatch branch (a real store copies faithfully; forcing it would
-need a fake store the test suite does not have). The comparison runs on every copy in the tests.
+**The SHA-256 mismatch branch (ruling 5).** `LegacyFilesCopyTest` "a copy whose SHA-256 differs from the old
+object is failed, never made ready, and the command exits 1": a fake on the old bucket's S3 client hands back
+other bytes on GET than the object the server-side copy reads (`ObjectStore` and `LegacyBucket` are final, so
+the fake sits on the client, as the call recorder does). All five files are failed with "the copy's SHA-256
+differs from the old object's", none is ready, every copy is removed again, no cover is set, exit 1. BR10
+(the comparison skipped) makes it fail.
 
 ## Part B — production Terraform (`infra/terraform/production`, validated, never applied)
 
@@ -120,16 +124,20 @@ need a fake store the test suite does not have). The comparison runs on every co
     first, then the API's count. About $95–110 a month before mail and Sícala.
   - Secrets typed by a person: `APP_KEY`, `ANTHROPIC_API_KEY`, `DB_APP_PASSWORD`,
     `POSTMARK_SERVER_TOKEN` (runbook §1.5).
-- **B4 who deploys production — recommendation, nothing built.** Options: (a) the colleague by hand
-  from the runbook (now); (b) a `deploy-production` GitHub workflow assuming a role in his account
-  through OIDC, behind a `production` environment with him as required reviewer, run only on a SHA with
-  green CI on `main`; (c) he builds his own pipeline. **Recommend (b)** once the first deploy has been
-  done by hand: the same audited steps as staging, every deploy recorded in GitHub, no long-lived key,
-  and he approves each run. Until Pedram rules, (a).
-- **B5 WAF — recommendation, nothing built.** Yes, a basic one on CloudFront: AWS managed core rule
-  set, the IP reputation list, and a rate-based rule on `/api/v1/auth/*` (TD-014). About $8–10 a month.
-  The sign-in by emailed code is the platform's one open door; a rate rule there is the cheapest
-  protection we lack.
+- **B4 who deploys production — ruled: by hand, every time.** Pedram first ruled yes to a GitHub
+  workflow with the colleague's approval on every run (rulings 2026-12-10, item 3). Building it showed
+  the approval cannot be a GitHub rule here: the repository is private on GitHub Free, and GitHub offers
+  required reviewers on private repositories only on Enterprise ("If you are on a GitHub Free, GitHub Pro,
+  or GitHub Team plan, required reviewers are only available for public repositories", GitHub's docs).
+  AWS could enforce it instead (the role's trust on the token's `actor_id`, `ref` and `workflow`; AWS's
+  condition-key reference, GitHub tab). Asked; **Pedram: "Keep production deploys by hand"**. Nothing of
+  it is in the commit: no workflow, no GitHub role in his account; the runbook (2.4) is the only way.
+- **B5 WAF — built (ruling 4), production only** (`waf.tf`, us-east-1, on the distribution): AWS's
+  known-bad-address list (block), AWS's standard rules (block, but `SizeRestrictions_BODY` counted: it
+  blocks bodies over 8 KB and the API takes notes of 10,000 characters and one field of 100,000), and a
+  rate limit on `/api/v1/auth/` (more than 100 requests in 5 minutes from one address: blocked; TD-014).
+  About $8–10 a month. Staging has none and its files are untouched. Runbook 2.11 says how to see which
+  rule blocked a request.
 
 ## Part C — runbook
 
@@ -167,13 +175,13 @@ API, Horizon and web on the rehearsal database, from this worktree (commands in 
    `chunk/carbon-3-15-2` from `c6b9643`: the lock file only (3.15.1 → 3.15.2); locally audit clean, 1725
    tests passed, analyse clean. `main` moves to it through the guard once its CI is green; LEGACY-01's
    docs commit (now `ac9c282`) and R4 (now `a8461b5`) were rebased onto it.
-2. **Postmark transport.** A) SMTP, as built (no new package); B) Laravel's Postmark API transport
-   (adds `symfony/postmark-mailer` and `symfony/http-client`).
-3. **TD-100 rotation of the app user's password.** A) by hand (runbook 2.7), as built; B) Secrets
-   Manager's alternating-users rotation before go-live.
-4. **B4** and **B5** above.
-5. **Staging.** Staging runs `5081397`. Proposal: deploy `main` (`6043517` once moved: LEGACY-01 and
-   Carbon) to staging. Waiting for "go".
+2. **Postmark transport — ruled A:** SMTP, as built.
+3. **TD-100 — ruled A:** the app user's password changed by hand (runbook 2.7); no automatic rotation
+   before go-live.
+4. **B4 — ruled:** by hand (above). **B5 — ruled yes:** built (above).
+5. **Staging — first ruled go once, then changed (Pedram, 2026-12-10): no staging deploy.** `main` moves to
+   the rulings commit through the guard and stops there; staging stays on `5081397`, behind `main` on purpose
+   (deploy-log "staging — 2026-12-10 — NOT DEPLOYED", ACTIVE-PHASE).
 
 ## Gate board
 
@@ -193,6 +201,13 @@ line came in with CH-011 (`3202d24`, 2026-12-06), after the last swapped run; no
 the test only (`L('Close', 'Cerrar')`, the spec's own helper). Rerun: **79 passed, 11 skipped, 0 failed**,
 and `tasks.spec.ts` in the normal order 6 passed (`LEGACY-02-e2e-swapped.txt`).
 
-## The commit and CI
+## The commits and CI
 
-To be filled after the push.
+- `97cb71e` (run 2): CI https://github.com/pedram-kh/prodmee-platform/actions/runs/48485821529, green.
+  Its board and swapped run: `LEGACY-02-gate-board.txt`, `LEGACY-02-e2e-swapped.txt`.
+- The rulings commit (B5, ruling 5, B4 by hand; no staging deploy recorded): its board
+  `LEGACY-02-rulings-gate-board.txt`, **19 of 19 green** at `97cb71e` with the rulings tree staged (API 1747
+  passed; web 616; e2e 79 passed, 11 skipped, on the build and on the dev server; both smoke tests; actionlint),
+  and the swapped order `LEGACY-02-rulings-e2e-swapped.txt`, **79 passed, 11 skipped, 0 failed**. Pedram's
+  "no staging deploy" came during the board: the deploy-log, ACTIVE-PHASE, change-log, resumption and this
+  review were edited after it (docs only). CI at the commit: in the report.

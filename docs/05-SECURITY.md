@@ -552,3 +552,9 @@ No external penetration test yet; no SOC 2; restore rehearsed on staging only un
   role). Secrets are typed into Secrets Manager by a person; no `AUTH_FIXED_CODE`. Backups 14 days,
   deletion protection, an alarm email, a health check every 30 s. `content.enabled` and `signup.open`
   off, `mail.outbound` on; noindex kept.
+- **WAF (B5), production only.** On CloudFront: AWS's known-bad-address list, AWS's standard rules (the
+  8 KB body rule counted, not blocked: the API takes longer texts) and a rate limit on `/api/v1/auth/`
+  (100 requests in 5 minutes per address; TD-014's per-IP layer at the edge).
+- **Production deploys by hand only (B4).** No deploy workflow and no GitHub role in the production
+  account: GitHub cannot require a reviewer on this private repository's environments (Enterprise only),
+  and Pedram ruled the runbook's hand deploy instead.

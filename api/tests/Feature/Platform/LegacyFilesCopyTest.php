@@ -8,6 +8,7 @@ use App\Domain\Tenancy\Models\Company;
 use Aws\CommandInterface;
 use Aws\Middleware;
 use Aws\S3\S3Client;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -273,6 +274,49 @@ test('A1: TD-030: an old key outside its own project, or a target the server did
     'another project' => ['legacy_key', 'projects/11/script/x.pdf', 'the manifest\'s old key differs from the file row\'s'],
     'another target' => ['target_key', 'incoming/company-files/elsewhere', 'not the key the server built'],
 ]);
+
+test('A1: a copy whose SHA-256 differs from the old object is failed, never made ready, and the command exits 1 (ruling 5)', function () {
+    $manifest = importForCopy();
+    putOldObjects();
+    // The fake: the old bucket's GET hands back other bytes than the object the server-side copy
+    // reads, so the old checksum never matches the copy's.
+    legacyClient()->getHandlerList()->appendSign(function (callable $handler): callable {
+        return function (CommandInterface $command, $request = null) use ($handler) {
+            $promise = $handler($command, $request);
+            if (! $promise instanceof PromiseInterface) {
+                throw new LogicException('The S3 handler did not return a promise.');
+            }
+
+            return $promise->then(function ($result) use ($command) {
+                // The SDK turns SaveAs into the HTTP sink before signing.
+                $http = $command['@http'] ?? [];
+                $path = is_array($http) ? ($http['sink'] ?? null) : null;
+                if ($command->getName() === 'GetObject' && is_string($path)) {
+                    file_put_contents($path, 'not the old object');
+                }
+
+                return $result;
+            });
+        };
+    }, 'legacy-test-other-bytes');
+
+    [$code, $out] = filesCopy($manifest);
+
+    expect($code)->toBe(1)
+        ->and($out)->toMatch('/total\s*\|\s*0\s*\|\s*0\s*\|\s*0\s*\|\s*0\s*\|\s*5/')
+        ->and(substr_count($out, "the copy's SHA-256 differs from the old object's"))->toBe(5)
+        ->and(importedStatuses())->each->toBe('pending');
+    inCompany(importedCompany(), function () {
+        // The copies are removed again; nothing is processed and no cover is set.
+        foreach ([101, 102, 103, 105] as $old) {
+            $file = CompanyFile::query()->findOrFail(legacyNew('project_files', $old));
+            expect(app(ObjectStore::class)->head($file->incomingKey()))->toBeNull()
+                ->and(app(ObjectStore::class)->head($file->originalKey()))->toBeNull();
+        }
+        expect(app(ObjectStore::class)->head(CompanyFile::query()->findOrFail(legacyNew('project_files', 106))->originalKey()))->toBeNull()
+            ->and(Project::query()->findOrFail(legacyNew('projects', 10))->cover_file_id)->toBeNull();
+    });
+});
 
 test('A1: the dry run checks every file and copies or writes nothing', function () {
     $manifest = importForCopy();

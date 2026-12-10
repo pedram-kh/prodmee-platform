@@ -12,6 +12,16 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Commit: `6043517` on `chunk/carbon-3-15-2` from `c6b9643` · CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/48468972032
 - Deploy obligation: rides the next staging deploy
 
+### LEGACY-02 rulings — B5 WAF, the checksum test, B4 by hand — In review
+- Why: Pedram's LEGACY-02 rulings (2026-12-10): Postmark A, TD-100 A, B4, B5, ruling 5, landing, staging once.
+- What: a basic WAF on production's CloudFront (`waf.tf`); `LegacyFilesCopyTest` for the SHA-256 mismatch
+  (BR10); B4: a deploy workflow was built, then removed on Pedram's ruling (GitHub cannot require a
+  reviewer on this private repository; production deploys stay by hand, runbook 2.4); runbook v2.
+- Touched: infra (production only), a test, docs · Migrations: none · Flags: none · PROD-DATA RISK: none
+- Deploy obligation: none. No staging deploy (Pedram, 2026-12-10): staging stays on `5081397`, behind `main` on
+  purpose (deploy-log)
+- Review: docs/reviews/LEGACY-02-review.md
+
 ### LEGACY-02 — Run 2: the file copy, the walk fixes, production Terraform and the cutover runbook — In review
 - Why: Pedram's LEGACY-02 run 2 brief and rulings R1–R7 (2026-12-10); the addition on Postmark.
 - What: `legacy:files-copy` (A1); the export through a private handover bucket (A2); the import refuses a used

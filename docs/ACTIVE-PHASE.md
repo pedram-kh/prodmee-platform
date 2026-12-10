@@ -2,13 +2,17 @@
 
 **None active.** Phase 4 **closed on 2026-12-08** (Pedram's short look at Z1, Z2, Z4 done, fine;
 `docs/reviews/P4-walk-fixes-review.md`). Phase 5 (Social) is **not started** until Pedram says.
-`main` = `5081397` (docs since; the code deployed to staging is `5081397`, run 48106207733, revision 17). Changes meanwhile are CH-nnn.
+Changes meanwhile are CH-nnn. **Staging is behind `main` on purpose** (Pedram, 2026-12-10: "no staging
+deploy"): staging runs `5081397` (run 48106207733, revision 17); `main` holds LEGACY-01, Carbon 3.15.2 and
+LEGACY-02 (deploy-log, "staging — 2026-12-10 — NOT DEPLOYED").
 
 Latest: **LEGACY-02** (run 2, 2026-12-10, rulings R1–R7): `legacy:files-copy`, the handover bucket, the clean
 start, R3, R5 (37 coproduction, 80 proprietary on the fresh local rehearsal), honest large PDFs,
 `infra/terraform/production` (validated, never applied) and `docs/runbooks/deploy-cutover.md` for the colleague.
-Branch `chunk/legacy-02` on the Carbon fix `6043517` (`nesbot/carbon` 3.15.2, two advisories of 2026-12-10; Pedram's go); not on `main` until Claude clears it and Pedram says go. No AWS call
-was made. Review `docs/reviews/LEGACY-02-review.md`.
+Cleared by Claude (CTO review) subject to green CI; rulings of 2026-12-10: Postmark SMTP, TD-100 by hand,
+B4 production deploys by hand (no workflow: GitHub cannot require a reviewer on this private repository), B5 a
+basic WAF in production, the SHA-256 mismatch test. Lands on `main` through `scripts/fast-forward-main.sh` once
+CI is green at its commit; **no staging deploy**. No AWS call was made. Review `docs/reviews/LEGACY-02-review.md`.
 
 Before it: **LEGACY-01** (the old platform's import, pulled forward on 2026-12-09; run 1 of 3): `legacy:import`,
 `legacy_id_map` and old showcase deep links (M5), Files takes Word, Excel and video (Q5), 500 MB documents (Q6);

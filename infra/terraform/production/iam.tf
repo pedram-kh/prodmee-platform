@@ -4,8 +4,8 @@
 #   out); SES sending when mail_provider is ses; and, while `old_bucket_access`, a SEPARATE read-only
 #   policy on the old bucket for `legacy:files-copy` (get and list only), removed after the rollback
 #   window by setting old_bucket_access = false (runbook 6).
-# No GitHub deploy or plan role: who deploys production is Pedram's ruling (B4); nothing is built for
-# it until he rules.
+# No GitHub role of any kind (ruling B4, 2026-12-10): every production deploy is done by hand by the
+# colleague (runbook 2.4), and Terraform is planned and applied by him only.
 
 data "aws_iam_policy_document" "ecs_tasks_assume" {
   statement {
