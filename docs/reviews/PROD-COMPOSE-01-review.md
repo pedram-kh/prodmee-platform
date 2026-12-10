@@ -101,4 +101,7 @@ Two commits: the build (`8361675`), whose CI run 48537951072 was red at one step
 new web image (the pinned nginx base carried Alpine packages with known fixes: 70 HIGH, 1 CRITICAL); and
 the fix: `apk upgrade` at build time with a daily refresh key (as the API image's apt upgrade, TD-009) and
 curl removed (unused). Locally after the fix: Trivy 0 HIGH/CRITICAL with a fix, the smoke test and the
-content check PASS. The fix commit's CI run, the two images and the packages' visibility: in the report.
+content check PASS. The fix's CI run 48542428320 was green; `main` moved to `89e977a`. The first publish
+run (48552141635) failed at the API image's smoke test: it needs the database, Redis and S3 stand-ins that
+CI's image job has, and the publish job had none. Third commit: the same services in the publish job.
+Its CI run, the two images and the packages' visibility: in the report.
