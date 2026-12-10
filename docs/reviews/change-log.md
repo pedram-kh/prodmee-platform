@@ -4,7 +4,7 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
-### LEGACY-01 — The old platform's import, rehearsed locally (run 1 of 3) — Proposed
+### LEGACY-01 — The old platform's import, rehearsed locally (run 1 of 3) — Landed
 - Why: Pedram's LEGACY-01 brief and rulings Q1–Q15 (2026-12-09); Q6 "stream the checks, this run".
 - What: `legacy:import` (refusals, value maps, the rulings, dry run, re-run, resume, report, files manifest);
   `legacy_id_map` and old showcase deep links (M5, Q13); Files takes Word, Excel, MP4 and MOV (Q5); 500 MB
@@ -18,8 +18,8 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
   none for existing rows (a new table only)
 - Deploy obligation: none to staging from this chunk alone (the migration rides the next deploy; no real data on
   staging, Q12); production is run 2
-- Landed: not yet (board and CI in the review)
-- Commits: see the review · break-reverts BR1–BR7 · TD-115, TD-116, TD-117, TD-118
+- Landed: 2026-12-10 (Pedram walked the rehearsal: passed); `main` through the guard
+- Commits: `c6b9643` · CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/48381519828 (green at `c6b9643`) · break-reverts BR1–BR7 · TD-115, TD-116, TD-117, TD-118
 - Review: docs/reviews/LEGACY-01-review.md
 
 ### CH-012 — A flag that hides the content marketplace — Landed
