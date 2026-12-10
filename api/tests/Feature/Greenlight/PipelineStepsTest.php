@@ -49,8 +49,9 @@ test('the intake form keeps its answers, clears blank ones, and refuses keys it 
     gl('PATCH', $project, '/intake', $member, $company, ['fields' => ['shoe_size' => '9']])->assertStatus(422);
     gl('PATCH', $project, '/intake', $member, $company, ['documentsProvided' => ['not_a_doc']])->assertStatus(422);
     gl('PATCH', $project, '/intake', $member, $company, ['fields' => ['director' => str_repeat('x', 501)]])->assertStatus(422);
+    // The two rows are written in the same instant, so no column orders them: compare them as a set (R4).
     expect(inCompany($company, fn () => CompanyActivity::query()->where('event', 'greenlight.intake_changed')->pluck('properties')->all()))
-        ->toEqual([['fields' => ['director', 'cast']], ['fields' => ['director']]]);
+        ->toEqualCanonicalizing([['fields' => ['director', 'cast']], ['fields' => ['director']]]);
 });
 
 test('approvers: an active owner, admin or member; the person is told; only while their stage is undecided', function () {
