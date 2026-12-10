@@ -363,7 +363,7 @@ jobs:
       - name: Validate
         run: |
           set -euo pipefail
-          for dir in bootstrap staging; do
+          for dir in bootstrap staging production; do
             (cd "infra/terraform/$dir" && terraform init -backend=false -input=false > /dev/null && terraform validate)
           done
 

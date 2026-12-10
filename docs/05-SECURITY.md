@@ -526,3 +526,29 @@ No external penetration test yet; no SOC 2; restore rehearsed on staging only un
   link, so old ids cannot be probed.
 - **Imported files** stay `pending` (listed nowhere, never openable) until run 2 copies each object
   and the platform's own checks make it `ready` or `rejected`.
+
+## LEGACY-02 notes (2026-12-10): the file copy and production
+
+- **The old bucket is read only.** `legacy:files-copy` sends it HEAD and GET only (and is the source of
+  a server-side copy called on the platform's own bucket); a test records every call made to it and
+  fails on any write, delete or tag. In production the read access is a separate IAM policy (list and
+  get, plus decrypt if its key is given), removed after the rollback window (`old_bucket_access`).
+- **Old keys are not trusted (TD-030).** A key outside `projects/<old id>/<slot>/` of the project the
+  file now belongs to, or a target other than the key the server built, fails and is never read.
+  Every copied object is compared by SHA-256 and then goes through the platform's own content checks
+  (type, size, processing), as an upload does.
+- **The export's way in (A2).** A private handover bucket: public access blocked, HTTPS only,
+  encrypted uploads only, 7-day expiry, the task may read `exports/` and write `manifests/` only. The
+  import refuses a secret table before downloading anything, downloads into a 0700 temporary folder
+  and removes it when it ends.
+- **A used database is refused (A3).** The import will not write into a database where anyone has
+  signed in, where activity is recorded, where a project exists it did not write, or which holds
+  another export. The clean start is possible before go-live only (Terraform preconditions, deletion
+  protection, the empty snapshot deleted at C6).
+- **Production (B3).** `APP_ENV=production`, so the fixed sign-in code is refused at start
+  (`FixedCodeTest` (a)). The app signs in to the database as `prodmee_app` (DML only; `db:app-user`,
+  TD-100); only migrations use the master user, whose RDS-managed password is read at task start.
+  Mail by Postmark (SMTP, its server token as user and password, in the app secret) or SES (the task
+  role). Secrets are typed into Secrets Manager by a person; no `AUTH_FIXED_CODE`. Backups 14 days,
+  deletion protection, an alarm email, a health check every 30 s. `content.enabled` and `signup.open`
+  off, `mail.outbound` on; noindex kept.

@@ -6,6 +6,7 @@ use App\Domain\Platform\Enums\FileStatus;
 use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Models\UserFile;
 use App\Domain\Platform\Services\FileCollections;
+use App\Domain\Platform\Services\LegacyIds;
 use App\Domain\Platform\Storage\ObjectStore;
 use App\Domain\Tenancy\Services\Companies;
 use App\Support\Tenancy\CurrentCompany;
@@ -18,7 +19,9 @@ use Throwable;
  * never confirmed and rejected uploads after 24 hours, soft-deleted files (replaced or removed
  * photos and logos) after 30 days. Rows are kept and marked purged_at. A file still referenced (a
  * profile's photo, a company's logo) is never touched. Company files are handled inside each
- * company in turn (setter S3); no cross-tenant read.
+ * company in turn (setter S3); no cross-tenant read. LEGACY-02 R3: a pending file the old
+ * platform's import wrote (a `legacy_id_map` row) is never removed, whatever its age: its object
+ * comes with `legacy:files-copy`. It is counted with the referenced ones.
  */
 final class PruneFilesCommand extends Command
 {
@@ -31,8 +34,11 @@ final class PruneFilesCommand extends Command
 
     private int $left = 0;
 
-    public function handle(ObjectStore $store, FileCollections $collections, Companies $companies, CurrentCompany $current): int
+    private LegacyIds $legacy;
+
+    public function handle(ObjectStore $store, FileCollections $collections, Companies $companies, CurrentCompany $current, LegacyIds $legacy): int
     {
+        $this->legacy = $legacy;
         $dry = (bool) $this->option('dry-run');
         // A command object can be reused within one process (tests, a scheduler): start clean.
         $this->counts = [];
@@ -124,6 +130,11 @@ final class PruneFilesCommand extends Command
             /** @var list<string> $ids */
             $ids = array_values($files->pluck('id')->all());
             $referenced = $collections->referenced((string) $collection, $ids);
+            if ($table === 'company_files') {
+                /** @var list<string> $pending */
+                $pending = array_values($files->filter(fn ($f) => $f->status === FileStatus::Pending)->pluck('id')->all());
+                $referenced = [...$referenced, ...$this->legacy->imported('company_files', $pending)];
+            }
             foreach ($files as $file) {
                 if (in_array($file->id, $referenced, true)) {
                     $this->add($table, 'referenced', 1);

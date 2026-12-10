@@ -17,6 +17,7 @@ require_once __DIR__.'/Sales.php';
 require_once __DIR__.'/Depth.php';
 require_once __DIR__.'/Greenlight.php';
 require_once __DIR__.'/Content.php';
+require_once __DIR__.'/Legacy.php';
 
 pest()->extend(TestCase::class)->in('Feature');
 pest()->use(RefreshDatabase::class)->in('Feature/Identity', 'Feature/Platform', 'Feature/Tenancy', 'Feature/Sicala', 'Feature/Admin', 'Feature/Slate', 'Feature/Coproduction', 'Feature/Documents', 'Feature/Sales', 'Feature/Depth', 'Feature/Greenlight', 'Feature/Groups', 'Feature/Tasks', 'Feature/Calendar', 'Feature/Content');

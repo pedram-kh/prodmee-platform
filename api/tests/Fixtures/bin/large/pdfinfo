@@ -1,0 +1,3 @@
+#!/bin/sh
+# LEGACY-02 A5 test stand-in: a very large PDF: pdfinfo answers, the reading tools never do.
+printf "Pages:          300\nEncrypted:      no\n"

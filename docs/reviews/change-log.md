@@ -4,6 +4,31 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 
 ---
 
+### Carbon 3.15.2 — two advisories of 2026-12-10 — In review
+- Why: `composer audit` red in CI (runs 48460702437, 48464483265): GHSA-2v85-79j8-g549 and the
+  `CarbonInterval::fromString` advisory, `nesbot/carbon` ≤ 3.15.1. Pedram: "Yes, update Carbon".
+- What: `api/composer.lock` only, 3.15.1 → 3.15.2. Locally: audit clean, `composer test` 1725 passed, analyse clean.
+- Touched: the lock file · Migrations: none · Flags: none · PROD-DATA RISK: none
+- Commit: `6043517` on `chunk/carbon-3-15-2` from `c6b9643` · CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/48468972032
+- Deploy obligation: rides the next staging deploy
+
+### LEGACY-02 — Run 2: the file copy, the walk fixes, production Terraform and the cutover runbook — In review
+- Why: Pedram's LEGACY-02 run 2 brief and rulings R1–R7 (2026-12-10); the addition on Postmark.
+- What: `legacy:files-copy` (A1); the export through a private handover bucket (A2); the import refuses a used
+  database, and the clean start before go-live only (A3); R3 (`files:prune` keeps pending imported files), R4
+  (the Greenlight test, own commit `a8461b5`), R5 (production type from origin: 37 / 80); A5 honest large PDFs;
+  `db:app-user` (TD-100) and `db:counts`; R1 help text; `infra/terraform/production` (validated, never
+  applied); `docs/runbooks/deploy-cutover.md` for the colleague.
+- Touched: console commands and `App\Console\Legacy`, Platform (prune, PDF reading, document pages, object
+  store, upload checks), config (database), web (two help strings, both languages), CI (validate production),
+  `.gitignore`, infra (a new production folder; staging untouched) · Migrations: none · Flags: none
+- PROD-DATA RISK: HIGH for handling (counts and codes only leave the machine); none for existing rows
+- Deploy obligation: none to staging (no migration; staging deploy of `main` proposed, waiting for "go");
+  production is the colleague's, from the runbook
+- Commits: on `6043517` (Carbon 3.15.2, its own branch); `a8461b5` (R4) and the run 2 commit · CI: pending · break-reverts BR1–BR9 · closes TD-115, TD-116,
+  TD-117, TD-118; TD-084–086, TD-100–102 built for production
+- Review: docs/reviews/LEGACY-02-review.md
+
 ### LEGACY-01 — The old platform's import, rehearsed locally (run 1 of 3) — Landed
 - Why: Pedram's LEGACY-01 brief and rulings Q1–Q15 (2026-12-09); Q6 "stream the checks, this run".
 - What: `legacy:import` (refusals, value maps, the rulings, dry run, re-run, resume, report, files manifest);

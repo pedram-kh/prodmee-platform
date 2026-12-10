@@ -52,6 +52,9 @@ test-results/
 *.tfstate
 *.tfstate.*
 *.tfplan
+# Production values and state location are the operator's own (runbook deploy-cutover.md 2.1, 2.2)
+*.tfvars
+infra/terraform/production/backend.hcl
 crash.log
 crash.*.log
 override.tf

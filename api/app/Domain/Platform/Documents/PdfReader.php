@@ -51,7 +51,9 @@ final class PdfReader
 
             $maxBytes = config('prodmee.files.pdf.text_max_bytes');
             $text = $this->poppler->run('pdftotext', ['-layout', '-enc', 'UTF-8', '-q', 'document.pdf', '-'], $dir, is_int($maxBytes) ? $maxBytes : 2_000_000);
-            if ($text->cut) {
+            // LEGACY-02 A5 (TD-118): a PDF too large to read within the limit is "too long to read as
+            // text", as one whose text is over the cap; it stays ready and opens.
+            if ($text->cut || $text->timedOut) {
                 return ['meta' => $meta + ['text' => 'too_long'], 'text' => null];
             }
             if (! $text->ok()) {

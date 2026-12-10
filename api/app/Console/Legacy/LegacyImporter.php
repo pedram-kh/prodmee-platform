@@ -6,6 +6,7 @@ use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Enums\FileStatus;
 use App\Domain\Platform\Models\CompanyFile;
+use App\Domain\Platform\Services\ActivityLog;
 use App\Domain\Platform\Services\Files;
 use App\Domain\Platform\Services\LegacyIds;
 use App\Domain\Sicala\Models\CompanyUsageEvent;
@@ -159,10 +160,36 @@ final class LegacyImporter
             return null;
         }
         if (count($ids) === 1 && is_string($ids[0]) && $this->current->runAs($ids[0], fn (): bool => $this->ids->isImportCompany())) {
+            $this->current->runAs($ids[0], fn () => $this->refuseChanged());
+
             return $ids[0];
         }
 
         throw new LegacyRefused('The database already holds a company this import did not create. It runs only on an empty database (or to resume its own import).');
+    }
+
+    /**
+     * LEGACY-02 A3: a re-run resumes only the same export on a database nobody has used since. A
+     * fresh export (another date suffix) or any sign of use refuses: the cutover starts from the empty
+     * snapshot instead (runbook deploy-cutover.md, "Clean start"). Signs of use: company activity
+     * (the import writes none), a project the import did not write, or a sign-in by a member
+     * (a token). Counts only in the message.
+     *
+     * @throws LegacyRefused
+     */
+    private function refuseChanged(): void
+    {
+        $made = $this->ids->companyExport();
+        if ($made !== $this->export->suffix) {
+            throw new LegacyRefused('This database holds the import of export '.($made ?? '?').', not '.$this->export->suffix.'. A fresh export needs a clean start (the empty snapshot; runbook deploy-cutover.md), never an import on top.');
+        }
+        $activity = count(app(ActivityLog::class)->company(null, null, null, 1)['entries']) > 0 ? 'yes' : 'none';
+        $projects = Project::query()->withTrashed()->count() - count($this->ids->all('projects'));
+        $members = Membership::query()->pluck('user_id')->all();
+        $tokens = DB::table('personal_access_tokens')->where('tokenable_type', (new User)->getMorphClass())->whereIn('tokenable_id', $members)->count();
+        if ($activity === 'yes' || $projects !== 0 || $tokens > 0) {
+            throw new LegacyRefused("This database has been used since the import (activity {$activity}, projects not imported {$projects}, member sign-ins {$tokens}). It is never imported into again: a clean start first (runbook deploy-cutover.md).");
+        }
     }
 
     /**
@@ -325,6 +352,8 @@ final class LegacyImporter
             $project = new Project([
                 'title' => self::text($row, 'title', 200, true),
                 'origin' => self::origin($row),
+                // Ruling R5 (LEGACY-02): the old screen showed "CO-PRODUCTION" for an external origin.
+                'production_type' => self::origin($row) === 'external' ? 'coproduction' : 'proprietary',
                 'budget_tier' => $this->tier($row),
                 'language' => self::text($row, 'language', 120),
                 'episodes' => self::text($row, 'episodes', 120),
@@ -366,8 +395,17 @@ final class LegacyImporter
 
             return 'imported';
         });
-        $links = ProjectShareLink::query()->whereIn('project_id', array_values($this->map('projects')))->count();
+        $ids = array_values($this->map('projects'));
+        $links = ProjectShareLink::query()->whereIn('project_id', $ids)->count();
+        $parts = [];
+        // Through the scoped builder (no toBase: tenancy.md "Write paths"); raw attributes, not the casts.
+        foreach (Project::query()->whereIn('id', $ids)->selectRaw('origin, production_type, count(*) as n')->groupBy('origin', 'production_type')->orderBy('origin')->orderBy('production_type')->get() as $r) {
+            $a = $r->getAttributes();
+            $parts[] = self::str($a['production_type'] ?? null).' '.self::str($a['n'] ?? null).' (origin '.self::str($a['origin'] ?? null).')';
+        }
+        $types = implode(', ', $parts);
         $this->report->note('projects', $links.' share links (tokens kept)');
+        $this->report->add('Production type from origin (ruling R5)', $types === '' ? 'no projects' : $types);
     }
 
     /** @param  array<string, mixed>  $row */

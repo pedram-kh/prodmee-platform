@@ -47,6 +47,11 @@ final class DocumentPages
             return ['status' => 'unavailable', 'pages' => []];
         }
         $count = $meta['thumbs'] ?? null;
+        // LEGACY-02 A5 (TD-118): no page could be drawn (a PDF too large for the limits): say so,
+        // never an empty list. The file itself opens and downloads.
+        if ($count === 0) {
+            return ['status' => 'unavailable', 'pages' => []];
+        }
         if (is_int($count)) {
             $now = now()->getTimestamp();
             $ttl = 900;

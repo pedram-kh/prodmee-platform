@@ -85,6 +85,9 @@ return [
         ],
 
         'pgsql' => [
+            // TD-100 (LEGACY-02): the application user's password, read only by `db:app-user` in the
+            // migrate task (which signs in as the master user). A secret entered by a person.
+            'app_user_password' => env('DB_APP_PASSWORD'),
             'driver' => 'pgsql',
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),

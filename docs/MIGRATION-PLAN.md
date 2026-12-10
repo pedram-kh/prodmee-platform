@@ -1,6 +1,6 @@
 # Migration plan — old platform to new
 
-Status: v2.0 · 2026-12-09 (LEGACY-01: pulled forward; JSON export; the rulings Q1–Q15 of 2026-12-09; `legacy:import` built and rehearsed locally) · Draft v1.4 · 2026-11-16 (P2-03: project documents, the binary Office decision) · v1.3 2026-11-16 (P2-02 half 2: co-productions, nothing to import) · v1.2 2026-11-15 (P2-02 half 1: project access) · v1.1 2026-11-15 (P2-01: formats, genres, checklist, comments) · Owner: Claude (CTO) · Decision-maker: Pedram
+Status: v2.1 · 2026-12-10 (LEGACY-02 run 2: `legacy:files-copy`, the handover bucket, the clean start, R3 and R5, production Terraform and the cutover runbook `docs/runbooks/deploy-cutover.md`) · v2.0 · 2026-12-09 (LEGACY-01: pulled forward; JSON export; the rulings Q1–Q15 of 2026-12-09; `legacy:import` built and rehearsed locally) · Draft v1.4 · 2026-11-16 (P2-03: project documents, the binary Office decision) · v1.3 2026-11-16 (P2-02 half 2: co-productions, nothing to import) · v1.2 2026-11-15 (P2-02 half 1: project access) · v1.1 2026-11-15 (P2-01: formats, genres, checklist, comments) · Owner: Claude (CTO) · Decision-maker: Pedram
 
 How the data on the current production platform (`content.prodmee`: `prodmee-slate-api` and
 `prodmee-slate-web`) moves to the new platform. **Pulled forward on 2026-12-09** (no longer at the end
@@ -148,14 +148,27 @@ old S3 bucket ──(legacy:files-copy, run 2: server-side copy, SHA-256)──>
   file is **listed nowhere and cannot be opened**: documents list and open only `ready` or
   `processing` files, and a pending cover is not set on the project (its project is in the file's
   context, as for a cover upload, and `ProjectCover::ready` sets it when the copied file is
-  processed). So until run 2 the project shows no cover and its document lists are empty — never a
-  broken link or picture. `files:prune` keeps a pending document (referenced) but would remove a
-  pending cover after `pending_hours` (24): run 2 copies right after the import.
-- **The manifest** (`--manifest=<path>`, outside every repository, mode 0600): every imported file
-  with its `file_id`, collection, declared type, old size, old key and target key
-  (`incoming/<key>`). Run 2's `legacy:files-copy` reads it: TD-030 check and HEAD of the old object,
-  server-side copy to the target key, SHA-256 compared, then the platform's own processing
-  (`ProcessCompanyFile`), which checks the content and makes it `ready` or `rejected`.
+  processed). So until the copy the project shows no cover and its document lists are empty — never
+  a broken link or picture. **`files:prune` leaves every pending imported file alone** (one with a
+  `legacy_id_map` row), whatever its age (ruling R3, LEGACY-02), and the copy runs right after the
+  import at cutover.
+- **The manifest** (`--manifest=<path>`, outside every repository, mode 0600; or
+  `s3://<handover bucket>/manifests/<suffix>.json` in production): every imported file with its
+  `file_id`, collection, declared type, old size, old key and target key (`incoming/<key>`).
+- **`legacy:files-copy` (LEGACY-02 A1).** `--manifest`, `--old-bucket`, `--old-region`, `--dry-run`,
+  `--limit`. Refused outside `local` and `production`, when the old bucket is the platform's own, and
+  for a manifest whose company is missing or is not the import of that export. Inside the import
+  company (S3, tenancy X8b), per file: `ready` → skipped; `rejected` → skipped and listed; the old key
+  must match the TD-030 rule (`projects/<old id>/<slot>/…` of the project the file now belongs to,
+  the slot of its collection) and the target must be the key the server built, else **failed**; no
+  old object → **missing** (stays pending; a later run copies it); over the collection's size limit →
+  **rejected**. Otherwise a server-side copy into the platform's bucket (a video to its original
+  key, checked as a video and made ready; a document or cover to its incoming key), the SHA-256 of both
+  objects compared, then the platform's own content check and processing (`ProcessUpload`), which
+  makes it `ready` or `rejected` with its reason; a cover is set when ready. The old bucket is only
+  read (HEAD and GET; a test records every call). Report per collection: copied / skipped / missing /
+  rejected / failed, then the lists by code. **Any failure exits 1.** Re-running skips what is done.
+  No mail, job or notification.
 - **Share links and showcases.** Old share tokens and showcase tokens are kept (hash and encrypted
   copy; all pass `ShareTokens::valid`). A project share link has `share_documents` false (the old
   one never showed documents); a showcase's `share_docs` becomes `share_documents`.
@@ -199,8 +212,30 @@ Mailpit only). Dry run, then the import, then the import again (everything skipp
 it on the usual ports; there are no file objects locally, so covers and documents do not show.
 
 **Production, before C6 (runs 2 and 3).** The new production environment is empty and serves nobody
-until the domain switch: import, copy the files, reconcile, walk. If anything fails, reset the
-database, empty the bucket and repeat.
+until the domain switch: import, copy the files, reconcile, walk (runbook `deploy-cutover.md` §4). If
+anything fails, or before the cutover's fresh export, the **clean start** (LEGACY-02 A3) returns to
+the empty snapshot of C3 and an empty files bucket (runbook §5.2).
+
+**How the export reaches production (LEGACY-02 A2).** Not through the repository or the image: the
+operator uploads the export, encrypted, to a private **handover bucket**
+(`s3://…-handover-…/exports/<suffix>/`; HTTPS only, encrypted uploads only, everything expires after 7
+days, emptied by the runbook after the walk). `legacy:import --source=s3://…` lists it, refuses it if
+any file is a secret table or unknown (before downloading anything), downloads only the 13 imported
+tables into a private temporary folder (0700, files 0600) and removes that folder when it ends,
+whatever happens. The manifest goes back to `manifests/`. The task reads only `exports/` and writes
+only `manifests/`.
+
+**The clean start (LEGACY-02 A3).** In code: the import **refuses a database that has been used** —
+an export with another suffix than the one imported, any recorded activity, a project the import did
+not write, or any member who has signed in. Outside the code (Terraform and the runbook): before
+go-live the database can be rebuilt from C3's empty snapshot (`db_clean_start_snapshot` and a new
+`db_generation`, with deletion protection off for that one apply). Once live (`platform_live = true`)
+the plan refuses it and refuses turning deletion protection off, and the empty snapshot is deleted at
+C6.
+
+**Production type (ruling R5, LEGACY-02).** Every imported project's `production_type` comes from its
+origin: `external` → `coproduction`, `internal` → `proprietary`; origin stays as imported. The report
+counts both (the 2026-12-08 export: 37 and 80).
 
 ## 6. Cutover
 
@@ -216,7 +251,9 @@ database, empty the bucket and repeat.
 | C7 | Smoke test: sign in, open projects, files, a share link, a showcase, Sícala | Results |
 | C8 | Email users: new sign-in, what is new | Sent |
 
-The deploy runbook for the cutover is written in phase 8 as `docs/runbooks/deploy-cutover.md`.
+The runbook for production and the cutover is `docs/runbooks/deploy-cutover.md` (LEGACY-02, for the
+colleague who operates production, ruling R7). Before C4 the clean start (runbook §5.2) returns the
+database to C3; C6 sets `domain_live` and `platform_live` and deletes the empty snapshot.
 
 ## 7. Rollback
 
@@ -229,6 +266,8 @@ The deploy runbook for the cutover is written in phase 8 as `docs/runbooks/deplo
   domain at C6):** point DNS back to the old platform and
   lift read-only mode. Anything created on the new platform during that time would need re-entry, so
   the window decision is made at C7 at the latest.
+- After the window, the new platform's read access to the old bucket is removed
+  (`old_bucket_access = false`, runbook §6.3).
 - After the window, the old platform stays read-only for a further 30 days, then its data is archived
   (final snapshot kept) and the infrastructure retired.
 

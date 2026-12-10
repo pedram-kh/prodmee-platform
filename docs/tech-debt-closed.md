@@ -2,6 +2,75 @@
 
 Closed entries keep their full text with a dated closing note. Newest first.
 
+### TD-118 — Poppler on a very large PDF
+- Where: `api/app/Domain/Platform/Documents/PdfReader.php` (the 60-second limit and 512 MB memory of
+  each poppler call), used for a PDF's text and page pictures (P2-06).
+- What we accepted: LEGACY-01 raised the document limit to 500 MB and moved every check to a file on
+  disk, read in chunks. The upload, its checks, the download and the open link work at that size.
+  Poppler's own limits are unchanged: on a PDF of hundreds of MB, `pdftotext` or `pdftoppm` may stop.
+  The file is still `ready` and opens; Sícala cannot read it and its page pictures are missing.
+- Risk: low. Nothing is lost or exposed; the reading features are missing for that one file.
+- Mitigation today: the old platform has three such PDFs (318, 103 and 103 MB); run 2 copies them and
+  the review records what poppler did with each.
+- Triggered by: run 2's copy, or a report.
+- Resolution: raise the limits for large files, or read the text page by page.
+- **Closed 2026-12-10 (LEGACY-02 A5): accepted, and made honest.** The three PDFs are copied whole
+  (the checks and the SHA-256 read the file from disk in chunks; `pdfinfo` answers fast). When
+  `pdftotext` stops at its 60 s or its 2 MB of text, the reading is recorded as `too_long` ("Too long to
+  read as text") instead of an empty text; when no page picture can be drawn, the page picker answers
+  `unavailable` ("This PDF cannot be shown as pages") instead of a list with no pages. The file stays
+  `ready`, opens and downloads. Test: `PdfReadingTest` "A5 (LEGACY-02, TD-118): a PDF too large to read
+  in time is ready and opens…" (a fake poppler in `tests/Fixtures/bin/large`). The real three files are
+  seen first in the production rehearsal (runbook 4.3); if poppler reads them, they simply read.
+
+### TD-117 — A pending imported cover and `files:prune`
+- Where: `api/app/Domain/Platform/Console/PruneFilesCommand.php` (pending files older than
+  `pending_hours`, 24, are removed unless referenced) and the import's covers
+  (`api/app/Console/Legacy/LegacyImporter.php`).
+- What we accepted: an imported cover is a pending file not yet set on its project (it is set when
+  run 2's copy is processed), so nothing references it. Imported documents are referenced by their
+  `project_documents` rows and stay.
+- Risk: low. If the copy waited more than a day, the nightly prune would mark those cover rows
+  purged; the copy would then have no row to fill.
+- Mitigation today: in production the copy follows the import in the same session (runbook).
+- Triggered by: run 2.
+- Resolution: `legacy:files-copy` re-creates a purged cover row from the manifest, or the import's
+  covers are kept by `ProjectCover::inUse` while their context names a live project.
+- **Closed 2026-12-10 (LEGACY-02, ruling R3).** Import and copy run together at cutover, and
+  `files:prune` now leaves a pending file alone when it has a `legacy_id_map` row, whatever its age
+  (it is counted as referenced). Test: `PruneFilesTest` "R3 (LEGACY-02): a pending file the import wrote is
+  never removed, whatever its age; every way but one is".
+
+### TD-116 — Imported files are metadata only until run 2
+- Where: `legacy:import` writes `company_files` rows with status `pending` and a manifest;
+  `legacy:files-copy` (not built) copies the objects.
+- What we accepted: after the local rehearsal no file opens and no cover shows. A pending file is
+  listed nowhere and cannot be opened, so nothing looks broken.
+- Risk: none locally; at cutover the copy must run before C6.
+- Triggered by: run 2.
+- Resolution: build `legacy:files-copy` (TD-030 check, HEAD, server-side copy, SHA-256, then the
+  platform's own processing) and run it in production before C6.
+- **Closed 2026-12-10 (LEGACY-02 A1): built.** `legacy:files-copy` reads the manifest, checks every
+  old key (TD-030 prefix rule, the project it belongs to, existence), copies server-side, compares the
+  SHA-256, then runs the platform's own processing; covers are set when ready; re-runnable, with a dry
+  run; reports per collection; exits non-zero on any failure; reads the old bucket only
+  (`LegacyFilesCopyTest`, 11 tests). It runs in production at C4 (runbook 4.3), before C6.
+
+### TD-115 — A video in Files reaches a client
+- Where: `api/app/Domain/Slate/Http/Controllers/ProjectMediaController.php` (`playback`: a video in
+  `general` needs only that the person sees the document) and `ProjectAccess::documentCollections`.
+- What we accepted: ruling Q5 lets Files take MP4 and MOV. Files is the collection a client sees on a
+  share page or showcase that shares documents, and that externals see. A video there is offered to
+  them as a download link like any document (60 seconds), and plays in the app for whoever sees Files.
+- Risk: low to medium: a company may not expect a client to receive a video it dropped in Files.
+- Mitigation today: share pages show documents only when the link or showcase shares them; the old
+  platform's two videos were already in its "file" slot, which its showcases showed.
+- Triggered by: Pedram's ruling.
+- Resolution: keep it (state it in the help), or hide videos from the public pages.
+- **Closed 2026-12-10 (ruling R1): accepted, kept.** A video in Files stays visible wherever Files is
+  visible. The help says so: the Files empty state (`documents.empty.general`) and the share dialog's
+  documents hint (`share.documentsHint`), in English and Spanish.
+
 ### TD-089 — A broken-pipe race in the image smoke test
 - Where: `scripts/smoke-image.sh` (L144, and the same pattern at L150, L151, L184, L244), `scripts/smoke-web.sh` (L86)
 - What we accepted: 2026-11-30, CH-007 deploy fix. `echo "$x" | head -1` (or `| grep -q`) under

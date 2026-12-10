@@ -81,6 +81,24 @@ email, a title or a file name.
 - Failures and decisions: none failed. Decisions in `docs/reviews/LEGACY-01-review.md` (Q9 as built, covers).
 - Outcome: continue (run 2: production, with the file copy)
 
+### import — 2026-12-10 — local rehearsal again (LEGACY-02, run 2: a fresh run for R5)
+- Commit: the LEGACY-02 run 2 code on `chunk/legacy-02` (as committed) · Ran by: Claude Code · Target:
+  `prodmee_rehearsal` reset with `migrate:fresh` (that database only; environment from the rehearsal env file,
+  never `api/.env`), so ruling R5 reaches every project
+- Source export: `202612081957` · the same 13 file hashes as run 1 (users `41465ca12afd`, projects
+  `668afaa66f09`, project_files `7731ddec9505`, …)
+- Mail: Mailpit 337 messages before and 337 after (none from the rehearsal)
+- Mode: dry run (exit 0), real (exit 0), real again (exit 0, everything skipped)
+- Counts: every entity as run 1 (users 21, invitations left out 20, buyers 8, projects 117, project_members
+  449, checklist 347, comments 14, links 0, pitches 55, showcases 6, showcase_projects 33, usage_events 268,
+  files 213 pending and 4 left out); Failed 0
+- Production type (R5): **coproduction 37** (origin external), **proprietary 80** (origin internal); read
+  back from the database
+- Row counts of all 85 tables (`db:counts`) identical after the import and after the re-run
+- Files: planned 213 / copied 0 (the old objects are in the colleague's account; a dry run against a missing
+  bucket refuses, exit 1)
+- Outcome: continue (the production rehearsal, runbook `deploy-cutover.md` §4)
+
 ### staging — 2026-12-08 — DEPLOYED (CH-012: the content flag; off)
 1. Status: DEPLOYED
 2. Range: `dc991c5` (running) → `5081397` (`main`); CI https://github.com/pedram-kh/prodmee-platform/actions/runs/48099573643

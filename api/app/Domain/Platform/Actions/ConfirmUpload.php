@@ -88,7 +88,8 @@ final class ConfirmUpload
         return $file->refresh();
     }
 
-    private function matchesDeclaredType(UserFile|CompanyFile $file): bool
+    /** The object's first bytes are its declared format (also used by `legacy:files-copy`, LEGACY-02). */
+    public function matchesDeclaredType(UserFile|CompanyFile $file): bool
     {
         if ($file->declared_type === 'text/csv') {
             $head = $this->store->firstBytes($file->incomingKey(), self::TEXT_PREFIX_BYTES);
@@ -112,7 +113,8 @@ final class ConfirmUpload
         return substr($head, $offset, strlen($magic)) === $magic;
     }
 
-    private function reject(UserFile|CompanyFile $file, RejectionReason $reason): void
+    /** Mark the upload rejected and remove its incoming object (also used by `legacy:files-copy`). */
+    public function reject(UserFile|CompanyFile $file, RejectionReason $reason): void
     {
         $file->forceFill(['status' => FileStatus::Rejected, 'rejection_reason' => $reason])->save();
         try {

@@ -4,6 +4,7 @@ use App\Domain\Identity\Models\Profile;
 use App\Domain\Identity\Models\User;
 use App\Domain\Platform\Models\CompanyFile;
 use App\Domain\Platform\Models\UserFile;
+use App\Domain\Platform\Services\LegacyIds;
 use App\Domain\Platform\Storage\ObjectStore;
 use App\Domain\Tenancy\Models\Company;
 use Illuminate\Support\Carbon;
@@ -163,4 +164,24 @@ test('files:prune runs company files inside each company only, and keeps a compa
         ->and(inCompany($beta, fn () => CompanyFile::query()->withTrashed()->findOrFail($logo->id)->purged_at))->toBeNull()
         ->and(objectExists($logo->variantKey('lg')))->toBeTrue()
         ->and(objectExists($acmeOld->incomingKey()))->toBeFalse();
+});
+
+test('R3 (LEGACY-02): a pending file the import wrote is never removed, whatever its age; every way but one is', function () {
+    $company = makeCompany();
+    $owner = memberOf($company, 'owner');
+    $imported = storedCompanyFile($company, $owner, ['status' => 'pending'], now()->subDays(60));
+    $importedRejected = storedCompanyFile($company, $owner, ['status' => 'rejected', 'rejection_reason' => 'wrong_type'], now()->subDays(60));
+    $notImported = storedCompanyFile($company, $owner, ['status' => 'pending'], now()->subDays(60));
+    inCompany($company, function () use ($imported, $importedRejected) {
+        app(LegacyIds::class)->record('project_files', '100', 'company_files', $imported->id, '202612081957');
+        app(LegacyIds::class)->record('project_files', '101', 'company_files', $importedRejected->id, '202612081957');
+    });
+
+    prune()->expectsOutputToContain('company_files: candidates=3 referenced_skipped=1 removed=2 failed=0')->assertSuccessful();
+
+    $purged = fn (CompanyFile $f) => inCompany($company, fn () => CompanyFile::query()->withTrashed()->findOrFail($f->id)->purged_at);
+    expect($purged($imported))->toBeNull()->and(objectExists($imported->incomingKey()))->toBeTrue()
+        // A rejected imported file is pruned as any other (R3 keeps pending ones only).
+        ->and($purged($importedRejected))->not->toBeNull()
+        ->and($purged($notImported))->not->toBeNull()->and(objectExists($notImported->incomingKey()))->toBeFalse();
 });

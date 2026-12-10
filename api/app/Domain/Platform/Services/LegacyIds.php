@@ -49,4 +49,38 @@ final class LegacyIds
     {
         return LegacyId::query()->where('legacy_table', 'company')->exists();
     }
+
+    /** The export the current import company was made from (its `company` row's suffix), or null. */
+    public function companyExport(): ?string
+    {
+        $suffix = LegacyId::query()->where('legacy_table', 'company')->value('source_export');
+
+        return is_string($suffix) ? $suffix : null;
+    }
+
+    /**
+     * Of $newIds, those that an old row became in the current company (LEGACY-02 R3: `files:prune`
+     * never removes a pending imported file, whatever its age).
+     *
+     * @param  list<string>  $newIds
+     * @return list<string>
+     */
+    public function imported(string $newTable, array $newIds): array
+    {
+        if ($newIds === []) {
+            return [];
+        }
+        /** @var list<string> $ids */
+        $ids = LegacyId::query()->where('new_table', $newTable)->whereIn('new_id', $newIds)->pluck('new_id')->all();
+
+        return $ids;
+    }
+
+    /** The old row id a new row came from, in the current company, or null. */
+    public function oldId(string $newTable, string $newId): ?string
+    {
+        $id = LegacyId::query()->where('new_table', $newTable)->where('new_id', $newId)->value('legacy_id');
+
+        return is_string($id) ? $id : null;
+    }
 }

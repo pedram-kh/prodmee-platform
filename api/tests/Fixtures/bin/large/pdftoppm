@@ -1,0 +1,3 @@
+#!/bin/sh
+# LEGACY-02 A5 test stand-in: a reading that never ends (the 60-second limit stops it).
+sleep 30

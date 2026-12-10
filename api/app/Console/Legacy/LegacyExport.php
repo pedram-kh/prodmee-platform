@@ -47,36 +47,14 @@ final class LegacyExport
         }
         self::refuseInsideRepository($real, 'The export folder');
 
+        $names = array_values(array_filter(scandir($real) ?: [], fn (string $n) => str_ends_with($n, '.json')));
         $files = [];
         $suffixes = [];
-        $refused = [];
-        $unknown = [];
-        foreach (scandir($real) ?: [] as $name) {
-            if (! str_ends_with($name, '.json')) {
-                continue;
-            }
-            if (preg_match('/^(.+)_(\d{12})\.json$/', $name, $m) !== 1) {
-                $unknown[] = $name;
-
-                continue;
-            }
-            $table = trim($m[1], '_');
-            $suffixes[$m[2]] = true;
-            if (in_array($table, self::REFUSED, true)) {
-                $refused[] = $name;
-            } elseif (in_array($table, self::IMPORTED, true)) {
+        foreach (self::checkNames($names) as $name => [$table, $suffix]) {
+            $suffixes[$suffix] = true;
+            if (in_array($table, self::IMPORTED, true)) {
                 $files[$table] = $real.'/'.$name;
-            } elseif (! in_array($table, self::IGNORED, true)) {
-                $unknown[] = $name;
             }
-        }
-        if ($refused !== []) {
-            sort($refused);
-            throw new LegacyRefused('The export holds tables with secrets, which the import never reads (ruling Q1). Delete these files from the export first: '.implode(', ', $refused).'.');
-        }
-        if ($unknown !== []) {
-            sort($unknown);
-            throw new LegacyRefused('The export holds files this import does not know: '.implode(', ', $unknown).'.');
         }
         if (count($suffixes) !== 1) {
             throw new LegacyRefused('The folder must hold exactly one export (one date suffix); found '.count($suffixes).'.');
@@ -92,6 +70,48 @@ final class LegacyExport
         ksort($hashes);
 
         return new self($real, (string) array_key_first($suffixes), $files, $hashes);
+    }
+
+    /**
+     * The export's file names, checked before anything is opened or downloaded: a table with
+     * secrets (ruling Q1) or a file the import does not know refuses. Returns name => [table,
+     * suffix] for every known file (imported or ignored).
+     *
+     * @param  list<string>  $names
+     * @return array<string, array{0: string, 1: string}>
+     *
+     * @throws LegacyRefused
+     */
+    public static function checkNames(array $names): array
+    {
+        $known = [];
+        $refused = [];
+        $unknown = [];
+        foreach ($names as $name) {
+            if (preg_match('/^(.+)_(\d{12})\.json$/', $name, $m) !== 1) {
+                $unknown[] = $name;
+
+                continue;
+            }
+            $table = trim($m[1], '_');
+            if (in_array($table, self::REFUSED, true)) {
+                $refused[] = $name;
+            } elseif (in_array($table, self::IMPORTED, true) || in_array($table, self::IGNORED, true)) {
+                $known[$name] = [$table, $m[2]];
+            } else {
+                $unknown[] = $name;
+            }
+        }
+        if ($refused !== []) {
+            sort($refused);
+            throw new LegacyRefused('The export holds tables with secrets, which the import never reads (ruling Q1). Delete these files from the export first: '.implode(', ', $refused).'.');
+        }
+        if ($unknown !== []) {
+            sort($unknown);
+            throw new LegacyRefused('The export holds files this import does not know: '.implode(', ', $unknown).'.');
+        }
+
+        return $known;
     }
 
     /**

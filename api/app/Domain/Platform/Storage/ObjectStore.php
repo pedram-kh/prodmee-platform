@@ -168,6 +168,21 @@ final class ObjectStore
         ]);
     }
 
+    /**
+     * LEGACY-02 A1: a server-side copy from ANOTHER bucket (the old platform's) into this bucket.
+     * The call is made on this bucket (the destination); the other bucket is only its source.
+     */
+    public function copyFromBucket(string $bucket, string $from, string $to, string $type): void
+    {
+        $this->client()->copyObject([
+            'Bucket' => $this->bucket(),
+            'Key' => $to,
+            'CopySource' => $bucket.'/'.str_replace('%2F', '/', rawurlencode($from)),
+            'ContentType' => $type,
+            'MetadataDirective' => 'REPLACE',
+        ]);
+    }
+
     public function delete(string $key): void
     {
         $this->client()->deleteObject(['Bucket' => $this->bucket(), 'Key' => $key]);

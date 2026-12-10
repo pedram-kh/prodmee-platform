@@ -388,7 +388,7 @@ remote state with locking, no secret values in Terraform state). The old Terrafo
 | Database | RDS PostgreSQL 16 | Automated backups, point-in-time recovery, deletion protection |
 | Cache and queues | ElastiCache Redis | |
 | Files | S3 (private, versioning on) | CORS for presigned uploads |
-| Email | SES | DKIM, production access before launch |
+| Email | Postmark (SMTP) first, or SES: a Terraform choice (`mail_provider`, LEGACY-02) | The sender domain verified (DKIM); Postmark account approval or SES production access before launch |
 | Secrets | Secrets Manager | APP_KEY, DB, Anthropic key. Never edited by tooling |
 | DNS and TLS | Route 53, ACM | |
 | Logs and errors | CloudWatch Logs; error tracking service decided in `services.md` | |
@@ -401,6 +401,11 @@ and smoke-tested in CI on every push (P0-03).
 
 **Deploys** are a separate, deliberate step: a push never deploys production. Staging deploys are
 triggered manually from CI; production deploys follow a runbook and are recorded in `deploy-log.md`.
+**Production** (LEGACY-02, 2026-12-10) is `infra/terraform/production`, the staging design copied with
+every account value a variable; it is built and operated by Pedram's colleague in his own account
+(ruling R7) from `docs/runbooks/deploy-cutover.md`. It adds: the application database user (TD-100),
+14-day backups with deletion protection, an alarm email and a `/api/v1/health` check (TD-101), a
+private handover bucket for the export, and a read-only policy on the old bucket for the copy.
 
 ## 15. Security and privacy
 

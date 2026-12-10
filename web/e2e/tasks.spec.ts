@@ -157,7 +157,7 @@ test('tasks: the menu count, the board, the detail, a move, the list, a project 
     await card.click()
     await page
       .getByRole('dialog')
-      .getByRole('button', { name: 'Close', exact: true })
+      .getByRole('button', { name: L('Close', 'Cerrar'), exact: true })
       .last()
       .click()
     await expect(page.getByTestId('task-detail')).toBeHidden()

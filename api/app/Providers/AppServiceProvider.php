@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Console\Legacy\LegacyBuckets;
 use App\Support\Database\TestDatabases;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
@@ -22,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
         // F1 (P1-06 review): the testing environment boots only against a test database. Here,
         // during registration, no query has run yet (no provider queries while registering).
         TestDatabases::assertTestingDatabase($this->app->environment(), $this->config());
+
+        // LEGACY-02: one S3 client per outside bucket for the life of the process.
+        $this->app->singleton(LegacyBuckets::class);
 
         // Scramble is a dev dependency: it generates the committed OpenAPI spec and is not
         // installed in production builds (P0-02, D4).

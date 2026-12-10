@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Legacy\HandoverBucket;
+use App\Console\Legacy\LegacyBuckets;
 use App\Console\Legacy\LegacyExport;
 use App\Console\Legacy\LegacyImporter;
 use App\Console\Legacy\LegacyRefused;
@@ -16,17 +18,19 @@ use Illuminate\Support\Facades\DB;
 final class LegacyImportCommand extends Command
 {
     protected $signature = 'legacy:import
-        {--source= : The export folder (outside every git repository)}
+        {--source= : The export folder (outside every git repository), or s3://<handover bucket>/<folder>/ in production}
         {--dry-run : Do everything in a transaction that is rolled back; write nothing}
         {--only= : One or more entities, comma separated (the import company is created with users)}
         {--limit= : At most this many new rows per entity}
         {--company-name=Ítaca Films : The import company\'s name (ruling Q2)}
-        {--manifest= : Where to write the files manifest for the copy (outside every git repository)}';
+        {--manifest= : Where to write the files manifest for the copy (outside every git repository), or s3://<handover bucket>/<key>}';
 
     protected $description = 'Import the old platform\'s export into a new company (LEGACY-01)';
 
-    public function handle(LegacyImporter $importer): int
+    public function handle(LegacyImporter $importer, LegacyBuckets $buckets): int
     {
+        $fetched = null;
+        $manifestUpload = null;
         try {
             if (! $this->laravel->environment(['local', 'production'])) {
                 throw new LegacyRefused('legacy:import runs only in the local and production environments.');
@@ -41,17 +45,42 @@ final class LegacyImportCommand extends Command
             if ($name === '' || mb_strlen($name) > 120) {
                 throw new LegacyRefused('--company-name must be 1 to 120 characters.');
             }
-            $manifest = $this->manifest();
+            // LEGACY-02 A2: in production the export comes from the private handover bucket into a
+            // temporary folder of this task, removed when the command ends (finally, below).
+            $s3Source = LegacyBuckets::s3Uri($source);
+            if ($s3Source !== null) {
+                $fetched = $buckets->handover($s3Source[0])->fetchExport($s3Source[1]);
+                $source = $fetched;
+            }
+            $s3Manifest = LegacyBuckets::s3Uri((string) $this->option('manifest'));
+            if ($s3Manifest !== null) {
+                $manifestUpload = $s3Manifest;
+                $manifest = (string) tempnam(sys_get_temp_dir(), 'prodmee-manifest-');
+            } else {
+                $manifest = $this->manifest();
+            }
             $export = LegacyExport::open($source);
             $dryRun = (bool) $this->option('dry-run');
 
             $connection = DB::connection();
             $this->line(($dryRun ? 'DRY RUN (nothing is written). ' : '').'Export '.$export->suffix.'; database '.$connection->getDatabaseName().'.');
             $report = $importer->run($export, $name, $dryRun, $only, $limit, $manifest);
+            clearstatcache();
+            if ($manifestUpload !== null && ! $dryRun && is_string($manifest) && (int) filesize($manifest) > 0) {
+                $buckets->handover($manifestUpload[0])->put($manifestUpload[1], $manifest);
+                $this->line('Manifest written to s3://'.$manifestUpload[0].'/'.$manifestUpload[1].'.');
+            }
         } catch (LegacyRefused $e) {
             $this->error('Refused: '.$e->getMessage());
 
             return self::FAILURE;
+        } finally {
+            if ($fetched !== null) {
+                HandoverBucket::removeFolder($fetched);
+            }
+            if ($manifestUpload !== null && isset($manifest)) {
+                @unlink($manifest);
+            }
         }
 
         $this->table(['Entity', 'Old', 'Imported', 'Skipped', 'Left out', 'Failed', 'Notes'], $report->rows());

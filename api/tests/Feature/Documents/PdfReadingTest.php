@@ -3,6 +3,7 @@
 use App\Domain\Platform\Documents\PdfReader;
 use App\Domain\Platform\Documents\PopplerRunner;
 use App\Domain\Platform\Models\CompanyFile;
+use App\Domain\Platform\Services\DocumentPages;
 use App\Domain\Platform\Storage\ObjectStore;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -124,3 +125,20 @@ test('no shell: an argument is one word, never run; the environment holds only P
 test('only the three poppler tools can be run', function () {
     app(PopplerRunner::class)->run('sh', ['-c', 'true'], sys_get_temp_dir(), 10);
 })->throws(RuntimeException::class);
+
+test('A5 (LEGACY-02, TD-118): a PDF too large to read in time is ready and opens; "too long to read as text"; its pages "cannot be shown", never an empty list', function () {
+    $company = makeCompany();
+    standInPoppler('large');
+    config(['prodmee.files.pdf.timeout_seconds' => 1]);
+
+    $doc = storedDocument($company, pdfBytes(), 'application/pdf', 'huge.pdf');
+
+    expect($doc->ready())->toBeTrue()
+        ->and(fileMeta($company->id, $doc->id))->toMatchArray(['pdf' => 'ok', 'pages' => 300, 'text' => 'too_long'])
+        ->and(app(ObjectStore::class)->head($doc->key.'/original'))->not->toBeNull();
+    $pages = app(DocumentPages::class);
+    // The first ask renders (the queue runs at once in tests); pdftoppm is stopped at the limit.
+    inCompany($company, fn () => $pages->thumbnails($doc));
+    expect(inCompany($company, fn () => $pages->thumbnails($doc)))->toBe(['status' => 'unavailable', 'pages' => []])
+        ->and(fileMeta($company->id, $doc->id)['thumbs'] ?? null)->toBe(0);
+});
