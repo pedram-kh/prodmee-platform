@@ -25,6 +25,13 @@ RUN VITE_STORAGE_ORIGIN=https://storage-origin.invalid npm run build \
 
 FROM ${NGINX_IMAGE} AS runtime
 USER root
+# Alpine's security fixes at build time (TD-009, as the API image's apt upgrade): the scan finds no HIGH
+# or CRITICAL vulnerability with a fix. PACKAGES_REFRESH (CI passes the day's date) re-runs it once a day
+# on a cached build; the publish build has no cache. curl is not used (the health check uses wget).
+ARG PACKAGES_REFRESH=none
+RUN echo "packages refreshed: ${PACKAGES_REFRESH}" \
+    && apk upgrade --no-cache \
+    && apk del --no-cache curl
 # The base's own default site is replaced; its IPv6 rewrite and template steps then have nothing to do.
 RUN rm -f /etc/nginx/conf.d/default.conf /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh \
         /docker-entrypoint.d/20-envsubst-on-templates.sh

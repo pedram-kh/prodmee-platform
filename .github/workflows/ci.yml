@@ -343,6 +343,7 @@ jobs:
           load: true
           push: false
           tags: prodmee-web:ci
+          build-args: PACKAGES_REFRESH=${{ steps.day.outputs.date }}
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
 

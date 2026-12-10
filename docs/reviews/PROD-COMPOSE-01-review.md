@@ -97,5 +97,8 @@ Questions:
 
 ## The commit and CI
 
-The commit, its CI run, the two images and the packages' visibility: in the report of this run (one
-commit, as ruled; no second docs commit).
+Two commits: the build (`8361675`), whose CI run 48537951072 was red at one step, the Trivy scan of the
+new web image (the pinned nginx base carried Alpine packages with known fixes: 70 HIGH, 1 CRITICAL); and
+the fix: `apk upgrade` at build time with a daily refresh key (as the API image's apt upgrade, TD-009) and
+curl removed (unused). Locally after the fix: Trivy 0 HIGH/CRITICAL with a fix, the smoke test and the
+content check PASS. The fix commit's CI run, the two images and the packages' visibility: in the report.
