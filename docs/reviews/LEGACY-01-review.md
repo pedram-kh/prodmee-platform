@@ -185,4 +185,7 @@ this change; a follow-up. Larastan 0 errors; web 616 tests, typecheck, lint, for
 
 ## The commit and CI
 
-See the change log entry (filled at the push).
+Feature commit `c6b9643`: CI green, run 48381519828
+(https://github.com/pedram-kh/prodmee-platform/actions/runs/48381519828). Pedram walked the rehearsal on
+2026-12-10: passed. This docs commit (the CI link) lands on `main` through `scripts/fast-forward-main.sh` once
+CI is green at it. The questions above were ruled on 2026-12-10 (R1–R5, LEGACY-02).
