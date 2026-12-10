@@ -1,3 +1,6 @@
+# NOT IN USE (ruling C1, PROD-COMPOSE-01, 2026-12-10): production runs with Docker Compose on one server
+# (deploy/compose, docs/runbooks/deploy-compose.md). This configuration is kept as the alternative path.
+#
 # Production (LEGACY-02 run 2, Part B). Written and validated in this repository; built and operated
 # by Pedram's colleague in HIS AWS account (R7). Nothing here names a value of that account: every
 # account-specific value is a variable he supplies in his own `production.tfvars` and `backend.hcl`,

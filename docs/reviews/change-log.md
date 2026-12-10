@@ -12,6 +12,17 @@ One entry per chunk or change (template in `PROCESS.md` §10). Newest first.
 - Commit: `6043517` on `chunk/carbon-3-15-2` from `c6b9643` · CI: https://github.com/pedram-kh/prodmee-platform/actions/runs/48468972032
 - Deploy obligation: rides the next staging deploy
 
+### PROD-COMPOSE-01 — production on Docker Compose, two published images — In review
+- Why: rulings C1–C8 (Pedram with the colleague, 2026-12-10): one server, compose, Traefik, S3 by an access key.
+- What: the web image (`web/Dockerfile`, nginx: CloudFront's routes, headers and SPA rules, streaming
+  unbuffered, the storage origin at start); `publish-images` (ghcr.io, full-SHA tags, scans, content check);
+  `deploy/compose` (data, app, `.env.example`, IAM policies, backup lifecycle); nightly encrypted backups;
+  `deploy-compose.md`; the AWS path marked not in use; a route test (`WebProxyRoutesTest`); TD-119–125.
+- Touched: a test, scripts, CI, a workflow, docs · Migrations: none · Flags: none · PROD-DATA RISK: none in the
+  build (the local proof used the export on a throwaway stack; counts only)
+- Deploy obligation: none (staging untouched; production is the colleague's, by hand)
+- Review: docs/reviews/PROD-COMPOSE-01-review.md
+
 ### LEGACY-02 rulings — B5 WAF, the checksum test, B4 by hand — In review
 - Why: Pedram's LEGACY-02 rulings (2026-12-10): Postmark A, TD-100 A, B4, B5, ruling 5, landing, staging once.
 - What: a basic WAF on production's CloudFront (`waf.tf`); `LegacyFilesCopyTest` for the SHA-256 mismatch

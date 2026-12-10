@@ -6,7 +6,14 @@ Changes meanwhile are CH-nnn. **Staging is behind `main` on purpose** (Pedram, 2
 deploy"): staging runs `5081397` (run 48106207733, revision 17); `main` holds LEGACY-01, Carbon 3.15.2 and
 LEGACY-02 (deploy-log, "staging — 2026-12-10 — NOT DEPLOYED").
 
-Latest: **LEGACY-02** (run 2, 2026-12-10, rulings R1–R7): `legacy:files-copy`, the handover bucket, the clean
+Latest: **PROD-COMPOSE-01** (2026-12-10, rulings C1–C8): production on Docker Compose on one server operated
+by the colleague, from two public images (`publish-images`: API and web), PostgreSQL 16, Valkey, his Traefik,
+files in S3 through a limited key, secrets in one env file, nightly encrypted dumps; runbook
+`docs/runbooks/deploy-compose.md`. The AWS path (`infra/terraform/production`, `deploy-cutover.md`) is kept,
+not in use. Process exception (Pedram): no local gate board, CI is the gate. The repository is public on purpose;
+its clean-up is postponed (TD-125). Review `docs/reviews/PROD-COMPOSE-01-review.md`.
+
+Before it: **LEGACY-02** (run 2, 2026-12-10, rulings R1–R7): `legacy:files-copy`, the handover bucket, the clean
 start, R3, R5 (37 coproduction, 80 proprietary on the fresh local rehearsal), honest large PDFs,
 `infra/terraform/production` (validated, never applied) and `docs/runbooks/deploy-cutover.md` for the colleague.
 Cleared by Claude (CTO review) subject to green CI; rulings of 2026-12-10: Postmark SMTP, TD-100 by hand,

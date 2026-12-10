@@ -1,0 +1,178 @@
+# Prodmee production on one server (PROD-COMPOSE-01, rulings C1, C2, C4, C8): the application.
+# web (nginx, the only container Traefik reaches), api, worker, scheduler; migrate, tools and import as
+# one-offs. Images by full commit SHA (RELEASE_SHA in .env). Use with data.yaml:
+#
+#   docker compose -f data.yaml -f app.yaml up -d
+#   docker compose -f data.yaml -f app.yaml run --rm migrate
+#
+# Secrets come from .env on the server (C6), each container gets only the names it needs.
+
+name: prodmee-production  # not "prodmee": that is the local development stack (docker-compose.yml)
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+# Everything the API image needs in production (the same list as infra/terraform/production's task
+# definitions, with Postmark over SMTP, Valkey for Redis and the access key for S3, C5).
+x-api-environment: &api-environment
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?set APP_KEY in .env}
+  APP_URL: https://${APP_DOMAIN:?set APP_DOMAIN in .env}
+  WEB_URL: https://${APP_DOMAIN}
+  CORS_ALLOWED_ORIGINS: https://${APP_DOMAIN}
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: prodmee
+  # The database is on the internal network only; no TLS between the containers.
+  DB_SSLMODE: disable
+  DB_USERNAME: prodmee_app
+  DB_PASSWORD: ${DB_APP_PASSWORD:?set DB_APP_PASSWORD in .env}
+  REDIS_HOST: valkey
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ${VALKEY_PASSWORD:?set VALKEY_PASSWORD in .env}
+  QUEUE_CONNECTION: redis
+  CACHE_STORE: redis
+  SESSION_DRIVER: array
+  PENNANT_STORE: database
+  FILESYSTEM_DISK: s3
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?set AWS_ACCESS_KEY_ID in .env}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?set AWS_SECRET_ACCESS_KEY in .env}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:?set AWS_DEFAULT_REGION in .env}
+  AWS_BUCKET: ${AWS_BUCKET:?set AWS_BUCKET in .env}
+  MAIL_MAILER: smtp
+  MAIL_HOST: smtp.postmarkapp.com
+  MAIL_PORT: "587"
+  MAIL_SCHEME: smtp
+  MAIL_USERNAME: ${POSTMARK_SERVER_TOKEN:?set POSTMARK_SERVER_TOKEN in .env}
+  MAIL_PASSWORD: ${POSTMARK_SERVER_TOKEN}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?set MAIL_FROM_ADDRESS in .env}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Prodmee}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set ANTHROPIC_API_KEY in .env}
+  # TD-010: X-Forwarded-For is believed only from the web container's network (the web container takes
+  # the client's address from Traefik, TRAEFIK_PROXY_RANGES, and passes on only that).
+  TRUSTED_PROXIES: ${INTERNAL_SUBNET:-10.89.0.0/24}
+
+# The database owner (migrations, db:app-user, the import): one-off containers only.
+x-owner-environment: &owner-environment
+  <<: *api-environment
+  DB_USERNAME: prodmee
+  DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+  DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+
+x-api: &api
+  image: ghcr.io/pedram-kh/prodmee-platform-api:${RELEASE_SHA:?set RELEASE_SHA in .env}
+  restart: unless-stopped
+  environment: *api-environment
+  networks: [internal, egress]
+  depends_on:
+    postgres:
+      condition: service_healthy
+    valkey:
+      condition: service_healthy
+  logging: *logging
+
+services:
+  api:
+    <<: *api
+    command: ["web"]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/api/v1/live') === false ? 1 : 0);"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  worker:
+    <<: *api
+    command: ["worker"]
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "php", "artisan", "horizon:status"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 60s
+
+  scheduler:
+    <<: *api
+    command: ["scheduler"]
+
+  web:
+    image: ghcr.io/pedram-kh/prodmee-platform-web:${RELEASE_SHA:?set RELEASE_SHA in .env}
+    restart: unless-stopped
+    environment:
+      STORAGE_ORIGIN: ${STORAGE_ORIGIN:?set STORAGE_ORIGIN in .env}
+      API_UPSTREAM: api:8080
+      TRUSTED_PROXY_RANGES: ${TRAEFIK_PROXY_RANGES:-}
+    networks: [internal, traefik]
+    depends_on: [api]
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:uid=101,gid=101
+      - /tmp:uid=101,gid=101
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/nginx-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    # Example labels for the colleague's Traefik (HTTPS ends there, C4). Adapt the entrypoint and
+    # certificate resolver names to his Traefik; the web container itself speaks plain HTTP on 8080.
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:-traefik}
+      traefik.http.routers.prodmee.rule: Host(`${APP_DOMAIN}`)
+      traefik.http.routers.prodmee.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.prodmee.tls: "true"
+      traefik.http.routers.prodmee.tls.certresolver: ${TRAEFIK_CERT_RESOLVER:-letsencrypt}
+      traefik.http.services.prodmee.loadbalancer.server.port: "8080"
+    logging: *logging
+
+  # One-offs (profile tools): `docker compose … run --rm migrate`, `… run --rm tools <artisan command>`.
+  migrate:
+    <<: *api
+    profiles: [tools]
+    restart: "no"
+    command: ["migrate"]
+    environment: *owner-environment
+
+  tools:
+    <<: *api
+    profiles: [tools]
+    restart: "no"
+    entrypoint: ["/usr/local/bin/prodmee-entrypoint", "artisan"]
+    command: ["list"]
+    environment: *owner-environment
+
+  # The import and the file copy (runbook "Rehearsal" and "Cutover"): the export read-only, the manifest
+  # written to MANIFEST_DIR (owned by uid 10001). Both folders are outside every repository.
+  import:
+    <<: *api
+    profiles: [tools]
+    restart: "no"
+    entrypoint: ["/usr/local/bin/prodmee-entrypoint", "artisan"]
+    command: ["list"]
+    environment: *owner-environment
+    volumes:
+      - type: bind
+        source: ${EXPORT_DIR:-/srv/prodmee/export}
+        target: /export
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MANIFEST_DIR:-/srv/prodmee/manifest}
+        target: /manifest
+        bind:
+          create_host_path: false
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}

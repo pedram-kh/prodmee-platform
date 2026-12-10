@@ -2,3 +2,6 @@ dist
 coverage
 node_modules
 package-lock.json
+
+# The web image's nginx files (PROD-COMPOSE-01): not formatted by Prettier.
+docker/

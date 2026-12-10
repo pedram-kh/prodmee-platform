@@ -1,0 +1,12 @@
+{
+  "Rules": [
+    {
+      "ID": "prodmee-backups-14-days",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "prodmee/" },
+      "Expiration": { "Days": 14 },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 1 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+    }
+  ]
+}

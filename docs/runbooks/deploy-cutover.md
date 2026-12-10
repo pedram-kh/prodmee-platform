@@ -1,4 +1,7 @@
-# Runbook — production and cutover
+# Runbook — production and cutover (AWS path: the alternative, NOT IN USE)
+
+> **Not in use** (ruling C1, PROD-COMPOSE-01, 2026-12-10): production runs with Docker Compose on one
+> server, `docs/runbooks/deploy-compose.md`. This AWS path is kept as the alternative; nothing here is run.
 
 Status: DRAFT v2 · 2026-12-10 (LEGACY-02 rulings: every production deploy by hand (B4, 2.4), a basic WAF (B5, 2.11)) · v1 · 2026-12-10 (LEGACY-02 run 2) · Operator: the colleague who runs the old platform's
 AWS account (ruling R7) · Decision-maker: Pedram · Never run by Claude Code (no AWS call from the

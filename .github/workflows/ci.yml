@@ -231,7 +231,7 @@ jobs:
   image:
     name: image
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30 # PROD-COMPOSE-01: + the web image (build, smoke test with a 75 s stream, scan)
     defaults:
       run:
         shell: bash
@@ -333,6 +333,39 @@ jobs:
 
       - name: Build and smoke test the web app
         run: scripts/smoke-web.sh
+
+      # PROD-COMPOSE-01: the web image (nginx; production on compose), its smoke test, the content check of
+      # both images (no env file, key, secret value or export) and the production compose files.
+      - name: Build the web image (not pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: web
+          load: true
+          push: false
+          tags: prodmee-web:ci
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: Smoke test the web image
+        run: scripts/smoke-web-image.sh prodmee-web:ci
+
+      - name: Content check of both images
+        run: |
+          scripts/check-image-content.sh prodmee-api:ci
+          scripts/check-image-content.sh prodmee-web:ci
+
+      - name: Scan the web image (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: prodmee-web:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+      - name: The production compose files
+        run: scripts/check-compose.sh
 
   # Terraform (Staging S-01): format and validate both configurations on every push. On main, once
   # staging exists and the repository variable STAGING_PLAN_ROLE_ARN is set, also plan staging with

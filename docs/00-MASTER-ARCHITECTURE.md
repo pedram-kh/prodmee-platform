@@ -401,7 +401,13 @@ and smoke-tested in CI on every push (P0-03).
 
 **Deploys** are a separate, deliberate step: a push never deploys production. Staging deploys are
 triggered manually from CI; production deploys follow a runbook and are recorded in `deploy-log.md`.
-**Production** (LEGACY-02, 2026-12-10) is `infra/terraform/production`, the staging design copied with
+**Production** (PROD-COMPOSE-01, ruling C1, 2026-12-10) runs with Docker Compose on one server operated
+by Pedram's colleague (`deploy/compose`, `docs/runbooks/deploy-compose.md`): two public images built by
+GitHub Actions (`publish-images`: the API image and a web image, nginx serving the app and proxying `/api/`
+as CloudFront does), PostgreSQL 16 and Valkey containers, his Traefik for HTTPS, files in S3 in his
+account through a limited access key, secrets in one env file on the server, nightly encrypted dumps to
+S3, every deploy by hand. What it gives up against the AWS path: TD-119–124.
+**The AWS path, not in use** (LEGACY-02, 2026-12-10) is `infra/terraform/production`, the staging design copied with
 every account value a variable; it is built and operated by Pedram's colleague in his own account
 (ruling R7) from `docs/runbooks/deploy-cutover.md`. It adds: the application database user (TD-100),
 14-day backups with deletion protection, an alarm email and a `/api/v1/health` check (TD-101), a

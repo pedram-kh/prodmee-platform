@@ -1,0 +1,10 @@
+# The web image's build context (PROD-COMPOSE-01): sources only. Never an env file, results or modules.
+node_modules
+dist
+test-results
+playwright-report
+coverage
+.vscode
+.env
+.env.*
+**/*.log

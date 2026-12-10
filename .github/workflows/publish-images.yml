@@ -1,0 +1,159 @@
+# Publish the two production images to ghcr.io (PROD-COMPOSE-01, ruling C2).
+#
+# Runs when CI finishes green on main, or by hand for a SHA on main with a green CI run. Builds the API
+# image (api/) and the web image (web/), scans both as the staging deploy does (Trivy: every HIGH or
+# CRITICAL reported; one with a fix fails), runs the content check (no env file, key, secret value or
+# export; scripts/check-image-content.sh), and pushes
+#   ghcr.io/<owner>/prodmee-platform-api:<full sha>   and   ghcr.io/<owner>/prodmee-platform-web:<full sha>
+# Only full-SHA tags: no moving tag. The built-in token only; nothing is deployed (deploys are by hand, C7).
+
+name: publish-images
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Full commit SHA on main (CI green)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  packages: write
+
+concurrency:
+  group: publish-images-${{ github.event.workflow_run.head_sha || inputs.sha }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # From CI: only a green run of a push to main in this repository (never a fork's).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || inputs.sha }}
+    steps:
+      - name: The SHA is on main and its CI run is green
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Not a full SHA"; exit 1; }
+          position=$(gh api "repos/${{ github.repository }}/compare/$SHA...main" --jq .status 2>/dev/null || true)
+          case "$position" in
+            ahead | identical) echo "$SHA is on main ($position)" ;;
+            *) echo "$SHA is not on main (compare: ${position:-no answer})"; exit 1 ;;
+          esac
+          green=$(gh run list --repo "${{ github.repository }}" --workflow ci.yml --commit "$SHA" --status success --json databaseId --jq 'length')
+          [ "$green" -ge 1 ] || { echo "No green CI run at $SHA"; exit 1; }
+          echo "CI green at $SHA"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+
+      - name: Image names
+        id: names
+        run: |
+          set -euo pipefail
+          owner=$(tr '[:upper:]' '[:lower:]' <<<"${{ github.repository_owner }}")
+          {
+            echo "api=ghcr.io/$owner/prodmee-platform-api:$SHA"
+            echo "web=ghcr.io/$owner/prodmee-platform-web:$SHA"
+            echo "date=$(date -u +%Y-%m-%d)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build the images (no cache, so Debian's fixes of the day, as the staging deploy)
+        env:
+          API: ${{ steps.names.outputs.api }}
+          WEB: ${{ steps.names.outputs.web }}
+          DAY: ${{ steps.names.outputs.date }}
+          SOURCE: https://github.com/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          docker build --pull --no-cache --build-arg "APT_REFRESH=$DAY" \
+            --label "org.opencontainers.image.source=$SOURCE" --label "org.opencontainers.image.revision=$SHA" \
+            -t "$API" api/
+          docker build --pull --no-cache \
+            --label "org.opencontainers.image.source=$SOURCE" --label "org.opencontainers.image.revision=$SHA" \
+            -t "$WEB" web/
+
+      - name: Content check (no env file, key, secret value or export in either image)
+        run: |
+          set -euo pipefail
+          scripts/check-image-content.sh "${{ steps.names.outputs.api }}"
+          scripts/check-image-content.sh "${{ steps.names.outputs.web }}"
+
+      - name: Smoke test the API image
+        run: scripts/smoke-image.sh "${{ steps.names.outputs.api }}"
+
+      - name: Smoke test the web image
+        run: scripts/smoke-web-image.sh "${{ steps.names.outputs.web }}"
+
+      # Q12 (Pedram): every HIGH or CRITICAL finding is reported, those without a fix too (not failing).
+      - name: Report all HIGH and CRITICAL findings, API (not failing)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: ${{ steps.names.outputs.api }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '0'
+          format: table
+
+      - name: Scan the API image (TD-009)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: ${{ steps.names.outputs.api }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+      - name: Report all HIGH and CRITICAL findings, web (not failing)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: ${{ steps.names.outputs.web }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '0'
+          format: table
+
+      - name: Scan the web image (TD-009)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: ${{ steps.names.outputs.web }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+      - name: Push (full-SHA tags only)
+        env:
+          API: ${{ steps.names.outputs.api }}
+          WEB: ${{ steps.names.outputs.web }}
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker push "$API"
+          docker push "$WEB"
+          docker logout ghcr.io
+          for image in "$API" "$WEB"; do
+            echo "$image @ $(docker image inspect -f '{{index .RepoDigests 0}}' "$image" | cut -d@ -f2)"
+          done

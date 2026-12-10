@@ -1,6 +1,6 @@
 # Tech debt — open
 
-Status: v5.6 · 2026-12-10 (LEGACY-02: TD-115 accepted, TD-116 built, TD-117 fixed, TD-118 made honest, all closed; TD-084–086 and TD-100–102 built for production, open until recorded) · v5.5 · 2026-12-09 (LEGACY-01: TD-115 video in Files reaches clients, TD-116 files not copied yet, TD-117 a pending imported cover and prune, TD-118 poppler on very large PDFs) · v5.4 · 2026-12-08 (CH-012: TD-114 an open page keeps the content value it loaded) · v5.3 · 2026-12-08 (phase 4 close: TD-113 a company whose offer is paused still offered "Request access" on an optioned story) · v5.2 · 2026-12-07 (P4 run 2: TD-111 an exclusive deal never lapses by itself; TD-112 `PmInput` with `type="number"` hands back a number) · v5.1 · 2026-12-06 (P4 run 1: TD-105 watermarks and NDAs, TD-106 co-writers, TD-107 a story shown to chosen companies only, TD-108 format licensing as a kind, TD-109 the writer's fixed storage cap, TD-110 sign-up has rate limits but no bot check; TD-042 gains the writer's rows) · v5.0 · 2026-12-06 (CH-011: TD-103 drop `tasks.assignee_id` and its two notice columns; TD-104 the "projects I see" subquery for a member, X10) · v4.9 · 2026-12-04 (staging incident, the database password rotation: TD-100 the app signs in as the master user with a password read once, TD-101 a health check with its own alarm, TD-102 a rotation test per environment; TD-086 subscription made, awaiting confirmation and a test alarm) · v4.8 · 2026-12-01 (CH-010 Part A: TD-090 … TD-099, the plan's T9 "not now" list, each with what it would take) · v4.7 · 2026-11-30 (CH-007 ruling B: TD-089 closed, the smoke scripts use here-strings) · v4.6 · 2026-11-30 (CH-007 deploy fix: TD-089 a broken-pipe race in the image smoke test) · v4.5 · 2026-11-30 (CH-007: TD-010 closed by the staging probe, its wording amended; TD-013 closed, the meta tag stays with a parity check; TD-087 the console cannot set a company's Sícala cap; TD-088 the usage report's percent of a past month) · v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
+Status: v5.7 · 2026-12-10 (PROD-COMPOSE-01: TD-119–124, what production on one server gives up against the AWS path; TD-125 the public-repository clean-up, postponed) · v5.6 · 2026-12-10 (LEGACY-02: TD-115 accepted, TD-116 built, TD-117 fixed, TD-118 made honest, all closed; TD-084–086 and TD-100–102 built for production, open until recorded) · v5.5 · 2026-12-09 (LEGACY-01: TD-115 video in Files reaches clients, TD-116 files not copied yet, TD-117 a pending imported cover and prune, TD-118 poppler on very large PDFs) · v5.4 · 2026-12-08 (CH-012: TD-114 an open page keeps the content value it loaded) · v5.3 · 2026-12-08 (phase 4 close: TD-113 a company whose offer is paused still offered "Request access" on an optioned story) · v5.2 · 2026-12-07 (P4 run 2: TD-111 an exclusive deal never lapses by itself; TD-112 `PmInput` with `type="number"` hands back a number) · v5.1 · 2026-12-06 (P4 run 1: TD-105 watermarks and NDAs, TD-106 co-writers, TD-107 a story shown to chosen companies only, TD-108 format licensing as a kind, TD-109 the writer's fixed storage cap, TD-110 sign-up has rate limits but no bot check; TD-042 gains the writer's rows) · v5.0 · 2026-12-06 (CH-011: TD-103 drop `tasks.assignee_id` and its two notice columns; TD-104 the "projects I see" subquery for a member, X10) · v4.9 · 2026-12-04 (staging incident, the database password rotation: TD-100 the app signs in as the master user with a password read once, TD-101 a health check with its own alarm, TD-102 a rotation test per environment; TD-086 subscription made, awaiting confirmation and a test alarm) · v4.8 · 2026-12-01 (CH-010 Part A: TD-090 … TD-099, the plan's T9 "not now" list, each with what it would take) · v4.7 · 2026-11-30 (CH-007 ruling B: TD-089 closed, the smoke scripts use here-strings) · v4.6 · 2026-11-30 (CH-007 deploy fix: TD-089 a broken-pipe race in the image smoke test) · v4.5 · 2026-11-30 (CH-007: TD-010 closed by the staging probe, its wording amended; TD-013 closed, the meta tag stays with a parity check; TD-087 the console cannot set a company's Sícala cap; TD-088 the usage report's percent of a past month) · v4.4 · 2026-11-29 (Staging: TD-004, TD-007, TD-009, TD-027 closed with their proofs; TD-010 and TD-013 stay open, their missing step named) · v4.3 · 2026-11-28 (CH-006: TD-037 closed, measured on staging) · v4.2 · 2026-11-28 (S-03: TD-016 closed (measured); TD-037 measured: a 30 s cut found) · v4.1 · 2026-11-28 (S-03: TD-045 and TD-046 closed; R7: TD-084 the deployer's permissions, TD-085 the restore rehearsal, TD-086 the alarms) · v4.0 · 2026-11-27 (S-01: TD-082 the image's packages by build date, TD-083 a required reviewer for deploys) · v3.9 · 2026-11-27 (CH-005 CI fix: TD-080 the phone tab-row check, TD-081 one unexplained mail wait) · v3.8 · 2026-11-27 (CH-005: TD-079 the staging fixed sign-in code) · v3.7 · 2026-11-27 (P3: TD-076 greenlight announcements, TD-077 greenlight notification text, TD-078 the pipeline resource's type) · v3.6 · 2026-11-26 (CH-002: TD-074 closed) · v3.5 · 2026-11-25 (CH-001 Pedram's look: TD-073 closed; TD-075 an open tab Sícala changed) · v3.4 · 2026-11-25 (CH-001 part 5: TD-073 the phone top bar, TD-074 sign-out on an unfinished sign-in check; TD-035 part 5's runs) · v3.3 · 2026-11-24 (CH-001 part 4: TD-035 the ERR_NETWORK_CHANGED run recorded) · v3.2 · 2026-11-24 (CH-001: TD-006's picomatch exception removed, the advisory withdrawn; TD-072 global search) · v3.1 · 2026-11-24 (CH-001 part 2: TD-071 the light theme) · v3.0 · 2026-11-24 (CH-001 part 0: TD-070 closed) · v2.9 · 2026-11-24 (P2-06 close: TD-069 closed) · v2.8 · 2026-11-24 (P2-06 live-ai run 2: TD-069 closes on the whole run; TD-070) · v2.7 · 2026-11-24 (P2-06 live-ai run 1: TD-069) · v2.6 · 2026-11-24 (P2-06 walk 1: TD-068 web search; TD-066's trigger accepted) · v2.5 · 2026-11-20 (P2-06: TD-067, TD-066 re-pointed) · v2.4 · 2026-11-20 (P2-06 C-S7: TD-047 closed, open_page) · v2.3 · 2026-11-20 (P2-06 C-S4: TD-061 closed, the cost note) · v2.2 · 2026-11-20 (P2-05 walk fixes: TD-065 the guard cache under a long-running server, TD-066 import cast & crew) · v2.1 · 2026-11-19 (P2-05 B-S6: TD-059 closed, the storage quota; TD-027 extended to multipart uploads; TD-063 full masters; B-S7: TD-064 server-sent notify) · v2.0 2026-11-18 (P2-04: TD-062 re-pointed, DA-T15) · v1.9 2026-11-18 (TD-061: whole-document reading, Pedram's ruling) · v1.8 2026-11-18 (P2-03 CI fixes: TD-062) · v1.7 2026-11-18 (P2-03 second re-walk: TD-061) · v1.6 2026-11-17 (P2-03 close: TD-006 triggered, GHSA-fc5q-39xc-vjpf accepted until 2026-12-01; TD-060's trigger after Q-W5) · v1.5 2026-11-17 (P2-03 walk fixes: TD-057 closed, TD-060) · v1.4 2026-11-16 (P2-03: TD-028 re-pointed to the Staging phase, TD-048 and TD-050 closed, TD-059; TD-007's wording) · v1.3 2026-11-16 (P2-02 half 2: TD-053 closed, the co-production filter built; TD-058) · v1.2 2026-11-15 (P2-02 half 1: TD-053 half closed, the people filter built; TD-057) · v1.1 2026-11-15 (P2-01: twelve rows re-pointed to the Staging phase, A14; TD-047 to P2-06; TD-052 closed; TD-053–TD-056)
 
 Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a dated note.
 
@@ -68,6 +68,13 @@ Every conscious shortcut. Closed entries move to `tech-debt-closed.md` with a da
 | TD-106 | One writer per story: no co-writers (`story_co_writers`, 03 §9; P4 plan) | open | Pedram asks for it |
 | TD-105 | No watermarks on, and no NDA before, a gated material (P4 plan, P4) | open | Before a writer's gated material is shared with real producers in production |
 | TD-104 | For a member, the "projects I see" subquery reads every project of the company (tasks, the board) (CH-011 X10) | open | Before a company has thousands of projects |
+| TD-125 | The public-repository clean-up is postponed by Pedram's ruling | open | Pedram's go |
+| TD-124 | Production on one server: no redundancy | open | A paying customer with an availability promise |
+| TD-123 | Production secrets in an env file: no audit trail, no rotation | open | A second operator on the server, or any suspected leak |
+| TD-122 | No deletion protection on the production database (compose) | open | Before go-live |
+| TD-121 | Backups are a nightly dump, not managed point-in-time recovery | open | The first customer whose day of work matters, or a data incident |
+| TD-120 | No alarms on the compose production: nothing tells anyone it is down or a backup failed | open | Before go-live |
+| TD-119 | No web application firewall in front of production (compose path) | open | A first attack or abuse report, open sign-up, or a move to the AWS path |
 | TD-103 | `tasks.assignee_id` and its two notice columns are no longer read or written (CH-011 X3) | open | The next chunk with a migration on `tasks`, and before production |
 | TD-102 | No deliberate rotation test before an environment carries real users (2026-12-04 incident) | open | Before production |
 | TD-101 | Nothing checks `/api/v1/health` every few minutes with its own alarm (2026-12-04 incident) | open | Before production |
@@ -351,6 +358,76 @@ a ritual that was skipped, named.
   `project_groups`, both indexed by person) instead of filtering every project; a query-plan test with
   5,000 projects.
 - Owner: Claude Code
+- Status: open
+
+### TD-125 — The public-repository clean-up is postponed by Pedram's ruling
+- Where: production on Docker Compose (`deploy/compose/`, `docs/runbooks/deploy-compose.md`).
+- What we accepted: 2026-12-10, PROD-COMPOSE-01. The public-repository clean-up is postponed by Pedram's ruling: two prototype files with real names are public; the docs rule and GitHub settings are not in place.
+- Risk: Real people's names and project titles from the old platform stay readable by anyone in `docs/reference/` and its history.
+- Mitigation today: None beyond this record (2026-12-10).
+- Triggered by: Pedram's go.
+- Resolution: On Pedram's go: remove the files (and decide on a history rewrite), write the public-readers rule into STANDARDS and CLAUDE.md, switch on the GitHub settings listed on 2026-12-10.
+- Owner: Pedram
+- Status: open
+
+### TD-124 — Production on one server: no redundancy
+- Where: production on Docker Compose (`deploy/compose/`, `docs/runbooks/deploy-compose.md`).
+- What we accepted: 2026-12-10, PROD-COMPOSE-01. C1: web, API, worker, database and queue on one server.
+- Risk: A server or disk failure stops the platform until it is rebuilt and restored (§5).
+- Mitigation today: Nightly off-server backups; the images are public, so a new server needs only the compose files, `.env` and a restore.
+- Triggered by: A paying customer with an availability promise.
+- Resolution: A second server or managed database and queue, or the AWS path.
+- Owner: the colleague (server), Claude Code (files)
+- Status: open
+
+### TD-123 — Production secrets in an env file: no audit trail, no rotation
+- Where: production on Docker Compose (`deploy/compose/`, `docs/runbooks/deploy-compose.md`).
+- What we accepted: 2026-12-10, PROD-COMPOSE-01. C6: secrets live in `/srv/prodmee/.env` (mode 600) instead of Secrets Manager.
+- Risk: No record of who read or changed a secret; anyone with root on the server reads them all; nothing rotates them.
+- Mitigation today: File mode 600; each container receives only the names it needs (app.yaml); keys scoped by IAM policy (files bucket, put-only backups).
+- Triggered by: A second operator on the server, or any suspected leak.
+- Resolution: A secrets manager (Secrets Manager, Vault, or Docker secrets with a sealed store) and a rotation routine.
+- Owner: the colleague (server), Claude Code (files)
+- Status: open
+
+### TD-122 — No deletion protection on the production database (compose)
+- Where: production on Docker Compose (`deploy/compose/`, `docs/runbooks/deploy-compose.md`).
+- What we accepted: 2026-12-10, PROD-COMPOSE-01. RDS had deletion protection and a final snapshot. On compose, `docker volume rm` deletes the database at once.
+- Risk: One wrong command loses everything since the last nightly backup.
+- Mitigation today: The clean start is written for before go-live only; the import refuses a used database.
+- Triggered by: Before go-live.
+- Resolution: A host-level guard (the volume on a dedicated disk with snapshots), and a backup taken before any data command.
+- Owner: the colleague (server), Claude Code (files)
+- Status: open
+
+### TD-121 — Backups are a nightly dump, not managed point-in-time recovery
+- Where: production on Docker Compose (`deploy/compose/`, `docs/runbooks/deploy-compose.md`).
+- What we accepted: 2026-12-10, PROD-COMPOSE-01. A daily encrypted `pg_dump` to S3, kept 14 days (`deploy-compose.md` §5), instead of RDS automated backups with point-in-time recovery.
+- Risk: Up to 24 hours of work lost; a restore is a manual procedure.
+- Mitigation today: Restore test before go-live and every three months; a manual backup before every deploy.
+- Triggered by: The first customer whose day of work matters, or a data incident.
+- Resolution: WAL archiving (e.g. pgBackRest or WAL-G to S3), or a managed database.
+- Owner: the colleague (server), Claude Code (files)
+- Status: open
+
+### TD-120 — No alarms on the compose production: nothing tells anyone it is down or a backup failed
+- Where: production on Docker Compose (`deploy/compose/`, `docs/runbooks/deploy-compose.md`).
+- What we accepted: 2026-12-10, PROD-COMPOSE-01. The AWS path had an alarm email, a Route 53 health check every 30 s (TD-101) and CloudWatch alarms (TD-086). On compose: container health checks restart containers, nothing notifies a person.
+- Risk: The platform, the worker or the nightly backup can fail unnoticed for hours.
+- Mitigation today: Health checks and `restart: unless-stopped`; the backup log in `/var/log/prodmee-backup.log`.
+- Triggered by: Before go-live.
+- Resolution: An external uptime check on `/api/v1/health` with email, and a check that a backup object was written in the last 26 hours.
+- Owner: the colleague (server), Claude Code (files)
+- Status: open
+
+### TD-119 — No web application firewall in front of production (compose path)
+- Where: production on Docker Compose (`deploy/compose/`, `docs/runbooks/deploy-compose.md`).
+- What we accepted: 2026-12-10, PROD-COMPOSE-01. Production on one server (PROD-COMPOSE-01, C1) has no WAF: the AWS path had AWS's bad-address list, standard rules and a sign-in rate limit at CloudFront (B5).
+- Risk: Scans and floods reach nginx and the API directly; the sign-in endpoints are limited only by the app (TD-014).
+- Mitigation today: The app's own rate limits (login-code, auth-options, public pages, Sícala); Traefik in front.
+- Triggered by: A first attack or abuse report, open sign-up, or a move to the AWS path.
+- Resolution: Traefik rate-limit middleware on `/api/v1/auth/` (its labels), or a CDN/WAF in front of the server, or the AWS path.
+- Owner: the colleague (server), Claude Code (files)
 - Status: open
 
 ### TD-103 — `tasks.assignee_id` and its two notice columns are no longer read or written

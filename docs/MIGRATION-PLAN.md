@@ -251,7 +251,12 @@ counts both (the 2026-12-08 export: 37 and 80).
 | C7 | Smoke test: sign in, open projects, files, a share link, a showcase, Sícala | Results |
 | C8 | Email users: new sign-in, what is new | Sent |
 
-The runbook for production and the cutover is `docs/runbooks/deploy-cutover.md` (LEGACY-02, for the
+**Production on Docker Compose (PROD-COMPOSE-01, ruling C1, 2026-12-10):** the steps above run from
+`docs/runbooks/deploy-compose.md` §6–8: the export mounted read-only on the server, the manifest in a
+mounted folder (no handover bucket), the clean start by removing the database volume and emptying the
+files bucket, C3 is a backup (§5), C6 is DNS to the server and Traefik. The AWS runbook below is not in use.
+
+The AWS runbook for production and the cutover is `docs/runbooks/deploy-cutover.md` (LEGACY-02, for the
 colleague who operates production, ruling R7). Before C4 the clean start (runbook §5.2) returns the
 database to C3; C6 sets `domain_live` and `platform_live` and deletes the empty snapshot.
 

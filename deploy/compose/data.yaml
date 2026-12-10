@@ -1,0 +1,127 @@
+# Prodmee production on one server (PROD-COMPOSE-01, rulings C1, C3): the data services.
+# PostgreSQL 16 and Valkey, on the internal network only (nothing published to the host), each with a
+# named volume. Values come from .env (see .env.example); docs/runbooks/deploy-compose.md runs it.
+#
+#   docker compose -f data.yaml -f app.yaml up -d postgres valkey
+
+name: prodmee-production  # not "prodmee": that is the local development stack (docker-compose.yml)
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: postgres:16.16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: prodmee
+      POSTGRES_USER: prodmee
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [internal]
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prodmee -d prodmee"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  valkey:
+    image: valkey/valkey:8.1.13-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+    restart: unless-stopped
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:?set VALKEY_PASSWORD in .env}
+    # The password is passed on standard input, so it is not in the process list.
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        exec valkey-server - <<CONFIG
+        requirepass $$VALKEY_PASSWORD
+        appendonly yes
+        dir /data
+        CONFIG
+    volumes:
+      - valkey-data:/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$VALKEY_PASSWORD\" valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  # The nightly backup, in two one-off steps (runbook "Backups"): a dump onto the backups volume, then an
+  # encrypted copy to the backup bucket (S3), after which both local files are deleted.
+  backup-dump:
+    image: postgres:16.16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+    profiles: [tools]
+    restart: "no"
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -eu
+        file=/backups/prodmee-$$(date -u +%Y%m%dT%H%M%SZ).dump
+        pg_dump -h postgres -U prodmee -d prodmee -Fc -f "$$file"
+        echo "dumped $$(basename "$$file") ($$(wc -c < "$$file") bytes)"
+    volumes:
+      - backups:/backups
+    networks: [internal]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *logging
+
+  backup-upload:
+    image: amazon/aws-cli:2.27.50@sha256:48c3d4212e2f5b0e24bdc6af7708f9412ce65425a79575e0f78b8f8c0dcd70ab
+    profiles: [tools]
+    restart: "no"
+    environment:
+      AWS_ACCESS_KEY_ID: ${BACKUP_AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_AWS_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-}
+      BACKUP_BUCKET: ${BACKUP_BUCKET:-}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -eu
+        for name in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_DEFAULT_REGION BACKUP_BUCKET BACKUP_PASSPHRASE; do
+          eval "value=\$${$$name:-}"
+          [ -n "$$value" ] || { echo "backup-upload: $$name is not set"; exit 64; }
+        done
+        cd /backups
+        ls ./*.dump > /dev/null 2>&1 || { echo "backup-upload: no dump to upload"; exit 1; }
+        for f in ./*.dump; do
+          f=$$(basename "$$f")
+          printf '%s' "$$BACKUP_PASSPHRASE" | gpg --batch --yes --quiet --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "$$f.gpg" "$$f"
+          aws s3 cp --only-show-errors "$$f.gpg" "s3://$$BACKUP_BUCKET/prodmee/$$f.gpg"
+          rm -f "$$f" "$$f.gpg"
+          echo "uploaded $$f.gpg"
+        done
+    volumes:
+      - backups:/backups
+    networks: [egress]
+    logging: *logging
+
+networks:
+  # Only containers: no route out, nothing published.
+  internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${INTERNAL_SUBNET:-10.89.0.0/24}
+  # Out to S3, Anthropic and the mail provider (the API roles and the backup upload only).
+  egress: {}
+
+volumes:
+  postgres-data:
+  valkey-data:
+  backups:

@@ -555,6 +555,18 @@ No external penetration test yet; no SOC 2; restore rehearsed on staging only un
 - **WAF (B5), production only.** On CloudFront: AWS's known-bad-address list, AWS's standard rules (the
   8 KB body rule counted, not blocked: the API takes longer texts) and a rate limit on `/api/v1/auth/`
   (100 requests in 5 minutes per address; TD-014's per-IP layer at the edge).
+- **Production on Docker Compose (PROD-COMPOSE-01, 2026-12-10; the AWS path above is not in use).**
+  Secrets in one env file on the server (`/srv/prodmee/.env`, mode 600; never in git, an image or a compose
+  file); each container receives only the names it needs. Files through one IAM access key: read and write
+  on the files bucket only, get-and-list on the old bucket during the cutover window only
+  (`deploy/compose/iam-files-key.json`); backups through a second, put-only key. HTTPS ends at the
+  colleague's Traefik; the containers speak HTTP on an internal network (the database and Valkey on a
+  network with no route out, nothing published). The web container sets CloudFront's headers (CSP, HSTS,
+  DENY, nosniff, referrer, noindex) and believes a client address only from Traefik's range; the API
+  believes it only from the internal network (TD-010). The images are public, like the repository: the
+  publish workflow refuses an image with an env file, a key, a secret value or export data
+  (`scripts/check-image-content.sh`). Given up against the AWS path: the WAF, alarms, point-in-time
+  backups, deletion protection, an audit trail for secrets, redundancy (TD-119–124).
 - **Production deploys by hand only (B4).** No deploy workflow and no GitHub role in the production
   account: GitHub cannot require a reviewer on this private repository's environments (Enterprise only),
   and Pedram ruled the runbook's hand deploy instead.
